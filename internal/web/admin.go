@@ -180,8 +180,9 @@ type field struct {
 	Name, Label, Help, Type, Input, Value, Error string
 	Options                                      []string
 	Required, Checked                            bool
-	FileName                                     string // file columns: the stored file's name, "" if it is gone
-	OwnerOnly                                    bool   // file columns seen by staff: no link, no delete
+	Choices                                      []platform.RefChoice // ref columns: the other table's rows
+	FileName                                     string               // file columns: the stored file's name, "" if it is gone
+	OwnerOnly                                    bool                 // file columns seen by staff: no link, no delete
 }
 
 func (s *Site) adminForm(w http.ResponseWriter, r *http.Request) {
@@ -238,6 +239,11 @@ func (s *Site) renderForm(w http.ResponseWriter, r *http.Request, status int, ap
 			f.Input, f.Checked = "checkbox", f.Value == "1"
 		case "integer", "real":
 			f.Input = "number"
+			if c.Ref != "" {
+				if choices, err := s.platform.RefChoices(r.Context(), app, c); err == nil {
+					f.Input, f.Choices = "refselect", choices
+				}
+			}
 		case "datetime":
 			f.Input = "datetime-local"
 		case "json":

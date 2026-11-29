@@ -321,6 +321,7 @@ func (a *App) Validate() []string {
 			}
 		}
 	}
+	p = append(p, a.validateRefs()...)
 	p = append(p, a.validateCalendars()...)
 	for name, rows := range a.Seed {
 		if !tables[name] {
@@ -587,4 +588,63 @@ func splitPath(p string) []string {
 		return nil
 	}
 	return strings.Split(p, "/")
+}
+
+// validateRefs checks ref columns: integer, pointing at a table that
+// exists, with a ref_label that is one of its columns.
+func (a *App) validateRefs() []string {
+	var p []string
+	tables := map[string]Table{}
+	for _, t := range a.Tables {
+		tables[t.Name] = t
+	}
+	for _, t := range a.Tables {
+		for _, c := range t.Columns {
+			if c.Ref == "" {
+				if c.RefLabel != "" {
+					p = append(p, fmt.Sprintf("table %q: column %q: ref_label needs ref", t.Name, c.Name))
+				}
+				continue
+			}
+			target, ok := tables[c.Ref]
+			switch {
+			case c.Type != "integer":
+				p = append(p, fmt.Sprintf("table %q: column %q: ref is only for integer columns (they hold the row id)", t.Name, c.Name))
+			case !ok:
+				p = append(p, fmt.Sprintf("table %q: column %q: ref names table %q, which is not defined", t.Name, c.Name, c.Ref))
+			case c.RefLabel != "" && !target.HasColumn(c.RefLabel):
+				p = append(p, fmt.Sprintf("table %q: column %q: ref_label %q is not a column of %s", t.Name, c.Name, c.RefLabel, c.Ref))
+			}
+		}
+	}
+	return p
+}
+
+// HasColumn reports whether the table has a column of that name.
+func (t Table) HasColumn(name string) bool {
+	for _, c := range t.Columns {
+		if c.Name == name {
+			return true
+		}
+	}
+	return false
+}
+
+// RefLabelColumn is the column of the referenced table shown as a row's
+// name: ref_label, else its first text column, else "" (the id is shown).
+func (a *App) RefLabelColumn(c Column) string {
+	if c.RefLabel != "" {
+		return c.RefLabel
+	}
+	for _, t := range a.Tables {
+		if t.Name != c.Ref {
+			continue
+		}
+		for _, tc := range t.Columns {
+			if tc.Type == "text" {
+				return tc.Name
+			}
+		}
+	}
+	return ""
 }

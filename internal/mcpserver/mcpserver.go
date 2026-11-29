@@ -78,6 +78,9 @@ App definition:
   Column types: text, integer, real, boolean, datetime, json, image, file. Schema changes are additive: add tables and columns, never rename or drop.
   For the owner's admin panel, give tables and columns a "label" (e.g. "Customer name"), add "help" where a field needs explaining,
   and give text columns with fixed values "options" (e.g. order status) so the owner picks from a drop-down. These never change the database.
+  An integer column holding another table's row id gets "ref": "salesmen" (and "ref_label": "name" if not the first text
+  column): the admin panel then shows a drop-down of that table's rows by name, and the name in lists. Options are fixed
+  text; ref follows the rows, so a new salesman appears without changing the app.
   Give a bookings table a "calendar" so the owner sees a day and week schedule next to the list, e.g. "calendar": {"date": "date",
   "start": "time", "end": "end_time" (or "duration": "duration_min"), "group": "staff_id", "title": ["customer_name", "service"],
   "status": "status", "hide_status": ["cancelled"]}. date holds YYYY-MM-DD (UAE local), start and end HH:MM; "end_date" makes

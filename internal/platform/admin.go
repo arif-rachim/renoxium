@@ -214,6 +214,17 @@ func (p *Platform) AdminSave(ctx context.Context, app, table string, id int64, v
 // run, nil when the app has none.
 func (p *Platform) adminSave(ctx context.Context, st *stage, t appdef.Table, id int64, values map[string]string, by, rid string) (int64, *hookRun, error) {
 	cols, args, ferr := convert(t, values)
+	if ferr == nil {
+		ferr = FieldErrors{}
+	}
+	for _, c := range t.Columns {
+		if v := strings.TrimSpace(values[c.Name]); c.Ref != "" && v != "" && ferr[c.Name] == "" {
+			rows, err := st.db.Query(ctx, "SELECT id FROM "+quote(c.Ref)+" WHERE id = ?", []any{v})
+			if err != nil || len(rows) == 0 {
+				ferr[c.Name] = "choose one of the " + c.Ref + " rows"
+			}
+		}
+	}
 	if len(ferr) > 0 {
 		return 0, nil, ferr
 	}
@@ -367,3 +378,41 @@ func likeEscape(s string) string {
 }
 
 func quote(ident string) string { return `"` + ident + `"` }
+
+// RefChoice is one row of a referenced table, as a drop-down shows it.
+type RefChoice struct {
+	ID    int64
+	Label string
+}
+
+// maxRefChoices is how many rows a ref drop-down lists.
+const maxRefChoices = 500
+
+// RefChoices lists the rows a ref column can point at, by their name
+// column (ref_label, else the first text column), in the stage the admin
+// panel shows for this request.
+func (p *Platform) RefChoices(ctx context.Context, app string, c appdef.Column) ([]RefChoice, error) {
+	st, _, err := p.liveTable(ctx, app, c.Ref)
+	if err != nil {
+		return nil, err
+	}
+	label := st.def.RefLabelColumn(c)
+	expr, order := "''", "id"
+	if label != "" {
+		expr, order = quote(label), quote(label)+", id"
+	}
+	rows, err := st.db.Query(ctx, "SELECT id, "+expr+" AS label FROM "+quote(c.Ref)+" ORDER BY "+order+" LIMIT ?", []any{maxRefChoices})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]RefChoice, 0, len(rows))
+	for _, r := range rows {
+		id := toInt64(r["id"])
+		l := strings.TrimSpace(fmt.Sprint(r["label"]))
+		if r["label"] == nil || l == "" {
+			l = fmt.Sprintf("#%d", id)
+		}
+		out = append(out, RefChoice{ID: id, Label: l})
+	}
+	return out, nil
+}

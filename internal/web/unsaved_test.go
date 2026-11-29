@@ -231,3 +231,49 @@ func TestChangePreviewRowOnSeedTables(t *testing.T) {
 		t.Fatalf("test_only: %v %s", out, errText)
 	}
 }
+
+// The owner approving shops had to type the salesman's number. A ref
+// column shows a drop-down of the other table's rows by name, shows the
+// name in the list, and refuses an id that is not one of them.
+func TestRefColumnIsADropDownOfRows(t *testing.T) {
+	e := newEnv(t)
+	c := e.browser()
+	e.signup(c, "huda@dist.ae")
+	s := e.mcpSession(e.connect(c, e.registerClient()).AccessToken)
+	call(t, s, "create_app", map[string]any{"app": "huda-dist"})
+	def := map[string]any{
+		"tables": []any{
+			map[string]any{"name": "salesmen", "columns": []any{map[string]any{"name": "phone", "type": "text"}, map[string]any{"name": "name", "type": "text"}}},
+			map[string]any{"name": "shops", "columns": []any{map[string]any{"name": "shop", "type": "text"},
+				map[string]any{"name": "salesman_id", "type": "integer", "label": "Salesman", "ref": "salesmen", "ref_label": "name"}}},
+		},
+		"seed": map[string]any{
+			"salesmen": []any{map[string]any{"phone": "+971500000001", "name": "Omar"}, map[string]any{"phone": "+971500000002", "name": "Bilal"}},
+			"shops":    []any{map[string]any{"shop": "Al Noor Grocery", "salesman_id": 2}},
+		},
+		"templates": map[string]any{"home": "<p>hi</p>"},
+		"routes":    []any{map[string]any{"method": "GET", "path": "/", "template": "home"}},
+	}
+	if out, errText := call(t, s, "apply_change", map[string]any{"app": "huda-dist", "definition": def}); errText != "" || out["ok"] != true {
+		t.Fatalf("apply: %v %s", out, errText)
+	}
+	bad := map[string]any{"tables": []any{map[string]any{"name": "x", "columns": []any{map[string]any{"name": "s", "type": "text", "ref": "salesmen"}}}},
+		"templates": map[string]any{"home": "<p>hi</p>"}, "routes": []any{map[string]any{"method": "GET", "path": "/", "template": "home"}}}
+	if out, _ := call(t, s, "apply_change", map[string]any{"app": "huda-dist", "definition": bad}); !strings.Contains(fmt.Sprint(out["problems"]), "ref is only for integer columns") {
+		t.Fatalf("ref on text: %v", out["problems"])
+	}
+	c.Get(e.base + "/apps/huda-dist/data-stage?stage=preview&back=/apps/huda-dist/t/shops")
+	resp, _ := c.Get(e.base + "/apps/huda-dist/t/shops/1")
+	page := read(t, resp)
+	if !strings.Contains(page, `<option value="2" selected>Bilal</option>`) || !strings.Contains(page, `<option value="1">Omar</option>`) {
+		t.Fatalf("form: %s", page)
+	}
+	resp, _ = c.Get(e.base + "/apps/huda-dist/t/shops")
+	if list := read(t, resp); !strings.Contains(list, "Bilal") {
+		t.Fatalf("list does not show the name: %s", list)
+	}
+	r, _ := c.PostForm(e.base+"/apps/huda-dist/t/shops/1", url.Values{"csrf": {e.csrf(c, "/apps/huda-dist/t/shops/1")}, "shop": {"Al Noor Grocery"}, "salesman_id": {"9"}})
+	if body := read(t, r); r.StatusCode != 422 || !strings.Contains(body, "choose one of the salesmen rows") {
+		t.Fatalf("unknown id: %d", r.StatusCode)
+	}
+}
