@@ -544,9 +544,9 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		Version           int                    `json:"version,omitempty" jsonschema:"the version that will go live"`
 		Unsaved           []platform.PreviewEdit `json:"unsaved_preview_changes,omitempty" jsonschema:"when set, no confirm_url was made: these rows were changed only in the preview's test data and would not be published"`
 		Note              string                 `json:"note,omitempty"`
-		PublicData     []platform.PublicRead `json:"public_data,omitempty" jsonschema:"pages of this version anyone can open without signing in that show rows of these tables; tell the owner what a stranger will see"`
-		PublicDataNote string                `json:"public_data_note,omitempty"`
-		StartingRows   map[string]int        `json:"starting_rows,omitempty" jsonschema:"on a first publish: how many seed rows each table starts with on the live site; made-up history (visits, orders) shows here"`
+		PublicData        []platform.PublicRead  `json:"public_data,omitempty" jsonschema:"pages of this version anyone can open without signing in that show rows of these tables; tell the owner what a stranger will see"`
+		PublicDataNote    string                 `json:"public_data_note,omitempty"`
+		StartingRows      map[string]int         `json:"starting_rows,omitempty" jsonschema:"on a first publish: how many seed rows each table starts with on the live site; made-up history (visits, orders) shows here"`
 	}
 	addTool(s, &mcp.Tool{Name: "publish", Title: toolAnnotations["publish"].Title, Annotations: toolAnnotations["publish"],
 		Description: "Ask to make a version live (also to roll back to an earlier version). This call changes nothing live: it only returns confirm_url. The user opens that link, signed in to Renoxium, and chooses Publish; only then does the version go live (live data is backed up first and only additive schema changes are applied). Ask the user before calling it. Write confirm_url in your reply as a full URL, and never say the version is live until the user says they confirmed."},

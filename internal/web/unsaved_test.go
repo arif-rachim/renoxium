@@ -287,8 +287,8 @@ func TestPublishShowsPublicDataAndStartingRows(t *testing.T) {
 	s := e.mcpSession(e.connect(c, e.registerClient()).AccessToken)
 	call(t, s, "create_app", map[string]any{"app": "lama-dist"})
 	def := map[string]any{
-		"tables": []any{map[string]any{"name": "route_visits", "columns": []any{map[string]any{"name": "shop", "type": "text"}}}},
-		"seed":   map[string]any{"route_visits": []any{map[string]any{"shop": "A"}, map[string]any{"shop": "B"}, map[string]any{"shop": "C"}}},
+		"tables":  []any{map[string]any{"name": "route_visits", "columns": []any{map[string]any{"name": "shop", "type": "text"}}}},
+		"seed":    map[string]any{"route_visits": []any{map[string]any{"shop": "A"}, map[string]any{"shop": "B"}, map[string]any{"shop": "C"}}},
 		"scripts": map[string]any{"home": `function handle(req) { return {text: db.query("SELECT count(*) AS n FROM route_visits")[0].n + " visits"} }`},
 		"routes":  []any{map[string]any{"method": "GET", "path": "/", "script": "home"}},
 	}
