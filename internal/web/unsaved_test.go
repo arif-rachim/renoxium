@@ -24,7 +24,7 @@ func TestUnsavedPreviewChangesBlockPublish(t *testing.T) {
 	if out, _ := call(t, s, "get_app_outline", map[string]any{"app": "sara-salon"}); out["unsaved_preview_changes"] != nil {
 		t.Fatalf("fresh app: %v", out["unsaved_preview_changes"])
 	}
-	if _, errText := call(t, s, "change_preview_row", map[string]any{"app": "sara-salon", "action": "update", "table": "services", "id": 1,
+	if _, errText := call(t, s, "change_preview_row", map[string]any{"app": "sara-salon", "action": "update", "table": "services", "id": 1, "test_only": true,
 		"values": map[string]any{"name": "Keratin blow-dry"}}); errText != "" {
 		t.Fatal(errText)
 	}
@@ -51,7 +51,7 @@ func TestUnsavedPreviewChangesBlockPublish(t *testing.T) {
 		t.Fatalf("publish after saving: %v", pub)
 	}
 	// Dropping them on purpose works too.
-	call(t, s, "change_preview_row", map[string]any{"app": "sara-salon", "action": "delete", "table": "staff", "id": 1})
+	call(t, s, "change_preview_row", map[string]any{"app": "sara-salon", "action": "delete", "table": "staff", "id": 1, "test_only": true})
 	if pub, _ := call(t, s, "publish", map[string]any{"app": "sara-salon"}); pub["confirm_url"] != nil {
 		t.Fatalf("publish after a deleted staff row: %v", pub)
 	}
@@ -208,5 +208,26 @@ func TestChangesListWhatTheyRemove(t *testing.T) {
 	last, _ := app["last_change"].(map[string]any)
 	if last["version"] != float64(2) || !strings.Contains(fmt.Sprint(last["changed"]), "changed template route") || !strings.Contains(fmt.Sprint(last["removed"]), "route GET /stock") {
 		t.Fatalf("last_change: %v", app["last_change"])
+	}
+}
+
+// rayyan-distribution v11 moved routes only with change_preview_row and
+// told the owner it was done. On a table with seed rows it is refused,
+// pointing at seed rows, unless test_only says it is only a test; then the
+// result says plainly that it is test data.
+func TestChangePreviewRowOnSeedTables(t *testing.T) {
+	e := newEnv(t)
+	c := e.browser()
+	e.signup(c, "rami@dist.ae")
+	s := e.mcpSession(e.connect(c, e.registerClient()).AccessToken)
+	call(t, s, "create_app", map[string]any{"app": "rami-salon", "from_example": "booking-uae"})
+	args := map[string]any{"app": "rami-salon", "action": "update", "table": "services", "id": 1, "values": map[string]any{"name": "Saturday route"}}
+	if _, errText := call(t, s, "change_preview_row", args); !strings.Contains(errText, "seed rows") || !strings.Contains(errText, "test_only") {
+		t.Fatalf("refusal: %q", errText)
+	}
+	args["test_only"] = true
+	out, errText := call(t, s, "change_preview_row", args)
+	if errText != "" || !strings.Contains(fmt.Sprint(out["note"]), "This is test data only") {
+		t.Fatalf("test_only: %v %s", out, errText)
 	}
 }

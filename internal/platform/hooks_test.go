@@ -166,7 +166,8 @@ func TestTestRequestAdminChangesPreview(t *testing.T) {
 	if row := r.Admin.Row; row["title"] != "Ship!" || row["seen"] != int64(1) || row["price"] != 12.5 || row["due"] != "2026-12-01 09:30:00" {
 		t.Fatalf("row after insert: %v", row)
 	}
-	if !anyLog(r.Logs, "owner@example.com added notes #1") || !anyLog(r.Logs, "on_admin_change on_change after insert notes #1") {
+	// Logged as the assistant's change, not the owner's.
+	if !anyLog(r.Logs, "assistant@renoxium.test added notes #1") || !anyLog(r.Logs, "on_admin_change on_change after insert notes #1") {
 		t.Fatalf("logs: %s", logText(r))
 	}
 	// An update changes only the given columns, as the pre-filled admin form does.
@@ -197,7 +198,7 @@ func TestTestRequestAdminChangesPreview(t *testing.T) {
 	home, _ := p.TestRequest(ctx, "hooks", platform.TestRequestInput{Path: "/"})
 	var audit []map[string]any
 	json.Unmarshal([]byte(home.Body), &audit)
-	if len(audit) != 4 || audit[1]["line"] != "update | notes #1 | staff@shop.ae | open | done" || audit[3]["line"] != "delete | notes #1 | owner@example.com | done | null" {
+	if len(audit) != 4 || audit[1]["line"] != "update | notes #1 | staff@shop.ae | open | done" || audit[3]["line"] != "delete | notes #1 | assistant@renoxium.test | done | null" {
 		t.Fatalf("preview audit: %s", home.Body)
 	}
 	// Live data is not touched, and live is refused.

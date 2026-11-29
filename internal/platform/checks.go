@@ -97,6 +97,7 @@ func (p *Platform) checkRoutesSeen(ctx context.Context, st *stage, def *appdef.A
 			if strings.HasPrefix(out.contentType, "text/html") {
 				c.Warnings = append(c.Warnings, noValueWarnings(string(out.body))...)
 				c.Warnings = append(c.Warnings, badFormatWarnings(string(out.body))...)
+				c.Warnings = append(c.Warnings, formWarnings(string(out.body))...)
 			}
 			// Another row may fit when this one is not found (a row of a
 			// different table, or one this visitor may not see).
@@ -481,6 +482,57 @@ func checkMissingKeys(ctx context.Context, out result, name string, data any) re
 	}
 	out.warnings = append(out.warnings, c.missing(name, data)...)
 	return out
+}
+
+var (
+	formTagRE   = regexp.MustCompile(`(?is)<form\b[^>]*>`)
+	fileInputRE = regexp.MustCompile(`(?is)<input\b[^>]*\btype\s*=\s*["']?file\b[^>]*>`)
+	attrRE      = func(name string) *regexp.Regexp {
+		return regexp.MustCompile(`(?is)\b` + name + `\s*=\s*["']?([^"'\s>]*)`)
+	}
+	enctypeRE = attrRE("enctype")
+	actionRE  = attrRE("action")
+	methodRE  = attrRE("method")
+)
+
+// formWarnings finds forms whose fields a script would not get the way the
+// page sends them: a post form with enctype multipart/form-data to the
+// app's own route (rayyan-distribution's order form), and a file input
+// without data-rx-upload, whose file never reaches a script.
+func formWarnings(page string) []string {
+	var out []string
+	for _, tag := range formTagRE.FindAllString(page, -1) {
+		enc := enctypeRE.FindStringSubmatch(tag)
+		method := methodRE.FindStringSubmatch(tag)
+		action := actionRE.FindStringSubmatch(tag)
+		target := ""
+		if action != nil {
+			target = action[1]
+		}
+		if enc != nil && strings.EqualFold(enc[1], "multipart/form-data") && method != nil && strings.EqualFold(method[1], "post") &&
+			!strings.HasPrefix(target, "/_rx/") {
+			out = append(out, fmt.Sprintf("a form posting to %q has enctype=\"multipart/form-data\": its text fields reach the script, its files never do. "+
+				"Remove the enctype and upload files with <input type=\"file\" data-rx-upload> and /_rx/upload.js", or(target, "this page")))
+		}
+	}
+	for _, in := range fileInputRE.FindAllString(page, -1) {
+		if !strings.Contains(strings.ToLower(in), "data-rx-upload") {
+			name := attrRE("name").FindStringSubmatch(in)
+			n := "a file input"
+			if name != nil {
+				n = fmt.Sprintf("the file input %q", name[1])
+			}
+			out = append(out, n+" has no data-rx-upload, so its file never reaches a script; add data-rx-upload and <script src=\"/_rx/upload.js\"></script>")
+		}
+	}
+	return out
+}
+
+func or(s, fallback string) string {
+	if s == "" {
+		return fallback
+	}
+	return s
 }
 
 // badFormatWarnings finds Go's mark for a value printed with the wrong verb

@@ -1,9 +1,13 @@
 package platform_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"mime/multipart"
+	"net/http/httptest"
+	"net/url"
 	"regexp"
 	"strings"
 	"testing"
@@ -276,5 +280,172 @@ func TestLogsHaveLocalTime(t *testing.T) {
 	utc, _ := time.Parse(time.RFC3339Nano, events[0].Time)
 	if want := utc.In(time.FixedZone("", 4*3600)).Format("2006-01-02 15:04:05") + " +04:00 Asia/Dubai"; events[0].LocalTime != want {
 		t.Fatalf("local_time %q, want %q", events[0].LocalTime, want)
+	}
+}
+
+// rayyan-distribution's order form was multipart (it had a file input):
+// req.form was empty, the script read shop_id as 0 and answered 403. Its
+// text fields now reach the script, files are dropped with a warning in
+// the log, the checks flag the form, and submit_form {from_page} sends the
+// page's own form (hidden shop_id, selected option, multipart) as a
+// browser does.
+func TestMultipartFormsReachScripts(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "rayyan")
+	def := catalog(t)
+	def.Templates["order"] = `<!doctype html><form method="post" action="/order" enctype="multipart/form-data">
+<input type="hidden" name="shop_id" value="{{.query.shop}}"><select name="product"><option value="1">Water</option><option value="2" selected>Juice</option></select>
+<input name="qty" value="1"><input type="checkbox" name="urgent" value="yes"><input type="file" name="shelf_photo"><button>Save order</button></form>`
+	def.Scripts["save"] = `function handle(req) { if (!Number(req.form.shop_id)) return {status: 403, text: "This shop is not assigned to you today"};
+	  return {text: "order " + req.form.shop_id + " " + req.form.product + " x" + req.form.qty + " urgent=" + (req.form.urgent || "no")} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/order-form", Template: "order"}, appdef.Route{Method: "POST", Path: "/order", Script: "save"})
+	res, err := p.ApplyChange(ctx, "rayyan", def)
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	var flagged []string
+	for _, c := range res.Checks {
+		if c.Route == "GET /order-form" {
+			flagged = c.Warnings
+		}
+	}
+	if got := strings.Join(flagged, " "); !strings.Contains(got, `multipart/form-data`) || !strings.Contains(got, `"shelf_photo" has no data-rx-upload`) {
+		t.Fatalf("checks: %q", flagged)
+	}
+
+	// A browser's multipart post: text fields reach the script.
+	var body bytes.Buffer
+	mw := multipart.NewWriter(&body)
+	mw.WriteField("shop_id", "2")
+	mw.WriteField("product", "1")
+	mw.WriteField("qty", "4")
+	fw, _ := mw.CreateFormFile("shelf_photo", "shelf.jpg")
+	fw.Write([]byte("not really a photo"))
+	mw.Close()
+	r := httptest.NewRequest("POST", "http://rayyan--preview.renoxium.test/order", &body)
+	r.Header.Set("Content-Type", mw.FormDataContentType())
+	r.Header.Set("Origin", "https://rayyan--preview.renoxium.test")
+	w := httptest.NewRecorder()
+	p.ServeApp(w, r)
+	if w.Code != 200 || w.Body.String() != "order 2 1 x4 urgent=no" {
+		t.Fatalf("multipart post: %d %s", w.Code, w.Body.String())
+	}
+	events, _ := p.Logs("rayyan", applog.Filter{Stage: platform.Preview})
+	var warned bool
+	for _, e := range events {
+		warned = warned || strings.Contains(e.Message, "a form sent a file to POST /order (field shelf_photo)")
+	}
+	if !warned {
+		t.Fatal("no warning about the dropped file")
+	}
+
+	// The page's own form, as a browser sends it.
+	sent, err := p.TestRequest(ctx, "rayyan", platform.TestRequestInput{Method: "POST", Path: "/order", FromPage: "/order-form?shop=7", Form: map[string]string{"qty": "3"}})
+	if err != nil || sent.Body != "order 7 2 x3 urgent=no" || !strings.Contains(sent.SentAs, "through the form on /order-form") || !strings.Contains(sent.SentAs, "shelf_photo") {
+		t.Fatalf("from_page: %v %q %q", err, sent.Body, sent.SentAs)
+	}
+	if _, err := p.TestRequest(ctx, "rayyan", platform.TestRequestInput{Method: "POST", Path: "/order", FromPage: "/order-form?shop=7", Form: map[string]string{"shop": "9"}}); err == nil || !strings.Contains(err.Error(), "shop_id, product, qty") {
+		t.Fatalf("unknown field: %v", err)
+	}
+	direct, _ := p.TestRequest(ctx, "rayyan", platform.TestRequestInput{Method: "POST", Path: "/order", Form: map[string]string{"shop_id": "1"}})
+	if !strings.Contains(direct.SentAs, "sent directly") {
+		t.Fatalf("direct: %q", direct.SentAs)
+	}
+}
+
+// Omar, the owner testing as a salesman, checked in on the preview; every
+// change wiped it and the assistant once called it "preserved". Rows a
+// person adds through the preview's own pages are carried into the
+// rebuilt preview data, the change says so, and says when they are gone;
+// the assistant's test rows are not carried.
+func TestOwnersPreviewRowsSurviveChanges(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "omar")
+	def := catalog(t)
+	def.Tables = append(def.Tables, appdef.Table{Name: "visits", Columns: []appdef.Column{{Name: "shop", Type: "text"}}})
+	def.Scripts["checkin"] = `function handle(req) { db.exec("INSERT INTO visits (shop) VALUES (?)", req.form.shop); return {text: "ok"} }`
+	def.Scripts["visits"] = `function handle(req) { return {text: db.query("SELECT shop FROM visits ORDER BY id").map(r => r.shop).join(",")} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/visits", Script: "visits"}, appdef.Route{Method: "POST", Path: "/check-in", Script: "checkin"})
+	if res, err := p.ApplyChange(ctx, "omar", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	host := "omar--preview.renoxium.test"
+	if r := do(t, p, "POST", host, "/check-in", url.Values{"shop": {"Al Noor Grocery"}}); r.status != 200 {
+		t.Fatalf("owner's check-in: %d %s", r.status, r.body)
+	}
+	if r, _ := p.TestRequest(ctx, "omar", platform.TestRequestInput{Method: "POST", Path: "/check-in", Form: map[string]string{"shop": "Test shop"}}); r.Status != 200 {
+		t.Fatalf("test check-in: %d", r.Status)
+	}
+	def.Scripts["checkin"] += "\n// v2"
+	res, err := p.ApplyChange(ctx, "omar", def)
+	if err != nil || !res.OK || !strings.Contains(res.PreviewData, "Kept 1 rows people added while testing on the preview (visits 1)") ||
+		!strings.Contains(res.PreviewData, "The 1 test rows of your tests are gone") {
+		t.Fatalf("change: %v %q", err, res.PreviewData)
+	}
+	if r, _ := p.TestRequest(ctx, "omar", platform.TestRequestInput{Path: "/visits"}); r.Body != "Al Noor Grocery" {
+		t.Fatalf("visits after the change: %q", r.Body)
+	}
+	// A change that drops the table says the row is gone.
+	def.Tables = def.Tables[:len(def.Tables)-1]
+	delete(def.Scripts, "checkin")
+	delete(def.Scripts, "visits")
+	def.Routes = def.Routes[:len(def.Routes)-2]
+	res, _ = p.ApplyChange(ctx, "omar", def)
+	if !strings.Contains(res.PreviewData, "Gone: 1 rows people added while testing") || !strings.Contains(res.PreviewData, "visits#1") {
+		t.Fatalf("dropped table: %q", res.PreviewData)
+	}
+}
+
+// A test order took 2 cartons off warehouse_stock; clear_test_rows removed
+// the order but left 418 instead of 420. It now puts rows a test changed
+// back as they were, unless they changed again since, which it reports.
+func TestClearTestRowsRestoresWhatTestsChanged(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "stock")
+	def := catalog(t)
+	def.Tables = append(def.Tables,
+		appdef.Table{Name: "warehouse_stock", Columns: []appdef.Column{{Name: "item", Type: "text"}, {Name: "cartons", Type: "integer"}}},
+		appdef.Table{Name: "sales", Columns: []appdef.Column{{Name: "item", Type: "text"}, {Name: "qty", Type: "integer"}}})
+	def.Seed["warehouse_stock"] = []map[string]any{{"item": "Water", "cartons": 420}, {"item": "Juice", "cartons": 80}}
+	def.Scripts["sell"] = `function handle(req) { const q = Number(req.form.qty);
+	  db.exec("INSERT INTO sales (item, qty) VALUES (?, ?)", req.form.item, q);
+	  db.exec("UPDATE warehouse_stock SET cartons = cartons - ? WHERE item = ?", q, req.form.item); return {text: "ok"} }`
+	def.Scripts["stock"] = `function handle(req) { return {text: db.query("SELECT item, cartons FROM warehouse_stock ORDER BY id").map(r => r.item + "=" + r.cartons).join(",") + " sales=" + db.query("SELECT count(*) AS n FROM sales")[0].n} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "POST", Path: "/sell", Script: "sell"}, appdef.Route{Method: "GET", Path: "/stock", Script: "stock"})
+	if res, err := p.ApplyChange(ctx, "stock", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	stock := func() string {
+		r, _ := p.TestRequest(ctx, "stock", platform.TestRequestInput{Path: "/stock"})
+		return r.Body
+	}
+	p.TestRequest(ctx, "stock", platform.TestRequestInput{Method: "POST", Path: "/sell", Form: map[string]string{"item": "Water", "qty": "2"}})
+	p.TestRequest(ctx, "stock", platform.TestRequestInput{Method: "POST", Path: "/sell", Form: map[string]string{"item": "Juice", "qty": "5"}})
+	if got := stock(); got != "Water=418,Juice=75 sales=2" {
+		t.Fatalf("after the test orders: %s", got)
+	}
+	// Someone changes the juice row after the test: it is not overwritten.
+	if _, err := p.TestRequest(ctx, "stock", platform.TestRequestInput{Admin: &platform.TestAdminInput{Action: "update", Table: "warehouse_stock", ID: 2,
+		Values: map[string]any{"item": "Juice", "cartons": 60}}}); err != nil {
+		t.Fatal(err)
+	}
+	out, err := p.ClearTestRows(ctx, "stock")
+	if err != nil || out.Restored["warehouse_stock"] != 1 || len(out.NotRestored) != 1 || !strings.Contains(out.NotRestored[0], "warehouse_stock#2 (changed again") {
+		t.Fatalf("clear: %v %+v", err, out)
+	}
+	if got := stock(); got != "Water=420,Juice=60 sales=0" {
+		t.Fatalf("after clearing: %s", got)
+	}
+	// change_preview_row is logged as the assistant's change.
+	events, _ := p.Logs("stock", applog.Filter{Stage: platform.Preview})
+	var byAssistant bool
+	for _, e := range events {
+		byAssistant = byAssistant || strings.Contains(e.Message, "assistant@renoxium.test changed warehouse_stock #2")
+	}
+	if !byAssistant {
+		t.Fatal("change_preview_row is not logged as the assistant's")
 	}
 }

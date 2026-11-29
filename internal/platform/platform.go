@@ -220,7 +220,9 @@ type ApplyResult struct {
 	Warnings   []string `json:"warnings,omitempty" jsonschema:"parts of the definition saved as written that will not work for visitors, although the checks pass; fix them before telling the user the feature works"`
 	Removed    []string `json:"removed,omitempty" jsonschema:"what the version before had and this one does not (routes, templates, scripts, element ids, form targets, script functions); if the user did not ask for that, put it back, else tell them"`
 	Note       string   `json:"note,omitempty"`
-	Checks     []Check  `json:"checks,omitempty" jsonschema:"result of rendering every GET route on preview: parameters filled from preview rows, signed-in routes as a visitor"`
+	// PreviewData says what the rebuild did to data people added on the preview.
+	PreviewData string  `json:"preview_data,omitempty" jsonschema:"what this change did to the preview's data: rows people added while testing that were kept or are gone; repeat what it says, never claim more was kept"`
+	Checks      []Check `json:"checks,omitempty" jsonschema:"result of rendering every GET route on preview: parameters filled from preview rows, signed-in routes as a visitor"`
 	// OwnerActions are steps only the owner can take before http.fetch works.
 	OwnerActions []string `json:"owner_actions,omitempty" jsonschema:"steps only the owner can take, signed in to Renoxium (allow hosts, enter API keys, turn on test calls for the preview). Tell the user all of them now, in this reply, each with its full link, before testing or saying the feature works"`
 }
@@ -373,6 +375,9 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		return nil, err
 	}
 	if err := pl.initTestRows(); err != nil {
+		return nil, err
+	}
+	if err := pl.initOwnerRows(); err != nil {
 		return nil, err
 	}
 	if err := pl.ensureLimitTable(); err != nil {
@@ -623,7 +628,7 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	emptySeeds := emptySeedWarnings(def) // before the preview is seeded from def
 
 	// Build the preview database first; a failed migration leaves no new version.
-	migrations, problem, err := p.rebuildPreview(name, def)
+	migrations, carry, problem, err := p.rebuildPreview(name, def)
 	if err != nil {
 		return ApplyResult{}, err
 	}
@@ -662,6 +667,7 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	res.Warnings = append(res.Warnings, unusedTemplateWarnings(prev, def, seen)...)
 	res.Warnings = append(res.Warnings, p.browserChecks(ctx, st, prev, def)...)
 	res.Removed = removedParts(prev, def)
+	res.PreviewData = carry.Sentence()
 	for _, problem := range checkSitemap(ctx, st) {
 		res.Checks = append(res.Checks, Check{Route: "GET " + SitemapPath, Status: http.StatusInternalServerError, Error: problem})
 	}
@@ -690,15 +696,17 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 // rebuildPreview replaces an app's preview data with a copy of live data
 // (or an empty database before the first publish) migrated to def, seed rows
 // included. problem explains a failed migration. The caller holds p.change.
-func (p *Platform) rebuildPreview(name string, def *appdef.App) (migrations []string, problem string, err error) {
+func (p *Platform) rebuildPreview(name string, def *appdef.App) (migrations []string, carry PreviewCarry, problem string, err error) {
 	p.dropStage(name, Preview)
+	carry.UnsavedEdits = len(p.UnsavedPreviewChanges(name))
+	p.db.QueryRow(`SELECT count(*) FROM test_rows WHERE app = ? AND tbl != ?`, name, visitorsTable).Scan(&carry.TestRowsGone)
 	p.DiscardPreviewChanges(name) // the preview's own edits go with its data
 	p.forgetTestRows(name)
 	p.dropTestSessions(name)
 	// Preview uploads belong to the throwaway preview data; they are never
 	// copied to or from live.
 	if err := p.dropPrivateFiles(name, Preview); err != nil {
-		return nil, "", err
+		return nil, carry, "", err
 	}
 	prev := p.dbPath(name, Preview)
 	// People testing the preview (the owner signed in as a salesman, test
@@ -712,22 +720,28 @@ func (p *Platform) rebuildPreview(name string, def *appdef.App) (migrations []st
 			return strings.HasPrefix(email, "check-") && strings.HasSuffix(email, "@example.com")
 		})
 	}
+	var owned []tenantdb.SavedRow
+	if !p.IsDemo(name) {
+		owned = p.savedOwnerRows(name, prev)
+	}
 	for _, suffix := range []string{"", "-wal", "-shm"} {
 		os.Remove(prev + suffix)
 	}
 	if _, err := os.Stat(p.dbPath(name, Live)); err == nil {
+		carry.FromLive = true
 		if err := tenantdb.Snapshot(p.dbPath(name, Live), prev); err != nil {
-			return nil, "", fmt.Errorf("copy live data to preview: %w", err)
+			return nil, carry, "", fmt.Errorf("copy live data to preview: %w", err)
 		}
 	}
 	migrations, err = tenantdb.Migrate(prev, def.Tables, def.Seed)
 	if err != nil {
-		return nil, "database migration failed on preview: " + err.Error(), nil
+		return nil, carry, "database migration failed on preview: " + err.Error(), nil
 	}
 	if err := tenantdb.RestoreVisitors(prev, visitors); err != nil {
 		slog.Warn("keep preview visitors", "app", name, "err", err) // they sign in again
 	}
-	return migrations, "", nil
+	p.restoreOwnerRows(name, prev, owned, &carry)
+	return migrations, carry, "", nil
 }
 
 // Publish makes a stored version live. version 0 means the current preview

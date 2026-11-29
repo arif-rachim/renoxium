@@ -42,17 +42,18 @@ How to work:
    business, settings, rows, check: true}: one call makes the app with the user's data and checks its home page.
    If none fits, write a definition from scratch (get_example with reference_only true; start from tasks or catalog),
    using the built-in visitor accounts, payments and emails.
-4. Changing an app: read the reference once (get_example with reference_only true: its core and an index; ask for
-   the parts you need with reference_parts) and the definition in parts
-   (get_app_outline, get_app_parts); change it with edit_app or patch_app (apply_change only for a definition
-   written from scratch). Brand colour, font and logo go in the settings row; restyle in css_extra, not css.
-   Data the owner wants live (services, staff, prices, photos) goes in seed rows; change_preview_row is test data.
+4. Changing an app: read the reference once (get_example reference_only: a core and an index of reference_parts)
+   and the definition in parts (get_app_outline, get_app_parts); change it with edit_app or patch_app (apply_change
+   only for a definition written from scratch). Brand colour, font and logo go in the settings row; restyle in
+   css_extra. Data the owner wants live (services, staff, prices, photos) goes in seed rows, not change_preview_row.
    A photo attached in the chat goes to upload_file as file, never as base64. Do not search for or show web images.
 5. Changes reach only the private preview: show the user its preview_url. Test with view_page, submit_form
-   (follow_redirects true) and screenshot_preview (create_test_visitor for signed-in pages); read get_logs when
-   something is wrong. Never say something works while warnings, page_checks, a script error in browser_log,
-   blocked_hosts, owner_actions or a simulated payment say otherwise. When done testing, call clear_test_rows, so
-   your test orders and visits do not get in the owner's way.
+   (from_page, follow_redirects) and screenshot_preview (create_test_visitor for signed-in pages); read get_logs when
+   something is wrong. Never say something works while warnings, page_checks, a script error, blocked_hosts,
+   owner_actions or a simulated payment say otherwise. When done testing, call clear_test_rows. After a change, tell
+   the user what preview_data says about their test data; never claim more was kept. A preview sign-in code is in
+   get_logs {kind: "codes"}. When the owner says they changed data in the admin panel, read get_app_outline's
+   unsaved_preview_changes before answering.
 6. Tell the user every owner_actions step and get_app's payments note at once. Write each link the user must open as
    a full URL. Name the app in every summary, so a new chat can go on.
 7. publish, rename_app and delete_app change nothing: they return confirm_url, and only the user, signed in to
@@ -738,9 +739,10 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		AsVisitor string            `json:"as_visitor,omitempty" jsonschema:"send the form signed in as the preview visitor with this email or WhatsApp number (see create_test_visitor)"`
 		Session   string            `json:"session,omitempty" jsonschema:"name of a cookie jar kept between calls for an hour, e.g. s1, as a browser keeps cookies between pages"`
 		Follow    bool              `json:"follow_redirects,omitempty" jsonschema:"follow the redirect after the form (up to 8) within the preview, as a browser does; the answer is the page the visitor lands on"`
+		FromPage  string            `json:"from_page,omitempty" jsonschema:"the page the form is on, e.g. /my-route?shop=2: the page is loaded (as as_visitor, in session) and its form that posts to path is sent the way a browser sends it, with its hidden fields, selected options and encoding; form then only sets the fields a visitor types. This is the test that matches a real browser"`
 	}
 	addTool(s, &mcp.Tool{Name: "submit_form", Title: toolAnnotations["submit_form"].Title, Annotations: toolAnnotations["submit_form"], InputSchema: inputSchema[formIn](),
-		Description: "Fill in and send one form of the user's own app website on its private preview, as a visitor would (an order, a booking, a contact form), and return the answer: status, redirect, page and the app's log. Use it to check that a form you built works. The form can add, change or delete preview data, as it does for visitors; the preview data is discarded on the next change and nothing on the live site is modified."},
+		Description: "Fill in and send one form of the user's own app website on its private preview, as a visitor would (an order, a booking, a contact form), and return the answer: status, redirect, page and the app's log. Use it to check that a form you built works, with from_page set to the page the form is on: then the page's own form is sent the way a browser sends it (its hidden fields, selected options and encoding), which is the test that matches a real visitor. Without from_page the fields are sent directly, which does not prove the page's form works. The form can add, change or delete preview data, as it does for visitors; the preview data is discarded on the next change and nothing on the live site is modified."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in formIn) (*mcp.CallToolResult, platform.TestResponse, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.TestResponse{}, err
@@ -752,7 +754,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 			if in.JSON != nil {
 				body = map[string]any(in.JSON)
 			}
-			res, err := p.TestRequest(ctx, in.App, platform.TestRequestInput{Method: "POST", Path: in.Path, Form: in.Form, JSON: body,
+			res, err := p.TestRequest(ctx, in.App, platform.TestRequestInput{Method: "POST", Path: in.Path, Form: in.Form, JSON: body, FromPage: in.FromPage,
 				UserEmail: in.AsVisitor, Session: in.Session, Follow: in.Follow})
 			return nil, res, err
 		})
@@ -782,7 +784,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		platform.TestVisitorInput
 	}
 	addTool(s, &mcp.Tool{Name: "create_test_visitor", Title: toolAnnotations["create_test_visitor"].Title, Annotations: toolAnnotations["create_test_visitor"],
-		Description: "Add a confirmed visitor account without a password to the app's private preview, to test pages that need a signed-in visitor: then call view_page, submit_form (or screenshot_preview) with as_visitor set to its email. Only the preview changes; the preview keeps its visitors (and their sign-ins) across changes; the visitor never reaches the live site. Returns the existing visitor when the email or phone is already in the preview."},
+		Description: "Add a confirmed visitor account without a password to the app's private preview, to test pages that need a signed-in visitor: then call view_page, submit_form (or screenshot_preview) with as_visitor set to its email. Only the preview changes; the preview keeps its visitors (and their sign-ins) across changes; the visitor never reaches the live site. Returns the existing visitor when the email or phone is already in the preview. The preview sends no WhatsApp or email: when someone signs in on the preview and asks for their code, it is in get_logs {kind: \"codes\"}."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in visitorIn) (*mcp.CallToolResult, platform.TestVisitor, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.TestVisitor{}, err
@@ -846,14 +848,26 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 	type rowIn struct {
 		App string `json:"app" jsonschema:"name of one of the signed-in user's apps, as list_apps returns it"`
 		platform.TestAdminInput
+		TestOnly bool `json:"test_only,omitempty" jsonschema:"true to change a table that has seed rows (services, staff, routes, the settings row) only to test something, such as on_admin_change; data the owner wants goes in seed rows instead"`
 	}
 	addTool(s, &mcp.Tool{Name: "change_preview_row", Title: toolAnnotations["change_preview_row"].Title, Annotations: toolAnnotations["change_preview_row"], InputSchema: inputSchema[rowIn](),
-		Description: "For test data only: business data the owner wants live (services, staff, prices, photos, settings) goes into the definition's seed rows with edit_app or patch_app, never only here, because publish does not take preview rows. Add, change or delete one row of the app's private preview database as the owner would in the admin panel (with the admin panel's checks), then run the app's on_admin_change script, to test it. Only the preview changes; its data is discarded on the next change and nothing on the live site is modified. Returns the script's answer, the row after the change and the log."},
+		Description: "For test data only: business data the owner wants live (services, staff, prices, photos, settings) goes into the definition's seed rows with edit_app or patch_app, never only here, because publish does not take preview rows; on a table with seed rows it is refused unless test_only is true. Add, change or delete one row of the app's private preview database as the owner would in the admin panel (with the admin panel's checks), then run the app's on_admin_change script, to test it. Only the preview changes; its data is discarded on the next change and nothing on the live site is modified. Returns the script's answer, the row after the change and the log."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in rowIn) (*mcp.CallToolResult, platform.TestResponse, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.TestResponse{}, err
 			}
+			// Seed tables hold what the owner wants live: a change made only
+			// here was told to the owner as done (rayyan-distribution v11).
+			business := p.IsBusinessTable(in.App, in.Table)
+			if business && !in.TestOnly {
+				return nil, platform.TestResponse{}, fmt.Errorf("%s has seed rows in the app's definition: data the owner wants (services, staff, routes, prices, photos, settings) "+
+					"goes in the seed rows with edit_app or patch_app; change_preview_row only changes the preview's test data, which publish does not take and the next change replaces. "+
+					"To change it only to test something (e.g. on_admin_change), call change_preview_row again with test_only: true", in.Table)
+			}
 			res, err := p.TestRequest(ctx, in.App, platform.TestRequestInput{Admin: &in.TestAdminInput})
+			if business {
+				res.Note = platform.TestOnlyNote
+			}
 			return nil, res, err
 		})
 

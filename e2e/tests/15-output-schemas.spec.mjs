@@ -48,8 +48,8 @@ test('structured results match the declared output schemas', async ({ browser })
     await call('try_scheduled_jobs', { app });
     await call('get_logs', { app });
     if (ex === 'booking-uae') {
-      await call('change_preview_row', { app, action: 'update', table: 'services', id: 1, values: { name: 'Changed' } });
-      await call('change_preview_row', { app, action: 'delete', table: 'staff', id: 1 });
+      await call('change_preview_row', { app, test_only: true, action: 'update', table: 'services', id: 1, values: { name: 'Changed' } });
+      await call('change_preview_row', { app, test_only: true, action: 'delete', table: 'staff', id: 1 });
       await call('publish', { app });
       await call('publish', { app, discard_preview_changes: true });
       const v = await call('create_test_visitor', { app, name: 'Test Visitor' });
@@ -58,7 +58,7 @@ test('structured results match the declared output schemas', async ({ browser })
       const file = await call('upload_file', { app, data_base64: PNG });
       await call('clear_test_rows', { app });
       // Every optional part of the outline at once: a file used by a preview row, unsaved preview rows.
-      await call('change_preview_row', { app, action: 'update', table: 'services', id: 2, values: { image: file.url } });
+      await call('change_preview_row', { app, test_only: true, action: 'update', table: 'services', id: 2, values: { image: file.url } });
       await call('get_app', { app });
       const outline = await call('get_app_outline', { app });
       expect(outline.files?.[0]?.used_in?.length, 'outline lists the file use').toBeGreaterThan(0);

@@ -2,7 +2,9 @@ package tenantdb
 
 import (
 	"database/sql"
+	"fmt"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -114,4 +116,118 @@ func RestoreVisitors(path string, visitors []Visitor) error {
 		}
 	}
 	return tx.Commit()
+}
+
+// SavedRow is one row carried from one preview database to the next.
+type SavedRow struct {
+	Table  string
+	ID     int64
+	Values map[string]any
+}
+
+// SaveRows reads the rows with the given ids (by table) from the database
+// at path. Rows that are gone are skipped.
+func SaveRows(path string, ids map[string][]int64) ([]SavedRow, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	if _, err := os.Stat(path); err != nil {
+		return nil, nil
+	}
+	db, err := openAdmin(path)
+	if err != nil {
+		return nil, err
+	}
+	defer db.Close()
+	var out []SavedRow
+	for table, list := range ids {
+		for _, id := range list {
+			rows, err := db.Query(`SELECT * FROM "`+strings.ReplaceAll(table, `"`, ``)+`" WHERE id = ?`, id)
+			if err != nil {
+				break // the table is gone
+			}
+			cols, _ := rows.Columns()
+			if rows.Next() {
+				vals := make([]any, len(cols))
+				ptrs := make([]any, len(cols))
+				for i := range vals {
+					ptrs[i] = &vals[i]
+				}
+				if rows.Scan(ptrs...) == nil {
+					r := SavedRow{Table: table, ID: id, Values: map[string]any{}}
+					for i, c := range cols {
+						if b, ok := vals[i].([]byte); ok {
+							vals[i] = string(b)
+						}
+						r.Values[c] = vals[i]
+					}
+					out = append(out, r)
+				}
+			}
+			rows.Close()
+		}
+	}
+	return out, nil
+}
+
+// RestoreRows puts saved rows into the database at path, migrated already:
+// only into tables that still exist and only columns they still have, with
+// the same id when it is free. It returns the new id of each row kept, and
+// why each other row was not.
+func RestoreRows(path string, rows []SavedRow) (kept map[string]map[int64]int64, lost []string, err error) {
+	kept = map[string]map[int64]int64{}
+	if len(rows) == 0 {
+		return kept, nil, nil
+	}
+	db, err := openAdmin(path)
+	if err != nil {
+		return kept, nil, err
+	}
+	defer db.Close()
+	columns := map[string]map[string]bool{}
+	for _, r := range rows {
+		if _, ok := columns[r.Table]; ok {
+			continue
+		}
+		cs := map[string]bool{}
+		if res, err := db.Query(`SELECT name FROM pragma_table_info(?)`, r.Table); err == nil {
+			for res.Next() {
+				var n string
+				res.Scan(&n)
+				cs[n] = true
+			}
+			res.Close()
+		}
+		columns[r.Table] = cs
+	}
+	for _, r := range rows {
+		cs := columns[r.Table]
+		if len(cs) == 0 {
+			lost = append(lost, fmt.Sprintf("%s#%d (the table is gone)", r.Table, r.ID))
+			continue
+		}
+		var taken int
+		db.QueryRow(`SELECT count(*) FROM "`+r.Table+`" WHERE id = ?`, r.ID).Scan(&taken)
+		var names, marks []string
+		var args []any
+		for c, v := range r.Values {
+			if !cs[c] || (c == "id" && taken > 0) {
+				continue
+			}
+			names = append(names, `"`+c+`"`)
+			marks = append(marks, "?")
+			args = append(args, v)
+		}
+		res, err := db.Exec(`INSERT INTO "`+r.Table+`" (`+strings.Join(names, ", ")+`) VALUES (`+strings.Join(marks, ", ")+`)`, args...)
+		if err != nil {
+			lost = append(lost, fmt.Sprintf("%s#%d (%v)", r.Table, r.ID, err))
+			continue
+		}
+		id, _ := res.LastInsertId()
+		if kept[r.Table] == nil {
+			kept[r.Table] = map[int64]int64{}
+		}
+		kept[r.Table][r.ID] = id
+	}
+	return kept, lost, nil
 }

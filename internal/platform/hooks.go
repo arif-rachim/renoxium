@@ -166,7 +166,7 @@ type TestAdminInput struct {
 	Table  string         `json:"table" jsonschema:"the preview table to change"`
 	ID     int64          `json:"id,omitempty" jsonschema:"row id, for update and delete"`
 	Values map[string]any `json:"values,omitempty" jsonschema:"column values; on update, columns left out keep their current value, as in the admin panel form"`
-	By     string         `json:"by,omitempty" jsonschema:"email of the owner or staff member, given to the script as req.body.by; default owner@example.com"`
+	By     string         `json:"by,omitempty" jsonschema:"email of the owner or staff member, given to the script as req.body.by; default assistant@renoxium.test, so the log shows the change as the assistant's, not the owner's"`
 }
 
 // TestAdminResult is the row after a test_request admin change.
@@ -190,7 +190,7 @@ func (p *Platform) testAdmin(ctx context.Context, app, stageName string, in Test
 	}
 	by := in.By
 	if by == "" {
-		by = "owner@example.com"
+		by = "assistant@renoxium.test" // the log tells the assistant's changes from the owner's
 	}
 	values := map[string]string{}
 	switch in.Action {
