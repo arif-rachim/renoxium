@@ -503,7 +503,7 @@ type Patch struct {
 	Jobs            []appdef.Job                `json:"jobs,omitempty" jsonschema:"if set, replaces the whole job list"`
 	Hosts           []appdef.Host               `json:"hosts,omitempty" jsonschema:"if set, replaces the whole host list"`
 	Secrets         []appdef.Secret             `json:"secrets,omitempty" jsonschema:"if set, replaces the whole secret list"`
-	Tables          []appdef.Table              `json:"tables,omitempty" jsonschema:"tables to add, or columns to add to existing tables (matched by name); existing columns are kept, and a calendar given here replaces the table's calendar"`
+	Tables          []appdef.Table              `json:"tables,omitempty" jsonschema:"tables to add, or columns to add to existing tables (matched by name); for an existing column, label, help, options and ref are changed, while a change of its type, required or unique cannot be applied to the data and is listed in warnings; a calendar given here replaces the table's calendar"`
 	Seed            map[string][]map[string]any `json:"seed,omitempty" jsonschema:"seed rows for new tables, by table name"`
 	Lib             map[string]string           `json:"lib,omitempty" jsonschema:"lib entries (shared script code) to add or replace, by name"`
 	DeleteLib       []string                    `json:"delete_lib,omitempty" jsonschema:"names of lib entries to remove"`
@@ -595,8 +595,34 @@ func (p *Platform) ApplyPatch(ctx context.Context, app string, patch Patch) (App
 			}
 			for _, c := range t.Columns {
 				exists := false
-				for _, old := range def.Tables[i].Columns {
-					exists = exists || old.Name == c.Name
+				for j := range def.Tables[i].Columns {
+					old := &def.Tables[i].Columns[j]
+					if old.Name != c.Name {
+						continue
+					}
+					exists = true
+					// What the admin panel shows changes freely; the column's
+					// type and constraints are checked by ApplyChange, which
+					// says when they cannot change.
+					if c.Label != "" {
+						old.Label = c.Label
+					}
+					if c.Help != "" {
+						old.Help = c.Help
+					}
+					if c.Options != nil {
+						old.Options = c.Options
+					}
+					if c.Ref != "" {
+						old.Ref = c.Ref
+					}
+					if c.RefLabel != "" {
+						old.RefLabel = c.RefLabel
+					}
+					if c.Type != "" {
+						old.Type = c.Type
+					}
+					old.Required, old.Unique = old.Required || c.Required, old.Unique || c.Unique
 				}
 				if !exists {
 					def.Tables[i].Columns = append(def.Tables[i].Columns, c)

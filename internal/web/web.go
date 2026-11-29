@@ -1158,6 +1158,8 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <p>Your agent asked to make version {{.Version}} of <strong>{{.Info.App}}</strong> live at <a href="{{.Info.LiveURL}}">{{.Info.LiveURL}}</a>.</p>
 <p class="muted">Live now: {{if .Info.LiveVersion}}version {{.Info.LiveVersion}}{{else}}nothing yet{{end}}. <a href="/apps/{{.Info.App}}/preview">Check the preview</a> first if you have not.</p>
 <p class="muted">Live data is backed up before the change.</p>
+{{with .Public}}<div class="flash" role="status"><p><strong>Anyone can see this without signing in:</strong></p><ul>{{range .}}<li>{{.}}</li>{{end}}</ul><p class="muted">If a table should stay private (stock, customers, staff, orders), ask your assistant to put that page behind sign-in before you publish.</p></div>{{end}}
+{{with .Starting}}<p class="flash" role="status"><strong>The live site starts with these rows:</strong> {{.}}. Made-up examples (test orders, visits) would go live too; ask your assistant to remove them first.</p>{{end}}
 {{with .Unsaved}}<p class="flash bad" role="status"><strong>Not in this version:</strong> these rows were changed only in the preview's test data and will not go live: {{.}}. Ask your assistant to save them in the app first.</p>{{end}}
 {{if .Plan.Ready}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="version" value="{{.Version}}">
 <button>{{if .Rollback}}Roll back{{else}}Publish{{end}}</button>{{else}}<p class="flash" role="status">Before it goes live, choose how this app is paid for.</p>
@@ -1476,6 +1478,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{else if eq .Input "file"}}{{if .OwnerOnly}}<p id="f-{{.Name}}" class="muted">{{if .FileName}}A document is attached. Only the app's owner can open it.{{else if .Value}}The file was deleted.{{else}}No file.{{end}}</p>
 {{else}}<input type="hidden" name="{{.Name}}" value="{{.Value}}">{{if .Value}}{{if .FileName}}<p id="f-{{.Name}}"><a href="/apps/{{$.App}}/files/{{.Value}}" target="_blank" rel="noopener noreferrer">{{.FileName}}</a></p>
 <label class="check"><input type="checkbox" name="{{.Name}}__delete" value="1"> Delete this file</label>{{else}}<p id="f-{{.Name}}" class="muted">The file was deleted.</p>{{end}}{{else}}<p id="f-{{.Name}}" class="muted">No file. Visitors upload files on the app.</p>{{end}}{{end}}
+{{else if eq .Input "refselect"}}<select id="f-{{.Name}}" name="{{.Name}}"{{if .Required}} required{{end}}>{{if not .Required}}<option value=""></option>{{end}}{{$v := .Value}}{{range .Choices}}<option value="{{.ID}}"{{if eq (printf "%d" .ID) $v}} selected{{end}}>{{.Label}}</option>{{end}}</select>
 {{else if eq .Input "select"}}<select id="f-{{.Name}}" name="{{.Name}}"{{if .Required}} required{{end}}>{{if not .Required}}<option value=""></option>{{end}}{{$v := .Value}}{{range .Options}}<option{{if eq . $v}} selected{{end}}>{{.}}</option>{{end}}</select>
 {{else if eq .Input "textarea"}}<textarea id="f-{{.Name}}" name="{{.Name}}"{{if eq .Type "json"}} class="json"{{end}}{{if .Required}} required{{end}}>{{.Value}}</textarea>
 {{else}}<input id="f-{{.Name}}" name="{{.Name}}" type="{{.Input}}" value="{{.Value}}"{{if eq .Type "real"}} step="any"{{end}}{{if eq .Type "integer"}} step="1"{{end}}{{if .Required}} required{{end}}>{{end}}{{end}}

@@ -166,3 +166,53 @@ func (p *Platform) LastChange(app string) *ChangeSummary {
 	p.db.QueryRow(`SELECT created_at FROM versions WHERE app = ? AND n = ?`, app, n).Scan(&out.SavedAt)
 	return out
 }
+
+// keepColumnSchema puts back the type, required and unique of existing
+// columns that def changed: the preview and live databases only ever add
+// columns, so such a change would be stored in the definition while the
+// data keeps the old one. Each is said in a warning; nothing is dropped
+// silently (v38 and v39 of rayyan-distribution changed labels that a patch
+// never applied, and nobody was told).
+func keepColumnSchema(prev, def *appdef.App) []string {
+	if prev == nil {
+		return nil
+	}
+	old := map[string]map[string]appdef.Column{}
+	for _, t := range prev.Tables {
+		m := map[string]appdef.Column{}
+		for _, c := range t.Columns {
+			m[c.Name] = c
+		}
+		old[t.Name] = m
+	}
+	var out []string
+	for i := range def.Tables {
+		t := &def.Tables[i]
+		for j := range t.Columns {
+			c := &t.Columns[j]
+			was, ok := old[t.Name][c.Name]
+			if !ok {
+				continue
+			}
+			var what []string
+			if c.Type != was.Type {
+				what = append(what, fmt.Sprintf("type %s -> %s", was.Type, c.Type))
+				c.Type = was.Type
+			}
+			if c.Required != was.Required {
+				what = append(what, fmt.Sprintf("required %v -> %v", was.Required, c.Required))
+				c.Required = was.Required
+			}
+			if c.Unique != was.Unique {
+				what = append(what, fmt.Sprintf("unique %v -> %v", was.Unique, c.Unique))
+				c.Unique = was.Unique
+			}
+			if len(what) > 0 {
+				out = append(out, fmt.Sprintf("column %s.%s: %s not applied: the data cannot change an existing column (changes only add columns); "+
+					"it stays %s. To change it, add a new column (and stop using this one, e.g. with a label saying so)", t.Name, c.Name,
+					strings.Join(what, ", "), was.Type))
+			}
+		}
+	}
+	return out
+}

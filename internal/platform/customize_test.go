@@ -449,3 +449,90 @@ func TestClearTestRowsRestoresWhatTestsChanged(t *testing.T) {
 		t.Fatal("change_preview_row is not logged as the assistant's")
 	}
 }
+
+// patch_app dropped new labels of existing columns without a word, and the
+// assistant told the owner they were relabelled. Labels, help and options
+// of existing columns now apply; a type or constraint change, which the
+// data cannot follow, is kept as it was and said in warnings.
+func TestPatchChangesExistingColumns(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "labels")
+	if res, err := p.ApplyChange(ctx, "labels", catalog(t)); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	res, err := p.ApplyPatch(ctx, "labels", platform.Patch{Tables: []appdef.Table{{Name: "orders", Columns: []appdef.Column{
+		{Name: "product_id", Type: "integer", Label: "Legacy salesman number - DO NOT USE", Help: "Kept for old rows"}}}}})
+	if err != nil || !res.OK || len(res.Warnings) != 0 {
+		t.Fatalf("label patch: %v %+v %q", err, res.Problems, res.Warnings)
+	}
+	def, _, _ := p.Definition("labels", 0)
+	var got appdef.Column
+	for _, tb := range def.Tables {
+		for _, c := range tb.Columns {
+			if tb.Name == "orders" && c.Name == "product_id" {
+				got = c
+			}
+		}
+	}
+	if got.Label != "Legacy salesman number - DO NOT USE" || got.Help != "Kept for old rows" || got.Type != "integer" {
+		t.Fatalf("column after the patch: %+v", got)
+	}
+	res, _ = p.ApplyPatch(ctx, "labels", platform.Patch{Tables: []appdef.Table{{Name: "orders", Columns: []appdef.Column{
+		{Name: "product_id", Type: "text", Required: true}}}}})
+	if len(res.Warnings) == 0 || !strings.Contains(res.Warnings[0], "column orders.product_id: type integer -> text") {
+		t.Fatalf("type change: %q", res.Warnings)
+	}
+	def, _, _ = p.Definition("labels", 0)
+	for _, tb := range def.Tables {
+		for _, c := range tb.Columns {
+			if tb.Name == "orders" && c.Name == "product_id" && c.Type != "integer" {
+				t.Fatal("the stored definition took the type change")
+			}
+		}
+	}
+}
+
+// rayyan-distribution's public home page showed stock, shops and deliveries
+// to anyone, and nothing pointed it out. A change lists the pages a
+// signed-out visitor can open that read tables (through lib functions too);
+// pages behind sign-in are not listed.
+func TestPublicDataIsListed(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "pub")
+	def := catalog(t)
+	def.Tables = append(def.Tables, appdef.Table{Name: "warehouse_stock", Columns: []appdef.Column{{Name: "cartons", Type: "integer"}}})
+	def.Lib = map[string]string{"stock": "function stockLeft() { return db.query(\"SELECT sum(cartons) AS n FROM warehouse_stock\")[0].n }"}
+	def.Scripts["dash"] = `function handle(req) { return {text: "stock " + stockLeft() + " " + db.query("SELECT count(*) AS n FROM orders o JOIN products p ON p.id = o.product_id")[0].n} }`
+	def.Scripts["mine"] = `function handle(req) { return {json: db.query("SELECT * FROM orders")} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/dash", Script: "dash"}, appdef.Route{Method: "GET", Path: "/mine", Script: "mine", Auth: "user"})
+	res, err := p.ApplyChange(ctx, "pub", def)
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	var dash, mine bool
+	for _, r := range res.PublicData {
+		if r.Route == "GET /dash" && strings.Join(r.Tables, ",") == "orders,products,warehouse_stock" {
+			dash = true
+		}
+		mine = mine || r.Route == "GET /mine"
+	}
+	if !dash || mine || res.PublicDataNote == "" {
+		t.Fatalf("public data: %+v", res.PublicData)
+	}
+	// Starting rows on a first publish.
+	if rows := p.StartingRows("pub", 0); rows["products"] == 0 {
+		t.Fatalf("starting rows: %v", rows)
+	}
+}
+
+// An approval in the admin panel's preview data whose on_admin_change made
+// rows is not carried over a change (it is the owner's business data, which
+// belongs in seed rows): the change says those rows are gone too.
+func TestPreviewDataSaysAdminHookRowsGo(t *testing.T) {
+	c := platform.PreviewCarry{UnsavedEdits: 1}
+	if s := c.Sentence(); !strings.Contains(s, "any rows their on_admin_change made") {
+		t.Fatalf("sentence: %s", s)
+	}
+}

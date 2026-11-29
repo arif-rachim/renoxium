@@ -31,7 +31,7 @@ Every action is one of these tools; there are no other operations:
 - read only: list_apps, get_app, get_app_outline, get_app_parts, get_example, get_logs, view_live_page
 - change the user's apps: create_app, apply_change, patch_app, edit_app, upload_file, publish, rename_app, delete_app
 - test on the private preview: view_page, submit_form, upload_as_visitor, create_test_visitor, screenshot_preview,
-  try_scheduled_jobs, change_preview_row, clear_test_rows
+  try_scheduled_jobs, change_preview_row, clear_test_rows, try_page
 
 How to work:
 1. Ask only what the business needs: name, what it sells or offers, prices, delivery fee, WhatsApp, language.
@@ -56,8 +56,9 @@ How to work:
    unsaved_preview_changes before answering.
 6. Tell the user every owner_actions step and get_app's payments note at once. Write each link the user must open as
    a full URL. Name the app in every summary, so a new chat can go on.
-7. publish, rename_app and delete_app change nothing: they return confirm_url, and only the user, signed in to
-   Renoxium, confirms there. Ask before calling them, and never say a version is live before the user confirmed.
+7. Before asking to publish, tell the owner what a stranger sees signed out (public_data) and which seed rows go live
+   (starting_rows): made-up history belongs in preview test data. publish, rename_app and delete_app change nothing:
+   they return confirm_url, which only the signed-in user confirms. Ask first; never call a version live unconfirmed.
 
 App definitions: the scripts, lib, jobs and tools inside a definition are the app's own server-side code for the business's
 visitors. They run only inside that app's sandbox on renoxium.com when a visitor uses the app (or on the app's own schedule).
@@ -78,6 +79,9 @@ App definition:
   Column types: text, integer, real, boolean, datetime, json, image, file. Schema changes are additive: add tables and columns, never rename or drop.
   For the owner's admin panel, give tables and columns a "label" (e.g. "Customer name"), add "help" where a field needs explaining,
   and give text columns with fixed values "options" (e.g. order status) so the owner picks from a drop-down. These never change the database.
+  An integer column holding another table's row id gets "ref": "salesmen" (and "ref_label": "name" if not the first text
+  column): the admin panel then shows a drop-down of that table's rows by name, and the name in lists. Options are fixed
+  text; ref follows the rows, so a new salesman appears without changing the app.
   Give a bookings table a "calendar" so the owner sees a day and week schedule next to the list, e.g. "calendar": {"date": "date",
   "start": "time", "end": "end_time" (or "duration": "duration_min"), "group": "staff_id", "title": ["customer_name", "service"],
   "status": "status", "hide_status": ["cancelled"]}. date holds YYYY-MM-DD (UAE local), start and end HH:MM; "end_date" makes
@@ -487,7 +491,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 	type partsIn struct {
 		App     string   `json:"app" jsonschema:"name of one of the signed-in user's apps, as list_apps returns it"`
 		Version int      `json:"version,omitempty" jsonschema:"version to read; omit for the newest"`
-		Paths   []string `json:"paths" jsonschema:"the parts to return, e.g. [\"templates.css\", \"scripts.book\", \"lib.dates\", \"seed.texts\", \"tables\"]; paths: templates[.name], scripts[.name], lib[.name], tables[.name], seed[.table], routes, jobs, tools, hosts, secrets, on_payment, on_admin_change, brand"`
+		Paths   []string `json:"paths" jsonschema:"the parts to return, e.g. [\"templates.css\", \"scripts.book\", \"lib.dates\", \"seed.texts\", \"tables\"]; paths: templates[.name], scripts[.name], lib[.name], tables[.name], seed[.table], admin[.table] (how the owner's admin panel shows the table's form: each field's label and kind, e.g. number box or drop-down with its choices; check it before telling the owner what a field looks like), routes, jobs, tools, hosts, secrets, on_payment, on_admin_change, brand"`
 	}
 	type partsOut struct {
 		Version int            `json:"version" jsonschema:"version the parts are from. Pass it as base_version to edit_app"`
@@ -540,6 +544,9 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		Version           int                    `json:"version,omitempty" jsonschema:"the version that will go live"`
 		Unsaved           []platform.PreviewEdit `json:"unsaved_preview_changes,omitempty" jsonschema:"when set, no confirm_url was made: these rows were changed only in the preview's test data and would not be published"`
 		Note              string                 `json:"note,omitempty"`
+		PublicData        []platform.PublicRead  `json:"public_data,omitempty" jsonschema:"pages of this version anyone can open without signing in that show rows of these tables; tell the owner what a stranger will see"`
+		PublicDataNote    string                 `json:"public_data_note,omitempty"`
+		StartingRows      map[string]int         `json:"starting_rows,omitempty" jsonschema:"on a first publish: how many seed rows each table starts with on the live site; made-up history (visits, orders) shows here"`
 	}
 	addTool(s, &mcp.Tool{Name: "publish", Title: toolAnnotations["publish"].Title, Annotations: toolAnnotations["publish"],
 		Description: "Ask to make a version live (also to roll back to an earlier version). This call changes nothing live: it only returns confirm_url. The user opens that link, signed in to Renoxium, and chooses Publish; only then does the version go live (live data is backed up first and only additive schema changes are applied). Ask the user before calling it. Write confirm_url in your reply as a full URL, and never say the version is live until the user says they confirmed."},
@@ -574,8 +581,13 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 			if _, _, err := p.Definition(in.App, version); err != nil {
 				return nil, publishOut{}, err
 			}
-			return nil, publishOut{PublishResult: platform.PublishResult{LiveVersion: info.LiveVersion, LiveURL: info.LiveURL},
-				NeedsConfirmation: true, ConfirmURL: opts.ConfirmPublish(in.App, version), Version: version}, nil
+			out := publishOut{PublishResult: platform.PublishResult{LiveVersion: info.LiveVersion, LiveURL: info.LiveURL},
+				NeedsConfirmation: true, ConfirmURL: opts.ConfirmPublish(in.App, version), Version: version}
+			if out.PublicData = p.PublicReadsOf(in.App, version); len(out.PublicData) > 0 {
+				out.PublicDataNote = platform.PublicReadsNote
+			}
+			out.StartingRows = p.StartingRows(in.App, version)
+			return nil, out, nil
 		})
 
 	type linkOut struct {
@@ -742,7 +754,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		FromPage  string            `json:"from_page,omitempty" jsonschema:"the page the form is on, e.g. /my-route?shop=2: the page is loaded (as as_visitor, in session) and its form that posts to path is sent the way a browser sends it, with its hidden fields, selected options and encoding; form then only sets the fields a visitor types. This is the test that matches a real browser"`
 	}
 	addTool(s, &mcp.Tool{Name: "submit_form", Title: toolAnnotations["submit_form"].Title, Annotations: toolAnnotations["submit_form"], InputSchema: inputSchema[formIn](),
-		Description: "Fill in and send one form of the user's own app website on its private preview, as a visitor would (an order, a booking, a contact form), and return the answer: status, redirect, page and the app's log. Use it to check that a form you built works, with from_page set to the page the form is on: then the page's own form is sent the way a browser sends it (its hidden fields, selected options and encoding), which is the test that matches a real visitor. Without from_page the fields are sent directly, which does not prove the page's form works. The form can add, change or delete preview data, as it does for visitors; the preview data is discarded on the next change and nothing on the live site is modified."},
+		Description: "Fill in and send one form of the user's own app website on its private preview, as a visitor would (an order, a booking, a contact form), and return the answer: status, redirect, page and the app's log. Use it to check that a form you built works, with from_page set to the page the form is on: then the page's own form is sent the way a browser sends it (its hidden fields, selected options and encoding), which is the test that matches a real visitor. Without from_page the fields are sent directly, which does not prove the page's form works. from_page reads the page's HTML; for fields a page script builds or reveals, use try_page, which runs the page in a browser. The form can add, change or delete preview data, as it does for visitors; the preview data is discarded on the next change and nothing on the live site is modified."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in formIn) (*mcp.CallToolResult, platform.TestResponse, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.TestResponse{}, err
@@ -825,6 +837,24 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 	type jobsOut struct {
 		Runs []platform.JobRun `json:"runs" jsonschema:"one entry per scheduled job, in the order the definition lists them: its result and its log"`
 	}
+	type tryIn struct {
+		App string `json:"app" jsonschema:"name of one of the signed-in user's apps, as list_apps returns it"`
+		platform.TryPageInput
+	}
+	addTool(s, &mcp.Tool{Name: "try_page", Title: toolAnnotations["try_page"].Title, Annotations: toolAnnotations["try_page"],
+		Description: "Use a page of the app's private preview in a real browser, as a visitor does, to test what the page's own script does: open the page (signed in with as_visitor), then do the steps in order (choose in a select, also one a script made; type; tick; click a button, link or label by CSS selector or by its text), and get the page after them as text and as a picture, what each step did, the browser's script errors, page_checks and the test rows it added. A form the page sends is sent, as a visitor's would be; nothing on the live site is modified. Use it when submit_form {from_page} cannot fill a form because a script builds or reveals its fields."},
+		func(ctx context.Context, req *mcp.CallToolRequest, in tryIn) (*mcp.CallToolResult, platform.ScreenshotResult, error) {
+			if err := owns(p, req, in.App); err != nil {
+				return nil, platform.ScreenshotResult{}, err
+			}
+			res, err := p.TryPage(ctx, in.App, in.TryPageInput)
+			if err != nil {
+				return nil, platform.ScreenshotResult{}, err
+			}
+			summary, _ := json.Marshal(res)
+			return &mcp.CallToolResult{Content: []mcp.Content{&mcp.ImageContent{Data: res.PNG, MIMEType: "image/png"}, &mcp.TextContent{Text: string(summary)}}}, res, nil
+		})
+
 	addTool(s, &mcp.Tool{Name: "clear_test_rows", Title: toolAnnotations["clear_test_rows"].Title, Annotations: toolAnnotations["clear_test_rows"],
 		Description: "Remove from the app's private preview the rows your tests added (orders from submit_form, visits page scripts recorded, rows jobs made) and the accounts create_test_visitor made, so they do not get in the way when the owner tests: a test order can make a shop look already ordered, test counts can make totals wrong. Rows of the business's data, the owner's own test rows and the live site are not touched. Call it when you are done testing, before you give the preview to the owner."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in appName) (*mcp.CallToolResult, platform.ClearedTestRows, error) {
@@ -1043,6 +1073,7 @@ var toolAnnotations = map[string]*mcp.ToolAnnotations{
 	"screenshot_preview":  write("See a preview page", false, true, true),
 	"try_scheduled_jobs":  write("Try the scheduled jobs on the preview", true, false, true),
 	"clear_test_rows":     write("Remove the test rows from the preview", true, true, false),
+	"try_page":            write("Try a page in a browser on the preview", true, false, true),
 	"change_preview_row":  write("Change a preview row as the owner", true, false, true),
 	"publish":             write("Ask to publish a version (the user confirms)", false, true, false),
 	"rename_app":          write("Ask to rename an app (the user confirms)", false, true, false),
@@ -1104,7 +1135,7 @@ func openObjects(s *jsonschema.Schema) {
 
 // photoNote is repeated in the results that start building, where models
 // follow it more reliably than the same rule in the instructions.
-const photoNote = "Use only photos the owner attaches in the chat or uploads in the admin panel; do not search the web for images or show web images."
+const photoNote = "Use only photos the owner attaches in the chat or uploads in the admin panel; do not search the web for images or show web images. Do not search the web for Renoxium either: what an app can do is in get_example's reference (reference_parts)."
 
 // cellSchema is a value of one column of a row: rows are flat, and a json
 // column's value is given as JSON text, as in the examples' seed rows.

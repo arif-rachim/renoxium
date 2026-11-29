@@ -118,7 +118,7 @@ func (c PreviewCarry) Sentence() string {
 		fmt.Fprintf(&b, " Gone: %d rows people added while testing, which no longer fit (%s); tell the user.", len(c.Lost), strings.Join(c.Lost, ", "))
 	}
 	if c.UnsavedEdits > 0 {
-		fmt.Fprintf(&b, " Gone: %d rows changed only in the preview's test data (change_preview_row or the admin panel's preview data); put such data in seed rows to keep it.", c.UnsavedEdits)
+		fmt.Fprintf(&b, " Gone: %d rows changed only in the preview's test data (change_preview_row or the admin panel's preview data), and any rows their on_admin_change made; put such data in seed rows to keep it.", c.UnsavedEdits)
 	}
 	if c.TestRowsGone > 0 {
 		fmt.Fprintf(&b, " The %d test rows of your tests are gone.", c.TestRowsGone)

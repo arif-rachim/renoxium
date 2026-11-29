@@ -410,10 +410,10 @@ type listRow struct {
 // five columns, skipping long text, JSON and links to other rows (*_id),
 // which read badly in a row, with a name-like column first: on a phone it
 // becomes the title of the row's card.
-func defaultColumns(cols []string, types map[string]string) []string {
+func defaultColumns(cols []string, types map[string]string, refs map[string]bool) []string {
 	var out []string
 	for _, c := range cols {
-		if t := types[c]; t == "json" || longText(c) || strings.HasSuffix(c, "_id") {
+		if t := types[c]; t == "json" || longText(c) || (strings.HasSuffix(c, "_id") && !refs[c]) { // a ref shows a name
 			continue
 		}
 		if out = append(out, c); len(out) == 5 {
@@ -489,7 +489,11 @@ func (s *Site) adminList(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if len(shown) == 0 {
-		shown = append(defaultColumns(names, types), "created_at")
+		refs := map[string]bool{}
+		for _, c := range t.Columns {
+			refs[c.Name] = c.Ref != ""
+		}
+		shown = append(defaultColumns(names, types, refs), "created_at")
 	}
 	sortHref := func(col string) (string, string) {
 		v := r.URL.Query()
@@ -529,6 +533,20 @@ func (s *Site) adminList(w http.ResponseWriter, r *http.Request) {
 	if platform.PreviewData(r.Context()) {
 		tests = s.platform.TestRowIDs(app, table)
 	}
+	// A ref column shows the other table's row by name, not its id.
+	refNames := map[string]map[int64]string{}
+	for _, c := range t.Columns {
+		if c.Ref == "" {
+			continue
+		}
+		if choices, err := s.platform.RefChoices(r.Context(), app, c); err == nil {
+			names := map[int64]string{}
+			for _, ch := range choices {
+				names[ch.ID] = ch.Label
+			}
+			refNames[c.Name] = names
+		}
+	}
 	var list []listRow
 	for _, row := range rows {
 		lr := listRow{ID: row["id"].(int64)}
@@ -548,6 +566,11 @@ func (s *Site) adminList(w http.ResponseWriter, r *http.Request) {
 				}
 			default:
 				text := short(display(row[c.Name], types[c.Name]))
+				if names := refNames[c.Name]; names != nil && row[c.Name] != nil {
+					if n, ok := names[toID(row[c.Name])]; ok {
+						text = short(n)
+					}
+				}
 				if (options[c.Name] || types[c.Name] == "boolean") && text != "" {
 					ce.Pill = text
 				} else {
@@ -589,4 +612,14 @@ func (s *Site) adminVisitors(w http.ResponseWriter, r *http.Request) {
 		"Shell": s.shell(r, u, app, "Customers", "/apps/"+app+"/visitors", false),
 		"App":   app, "Visitors": list, "Total": total, "Query": q, "Pager": newPager(r, page, platform.AdminPageSize, total), "CSRF": s.csrfToken(w, r),
 	})
+}
+
+func toID(v any) int64 {
+	switch x := v.(type) {
+	case int64:
+		return x
+	case float64:
+		return int64(x)
+	}
+	return 0
 }

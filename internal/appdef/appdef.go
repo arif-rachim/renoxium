@@ -223,6 +223,9 @@ type Column struct {
 	Label   string   `json:"label,omitempty" jsonschema:"name shown to the owner in the admin panel, e.g. Customer name; defaults to the column name"`
 	Help    string   `json:"help,omitempty" jsonschema:"one short sentence shown under the field in the admin panel"`
 	Options []string `json:"options,omitempty" jsonschema:"text columns only: the allowed values, shown as a drop-down in the admin panel, e.g. [\"pending\",\"paid\",\"shipped\"]"`
+	// Ref makes an integer column hold the id of a row of another table.
+	Ref      string `json:"ref,omitempty" jsonschema:"integer columns only: the table whose row id this column holds, e.g. salesmen; the admin panel shows a drop-down of that table's rows by name and shows the name in lists"`
+	RefLabel string `json:"ref_label,omitempty" jsonschema:"with ref: the column of the other table shown as the row's name; default its first text column"`
 }
 
 // Route maps a method and path to a template or a script.
@@ -318,6 +321,7 @@ func (a *App) Validate() []string {
 			}
 		}
 	}
+	p = append(p, a.validateRefs()...)
 	p = append(p, a.validateCalendars()...)
 	for name, rows := range a.Seed {
 		if !tables[name] {
@@ -584,4 +588,63 @@ func splitPath(p string) []string {
 		return nil
 	}
 	return strings.Split(p, "/")
+}
+
+// validateRefs checks ref columns: integer, pointing at a table that
+// exists, with a ref_label that is one of its columns.
+func (a *App) validateRefs() []string {
+	var p []string
+	tables := map[string]Table{}
+	for _, t := range a.Tables {
+		tables[t.Name] = t
+	}
+	for _, t := range a.Tables {
+		for _, c := range t.Columns {
+			if c.Ref == "" {
+				if c.RefLabel != "" {
+					p = append(p, fmt.Sprintf("table %q: column %q: ref_label needs ref", t.Name, c.Name))
+				}
+				continue
+			}
+			target, ok := tables[c.Ref]
+			switch {
+			case c.Type != "integer":
+				p = append(p, fmt.Sprintf("table %q: column %q: ref is only for integer columns (they hold the row id)", t.Name, c.Name))
+			case !ok:
+				p = append(p, fmt.Sprintf("table %q: column %q: ref names table %q, which is not defined", t.Name, c.Name, c.Ref))
+			case c.RefLabel != "" && !target.HasColumn(c.RefLabel):
+				p = append(p, fmt.Sprintf("table %q: column %q: ref_label %q is not a column of %s", t.Name, c.Name, c.RefLabel, c.Ref))
+			}
+		}
+	}
+	return p
+}
+
+// HasColumn reports whether the table has a column of that name.
+func (t Table) HasColumn(name string) bool {
+	for _, c := range t.Columns {
+		if c.Name == name {
+			return true
+		}
+	}
+	return false
+}
+
+// RefLabelColumn is the column of the referenced table shown as a row's
+// name: ref_label, else its first text column, else "" (the id is shown).
+func (a *App) RefLabelColumn(c Column) string {
+	if c.RefLabel != "" {
+		return c.RefLabel
+	}
+	for _, t := range a.Tables {
+		if t.Name != c.Ref {
+			continue
+		}
+		for _, tc := range t.Columns {
+			if tc.Type == "text" {
+				return tc.Name
+			}
+		}
+	}
+	return ""
 }
