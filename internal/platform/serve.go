@@ -151,7 +151,15 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 		return true
 	}
 	rid := newRequestID()
+	var before map[string]int64
+	track := p.trackOwnerRows(r, st)
+	if track {
+		before = p.maxIDs(r.Context(), st)
+	}
 	out := browserPage(r, p.handle(st, r, rid), "/")
+	if track {
+		p.recordOwnerRows(r.Context(), st, before)
+	}
 	h := w.Header()
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Referrer-Policy", "strict-origin-when-cross-origin")

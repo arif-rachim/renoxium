@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"mime/multipart"
 	"net/http/httptest"
+	"net/url"
 	"regexp"
 	"strings"
 	"testing"
@@ -350,5 +351,49 @@ func TestMultipartFormsReachScripts(t *testing.T) {
 	direct, _ := p.TestRequest(ctx, "rayyan", platform.TestRequestInput{Method: "POST", Path: "/order", Form: map[string]string{"shop_id": "1"}})
 	if !strings.Contains(direct.SentAs, "sent directly") {
 		t.Fatalf("direct: %q", direct.SentAs)
+	}
+}
+
+// Omar, the owner testing as a salesman, checked in on the preview; every
+// change wiped it and the assistant once called it "preserved". Rows a
+// person adds through the preview's own pages are carried into the
+// rebuilt preview data, the change says so, and says when they are gone;
+// the assistant's test rows are not carried.
+func TestOwnersPreviewRowsSurviveChanges(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "omar")
+	def := catalog(t)
+	def.Tables = append(def.Tables, appdef.Table{Name: "visits", Columns: []appdef.Column{{Name: "shop", Type: "text"}}})
+	def.Scripts["checkin"] = `function handle(req) { db.exec("INSERT INTO visits (shop) VALUES (?)", req.form.shop); return {text: "ok"} }`
+	def.Scripts["visits"] = `function handle(req) { return {text: db.query("SELECT shop FROM visits ORDER BY id").map(r => r.shop).join(",")} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/visits", Script: "visits"}, appdef.Route{Method: "POST", Path: "/check-in", Script: "checkin"})
+	if res, err := p.ApplyChange(ctx, "omar", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	host := "omar--preview.renoxium.test"
+	if r := do(t, p, "POST", host, "/check-in", url.Values{"shop": {"Al Noor Grocery"}}); r.status != 200 {
+		t.Fatalf("owner's check-in: %d %s", r.status, r.body)
+	}
+	if r, _ := p.TestRequest(ctx, "omar", platform.TestRequestInput{Method: "POST", Path: "/check-in", Form: map[string]string{"shop": "Test shop"}}); r.Status != 200 {
+		t.Fatalf("test check-in: %d", r.Status)
+	}
+	def.Scripts["checkin"] += "\n// v2"
+	res, err := p.ApplyChange(ctx, "omar", def)
+	if err != nil || !res.OK || !strings.Contains(res.PreviewData, "Kept 1 rows people added while testing on the preview (visits 1)") ||
+		!strings.Contains(res.PreviewData, "The 1 test rows of your tests are gone") {
+		t.Fatalf("change: %v %q", err, res.PreviewData)
+	}
+	if r, _ := p.TestRequest(ctx, "omar", platform.TestRequestInput{Path: "/visits"}); r.Body != "Al Noor Grocery" {
+		t.Fatalf("visits after the change: %q", r.Body)
+	}
+	// A change that drops the table says the row is gone.
+	def.Tables = def.Tables[:len(def.Tables)-1]
+	delete(def.Scripts, "checkin")
+	delete(def.Scripts, "visits")
+	def.Routes = def.Routes[:len(def.Routes)-2]
+	res, _ = p.ApplyChange(ctx, "omar", def)
+	if !strings.Contains(res.PreviewData, "Gone: 1 rows people added while testing") || !strings.Contains(res.PreviewData, "visits#1") {
+		t.Fatalf("dropped table: %q", res.PreviewData)
 	}
 }

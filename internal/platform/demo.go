@@ -191,7 +191,7 @@ func (p *Platform) resetDemo(name string) error {
 	}
 	p.change.Lock()
 	defer p.change.Unlock()
-	if _, problem, err := p.rebuildPreview(name, def); err != nil {
+	if _, _, problem, err := p.rebuildPreview(name, def); err != nil {
 		return err
 	} else if problem != "" {
 		return errors.New(problem)

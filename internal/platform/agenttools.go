@@ -115,6 +115,7 @@ func shortenStyles(html string) string {
 
 // TestRequest sends one request to an app stage, as a visitor would.
 func (p *Platform) TestRequest(ctx context.Context, app string, in TestRequestInput) (TestResponse, error) {
+	ctx = context.WithValue(ctx, testToolKey{}, true) // its rows are test rows, never the owner's
 	if (in.Stage == "" || in.Stage == Preview) && in.Admin == nil {
 		var res TestResponse
 		rows, err := p.recordTestRows(ctx, app, func() (err error) { res, err = p.testRequest(ctx, app, in); return err })
