@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -69,7 +70,8 @@ func (s *Site) publishForm(w http.ResponseWriter, r *http.Request) {
 	sh := s.shell(r, u, app, "Publish", "", false)
 	sh.PreviewData = false // the page is about what goes live, not the preview's test data
 	render(w, http.StatusOK, "publish", map[string]any{"Shell": sh, "Info": info, "Version": version, "CSRF": s.csrfToken(w, r),
-		"Rollback": version < info.LiveVersion, "Plan": pl, "Unsaved": platform.UnsavedSummary(s.platform.UnsavedPreviewChanges(app))})
+		"Rollback": version < info.LiveVersion, "Plan": pl, "Unsaved": platform.UnsavedSummary(s.platform.UnsavedPreviewChanges(app)),
+		"Public": platform.PublicReadsText(s.platform.PublicReadsOf(app, version)), "Starting": startingRowsText(s.platform.StartingRows(app, version))})
 }
 
 func (s *Site) publishConfirm(w http.ResponseWriter, r *http.Request) {
@@ -603,4 +605,18 @@ func short(s string) string {
 		return string(r[:60]) + "…"
 	}
 	return s
+}
+
+// startingRowsText is "orders 63, route_visits 40" for the publish page.
+func startingRowsText(rows map[string]int) string {
+	keys := make([]string, 0, len(rows))
+	for k := range rows {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	var parts []string
+	for _, k := range keys {
+		parts = append(parts, fmt.Sprintf("%s %d", k, rows[k]))
+	}
+	return strings.Join(parts, ", ")
 }

@@ -220,6 +220,9 @@ type ApplyResult struct {
 	Warnings   []string `json:"warnings,omitempty" jsonschema:"parts of the definition saved as written that will not work for visitors, although the checks pass; fix them before telling the user the feature works"`
 	Removed    []string `json:"removed,omitempty" jsonschema:"what the version before had and this one does not (routes, templates, scripts, element ids, form targets, script functions); if the user did not ask for that, put it back, else tell them"`
 	Note       string   `json:"note,omitempty"`
+	// PublicData lists what a signed-out visitor can see.
+	PublicData     []PublicRead `json:"public_data,omitempty" jsonschema:"pages anyone can open without signing in that show rows of these tables; tell the owner what a stranger will see before publishing"`
+	PublicDataNote string       `json:"public_data_note,omitempty"`
 	// PreviewData says what the rebuild did to data people added on the preview.
 	PreviewData string  `json:"preview_data,omitempty" jsonschema:"what this change did to the preview's data: rows people added while testing that were kept or are gone; repeat what it says, never claim more was kept"`
 	Checks      []Check `json:"checks,omitempty" jsonschema:"result of rendering every GET route on preview: parameters filled from preview rows, signed-in routes as a visitor"`
@@ -671,6 +674,9 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	res.Warnings = append(res.Warnings, p.browserChecks(ctx, st, prev, def)...)
 	res.Removed = removedParts(prev, def)
 	res.PreviewData = carry.Sentence()
+	if res.PublicData = publicReads(def); len(res.PublicData) > 0 {
+		res.PublicDataNote = PublicReadsNote
+	}
 	for _, problem := range checkSitemap(ctx, st) {
 		res.Checks = append(res.Checks, Check{Route: "GET " + SitemapPath, Status: http.StatusInternalServerError, Error: problem})
 	}

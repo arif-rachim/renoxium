@@ -492,3 +492,37 @@ func TestPatchChangesExistingColumns(t *testing.T) {
 		}
 	}
 }
+
+// rayyan-distribution's public home page showed stock, shops and deliveries
+// to anyone, and nothing pointed it out. A change lists the pages a
+// signed-out visitor can open that read tables (through lib functions too);
+// pages behind sign-in are not listed.
+func TestPublicDataIsListed(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "pub")
+	def := catalog(t)
+	def.Tables = append(def.Tables, appdef.Table{Name: "warehouse_stock", Columns: []appdef.Column{{Name: "cartons", Type: "integer"}}})
+	def.Lib = map[string]string{"stock": "function stockLeft() { return db.query(\"SELECT sum(cartons) AS n FROM warehouse_stock\")[0].n }"}
+	def.Scripts["dash"] = `function handle(req) { return {text: "stock " + stockLeft() + " " + db.query("SELECT count(*) AS n FROM orders o JOIN products p ON p.id = o.product_id")[0].n} }`
+	def.Scripts["mine"] = `function handle(req) { return {json: db.query("SELECT * FROM orders")} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/dash", Script: "dash"}, appdef.Route{Method: "GET", Path: "/mine", Script: "mine", Auth: "user"})
+	res, err := p.ApplyChange(ctx, "pub", def)
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	var dash, mine bool
+	for _, r := range res.PublicData {
+		if r.Route == "GET /dash" && strings.Join(r.Tables, ",") == "orders,products,warehouse_stock" {
+			dash = true
+		}
+		mine = mine || r.Route == "GET /mine"
+	}
+	if !dash || mine || res.PublicDataNote == "" {
+		t.Fatalf("public data: %+v", res.PublicData)
+	}
+	// Starting rows on a first publish.
+	if rows := p.StartingRows("pub", 0); rows["products"] == 0 {
+		t.Fatalf("starting rows: %v", rows)
+	}
+}

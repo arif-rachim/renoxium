@@ -277,3 +277,32 @@ func TestRefColumnIsADropDownOfRows(t *testing.T) {
 		t.Fatalf("unknown id: %d", r.StatusCode)
 	}
 }
+
+// Before going live, the owner sees what a stranger can open and which
+// rows the live site starts with (made-up history would show here).
+func TestPublishShowsPublicDataAndStartingRows(t *testing.T) {
+	e := newEnv(t)
+	c := e.browser()
+	e.signup(c, "lama@dist.ae")
+	s := e.mcpSession(e.connect(c, e.registerClient()).AccessToken)
+	call(t, s, "create_app", map[string]any{"app": "lama-dist"})
+	def := map[string]any{
+		"tables": []any{map[string]any{"name": "route_visits", "columns": []any{map[string]any{"name": "shop", "type": "text"}}}},
+		"seed":   map[string]any{"route_visits": []any{map[string]any{"shop": "A"}, map[string]any{"shop": "B"}, map[string]any{"shop": "C"}}},
+		"scripts": map[string]any{"home": `function handle(req) { return {text: db.query("SELECT count(*) AS n FROM route_visits")[0].n + " visits"} }`},
+		"routes":  []any{map[string]any{"method": "GET", "path": "/", "script": "home"}},
+	}
+	if out, errText := call(t, s, "apply_change", map[string]any{"app": "lama-dist", "definition": def}); errText != "" || out["ok"] != true {
+		t.Fatalf("apply: %v %s", out, errText)
+	}
+	pub, _ := call(t, s, "publish", map[string]any{"app": "lama-dist"})
+	if !strings.Contains(fmt.Sprint(pub["public_data"]), "route_visits") || fmt.Sprint(pub["starting_rows"]) != "map[route_visits:3]" {
+		t.Fatalf("publish: %v", pub)
+	}
+	resp, _ := c.Get(fmt.Sprint(pub["confirm_url"]))
+	page := read(t, resp)
+	if !strings.Contains(page, "Anyone can see this without signing in") || !strings.Contains(page, "GET / (no sign-in) shows rows from route_visits") ||
+		!strings.Contains(page, "The live site starts with these rows:</strong> route_visits 3") {
+		t.Fatalf("publish page: %s", page)
+	}
+}

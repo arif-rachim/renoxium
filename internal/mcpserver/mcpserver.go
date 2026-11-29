@@ -56,8 +56,9 @@ How to work:
    unsaved_preview_changes before answering.
 6. Tell the user every owner_actions step and get_app's payments note at once. Write each link the user must open as
    a full URL. Name the app in every summary, so a new chat can go on.
-7. publish, rename_app and delete_app change nothing: they return confirm_url, and only the user, signed in to
-   Renoxium, confirms there. Ask before calling them, and never say a version is live before the user confirmed.
+7. Before asking to publish, tell the owner what a stranger sees signed out (public_data) and which seed rows go live
+   (starting_rows): made-up history belongs in preview test data. publish, rename_app and delete_app change nothing:
+   they return confirm_url, which only the signed-in user confirms. Ask first; never call a version live unconfirmed.
 
 App definitions: the scripts, lib, jobs and tools inside a definition are the app's own server-side code for the business's
 visitors. They run only inside that app's sandbox on renoxium.com when a visitor uses the app (or on the app's own schedule).
@@ -543,6 +544,9 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		Version           int                    `json:"version,omitempty" jsonschema:"the version that will go live"`
 		Unsaved           []platform.PreviewEdit `json:"unsaved_preview_changes,omitempty" jsonschema:"when set, no confirm_url was made: these rows were changed only in the preview's test data and would not be published"`
 		Note              string                 `json:"note,omitempty"`
+		PublicData     []platform.PublicRead `json:"public_data,omitempty" jsonschema:"pages of this version anyone can open without signing in that show rows of these tables; tell the owner what a stranger will see"`
+		PublicDataNote string                `json:"public_data_note,omitempty"`
+		StartingRows   map[string]int        `json:"starting_rows,omitempty" jsonschema:"on a first publish: how many seed rows each table starts with on the live site; made-up history (visits, orders) shows here"`
 	}
 	addTool(s, &mcp.Tool{Name: "publish", Title: toolAnnotations["publish"].Title, Annotations: toolAnnotations["publish"],
 		Description: "Ask to make a version live (also to roll back to an earlier version). This call changes nothing live: it only returns confirm_url. The user opens that link, signed in to Renoxium, and chooses Publish; only then does the version go live (live data is backed up first and only additive schema changes are applied). Ask the user before calling it. Write confirm_url in your reply as a full URL, and never say the version is live until the user says they confirmed."},
@@ -577,8 +581,13 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 			if _, _, err := p.Definition(in.App, version); err != nil {
 				return nil, publishOut{}, err
 			}
-			return nil, publishOut{PublishResult: platform.PublishResult{LiveVersion: info.LiveVersion, LiveURL: info.LiveURL},
-				NeedsConfirmation: true, ConfirmURL: opts.ConfirmPublish(in.App, version), Version: version}, nil
+			out := publishOut{PublishResult: platform.PublishResult{LiveVersion: info.LiveVersion, LiveURL: info.LiveURL},
+				NeedsConfirmation: true, ConfirmURL: opts.ConfirmPublish(in.App, version), Version: version}
+			if out.PublicData = p.PublicReadsOf(in.App, version); len(out.PublicData) > 0 {
+				out.PublicDataNote = platform.PublicReadsNote
+			}
+			out.StartingRows = p.StartingRows(in.App, version)
+			return nil, out, nil
 		})
 
 	type linkOut struct {
