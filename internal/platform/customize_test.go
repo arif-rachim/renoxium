@@ -397,3 +397,55 @@ func TestOwnersPreviewRowsSurviveChanges(t *testing.T) {
 		t.Fatalf("dropped table: %q", res.PreviewData)
 	}
 }
+
+// A test order took 2 cartons off warehouse_stock; clear_test_rows removed
+// the order but left 418 instead of 420. It now puts rows a test changed
+// back as they were, unless they changed again since, which it reports.
+func TestClearTestRowsRestoresWhatTestsChanged(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "stock")
+	def := catalog(t)
+	def.Tables = append(def.Tables,
+		appdef.Table{Name: "warehouse_stock", Columns: []appdef.Column{{Name: "item", Type: "text"}, {Name: "cartons", Type: "integer"}}},
+		appdef.Table{Name: "sales", Columns: []appdef.Column{{Name: "item", Type: "text"}, {Name: "qty", Type: "integer"}}})
+	def.Seed["warehouse_stock"] = []map[string]any{{"item": "Water", "cartons": 420}, {"item": "Juice", "cartons": 80}}
+	def.Scripts["sell"] = `function handle(req) { const q = Number(req.form.qty);
+	  db.exec("INSERT INTO sales (item, qty) VALUES (?, ?)", req.form.item, q);
+	  db.exec("UPDATE warehouse_stock SET cartons = cartons - ? WHERE item = ?", q, req.form.item); return {text: "ok"} }`
+	def.Scripts["stock"] = `function handle(req) { return {text: db.query("SELECT item, cartons FROM warehouse_stock ORDER BY id").map(r => r.item + "=" + r.cartons).join(",") + " sales=" + db.query("SELECT count(*) AS n FROM sales")[0].n} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "POST", Path: "/sell", Script: "sell"}, appdef.Route{Method: "GET", Path: "/stock", Script: "stock"})
+	if res, err := p.ApplyChange(ctx, "stock", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	stock := func() string {
+		r, _ := p.TestRequest(ctx, "stock", platform.TestRequestInput{Path: "/stock"})
+		return r.Body
+	}
+	p.TestRequest(ctx, "stock", platform.TestRequestInput{Method: "POST", Path: "/sell", Form: map[string]string{"item": "Water", "qty": "2"}})
+	p.TestRequest(ctx, "stock", platform.TestRequestInput{Method: "POST", Path: "/sell", Form: map[string]string{"item": "Juice", "qty": "5"}})
+	if got := stock(); got != "Water=418,Juice=75 sales=2" {
+		t.Fatalf("after the test orders: %s", got)
+	}
+	// Someone changes the juice row after the test: it is not overwritten.
+	if _, err := p.TestRequest(ctx, "stock", platform.TestRequestInput{Admin: &platform.TestAdminInput{Action: "update", Table: "warehouse_stock", ID: 2,
+		Values: map[string]any{"item": "Juice", "cartons": 60}}}); err != nil {
+		t.Fatal(err)
+	}
+	out, err := p.ClearTestRows(ctx, "stock")
+	if err != nil || out.Restored["warehouse_stock"] != 1 || len(out.NotRestored) != 1 || !strings.Contains(out.NotRestored[0], "warehouse_stock#2 (changed again") {
+		t.Fatalf("clear: %v %+v", err, out)
+	}
+	if got := stock(); got != "Water=420,Juice=60 sales=0" {
+		t.Fatalf("after clearing: %s", got)
+	}
+	// change_preview_row is logged as the assistant's change.
+	events, _ := p.Logs("stock", applog.Filter{Stage: platform.Preview})
+	var byAssistant bool
+	for _, e := range events {
+		byAssistant = byAssistant || strings.Contains(e.Message, "assistant@renoxium.test changed warehouse_stock #2")
+	}
+	if !byAssistant {
+		t.Fatal("change_preview_row is not logged as the assistant's")
+	}
+}

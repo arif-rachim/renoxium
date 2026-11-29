@@ -2,6 +2,7 @@ package platform
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"sort"
 	"strings"
@@ -21,6 +22,10 @@ const visitorsTable = "rx_users"
 func (p *Platform) initTestRows() error {
 	_, err := p.db.Exec(`CREATE TABLE IF NOT EXISTS test_rows (app TEXT NOT NULL, tbl TEXT NOT NULL, row_id INTEGER NOT NULL,
 		at TEXT NOT NULL, PRIMARY KEY (app, tbl, row_id))`)
+	if err == nil {
+		_, err = p.db.Exec(`CREATE TABLE IF NOT EXISTS test_changes (app TEXT NOT NULL, tbl TEXT NOT NULL, row_id INTEGER NOT NULL,
+			before TEXT NOT NULL, after TEXT, PRIMARY KEY (app, tbl, row_id))`)
+	}
 	return err
 }
 
@@ -57,6 +62,7 @@ func (p *Platform) recordTestRows(ctx context.Context, app string, test func() e
 		return nil, test()
 	}
 	before := p.maxIDs(ctx, st)
+	snap := p.snapshotRows(ctx, st)
 	err = test()
 	var added []string
 	for _, t := range st.def.Tables {
@@ -69,6 +75,9 @@ func (p *Platform) recordTestRows(ctx context.Context, app string, test func() e
 			p.db.Exec(`INSERT OR IGNORE INTO test_rows (app, tbl, row_id, at) VALUES (?, ?, ?, ?)`, app, t.Name, id, now())
 			added = append(added, fmt.Sprintf("%s#%d", t.Name, id))
 		}
+	}
+	if snap != nil {
+		p.recordTestChanges(app, snap, p.snapshotRows(ctx, st))
 	}
 	return added, err
 }
@@ -106,9 +115,11 @@ func TestRowsNote(rows []string) string {
 
 // ClearedTestRows says what ClearTestRows removed.
 type ClearedTestRows struct {
-	Removed  map[string]int `json:"removed" jsonschema:"rows removed per table (rx_users: test visitor accounts)"`
-	Note     string         `json:"note"`
-	Messages []string       `json:"problems,omitempty"`
+	Removed     map[string]int `json:"removed" jsonschema:"rows removed per table (rx_users: test visitor accounts)"`
+	Restored    map[string]int `json:"restored,omitempty" jsonschema:"rows your tests changed or deleted, put back as they were, per table (e.g. stock an order took)"`
+	NotRestored []string       `json:"not_restored,omitempty" jsonschema:"rows your tests changed that were not put back, and why (changed again since); fix them with change_preview_row or tell the user"`
+	Note        string         `json:"note"`
+	Messages    []string       `json:"problems,omitempty"`
 }
 
 // ClearTestRows deletes the rows recorded as test rows from the preview,
@@ -172,8 +183,12 @@ func (p *Platform) ClearTestRows(ctx context.Context, app string) (ClearedTestRo
 		}
 	}
 	p.db.Exec(`DELETE FROM test_rows WHERE app = ?`, app)
+	out.Restored, out.NotRestored = p.restoreTestChanges(ctx, st)
+	if len(out.Restored) == 0 {
+		out.Restored = nil
+	}
 	p.event(st, "admin", "info", "", "test rows removed from the preview")
-	out.Note = "The preview's test rows are gone; the business's data and the owner's own test rows are as they were."
+	out.Note = "The preview's test rows are gone and the rows your tests changed are back as they were (see not_restored); the business's data and the owner's own rows are as they were."
 	return out, nil
 }
 
@@ -181,4 +196,127 @@ func (p *Platform) ClearTestRows(ctx context.Context, app string) (ClearedTestRo
 // gone, and only test visitor accounts are carried over.
 func (p *Platform) forgetTestRows(app string) {
 	p.db.Exec(`DELETE FROM test_rows WHERE app = ? AND tbl != ?`, app, visitorsTable)
+	p.db.Exec(`DELETE FROM test_changes WHERE app = ?`, app)
+}
+
+// maxSnapshotRows is the most preview rows read before a test call to
+// tell which rows it changed; a bigger preview is not looked at.
+const maxSnapshotRows = 20000
+
+// rowSnapshot is every row of the preview's tables, as JSON by id.
+type rowSnapshot map[string]map[int64]string
+
+func (p *Platform) snapshotRows(ctx context.Context, st *stage) rowSnapshot {
+	out := rowSnapshot{}
+	total := 0
+	for _, t := range st.def.Tables {
+		rows, err := st.db.Query(ctx, "SELECT * FROM "+quote(t.Name)+" ORDER BY id LIMIT ?", []any{maxSnapshotRows - total + 1})
+		if err != nil {
+			continue
+		}
+		total += len(rows)
+		if total > maxSnapshotRows {
+			return nil
+		}
+		m := map[int64]string{}
+		for _, r := range rows {
+			raw, _ := json.Marshal(r)
+			m[toInt64(r["id"])] = string(raw)
+		}
+		out[t.Name] = m
+	}
+	return out
+}
+
+// recordTestChanges records the rows a test call changed or deleted
+// (before and after), so clear_test_rows can put them back: a test order
+// took 2 cartons off warehouse_stock, and clearing the order left 418.
+func (p *Platform) recordTestChanges(app string, before, after rowSnapshot) {
+	for table, rows := range before {
+		for id, was := range rows {
+			now, still := after[table][id]
+			if still && now == was {
+				continue
+			}
+			var known int
+			p.db.QueryRow(`SELECT count(*) FROM test_rows WHERE app = ? AND tbl = ? AND row_id = ?`, app, table, id).Scan(&known)
+			if known > 0 {
+				continue // a test row: clearing deletes it anyway
+			}
+			p.db.Exec(`INSERT INTO test_changes (app, tbl, row_id, before, after) VALUES (?, ?, ?, ?, ?)
+				ON CONFLICT (app, tbl, row_id) DO UPDATE SET after = excluded.after`, app, table, id, was, nullIfEmpty(now))
+		}
+	}
+}
+
+// restoreTestChanges puts rows tests changed back as they were, when
+// nothing else changed them since; it returns how many per table and the
+// rows it could not restore.
+func (p *Platform) restoreTestChanges(ctx context.Context, st *stage) (map[string]int, []string) {
+	restored := map[string]int{}
+	var skipped []string
+	rows, err := p.db.Query(`SELECT tbl, row_id, before, coalesce(after, '') FROM test_changes WHERE app = ? ORDER BY tbl, row_id`, st.app)
+	if err != nil {
+		return restored, nil
+	}
+	type change struct {
+		table, before, after string
+		id                   int64
+	}
+	var list []change
+	for rows.Next() {
+		var c change
+		if rows.Scan(&c.table, &c.id, &c.before, &c.after) == nil {
+			list = append(list, c)
+		}
+	}
+	rows.Close()
+	for _, c := range list {
+		cur, err := st.db.Query(ctx, "SELECT * FROM "+quote(c.table)+" WHERE id = ?", []any{c.id})
+		if err != nil {
+			skipped = append(skipped, fmt.Sprintf("%s#%d (the table is gone)", c.table, c.id))
+			continue
+		}
+		now := ""
+		if len(cur) == 1 {
+			raw, _ := json.Marshal(cur[0])
+			now = string(raw)
+		}
+		if now != c.after {
+			skipped = append(skipped, fmt.Sprintf("%s#%d (changed again since the test)", c.table, c.id))
+			continue
+		}
+		var was map[string]any
+		json.Unmarshal([]byte(c.before), &was)
+		cols := make([]string, 0, len(was))
+		for k := range was {
+			cols = append(cols, k)
+		}
+		sort.Strings(cols)
+		var args []any
+		var stmt string
+		if now == "" { // deleted by the test: put it back
+			marks := strings.TrimSuffix(strings.Repeat("?,", len(cols)), ",")
+			quoted := make([]string, len(cols))
+			for i, k := range cols {
+				quoted[i], args = quote(k), append(args, was[k])
+			}
+			stmt = "INSERT INTO " + quote(c.table) + " (" + strings.Join(quoted, ",") + ") VALUES (" + marks + ")"
+		} else {
+			var sets []string
+			for _, k := range cols {
+				if k != "id" {
+					sets, args = append(sets, quote(k)+" = ?"), append(args, was[k])
+				}
+			}
+			stmt, args = "UPDATE "+quote(c.table)+" SET "+strings.Join(sets, ", ")+" WHERE id = ?", append(args, c.id)
+		}
+		if _, _, err := st.db.Exec(ctx, stmt, args); err != nil {
+			skipped = append(skipped, fmt.Sprintf("%s#%d (%v)", c.table, c.id, friendly(err)))
+			continue
+		}
+		restored[c.table]++
+	}
+	p.db.Exec(`DELETE FROM test_changes WHERE app = ?`, st.app)
+	return restored, skipped
 }
