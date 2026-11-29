@@ -609,6 +609,9 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	if _, err := p.Info(name); err != nil {
 		return ApplyResult{}, err
 	}
+	// Columns keep the type and constraints their data has (said in warnings).
+	before, _, _ := p.Definition(name, 0)
+	schemaKept := keepColumnSchema(before, def)
 	fixed, styleProblems := def.FixStyleSlots()
 	problems := append(append(def.Validate(), styleProblems...), p.checkScripts(def)...)
 	raw, err := json.Marshal(def)
@@ -657,7 +660,7 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 
 	p.db.Exec(`DELETE FROM versions WHERE app = ? AND n <= ? AND n != (SELECT live_version FROM apps WHERE name = ?)`, name, n-keepVersions, name)
 	res := ApplyResult{OK: true, Version: n, PreviewURL: p.previewURL(name), Migrations: migrations, Fixed: fixed,
-		Warnings: append(p.browserFetchWarnings(name, def), emptySeeds...)}
+		Warnings: append(append(schemaKept, p.browserFetchWarnings(name, def)...), emptySeeds...)}
 	st, err := p.loadStage(name, Preview)
 	if err != nil {
 		return res, err

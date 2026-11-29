@@ -223,6 +223,9 @@ type Column struct {
 	Label   string   `json:"label,omitempty" jsonschema:"name shown to the owner in the admin panel, e.g. Customer name; defaults to the column name"`
 	Help    string   `json:"help,omitempty" jsonschema:"one short sentence shown under the field in the admin panel"`
 	Options []string `json:"options,omitempty" jsonschema:"text columns only: the allowed values, shown as a drop-down in the admin panel, e.g. [\"pending\",\"paid\",\"shipped\"]"`
+	// Ref makes an integer column hold the id of a row of another table.
+	Ref      string `json:"ref,omitempty" jsonschema:"integer columns only: the table whose row id this column holds, e.g. salesmen; the admin panel shows a drop-down of that table's rows by name and shows the name in lists"`
+	RefLabel string `json:"ref_label,omitempty" jsonschema:"with ref: the column of the other table shown as the row's name; default its first text column"`
 }
 
 // Route maps a method and path to a template or a script.
