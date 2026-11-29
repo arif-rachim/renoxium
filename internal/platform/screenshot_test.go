@@ -1,9 +1,9 @@
 package platform_test
 
 import (
-	"fmt"
 	"bytes"
 	"context"
+	"fmt"
 	"image/png"
 	"net"
 	"os"

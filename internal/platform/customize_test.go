@@ -526,3 +526,13 @@ func TestPublicDataIsListed(t *testing.T) {
 		t.Fatalf("starting rows: %v", rows)
 	}
 }
+
+// An approval in the admin panel's preview data whose on_admin_change made
+// rows is not carried over a change (it is the owner's business data, which
+// belongs in seed rows): the change says those rows are gone too.
+func TestPreviewDataSaysAdminHookRowsGo(t *testing.T) {
+	c := platform.PreviewCarry{UnsavedEdits: 1}
+	if s := c.Sentence(); !strings.Contains(s, "any rows their on_admin_change made") {
+		t.Fatalf("sentence: %s", s)
+	}
+}

@@ -96,7 +96,7 @@ func sizes(m map[string]string) map[string]int {
 
 // PartPaths explains the paths SelectParts accepts, for error messages and
 // tool descriptions.
-const PartPaths = `templates, templates.<name>, scripts, scripts.<name>, lib, lib.<name>, tables, tables.<name>, seed, seed.<table>, routes, jobs, tools, hosts, secrets, on_payment, on_admin_change, brand`
+const PartPaths = `templates, templates.<name>, scripts, scripts.<name>, lib, lib.<name>, tables, tables.<name>, seed, seed.<table>, admin, admin.<table>, routes, jobs, tools, hosts, secrets, on_payment, on_admin_change, brand`
 
 // MaxParts is how many paths one read may ask for.
 const MaxParts = 40
@@ -151,6 +151,20 @@ func selectPart(def *appdef.App, path string) (any, error) {
 			if t.Name == name {
 				return t, nil
 			}
+		}
+		return nil, fmt.Errorf("%s: no table called %q", path, name)
+	case "admin":
+		for _, t := range def.Tables {
+			if named && t.Name == name {
+				return AdminForm(def, t), nil
+			}
+		}
+		if !named {
+			out := map[string][]string{}
+			for _, t := range def.Tables {
+				out[t.Name] = AdminForm(def, t)
+			}
+			return out, nil
 		}
 		return nil, fmt.Errorf("%s: no table called %q", path, name)
 	case "seed":
@@ -547,4 +561,42 @@ func (p *Platform) CreateForBusiness(ctx context.Context, owner, name, example s
 	}
 	info, err = p.Info(name)
 	return info, res, left, err
+}
+
+// AdminForm says in words how the owner's admin panel shows a table's
+// form, field by field, the way internal/web builds it: the assistant
+// cannot open the owner's admin pages, and twice said a field was a
+// drop-down when it was a number box.
+func AdminForm(def *appdef.App, t appdef.Table) []string {
+	var out []string
+	for _, c := range t.Columns {
+		label := c.Label
+		if label == "" {
+			label = strings.ReplaceAll(c.Name, "_", " ")
+		}
+		kind := ""
+		switch {
+		case c.Ref != "" && c.Type == "integer":
+			by := def.RefLabelColumn(c)
+			if by == "" {
+				by = "id"
+			}
+			kind = fmt.Sprintf("drop-down of the %s rows, by %s", c.Ref, by)
+		case len(c.Options) > 0:
+			kind = "drop-down with the fixed choices " + strings.Join(c.Options, ", ")
+		default:
+			kind = map[string]string{"boolean": "checkbox", "integer": "number box", "real": "number box", "datetime": "date and time picker",
+				"json": "large text box", "image": "photo upload (shows the photo)", "file": "a visitor's private file (a link; staff see only \"Document\")",
+				"text": "text box"}[c.Type]
+		}
+		line := fmt.Sprintf("%s: %q, %s", c.Name, label, kind)
+		if c.Required {
+			line += ", required"
+		}
+		if c.Help != "" {
+			line += "; help: " + c.Help
+		}
+		out = append(out, line)
+	}
+	return out
 }

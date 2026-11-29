@@ -491,7 +491,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 	type partsIn struct {
 		App     string   `json:"app" jsonschema:"name of one of the signed-in user's apps, as list_apps returns it"`
 		Version int      `json:"version,omitempty" jsonschema:"version to read; omit for the newest"`
-		Paths   []string `json:"paths" jsonschema:"the parts to return, e.g. [\"templates.css\", \"scripts.book\", \"lib.dates\", \"seed.texts\", \"tables\"]; paths: templates[.name], scripts[.name], lib[.name], tables[.name], seed[.table], routes, jobs, tools, hosts, secrets, on_payment, on_admin_change, brand"`
+		Paths   []string `json:"paths" jsonschema:"the parts to return, e.g. [\"templates.css\", \"scripts.book\", \"lib.dates\", \"seed.texts\", \"tables\"]; paths: templates[.name], scripts[.name], lib[.name], tables[.name], seed[.table], admin[.table] (how the owner's admin panel shows the table's form: each field's label and kind, e.g. number box or drop-down with its choices; check it before telling the owner what a field looks like), routes, jobs, tools, hosts, secrets, on_payment, on_admin_change, brand"`
 	}
 	type partsOut struct {
 		Version int            `json:"version" jsonschema:"version the parts are from. Pass it as base_version to edit_app"`
@@ -1135,7 +1135,7 @@ func openObjects(s *jsonschema.Schema) {
 
 // photoNote is repeated in the results that start building, where models
 // follow it more reliably than the same rule in the instructions.
-const photoNote = "Use only photos the owner attaches in the chat or uploads in the admin panel; do not search the web for images or show web images."
+const photoNote = "Use only photos the owner attaches in the chat or uploads in the admin panel; do not search the web for images or show web images. Do not search the web for Renoxium either: what an app can do is in get_example's reference (reference_parts)."
 
 // cellSchema is a value of one column of a row: rows are flat, and a json
 // column's value is given as JSON text, as in the examples' seed rows.

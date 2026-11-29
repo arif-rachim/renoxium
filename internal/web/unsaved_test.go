@@ -306,3 +306,37 @@ func TestPublishShowsPublicDataAndStartingRows(t *testing.T) {
 		t.Fatalf("publish page: %s", page)
 	}
 }
+
+// The assistant cannot open the owner's admin form and said a number box
+// was a drop-down. get_app_parts admin.<table> says how each field shows.
+// The change result of a from-scratch app also says not to search the web
+// for Renoxium documentation.
+func TestAdminFormIsReadable(t *testing.T) {
+	e := newEnv(t)
+	c := e.browser()
+	e.signup(c, "nada@dist.ae")
+	s := e.mcpSession(e.connect(c, e.registerClient()).AccessToken)
+	call(t, s, "create_app", map[string]any{"app": "nada-dist"})
+	def := map[string]any{
+		"tables": []any{
+			map[string]any{"name": "salesmen", "columns": []any{map[string]any{"name": "name", "type": "text"}}},
+			map[string]any{"name": "prospects", "columns": []any{map[string]any{"name": "status", "type": "text", "options": []any{"new", "approved"}},
+				map[string]any{"name": "salesman_no", "type": "integer", "label": "Salesman number"},
+				map[string]any{"name": "salesman_id", "type": "integer", "label": "Salesman", "ref": "salesmen"}}},
+		},
+		"templates": map[string]any{"home": "<p>hi</p>"},
+		"routes":    []any{map[string]any{"method": "GET", "path": "/", "template": "home"}},
+	}
+	out, _ := call(t, s, "apply_change", map[string]any{"app": "nada-dist", "definition": def})
+	if !strings.Contains(fmt.Sprint(out["note"]), "Do not search the web for Renoxium") {
+		t.Fatalf("note: %v", out["note"])
+	}
+	parts, errText := call(t, s, "get_app_parts", map[string]any{"app": "nada-dist", "paths": []any{"admin.prospects"}})
+	got := fmt.Sprint(parts["parts"])
+	for _, want := range []string{`status: "status", drop-down with the fixed choices new, approved`, `salesman_no: "Salesman number", number box`,
+		`salesman_id: "Salesman", drop-down of the salesmen rows, by name`} {
+		if !strings.Contains(got, want) {
+			t.Errorf("admin form lacks %q: %s %s", want, got, errText)
+		}
+	}
+}
