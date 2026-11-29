@@ -45,6 +45,9 @@ type TestRequestInput struct {
 	// Admin makes an admin panel change on preview (see TestAdminInput).
 	Admin   *TestAdminInput `json:"admin,omitempty" jsonschema:"instead of a request, add, change or delete a preview row as the owner would in the admin panel (same checks), then run on_admin_change; path is then ignored"`
 	MaxBody int             `json:"-"` // where the body is cut; 0: maxTestBody
+	// FromPage sends the form of this page that posts to Path, filled with
+	// Form, as a browser would (submit_form {from_page}).
+	FromPage string `json:"-"`
 }
 
 // liveTestKey marks the context of a test_request GET to live, whose
@@ -73,6 +76,8 @@ type TestResponse struct {
 	Redirects []string `json:"redirects,omitempty" jsonschema:"redirects followed, in order, as status and target"`
 	// Admin is set for test_request {admin}: the row after the change.
 	Admin *TestAdminResult `json:"admin,omitempty"`
+	// SentAs says how a POST test was sent.
+	SentAs string `json:"sent_as,omitempty" jsonschema:"for a POST: through the page's own form (from_page), or directly; a direct send does not prove the page's form works"`
 	// Reason is why the app answered 4xx or 5xx, as the log has it.
 	Reason string `json:"reason,omitempty" jsonschema:"for a 4xx or 5xx answer: why, as get_logs has it (the script's error, or what the script answered)"`
 	// TestRows are the preview rows this test added (table#id).
@@ -88,6 +93,9 @@ var maxTestBody = 20000
 
 // maxBodyKey carries a smaller body limit asked for by the caller.
 type maxBodyKey struct{}
+
+// fullBodyKey asks for a page's whole body, to read its forms.
+type fullBodyKey struct{}
 
 // styleBlock matches an inline stylesheet. test_request leaves out the CSS of long ones (a design system's stylesheet can
 // fill the whole body budget) so the agent still sees the page's content.
@@ -185,7 +193,49 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 
 	var body []byte
 	ctype := ""
+	via := ""
+	if in.FromPage != "" {
+		pageHost, pagePath, err := p.testTarget(app, stage, in.FromPage)
+		if err != nil {
+			return TestResponse{}, fmt.Errorf("from_page: %w", err)
+		}
+		page, _, err := p.testSend(context.WithValue(ctx, fullBodyKey{}, true), app, stage, testHop{method: http.MethodGet, host: pageHost, path: pagePath}, jar, visitorToken)
+		if err != nil {
+			return TestResponse{}, err
+		}
+		if page.Status != http.StatusOK {
+			return page, fmt.Errorf("from_page %s answered %d, so there is no form to send (%s)", pagePath, page.Status, or(page.Reason, page.Location))
+		}
+		f, err := pickForm(parseForms(page.Body), pagePath, path)
+		if err != nil {
+			return TestResponse{}, err
+		}
+		values, err := f.fill(in.Form)
+		if err != nil {
+			return TestResponse{}, err
+		}
+		method, path = f.method, f.action
+		via = fmt.Sprintf("sent through the form on %s, as a browser does (%s, %d fields from the page)", pagePath, or(f.enctype, "application/x-www-form-urlencoded"), len(values))
+		if len(f.files) > 0 {
+			via += fmt.Sprintf("; file inputs (%s) were left empty", strings.Join(f.files, ", "))
+		}
+		if f.enctype == "multipart/form-data" {
+			var buf bytes.Buffer
+			mw := multipart.NewWriter(&buf)
+			for k, vs := range values {
+				for _, v := range vs {
+					mw.WriteField(k, v)
+				}
+			}
+			mw.Close()
+			body, ctype = buf.Bytes(), mw.FormDataContentType()
+		} else {
+			body, ctype = []byte(values.Encode()), "application/x-www-form-urlencoded"
+		}
+		in.Form, in.Files, in.JSON = nil, nil, nil
+	}
 	switch {
+	case in.FromPage != "":
 	case len(in.Files) > 0:
 		var buf bytes.Buffer
 		mw := multipart.NewWriter(&buf)
@@ -230,6 +280,13 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 	}
 	one := testHop{method: method, host: host, path: path, body: body, ctype: ctype, form: in.Form, files: len(in.Files) > 0}
 	out, at, err := p.testSend(ctx, app, stage, one, jar, visitorToken)
+	if method == http.MethodPost && !strings.HasPrefix(path, "/_rx/") {
+		if via != "" {
+			out.SentAs = via
+		} else {
+			out.SentAs = "sent directly, not through the page's form: a page whose form sends other fields, a different encoding or hidden values can still fail; test with from_page to send it as the page does"
+		}
+	}
 	if err != nil || !in.Follow {
 		p.notePayment(app, stage, &out, path)
 		return out, err
@@ -398,6 +455,9 @@ func (p *Platform) testSend(ctx context.Context, app, stage string, hop testHop,
 	limit := maxTestBody
 	if n, ok := ctx.Value(maxBodyKey{}).(int); ok && n < limit {
 		limit = n
+	}
+	if full, _ := ctx.Value(fullBodyKey{}).(bool); full {
+		limit = maxPage
 	}
 	if len(text) > limit {
 		cut := limit

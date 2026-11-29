@@ -554,6 +554,11 @@ const pageAudit = `((W, H) => {
     const size = parseFloat(cs.fontSize), large = size >= 24 || size >= 18.6 && +cs.fontWeight >= 700;
     if (ratio < (large ? 2.2 : 3)) add('contrast', 'text hard to read (contrast ' + ratio.toFixed(1) + ':1, ' + cs.color + ' on ' + 'rgb(' + bg.slice(0, 3).join(', ') + ')): "' + short(n.nodeValue) + '" in ' + where(el));
   }
+  for (const f of document.forms) {
+    const act = f.getAttribute('action') || '';
+    if (f.method.toLowerCase() === 'post' && f.enctype === 'multipart/form-data' && !act.startsWith('/_rx/')) add('form', 'a form posting to ' + JSON.stringify(act || location.pathname) + ' is multipart/form-data: its files never reach the script; remove the enctype and use data-rx-upload for files');
+  }
+  for (const i of document.querySelectorAll('input[type=file]:not([data-rx-upload])')) add('file', 'the file input ' + JSON.stringify(i.name || '') + ' has no data-rx-upload: its file never reaches a script');
   const doc = document.documentElement;
   if (screen.width < 768 && !document.querySelector('meta[name=viewport]')) add('viewport', 'the page has no <meta name="viewport" content="width=device-width, initial-scale=1">, so phones show it zoomed out and tiny');
   if (doc.scrollWidth > W + 2) {

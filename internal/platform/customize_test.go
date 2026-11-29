@@ -1,9 +1,12 @@
 package platform_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"mime/multipart"
+	"net/http/httptest"
 	"regexp"
 	"strings"
 	"testing"
@@ -276,5 +279,76 @@ func TestLogsHaveLocalTime(t *testing.T) {
 	utc, _ := time.Parse(time.RFC3339Nano, events[0].Time)
 	if want := utc.In(time.FixedZone("", 4*3600)).Format("2006-01-02 15:04:05") + " +04:00 Asia/Dubai"; events[0].LocalTime != want {
 		t.Fatalf("local_time %q, want %q", events[0].LocalTime, want)
+	}
+}
+
+// rayyan-distribution's order form was multipart (it had a file input):
+// req.form was empty, the script read shop_id as 0 and answered 403. Its
+// text fields now reach the script, files are dropped with a warning in
+// the log, the checks flag the form, and submit_form {from_page} sends the
+// page's own form (hidden shop_id, selected option, multipart) as a
+// browser does.
+func TestMultipartFormsReachScripts(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "rayyan")
+	def := catalog(t)
+	def.Templates["order"] = `<!doctype html><form method="post" action="/order" enctype="multipart/form-data">
+<input type="hidden" name="shop_id" value="{{.query.shop}}"><select name="product"><option value="1">Water</option><option value="2" selected>Juice</option></select>
+<input name="qty" value="1"><input type="checkbox" name="urgent" value="yes"><input type="file" name="shelf_photo"><button>Save order</button></form>`
+	def.Scripts["save"] = `function handle(req) { if (!Number(req.form.shop_id)) return {status: 403, text: "This shop is not assigned to you today"};
+	  return {text: "order " + req.form.shop_id + " " + req.form.product + " x" + req.form.qty + " urgent=" + (req.form.urgent || "no")} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/order-form", Template: "order"}, appdef.Route{Method: "POST", Path: "/order", Script: "save"})
+	res, err := p.ApplyChange(ctx, "rayyan", def)
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	var flagged []string
+	for _, c := range res.Checks {
+		if c.Route == "GET /order-form" {
+			flagged = c.Warnings
+		}
+	}
+	if got := strings.Join(flagged, " "); !strings.Contains(got, `multipart/form-data`) || !strings.Contains(got, `"shelf_photo" has no data-rx-upload`) {
+		t.Fatalf("checks: %q", flagged)
+	}
+
+	// A browser's multipart post: text fields reach the script.
+	var body bytes.Buffer
+	mw := multipart.NewWriter(&body)
+	mw.WriteField("shop_id", "2")
+	mw.WriteField("product", "1")
+	mw.WriteField("qty", "4")
+	fw, _ := mw.CreateFormFile("shelf_photo", "shelf.jpg")
+	fw.Write([]byte("not really a photo"))
+	mw.Close()
+	r := httptest.NewRequest("POST", "http://rayyan--preview.renoxium.test/order", &body)
+	r.Header.Set("Content-Type", mw.FormDataContentType())
+	r.Header.Set("Origin", "https://rayyan--preview.renoxium.test")
+	w := httptest.NewRecorder()
+	p.ServeApp(w, r)
+	if w.Code != 200 || w.Body.String() != "order 2 1 x4 urgent=no" {
+		t.Fatalf("multipart post: %d %s", w.Code, w.Body.String())
+	}
+	events, _ := p.Logs("rayyan", applog.Filter{Stage: platform.Preview})
+	var warned bool
+	for _, e := range events {
+		warned = warned || strings.Contains(e.Message, "a form sent a file to POST /order (field shelf_photo)")
+	}
+	if !warned {
+		t.Fatal("no warning about the dropped file")
+	}
+
+	// The page's own form, as a browser sends it.
+	sent, err := p.TestRequest(ctx, "rayyan", platform.TestRequestInput{Method: "POST", Path: "/order", FromPage: "/order-form?shop=7", Form: map[string]string{"qty": "3"}})
+	if err != nil || sent.Body != "order 7 2 x3 urgent=no" || !strings.Contains(sent.SentAs, "through the form on /order-form") || !strings.Contains(sent.SentAs, "shelf_photo") {
+		t.Fatalf("from_page: %v %q %q", err, sent.Body, sent.SentAs)
+	}
+	if _, err := p.TestRequest(ctx, "rayyan", platform.TestRequestInput{Method: "POST", Path: "/order", FromPage: "/order-form?shop=7", Form: map[string]string{"shop": "9"}}); err == nil || !strings.Contains(err.Error(), "shop_id, product, qty") {
+		t.Fatalf("unknown field: %v", err)
+	}
+	direct, _ := p.TestRequest(ctx, "rayyan", platform.TestRequestInput{Method: "POST", Path: "/order", Form: map[string]string{"shop_id": "1"}})
+	if !strings.Contains(direct.SentAs, "sent directly") {
+		t.Fatalf("direct: %q", direct.SentAs)
 	}
 }

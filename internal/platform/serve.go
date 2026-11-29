@@ -13,6 +13,7 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -241,6 +242,19 @@ func (p *Platform) dispatch(st *stage, r *http.Request, rid string) result {
 			if len(data) > 0 && json.Unmarshal(data, &req.Body) != nil {
 				return failure(http.StatusBadRequest, "request body is not valid JSON")
 			}
+		} else if ct == "multipart/form-data" {
+			// A form with enctype multipart/form-data (often because it has a
+			// file input) used to reach the script with no fields at all.
+			// Its text fields count; files never reach scripts.
+			dropped, err := readMultipartFields(r, req.Form, req.FormAll)
+			if err != nil {
+				return failure(http.StatusBadRequest, "the form could not be read: "+err.Error())
+			}
+			if len(dropped) > 0 && st.name == Preview {
+				p.event(st, "server", "warn", rid, fmt.Sprintf("a form sent a file to %s %s (field %s); files are dropped and never reach the script: "+
+					"upload it with <input type=\"file\" data-rx-upload> and /_rx/upload.js, and keep the form's default encoding",
+					r.Method, r.URL.Path, strings.Join(dropped, ", ")))
+			}
 		} else if err := r.ParseForm(); err == nil {
 			for k, v := range r.PostForm {
 				req.Form[k] = v[0]
@@ -324,6 +338,52 @@ func (p *Platform) answerReason(st *stage, r *http.Request, out result) string {
 		return where + ": the script answered " + strconv.Itoa(out.status) + " with an empty body, so the visitor sees nothing; return a reason (e.g. {status: 400, json: {error: \"...\"}}) and show it on the page"
 	}
 	return where + ": the script answered " + body
+}
+
+// maxFormField is the largest text field read from a multipart form.
+const maxFormField = 1 << 20
+
+// readMultipartFields reads the text fields of a multipart/form-data body
+// into form and formAll and skips file parts, returning their field names.
+func readMultipartFields(r *http.Request, form map[string]string, formAll map[string][]string) (dropped []string, err error) {
+	mr, err := r.MultipartReader()
+	if err != nil {
+		return nil, err
+	}
+	for {
+		part, err := mr.NextPart()
+		if err == io.EOF {
+			return dropped, nil
+		}
+		if err != nil {
+			return dropped, err
+		}
+		name := part.FormName()
+		if name == "" {
+			part.Close()
+			continue
+		}
+		if part.FileName() != "" {
+			io.Copy(io.Discard, part)
+			part.Close()
+			if !slices.Contains(dropped, name) {
+				dropped = append(dropped, name)
+			}
+			continue
+		}
+		data, err := io.ReadAll(io.LimitReader(part, maxFormField+1))
+		part.Close()
+		if err != nil {
+			return dropped, err
+		}
+		if len(data) > maxFormField {
+			return dropped, fmt.Errorf("field %s is larger than 1 MB", name)
+		}
+		if _, ok := form[name]; !ok {
+			form[name] = string(data)
+		}
+		formAll[name] = append(formAll[name], string(data))
+	}
 }
 
 func failure(status int, msg string) result {
