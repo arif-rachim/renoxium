@@ -38,16 +38,17 @@ import (
 
 // ScreenshotInput describes a screenshot of a preview page.
 type ScreenshotInput struct {
-	Path          string   `json:"path" jsonschema:"page path with optional query, e.g. / or /s/1?lang=ar"`
-	Viewport      string   `json:"viewport,omitempty" jsonschema:"mobile (390x844, default), tablet (820x1180) or desktop (1366x900); or use width and height"`
-	Width         int      `json:"width,omitempty" jsonschema:"viewport width in CSS pixels, 320-1920; overrides viewport"`
-	Height        int      `json:"height,omitempty" jsonschema:"viewport height in CSS pixels, 320-2000"`
-	FullPage      bool     `json:"full_page,omitempty" jsonschema:"capture the whole page, not just the first screen (at most 8000 pixels tall)"`
-	AsVisitor     string   `json:"as_visitor,omitempty" jsonschema:"email or phone of a preview visitor (see create_test_visitor) to be signed in as"`
-	WaitMS        int      `json:"wait_ms,omitempty" jsonschema:"extra time to wait after the page and its fonts loaded, at most 5000; default 300"`
-	MotionAllowed bool     `json:"motion,omitempty" jsonschema:"true: let animations run; by default the page gets prefers-reduced-motion: reduce so the shot is stable"`
-	Viewports     []string `json:"viewports,omitempty" jsonschema:"up to 3 of mobile, tablet and desktop, shot in one call that counts as one screenshot; replaces viewport, width and height"`
-	visitorID     int64    // signed in as this preview visitor (the platform's own checks)
+	Path          string     `json:"path" jsonschema:"page path with optional query, e.g. / or /s/1?lang=ar"`
+	Viewport      string     `json:"viewport,omitempty" jsonschema:"mobile (390x844, default), tablet (820x1180) or desktop (1366x900); or use width and height"`
+	Width         int        `json:"width,omitempty" jsonschema:"viewport width in CSS pixels, 320-1920; overrides viewport"`
+	Height        int        `json:"height,omitempty" jsonschema:"viewport height in CSS pixels, 320-2000"`
+	FullPage      bool       `json:"full_page,omitempty" jsonschema:"capture the whole page, not just the first screen (at most 8000 pixels tall)"`
+	AsVisitor     string     `json:"as_visitor,omitempty" jsonschema:"email or phone of a preview visitor (see create_test_visitor) to be signed in as"`
+	WaitMS        int        `json:"wait_ms,omitempty" jsonschema:"extra time to wait after the page and its fonts loaded, at most 5000; default 300"`
+	MotionAllowed bool       `json:"motion,omitempty" jsonschema:"true: let animations run; by default the page gets prefers-reduced-motion: reduce so the shot is stable"`
+	Viewports     []string   `json:"viewports,omitempty" jsonschema:"up to 3 of mobile, tablet and desktop, shot in one call that counts as one screenshot; replaces viewport, width and height"`
+	visitorID     int64      // signed in as this preview visitor (the platform's own checks)
+	steps         []PageStep // try_page: what to do on the page before the shot; the page may post forms
 }
 
 // ViewportShot is one viewport of a screenshot taken with viewports.
@@ -77,6 +78,20 @@ type ScreenshotResult struct {
 	PageChecks   []string       `json:"page_checks,omitempty" jsonschema:"problems found in the rendered page that the picture shows: images that did not load, text hard to read on its background, CSS shown as text, the page wider than the screen, text overlapping text, large empty dark blocks, content missing because another site was not reached. Read this even when you cannot see the image: an empty list means none of these were found, not that the page is right"`
 	Viewports    []ViewportShot `json:"viewports,omitempty" jsonschema:"with viewports: each viewport's results, in the order asked (the images come in the same order); the fields above are the first one's"`
 	PNGs         [][]byte       `json:"-"`
+	Steps        []string       `json:"steps,omitempty" jsonschema:"try_page: what each step did, in order (ok, or why not)"`
+	Text         string         `json:"text,omitempty" jsonschema:"try_page: the text of the page after the steps, as a visitor reads it (at most 4000 characters)"`
+	TestRows     []string       `json:"test_rows,omitempty" jsonschema:"try_page: rows the steps added to the preview's data; remove them with clear_test_rows"`
+}
+
+// PageStep is one thing try_page does on a page, as a visitor would.
+type PageStep struct {
+	Select    string `json:"select,omitempty" jsonschema:"CSS selector of a <select>, also one a page script made; value is the option's value"`
+	Fill      string `json:"fill,omitempty" jsonschema:"CSS selector of an input or textarea to type value into"`
+	Check     string `json:"check,omitempty" jsonschema:"CSS selector of a checkbox or radio button to tick"`
+	Click     string `json:"click,omitempty" jsonschema:"CSS selector of what to click (a button, a link, a label)"`
+	ClickText string `json:"click_text,omitempty" jsonschema:"click the button, link or label showing this text, e.g. Owner not there"`
+	Value     string `json:"value,omitempty" jsonschema:"for select and fill"`
+	WaitMS    int    `json:"wait_ms,omitempty" jsonschema:"wait this long (at most 5000) for the page's script, e.g. after a change shows more fields"`
 }
 
 // screenshotCDNs are the outside hosts a screenshot may load from: fonts,
@@ -216,7 +231,7 @@ func (p *Platform) screenshotOne(ctx context.Context, app string, in ScreenshotI
 	}
 	ctx, cancelShot := context.WithTimeout(ctx, shotTimeout)
 	defer cancelShot()
-	shot := &previewShot{p: p, app: app, host: p.host(app, Preview), visitorToken: visitorToken}
+	shot := &previewShot{p: p, app: app, host: p.host(app, Preview), visitorToken: visitorToken, steps: in.steps, navigated: make(chan struct{}, 1)}
 	res, err := shot.take(ctx, b, p.URL(app, Preview)+path, w, h, mobile, in.FullPage, !in.MotionAllowed, wait)
 	if base := p.URL(app, Preview); strings.HasPrefix(res.URL, base) {
 		res.URL = p.previewPageURL(app, strings.TrimPrefix(res.URL, base)) // the link that opens for the owner
@@ -278,13 +293,15 @@ type previewShot struct {
 	app, host    string
 	visitorToken string
 
-	mu       sync.Mutex
-	status   int
-	finalURL string
-	log      []string
-	blocked  map[string]bool
-	broken   []string // the page's scripts that failed: plain problems for page_checks
-	w, h     int      // the viewport shot, in CSS pixels
+	mu        sync.Mutex
+	status    int
+	finalURL  string
+	log       []string
+	blocked   map[string]bool
+	broken    []string   // the page's scripts that failed: plain problems for page_checks
+	steps     []PageStep // try_page's steps; with them the page may post forms
+	navigated chan struct{}
+	w, h      int // the viewport shot, in CSS pixels
 }
 
 func (s *previewShot) note(line string) {
@@ -351,6 +368,13 @@ func (s *previewShot) take(ctx context.Context, b *browser, target string, w, h 
 			select {
 			case loaded <- struct{}{}:
 			default:
+			}
+		case "Page.frameStartedLoading":
+			if s.navigated != nil {
+				select {
+				case s.navigated <- struct{}{}:
+				default:
+				}
 			}
 		case "Runtime.exceptionThrown":
 			var e struct {
@@ -428,6 +452,23 @@ func (s *previewShot) take(ctx context.Context, b *browser, target string, w, h 
 	b.call(fctx, sid, "Runtime.evaluate", map[string]any{"expression": "document.fonts.ready.then(() => 1)", "awaitPromise": true})
 	fcancel()
 	time.Sleep(wait)
+	var stepResults []string
+	text := ""
+	if len(s.steps) > 0 {
+		for _, step := range s.steps {
+			stepResults = append(stepResults, s.runStep(ctx, b, sid, step, loaded))
+		}
+		raw, err := b.call(ctx, sid, "Runtime.evaluate", map[string]any{"expression": "document.body ? document.body.innerText.slice(0, 4000) : ''", "returnByValue": true})
+		if err == nil {
+			var r struct {
+				Result struct {
+					Value string `json:"value"`
+				} `json:"result"`
+			}
+			json.Unmarshal(raw, &r)
+			text = r.Result.Value
+		}
+	}
 	s.w, s.h = w, h
 	checks := s.audit(ctx, b, sid)
 
@@ -462,7 +503,7 @@ func (s *previewShot) take(ctx context.Context, b *browser, target string, w, h 
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	res := ScreenshotResult{PNG: png, Status: s.status, URL: s.finalURL, Width: outW, Height: outH, Bytes: len(png), BrowserLog: s.log,
-		PageChecks: append(append([]string{}, s.broken...), checks...)}
+		PageChecks: append(append([]string{}, s.broken...), checks...), Steps: stepResults, Text: text}
 	for h := range s.blocked {
 		res.BlockedHosts = append(res.BlockedHosts, h)
 	}
@@ -614,9 +655,13 @@ func (s *previewShot) answer(ctx context.Context, b *browser, sid string, raw js
 		RequestID    string `json:"requestId"`
 		ResourceType string `json:"resourceType"`
 		Request      struct {
-			URL     string            `json:"url"`
-			Method  string            `json:"method"`
-			Headers map[string]string `json:"headers"`
+			URL             string            `json:"url"`
+			Method          string            `json:"method"`
+			Headers         map[string]string `json:"headers"`
+			PostData        string            `json:"postData"`
+			PostDataEntries []struct {
+				Bytes string `json:"bytes"`
+			} `json:"postDataEntries"`
 		} `json:"request"`
 	}
 	if json.Unmarshal(raw, &ev) != nil {
@@ -666,13 +711,28 @@ func (s *previewShot) answer(ctx context.Context, b *browser, sid string, raw js
 			"responseHeaders": []map[string]string{{"name": "Content-Type", "value": "text/html; charset=utf-8"}}, "body": base64.StdEncoding.EncodeToString([]byte(page))})
 		return
 	}
-	if ev.Request.Method != http.MethodGet || strings.HasPrefix(path, "/_rx/live/") || path == "/_rx/log" || strings.HasPrefix(path, AuthPrefix) {
+	// try_page sends the page's forms as a visitor does; a plain screenshot
+	// only shows pages.
+	post := ev.Request.Method == http.MethodPost && len(s.steps) > 0 && !strings.HasPrefix(path, "/_rx/")
+	if (ev.Request.Method != http.MethodGet && !post) || strings.HasPrefix(path, "/_rx/live/") || path == "/_rx/log" || strings.HasPrefix(path, AuthPrefix) {
 		fail()
 		return
 	}
+	var body io.Reader
+	if post {
+		data := []byte(ev.Request.PostData)
+		if len(ev.Request.PostDataEntries) > 0 {
+			data = nil
+			for _, e := range ev.Request.PostDataEntries {
+				chunk, _ := base64.StdEncoding.DecodeString(e.Bytes)
+				data = append(data, chunk...)
+			}
+		}
+		body = bytes.NewReader(data)
+	}
 	rctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
-	req := httptest.NewRequestWithContext(rctx, http.MethodGet, "http://"+s.host+u.RequestURI(), nil)
+	req := httptest.NewRequestWithContext(rctx, ev.Request.Method, "http://"+s.host+u.RequestURI(), body)
 	for k, v := range ev.Request.Headers {
 		if !strings.EqualFold(k, "Cookie") && !strings.EqualFold(k, "Host") {
 			req.Header.Set(k, v)
@@ -978,4 +1038,119 @@ func (b *browser) close() {
 	case <-time.After(2 * time.Second):
 	}
 	b.stop()
+}
+
+// stepJS does one try_page step in the page and says what happened.
+const stepJS = `(async (s) => {
+  const q = (sel) => { try { return document.querySelector(sel); } catch (e) { return undefined; } };
+  const fire = (el) => { el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); };
+  const shown = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const find = (sel, what) => { const el = q(sel); if (el === undefined) return [null, 'not a valid CSS selector: ' + sel]; if (!el) return [null, 'nothing on the page matches ' + sel + ' (' + what + ')']; return [el, '']; };
+  if (s.select) {
+    const [el, why] = find(s.select, 'select'); if (!el) return why;
+    if (!(el instanceof HTMLSelectElement)) return s.select + ' is not a <select>';
+    const opt = [...el.options].find((o) => o.value === s.value) || [...el.options].find((o) => o.text.trim() === s.value);
+    if (!opt) return 'no option ' + JSON.stringify(s.value) + ' in ' + s.select + '; its options: ' + [...el.options].map((o) => o.value).join(', ');
+    el.value = opt.value; fire(el); return 'ok: selected ' + JSON.stringify(opt.value);
+  }
+  if (s.fill) {
+    const [el, why] = find(s.fill, 'input'); if (!el) return why;
+    el.focus(); el.value = s.value; fire(el); return 'ok: typed into ' + s.fill;
+  }
+  if (s.check) {
+    const [el, why] = find(s.check, 'checkbox or radio'); if (!el) return why;
+    if (!el.checked) el.click();
+    return el.checked ? 'ok: ticked ' + s.check : 'could not tick ' + s.check;
+  }
+  let el = null;
+  if (s.click) { const [e, why] = find(s.click, 'to click'); if (!e) return why; el = e; }
+  if (s.clickText) {
+    const want = s.clickText.trim().toLowerCase();
+    const cands = [...document.querySelectorAll('button, a, label, summary, [role=button], input[type=submit], input[type=button]')]
+      .filter((e) => ((e.innerText || e.value || '') + '').trim().toLowerCase().includes(want));
+    el = cands.find(shown) || cands[0];
+    if (!el) return 'nothing to click shows ' + JSON.stringify(s.clickText);
+  }
+  if (el) {
+    if (!shown(el)) return 'the element to click is not shown on the page (hidden until something else is chosen?)';
+    if (el.disabled) return 'the element to click is disabled';
+    el.click(); return 'ok: clicked ' + (s.click || JSON.stringify(s.clickText));
+  }
+  return 'a step needs select, fill, check, click, click_text or wait_ms';
+})`
+
+// runStep does one step and, when it starts loading a page (a form sent,
+// a link followed), waits for that page.
+func (s *previewShot) runStep(ctx context.Context, b *browser, sid string, step PageStep, loaded chan struct{}) string {
+	if step.WaitMS > 0 && step.Select == "" && step.Fill == "" && step.Check == "" && step.Click == "" && step.ClickText == "" {
+		time.Sleep(min(time.Duration(step.WaitMS)*time.Millisecond, maxShotWait))
+		return fmt.Sprintf("ok: waited %d ms", min(step.WaitMS, 5000))
+	}
+	select { // forget earlier loads
+	case <-loaded:
+	default:
+	}
+	select {
+	case <-s.navigated:
+	default:
+	}
+	arg, _ := json.Marshal(map[string]any{"select": step.Select, "fill": step.Fill, "check": step.Check, "click": step.Click,
+		"clickText": step.ClickText, "value": step.Value})
+	raw, err := b.call(ctx, sid, "Runtime.evaluate", map[string]any{"expression": stepJS + "(" + string(arg) + ")", "awaitPromise": true, "returnByValue": true})
+	result := "the step could not run in the page"
+	if err == nil {
+		var r struct {
+			Result struct {
+				Value string `json:"value"`
+			} `json:"result"`
+		}
+		json.Unmarshal(raw, &r)
+		result = r.Result.Value
+	}
+	// A click or change that sends a form loads the next page.
+	select {
+	case <-s.navigated:
+		select {
+		case <-loaded:
+		case <-time.After(10 * time.Second):
+			result += "; the next page did not finish loading within 10 s"
+		case <-ctx.Done():
+		}
+	case <-time.After(400 * time.Millisecond):
+	}
+	if step.WaitMS > 0 {
+		time.Sleep(min(time.Duration(step.WaitMS)*time.Millisecond, maxShotWait))
+	}
+	return result
+}
+
+// TryPageInput is what try_page does.
+type TryPageInput struct {
+	Path      string     `json:"path" jsonschema:"the page to open, e.g. /my-route?shop=2"`
+	AsVisitor string     `json:"as_visitor,omitempty" jsonschema:"email or phone of a preview visitor (see create_test_visitor) to be signed in as"`
+	Steps     []PageStep `json:"steps" jsonschema:"what to do on the page, in order, as a visitor would: choose in a select, type, tick, click; forms the page sends are sent"`
+	Viewport  string     `json:"viewport,omitempty" jsonschema:"mobile (default), tablet or desktop"`
+}
+
+// maxTrySteps is how many steps one try_page call runs.
+const maxTrySteps = 20
+
+// TryPage opens a page of the preview in a real browser and does steps on
+// it, so a form that a page script builds or reveals can be tested as a
+// visitor uses it: from_page reads only the HTML.
+func (p *Platform) TryPage(ctx context.Context, app string, in TryPageInput) (ScreenshotResult, error) {
+	if len(in.Steps) == 0 {
+		return ScreenshotResult{}, errors.New("steps is required; to only look at a page use screenshot_preview")
+	}
+	if len(in.Steps) > maxTrySteps {
+		return ScreenshotResult{}, fmt.Errorf("at most %d steps", maxTrySteps)
+	}
+	ctx = context.WithValue(ctx, testToolKey{}, true)
+	var res ScreenshotResult
+	rows, err := p.recordTestRows(ctx, app, func() (err error) {
+		res, err = p.screenshotOne(ctx, app, ScreenshotInput{Path: in.Path, AsVisitor: in.AsVisitor, Viewport: in.Viewport, FullPage: true, steps: in.Steps}, true)
+		return err
+	})
+	res.TestRows = rows
+	return res, err
 }

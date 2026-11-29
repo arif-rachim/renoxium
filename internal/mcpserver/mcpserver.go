@@ -31,7 +31,7 @@ Every action is one of these tools; there are no other operations:
 - read only: list_apps, get_app, get_app_outline, get_app_parts, get_example, get_logs, view_live_page
 - change the user's apps: create_app, apply_change, patch_app, edit_app, upload_file, publish, rename_app, delete_app
 - test on the private preview: view_page, submit_form, upload_as_visitor, create_test_visitor, screenshot_preview,
-  try_scheduled_jobs, change_preview_row, clear_test_rows
+  try_scheduled_jobs, change_preview_row, clear_test_rows, try_page
 
 How to work:
 1. Ask only what the business needs: name, what it sells or offers, prices, delivery fee, WhatsApp, language.
@@ -754,7 +754,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		FromPage  string            `json:"from_page,omitempty" jsonschema:"the page the form is on, e.g. /my-route?shop=2: the page is loaded (as as_visitor, in session) and its form that posts to path is sent the way a browser sends it, with its hidden fields, selected options and encoding; form then only sets the fields a visitor types. This is the test that matches a real browser"`
 	}
 	addTool(s, &mcp.Tool{Name: "submit_form", Title: toolAnnotations["submit_form"].Title, Annotations: toolAnnotations["submit_form"], InputSchema: inputSchema[formIn](),
-		Description: "Fill in and send one form of the user's own app website on its private preview, as a visitor would (an order, a booking, a contact form), and return the answer: status, redirect, page and the app's log. Use it to check that a form you built works, with from_page set to the page the form is on: then the page's own form is sent the way a browser sends it (its hidden fields, selected options and encoding), which is the test that matches a real visitor. Without from_page the fields are sent directly, which does not prove the page's form works. The form can add, change or delete preview data, as it does for visitors; the preview data is discarded on the next change and nothing on the live site is modified."},
+		Description: "Fill in and send one form of the user's own app website on its private preview, as a visitor would (an order, a booking, a contact form), and return the answer: status, redirect, page and the app's log. Use it to check that a form you built works, with from_page set to the page the form is on: then the page's own form is sent the way a browser sends it (its hidden fields, selected options and encoding), which is the test that matches a real visitor. Without from_page the fields are sent directly, which does not prove the page's form works. from_page reads the page's HTML; for fields a page script builds or reveals, use try_page, which runs the page in a browser. The form can add, change or delete preview data, as it does for visitors; the preview data is discarded on the next change and nothing on the live site is modified."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in formIn) (*mcp.CallToolResult, platform.TestResponse, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.TestResponse{}, err
@@ -837,6 +837,24 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 	type jobsOut struct {
 		Runs []platform.JobRun `json:"runs" jsonschema:"one entry per scheduled job, in the order the definition lists them: its result and its log"`
 	}
+	type tryIn struct {
+		App string `json:"app" jsonschema:"name of one of the signed-in user's apps, as list_apps returns it"`
+		platform.TryPageInput
+	}
+	addTool(s, &mcp.Tool{Name: "try_page", Title: toolAnnotations["try_page"].Title, Annotations: toolAnnotations["try_page"],
+		Description: "Use a page of the app's private preview in a real browser, as a visitor does, to test what the page's own script does: open the page (signed in with as_visitor), then do the steps in order (choose in a select, also one a script made; type; tick; click a button, link or label by CSS selector or by its text), and get the page after them as text and as a picture, what each step did, the browser's script errors, page_checks and the test rows it added. A form the page sends is sent, as a visitor's would be; nothing on the live site is modified. Use it when submit_form {from_page} cannot fill a form because a script builds or reveals its fields."},
+		func(ctx context.Context, req *mcp.CallToolRequest, in tryIn) (*mcp.CallToolResult, platform.ScreenshotResult, error) {
+			if err := owns(p, req, in.App); err != nil {
+				return nil, platform.ScreenshotResult{}, err
+			}
+			res, err := p.TryPage(ctx, in.App, in.TryPageInput)
+			if err != nil {
+				return nil, platform.ScreenshotResult{}, err
+			}
+			summary, _ := json.Marshal(res)
+			return &mcp.CallToolResult{Content: []mcp.Content{&mcp.ImageContent{Data: res.PNG, MIMEType: "image/png"}, &mcp.TextContent{Text: string(summary)}}}, res, nil
+		})
+
 	addTool(s, &mcp.Tool{Name: "clear_test_rows", Title: toolAnnotations["clear_test_rows"].Title, Annotations: toolAnnotations["clear_test_rows"],
 		Description: "Remove from the app's private preview the rows your tests added (orders from submit_form, visits page scripts recorded, rows jobs made) and the accounts create_test_visitor made, so they do not get in the way when the owner tests: a test order can make a shop look already ordered, test counts can make totals wrong. Rows of the business's data, the owner's own test rows and the live site are not touched. Call it when you are done testing, before you give the preview to the owner."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in appName) (*mcp.CallToolResult, platform.ClearedTestRows, error) {
@@ -1055,6 +1073,7 @@ var toolAnnotations = map[string]*mcp.ToolAnnotations{
 	"screenshot_preview":  write("See a preview page", false, true, true),
 	"try_scheduled_jobs":  write("Try the scheduled jobs on the preview", true, false, true),
 	"clear_test_rows":     write("Remove the test rows from the preview", true, true, false),
+	"try_page":            write("Try a page in a browser on the preview", true, false, true),
 	"change_preview_row":  write("Change a preview row as the owner", true, false, true),
 	"publish":             write("Ask to publish a version (the user confirms)", false, true, false),
 	"rename_app":          write("Ask to rename an app (the user confirms)", false, true, false),

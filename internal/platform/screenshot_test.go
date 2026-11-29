@@ -1,6 +1,7 @@
 package platform_test
 
 import (
+	"fmt"
 	"bytes"
 	"context"
 	"image/png"
@@ -325,5 +326,49 @@ document.getElementById("list").textContent = shops.length;</script></body></htm
 	def.Templates["fine"] += "<!-- -->"
 	if res, _ := p.ApplyChange(ctx, "route", def); strings.Contains(strings.Join(res.Warnings, " "), "/my-route") {
 		t.Fatalf("untouched page reported: %q", res.Warnings)
+	}
+}
+
+// The no-order form shows its reason radios only after a script-made
+// select changes, so from_page could not fill it. try_page does it in a
+// real browser: choose, click the label, send, and read the next page.
+func TestTryPageRunsTheFormInABrowser(t *testing.T) {
+	bin := chromium(t)
+	p, err := platform.New(platform.Config{DataDir: t.TempDir(), AppsDomain: "renoxium.test", PublicScheme: "https", Chromium: bin, ChromiumNoSandbox: true}, sandbox.NewGoja())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(p.Close)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "noorder")
+	def := catalog(t)
+	def.Tables = append(def.Tables, appdef.Table{Name: "no_orders", Columns: []appdef.Column{{Name: "reason", Type: "text"}}})
+	def.Templates["visit"] = `<!doctype html><html><head><title>v</title><meta name="viewport" content="width=device-width"></head><body>
+<form method="post" action="/no-order"><div id="slot"></div><div id="reasons" hidden>
+<label><input type="radio" name="reason" value="owner_absent"> Owner not there</label>
+<label><input type="radio" name="reason" value="closed"> Shop closed</label></div><button type="submit">Save</button></form>
+<script>const s = document.createElement("select"); s.id = "outcome"; s.innerHTML = '<option value="">Choose</option><option value="none">No order</option>';
+s.addEventListener("change", () => { document.getElementById("reasons").hidden = s.value !== "none"; });
+document.getElementById("slot").append(s);</script></body></html>`
+	def.Scripts["noorder"] = `function handle(req) { if (!req.form.reason) return {status: 400, text: "reason missing"};
+	  db.exec("INSERT INTO no_orders (reason) VALUES (?)", req.form.reason); return {redirect: "/saved?r=" + req.form.reason} }`
+	def.Templates["saved"] = `<!doctype html><html><head><title>s</title><meta name="viewport" content="width=device-width"></head><body><p>Saved: {{.query.r}}</p></body></html>`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/visit", Template: "visit"}, appdef.Route{Method: "POST", Path: "/no-order", Script: "noorder"},
+		appdef.Route{Method: "GET", Path: "/saved", Template: "saved"})
+	if res, err := p.ApplyChange(ctx, "noorder", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	r, err := p.TryPage(ctx, "noorder", platform.TryPageInput{Path: "/visit", Steps: []platform.PageStep{
+		{Select: "#outcome", Value: "none"}, {ClickText: "Owner not there"}, {Click: "button[type=submit]"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(r.Text, "Saved: owner_absent") || len(r.Steps) != 3 || !strings.HasPrefix(r.Steps[1], "ok") || fmt.Sprint(r.TestRows) != "[no_orders#1]" {
+		t.Fatalf("try_page: steps %q text %q rows %v log %q", r.Steps, r.Text, r.TestRows, r.BrowserLog)
+	}
+	// A hidden radio cannot be clicked before the select changes: said, not faked.
+	r, _ = p.TryPage(ctx, "noorder", platform.TryPageInput{Path: "/visit", Steps: []platform.PageStep{{ClickText: "Owner not there"}}})
+	if !strings.Contains(r.Steps[0], "not shown") {
+		t.Fatalf("hidden label: %q", r.Steps)
 	}
 }
