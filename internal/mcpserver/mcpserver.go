@@ -847,14 +847,26 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 	type rowIn struct {
 		App string `json:"app" jsonschema:"name of one of the signed-in user's apps, as list_apps returns it"`
 		platform.TestAdminInput
+		TestOnly bool `json:"test_only,omitempty" jsonschema:"true to change a table that has seed rows (services, staff, routes, the settings row) only to test something, such as on_admin_change; data the owner wants goes in seed rows instead"`
 	}
 	addTool(s, &mcp.Tool{Name: "change_preview_row", Title: toolAnnotations["change_preview_row"].Title, Annotations: toolAnnotations["change_preview_row"], InputSchema: inputSchema[rowIn](),
-		Description: "For test data only: business data the owner wants live (services, staff, prices, photos, settings) goes into the definition's seed rows with edit_app or patch_app, never only here, because publish does not take preview rows. Add, change or delete one row of the app's private preview database as the owner would in the admin panel (with the admin panel's checks), then run the app's on_admin_change script, to test it. Only the preview changes; its data is discarded on the next change and nothing on the live site is modified. Returns the script's answer, the row after the change and the log."},
+		Description: "For test data only: business data the owner wants live (services, staff, prices, photos, settings) goes into the definition's seed rows with edit_app or patch_app, never only here, because publish does not take preview rows; on a table with seed rows it is refused unless test_only is true. Add, change or delete one row of the app's private preview database as the owner would in the admin panel (with the admin panel's checks), then run the app's on_admin_change script, to test it. Only the preview changes; its data is discarded on the next change and nothing on the live site is modified. Returns the script's answer, the row after the change and the log."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in rowIn) (*mcp.CallToolResult, platform.TestResponse, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.TestResponse{}, err
 			}
+			// Seed tables hold what the owner wants live: a change made only
+			// here was told to the owner as done (rayyan-distribution v11).
+			business := p.IsBusinessTable(in.App, in.Table)
+			if business && !in.TestOnly {
+				return nil, platform.TestResponse{}, fmt.Errorf("%s has seed rows in the app's definition: data the owner wants (services, staff, routes, prices, photos, settings) "+
+					"goes in the seed rows with edit_app or patch_app; change_preview_row only changes the preview's test data, which publish does not take and the next change replaces. "+
+					"To change it only to test something (e.g. on_admin_change), call change_preview_row again with test_only: true", in.Table)
+			}
 			res, err := p.TestRequest(ctx, in.App, platform.TestRequestInput{Admin: &in.TestAdminInput})
+			if business {
+				res.Note = platform.TestOnlyNote
+			}
 			return nil, res, err
 		})
 

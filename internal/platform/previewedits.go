@@ -143,3 +143,15 @@ func UnsavedSummary(edits []PreviewEdit) string {
 func tracksPreviewEdit(st *stage, t appdef.Table) bool {
 	return st != nil && st.name == Preview && businessTable(st.def, t.Name)
 }
+
+// IsBusinessTable reports whether table holds the business's own data in
+// the app's newest definition: it has starting rows, or it is the
+// settings table.
+func (p *Platform) IsBusinessTable(app, table string) bool {
+	def, _, err := p.Definition(app, 0)
+	return err == nil && businessTable(def, table)
+}
+
+// TestOnlyNote is said when change_preview_row changes the business's data.
+const TestOnlyNote = "This is test data only: it is in the preview's data, not in the app, so publish does not take it and the next change replaces it. " +
+	"To keep it for the owner, also put it in the seed rows (edit_app or patch_app), and do not tell the user it is done until you have."

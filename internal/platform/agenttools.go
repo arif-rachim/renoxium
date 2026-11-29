@@ -76,6 +76,8 @@ type TestResponse struct {
 	Redirects []string `json:"redirects,omitempty" jsonschema:"redirects followed, in order, as status and target"`
 	// Admin is set for test_request {admin}: the row after the change.
 	Admin *TestAdminResult `json:"admin,omitempty"`
+	// Note is a plain warning about what this test did.
+	Note string `json:"note,omitempty"`
 	// SentAs says how a POST test was sent.
 	SentAs string `json:"sent_as,omitempty" jsonschema:"for a POST: through the page's own form (from_page), or directly; a direct send does not prove the page's form works"`
 	// Reason is why the app answered 4xx or 5xx, as the log has it.

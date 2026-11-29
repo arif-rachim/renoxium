@@ -211,7 +211,7 @@ func TestAgentRunsJobAndChangesRowOnPreview(t *testing.T) {
 			t.Fatalf("try_scheduled_jobs took %s", extra)
 		}
 	}
-	out, errText = call(t, s, "change_preview_row", map[string]any{"app": "noor-shop", "action": "update", "table": "products", "id": 2, "values": map[string]any{"price": 99}})
+	out, errText = call(t, s, "change_preview_row", map[string]any{"app": "noor-shop", "action": "update", "table": "products", "id": 2, "values": map[string]any{"price": 99}, "test_only": true})
 	if errText != "" || out["admin"].(map[string]any)["row"].(map[string]any)["price"] != float64(99) {
 		t.Fatalf("change_preview_row: %v %s", out, errText)
 	}
