@@ -36,7 +36,9 @@ func TestWhatReviewersRead(t *testing.T) {
 	const idRule = "Never ask users for government-issued ID numbers or ID documents (passport, Emirates ID, driver's licence, visa)."
 	for _, want := range []string{idRule, "there are no other operations", "You never execute them",
 		// Ask about an existing app only when it does the same job for the same business.
-		"same business and same kind of app", "Otherwise create the new app without asking"} {
+		"same business and same kind of app", "Otherwise create the new app without asking",
+		// Things ChatGPT claimed without a tool call in the from-scratch runs.
+		`get_logs {kind: "codes"}`, "what preview_data says", "unsaved_preview_changes before answering", "from_page"} {
 		if !strings.Contains(instr, want) {
 			t.Errorf("instructions lack %q", want)
 		}
@@ -176,4 +178,19 @@ func checkTyped(t *testing.T, path string, v any) {
 	}
 	checkTyped(t, path+"[]", s["items"])
 	checkTyped(t, path+"{}", s["additionalProperties"])
+}
+
+// The places a preview sign-in code is asked for say where it is.
+func TestCodesAreFindable(t *testing.T) {
+	s := New(nil, Options{ConfirmRename: func(a, n string) string { return "" }, ConfirmDelete: func(a string) string { return "" }})
+	ct, st := mcp.NewInMemoryTransports()
+	ctx := context.Background()
+	s.Connect(ctx, st, nil)
+	cs, _ := mcp.NewClient(&mcp.Implementation{Name: "x"}, nil).Connect(ctx, ct, nil)
+	res, _ := cs.ListTools(ctx, nil)
+	for _, tool := range res.Tools {
+		if (tool.Name == "create_test_visitor" || tool.Name == "get_logs") && !strings.Contains(tool.Description, `kind`) {
+			t.Errorf("%s does not say where preview codes are", tool.Name)
+		}
+	}
 }

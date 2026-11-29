@@ -42,17 +42,18 @@ How to work:
    business, settings, rows, check: true}: one call makes the app with the user's data and checks its home page.
    If none fits, write a definition from scratch (get_example with reference_only true; start from tasks or catalog),
    using the built-in visitor accounts, payments and emails.
-4. Changing an app: read the reference once (get_example with reference_only true: its core and an index; ask for
-   the parts you need with reference_parts) and the definition in parts
-   (get_app_outline, get_app_parts); change it with edit_app or patch_app (apply_change only for a definition
-   written from scratch). Brand colour, font and logo go in the settings row; restyle in css_extra, not css.
-   Data the owner wants live (services, staff, prices, photos) goes in seed rows; change_preview_row is test data.
+4. Changing an app: read the reference once (get_example reference_only: a core and an index of reference_parts)
+   and the definition in parts (get_app_outline, get_app_parts); change it with edit_app or patch_app (apply_change
+   only for a definition written from scratch). Brand colour, font and logo go in the settings row; restyle in
+   css_extra. Data the owner wants live (services, staff, prices, photos) goes in seed rows, not change_preview_row.
    A photo attached in the chat goes to upload_file as file, never as base64. Do not search for or show web images.
 5. Changes reach only the private preview: show the user its preview_url. Test with view_page, submit_form
-   (follow_redirects true) and screenshot_preview (create_test_visitor for signed-in pages); read get_logs when
-   something is wrong. Never say something works while warnings, page_checks, a script error in browser_log,
-   blocked_hosts, owner_actions or a simulated payment say otherwise. When done testing, call clear_test_rows, so
-   your test orders and visits do not get in the owner's way.
+   (from_page, follow_redirects) and screenshot_preview (create_test_visitor for signed-in pages); read get_logs when
+   something is wrong. Never say something works while warnings, page_checks, a script error, blocked_hosts,
+   owner_actions or a simulated payment say otherwise. When done testing, call clear_test_rows. After a change, tell
+   the user what preview_data says about their test data; never claim more was kept. A preview sign-in code is in
+   get_logs {kind: "codes"}. When the owner says they changed data in the admin panel, read get_app_outline's
+   unsaved_preview_changes before answering.
 6. Tell the user every owner_actions step and get_app's payments note at once. Write each link the user must open as
    a full URL. Name the app in every summary, so a new chat can go on.
 7. publish, rename_app and delete_app change nothing: they return confirm_url, and only the user, signed in to
@@ -783,7 +784,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		platform.TestVisitorInput
 	}
 	addTool(s, &mcp.Tool{Name: "create_test_visitor", Title: toolAnnotations["create_test_visitor"].Title, Annotations: toolAnnotations["create_test_visitor"],
-		Description: "Add a confirmed visitor account without a password to the app's private preview, to test pages that need a signed-in visitor: then call view_page, submit_form (or screenshot_preview) with as_visitor set to its email. Only the preview changes; the preview keeps its visitors (and their sign-ins) across changes; the visitor never reaches the live site. Returns the existing visitor when the email or phone is already in the preview."},
+		Description: "Add a confirmed visitor account without a password to the app's private preview, to test pages that need a signed-in visitor: then call view_page, submit_form (or screenshot_preview) with as_visitor set to its email. Only the preview changes; the preview keeps its visitors (and their sign-ins) across changes; the visitor never reaches the live site. Returns the existing visitor when the email or phone is already in the preview. The preview sends no WhatsApp or email: when someone signs in on the preview and asks for their code, it is in get_logs {kind: \"codes\"}."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in visitorIn) (*mcp.CallToolResult, platform.TestVisitor, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.TestVisitor{}, err
