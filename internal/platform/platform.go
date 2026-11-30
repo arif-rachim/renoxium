@@ -666,7 +666,7 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 
 	p.db.Exec(`DELETE FROM versions WHERE app = ? AND n <= ? AND n != (SELECT live_version FROM apps WHERE name = ?)`, name, n-keepVersions, name)
 	res := ApplyResult{OK: true, Version: n, PreviewURL: p.previewURL(name), Migrations: migrations, Fixed: fixed,
-		Warnings: append(append(schemaKept, p.browserFetchWarnings(name, def)...), emptySeeds...)}
+		Warnings: append(append(append(schemaKept, p.browserFetchWarnings(name, def)...), emptySeeds...), brandWarnings(def)...)}
 	st, err := p.loadStage(name, Preview)
 	if err != nil {
 		return res, err

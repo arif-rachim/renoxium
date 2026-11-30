@@ -613,3 +613,21 @@ func TestUnsavedChangesCarryValues(t *testing.T) {
 		t.Fatalf("update values: %+v", changed.Values)
 	}
 }
+
+// sahra-trading v1 set brand to the shops table: the sign-in page said "Al
+// Reef Grocery", the first shop. A brand table with more than one row is
+// warned about; the examples' settings rows are not.
+func TestBrandOnAListIsWarned(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "brand")
+	def := catalog(t)
+	def.Brand = &appdef.Brand{Table: "products", Name: "name"}
+	res, err := p.ApplyChange(ctx, "brand", def)
+	if err != nil || !res.OK || !strings.Contains(strings.Join(res.Warnings, " "), "brand reads the first row of products") {
+		t.Fatalf("warnings: %v %q %q", err, res.Warnings, res.Problems)
+	}
+	if _, res, _ := p.CreateFromExample(ctx, "usr_test", "brand-ok", "store-uae"); strings.Contains(strings.Join(res.Warnings, " "), "brand reads") {
+		t.Fatalf("example warned: %q", res.Warnings)
+	}
+}
