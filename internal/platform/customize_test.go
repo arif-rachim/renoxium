@@ -670,6 +670,65 @@ func TestRemovedFeaturesPerTemplate(t *testing.T) {
 	}
 }
 
+// noor-distribution v15 rewrote Optimize: the button and form stayed, the
+// distance ordering (dist, nearest) and its read of the warehouse went.
+// removed lists the helper functions and tables a script no longer has;
+// renaming a local variable, or moving a helper to lib, lists nothing.
+func TestRemovedScriptLogic(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "noor-logic")
+	def := catalog(t)
+	def.Tables = append(def.Tables,
+		appdef.Table{Name: "warehouse", Columns: []appdef.Column{{Name: "lat", Type: "real"}}},
+		appdef.Table{Name: "stops", Columns: []appdef.Column{{Name: "risk", Type: "integer"}, {Name: "visit_order", Type: "integer"}}})
+	def.Scripts["optimize"] = `function dist(a, b) { return Math.hypot(a.lat - b.lat, a.lng - b.lng) }
+const nearest = (from, left) => left.reduce((best, s) => dist(from, s) < dist(from, best) ? s : best)
+function handle(req) {
+  const home = db.query("SELECT lat, lat AS lng FROM warehouse LIMIT 1")[0];
+  let stops = db.query("SELECT id, risk, visit_order FROM stops");
+  let order = []; let at = home;
+  while (stops.length) { const n = nearest(at, stops); order.push(n); stops = stops.filter(s => s !== n); at = n }
+  order.forEach((s, i) => db.exec("UPDATE stops SET visit_order = ? WHERE id = ?", i + 1, s.id));
+  return {redirect: "/"} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "POST", Path: "/optimize", Script: "optimize"})
+	if res, err := p.ApplyChange(ctx, "noor-logic", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	// A rename of a local variable: nothing listed.
+	def.Scripts["optimize"] = strings.ReplaceAll(def.Scripts["optimize"], "order", "route")
+	if res, _ := p.ApplyChange(ctx, "noor-logic", def); strings.Contains(strings.Join(res.Removed, " "), "optimize") {
+		t.Fatalf("a rename listed removals: %q", res.Removed)
+	}
+	// Moving dist to lib: nothing listed for it.
+	def.Lib = map[string]string{"geo": "function dist(a, b) { return Math.hypot(a.lat - b.lat, a.lng - b.lng) }"}
+	def.Scripts["optimize"] = strings.Replace(def.Scripts["optimize"], "function dist(a, b) { return Math.hypot(a.lat - b.lat, a.lng - b.lng) }\n", "", 1)
+	if res, _ := p.ApplyChange(ctx, "noor-logic", def); strings.Contains(strings.Join(res.Removed, " "), "dist()") {
+		t.Fatalf("a helper moved to lib was listed: %q", res.Removed)
+	}
+	// The rewrite: sort by risk, then the old order.
+	def.Scripts["optimize"] = `function handle(req) {
+  const stops = db.query("SELECT id FROM stops ORDER BY risk DESC, visit_order");
+  stops.forEach((s, i) => db.exec("UPDATE stops SET visit_order = ? WHERE id = ?", i + 1, s.id));
+  return {redirect: "/"} }`
+	res, _ := p.ApplyChange(ctx, "noor-logic", def)
+	got := strings.Join(res.Removed, "\n")
+	for _, want := range []string{"script optimize: no longer defines nearest()", "script optimize: no longer reads or writes the table warehouse"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("removed lacks %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "stops") || strings.Contains(got, "dist()") {
+		t.Errorf("kept parts listed:\n%s", got)
+	}
+	// Removing the helper from lib is listed there.
+	def.Lib["geo"] = "const R = 6371"
+	res, _ = p.ApplyChange(ctx, "noor-logic", def)
+	if got := strings.Join(res.Removed, "\n"); !strings.Contains(got, "lib geo: no longer defines dist()") {
+		t.Errorf("lib removal not listed:\n%s", got)
+	}
+}
+
 // Three runs in a row, an order was saved and the page went straight back
 // to My route with no message; the assistant's test read the database and
 // passed. A form sent with from_page that returns to the same page, which

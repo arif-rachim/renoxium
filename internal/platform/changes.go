@@ -340,6 +340,101 @@ func removedFeatures(prev, def *appdef.App) []string {
 			out = append(out, fmt.Sprintf("script %s: no longer calls %s", name, strings.Join(gone, ", ")))
 		}
 	}
+	// The logic of a feature: helper functions a script or lib entry
+	// defined before and no longer does (a function moved to lib still
+	// counts as there), and tables it read or wrote before and no longer
+	// touches. noor-distribution's Optimize lost its distance ordering
+	// (dist, nearest) while its button and form stayed.
+	newLib := map[string]bool{}
+	for _, src := range def.Lib {
+		for _, f := range scriptFuncs(src) {
+			newLib[f] = true
+		}
+	}
+	tables := map[string]bool{}
+	for _, t := range prev.Tables {
+		tables[t.Name] = true
+	}
+	for _, t := range def.Tables {
+		tables[t.Name] = true
+	}
+	logic := func(kind, name, old, cur string, also map[string]bool) {
+		if old == cur {
+			return
+		}
+		has := map[string]bool{}
+		for _, f := range scriptFuncs(cur) {
+			has[f] = true
+		}
+		var funcs []string
+		for _, f := range scriptFuncs(old) {
+			if !has[f] && !also[f] {
+				funcs = append(funcs, f+"()")
+			}
+		}
+		if len(funcs) > 0 {
+			out = append(out, fmt.Sprintf("%s %s: no longer defines %s", kind, name, strings.Join(funcs, ", ")))
+		}
+		touched := map[string]bool{}
+		for _, t := range scriptTables(cur, tables) {
+			touched[t] = true
+		}
+		var gone []string
+		for _, t := range scriptTables(old, tables) {
+			if !touched[t] {
+				gone = append(gone, t)
+			}
+		}
+		if len(gone) > 0 {
+			out = append(out, fmt.Sprintf("%s %s: no longer reads or writes the table %s", kind, name, strings.Join(gone, ", ")))
+		}
+	}
+	for _, name := range sortedKeys(def.Scripts) {
+		if old, ok := prev.Scripts[name]; ok {
+			logic("script", name, old, def.Scripts[name], newLib)
+		}
+	}
+	for _, name := range sortedKeys(prev.Lib) {
+		if cur, ok := def.Lib[name]; ok {
+			logic("lib", name, prev.Lib[name], cur, newLib)
+		}
+	}
+	return out
+}
+
+var (
+	funcDeclRE = regexp.MustCompile(`\bfunction\s+([A-Za-z_$][\w$]*)\s*\(`)
+	funcVarRE  = regexp.MustCompile(`\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:function\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)`)
+	sqlTouchRE = regexp.MustCompile(`(?i)\b(?:from|into|update|join)\s+["'\x60\[]?([a-z_][a-z0-9_]*)`)
+)
+
+// scriptFuncs lists the named functions a script defines, other than
+// handle, in source order.
+func scriptFuncs(src string) []string {
+	var out []string
+	seen := map[string]bool{"handle": true}
+	for _, re := range []*regexp.Regexp{funcDeclRE, funcVarRE} {
+		for _, m := range re.FindAllStringSubmatch(src, -1) {
+			if !seen[m[1]] {
+				seen[m[1]] = true
+				out = append(out, m[1])
+			}
+		}
+	}
+	return out
+}
+
+// scriptTables lists the app's tables a script's SQL reads or writes.
+func scriptTables(src string, tables map[string]bool) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, m := range sqlTouchRE.FindAllStringSubmatch(src, -1) {
+		t := strings.ToLower(m[1])
+		if tables[t] && !seen[t] {
+			seen[t] = true
+			out = append(out, t)
+		}
+	}
 	return out
 }
 
