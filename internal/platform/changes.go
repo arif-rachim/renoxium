@@ -237,7 +237,7 @@ func brandWarnings(def *appdef.App) []string {
 var (
 	buttonRE   = regexp.MustCompile(`(?is)<button\b[^>]*>(.*?)</button\s*>`)
 	submitRE   = regexp.MustCompile(`(?is)<input\b[^>]*\btype\s*=\s*["']?submit[^>]*\bvalue\s*=\s*["']([^"']+)["']`)
-	anchorRE     = regexp.MustCompile(`(?is)<a\b[^>]*>(.*?)</a\s*>`)
+	anchorRE   = regexp.MustCompile(`(?is)<a\b[^>]*>(.*?)</a\s*>`)
 	iframeRE   = regexp.MustCompile(`(?is)<iframe\b[^>]*\bsrc\s*=\s*["']([^"']*)["']`)
 	browserAPI = []string{"navigator.geolocation", "navigator.mediaDevices", "navigator.clipboard", "navigator.share", "Notification",
 		"localStorage", "sessionStorage", "EventSource", "WebSocket", "L.map(", "new google.maps", "BarcodeDetector", "navigator.vibrate"}

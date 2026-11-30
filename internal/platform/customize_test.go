@@ -669,3 +669,33 @@ func TestRemovedFeaturesPerTemplate(t *testing.T) {
 		t.Errorf("kept parts listed:\n%s", got)
 	}
 }
+
+// Three runs in a row, an order was saved and the page went straight back
+// to My route with no message; the assistant's test read the database and
+// passed. A form sent with from_page that returns to the same page, which
+// shows nothing new, gets a page check; a confirmation clears it.
+func TestSaveThatShowsNothingIsReported(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "silent")
+	def := catalog(t)
+	def.Tables = append(def.Tables, appdef.Table{Name: "sales", Columns: []appdef.Column{{Name: "qty", Type: "integer"}}})
+	def.Templates["route"] = `<h1>My route</h1>{{if eq .query.saved "order"}}<p class="ok">Order saved</p>{{end}}
+<form method="post" action="/order"><input type="hidden" name="csrf" value="x"><input name="qty" value="1"><button>Save order</button></form>`
+	def.Scripts["order"] = `function handle(req) { db.exec("INSERT INTO sales (qty) VALUES (?)", Number(req.form.qty)); return {redirect: req.form.confirm ? "/my-route?saved=order" : "/my-route"} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/my-route", Template: "route"}, appdef.Route{Method: "POST", Path: "/order", Script: "order"})
+	if res, err := p.ApplyChange(ctx, "silent", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	r, err := p.TestRequest(ctx, "silent", platform.TestRequestInput{Method: "POST", Path: "/order", FromPage: "/my-route", Form: map[string]string{"qty": "3"}, Follow: true})
+	if err != nil || len(r.PageChecks) != 1 || !strings.Contains(r.PageChecks[0], "shows nothing about it") || !strings.Contains(r.SentAs, "through the form") {
+		t.Fatalf("silent save: %v %q %q", err, r.PageChecks, r.SentAs)
+	}
+	// The script confirms when the form asks it to.
+	def.Templates["route"] = strings.Replace(def.Templates["route"], `<input name="qty" value="1">`, `<input name="qty" value="1"><input type="hidden" name="confirm" value="1">`, 1)
+	p.ApplyChange(ctx, "silent", def)
+	r, _ = p.TestRequest(ctx, "silent", platform.TestRequestInput{Method: "POST", Path: "/order", FromPage: "/my-route", Form: map[string]string{"qty": "3"}, Follow: true})
+	if len(r.PageChecks) != 0 || !strings.Contains(r.Body, "Order saved") {
+		t.Fatalf("confirmed save: %q", r.PageChecks)
+	}
+}

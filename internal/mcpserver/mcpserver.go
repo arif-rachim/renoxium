@@ -113,6 +113,9 @@ Exact data types in scripts:
   add status to change the HTTP status. 502 and 504 are served as 503, so the page reaches visitors (Cloudflare replaces 502 and 504 pages).
 
 Working on a large definition (one short example each):
+- After a form saves, show it: redirect back with a query such as {redirect: "/my-route?saved=order"} and show a short
+  confirmation for it on that page. A save that returns to an unchanged page leaves the visitor unsure it worked
+  (submit_form with from_page reports it in page_checks).
 - Start from an example: create_app {"app": "sparkle-clean", "from_example": "home-service-uae"} returns version 1 and an outline.
 - Read parts: get_app_outline {"app": "sparkle-clean"}, then get_app_parts {"app": "sparkle-clean", "paths": ["templates.css_extra",
   "scripts.book", "seed.texts"]}. Paths: templates[.name], scripts[.name], lib[.name], tables[.name], seed[.table], routes, jobs, tools,
