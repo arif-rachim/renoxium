@@ -1171,7 +1171,7 @@ func (s *previewShot) runStep(ctx context.Context, b *browser, sid string, step 
 
 // TryPageInput is what try_page does.
 type TryPageInput struct {
-	Path      string     `json:"path" jsonschema:"the page to open, e.g. /my-route?shop=2"`
+	Path      string     `json:"path" jsonschema:"the page to open, e.g. /order?product=2"`
 	AsVisitor string     `json:"as_visitor,omitempty" jsonschema:"email or phone of a preview visitor (see create_test_visitor) to be signed in as"`
 	Steps     []PageStep `json:"steps" jsonschema:"what to do on the page, in order, as a visitor would: choose in a select, type, tick, click; forms the page sends are sent"`
 	Viewport  string     `json:"viewport,omitempty" jsonschema:"mobile (default), tablet or desktop"`

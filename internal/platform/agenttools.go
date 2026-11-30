@@ -340,7 +340,7 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 	if beforeBody != "" && len(out.Redirects) > 0 && out.Status == http.StatusOK && samePage(lastPath, beforePath) &&
 		visibleText(beforeBody, len(out.Body)) == visibleText(out.Body, len(out.Body)) {
 		out.PageChecks = append(out.PageChecks, "the form saved, but the page it returns to shows nothing about it: a visitor cannot tell it worked. "+
-			"Redirect with a query such as ?saved=order and show a short confirmation for it")
+			"Redirect with a query such as ?saved=1 and show a short confirmation for it")
 	}
 	p.notePayment(app, stage, &out, path)
 	return out, nil
@@ -698,7 +698,7 @@ type JobRun struct {
 // regrouped and shortened, and said "yes" when asked if it was word for
 // word; the real one listed some shops 2-3 times.
 const JobMessagesNote = "The emails and WhatsApp messages in logs are shown exactly as the job sent them. Quote them word for word, " +
-	"without regrouping, shortening or fixing them; if something looks wrong (a shop listed twice), say so and fix the job."
+	"without regrouping, shortening or fixing them; if something looks wrong (a line listed twice), say so and fix the job."
 
 // JobsNote returns JobMessagesNote when a run wrote a message.
 func JobsNote(runs []JobRun) string {

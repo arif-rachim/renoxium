@@ -79,7 +79,7 @@ App definition:
   Column types: text, integer, real, boolean, datetime, json, image, file. Schema changes are additive: add tables and columns, never rename or drop.
   For the owner's admin panel, give tables and columns a "label" (e.g. "Customer name"), add "help" where a field needs explaining,
   and give text columns with fixed values "options" (e.g. order status) so the owner picks from a drop-down. These never change the database.
-  An integer column holding another table's row id gets "ref": "salesmen" (and "ref_label": "name" if not the first text
+  An integer column holding another table's row id gets "ref": "staff" (and "ref_label": "name" if not the first text
   column): the admin panel then shows a drop-down of that table's rows by name, and the name in lists. Options are fixed
   text; ref follows the rows, so a new salesman appears without changing the app.
   Give a bookings table a "calendar" so the owner sees a day and week schedule next to the list, e.g. "calendar": {"date": "date",
@@ -113,11 +113,11 @@ Exact data types in scripts:
   crypto.sha256(text) returns lowercase hex, e.g. store only the hash of a lookup code and compare hashes.
 - Return {template: "name", data: {...}} for HTML (full page or fragment), {json: value}, {text: "..."}, or {redirect: "/path"} (303 after a POST);
   add status to change the HTTP status. For an error a visitor sees (not allowed, not found), return
-  {status: 403, message: "This shop is not assigned to you today"}: a simple page with the message and a Back link,
+  {status: 403, message: "You cannot open this page"}: a simple page with the message and a Back link,
   instead of {text}, which shows bare text. 502 and 504 are served as 503, so the page reaches visitors (Cloudflare replaces 502 and 504 pages).
 
 Working on a large definition (one short example each):
-- After a form saves, show it: redirect back with a query such as {redirect: "/my-route?saved=order"} and show a short
+- After a form saves, show it: redirect back with a query such as {redirect: "/my-page?saved=1"} and show a short
   confirmation for it on that page. A save that returns to an unchanged page leaves the visitor unsure it worked
   (submit_form with from_page reports it in page_checks).
 - Start from an example: create_app {"app": "sparkle-clean", "from_example": "home-service-uae"} returns version 1 and an outline.
@@ -773,7 +773,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		AsVisitor string            `json:"as_visitor,omitempty" jsonschema:"send the form signed in as the preview visitor with this email or WhatsApp number (see create_test_visitor)"`
 		Session   string            `json:"session,omitempty" jsonschema:"name of a cookie jar kept between calls for an hour, e.g. s1, as a browser keeps cookies between pages"`
 		Follow    bool              `json:"follow_redirects,omitempty" jsonschema:"follow the redirect after the form (up to 8) within the preview, as a browser does; the answer is the page the visitor lands on"`
-		FromPage  string            `json:"from_page,omitempty" jsonschema:"the page the form is on, e.g. /my-route?shop=2: the page is loaded (as as_visitor, in session) and its form that posts to path is sent the way a browser sends it, with its hidden fields, selected options and encoding; form then only sets the fields a visitor types. This is the test that matches a real browser"`
+		FromPage  string            `json:"from_page,omitempty" jsonschema:"the page the form is on, e.g. /order?product=2: the page is loaded (as as_visitor, in session) and its form that posts to path is sent the way a browser sends it, with its hidden fields, selected options and encoding; form then only sets the fields a visitor types. This is the test that matches a real browser"`
 	}
 	addTool(s, &mcp.Tool{Name: "submit_form", Title: toolAnnotations["submit_form"].Title, Annotations: toolAnnotations["submit_form"], InputSchema: inputSchema[formIn](),
 		Description: "Fill in and send one form of the user's own app website on its private preview, as a visitor would (an order, a booking, a contact form), and return the answer: status, redirect, page and the app's log. Use it to check that a form you built works, with from_page set to the page the form is on: then the page's own form is sent the way a browser sends it (its hidden fields, selected options and encoding), which is the test that matches a real visitor. Without from_page the fields are sent directly, which does not prove the page's form works. from_page reads the page's HTML; for fields a page script builds or reveals, use try_page, which runs the page in a browser. The form can add, change or delete preview data, as it does for visitors; the preview data is discarded on the next change and nothing on the live site is modified."},
@@ -880,7 +880,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		})
 
 	addTool(s, &mcp.Tool{Name: "clear_test_rows", Title: toolAnnotations["clear_test_rows"].Title, Annotations: toolAnnotations["clear_test_rows"],
-		Description: "Remove from the app's private preview the rows your tests added (orders from submit_form, visits page scripts recorded, rows jobs made) and the accounts create_test_visitor made, so they do not get in the way when the owner tests: a test order can make a shop look already ordered, test counts can make totals wrong. Rows of the business's data, the owner's own test rows and the live site are not touched, and a test visitor that a person is signed in as in a browser (same phone or email) is kept with its sign-in (kept_visitors). Call it when you are done testing, before you give the preview to the owner."},
+		Description: "Remove from the app's private preview the rows your tests added (orders from submit_form, visits page scripts recorded, rows jobs made) and the accounts create_test_visitor made, so they do not get in the way when the owner tests: a test order can make an item look already booked or sold, and test rows can make totals wrong. Rows of the business's data, the owner's own test rows and the live site are not touched, and a test visitor that a person is signed in as in a browser (same phone or email) is kept with its sign-in (kept_visitors). Call it when you are done testing, before you give the preview to the owner."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in appName) (*mcp.CallToolResult, platform.ClearedTestRows, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.ClearedTestRows{}, err
