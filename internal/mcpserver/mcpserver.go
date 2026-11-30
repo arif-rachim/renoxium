@@ -38,22 +38,20 @@ How to work:
    No technical questions.
 2. Call list_apps. If an existing app already does what the user asks (same business and same kind of app), ask:
    change it or make a new one? Otherwise create the new app without asking.
-3. New app: get_example without a name lists the finished examples. Pick one and call create_app {app, from_example,
-   business, settings, rows, check: true}: one call makes the app with the user's data and checks its home page.
-   If none fits, write a definition from scratch (get_example with reference_only true; start from tasks or catalog),
-   using the built-in visitor accounts, payments and emails.
-4. Changing an app: read the reference once (get_example reference_only: a core and an index of reference_parts)
-   and the definition in parts (get_app_outline, get_app_parts); change it with edit_app or patch_app (apply_change
-   only for a definition written from scratch). Brand colour, font and logo go in the settings row; restyle in
-   css_extra. Data the owner wants live (services, staff, prices, photos) goes in seed rows, not change_preview_row.
-   A photo attached in the chat goes to upload_file as file, never as base64. Do not search for or show web images.
-5. Changes reach only the private preview: show the user its preview_url. Test with view_page, submit_form
-   (from_page, follow_redirects) and screenshot_preview (create_test_visitor for signed-in pages); read get_logs when
-   something is wrong. Never say something works while warnings, page_checks, a script error, blocked_hosts,
-   owner_actions or a simulated payment say otherwise. Before handing the preview back, call clear_test_rows (unless
-   asked to keep test rows). After a change, tell the user what preview_data says; never claim more was kept. A
-   preview sign-in code is in get_logs {kind: "codes"}. When the owner says "I added X in the admin panel, keep it",
-   copy its values from unsaved_preview_changes before answering.
+3. New app: get_example without a name lists the finished examples; build from one with create_app (its description
+   says how to give the business's data in the same call). If none fits, write a definition from scratch with the
+   reference (get_example reference_only), using the built-in visitor accounts, payments and emails.
+4. Changing an app: read the reference once and the definition in parts (get_app_outline, get_app_parts); change it
+   with edit_app or patch_app. Data the owner wants live (services, staff, prices, photos) goes in seed rows, not
+   change_preview_row. Use only the owner's photos (upload_file); do not search the web or show web images.
+5. Changes reach only the private preview: show the user its preview_url. Test as a visitor would (submit_form with
+   from_page, try_page, screenshot_preview); read get_logs when something is wrong. Never say something works while
+   warnings, page_checks, a script error, blocked_hosts, owner_actions or a simulated payment say otherwise.
+   Before handing the preview back, call clear_test_rows (unless asked to keep test rows).
+   After a change, tell the user what preview_data says; never claim more was kept. A preview sign-in code is in
+   get_logs {kind: "codes"}.
+   When the owner says "I added X in the admin panel, keep it", copy its values from
+   unsaved_preview_changes before answering.
 6. Tell the user every owner_actions step and get_app's payments note at once. Write each link the user must open as
    a full URL. Name the app in every summary, so a new chat can go on.
 7. Before asking to publish, tell the owner what a stranger sees signed out (public_data) and which seed rows go live
@@ -524,7 +522,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		Definition appdef.App `json:"definition" jsonschema:"the complete app definition; replaces the previous version"`
 	}
 	addTool(s, &mcp.Tool{Name: "apply_change", Title: toolAnnotations["apply_change"].Title, Annotations: toolAnnotations["apply_change"], InputSchema: inputSchema[applyIn](),
-		Description: "Check a complete app definition, save it as a new version and serve it on the app's private preview address (reachable on the internet with the preview link) with a fresh copy of live data, replacing the previous preview and its data. Renders every page without parameters and reports failures. The live site is not changed. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf."},
+		Description: "Only for a definition written from scratch: to change an existing app, use edit_app or patch_app, which send only what changes. Check a complete app definition, save it as a new version and serve it on the app's private preview address (reachable on the internet with the preview link) with a fresh copy of live data, replacing the previous preview and its data. Renders every page without parameters and reports failures. The live site is not changed. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in applyIn) (*mcp.CallToolResult, platform.ApplyResult, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.ApplyResult{}, err
@@ -694,7 +692,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		Edits       []platform.Edit `json:"edits" jsonschema:"exact text replacements, applied in order and all or none, e.g. [{\"target\": \"templates.css\", \"old_text\": \"--radius:14px\", \"new_text\": \"--radius:20px\"}]"`
 	}
 	addTool(s, &mcp.Tool{Name: "edit_app", Title: toolAnnotations["edit_app"].Title, Annotations: toolAnnotations["edit_app"], InputSchema: inputSchema[editIn](),
-		Description: "Change a few lines of the newest app definition without sending whole entries: each edit replaces old_text, which must occur exactly once, inside one template, script or lib entry (an empty old_text creates a new entry). All edits apply or none. The result is checked and applied to the app's private preview exactly like patch_app, replacing the previous preview and its data; the live site is not changed. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf."},
+		Description: "Brand colour, font and logo are in the settings row (seed), not the CSS; restyle in the empty css_extra template. Change a few lines of the newest app definition without sending whole entries: each edit replaces old_text, which must occur exactly once, inside one template, script or lib entry (an empty old_text creates a new entry). All edits apply or none. The result is checked and applied to the app's private preview exactly like patch_app, replacing the previous preview and its data; the live site is not changed. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in editIn) (*mcp.CallToolResult, platform.EditResult, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.EditResult{}, err
