@@ -221,9 +221,16 @@ func keepColumnSchema(prev, def *appdef.App) []string {
 // brandWarnings says when brand points at a table of many rows (a list of
 // shops, products): the sign-in pages read its first row, so they showed a
 // customer's shop, "Al Reef Grocery", as the business's name.
-func brandWarnings(def *appdef.App) []string {
+func brandWarnings(app string, def *appdef.App) []string {
 	if def.Brand == nil {
-		return nil
+		if !usesSignIn(def) {
+			return nil
+		}
+		// noor-distribution, written without an example, had no brand: its
+		// sign-in page said "This site" until the owner complained.
+		return []string{fmt.Sprintf("visitors sign in, but the app has no brand: the sign-in pages show %q, made from the app's name. "+
+			"Add a settings table with one row for the business (its name, colour) and set brand to it, e.g. "+
+			`{"table": "settings", "name": "business_name"}`, nameInWords(app))}
 	}
 	rows := def.Seed[def.Brand.Table]
 	if len(rows) <= 1 {
@@ -340,6 +347,101 @@ func removedFeatures(prev, def *appdef.App) []string {
 			out = append(out, fmt.Sprintf("script %s: no longer calls %s", name, strings.Join(gone, ", ")))
 		}
 	}
+	// The logic of a feature: helper functions a script or lib entry
+	// defined before and no longer does (a function moved to lib still
+	// counts as there), and tables it read or wrote before and no longer
+	// touches. noor-distribution's Optimize lost its distance ordering
+	// (dist, nearest) while its button and form stayed.
+	newLib := map[string]bool{}
+	for _, src := range def.Lib {
+		for _, f := range scriptFuncs(src) {
+			newLib[f] = true
+		}
+	}
+	tables := map[string]bool{}
+	for _, t := range prev.Tables {
+		tables[t.Name] = true
+	}
+	for _, t := range def.Tables {
+		tables[t.Name] = true
+	}
+	logic := func(kind, name, old, cur string, also map[string]bool) {
+		if old == cur {
+			return
+		}
+		has := map[string]bool{}
+		for _, f := range scriptFuncs(cur) {
+			has[f] = true
+		}
+		var funcs []string
+		for _, f := range scriptFuncs(old) {
+			if !has[f] && !also[f] {
+				funcs = append(funcs, f+"()")
+			}
+		}
+		if len(funcs) > 0 {
+			out = append(out, fmt.Sprintf("%s %s: no longer defines %s", kind, name, strings.Join(funcs, ", ")))
+		}
+		touched := map[string]bool{}
+		for _, t := range scriptTables(cur, tables) {
+			touched[t] = true
+		}
+		var gone []string
+		for _, t := range scriptTables(old, tables) {
+			if !touched[t] {
+				gone = append(gone, t)
+			}
+		}
+		if len(gone) > 0 {
+			out = append(out, fmt.Sprintf("%s %s: no longer reads or writes the table %s", kind, name, strings.Join(gone, ", ")))
+		}
+	}
+	for _, name := range sortedKeys(def.Scripts) {
+		if old, ok := prev.Scripts[name]; ok {
+			logic("script", name, old, def.Scripts[name], newLib)
+		}
+	}
+	for _, name := range sortedKeys(prev.Lib) {
+		if cur, ok := def.Lib[name]; ok {
+			logic("lib", name, prev.Lib[name], cur, newLib)
+		}
+	}
+	return out
+}
+
+var (
+	funcDeclRE = regexp.MustCompile(`\bfunction\s+([A-Za-z_$][\w$]*)\s*\(`)
+	funcVarRE  = regexp.MustCompile(`\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:function\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)`)
+	sqlTouchRE = regexp.MustCompile(`(?i)\b(?:from|into|update|join)\s+["'\x60\[]?([a-z_][a-z0-9_]*)`)
+)
+
+// scriptFuncs lists the named functions a script defines, other than
+// handle, in source order.
+func scriptFuncs(src string) []string {
+	var out []string
+	seen := map[string]bool{"handle": true}
+	for _, re := range []*regexp.Regexp{funcDeclRE, funcVarRE} {
+		for _, m := range re.FindAllStringSubmatch(src, -1) {
+			if !seen[m[1]] {
+				seen[m[1]] = true
+				out = append(out, m[1])
+			}
+		}
+	}
+	return out
+}
+
+// scriptTables lists the app's tables a script's SQL reads or writes.
+func scriptTables(src string, tables map[string]bool) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, m := range sqlTouchRE.FindAllStringSubmatch(src, -1) {
+		t := strings.ToLower(m[1])
+		if tables[t] && !seen[t] {
+			seen[t] = true
+			out = append(out, t)
+		}
+	}
 	return out
 }
 
@@ -367,3 +469,231 @@ func usesSignIn(def *appdef.App) bool {
 // could not see the code, while the preview had it in the logs.
 const SignInNote = "Visitors now sign in (by WhatsApp code or email). It works on the preview already; nothing needs enabling. " +
 	"On the preview no code or email is sent: when the owner tests sign-in and asks for the code, read it with get_logs {kind: \"codes\"} and give it to them."
+
+// unlinkedRoutes lists the GET pages this change added that no other page
+// links to (href, form action, a script's redirect or link): noor-
+// distribution's order form went on a new /orders page that My route and
+// the plan never linked, so the salesman could not find it. The home page
+// and pages reached only by typing their address (none, in practice) are
+// left out; a parameter route counts as linked when a link starts with its
+// fixed part (/orders/ for /orders/:id).
+func unlinkedRoutes(prev, def *appdef.App) []string {
+	if prev == nil {
+		return nil
+	}
+	had := map[string]bool{}
+	for _, r := range prev.Routes {
+		had[r.Method+" "+r.Path] = true
+	}
+	var out []string
+	for _, r := range def.Routes {
+		if r.Method != "GET" || r.Path == "/" || had["GET "+r.Path] || strings.HasPrefix(r.Path, "/_") {
+			continue
+		}
+		if r.Template == "" && !strings.Contains(def.Scripts[r.Script], "template") {
+			continue // json, text or a redirect: not a page
+		}
+		if !linkedFrom(def, r) {
+			out = append(out, "GET "+r.Path)
+		}
+	}
+	return out
+}
+
+func linkedFrom(def *appdef.App, r appdef.Route) bool {
+	fixed, param := r.Path, false
+	if i := strings.Index(r.Path, "/:"); i >= 0 {
+		fixed, param = r.Path[:i+1], true
+	}
+	links := func(src string) bool {
+		for at := 0; ; {
+			i := strings.Index(src[at:], fixed)
+			if i < 0 {
+				return false
+			}
+			end := at + i + len(fixed)
+			if i > 0 && isPathChar(src[at+i-1]) {
+				at = end // a longer path that ends with this one
+				continue
+			}
+			if param || end == len(src) || strings.ContainsRune("\"'`?#<> \t\n{", rune(src[end])) {
+				return true
+			}
+			at = end
+		}
+	}
+	for name, src := range def.Templates {
+		if name != r.Template && links(withoutPostActions(src)) {
+			return true
+		}
+	}
+	for name, src := range def.Scripts {
+		if name != r.Script && links(src) {
+			return true
+		}
+	}
+	for _, src := range def.Lib {
+		if links(src) {
+			return true
+		}
+	}
+	return false
+}
+
+func isPathChar(c byte) bool {
+	return c == '-' || c == '_' || c == '.' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
+}
+
+var (
+	formOpenRE  = regexp.MustCompile(`(?i)<form\b[^>]*>`)
+	postMethRE  = regexp.MustCompile(`(?i)\bmethod\s*=\s*["']?post`)
+	actionAttRE = regexp.MustCompile(`(?i)\baction\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)`)
+)
+
+// withoutPostActions drops the action of every POST form: it sends to the
+// POST route, which does not make the GET page of the same path reachable.
+func withoutPostActions(src string) string {
+	return formOpenRE.ReplaceAllStringFunc(src, func(tag string) string {
+		if postMethRE.MatchString(tag) {
+			return actionAttRE.ReplaceAllString(tag, "")
+		}
+		return tag
+	})
+}
+
+// nameInWords turns an app's name into words for a page title:
+// noor-distribution becomes "Noor Distribution".
+func nameInWords(app string) string {
+	words := strings.Fields(strings.ReplaceAll(app, "-", " "))
+	for i, w := range words {
+		words[i] = strings.ToUpper(w[:1]) + w[1:]
+	}
+	return strings.Join(words, " ")
+}
+
+var (
+	textErrorRE = regexp.MustCompile(`\{[^{}]*\bstatus\s*:\s*[45]\d\d[^{}]*\}`)
+	textKeyRE   = regexp.MustCompile(`\btext\s*:`)
+	handleRE    = regexp.MustCompile(`\bfunction\s+handle\s*\([^)]*\)\s*\{`)
+	writeExecRE = regexp.MustCompile(`(?is)^db\.exec\s*\(\s*["'\x60]\s*(update|delete)\b`)
+)
+
+// scriptWarnings looks at the scripts this change added or edited behind
+// a page (a GET route, or a POST route a page's form posts to):
+//   - {status: 4xx, text: ...} shows the visitor bare text; {status,
+//     message} shows a page with a Back link (noor-distribution's new
+//     order scripts still answered 403 with text).
+//   - a GET script that runs UPDATE or DELETE outside any condition writes
+//     on every page view (noor-distribution's My route set the salesmen's
+//     phone numbers on each visit).
+//
+// The first version of an app is not looked at: its scripts come from an
+// example or are all new, and the examples' API answers use text on purpose.
+func scriptWarnings(prev, def *appdef.App) []string {
+	if prev == nil {
+		return nil
+	}
+	var forms strings.Builder
+	for _, src := range def.Templates {
+		for _, m := range formActionRE.FindAllStringSubmatch(src, -1) {
+			forms.WriteString(" " + m[1] + " ")
+		}
+	}
+	routesOf := map[string][]appdef.Route{}
+	for _, r := range def.Routes {
+		if r.Script != "" {
+			routesOf[r.Script] = append(routesOf[r.Script], r)
+		}
+	}
+	var out []string
+	for _, name := range sortedKeys(def.Scripts) {
+		src := def.Scripts[name]
+		if old, ok := prev.Scripts[name]; ok && old == src {
+			continue
+		}
+		page, get := false, false
+		for _, r := range routesOf[name] {
+			if r.Method == "GET" {
+				page, get = true, true
+			} else if strings.Contains(forms.String(), " "+r.Path+" ") {
+				page = true
+			}
+		}
+		if !page {
+			continue
+		}
+		for _, m := range textErrorRE.FindAllString(src, -1) {
+			if textKeyRE.MatchString(m) {
+				out = append(out, fmt.Sprintf("script %s answers an error with text (%s): the visitor sees bare text with no way back. "+
+					`Return {status: 403, message: "..."} instead: a simple page with the message and a Back link`, name, shorten(m, 80)))
+				break
+			}
+		}
+		if get {
+			for _, stmt := range topLevelWrites(src) {
+				out = append(out, fmt.Sprintf("script %s (a GET page) runs %s on every visit: a page view should not change data. "+
+					"Put data the owner sets in seed rows, or make the change in a POST route a form sends", name, stmt))
+				break
+			}
+		}
+	}
+	return out
+}
+
+// topLevelWrites lists the UPDATE and DELETE statements handle runs outside
+// any block of its own (if, loop, callback): those run on every request.
+func topLevelWrites(src string) []string {
+	loc := handleRE.FindStringIndex(src)
+	if loc == nil {
+		return nil
+	}
+	var out []string
+	depth := 1
+	var quote byte
+	for i := loc[1]; i < len(src) && depth > 0; i++ {
+		c := src[i]
+		switch {
+		case quote != 0:
+			if c == '\\' {
+				i++
+			} else if c == quote {
+				quote = 0
+			}
+		case c == '"' || c == '\'' || c == '`':
+			quote = c
+		case c == '{':
+			depth++
+		case c == '}':
+			depth--
+		case depth == 1 && c == 'd' && (i == 0 || !isPathChar(src[i-1])):
+			if m := writeExecRE.FindStringSubmatch(src[i:]); m != nil && !inBranch(src[loc[1]:i]) {
+				out = append(out, strings.ToUpper(m[1]))
+			}
+		}
+	}
+	return out
+}
+
+// inBranch reports whether the statement starting after body runs only on
+// a condition without braces: the last statement before it is an if, a
+// loop or an else, or it is part of a ternary or && chain.
+func inBranch(body string) bool {
+	s := strings.TrimSpace(body)
+	if i := strings.LastIndexAny(s, ";{}"); i >= 0 {
+		s = strings.TrimSpace(s[i+1:])
+	}
+	for _, kw := range []string{"if", "for", "while", "else"} {
+		if strings.HasPrefix(s, kw) {
+			return true
+		}
+	}
+	return strings.HasSuffix(s, "&&") || strings.HasSuffix(s, "||") || strings.HasSuffix(s, "?") || strings.HasSuffix(s, ":")
+}
+
+func shorten(s string, n int) string {
+	s = strings.Join(strings.Fields(s), " ")
+	if r := []rune(s); len(r) > n {
+		return string(r[:n-3]) + "..."
+	}
+	return s
+}

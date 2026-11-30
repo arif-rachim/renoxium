@@ -362,3 +362,34 @@ func TestReadResultsMentionUnsavedChanges(t *testing.T) {
 		}
 	}
 }
+
+// noor-distribution: the owner added a product in the admin panel's
+// preview data, and the assistant asked for its SKU, units and price twice,
+// though the outline listed them. unsaved_note says to copy the values,
+// and get_app_parts gives them with that table's seed.
+func TestUnsavedValuesAreCopiedNotAskedFor(t *testing.T) {
+	e := newEnv(t)
+	c := e.browser()
+	e.signup(c, "noor@example.com")
+	s := e.mcpSession(e.connect(c, e.registerClient()).AccessToken)
+	if _, errText := call(t, s, "create_app", map[string]any{"app": "noor-copy", "from_example": "booking-uae"}); errText != "" {
+		t.Fatal(errText)
+	}
+	if _, errText := call(t, s, "change_preview_row", map[string]any{"app": "noor-copy", "action": "update", "table": "services", "id": 1, "test_only": true,
+		"values": map[string]any{"name": "Keratin blow-dry"}}); errText != "" {
+		t.Fatal(errText)
+	}
+	const copy = "copy them from values into the seed as they are; do not ask the owner to type them again"
+	out, _ := call(t, s, "get_app_outline", map[string]any{"app": "noor-copy"})
+	if !strings.Contains(fmt.Sprint(out["unsaved_note"]), copy) {
+		t.Fatalf("outline note: %v", out["unsaved_note"])
+	}
+	parts, errText := call(t, s, "get_app_parts", map[string]any{"app": "noor-copy", "paths": []any{"seed.services"}})
+	if errText != "" || !strings.Contains(fmt.Sprint(parts["unsaved_note"]), copy) || !strings.Contains(fmt.Sprint(parts["unsaved_preview_changes"]), "Keratin blow-dry") {
+		t.Fatalf("parts: %v %s", parts, errText)
+	}
+	// Another table's seed: nothing about services.
+	if parts, _ := call(t, s, "get_app_parts", map[string]any{"app": "noor-copy", "paths": []any{"seed.staff"}}); parts["unsaved_preview_changes"] != nil {
+		t.Fatalf("staff seed: %v", parts)
+	}
+}

@@ -99,6 +99,14 @@ func (p *Platform) restoreOwnerRows(app, path string, saved []tenantdb.SavedRow,
 	}
 }
 
+// PreviewKeepRule says which preview rows a change keeps, for the change
+// tools' descriptions and results. noor-distribution's assistant refused a
+// change, thinking it would wipe the salesman's check-ins, and asked the
+// owner to export them first.
+const PreviewKeepRule = "A change keeps the preview rows people added through the app's pages in a browser (orders, bookings, sign-ups, messages), " +
+	"their sign-ins, and what those pages changed in other rows; it replaces the starting (seed) rows with the new seed, and drops rows " +
+	"your test tools wrote and rows changed only with change_preview_row or the admin panel's preview data. Nothing needs exporting before a change."
+
 // Sentence says in words what happened to the preview data, for the change
 // result: the assistant must not claim rows were kept that were not.
 func (c PreviewCarry) Sentence() string {
@@ -139,7 +147,8 @@ func (c PreviewCarry) Sentence() string {
 	if total == 0 && len(c.Lost) == 0 && c.UnsavedEdits == 0 && changed == 0 && len(c.ResetChanges) == 0 {
 		b.WriteString(" Nobody had added rows while testing.")
 	}
-	b.WriteString(" Other changes to the preview's data start again from the starting rows.")
+	b.WriteString(" Other changes to the preview's data start again from the starting rows. ")
+	b.WriteString(PreviewKeepRule)
 	return b.String()
 }
 

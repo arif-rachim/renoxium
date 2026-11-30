@@ -667,7 +667,7 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 
 	p.db.Exec(`DELETE FROM versions WHERE app = ? AND n <= ? AND n != (SELECT live_version FROM apps WHERE name = ?)`, name, n-keepVersions, name)
 	res := ApplyResult{OK: true, Version: n, PreviewURL: p.previewURL(name), Migrations: migrations, Fixed: fixed,
-		Warnings: append(append(append(schemaKept, p.browserFetchWarnings(name, def)...), emptySeeds...), brandWarnings(def)...)}
+		Warnings: append(append(append(schemaKept, p.browserFetchWarnings(name, def)...), emptySeeds...), brandWarnings(name, def)...)}
 	st, err := p.loadStage(name, Preview)
 	if err != nil {
 		return res, err
@@ -678,6 +678,20 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	res.Warnings = append(res.Warnings, unusedTemplateWarnings(prev, def, seen)...)
 	res.Warnings = append(res.Warnings, p.browserChecks(ctx, st, prev, def)...)
 	res.Removed = removedParts(prev, def)
+	res.Warnings = append(res.Warnings, scriptWarnings(prev, def)...)
+	for _, route := range unlinkedRoutes(prev, def) {
+		w := route + " is not linked from any page: visitors cannot reach it. Link it from the page it belongs to (an <a href> or a form)"
+		placed := false
+		for i := range res.Checks {
+			if res.Checks[i].Route == route {
+				res.Checks[i].Warnings, placed = append(res.Checks[i].Warnings, w), true
+				break
+			}
+		}
+		if !placed {
+			res.Warnings = append(res.Warnings, w)
+		}
+	}
 	if usesSignIn(def) && !usesSignIn(prev) {
 		res.SignInNote = SignInNote
 	}

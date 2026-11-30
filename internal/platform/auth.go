@@ -473,6 +473,9 @@ func (p *Platform) authPage(w http.ResponseWriter, r *http.Request, st *stage, s
 	}
 	data["error"], data["title"], data["message"] = translateAuth(d.Error, lang), translateAuth(d.Title, lang), translateAuth(d.Message, lang)
 	brand, color := p.brandOf(r.Context(), st, lang)
+	if brand == "" {
+		brand = nameInWords(st.app) // not "This site": an app written without brand
+	}
 	home := p.URL(st.app, st.name) + "/"
 	host := strings.TrimPrefix(strings.TrimPrefix(home, "https://"), "http://")
 	host = strings.TrimSuffix(host, "/")

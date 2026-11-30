@@ -32,6 +32,12 @@ func (p *Platform) initTestRows() error {
 		_, err = p.db.Exec(`CREATE TABLE IF NOT EXISTS test_changes (app TEXT NOT NULL, tbl TEXT NOT NULL, row_id INTEGER NOT NULL,
 			before TEXT NOT NULL, after TEXT, PRIMARY KEY (app, tbl, row_id))`)
 	}
+	if err == nil {
+		// Which test tool wrote the row, so clear_test_rows can say it.
+		if _, aerr := p.db.Exec(`ALTER TABLE test_rows ADD COLUMN tool TEXT NOT NULL DEFAULT ''`); aerr != nil && !strings.Contains(aerr.Error(), "duplicate column") {
+			err = aerr
+		}
+	}
 	return err
 }
 
@@ -62,7 +68,7 @@ func toInt64(v any) int64 {
 // recordTestRows runs a test on the preview and records the rows it added,
 // returned as table#id. Rows someone else adds to the preview at the same
 // moment are recorded too; the preview is the owner's alone, so that is rare.
-func (p *Platform) recordTestRows(ctx context.Context, app string, test func() error) ([]string, error) {
+func (p *Platform) recordTestRows(ctx context.Context, app, tool string, test func() error) ([]string, error) {
 	st, err := p.loadStage(app, Preview)
 	if err != nil || st == nil {
 		return nil, test()
@@ -78,7 +84,7 @@ func (p *Platform) recordTestRows(ctx context.Context, app string, test func() e
 		}
 		for _, r := range rows {
 			id := toInt64(r["id"])
-			p.db.Exec(`INSERT OR IGNORE INTO test_rows (app, tbl, row_id, at) VALUES (?, ?, ?, ?)`, app, t.Name, id, now())
+			p.db.Exec(`INSERT OR IGNORE INTO test_rows (app, tbl, row_id, at, tool) VALUES (?, ?, ?, ?, ?)`, app, t.Name, id, now(), tool)
 			added = append(added, fmt.Sprintf("%s#%d", t.Name, id))
 		}
 	}
@@ -90,7 +96,7 @@ func (p *Platform) recordTestRows(ctx context.Context, app string, test func() e
 
 // markTestVisitor records a visitor create_test_visitor made.
 func (p *Platform) markTestVisitor(app string, id int64) {
-	p.db.Exec(`INSERT OR IGNORE INTO test_rows (app, tbl, row_id, at) VALUES (?, ?, ?, ?)`, app, visitorsTable, id, now())
+	p.db.Exec(`INSERT OR IGNORE INTO test_rows (app, tbl, row_id, at, tool) VALUES (?, ?, ?, ?, ?)`, app, visitorsTable, id, now(), "create_test_visitor")
 }
 
 // TestRowIDs are the recorded test rows of one preview table.
@@ -125,6 +131,7 @@ type ClearedTestRows struct {
 	KeptVisitors []string       `json:"kept_visitors,omitempty" jsonschema:"test visitor accounts that were not removed because a person is signed in as them in a browser (same phone or email); their rows from your tests were removed, their sign-in stays"`
 	Restored     map[string]int `json:"restored,omitempty" jsonschema:"rows your tests changed or deleted, put back as they were, per table (e.g. stock an order took)"`
 	NotRestored  []string       `json:"not_restored,omitempty" jsonschema:"rows your tests changed that were not put back, and why (changed again since); fix them with change_preview_row or tell the user"`
+	RemovedBy    []string       `json:"removed_by,omitempty" jsonschema:"per table, how many rows were removed and which test tool wrote them; if the owner asked for any of them (e.g. made-up orders to see a chart), tell them they are gone"`
 	Note         string         `json:"note"`
 	Messages     []string       `json:"problems,omitempty"`
 }
@@ -141,18 +148,21 @@ func (p *Platform) ClearTestRows(ctx context.Context, app string) (ClearedTestRo
 	if err != nil || st == nil {
 		return out, err
 	}
-	rows, err := p.db.Query(`SELECT tbl, row_id FROM test_rows WHERE app = ? ORDER BY tbl, row_id DESC`, app)
+	rows, err := p.db.Query(`SELECT tbl, row_id, tool FROM test_rows WHERE app = ? ORDER BY tbl, row_id DESC`, app)
 	if err != nil {
 		return out, err
 	}
 	byTable := map[string][]int64{}
+	toolOf := map[string]string{}
 	for rows.Next() {
-		var t string
+		var t, tool string
 		var id int64
-		if rows.Scan(&t, &id) == nil {
+		if rows.Scan(&t, &id, &tool) == nil {
 			byTable[t] = append(byTable[t], id)
+			toolOf[fmt.Sprintf("%s#%d", t, id)] = tool
 		}
 	}
+	by := map[string]map[string]int{} // table -> tool -> rows
 	rows.Close()
 	tables := make([]string, 0, len(byTable))
 	for t := range byTable {
@@ -198,6 +208,14 @@ func (p *Platform) ClearTestRows(ctx context.Context, app string) (ClearedTestRo
 			}
 			if n > 0 {
 				out.Removed[t]++
+				tool := toolOf[fmt.Sprintf("%s#%d", t, id)]
+				if tool == "" {
+					tool = "a test tool"
+				}
+				if by[t] == nil {
+					by[t] = map[string]int{}
+				}
+				by[t][tool]++
 			}
 		}
 	}
@@ -207,7 +225,18 @@ func (p *Platform) ClearTestRows(ctx context.Context, app string) (ClearedTestRo
 		out.Restored = nil
 	}
 	p.event(st, "admin", "info", "", "test rows removed from the preview")
-	out.Note = "The preview's test rows are gone and the rows your tests changed are back as they were (see not_restored); the business's data and the owner's own rows are as they were."
+	for _, t := range tables {
+		var parts []string
+		for _, tool := range sortedCount(by[t]) {
+			parts = append(parts, fmt.Sprintf("%d by %s", by[t][tool], tool))
+		}
+		if len(parts) > 0 {
+			out.RemovedBy = append(out.RemovedBy, t+": "+strings.Join(parts, ", "))
+		}
+	}
+	out.Note = "The preview's test rows are gone and the rows your tests changed are back as they were (see not_restored); the business's data and the owner's own rows are as they were. " +
+		"Test rows are the rows submit_form, view_page, upload_as_visitor, try_page, try_scheduled_jobs and create_test_visitor wrote (removed_by); rows added with change_preview_row are not removed. " +
+		"If the owner asked for any removed rows (made-up history to see a chart), tell them they are gone and offer to add them again; when the owner wants rows a test wrote, do not call clear_test_rows."
 	return out, nil
 }
 

@@ -124,7 +124,16 @@ func (p *Platform) TestRequest(ctx context.Context, app string, in TestRequestIn
 	ctx = context.WithValue(ctx, testToolKey{}, true) // its rows are test rows, never the owner's
 	if (in.Stage == "" || in.Stage == Preview) && in.Admin == nil {
 		var res TestResponse
-		rows, err := p.recordTestRows(ctx, app, func() (err error) { res, err = p.testRequest(ctx, app, in); return err })
+		tool := "view_page"
+		switch {
+		case in.Path == UploadPath:
+			tool = "upload_as_visitor"
+		case in.Job != "":
+			tool = "try_scheduled_jobs"
+		case in.Method == "POST":
+			tool = "submit_form"
+		}
+		rows, err := p.recordTestRows(ctx, app, tool, func() (err error) { res, err = p.testRequest(ctx, app, in); return err })
 		res.TestRows, res.TestRowsNote = rows, TestRowsNote(rows)
 		return res, err
 	}
@@ -331,7 +340,7 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 	if beforeBody != "" && len(out.Redirects) > 0 && out.Status == http.StatusOK && samePage(lastPath, beforePath) &&
 		visibleText(beforeBody, len(out.Body)) == visibleText(out.Body, len(out.Body)) {
 		out.PageChecks = append(out.PageChecks, "the form saved, but the page it returns to shows nothing about it: a visitor cannot tell it worked. "+
-			"Redirect with a query such as ?saved=order and show a short confirmation for it")
+			"Redirect with a query such as ?saved=1 and show a short confirmation for it")
 	}
 	p.notePayment(app, stage, &out, path)
 	return out, nil
@@ -684,6 +693,25 @@ type JobRun struct {
 	TestResponse
 }
 
+// JobMessagesNote is said when a tried job wrote an email or WhatsApp
+// message: noor-distribution's assistant showed the morning email
+// regrouped and shortened, and said "yes" when asked if it was word for
+// word; the real one listed some shops 2-3 times.
+const JobMessagesNote = "The emails and WhatsApp messages in logs are shown exactly as the job sent them. Quote them word for word, " +
+	"without regrouping, shortening or fixing them; if something looks wrong (a line listed twice), say so and fix the job."
+
+// JobsNote returns JobMessagesNote when a run wrote a message.
+func JobsNote(runs []JobRun) string {
+	for _, r := range runs {
+		for _, e := range r.Logs {
+			if strings.HasPrefix(e.Message, "not sent from preview: to ") || strings.HasPrefix(e.Message, "not sent from preview: WhatsApp") {
+				return JobMessagesNote
+			}
+		}
+	}
+	return ""
+}
+
 // TryScheduledJobs runs every job of the preview's definition once, in the
 // order listed, as their schedules would on live. It takes no job name:
 // the jobs are whatever the saved definition lists.
@@ -699,11 +727,28 @@ func (p *Platform) TryScheduledJobs(ctx context.Context, app string) ([]JobRun, 
 		return nil, errors.New("the app's definition lists no scheduled jobs")
 	}
 	out := make([]JobRun, 0, len(st.def.Jobs))
+	lastID := func() int64 {
+		if ev, _ := p.Logs(app, applog.Filter{Stage: Preview, Limit: 1}); len(ev) > 0 {
+			return ev[0].ID
+		}
+		return 0
+	}
 	for _, j := range st.def.Jobs {
 		var res TestResponse
-		rows, err := p.recordTestRows(ctx, app, func() (err error) { res, err = p.testJob(ctx, app, Preview, j.Name); return err })
+		before := lastID()
+		rows, err := p.recordTestRows(ctx, app, "try_scheduled_jobs", func() (err error) { res, err = p.testJob(ctx, app, Preview, j.Name); return err })
 		if err != nil {
 			return out, err
+		}
+		// The emails and WhatsApp messages the job wrote are logged without
+		// its request id: add them, as sent, to its logs.
+		if ev, err := p.Logs(app, applog.Filter{Stage: Preview, Limit: 50}); err == nil {
+			for i := len(ev) - 1; i >= 0; i-- {
+				e := ev[i]
+				if e.ID > before && e.RequestID == "" && strings.HasPrefix(e.Message, "not sent from preview:") {
+					res.Logs = append(res.Logs, e)
+				}
+			}
 		}
 		res.TestRows, res.TestRowsNote = rows, TestRowsNote(rows)
 		schedule := "every " + j.Every

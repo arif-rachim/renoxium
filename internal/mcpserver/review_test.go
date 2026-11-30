@@ -1,8 +1,10 @@
 package mcpserver
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"log/slog"
 	"regexp"
 	"strings"
 	"testing"
@@ -38,7 +40,7 @@ func TestWhatReviewersRead(t *testing.T) {
 		// Ask about an existing app only when it does the same job for the same business.
 		"same business and same kind of app", "Otherwise create the new app without asking",
 		// Things ChatGPT claimed without a tool call in the from-scratch runs.
-		`get_logs {kind: "codes"}`, "what preview_data says", "unsaved_preview_changes before answering", "from_page", "try_page",
+		`get_logs {kind: "codes"}`, `Asked for a preview sign-in code, in any chat: call get_logs {kind: "codes"}`, "what preview_data says", "unsaved_preview_changes before answering", "from_page", "try_page",
 		`"I added X in the admin panel, keep it"`, "Before handing the preview back, call clear_test_rows"} {
 		if !strings.Contains(instr, want) {
 			t.Errorf("instructions lack %q", want)
@@ -224,5 +226,54 @@ func TestMovedDetailsAreInTheirTools(t *testing.T) {
 		if w, ok := want[tool.Name]; ok && !strings.Contains(tool.Description, w) {
 			t.Errorf("%s's description lacks %q", tool.Name, w)
 		}
+	}
+}
+
+// noor-distribution's assistant refused a change, thinking it would wipe
+// the preview's check-ins ("replaces its private preview database"). The
+// change tools say which rows a change keeps, and none says it replaces
+// the preview's data.
+func TestChangeToolsSayWhatPreviewRowsAreKept(t *testing.T) {
+	s := New(nil, Options{ConfirmRename: func(a, n string) string { return "" }, ConfirmDelete: func(a string) string { return "" }})
+	ct, st := mcp.NewInMemoryTransports()
+	ctx := context.Background()
+	s.Connect(ctx, st, nil)
+	cs, _ := mcp.NewClient(&mcp.Implementation{Name: "x"}, nil).Connect(ctx, ct, nil)
+	res, _ := cs.ListTools(ctx, nil)
+	n := 0
+	for _, tool := range res.Tools {
+		switch tool.Name {
+		case "apply_change", "patch_app", "edit_app":
+			n++
+			if !strings.Contains(tool.Description, "A change keeps the preview rows people added through the app's pages") ||
+				!strings.Contains(tool.Description, "replaces the starting (seed) rows with the new seed") {
+				t.Errorf("%s does not say which preview rows a change keeps", tool.Name)
+			}
+			if strings.Contains(tool.Description, "replacing the previous preview and its data") {
+				t.Errorf("%s still says a change replaces the preview's data", tool.Name)
+			}
+		}
+	}
+	if n != 3 {
+		t.Fatalf("found %d change tools", n)
+	}
+}
+
+// noor-distribution's chat showed "Creating Test Visitor Account" for
+// minutes; nothing told whether the tool was slow. Every tool call's time
+// is in the server log.
+func TestToolCallsAreTimed(t *testing.T) {
+	var buf bytes.Buffer
+	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
+	defer slog.SetDefault(old)
+	s := New(nil, Options{ConfirmRename: func(a, n string) string { return "" }, ConfirmDelete: func(a string) string { return "" }})
+	ct, st := mcp.NewInMemoryTransports()
+	ctx := context.Background()
+	s.Connect(ctx, st, nil)
+	cs, _ := mcp.NewClient(&mcp.Implementation{Name: "x"}, nil).Connect(ctx, ct, nil)
+	cs.CallTool(ctx, &mcp.CallToolParams{Name: "get_example", Arguments: map[string]any{"reference_only": true}})
+	if got := buf.String(); !strings.Contains(got, "msg=\"mcp tool\" tool=get_example ms=") {
+		t.Fatalf("log: %s", got)
 	}
 }

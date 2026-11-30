@@ -9,10 +9,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"reflect"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/auth"
@@ -48,8 +50,8 @@ How to work:
    from_page, try_page, screenshot_preview); read get_logs when something is wrong. Never say something works while
    warnings, page_checks, a script error, blocked_hosts, owner_actions or a simulated payment say otherwise.
    Before handing the preview back, call clear_test_rows (unless asked to keep test rows).
-   After a change, tell the user what preview_data says; never claim more was kept. A preview sign-in code is in
-   get_logs {kind: "codes"}.
+   After a change, tell the user what preview_data says; never claim more was kept.
+   Asked for a preview sign-in code, in any chat: call get_logs {kind: "codes"}; never say you cannot see it.
    When the owner says "I added X in the admin panel, keep it", copy its values from
    unsaved_preview_changes before answering.
 6. Tell the user every owner_actions step and get_app's payments note at once. Write each link the user must open as
@@ -77,7 +79,7 @@ App definition:
   Column types: text, integer, real, boolean, datetime, json, image, file. Schema changes are additive: add tables and columns, never rename or drop.
   For the owner's admin panel, give tables and columns a "label" (e.g. "Customer name"), add "help" where a field needs explaining,
   and give text columns with fixed values "options" (e.g. order status) so the owner picks from a drop-down. These never change the database.
-  An integer column holding another table's row id gets "ref": "salesmen" (and "ref_label": "name" if not the first text
+  An integer column holding another table's row id gets "ref": "staff" (and "ref_label": "name" if not the first text
   column): the admin panel then shows a drop-down of that table's rows by name, and the name in lists. Options are fixed
   text; ref follows the rows, so a new salesman appears without changing the app.
   Give a bookings table a "calendar" so the owner sees a day and week schedule next to the list, e.g. "calendar": {"date": "date",
@@ -111,11 +113,11 @@ Exact data types in scripts:
   crypto.sha256(text) returns lowercase hex, e.g. store only the hash of a lookup code and compare hashes.
 - Return {template: "name", data: {...}} for HTML (full page or fragment), {json: value}, {text: "..."}, or {redirect: "/path"} (303 after a POST);
   add status to change the HTTP status. For an error a visitor sees (not allowed, not found), return
-  {status: 403, message: "This shop is not assigned to you today"}: a simple page with the message and a Back link,
+  {status: 403, message: "You cannot open this page"}: a simple page with the message and a Back link,
   instead of {text}, which shows bare text. 502 and 504 are served as 503, so the page reaches visitors (Cloudflare replaces 502 and 504 pages).
 
 Working on a large definition (one short example each):
-- After a form saves, show it: redirect back with a query such as {redirect: "/my-route?saved=order"} and show a short
+- After a form saves, show it: redirect back with a query such as {redirect: "/my-page?saved=1"} and show a short
   confirmation for it on that page. A save that returns to an unchanged page leaves the visitor unsure it worked
   (submit_form with from_page reports it in page_checks).
 - Start from an example: create_app {"app": "sparkle-clean", "from_example": "home-service-uae"} returns version 1 and an outline.
@@ -501,6 +503,9 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 	type partsOut struct {
 		Version int            `json:"version" jsonschema:"version the parts are from. Pass it as base_version to edit_app"`
 		Parts   map[string]any `json:"parts" jsonschema:"the parts asked for, by path"`
+		// The preview edits of the tables whose seed was asked for.
+		Unsaved     []platform.PreviewEdit `json:"unsaved_preview_changes,omitempty" jsonschema:"rows of these seed tables changed only in the preview's test data, with their values; publish does not take them"`
+		UnsavedNote string                 `json:"unsaved_note,omitempty"`
 	}
 	addTool(s, &mcp.Tool{Name: "get_app_parts", Title: toolAnnotations["get_app_parts"].Title, Annotations: toolAnnotations["get_app_parts"], InputSchema: inputSchema[partsIn](),
 		Description: "Read chosen parts of one of the user's app definitions by path, e.g. one template, one script and the seed rows of one table, instead of the whole definition. Unknown paths are an error that lists the names there are. Reads only."},
@@ -519,7 +524,18 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 			if err != nil {
 				return nil, partsOut{}, err
 			}
-			return nil, partsOut{Version: n, Parts: parts}, nil
+			out := partsOut{Version: n, Parts: parts}
+			if in.Version == 0 {
+				for _, e := range p.UnsavedPreviewChanges(in.App) {
+					if slices.Contains(in.Paths, "seed") || slices.Contains(in.Paths, "seed."+e.Table) {
+						out.Unsaved = append(out.Unsaved, e)
+					}
+				}
+				if len(out.Unsaved) > 0 {
+					out.UnsavedNote = platform.UnsavedNote
+				}
+			}
+			return nil, out, nil
 		})
 
 	type applyIn struct {
@@ -527,7 +543,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		Definition appdef.App `json:"definition" jsonschema:"the complete app definition; replaces the previous version"`
 	}
 	addTool(s, &mcp.Tool{Name: "apply_change", Title: toolAnnotations["apply_change"].Title, Annotations: toolAnnotations["apply_change"], InputSchema: inputSchema[applyIn](),
-		Description: "Only for a definition written from scratch: to change an existing app, use edit_app or patch_app, which send only what changes. Check a complete app definition, save it as a new version and serve it on the app's private preview address (reachable on the internet with the preview link) with a fresh copy of live data, replacing the previous preview and its data. Renders every page without parameters and reports failures. The live site is not changed. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf. The result's removed lists what the page or script offered before and no longer does (forms, buttons, links, maps, the phone's location): check it against what the owner asked, and put back what they did not ask to remove."},
+		Description: "Only for a definition written from scratch: to change an existing app, use edit_app or patch_app, which send only what changes. Check a complete app definition, save it as a new version and serve it on the app's private preview address (reachable on the internet with the preview link) with a fresh copy of live data (see below for the preview rows it keeps). Renders every page without parameters and reports failures. The live site is not changed. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf. The result's removed lists what the page or script offered before and no longer does (forms, buttons, links, maps, the phone's location, helper functions, tables a script used): check it against what the owner asked, and put back what they did not ask to remove. " + platform.PreviewKeepRule},
 		func(ctx context.Context, req *mcp.CallToolRequest, in applyIn) (*mcp.CallToolResult, platform.ApplyResult, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.ApplyResult{}, err
@@ -682,7 +698,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		platform.Patch
 	}
 	addTool(s, &mcp.Tool{Name: "patch_app", Title: toolAnnotations["patch_app"].Title, Annotations: toolAnnotations["patch_app"], InputSchema: inputSchema[patchIn](),
-		Description: "Change part of the newest app definition and apply it to the app's private preview address (reachable on the internet with the preview link), replacing the previous preview and its data: add or replace templates, scripts and lib entries by name, delete them, replace the route list, or add tables and columns. Fields you leave out are kept. The live site is not changed. Returns the same result as apply_change. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf. The result's removed lists what the page or script offered before and no longer does (forms, buttons, links, maps, the phone's location): check it against what the owner asked, and put back what they did not ask to remove."},
+		Description: "Change part of the newest app definition and apply it to the app's private preview address (reachable on the internet with the preview link): add or replace templates, scripts and lib entries by name, delete them, replace the route list, or add tables and columns. Fields you leave out are kept. The live site is not changed. Returns the same result as apply_change. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf. The result's removed lists what the page or script offered before and no longer does (forms, buttons, links, maps, the phone's location, helper functions, tables a script used): check it against what the owner asked, and put back what they did not ask to remove. " + platform.PreviewKeepRule},
 		func(ctx context.Context, req *mcp.CallToolRequest, in patchIn) (*mcp.CallToolResult, platform.ApplyResult, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.ApplyResult{}, err
@@ -697,7 +713,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		Edits       []platform.Edit `json:"edits" jsonschema:"exact text replacements, applied in order and all or none, e.g. [{\"target\": \"templates.css\", \"old_text\": \"--radius:14px\", \"new_text\": \"--radius:20px\"}]"`
 	}
 	addTool(s, &mcp.Tool{Name: "edit_app", Title: toolAnnotations["edit_app"].Title, Annotations: toolAnnotations["edit_app"], InputSchema: inputSchema[editIn](),
-		Description: "Brand colour, font and logo are in the settings row (seed), not the CSS; restyle in the empty css_extra template. Change a few lines of the newest app definition without sending whole entries: each edit replaces old_text, which must occur exactly once, inside one template, script or lib entry (an empty old_text creates a new entry). All edits apply or none. The result is checked and applied to the app's private preview exactly like patch_app, replacing the previous preview and its data; the live site is not changed. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf. The result's removed lists what the page or script offered before and no longer does (forms, buttons, links, maps, the phone's location): check it against what the owner asked, and put back what they did not ask to remove."},
+		Description: "Brand colour, font and logo are in the settings row (seed), not the CSS; restyle in the empty css_extra template. Change a few lines of the newest app definition without sending whole entries: each edit replaces old_text, which must occur exactly once, inside one template, script or lib entry (an empty old_text creates a new entry). All edits apply or none. The result is checked and applied to the app's private preview exactly like patch_app; the live site is not changed. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf. The result's removed lists what the page or script offered before and no longer does (forms, buttons, links, maps, the phone's location, helper functions, tables a script used): check it against what the owner asked, and put back what they did not ask to remove. " + platform.PreviewKeepRule},
 		func(ctx context.Context, req *mcp.CallToolRequest, in editIn) (*mcp.CallToolResult, platform.EditResult, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.EditResult{}, err
@@ -757,7 +773,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		AsVisitor string            `json:"as_visitor,omitempty" jsonschema:"send the form signed in as the preview visitor with this email or WhatsApp number (see create_test_visitor)"`
 		Session   string            `json:"session,omitempty" jsonschema:"name of a cookie jar kept between calls for an hour, e.g. s1, as a browser keeps cookies between pages"`
 		Follow    bool              `json:"follow_redirects,omitempty" jsonschema:"follow the redirect after the form (up to 8) within the preview, as a browser does; the answer is the page the visitor lands on"`
-		FromPage  string            `json:"from_page,omitempty" jsonschema:"the page the form is on, e.g. /my-route?shop=2: the page is loaded (as as_visitor, in session) and its form that posts to path is sent the way a browser sends it, with its hidden fields, selected options and encoding; form then only sets the fields a visitor types. This is the test that matches a real browser"`
+		FromPage  string            `json:"from_page,omitempty" jsonschema:"the page the form is on, e.g. /order?product=2: the page is loaded (as as_visitor, in session) and its form that posts to path is sent the way a browser sends it, with its hidden fields, selected options and encoding; form then only sets the fields a visitor types. This is the test that matches a real browser"`
 	}
 	addTool(s, &mcp.Tool{Name: "submit_form", Title: toolAnnotations["submit_form"].Title, Annotations: toolAnnotations["submit_form"], InputSchema: inputSchema[formIn](),
 		Description: "Fill in and send one form of the user's own app website on its private preview, as a visitor would (an order, a booking, a contact form), and return the answer: status, redirect, page and the app's log. Use it to check that a form you built works, with from_page set to the page the form is on: then the page's own form is sent the way a browser sends it (its hidden fields, selected options and encoding), which is the test that matches a real visitor. Without from_page the fields are sent directly, which does not prove the page's form works. from_page reads the page's HTML; for fields a page script builds or reveals, use try_page, which runs the page in a browser. The form can add, change or delete preview data, as it does for visitors; the preview data is discarded on the next change and nothing on the live site is modified."},
@@ -843,6 +859,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 
 	type jobsOut struct {
 		Runs []platform.JobRun `json:"runs" jsonschema:"one entry per scheduled job, in the order the definition lists them: its result and its log"`
+		Note string            `json:"note,omitempty"`
 	}
 	type tryIn struct {
 		App string `json:"app" jsonschema:"name of one of the signed-in user's apps, as list_apps returns it"`
@@ -863,7 +880,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		})
 
 	addTool(s, &mcp.Tool{Name: "clear_test_rows", Title: toolAnnotations["clear_test_rows"].Title, Annotations: toolAnnotations["clear_test_rows"],
-		Description: "Remove from the app's private preview the rows your tests added (orders from submit_form, visits page scripts recorded, rows jobs made) and the accounts create_test_visitor made, so they do not get in the way when the owner tests: a test order can make a shop look already ordered, test counts can make totals wrong. Rows of the business's data, the owner's own test rows and the live site are not touched, and a test visitor that a person is signed in as in a browser (same phone or email) is kept with its sign-in (kept_visitors). Call it when you are done testing, before you give the preview to the owner."},
+		Description: "Remove from the app's private preview the rows your tests added (orders from submit_form, visits page scripts recorded, rows jobs made) and the accounts create_test_visitor made, so they do not get in the way when the owner tests: a test order can make an item look already booked or sold, and test rows can make totals wrong. Rows of the business's data, the owner's own test rows and the live site are not touched, and a test visitor that a person is signed in as in a browser (same phone or email) is kept with its sign-in (kept_visitors). Call it when you are done testing, before you give the preview to the owner."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in appName) (*mcp.CallToolResult, platform.ClearedTestRows, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.ClearedTestRows{}, err
@@ -879,7 +896,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 				return nil, jobsOut{}, err
 			}
 			runs, err := p.TryScheduledJobs(ctx, in.App)
-			return nil, jobsOut{Runs: runs}, err
+			return nil, jobsOut{Runs: runs, Note: platform.JobsNote(runs)}, err
 		})
 
 	type rowIn struct {
@@ -1114,7 +1131,16 @@ func addTool[In, Out any](s *mcp.Server, t *mcp.Tool, h mcp.ToolHandlerFor[In, O
 	if t.OutputSchema == nil {
 		t.OutputSchema = outputSchema[Out]()
 	}
-	mcp.AddTool(s, t, h)
+	name := t.Name
+	mcp.AddTool(s, t, func(ctx context.Context, req *mcp.CallToolRequest, in In) (*mcp.CallToolResult, Out, error) {
+		// Every call's time, in the server log: noor-distribution's chat
+		// showed "Creating Test Visitor Account" for minutes, and nothing
+		// told whether the tool or the chat was slow.
+		start := time.Now()
+		res, out, err := h(ctx, req, in)
+		slog.Info("mcp tool", "tool", name, "ms", time.Since(start).Milliseconds(), "failed", err != nil)
+		return res, out, err
+	})
 }
 
 // outputSchema is a tool's output schema that accepts fields it does not

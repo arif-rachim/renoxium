@@ -432,11 +432,21 @@ func TestClearTestRowsRestoresWhatTestsChanged(t *testing.T) {
 		Values: map[string]any{"item": "Juice", "cartons": 60}}}); err != nil {
 		t.Fatal(err)
 	}
+	// A row added with change_preview_row (the owner's made-up history, in
+	// noor-distribution) is not a test row.
+	if _, err := p.TestRequest(ctx, "stock", platform.TestRequestInput{Admin: &platform.TestAdminInput{Action: "insert", Table: "sales",
+		Values: map[string]any{"item": "Water", "qty": 40}}}); err != nil {
+		t.Fatal(err)
+	}
 	out, err := p.ClearTestRows(ctx, "stock")
 	if err != nil || out.Restored["warehouse_stock"] != 1 || len(out.NotRestored) != 1 || !strings.Contains(out.NotRestored[0], "warehouse_stock#2 (changed again") {
 		t.Fatalf("clear: %v %+v", err, out)
 	}
-	if got := stock(); got != "Water=420,Juice=60 sales=0" {
+	// It says, per table, what it removed and which tool wrote it.
+	if got := strings.Join(out.RemovedBy, "; "); got != "sales: 2 by submit_form" || !strings.Contains(out.Note, "rows added with change_preview_row are not removed") {
+		t.Fatalf("removed_by: %q, note %q", got, out.Note)
+	}
+	if got := stock(); got != "Water=420,Juice=60 sales=1" {
 		t.Fatalf("after clearing: %s", got)
 	}
 	// change_preview_row is logged as the assistant's change.
@@ -670,6 +680,114 @@ func TestRemovedFeaturesPerTemplate(t *testing.T) {
 	}
 }
 
+// noor-distribution v15 rewrote Optimize: the button and form stayed, the
+// distance ordering (dist, nearest) and its read of the warehouse went.
+// removed lists the helper functions and tables a script no longer has;
+// renaming a local variable, or moving a helper to lib, lists nothing.
+func TestRemovedScriptLogic(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "noor-logic")
+	def := catalog(t)
+	def.Tables = append(def.Tables,
+		appdef.Table{Name: "warehouse", Columns: []appdef.Column{{Name: "lat", Type: "real"}}},
+		appdef.Table{Name: "stops", Columns: []appdef.Column{{Name: "risk", Type: "integer"}, {Name: "visit_order", Type: "integer"}}})
+	def.Scripts["optimize"] = `function dist(a, b) { return Math.hypot(a.lat - b.lat, a.lng - b.lng) }
+const nearest = (from, left) => left.reduce((best, s) => dist(from, s) < dist(from, best) ? s : best)
+function handle(req) {
+  const home = db.query("SELECT lat, lat AS lng FROM warehouse LIMIT 1")[0];
+  let stops = db.query("SELECT id, risk, visit_order FROM stops");
+  let order = []; let at = home;
+  while (stops.length) { const n = nearest(at, stops); order.push(n); stops = stops.filter(s => s !== n); at = n }
+  order.forEach((s, i) => db.exec("UPDATE stops SET visit_order = ? WHERE id = ?", i + 1, s.id));
+  return {redirect: "/"} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "POST", Path: "/optimize", Script: "optimize"})
+	if res, err := p.ApplyChange(ctx, "noor-logic", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	// A rename of a local variable: nothing listed.
+	def.Scripts["optimize"] = strings.ReplaceAll(def.Scripts["optimize"], "order", "route")
+	if res, _ := p.ApplyChange(ctx, "noor-logic", def); strings.Contains(strings.Join(res.Removed, " "), "optimize") {
+		t.Fatalf("a rename listed removals: %q", res.Removed)
+	}
+	// Moving dist to lib: nothing listed for it.
+	def.Lib = map[string]string{"geo": "function dist(a, b) { return Math.hypot(a.lat - b.lat, a.lng - b.lng) }"}
+	def.Scripts["optimize"] = strings.Replace(def.Scripts["optimize"], "function dist(a, b) { return Math.hypot(a.lat - b.lat, a.lng - b.lng) }\n", "", 1)
+	if res, _ := p.ApplyChange(ctx, "noor-logic", def); strings.Contains(strings.Join(res.Removed, " "), "dist()") {
+		t.Fatalf("a helper moved to lib was listed: %q", res.Removed)
+	}
+	// The rewrite: sort by risk, then the old order.
+	def.Scripts["optimize"] = `function handle(req) {
+  const stops = db.query("SELECT id FROM stops ORDER BY risk DESC, visit_order");
+  stops.forEach((s, i) => db.exec("UPDATE stops SET visit_order = ? WHERE id = ?", i + 1, s.id));
+  return {redirect: "/"} }`
+	res, _ := p.ApplyChange(ctx, "noor-logic", def)
+	got := strings.Join(res.Removed, "\n")
+	for _, want := range []string{"script optimize: no longer defines nearest()", "script optimize: no longer reads or writes the table warehouse"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("removed lacks %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "stops") || strings.Contains(got, "dist()") {
+		t.Errorf("kept parts listed:\n%s", got)
+	}
+	// Removing the helper from lib is listed there.
+	def.Lib["geo"] = "const R = 6371"
+	res, _ = p.ApplyChange(ctx, "noor-logic", def)
+	if got := strings.Join(res.Removed, "\n"); !strings.Contains(got, "lib geo: no longer defines dist()") {
+		t.Errorf("lib removal not listed:\n%s", got)
+	}
+}
+
+// noor-distribution put the order form on a new /orders page that no page
+// linked to. A new GET page nothing links to gets a check warning; a link
+// from another page (or a parameter route's fixed part) clears it.
+func TestUnlinkedNewPageIsReported(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "noor-links")
+	def := catalog(t)
+	if res, err := p.ApplyChange(ctx, "noor-links", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	warning := func(res platform.ApplyResult, route string) string {
+		for _, c := range res.Checks {
+			if c.Route == route {
+				return strings.Join(c.Warnings, " ")
+			}
+		}
+		return strings.Join(res.Warnings, " ")
+	}
+	def.Templates["orders"] = `<!doctype html><h1>Orders</h1><form method="post" action="/orders"><button>Save</button></form>`
+	def.Templates["order"] = `<!doctype html><h1>Order</h1>`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/orders", Template: "orders"},
+		appdef.Route{Method: "GET", Path: "/orders/:id", Template: "order"})
+	res, err := p.ApplyChange(ctx, "noor-links", def)
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	if got := warning(res, "GET /orders"); !strings.Contains(got, "GET /orders is not linked from any page: visitors cannot reach it") {
+		t.Fatalf("no warning for /orders: %q", got)
+	}
+	if got := warning(res, "GET /orders/:id"); !strings.Contains(got, "GET /orders/:id is not linked") {
+		t.Fatalf("no warning for /orders/:id: %q", got)
+	}
+	// A link from the home page and a link to one order clear both.
+	def.Templates["orders"] += `<a href="/orders/{{.id}}">Order</a>`
+	def.Templates["home"] += `<a href="/orders?day=mon">Orders</a>`
+	def.Templates["extra"] = `<!doctype html><h1>Extra</h1>`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/extra", Template: "extra"})
+	def.Templates["orders"] += `<a href="/extra-old">x</a>` // a longer path does not link /extra
+	res, _ = p.ApplyChange(ctx, "noor-links", def)
+	all := fmt.Sprint(res.Checks, res.Warnings)
+	if strings.Contains(all, "GET /orders is not linked") || strings.Contains(all, "GET /orders/:id is not linked") {
+		t.Fatalf("linked pages reported: %s", all)
+	}
+	if got := warning(res, "GET /extra"); !strings.Contains(got, "GET /extra is not linked") {
+		t.Fatalf("/extra not reported: %q %v", got, res.Problems)
+	}
+}
+
 // Three runs in a row, an order was saved and the page went straight back
 // to My route with no message; the assistant's test read the database and
 // passed. A form sent with from_page that returns to the same page, which
@@ -760,5 +878,129 @@ func TestScriptMessagePage(t *testing.T) {
 	}
 	if !logged {
 		t.Fatal("the log does not give the message")
+	}
+}
+
+// The change result's preview note says the same rule.
+func TestPreviewNoteSaysWhatIsKept(t *testing.T) {
+	p := newPlatform(t)
+	p.CreateApp("usr_test", "noor-keep")
+	res, err := p.ApplyChange(context.Background(), "noor-keep", catalog(t))
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	if !strings.Contains(res.PreviewData, platform.PreviewKeepRule) || !strings.Contains(res.PreviewData, "Nothing needs exporting before a change") {
+		t.Fatalf("preview_data: %q", res.PreviewData)
+	}
+}
+
+// noor-distribution was written from scratch, without brand: its sign-in
+// page said "This site". The page now shows the app's name in words, and
+// the change gets a warning to add a settings row; with brand, neither.
+func TestSignInPageWithoutBrand(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "noor-brandless")
+	def := catalog(t)
+	def.Brand = nil
+	def.Templates["mine"] = `<p>Mine</p>`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/mine", Template: "mine", Auth: "user"})
+	res, err := p.ApplyChange(ctx, "noor-brandless", def)
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	if got := strings.Join(res.Warnings, " "); !strings.Contains(got, `the sign-in pages show "Noor Brandless"`) || !strings.Contains(got, "set brand") {
+		t.Fatalf("warnings: %q", res.Warnings)
+	}
+	owner := newVisitor(t, p, "noor-brandless--preview.renoxium.test")
+	link, _ := url.Parse(p.PreviewLink("noor-brandless"))
+	owner.do("GET", link.RequestURI(), nil)
+	w := owner.doAt("noor-brandless--preview--id.renoxium.test", "GET", "/_rx/auth/login", nil)
+	if body := w.Body.String(); !strings.Contains(body, "<strong>Noor Brandless</strong>") || strings.Contains(body, "This site") {
+		t.Fatalf("sign-in page: %d %s", w.Code, body)
+	}
+	// With brand: no warning.
+	def.Tables = append(def.Tables, appdef.Table{Name: "settings", Columns: []appdef.Column{{Name: "business_name", Type: "text"}}})
+	def.Seed["settings"] = []map[string]any{{"business_name": "Noor Foods"}}
+	def.Brand = &appdef.Brand{Table: "settings", Name: "business_name"}
+	if res, _ := p.ApplyChange(ctx, "noor-brandless", def); strings.Contains(strings.Join(res.Warnings, " "), "no brand") {
+		t.Fatalf("warned with brand: %q", res.Warnings)
+	}
+}
+
+// noor-distribution's morning email was shown regrouped and shortened.
+// try_scheduled_jobs' note says to quote the messages as sent; a job that
+// sends nothing gets no note.
+func TestTriedJobEmailsAreQuotedAsSent(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "noor-jobs")
+	def := catalog(t)
+	def.Scripts["quiet"] = `function handle(req) { return {text: "ok"} }`
+	def.Jobs = []appdef.Job{{Name: "quiet", Script: "quiet", DailyAt: "07:00"}}
+	if res, err := p.ApplyChange(ctx, "noor-jobs", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	runs, err := p.TryScheduledJobs(ctx, "noor-jobs")
+	if err != nil || platform.JobsNote(runs) != "" {
+		t.Fatalf("a job that sends nothing: %v %q", err, platform.JobsNote(runs))
+	}
+	def.Scripts["morning"] = `function handle(req) { notify.owner({subject: "Morning plan", text: "Shop A\nShop A\nShop B"}); return {text: "sent"} }`
+	def.Jobs = append(def.Jobs, appdef.Job{Name: "morning", Script: "morning", DailyAt: "07:00"})
+	if res, err := p.ApplyChange(ctx, "noor-jobs", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	runs, _ = p.TryScheduledJobs(ctx, "noor-jobs")
+	if note := platform.JobsNote(runs); !strings.Contains(note, "shown exactly as the job sent them") || !strings.Contains(note, "word for word") {
+		t.Fatalf("note: %q %+v", note, runs)
+	}
+	// The message is in the run's logs as sent, repeated line and all.
+	if got := fmt.Sprint(runs[1].Logs); !strings.Contains(got, "Shop A\nShop A\nShop B") {
+		t.Fatalf("morning logs: %s", got)
+	}
+}
+
+// noor-distribution: new order scripts answered {status: 403, text}, and
+// My route ran UPDATE salesmen SET phone=... on every visit. A change that
+// adds such scripts behind a page is warned; a conditional write, a json
+// API answer and unchanged scripts are not.
+func TestScriptWarningsForPages(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "noor-scripts")
+	def := catalog(t)
+	def.Tables = append(def.Tables, appdef.Table{Name: "salesmen", Columns: []appdef.Column{{Name: "phone", Type: "text"}}})
+	if res, err := p.ApplyChange(ctx, "noor-scripts", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	def.Templates["route"] = `<!doctype html><h1>My route</h1><form method="post" action="/order2"><button>Order</button></form>`
+	def.Scripts["my_route"] = `function handle(req) {
+  db.exec("UPDATE salesmen SET phone = '+971500000001' WHERE id = 1");
+  if (req.query.reset) db.exec("DELETE FROM salesmen WHERE id = 2");
+  return {template: "route", data: {}} }`
+	def.Scripts["order2"] = `function handle(req) { if (!req.user) return {status: 403, text: "Not your shop"}; return {redirect: "/route?saved=order"} }`
+	def.Scripts["api"] = `function handle(req) { return {status: 404, text: "no such item"} }` // fetched by code, not a page
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/route", Script: "my_route"},
+		appdef.Route{Method: "POST", Path: "/order2", Script: "order2"}, appdef.Route{Method: "POST", Path: "/api/item", Script: "api"})
+	res, err := p.ApplyChange(ctx, "noor-scripts", def)
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	got := strings.Join(res.Warnings, "\n")
+	for _, want := range []string{"script order2 answers an error with text", `{status: 403, message: "..."}`,
+		"script my_route (a GET page) runs UPDATE on every visit"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("warnings lack %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "script api") || strings.Contains(got, "runs DELETE") {
+		t.Errorf("warned about an API answer or a conditional write:\n%s", got)
+	}
+	// Fixed: message, and the phones in seed rows.
+	def.Scripts["order2"] = strings.Replace(def.Scripts["order2"], "text:", "message:", 1)
+	def.Scripts["my_route"] = `function handle(req) { if (req.query.reset) { db.exec("DELETE FROM salesmen WHERE id = 2") } return {template: "route", data: {}} }`
+	res, _ = p.ApplyChange(ctx, "noor-scripts", def)
+	if got := strings.Join(res.Warnings, "\n"); strings.Contains(got, "script order2") || strings.Contains(got, "script my_route") {
+		t.Errorf("warned after the fix:\n%s", got)
 	}
 }

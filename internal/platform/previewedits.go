@@ -31,7 +31,9 @@ type PreviewEdit struct {
 // UnsavedNote is said with every list of preview edits.
 const UnsavedNote = "These rows were changed only in the preview's test data (change_preview_row or the admin panel's preview data). " +
 	"They are not in the app's definition, so publish does not take them and the next change replaces them. " +
-	"To keep them, put the same values in the definition's seed rows (or the settings row) with edit_app or patch_app."
+	"To keep them, put the same values in the definition's seed rows (or the settings row) with edit_app or patch_app. " +
+	"The owner typed these values in the admin panel (or asked for them): copy them from values into the seed as they are; " +
+	"do not ask the owner to type them again."
 
 func (p *Platform) initPreviewEdits() error {
 	_, err := p.db.Exec(`CREATE TABLE IF NOT EXISTS preview_edits (app TEXT NOT NULL, tbl TEXT NOT NULL, row_id INTEGER NOT NULL,
