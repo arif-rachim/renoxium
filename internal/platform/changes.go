@@ -221,9 +221,16 @@ func keepColumnSchema(prev, def *appdef.App) []string {
 // brandWarnings says when brand points at a table of many rows (a list of
 // shops, products): the sign-in pages read its first row, so they showed a
 // customer's shop, "Al Reef Grocery", as the business's name.
-func brandWarnings(def *appdef.App) []string {
+func brandWarnings(app string, def *appdef.App) []string {
 	if def.Brand == nil {
-		return nil
+		if !usesSignIn(def) {
+			return nil
+		}
+		// noor-distribution, written without an example, had no brand: its
+		// sign-in page said "This site" until the owner complained.
+		return []string{fmt.Sprintf("visitors sign in, but the app has no brand: the sign-in pages show %q, made from the app's name. "+
+			"Add a settings table with one row for the business (its name, colour) and set brand to it, e.g. "+
+			`{"table": "settings", "name": "business_name"}`, nameInWords(app))}
 	}
 	rows := def.Seed[def.Brand.Table]
 	if len(rows) <= 1 {
@@ -552,4 +559,14 @@ func withoutPostActions(src string) string {
 		}
 		return tag
 	})
+}
+
+// nameInWords turns an app's name into words for a page title:
+// noor-distribution becomes "Noor Distribution".
+func nameInWords(app string) string {
+	words := strings.Fields(strings.ReplaceAll(app, "-", " "))
+	for i, w := range words {
+		words[i] = strings.ToUpper(w[:1]) + w[1:]
+	}
+	return strings.Join(words, " ")
 }

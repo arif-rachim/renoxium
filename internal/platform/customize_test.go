@@ -883,3 +883,37 @@ func TestPreviewNoteSaysWhatIsKept(t *testing.T) {
 		t.Fatalf("preview_data: %q", res.PreviewData)
 	}
 }
+
+// noor-distribution was written from scratch, without brand: its sign-in
+// page said "This site". The page now shows the app's name in words, and
+// the change gets a warning to add a settings row; with brand, neither.
+func TestSignInPageWithoutBrand(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "noor-brandless")
+	def := catalog(t)
+	def.Brand = nil
+	def.Templates["mine"] = `<p>Mine</p>`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/mine", Template: "mine", Auth: "user"})
+	res, err := p.ApplyChange(ctx, "noor-brandless", def)
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	if got := strings.Join(res.Warnings, " "); !strings.Contains(got, `the sign-in pages show "Noor Brandless"`) || !strings.Contains(got, "set brand") {
+		t.Fatalf("warnings: %q", res.Warnings)
+	}
+	owner := newVisitor(t, p, "noor-brandless--preview.renoxium.test")
+	link, _ := url.Parse(p.PreviewLink("noor-brandless"))
+	owner.do("GET", link.RequestURI(), nil)
+	w := owner.doAt("noor-brandless--preview--id.renoxium.test", "GET", "/_rx/auth/login", nil)
+	if body := w.Body.String(); !strings.Contains(body, "<strong>Noor Brandless</strong>") || strings.Contains(body, "This site") {
+		t.Fatalf("sign-in page: %d %s", w.Code, body)
+	}
+	// With brand: no warning.
+	def.Tables = append(def.Tables, appdef.Table{Name: "settings", Columns: []appdef.Column{{Name: "business_name", Type: "text"}}})
+	def.Seed["settings"] = []map[string]any{{"business_name": "Noor Foods"}}
+	def.Brand = &appdef.Brand{Table: "settings", Name: "business_name"}
+	if res, _ := p.ApplyChange(ctx, "noor-brandless", def); strings.Contains(strings.Join(res.Warnings, " "), "no brand") {
+		t.Fatalf("warned with brand: %q", res.Warnings)
+	}
+}
