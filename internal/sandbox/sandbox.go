@@ -81,6 +81,9 @@ type Response struct {
 	HasJSON  bool
 	Text     string
 	Redirect string
+	// Message, with no template, json, text or redirect, is shown to a
+	// person as a simple page with a Back link (an error such as 403).
+	Message string
 }
 
 // Sandbox compiles and runs scripts.
@@ -320,11 +323,11 @@ func strSliceMap(m map[string][]string) map[string]any {
 
 func toResponse(val goja.Value) (Response, error) {
 	if val == nil || goja.IsUndefined(val) || goja.IsNull(val) {
-		return Response{}, &ScriptError{Message: "handle(req) returned nothing; return {template, data}, {json}, {text} or {redirect}"}
+		return Response{}, &ScriptError{Message: "handle(req) returned nothing; return {template, data}, {json}, {text}, {redirect} or {status, message}"}
 	}
 	m, ok := val.Export().(map[string]any)
 	if !ok {
-		return Response{}, &ScriptError{Message: "handle(req) must return an object: {template, data}, {json}, {text} or {redirect}"}
+		return Response{}, &ScriptError{Message: "handle(req) must return an object: {template, data}, {json}, {text}, {redirect} or {status, message}"}
 	}
 	var r Response
 	switch s := m["status"].(type) {
@@ -338,9 +341,10 @@ func toResponse(val goja.Value) (Response, error) {
 	r.JSON, r.HasJSON = m["json"]
 	r.Text, _ = m["text"].(string)
 	r.Redirect, _ = m["redirect"].(string)
+	r.Message, _ = m["message"].(string)
 	_, hasText := m["text"]
-	if r.Template == "" && !r.HasJSON && !hasText && r.Redirect == "" {
-		return Response{}, &ScriptError{Message: "handle(req) returned an object without template, json, text or redirect"}
+	if r.Template == "" && !r.HasJSON && !hasText && r.Redirect == "" && r.Message == "" {
+		return Response{}, &ScriptError{Message: "handle(req) returned an object without template, json, text, redirect or message"}
 	}
 	return r, nil
 }

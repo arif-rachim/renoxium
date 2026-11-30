@@ -229,6 +229,7 @@ type wireResponse struct {
 	HasJSON  bool   `json:"has_json,omitempty"`
 	Text     string `json:"text,omitempty"`
 	Redirect string `json:"redirect,omitempty"`
+	Message  string `json:"message,omitempty"`
 }
 
 // maxLine caps one protocol message, such as a script's response or a
@@ -330,7 +331,7 @@ func (p *Pool) Run(ctx context.Context, src string, req Request, host Host) (Res
 	if r == nil {
 		return Response{}, errors.New("sandbox worker returned no response")
 	}
-	return Response{Status: r.Status, Template: r.Template, Data: r.Data, JSON: r.JSON, HasJSON: r.HasJSON, Text: r.Text, Redirect: r.Redirect}, nil
+	return Response{Status: r.Status, Template: r.Template, Data: r.Data, JSON: r.JSON, HasJSON: r.HasJSON, Text: r.Text, Redirect: r.Redirect, Message: r.Message}, nil
 }
 
 // errStale means the worker was already dead before it got the request.

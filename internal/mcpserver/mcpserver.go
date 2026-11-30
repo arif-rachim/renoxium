@@ -110,7 +110,9 @@ Exact data types in scripts:
   for 8 to 64 bytes). Use it for secret links, codes and tokens, never Math.random or realtime.token.
   crypto.sha256(text) returns lowercase hex, e.g. store only the hash of a lookup code and compare hashes.
 - Return {template: "name", data: {...}} for HTML (full page or fragment), {json: value}, {text: "..."}, or {redirect: "/path"} (303 after a POST);
-  add status to change the HTTP status. 502 and 504 are served as 503, so the page reaches visitors (Cloudflare replaces 502 and 504 pages).
+  add status to change the HTTP status. For an error a visitor sees (not allowed, not found), return
+  {status: 403, message: "This shop is not assigned to you today"}: a simple page with the message and a Back link,
+  instead of {text}, which shows bare text. 502 and 504 are served as 503, so the page reaches visitors (Cloudflare replaces 502 and 504 pages).
 
 Working on a large definition (one short example each):
 - After a form saves, show it: redirect back with a query such as {redirect: "/my-route?saved=order"} and show a short

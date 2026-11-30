@@ -725,3 +725,40 @@ func TestSignInNoteWhenSignInIsAdded(t *testing.T) {
 		t.Fatalf("repeated: %q", res.SignInNote)
 	}
 }
+
+// waha-distribution's scripts answered refusals with {status: 403, text}:
+// the visitor saw bare text and no way back. {status, message} is shown
+// as a simple page with the message and a Back link to the page before.
+func TestScriptMessagePage(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "waha-msg")
+	def := catalog(t)
+	def.Scripts["deny"] = `function handle(req) { return {status: 403, message: "This shop <b>is not</b> assigned to you today"} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/visit", Script: "deny"})
+	res, err := p.ApplyChange(ctx, "waha-msg", def)
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	r := httptest.NewRequest("GET", "http://waha-msg--preview.renoxium.test/visit", nil)
+	r.Header.Set("Referer", "http://waha-msg--preview.renoxium.test/shops?day=mon")
+	w := httptest.NewRecorder()
+	p.ServeApp(w, r)
+	body := w.Body.String()
+	if w.Code != 403 || !strings.HasPrefix(w.Header().Get("Content-Type"), "text/html") {
+		t.Fatalf("status %d, type %q", w.Code, w.Header().Get("Content-Type"))
+	}
+	for _, want := range []string{"This shop &lt;b&gt;is not&lt;/b&gt; assigned to you today", `href="/shops?day=mon"`, ">Back<", "Forbidden"} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("page lacks %q:\n%s", want, body)
+		}
+	}
+	events, _ := p.Logs("waha-msg", applog.Filter{Stage: platform.Preview})
+	var logged bool
+	for _, e := range events {
+		logged = logged || strings.Contains(e.Message, "a page saying: This shop <b>is not</b> assigned")
+	}
+	if !logged {
+		t.Fatal("the log does not give the message")
+	}
+}
