@@ -9,10 +9,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"reflect"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/auth"
@@ -1129,7 +1131,16 @@ func addTool[In, Out any](s *mcp.Server, t *mcp.Tool, h mcp.ToolHandlerFor[In, O
 	if t.OutputSchema == nil {
 		t.OutputSchema = outputSchema[Out]()
 	}
-	mcp.AddTool(s, t, h)
+	name := t.Name
+	mcp.AddTool(s, t, func(ctx context.Context, req *mcp.CallToolRequest, in In) (*mcp.CallToolResult, Out, error) {
+		// Every call's time, in the server log: noor-distribution's chat
+		// showed "Creating Test Visitor Account" for minutes, and nothing
+		// told whether the tool or the chat was slow.
+		start := time.Now()
+		res, out, err := h(ctx, req, in)
+		slog.Info("mcp tool", "tool", name, "ms", time.Since(start).Milliseconds(), "failed", err != nil)
+		return res, out, err
+	})
 }
 
 // outputSchema is a tool's output schema that accepts fields it does not

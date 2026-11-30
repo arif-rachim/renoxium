@@ -1,8 +1,10 @@
 package mcpserver
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"log/slog"
 	"regexp"
 	"strings"
 	"testing"
@@ -254,5 +256,24 @@ func TestChangeToolsSayWhatPreviewRowsAreKept(t *testing.T) {
 	}
 	if n != 3 {
 		t.Fatalf("found %d change tools", n)
+	}
+}
+
+// noor-distribution's chat showed "Creating Test Visitor Account" for
+// minutes; nothing told whether the tool was slow. Every tool call's time
+// is in the server log.
+func TestToolCallsAreTimed(t *testing.T) {
+	var buf bytes.Buffer
+	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
+	defer slog.SetDefault(old)
+	s := New(nil, Options{ConfirmRename: func(a, n string) string { return "" }, ConfirmDelete: func(a string) string { return "" }})
+	ct, st := mcp.NewInMemoryTransports()
+	ctx := context.Background()
+	s.Connect(ctx, st, nil)
+	cs, _ := mcp.NewClient(&mcp.Implementation{Name: "x"}, nil).Connect(ctx, ct, nil)
+	cs.CallTool(ctx, &mcp.CallToolParams{Name: "get_example", Arguments: map[string]any{"reference_only": true}})
+	if got := buf.String(); !strings.Contains(got, "msg=\"mcp tool\" tool=get_example ms=") {
+		t.Fatalf("log: %s", got)
 	}
 }
