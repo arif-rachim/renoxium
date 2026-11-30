@@ -48,8 +48,8 @@ How to work:
    from_page, try_page, screenshot_preview); read get_logs when something is wrong. Never say something works while
    warnings, page_checks, a script error, blocked_hosts, owner_actions or a simulated payment say otherwise.
    Before handing the preview back, call clear_test_rows (unless asked to keep test rows).
-   After a change, tell the user what preview_data says; never claim more was kept. A preview sign-in code is in
-   get_logs {kind: "codes"}.
+   After a change, tell the user what preview_data says; never claim more was kept.
+   Asked for a preview sign-in code, in any chat: call get_logs {kind: "codes"}; never say you cannot see it.
    When the owner says "I added X in the admin panel, keep it", copy its values from
    unsaved_preview_changes before answering.
 6. Tell the user every owner_actions step and get_app's payments note at once. Write each link the user must open as

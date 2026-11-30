@@ -38,7 +38,7 @@ func TestWhatReviewersRead(t *testing.T) {
 		// Ask about an existing app only when it does the same job for the same business.
 		"same business and same kind of app", "Otherwise create the new app without asking",
 		// Things ChatGPT claimed without a tool call in the from-scratch runs.
-		`get_logs {kind: "codes"}`, "what preview_data says", "unsaved_preview_changes before answering", "from_page", "try_page",
+		`get_logs {kind: "codes"}`, `Asked for a preview sign-in code, in any chat: call get_logs {kind: "codes"}`, "what preview_data says", "unsaved_preview_changes before answering", "from_page", "try_page",
 		`"I added X in the admin panel, keep it"`, "Before handing the preview back, call clear_test_rows"} {
 		if !strings.Contains(instr, want) {
 			t.Errorf("instructions lack %q", want)
