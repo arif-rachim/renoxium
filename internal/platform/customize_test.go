@@ -631,3 +631,41 @@ func TestBrandOnAListIsWarned(t *testing.T) {
 		t.Fatalf("example warned: %q", res.Warnings)
 	}
 }
+
+// v18 of waha-distribution rewrote My route to add stock counting and
+// silently dropped the map, Check out and the phone's GPS. A change lists,
+// per template, the forms, buttons, links, maps and browser APIs it
+// removed; a change that only adds lists none.
+func TestRemovedFeaturesPerTemplate(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "waha")
+	def := catalog(t)
+	def.Templates["my_route"] = `<h1>My route</h1><iframe src="https://maps.google.com/maps?q=25.2,55.3&output=embed"></iframe>
+<form method="post" action="/my-route/checkin"><button>Check in</button></form>
+<form method="post" action="/my-route/checkout"><button>Check out</button></form><a href="/shops">All shops</a>
+<script>navigator.geolocation.getCurrentPosition((p) => { document.querySelector("[name=lat]").value = p.coords.latitude })</script>`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/my-route", Template: "my_route"})
+	if res, err := p.ApplyChange(ctx, "waha", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	// Only adds: nothing listed for the page.
+	def.Templates["my_route"] += `<form method="post" action="/my-route/count"><button>Save count</button></form>`
+	if res, _ := p.ApplyChange(ctx, "waha", def); strings.Contains(strings.Join(res.Removed, " "), "my_route") {
+		t.Fatalf("an addition listed removals: %q", res.Removed)
+	}
+	// The rewrite.
+	def.Templates["my_route"] = `<h1>My route</h1><form method="post" action="/my-route/checkin"><input type="hidden" name="lat" value="25.2"><button>Check in</button></form>
+<form method="post" action="/my-route/count"><button>Save count</button></form><a href="/shops">All shops</a>`
+	res, _ := p.ApplyChange(ctx, "waha", def)
+	got := strings.Join(res.Removed, "\n")
+	for _, want := range []string{"template my_route: removed", "the form posting to /my-route/checkout", `the button "Check out"`,
+		"the map (maps.google.com)", "the use of navigator.geolocation"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("removed lacks %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, `"Check in"`) || strings.Contains(got, "All shops") {
+		t.Errorf("kept parts listed:\n%s", got)
+	}
+}

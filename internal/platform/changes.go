@@ -2,6 +2,7 @@ package platform
 
 import (
 	"fmt"
+	"net/url"
 	"regexp"
 	"sort"
 	"strings"
@@ -24,7 +25,7 @@ func removedParts(prev, def *appdef.App) []string {
 	if prev == nil {
 		return nil
 	}
-	var out []string
+	out := removedFeatures(prev, def)
 	routes := map[string]bool{}
 	for _, r := range def.Routes {
 		routes[r.Method+" "+r.Path] = true
@@ -231,4 +232,113 @@ func brandWarnings(def *appdef.App) []string {
 	name := fmt.Sprint(rows[0][def.Brand.Name])
 	return []string{fmt.Sprintf("brand reads the first row of %s (%d rows): the sign-in pages show %q as the business's name. "+
 		"Point brand at a settings table with one row for the business (its name, colour, logo)", def.Brand.Table, len(rows), name)}
+}
+
+var (
+	buttonRE   = regexp.MustCompile(`(?is)<button\b[^>]*>(.*?)</button\s*>`)
+	submitRE   = regexp.MustCompile(`(?is)<input\b[^>]*\btype\s*=\s*["']?submit[^>]*\bvalue\s*=\s*["']([^"']+)["']`)
+	anchorRE     = regexp.MustCompile(`(?is)<a\b[^>]*>(.*?)</a\s*>`)
+	iframeRE   = regexp.MustCompile(`(?is)<iframe\b[^>]*\bsrc\s*=\s*["']([^"']*)["']`)
+	browserAPI = []string{"navigator.geolocation", "navigator.mediaDevices", "navigator.clipboard", "navigator.share", "Notification",
+		"localStorage", "sessionStorage", "EventSource", "WebSocket", "L.map(", "new google.maps", "BarcodeDetector", "navigator.vibrate"}
+)
+
+// pageFeatures lists what a template offers a visitor: forms by where they
+// post, buttons and links by text, embedded frames by host and the browser
+// APIs its script uses.
+func pageFeatures(src string) []string {
+	var out []string
+	seen := map[string]bool{}
+	add := func(s string) {
+		if s != "" && !seen[s] {
+			seen[s] = true
+			out = append(out, s)
+		}
+	}
+	text := func(s string) string {
+		s = strings.Join(strings.Fields(tagTextRE.ReplaceAllString(s, " ")), " ")
+		if len(s) > 40 || strings.Contains(s, "{{") {
+			return ""
+		}
+		return s
+	}
+	for _, m := range formActionRE.FindAllStringSubmatch(src, -1) {
+		add("the form posting to " + m[1])
+	}
+	for _, m := range buttonRE.FindAllStringSubmatch(src, -1) {
+		if t := text(m[1]); t != "" {
+			add(fmt.Sprintf("the button %q", t))
+		}
+	}
+	for _, m := range submitRE.FindAllStringSubmatch(src, -1) {
+		add(fmt.Sprintf("the button %q", m[1]))
+	}
+	for _, m := range anchorRE.FindAllStringSubmatch(src, -1) {
+		if t := text(m[1]); t != "" {
+			add(fmt.Sprintf("the link %q", t))
+		}
+	}
+	for _, m := range iframeRE.FindAllStringSubmatch(src, -1) {
+		host := m[1]
+		if u, err := url.Parse(m[1]); err == nil && u.Host != "" {
+			host = u.Host
+		}
+		if strings.Contains(host, "map") || strings.Contains(m[1], "map") {
+			add("the map (" + host + ")")
+		} else {
+			add("the embedded frame (" + host + ")")
+		}
+	}
+	for _, api := range browserAPI {
+		if strings.Contains(src, api) {
+			add("the use of " + strings.TrimSuffix(strings.TrimPrefix(api, "new "), "("))
+		}
+	}
+	return out
+}
+
+// removedFeatures says, per template that both versions have, what a
+// visitor could do on it before that it no longer offers. v18 of
+// waha-distribution rewrote My route to add stock counting and dropped the
+// map, Check out and the phone's GPS; nothing said so.
+func removedFeatures(prev, def *appdef.App) []string {
+	if prev == nil {
+		return nil
+	}
+	var out []string
+	for _, name := range sortedKeys(def.Templates) {
+		old, ok := prev.Templates[name]
+		if !ok || old == def.Templates[name] {
+			continue
+		}
+		have := map[string]bool{}
+		for _, f := range pageFeatures(def.Templates[name]) {
+			have[f] = true
+		}
+		var gone []string
+		for _, f := range pageFeatures(old) {
+			if !have[f] {
+				gone = append(gone, f)
+			}
+		}
+		if len(gone) > 0 {
+			out = append(out, fmt.Sprintf("template %s: removed %s", name, strings.Join(gone, ", ")))
+		}
+	}
+	for _, name := range sortedKeys(def.Scripts) {
+		old, ok := prev.Scripts[name]
+		if !ok || old == def.Scripts[name] {
+			continue
+		}
+		var gone []string
+		for _, api := range []string{"email.send", "notify.owner", "whatsapp.send", "payments.checkout", "http.fetch", "files.get", "realtime.publish"} {
+			if strings.Contains(old, api) && !strings.Contains(def.Scripts[name], api) {
+				gone = append(gone, api)
+			}
+		}
+		if len(gone) > 0 {
+			out = append(out, fmt.Sprintf("script %s: no longer calls %s", name, strings.Join(gone, ", ")))
+		}
+	}
+	return out
 }
