@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 )
 
 // Test rows: rows the assistant's test tools wrote on the preview (orders
@@ -15,6 +16,11 @@ import (
 // look already ordered for the day, test counts made a stock plan wrong.
 // They are recorded so they can be shown as test rows in the admin panel
 // and removed with clear_test_rows.
+
+// realSessionAfter tells a person's sign-in from the test tools' own
+// sessions, which last minutes (as_visitor 5, screenshots and checks less):
+// a session that lasts longer than this was started in a browser.
+const realSessionAfter = 30 * time.Minute
 
 // visitorsTable is how test visitor accounts are recorded in test_rows.
 const visitorsTable = "rx_users"
@@ -115,11 +121,12 @@ func TestRowsNote(rows []string) string {
 
 // ClearedTestRows says what ClearTestRows removed.
 type ClearedTestRows struct {
-	Removed     map[string]int `json:"removed" jsonschema:"rows removed per table (rx_users: test visitor accounts)"`
-	Restored    map[string]int `json:"restored,omitempty" jsonschema:"rows your tests changed or deleted, put back as they were, per table (e.g. stock an order took)"`
-	NotRestored []string       `json:"not_restored,omitempty" jsonschema:"rows your tests changed that were not put back, and why (changed again since); fix them with change_preview_row or tell the user"`
-	Note        string         `json:"note"`
-	Messages    []string       `json:"problems,omitempty"`
+	Removed      map[string]int `json:"removed" jsonschema:"rows removed per table (rx_users: test visitor accounts)"`
+	KeptVisitors []string       `json:"kept_visitors,omitempty" jsonschema:"test visitor accounts that were not removed because a person is signed in as them in a browser (same phone or email); their rows from your tests were removed, their sign-in stays"`
+	Restored     map[string]int `json:"restored,omitempty" jsonschema:"rows your tests changed or deleted, put back as they were, per table (e.g. stock an order took)"`
+	NotRestored  []string       `json:"not_restored,omitempty" jsonschema:"rows your tests changed that were not put back, and why (changed again since); fix them with change_preview_row or tell the user"`
+	Note         string         `json:"note"`
+	Messages     []string       `json:"problems,omitempty"`
 }
 
 // ClearTestRows deletes the rows recorded as test rows from the preview,
@@ -163,6 +170,18 @@ func (p *Platform) ClearTestRows(ctx context.Context, app string) (ClearedTestRo
 		for _, id := range byTable[t] {
 			var n int64
 			if t == visitorsTable {
+				// A person signed in as this visitor in a browser (the owner
+				// testing as Khalid, with a real code): keep the account and
+				// their sign-in; only the rows tests wrote go.
+				var who string
+				var live int
+				st.admin.QueryRowContext(ctx, `SELECT coalesce(phone, email, '') FROM rx_users WHERE id = ?`, id).Scan(&who)
+				st.admin.QueryRowContext(ctx, `SELECT count(*) FROM rx_sessions WHERE user_id = ? AND expires_at > ?`, id, time.Now().Add(realSessionAfter).Unix()).Scan(&live)
+				if live > 0 {
+					st.admin.ExecContext(ctx, `DELETE FROM rx_test_visitors WHERE user_id = ?`, id)
+					out.KeptVisitors = append(out.KeptVisitors, who)
+					continue
+				}
 				st.admin.ExecContext(ctx, `DELETE FROM rx_sessions WHERE user_id = ?`, id)
 				st.admin.ExecContext(ctx, `DELETE FROM rx_test_visitors WHERE user_id = ?`, id)
 				res, err := st.admin.ExecContext(ctx, `DELETE FROM rx_users WHERE id = ?`, id)

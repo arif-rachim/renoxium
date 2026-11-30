@@ -2,6 +2,7 @@ package platform_test
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -528,5 +529,55 @@ func TestPreviewWhatsAppSignInForTesting(t *testing.T) {
 	}
 	if !signedIn() {
 		t.Fatal("a change signed the tester out of the preview")
+	}
+}
+
+// The assistant tested as Khalid (create_test_visitor, a WhatsApp number);
+// the owner then signed in as Khalid on the preview with a real code, and
+// clear_test_rows removed the account and signed the owner out. The test
+// rows go; a visitor a person is signed in as stays, and the result says so.
+func TestClearTestRowsKeepsARealSignIn(t *testing.T) {
+	codes := &codeBox{codes: map[string]string{}}
+	p, err := platform.New(platform.Config{DataDir: t.TempDir(), AppsDomain: "renoxium.test", PublicScheme: "https", WhatsApp: codes}, sandbox.NewGoja())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	ctx := context.Background()
+	p.CreateApp("usr_test", "sahra")
+	def := membersApp()
+	delete(def.Templates, "auth_login")
+	def.Tables = append(def.Tables, appdef.Table{Name: "visits", Columns: []appdef.Column{{Name: "shop", Type: "text"}}})
+	def.Scripts["visit"] = `function handle(req) { db.exec("INSERT INTO visits (shop) VALUES (?)", req.form.shop); return {text: "ok"} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "POST", Path: "/visit", Script: "visit"})
+	if res, err := p.ApplyChange(ctx, "sahra", def); err != nil || !res.OK {
+		t.Fatal(err, res)
+	}
+	khalid := "+971500000202"
+	if _, err := p.CreateTestVisitor(ctx, "sahra", platform.TestVisitorInput{Phone: khalid, Name: "Khalid"}); err != nil {
+		t.Fatal(err)
+	}
+	if r, _ := p.TestRequest(ctx, "sahra", platform.TestRequestInput{Method: "POST", Path: "/visit", UserEmail: khalid, Form: map[string]string{"shop": "Al Reef"}}); len(r.TestRows) != 1 {
+		t.Fatalf("test row: %+v", r.TestRows)
+	}
+	// The owner signs in as Khalid with a real code.
+	v := newVisitor(t, p, "sahra--preview.renoxium.test")
+	v.submit("/_rx/auth/phone", "/_rx/auth/phone", url.Values{"phone": {khalid}, "next": {"/account"}})
+	events, _ := p.Logs("sahra", applog.Filter{Stage: platform.Preview})
+	var code string
+	for _, e := range events {
+		if m := regexp.MustCompile(`sign-in code (\d{6}) for`).FindStringSubmatch(e.Message); m != nil && code == "" {
+			code = m[1]
+		}
+	}
+	if w := v.submit("/_rx/auth/phone", "/_rx/auth/phone/verify", url.Values{"phone": {khalid}, "code": {code}, "next": {"/account"}}); w.Code != 303 {
+		t.Fatalf("sign in: %d", w.Code)
+	}
+	out, err := p.ClearTestRows(ctx, "sahra")
+	if err != nil || out.Removed["visits"] != 1 || out.Removed["rx_users"] != 0 || fmt.Sprint(out.KeptVisitors) != "["+khalid+"]" {
+		t.Fatalf("clear: %v %+v", err, out)
+	}
+	if !strings.Contains(v.do("GET", "/account", nil).Body.String(), "Khalid") {
+		t.Fatal("the owner's sign-in as Khalid ended")
 	}
 }

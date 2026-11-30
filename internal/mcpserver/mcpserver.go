@@ -856,7 +856,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		})
 
 	addTool(s, &mcp.Tool{Name: "clear_test_rows", Title: toolAnnotations["clear_test_rows"].Title, Annotations: toolAnnotations["clear_test_rows"],
-		Description: "Remove from the app's private preview the rows your tests added (orders from submit_form, visits page scripts recorded, rows jobs made) and the accounts create_test_visitor made, so they do not get in the way when the owner tests: a test order can make a shop look already ordered, test counts can make totals wrong. Rows of the business's data, the owner's own test rows and the live site are not touched. Call it when you are done testing, before you give the preview to the owner."},
+		Description: "Remove from the app's private preview the rows your tests added (orders from submit_form, visits page scripts recorded, rows jobs made) and the accounts create_test_visitor made, so they do not get in the way when the owner tests: a test order can make a shop look already ordered, test counts can make totals wrong. Rows of the business's data, the owner's own test rows and the live site are not touched, and a test visitor that a person is signed in as in a browser (same phone or email) is kept with its sign-in (kept_visitors). Call it when you are done testing, before you give the preview to the owner."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in appName) (*mcp.CallToolResult, platform.ClearedTestRows, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.ClearedTestRows{}, err
