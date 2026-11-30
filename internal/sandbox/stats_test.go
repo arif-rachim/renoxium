@@ -26,13 +26,15 @@ func TestPoolMeasuresCPUAndHostTime(t *testing.T) {
 	}
 	p := newPool(t, 1)
 	var started atomic.Int32
-	// A busy loop of about 300 ms: CPU follows wall time.
+	// A busy loop of about 300 ms: CPU follows wall time. A shared CI runner
+	// gives the worker less than a whole core (235 ms of 304 ms in one run),
+	// so the floor is half the wall time: far above the waiting run below.
 	busy := `function handle(req) { const end = Date.now() + 300; let n = 0; while (Date.now() < end) { n++ } return {text: "" + n} }`
 	st := &RunStats{Started: func() { started.Add(1) }}
 	if _, err := p.Run(WithStats(context.Background(), st), busy, Request{}, &fakeHost{}); err != nil {
 		t.Fatal(err)
 	}
-	if !st.CPUKnown || st.CPU < 250*time.Millisecond || st.CPU > st.Wall || st.Wall < 300*time.Millisecond || started.Load() != 1 {
+	if !st.CPUKnown || st.CPU < st.Wall/2 || st.CPU > st.Wall || st.Wall < 300*time.Millisecond || started.Load() != 1 {
 		t.Fatalf("busy run: %+v started %d", st, started.Load())
 	}
 	if st.HeapPeak <= 0 {
