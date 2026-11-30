@@ -699,3 +699,29 @@ func TestSaveThatShowsNothingIsReported(t *testing.T) {
 		t.Fatalf("confirmed save: %q", r.PageChecks)
 	}
 }
+
+// The change that added WhatsApp sign-in was followed by "it must be
+// enabled on Renoxium" and "I can't see the code". That change now says how
+// the owner tests sign-in on the preview; later changes do not repeat it.
+func TestSignInNoteWhenSignInIsAdded(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "waha-signin")
+	def := catalog(t)
+	if res, _ := p.ApplyChange(ctx, "waha-signin", def); res.SignInNote != "" {
+		t.Fatalf("no sign-in yet: %q", res.SignInNote)
+	}
+	def.Templates["mine"] = `<p>Mine</p><a href="/_rx/auth/phone?next=/mine">Sign in with WhatsApp</a>`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/mine", Template: "mine", Auth: "user"})
+	res, err := p.ApplyChange(ctx, "waha-signin", def)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(res.SignInNote, `get_logs {kind: "codes"}`) || !strings.Contains(res.SignInNote, "nothing needs enabling") {
+		t.Fatalf("sign-in note: %q %v %q", res.SignInNote, res.OK, res.Problems)
+	}
+	def.Templates["mine"] += "<!-- v3 -->"
+	if res, _ := p.ApplyChange(ctx, "waha-signin", def); res.SignInNote != "" {
+		t.Fatalf("repeated: %q", res.SignInNote)
+	}
+}

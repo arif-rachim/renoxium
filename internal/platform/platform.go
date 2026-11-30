@@ -220,6 +220,7 @@ type ApplyResult struct {
 	Warnings   []string `json:"warnings,omitempty" jsonschema:"parts of the definition saved as written that will not work for visitors, although the checks pass; fix them before telling the user the feature works"`
 	Removed    []string `json:"removed,omitempty" jsonschema:"what the version before had and this one does not (routes, templates, scripts, element ids, form targets, script functions); if the user did not ask for that, put it back, else tell them"`
 	Note       string   `json:"note,omitempty"`
+	SignInNote string   `json:"sign_in_note,omitempty" jsonschema:"set by the change that turns on visitor sign-in: how the owner tests it on the preview"`
 	// PublicData lists what a signed-out visitor can see.
 	PublicData     []PublicRead `json:"public_data,omitempty" jsonschema:"pages anyone can open without signing in that show rows of these tables; tell the owner what a stranger will see before publishing"`
 	PublicDataNote string       `json:"public_data_note,omitempty"`
@@ -677,6 +678,9 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	res.Warnings = append(res.Warnings, unusedTemplateWarnings(prev, def, seen)...)
 	res.Warnings = append(res.Warnings, p.browserChecks(ctx, st, prev, def)...)
 	res.Removed = removedParts(prev, def)
+	if usesSignIn(def) && !usesSignIn(prev) {
+		res.SignInNote = SignInNote
+	}
 	res.PreviewData = carry.Sentence()
 	if res.PublicData = publicReads(def); len(res.PublicData) > 0 {
 		res.PublicDataNote = PublicReadsNote

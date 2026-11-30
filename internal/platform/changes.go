@@ -342,3 +342,28 @@ func removedFeatures(prev, def *appdef.App) []string {
 	}
 	return out
 }
+
+// usesSignIn reports whether an app has visitors sign in: a route needs a
+// signed-in visitor, or a page links to the sign-in pages.
+func usesSignIn(def *appdef.App) bool {
+	if def == nil {
+		return false
+	}
+	for _, r := range def.Routes {
+		if r.Auth != "" {
+			return true
+		}
+	}
+	for _, src := range def.Templates {
+		if strings.Contains(src, AuthPrefix) {
+			return true
+		}
+	}
+	return false
+}
+
+// SignInNote is said by the change that turns on visitor sign-in: the
+// assistant told the owner WhatsApp sign-in "must be enabled" and that it
+// could not see the code, while the preview had it in the logs.
+const SignInNote = "Visitors now sign in (by WhatsApp code or email). It works on the preview already; nothing needs enabling. " +
+	"On the preview no code or email is sent: when the owner tests sign-in and asks for the code, read it with get_logs {kind: \"codes\"} and give it to them."
