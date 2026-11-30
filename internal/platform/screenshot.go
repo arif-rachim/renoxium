@@ -1192,7 +1192,7 @@ func (p *Platform) TryPage(ctx context.Context, app string, in TryPageInput) (Sc
 	}
 	ctx = context.WithValue(ctx, testToolKey{}, true)
 	var res ScreenshotResult
-	rows, err := p.recordTestRows(ctx, app, func() (err error) {
+	rows, err := p.recordTestRows(ctx, app, "try_page", func() (err error) {
 		res, err = p.screenshotOne(ctx, app, ScreenshotInput{Path: in.Path, AsVisitor: in.AsVisitor, Viewport: in.Viewport, FullPage: true, steps: in.Steps}, true)
 		return err
 	})

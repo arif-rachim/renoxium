@@ -124,7 +124,16 @@ func (p *Platform) TestRequest(ctx context.Context, app string, in TestRequestIn
 	ctx = context.WithValue(ctx, testToolKey{}, true) // its rows are test rows, never the owner's
 	if (in.Stage == "" || in.Stage == Preview) && in.Admin == nil {
 		var res TestResponse
-		rows, err := p.recordTestRows(ctx, app, func() (err error) { res, err = p.testRequest(ctx, app, in); return err })
+		tool := "view_page"
+		switch {
+		case in.Path == UploadPath:
+			tool = "upload_as_visitor"
+		case in.Job != "":
+			tool = "try_scheduled_jobs"
+		case in.Method == "POST":
+			tool = "submit_form"
+		}
+		rows, err := p.recordTestRows(ctx, app, tool, func() (err error) { res, err = p.testRequest(ctx, app, in); return err })
 		res.TestRows, res.TestRowsNote = rows, TestRowsNote(rows)
 		return res, err
 	}
@@ -701,7 +710,7 @@ func (p *Platform) TryScheduledJobs(ctx context.Context, app string) ([]JobRun, 
 	out := make([]JobRun, 0, len(st.def.Jobs))
 	for _, j := range st.def.Jobs {
 		var res TestResponse
-		rows, err := p.recordTestRows(ctx, app, func() (err error) { res, err = p.testJob(ctx, app, Preview, j.Name); return err })
+		rows, err := p.recordTestRows(ctx, app, "try_scheduled_jobs", func() (err error) { res, err = p.testJob(ctx, app, Preview, j.Name); return err })
 		if err != nil {
 			return out, err
 		}

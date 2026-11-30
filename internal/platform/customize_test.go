@@ -432,11 +432,21 @@ func TestClearTestRowsRestoresWhatTestsChanged(t *testing.T) {
 		Values: map[string]any{"item": "Juice", "cartons": 60}}}); err != nil {
 		t.Fatal(err)
 	}
+	// A row added with change_preview_row (the owner's made-up history, in
+	// noor-distribution) is not a test row.
+	if _, err := p.TestRequest(ctx, "stock", platform.TestRequestInput{Admin: &platform.TestAdminInput{Action: "insert", Table: "sales",
+		Values: map[string]any{"item": "Water", "qty": 40}}}); err != nil {
+		t.Fatal(err)
+	}
 	out, err := p.ClearTestRows(ctx, "stock")
 	if err != nil || out.Restored["warehouse_stock"] != 1 || len(out.NotRestored) != 1 || !strings.Contains(out.NotRestored[0], "warehouse_stock#2 (changed again") {
 		t.Fatalf("clear: %v %+v", err, out)
 	}
-	if got := stock(); got != "Water=420,Juice=60 sales=0" {
+	// It says, per table, what it removed and which tool wrote it.
+	if got := strings.Join(out.RemovedBy, "; "); got != "sales: 2 by submit_form" || !strings.Contains(out.Note, "rows added with change_preview_row are not removed") {
+		t.Fatalf("removed_by: %q, note %q", got, out.Note)
+	}
+	if got := stock(); got != "Water=420,Juice=60 sales=1" {
 		t.Fatalf("after clearing: %s", got)
 	}
 	// change_preview_row is logged as the assistant's change.
