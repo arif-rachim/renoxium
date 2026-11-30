@@ -729,6 +729,55 @@ function handle(req) {
 	}
 }
 
+// noor-distribution put the order form on a new /orders page that no page
+// linked to. A new GET page nothing links to gets a check warning; a link
+// from another page (or a parameter route's fixed part) clears it.
+func TestUnlinkedNewPageIsReported(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "noor-links")
+	def := catalog(t)
+	if res, err := p.ApplyChange(ctx, "noor-links", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	warning := func(res platform.ApplyResult, route string) string {
+		for _, c := range res.Checks {
+			if c.Route == route {
+				return strings.Join(c.Warnings, " ")
+			}
+		}
+		return strings.Join(res.Warnings, " ")
+	}
+	def.Templates["orders"] = `<!doctype html><h1>Orders</h1><form method="post" action="/orders"><button>Save</button></form>`
+	def.Templates["order"] = `<!doctype html><h1>Order</h1>`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/orders", Template: "orders"},
+		appdef.Route{Method: "GET", Path: "/orders/:id", Template: "order"})
+	res, err := p.ApplyChange(ctx, "noor-links", def)
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	if got := warning(res, "GET /orders"); !strings.Contains(got, "GET /orders is not linked from any page: visitors cannot reach it") {
+		t.Fatalf("no warning for /orders: %q", got)
+	}
+	if got := warning(res, "GET /orders/:id"); !strings.Contains(got, "GET /orders/:id is not linked") {
+		t.Fatalf("no warning for /orders/:id: %q", got)
+	}
+	// A link from the home page and a link to one order clear both.
+	def.Templates["orders"] += `<a href="/orders/{{.id}}">Order</a>`
+	def.Templates["home"] += `<a href="/orders?day=mon">Orders</a>`
+	def.Templates["extra"] = `<!doctype html><h1>Extra</h1>`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/extra", Template: "extra"})
+	def.Templates["orders"] += `<a href="/extra-old">x</a>` // a longer path does not link /extra
+	res, _ = p.ApplyChange(ctx, "noor-links", def)
+	all := fmt.Sprint(res.Checks, res.Warnings)
+	if strings.Contains(all, "GET /orders is not linked") || strings.Contains(all, "GET /orders/:id is not linked") {
+		t.Fatalf("linked pages reported: %s", all)
+	}
+	if got := warning(res, "GET /extra"); !strings.Contains(got, "GET /extra is not linked") {
+		t.Fatalf("/extra not reported: %q %v", got, res.Problems)
+	}
+}
+
 // Three runs in a row, an order was saved and the page went straight back
 // to My route with no message; the assistant's test read the database and
 // passed. A form sent with from_page that returns to the same page, which

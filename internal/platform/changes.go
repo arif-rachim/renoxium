@@ -462,3 +462,94 @@ func usesSignIn(def *appdef.App) bool {
 // could not see the code, while the preview had it in the logs.
 const SignInNote = "Visitors now sign in (by WhatsApp code or email). It works on the preview already; nothing needs enabling. " +
 	"On the preview no code or email is sent: when the owner tests sign-in and asks for the code, read it with get_logs {kind: \"codes\"} and give it to them."
+
+// unlinkedRoutes lists the GET pages this change added that no other page
+// links to (href, form action, a script's redirect or link): noor-
+// distribution's order form went on a new /orders page that My route and
+// the plan never linked, so the salesman could not find it. The home page
+// and pages reached only by typing their address (none, in practice) are
+// left out; a parameter route counts as linked when a link starts with its
+// fixed part (/orders/ for /orders/:id).
+func unlinkedRoutes(prev, def *appdef.App) []string {
+	if prev == nil {
+		return nil
+	}
+	had := map[string]bool{}
+	for _, r := range prev.Routes {
+		had[r.Method+" "+r.Path] = true
+	}
+	var out []string
+	for _, r := range def.Routes {
+		if r.Method != "GET" || r.Path == "/" || had["GET "+r.Path] || strings.HasPrefix(r.Path, "/_") {
+			continue
+		}
+		if r.Template == "" && !strings.Contains(def.Scripts[r.Script], "template") {
+			continue // json, text or a redirect: not a page
+		}
+		if !linkedFrom(def, r) {
+			out = append(out, "GET "+r.Path)
+		}
+	}
+	return out
+}
+
+func linkedFrom(def *appdef.App, r appdef.Route) bool {
+	fixed, param := r.Path, false
+	if i := strings.Index(r.Path, "/:"); i >= 0 {
+		fixed, param = r.Path[:i+1], true
+	}
+	links := func(src string) bool {
+		for at := 0; ; {
+			i := strings.Index(src[at:], fixed)
+			if i < 0 {
+				return false
+			}
+			end := at + i + len(fixed)
+			if i > 0 && isPathChar(src[at+i-1]) {
+				at = end // a longer path that ends with this one
+				continue
+			}
+			if param || end == len(src) || strings.ContainsRune("\"'`?#<> \t\n{", rune(src[end])) {
+				return true
+			}
+			at = end
+		}
+	}
+	for name, src := range def.Templates {
+		if name != r.Template && links(withoutPostActions(src)) {
+			return true
+		}
+	}
+	for name, src := range def.Scripts {
+		if name != r.Script && links(src) {
+			return true
+		}
+	}
+	for _, src := range def.Lib {
+		if links(src) {
+			return true
+		}
+	}
+	return false
+}
+
+func isPathChar(c byte) bool {
+	return c == '-' || c == '_' || c == '.' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
+}
+
+var (
+	formOpenRE  = regexp.MustCompile(`(?i)<form\b[^>]*>`)
+	postMethRE  = regexp.MustCompile(`(?i)\bmethod\s*=\s*["']?post`)
+	actionAttRE = regexp.MustCompile(`(?i)\baction\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)`)
+)
+
+// withoutPostActions drops the action of every POST form: it sends to the
+// POST route, which does not make the GET page of the same path reachable.
+func withoutPostActions(src string) string {
+	return formOpenRE.ReplaceAllStringFunc(src, func(tag string) string {
+		if postMethRE.MatchString(tag) {
+			return actionAttRE.ReplaceAllString(tag, "")
+		}
+		return tag
+	})
+}
