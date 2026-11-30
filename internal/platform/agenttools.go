@@ -693,6 +693,25 @@ type JobRun struct {
 	TestResponse
 }
 
+// JobMessagesNote is said when a tried job wrote an email or WhatsApp
+// message: noor-distribution's assistant showed the morning email
+// regrouped and shortened, and said "yes" when asked if it was word for
+// word; the real one listed some shops 2-3 times.
+const JobMessagesNote = "The emails and WhatsApp messages in logs are shown exactly as the job sent them. Quote them word for word, " +
+	"without regrouping, shortening or fixing them; if something looks wrong (a shop listed twice), say so and fix the job."
+
+// JobsNote returns JobMessagesNote when a run wrote a message.
+func JobsNote(runs []JobRun) string {
+	for _, r := range runs {
+		for _, e := range r.Logs {
+			if strings.HasPrefix(e.Message, "not sent from preview: to ") || strings.HasPrefix(e.Message, "not sent from preview: WhatsApp") {
+				return JobMessagesNote
+			}
+		}
+	}
+	return ""
+}
+
 // TryScheduledJobs runs every job of the preview's definition once, in the
 // order listed, as their schedules would on live. It takes no job name:
 // the jobs are whatever the saved definition lists.
@@ -708,11 +727,28 @@ func (p *Platform) TryScheduledJobs(ctx context.Context, app string) ([]JobRun, 
 		return nil, errors.New("the app's definition lists no scheduled jobs")
 	}
 	out := make([]JobRun, 0, len(st.def.Jobs))
+	lastID := func() int64 {
+		if ev, _ := p.Logs(app, applog.Filter{Stage: Preview, Limit: 1}); len(ev) > 0 {
+			return ev[0].ID
+		}
+		return 0
+	}
 	for _, j := range st.def.Jobs {
 		var res TestResponse
+		before := lastID()
 		rows, err := p.recordTestRows(ctx, app, "try_scheduled_jobs", func() (err error) { res, err = p.testJob(ctx, app, Preview, j.Name); return err })
 		if err != nil {
 			return out, err
+		}
+		// The emails and WhatsApp messages the job wrote are logged without
+		// its request id: add them, as sent, to its logs.
+		if ev, err := p.Logs(app, applog.Filter{Stage: Preview, Limit: 50}); err == nil {
+			for i := len(ev) - 1; i >= 0; i-- {
+				e := ev[i]
+				if e.ID > before && e.RequestID == "" && strings.HasPrefix(e.Message, "not sent from preview:") {
+					res.Logs = append(res.Logs, e)
+				}
+			}
 		}
 		res.TestRows, res.TestRowsNote = rows, TestRowsNote(rows)
 		schedule := "every " + j.Every

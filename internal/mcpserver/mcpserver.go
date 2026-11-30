@@ -857,6 +857,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 
 	type jobsOut struct {
 		Runs []platform.JobRun `json:"runs" jsonschema:"one entry per scheduled job, in the order the definition lists them: its result and its log"`
+		Note string            `json:"note,omitempty"`
 	}
 	type tryIn struct {
 		App string `json:"app" jsonschema:"name of one of the signed-in user's apps, as list_apps returns it"`
@@ -893,7 +894,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 				return nil, jobsOut{}, err
 			}
 			runs, err := p.TryScheduledJobs(ctx, in.App)
-			return nil, jobsOut{Runs: runs}, err
+			return nil, jobsOut{Runs: runs, Note: platform.JobsNote(runs)}, err
 		})
 
 	type rowIn struct {

@@ -927,3 +927,35 @@ func TestSignInPageWithoutBrand(t *testing.T) {
 		t.Fatalf("warned with brand: %q", res.Warnings)
 	}
 }
+
+// noor-distribution's morning email was shown regrouped and shortened.
+// try_scheduled_jobs' note says to quote the messages as sent; a job that
+// sends nothing gets no note.
+func TestTriedJobEmailsAreQuotedAsSent(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "noor-jobs")
+	def := catalog(t)
+	def.Scripts["quiet"] = `function handle(req) { return {text: "ok"} }`
+	def.Jobs = []appdef.Job{{Name: "quiet", Script: "quiet", DailyAt: "07:00"}}
+	if res, err := p.ApplyChange(ctx, "noor-jobs", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	runs, err := p.TryScheduledJobs(ctx, "noor-jobs")
+	if err != nil || platform.JobsNote(runs) != "" {
+		t.Fatalf("a job that sends nothing: %v %q", err, platform.JobsNote(runs))
+	}
+	def.Scripts["morning"] = `function handle(req) { notify.owner({subject: "Morning plan", text: "Shop A\nShop A\nShop B"}); return {text: "sent"} }`
+	def.Jobs = append(def.Jobs, appdef.Job{Name: "morning", Script: "morning", DailyAt: "07:00"})
+	if res, err := p.ApplyChange(ctx, "noor-jobs", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	runs, _ = p.TryScheduledJobs(ctx, "noor-jobs")
+	if note := platform.JobsNote(runs); !strings.Contains(note, "shown exactly as the job sent them") || !strings.Contains(note, "word for word") {
+		t.Fatalf("note: %q %+v", note, runs)
+	}
+	// The message is in the run's logs as sent, repeated line and all.
+	if got := fmt.Sprint(runs[1].Logs); !strings.Contains(got, "Shop A\nShop A\nShop B") {
+		t.Fatalf("morning logs: %s", got)
+	}
+}
