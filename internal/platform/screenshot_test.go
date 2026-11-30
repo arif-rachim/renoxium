@@ -372,3 +372,45 @@ document.getElementById("slot").append(s);</script></body></html>`
 		t.Fatalf("hidden label: %q", r.Steps)
 	}
 }
+
+// The route map was a Google Maps embed, which screenshots blocked, so
+// every shot showed a grey box. The embed is loaded now; a map from a
+// provider screenshots do not load is said to be missing only in the
+// picture, not on the page.
+func TestScreenshotMaps(t *testing.T) {
+	bin := chromium(t)
+	p, err := platform.New(platform.Config{DataDir: t.TempDir(), AppsDomain: "renoxium.test", PublicScheme: "https", Chromium: bin, ChromiumNoSandbox: true}, sandbox.NewGoja())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(p.Close)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "maps")
+	def := catalog(t)
+	def.Templates["map"] = `<!doctype html><html><head><title>m</title><meta name="viewport" content="width=device-width"></head><body>
+<iframe src="https://www.google.com/maps/embed?pb=!1m18" width="300" height="200"></iframe><img src="https://api.mapbox.com/styles/v1/tile.png" alt="" width="10" height="10">
+<img src="https://www.google.com/images/logo.png" alt="" width="10" height="10"></body></html>`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/map", Template: "map"})
+	if res, err := p.ApplyChange(ctx, "maps", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	r, err := p.ScreenshotPreview(ctx, "maps", platform.ScreenshotInput{Path: "/map"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	blocked := strings.Join(r.BlockedHosts, " ")
+	checks := strings.Join(r.PageChecks, " ")
+	if !strings.Contains(blocked, "api.mapbox.com") || !strings.Contains(checks, "the map from api.mapbox.com is missing only in this screenshot") {
+		t.Fatalf("mapbox: %q %q", r.BlockedHosts, r.PageChecks)
+	}
+	// Only the map embed of www.google.com is let through.
+	if !strings.Contains(checks, "the page tried to reach www.google.com") {
+		t.Fatalf("www.google.com outside /maps: %q", r.PageChecks)
+	}
+	def.Templates["map"] = strings.Replace(def.Templates["map"], `<img src="https://www.google.com/images/logo.png" alt="" width="10" height="10">`, "", 1)
+	p.ApplyChange(ctx, "maps", def)
+	r, _ = p.ScreenshotPreview(ctx, "maps", platform.ScreenshotInput{Path: "/map"})
+	if strings.Contains(strings.Join(r.BlockedHosts, " "), "google") {
+		t.Fatalf("the Google Maps embed was blocked: %q", r.BlockedHosts)
+	}
+}

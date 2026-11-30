@@ -508,8 +508,22 @@ func (s *previewShot) take(ctx context.Context, b *browser, target string, w, h 
 		res.BlockedHosts = append(res.BlockedHosts, h)
 	}
 	sort.Strings(res.BlockedHosts)
-	if len(res.BlockedHosts) > 0 {
-		res.PageChecks = append(res.PageChecks, "the page tried to reach "+strings.Join(res.BlockedHosts, ", ")+
+	// A map from a provider screenshots do not load is missing only in the
+	// picture: the page itself shows it.
+	var maps, other []string
+	for _, h := range res.BlockedHosts {
+		if mapHost(h) {
+			maps = append(maps, h)
+		} else {
+			other = append(other, h)
+		}
+	}
+	if len(maps) > 0 {
+		res.PageChecks = append(res.PageChecks, "the map from "+strings.Join(maps, ", ")+" is missing only in this screenshot, which does not "+
+			"load that map provider; in a visitor's browser the page loads it. Google Maps embeds and OpenStreetMap tiles show in screenshots")
+	}
+	if len(other) > 0 {
+		res.PageChecks = append(res.PageChecks, "the page tried to reach "+strings.Join(other, ", ")+
 			" from the browser; screenshots do not reach other sites, so anything loaded from there is missing here. "+
 			"Do not report such content as working: get outside data on the server with http.fetch in a script "+
 			"(the host must be in the app's hosts and allowed by the owner, and preview needs test calls turned on), then check it with view_page")
@@ -681,7 +695,7 @@ func (s *previewShot) answer(ctx context.Context, b *browser, sid string, raw js
 		ownHost = ownHost[:i]
 	}
 	if host != ownHost {
-		if u.Scheme == "https" && isScreenshotCDN(host) {
+		if u.Scheme == "https" && (isScreenshotCDN(host) || isScreenshotMap(host, u.Path)) {
 			b.call(ctx, sid, "Fetch.continueRequest", map[string]any{"requestId": ev.RequestID})
 			return
 		}
@@ -774,6 +788,37 @@ func (s *previewShot) answer(ctx context.Context, b *browser, sid string, raw js
 	}
 	b.call(ctx, sid, "Fetch.fulfillRequest", map[string]any{"requestId": ev.RequestID, "responseCode": w.Code,
 		"responseHeaders": headers, "body": base64.StdEncoding.EncodeToString(w.Body.Bytes())})
+}
+
+// screenshotMaps are the map providers screenshots load: the Google Maps
+// embed (an iframe of www.google.com/maps/embed and its tiles) next to the
+// OpenStreetMap and Carto tiles of screenshotCDNs. Without them a map is a
+// grey box, and the assistant could not check the route map.
+var screenshotMaps = []string{"maps.google.com", "maps.googleapis.com", "maps.gstatic.com", "khms0.googleapis.com", "khms1.googleapis.com",
+	"khms2.googleapis.com", "khms3.googleapis.com", "streetviewpixels-pa.googleapis.com", "www.gstatic.com", "tile.openstreetmap.org"}
+
+// isScreenshotMap reports whether a request is for a map screenshots load.
+// On www.google.com only the map embed is.
+func isScreenshotMap(host, path string) bool {
+	if host == "www.google.com" || host == "google.com" {
+		return strings.HasPrefix(path, "/maps")
+	}
+	for _, h := range screenshotMaps {
+		if host == h {
+			return true
+		}
+	}
+	return false
+}
+
+// mapHost reports whether a blocked host looks like a map provider.
+func mapHost(h string) bool {
+	for _, w := range []string{"map", "tile", "arcgis", "here.com", "tomtom"} {
+		if strings.Contains(h, w) {
+			return true
+		}
+	}
+	return false
 }
 
 func isScreenshotCDN(host string) bool {
