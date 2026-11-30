@@ -959,3 +959,48 @@ func TestTriedJobEmailsAreQuotedAsSent(t *testing.T) {
 		t.Fatalf("morning logs: %s", got)
 	}
 }
+
+// noor-distribution: new order scripts answered {status: 403, text}, and
+// My route ran UPDATE salesmen SET phone=... on every visit. A change that
+// adds such scripts behind a page is warned; a conditional write, a json
+// API answer and unchanged scripts are not.
+func TestScriptWarningsForPages(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "noor-scripts")
+	def := catalog(t)
+	def.Tables = append(def.Tables, appdef.Table{Name: "salesmen", Columns: []appdef.Column{{Name: "phone", Type: "text"}}})
+	if res, err := p.ApplyChange(ctx, "noor-scripts", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	def.Templates["route"] = `<!doctype html><h1>My route</h1><form method="post" action="/order2"><button>Order</button></form>`
+	def.Scripts["my_route"] = `function handle(req) {
+  db.exec("UPDATE salesmen SET phone = '+971500000001' WHERE id = 1");
+  if (req.query.reset) db.exec("DELETE FROM salesmen WHERE id = 2");
+  return {template: "route", data: {}} }`
+	def.Scripts["order2"] = `function handle(req) { if (!req.user) return {status: 403, text: "Not your shop"}; return {redirect: "/route?saved=order"} }`
+	def.Scripts["api"] = `function handle(req) { return {status: 404, text: "no such item"} }` // fetched by code, not a page
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/route", Script: "my_route"},
+		appdef.Route{Method: "POST", Path: "/order2", Script: "order2"}, appdef.Route{Method: "POST", Path: "/api/item", Script: "api"})
+	res, err := p.ApplyChange(ctx, "noor-scripts", def)
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	got := strings.Join(res.Warnings, "\n")
+	for _, want := range []string{"script order2 answers an error with text", `{status: 403, message: "..."}`,
+		"script my_route (a GET page) runs UPDATE on every visit"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("warnings lack %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "script api") || strings.Contains(got, "runs DELETE") {
+		t.Errorf("warned about an API answer or a conditional write:\n%s", got)
+	}
+	// Fixed: message, and the phones in seed rows.
+	def.Scripts["order2"] = strings.Replace(def.Scripts["order2"], "text:", "message:", 1)
+	def.Scripts["my_route"] = `function handle(req) { if (req.query.reset) { db.exec("DELETE FROM salesmen WHERE id = 2") } return {template: "route", data: {}} }`
+	res, _ = p.ApplyChange(ctx, "noor-scripts", def)
+	if got := strings.Join(res.Warnings, "\n"); strings.Contains(got, "script order2") || strings.Contains(got, "script my_route") {
+		t.Errorf("warned after the fix:\n%s", got)
+	}
+}

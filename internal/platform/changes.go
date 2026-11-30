@@ -570,3 +570,130 @@ func nameInWords(app string) string {
 	}
 	return strings.Join(words, " ")
 }
+
+var (
+	textErrorRE = regexp.MustCompile(`\{[^{}]*\bstatus\s*:\s*[45]\d\d[^{}]*\}`)
+	textKeyRE   = regexp.MustCompile(`\btext\s*:`)
+	handleRE    = regexp.MustCompile(`\bfunction\s+handle\s*\([^)]*\)\s*\{`)
+	writeExecRE = regexp.MustCompile(`(?is)^db\.exec\s*\(\s*["'\x60]\s*(update|delete)\b`)
+)
+
+// scriptWarnings looks at the scripts this change added or edited behind
+// a page (a GET route, or a POST route a page's form posts to):
+//   - {status: 4xx, text: ...} shows the visitor bare text; {status,
+//     message} shows a page with a Back link (noor-distribution's new
+//     order scripts still answered 403 with text).
+//   - a GET script that runs UPDATE or DELETE outside any condition writes
+//     on every page view (noor-distribution's My route set the salesmen's
+//     phone numbers on each visit).
+//
+// The first version of an app is not looked at: its scripts come from an
+// example or are all new, and the examples' API answers use text on purpose.
+func scriptWarnings(prev, def *appdef.App) []string {
+	if prev == nil {
+		return nil
+	}
+	var forms strings.Builder
+	for _, src := range def.Templates {
+		for _, m := range formActionRE.FindAllStringSubmatch(src, -1) {
+			forms.WriteString(" " + m[1] + " ")
+		}
+	}
+	routesOf := map[string][]appdef.Route{}
+	for _, r := range def.Routes {
+		if r.Script != "" {
+			routesOf[r.Script] = append(routesOf[r.Script], r)
+		}
+	}
+	var out []string
+	for _, name := range sortedKeys(def.Scripts) {
+		src := def.Scripts[name]
+		if old, ok := prev.Scripts[name]; ok && old == src {
+			continue
+		}
+		page, get := false, false
+		for _, r := range routesOf[name] {
+			if r.Method == "GET" {
+				page, get = true, true
+			} else if strings.Contains(forms.String(), " "+r.Path+" ") {
+				page = true
+			}
+		}
+		if !page {
+			continue
+		}
+		for _, m := range textErrorRE.FindAllString(src, -1) {
+			if textKeyRE.MatchString(m) {
+				out = append(out, fmt.Sprintf("script %s answers an error with text (%s): the visitor sees bare text with no way back. "+
+					`Return {status: 403, message: "..."} instead: a simple page with the message and a Back link`, name, shorten(m, 80)))
+				break
+			}
+		}
+		if get {
+			for _, stmt := range topLevelWrites(src) {
+				out = append(out, fmt.Sprintf("script %s (a GET page) runs %s on every visit: a page view should not change data. "+
+					"Put data the owner sets in seed rows, or make the change in a POST route a form sends", name, stmt))
+				break
+			}
+		}
+	}
+	return out
+}
+
+// topLevelWrites lists the UPDATE and DELETE statements handle runs outside
+// any block of its own (if, loop, callback): those run on every request.
+func topLevelWrites(src string) []string {
+	loc := handleRE.FindStringIndex(src)
+	if loc == nil {
+		return nil
+	}
+	var out []string
+	depth := 1
+	var quote byte
+	for i := loc[1]; i < len(src) && depth > 0; i++ {
+		c := src[i]
+		switch {
+		case quote != 0:
+			if c == '\\' {
+				i++
+			} else if c == quote {
+				quote = 0
+			}
+		case c == '"' || c == '\'' || c == '`':
+			quote = c
+		case c == '{':
+			depth++
+		case c == '}':
+			depth--
+		case depth == 1 && c == 'd' && (i == 0 || !isPathChar(src[i-1])):
+			if m := writeExecRE.FindStringSubmatch(src[i:]); m != nil && !inBranch(src[loc[1]:i]) {
+				out = append(out, strings.ToUpper(m[1]))
+			}
+		}
+	}
+	return out
+}
+
+// inBranch reports whether the statement starting after body runs only on
+// a condition without braces: the last statement before it is an if, a
+// loop or an else, or it is part of a ternary or && chain.
+func inBranch(body string) bool {
+	s := strings.TrimSpace(body)
+	if i := strings.LastIndexAny(s, ";{}"); i >= 0 {
+		s = strings.TrimSpace(s[i+1:])
+	}
+	for _, kw := range []string{"if", "for", "while", "else"} {
+		if strings.HasPrefix(s, kw) {
+			return true
+		}
+	}
+	return strings.HasSuffix(s, "&&") || strings.HasSuffix(s, "||") || strings.HasSuffix(s, "?") || strings.HasSuffix(s, ":")
+}
+
+func shorten(s string, n int) string {
+	s = strings.Join(strings.Fields(s), " ")
+	if r := []rune(s); len(r) > n {
+		return string(r[:n-3]) + "..."
+	}
+	return s
+}
