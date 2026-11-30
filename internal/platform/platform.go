@@ -383,6 +383,9 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 	if err := pl.initOwnerRows(); err != nil {
 		return nil, err
 	}
+	if err := pl.initOwnerChanges(); err != nil {
+		return nil, err
+	}
 	if err := pl.ensureLimitTable(); err != nil {
 		db.Close()
 		return nil, err
@@ -668,6 +671,7 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	if err != nil {
 		return res, err
 	}
+	p.reapplyOwnerChanges(ctx, name, &carry) // before the checks, which then see the preview as people left it
 	var seen map[string]bool
 	res.Checks, seen = p.checkRoutesSeen(ctx, st, def)
 	res.Warnings = append(res.Warnings, unusedTemplateWarnings(prev, def, seen)...)

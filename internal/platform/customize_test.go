@@ -536,3 +536,41 @@ func TestPreviewDataSaysAdminHookRowsGo(t *testing.T) {
 		t.Fatalf("sentence: %s", s)
 	}
 }
+
+// The owner ordered as Yusuf (warehouse water 420 -> 410); the next change
+// kept the order but reset the stock to 420, and the assistant set it back
+// by hand. The owner's change to the seed row is applied again, and when
+// it no longer fits, the change result says the row went back.
+func TestOwnersChangesToSeedRowsSurvive(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "yusuf")
+	def := catalog(t)
+	def.Tables = append(def.Tables,
+		appdef.Table{Name: "warehouse_stock", Columns: []appdef.Column{{Name: "item", Type: "text"}, {Name: "cartons", Type: "integer"}}},
+		appdef.Table{Name: "sales", Columns: []appdef.Column{{Name: "item", Type: "text"}, {Name: "qty", Type: "integer"}}})
+	def.Seed["warehouse_stock"] = []map[string]any{{"item": "Water", "cartons": 420}}
+	def.Scripts["sell"] = `function handle(req) { const q = Number(req.form.qty);
+	  db.exec("INSERT INTO sales (item, qty) VALUES (?, ?)", req.form.item, q);
+	  db.exec("UPDATE warehouse_stock SET cartons = cartons - ? WHERE item = ?", q, req.form.item); return {text: "ok"} }`
+	def.Scripts["stock"] = `function handle(req) { return {text: db.query("SELECT cartons FROM warehouse_stock")[0].cartons + " " + db.query("SELECT count(*) AS n FROM sales")[0].n} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "POST", Path: "/sell", Script: "sell"}, appdef.Route{Method: "GET", Path: "/stock", Script: "stock"})
+	if res, err := p.ApplyChange(ctx, "yusuf", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	if r := do(t, p, "POST", "yusuf--preview.renoxium.test", "/sell", url.Values{"item": {"Water"}, "qty": {"10"}}); r.status != 200 {
+		t.Fatalf("owner's order: %d", r.status)
+	}
+	stock := func() string { r, _ := p.TestRequest(ctx, "yusuf", platform.TestRequestInput{Path: "/stock"}); return r.Body }
+	def.Scripts["sell"] += "\n// v2"
+	res, _ := p.ApplyChange(ctx, "yusuf", def)
+	if got := stock(); got != "410 1" || !strings.Contains(res.PreviewData, "Kept 1 changes people made on the preview to existing rows (warehouse_stock 1)") {
+		t.Fatalf("after a change: %s %q", got, res.PreviewData)
+	}
+	// The seed now starts from another value: the change no longer fits, and it is said.
+	def.Seed["warehouse_stock"] = []map[string]any{{"item": "Water", "cartons": 500}}
+	res, _ = p.ApplyChange(ctx, "yusuf", def)
+	if got := stock(); got != "500 1" || !strings.Contains(res.PreviewData, "warehouse_stock#1 (cartons: the owner had changed it from 420 to 410)") {
+		t.Fatalf("seed changed: %s %q", got, res.PreviewData)
+	}
+}
