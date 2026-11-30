@@ -76,6 +76,8 @@ type TestResponse struct {
 	Redirects []string `json:"redirects,omitempty" jsonschema:"redirects followed, in order, as status and target"`
 	// Admin is set for test_request {admin}: the row after the change.
 	Admin *TestAdminResult `json:"admin,omitempty"`
+	// Unsaved names rows changed only in the preview's data (set by the MCP tools).
+	Unsaved string `json:"unsaved_preview_changes,omitempty" jsonschema:"rows changed only in the preview's data (for example what the owner added in the admin panel); put them in seed rows before saying they are kept"`
 	// Note is a plain warning about what this test did.
 	Note string `json:"note,omitempty"`
 	// SentAs says how a POST test was sent.

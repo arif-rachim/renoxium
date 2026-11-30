@@ -21,10 +21,11 @@ import (
 
 // PreviewEdit is one row of the business's data changed only on the preview.
 type PreviewEdit struct {
-	Table  string   `json:"table"`
-	Row    int64    `json:"row"`
-	Action string   `json:"action" jsonschema:"insert, update or delete"`
-	Fields []string `json:"fields" jsonschema:"the columns changed"`
+	Table  string         `json:"table"`
+	Row    int64          `json:"row"`
+	Action string         `json:"action" jsonschema:"insert, update or delete"`
+	Fields []string       `json:"fields" jsonschema:"the columns changed"`
+	Values map[string]any `json:"values,omitempty" jsonschema:"the row's values as changed (all of a new row's, the changed ones of an update; long text cut, files only named): copy them into the seed rows to keep them"`
 }
 
 // UnsavedNote is said with every list of preview edits.
@@ -35,7 +36,40 @@ const UnsavedNote = "These rows were changed only in the preview's test data (ch
 func (p *Platform) initPreviewEdits() error {
 	_, err := p.db.Exec(`CREATE TABLE IF NOT EXISTS preview_edits (app TEXT NOT NULL, tbl TEXT NOT NULL, row_id INTEGER NOT NULL,
 		action TEXT NOT NULL, fields TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (app, tbl, row_id))`)
+	if err == nil {
+		// The values, so the assistant can copy the row into seed rows
+		// without asking the owner to type it again.
+		if _, aerr := p.db.Exec(`ALTER TABLE preview_edits ADD COLUMN vals TEXT NOT NULL DEFAULT '{}'`); aerr != nil && !strings.Contains(aerr.Error(), "duplicate column") {
+			err = aerr
+		}
+	}
 	return err
+}
+
+// maxEditValue is where a long text value of an unsaved edit is cut.
+const maxEditValue = 200
+
+// editValues are the values of after worth copying for fields: long text
+// cut, a file column only named.
+func editValues(t appdef.Table, after map[string]any, fields []string) map[string]any {
+	out := map[string]any{}
+	types := map[string]string{}
+	for _, c := range t.Columns {
+		types[c.Name] = c.Type
+	}
+	for _, f := range fields {
+		v := after[f]
+		switch {
+		case types[f] == "file" && v != nil && fmt.Sprint(v) != "":
+			v = "(a visitor's private file)"
+		case types[f] == "text" || types[f] == "json":
+			if s, ok := v.(string); ok && len([]rune(s)) > maxEditValue {
+				v = string([]rune(s)[:maxEditValue]) + "..."
+			}
+		}
+		out[f] = v
+	}
+	return out
 }
 
 // businessTable reports whether t holds the business's own data: the
@@ -72,8 +106,8 @@ func (p *Platform) notePreviewEdit(st *stage, t appdef.Table, id int64, action s
 	if action == "update" && len(fields) == 0 {
 		return
 	}
-	var prevAction, prevFields string
-	p.db.QueryRow(`SELECT action, fields FROM preview_edits WHERE app = ? AND tbl = ? AND row_id = ?`, st.app, t.Name, id).Scan(&prevAction, &prevFields)
+	var prevAction, prevFields, prevVals string
+	p.db.QueryRow(`SELECT action, fields, vals FROM preview_edits WHERE app = ? AND tbl = ? AND row_id = ?`, st.app, t.Name, id).Scan(&prevAction, &prevFields, &prevVals)
 	var old []string
 	json.Unmarshal([]byte(prevFields), &old)
 	for _, f := range old {
@@ -92,14 +126,25 @@ func (p *Platform) notePreviewEdit(st *stage, t appdef.Table, id int64, action s
 	if action == "delete" {
 		fields = []string{}
 	}
+	vals := map[string]any{}
+	json.Unmarshal([]byte(prevVals), &vals)
+	for k, v := range editValues(t, after, fields) {
+		if action != "update" || after != nil {
+			vals[k] = v
+		}
+	}
+	if action == "delete" {
+		vals = map[string]any{}
+	}
 	raw, _ := json.Marshal(fields)
-	p.db.Exec(`INSERT OR REPLACE INTO preview_edits (app, tbl, row_id, action, fields, at) VALUES (?, ?, ?, ?, ?, ?)`,
-		st.app, t.Name, id, action, string(raw), now())
+	rawVals, _ := json.Marshal(vals)
+	p.db.Exec(`INSERT OR REPLACE INTO preview_edits (app, tbl, row_id, action, fields, at, vals) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		st.app, t.Name, id, action, string(raw), now(), string(rawVals))
 }
 
 // UnsavedPreviewChanges lists the preview edits not in the definition.
 func (p *Platform) UnsavedPreviewChanges(app string) []PreviewEdit {
-	rows, err := p.db.Query(`SELECT tbl, row_id, action, fields FROM preview_edits WHERE app = ? ORDER BY tbl, row_id`, app)
+	rows, err := p.db.Query(`SELECT tbl, row_id, action, fields, vals FROM preview_edits WHERE app = ? ORDER BY tbl, row_id`, app)
 	if err != nil {
 		return nil
 	}
@@ -107,11 +152,15 @@ func (p *Platform) UnsavedPreviewChanges(app string) []PreviewEdit {
 	out := []PreviewEdit{}
 	for rows.Next() {
 		var e PreviewEdit
-		var fields string
-		if rows.Scan(&e.Table, &e.Row, &e.Action, &fields) != nil {
+		var fields, vals string
+		if rows.Scan(&e.Table, &e.Row, &e.Action, &fields, &vals) != nil {
 			continue
 		}
 		json.Unmarshal([]byte(fields), &e.Fields)
+		json.Unmarshal([]byte(vals), &e.Values)
+		if len(e.Values) == 0 {
+			e.Values = nil
+		}
 		if e.Fields == nil {
 			e.Fields = []string{}
 		}

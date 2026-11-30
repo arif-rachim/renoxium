@@ -340,3 +340,25 @@ func TestAdminFormIsReadable(t *testing.T) {
 		}
 	}
 }
+
+// The tools the assistant calls anyway say when rows are changed only in
+// the preview's data, so "it stays" is not said without looking.
+func TestReadResultsMentionUnsavedChanges(t *testing.T) {
+	e := newEnv(t)
+	c := e.browser()
+	e.signup(c, "sami@dist.ae")
+	s := e.mcpSession(e.connect(c, e.registerClient()).AccessToken)
+	call(t, s, "create_app", map[string]any{"app": "sami-shop", "from_example": "store-uae"})
+	if page, _ := call(t, s, "view_page", map[string]any{"app": "sami-shop", "path": "/"}); page["unsaved_preview_changes"] != nil {
+		t.Fatalf("nothing unsaved yet: %v", page["unsaved_preview_changes"])
+	}
+	call(t, s, "change_preview_row", map[string]any{"app": "sami-shop", "action": "insert", "table": "products", "test_only": true,
+		"values": map[string]any{"name": "Rose water", "price": 25, "active": 1, "stock": 3}})
+	page, _ := call(t, s, "view_page", map[string]any{"app": "sami-shop", "path": "/"})
+	logs, _ := call(t, s, "get_logs", map[string]any{"app": "sami-shop"})
+	for name, out := range map[string]map[string]any{"view_page": page, "get_logs": logs} {
+		if got := fmt.Sprint(out["unsaved_preview_changes"]); !strings.Contains(got, "products #") || !strings.Contains(got, "seed rows") {
+			t.Errorf("%s: %q", name, got)
+		}
+	}
+}

@@ -152,13 +152,17 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 	}
 	rid := newRequestID()
 	var before map[string]int64
+	var snap rowSnapshot
 	track := p.trackOwnerRows(r, st)
 	if track {
-		before = p.maxIDs(r.Context(), st)
+		before, snap = p.maxIDs(r.Context(), st), p.snapshotRows(r.Context(), st)
 	}
 	out := browserPage(r, p.handle(st, r, rid), "/")
 	if track {
 		p.recordOwnerRows(r.Context(), st, before)
+		if snap != nil {
+			p.recordOwnerChanges(st, snap, p.snapshotRows(r.Context(), st))
+		}
 	}
 	h := w.Header()
 	h.Set("X-Content-Type-Options", "nosniff")

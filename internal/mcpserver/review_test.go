@@ -38,7 +38,8 @@ func TestWhatReviewersRead(t *testing.T) {
 		// Ask about an existing app only when it does the same job for the same business.
 		"same business and same kind of app", "Otherwise create the new app without asking",
 		// Things ChatGPT claimed without a tool call in the from-scratch runs.
-		`get_logs {kind: "codes"}`, "what preview_data says", "unsaved_preview_changes before answering", "from_page"} {
+		`get_logs {kind: "codes"}`, "what preview_data says", "unsaved_preview_changes before answering", "from_page", "try_page",
+		`"I added X in the admin panel, keep it"`, "Before handing the preview back, call clear_test_rows"} {
 		if !strings.Contains(instr, want) {
 			t.Errorf("instructions lack %q", want)
 		}
@@ -191,6 +192,37 @@ func TestCodesAreFindable(t *testing.T) {
 	for _, tool := range res.Tools {
 		if (tool.Name == "create_test_visitor" || tool.Name == "get_logs") && !strings.Contains(tool.Description, `kind`) {
 			t.Errorf("%s does not say where preview codes are", tool.Name)
+		}
+	}
+}
+
+// A job's email said "0.3333333333333333 days": the reference says how to
+// format numbers next to emails.
+func TestReferenceFormatsNumbersInMessages(t *testing.T) {
+	if !strings.Contains(reference, "toFixed") || !strings.Contains(reference, "0.3333333333333333") {
+		t.Fatal("the reference does not say how to format numbers in messages")
+	}
+}
+
+// Details moved out of the instructions to make room are in the tools they
+// are about.
+func TestMovedDetailsAreInTheirTools(t *testing.T) {
+	s := New(nil, Options{ConfirmRename: func(a, n string) string { return "" }, ConfirmDelete: func(a string) string { return "" }})
+	ct, st := mcp.NewInMemoryTransports()
+	ctx := context.Background()
+	s.Connect(ctx, st, nil)
+	cs, _ := mcp.NewClient(&mcp.Implementation{Name: "x"}, nil).Connect(ctx, ct, nil)
+	res, _ := cs.ListTools(ctx, nil)
+	want := map[string]string{
+		"apply_change": "Only for a definition written from scratch",
+		"edit_app":     "Brand colour, font and logo are in the settings row",
+		"upload_file":  "never convert it",
+		"create_app":   "give the business's data in the same call",
+		"get_logs":     "kind",
+	}
+	for _, tool := range res.Tools {
+		if w, ok := want[tool.Name]; ok && !strings.Contains(tool.Description, w) {
+			t.Errorf("%s's description lacks %q", tool.Name, w)
 		}
 	}
 }

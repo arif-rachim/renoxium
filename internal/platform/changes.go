@@ -216,3 +216,19 @@ func keepColumnSchema(prev, def *appdef.App) []string {
 	}
 	return out
 }
+
+// brandWarnings says when brand points at a table of many rows (a list of
+// shops, products): the sign-in pages read its first row, so they showed a
+// customer's shop, "Al Reef Grocery", as the business's name.
+func brandWarnings(def *appdef.App) []string {
+	if def.Brand == nil {
+		return nil
+	}
+	rows := def.Seed[def.Brand.Table]
+	if len(rows) <= 1 {
+		return nil
+	}
+	name := fmt.Sprint(rows[0][def.Brand.Name])
+	return []string{fmt.Sprintf("brand reads the first row of %s (%d rows): the sign-in pages show %q as the business's name. "+
+		"Point brand at a settings table with one row for the business (its name, colour, logo)", def.Brand.Table, len(rows), name)}
+}

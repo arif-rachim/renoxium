@@ -536,3 +536,98 @@ func TestPreviewDataSaysAdminHookRowsGo(t *testing.T) {
 		t.Fatalf("sentence: %s", s)
 	}
 }
+
+// The owner ordered as Yusuf (warehouse water 420 -> 410); the next change
+// kept the order but reset the stock to 420, and the assistant set it back
+// by hand. The owner's change to the seed row is applied again, and when
+// it no longer fits, the change result says the row went back.
+func TestOwnersChangesToSeedRowsSurvive(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "yusuf")
+	def := catalog(t)
+	def.Tables = append(def.Tables,
+		appdef.Table{Name: "warehouse_stock", Columns: []appdef.Column{{Name: "item", Type: "text"}, {Name: "cartons", Type: "integer"}}},
+		appdef.Table{Name: "sales", Columns: []appdef.Column{{Name: "item", Type: "text"}, {Name: "qty", Type: "integer"}}})
+	def.Seed["warehouse_stock"] = []map[string]any{{"item": "Water", "cartons": 420}}
+	def.Scripts["sell"] = `function handle(req) { const q = Number(req.form.qty);
+	  db.exec("INSERT INTO sales (item, qty) VALUES (?, ?)", req.form.item, q);
+	  db.exec("UPDATE warehouse_stock SET cartons = cartons - ? WHERE item = ?", q, req.form.item); return {text: "ok"} }`
+	def.Scripts["stock"] = `function handle(req) { return {text: db.query("SELECT cartons FROM warehouse_stock")[0].cartons + " " + db.query("SELECT count(*) AS n FROM sales")[0].n} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "POST", Path: "/sell", Script: "sell"}, appdef.Route{Method: "GET", Path: "/stock", Script: "stock"})
+	if res, err := p.ApplyChange(ctx, "yusuf", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	if r := do(t, p, "POST", "yusuf--preview.renoxium.test", "/sell", url.Values{"item": {"Water"}, "qty": {"10"}}); r.status != 200 {
+		t.Fatalf("owner's order: %d", r.status)
+	}
+	stock := func() string {
+		r, _ := p.TestRequest(ctx, "yusuf", platform.TestRequestInput{Path: "/stock"})
+		return r.Body
+	}
+	def.Scripts["sell"] += "\n// v2"
+	res, _ := p.ApplyChange(ctx, "yusuf", def)
+	if got := stock(); got != "410 1" || !strings.Contains(res.PreviewData, "Kept 1 changes people made on the preview to existing rows (warehouse_stock 1)") {
+		t.Fatalf("after a change: %s %q", got, res.PreviewData)
+	}
+	// The seed now starts from another value: the change no longer fits, and it is said.
+	def.Seed["warehouse_stock"] = []map[string]any{{"item": "Water", "cartons": 500}}
+	res, _ = p.ApplyChange(ctx, "yusuf", def)
+	if got := stock(); got != "500 1" || !strings.Contains(res.PreviewData, "warehouse_stock#1 (cartons: the owner had changed it from 420 to 410)") {
+		t.Fatalf("seed changed: %s %q", got, res.PreviewData)
+	}
+}
+
+// The owner added a product in the admin panel's preview data; the
+// assistant saw only its field names and asked the owner to type the SKU
+// and price again. Unsaved preview changes carry the values.
+func TestUnsavedChangesCarryValues(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "vals")
+	if res, err := p.ApplyChange(ctx, "vals", catalog(t)); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	long := strings.Repeat("Crisp, cold and from a spring. ", 20)
+	if _, err := p.TestRequest(ctx, "vals", platform.TestRequestInput{Admin: &platform.TestAdminInput{Action: "insert", Table: "products",
+		Values: map[string]any{"name": "Mai Dubai 24x500ml", "price_aed": 18.5, "description": long}}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.TestRequest(ctx, "vals", platform.TestRequestInput{Admin: &platform.TestAdminInput{Action: "update", Table: "products", ID: 1,
+		Values: map[string]any{"price_aed": 99}}}); err != nil {
+		t.Fatal(err)
+	}
+	var added, changed platform.PreviewEdit
+	for _, e := range p.UnsavedPreviewChanges("vals") {
+		if e.Action == "insert" {
+			added = e
+		} else {
+			changed = e
+		}
+	}
+	desc, _ := added.Values["description"].(string)
+	if added.Values["name"] != "Mai Dubai 24x500ml" || fmt.Sprint(added.Values["price_aed"]) != "18.5" || len([]rune(desc)) != 203 {
+		t.Fatalf("insert values: %+v", added.Values)
+	}
+	if fmt.Sprint(changed.Values) != "map[price_aed:99]" {
+		t.Fatalf("update values: %+v", changed.Values)
+	}
+}
+
+// sahra-trading v1 set brand to the shops table: the sign-in page said "Al
+// Reef Grocery", the first shop. A brand table with more than one row is
+// warned about; the examples' settings rows are not.
+func TestBrandOnAListIsWarned(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "brand")
+	def := catalog(t)
+	def.Brand = &appdef.Brand{Table: "products", Name: "name"}
+	res, err := p.ApplyChange(ctx, "brand", def)
+	if err != nil || !res.OK || !strings.Contains(strings.Join(res.Warnings, " "), "brand reads the first row of products") {
+		t.Fatalf("warnings: %v %q %q", err, res.Warnings, res.Problems)
+	}
+	if _, res, _ := p.CreateFromExample(ctx, "usr_test", "brand-ok", "store-uae"); strings.Contains(strings.Join(res.Warnings, " "), "brand reads") {
+		t.Fatalf("example warned: %q", res.Warnings)
+	}
+}
