@@ -501,6 +501,9 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 	type partsOut struct {
 		Version int            `json:"version" jsonschema:"version the parts are from. Pass it as base_version to edit_app"`
 		Parts   map[string]any `json:"parts" jsonschema:"the parts asked for, by path"`
+		// The preview edits of the tables whose seed was asked for.
+		Unsaved     []platform.PreviewEdit `json:"unsaved_preview_changes,omitempty" jsonschema:"rows of these seed tables changed only in the preview's test data, with their values; publish does not take them"`
+		UnsavedNote string                 `json:"unsaved_note,omitempty"`
 	}
 	addTool(s, &mcp.Tool{Name: "get_app_parts", Title: toolAnnotations["get_app_parts"].Title, Annotations: toolAnnotations["get_app_parts"], InputSchema: inputSchema[partsIn](),
 		Description: "Read chosen parts of one of the user's app definitions by path, e.g. one template, one script and the seed rows of one table, instead of the whole definition. Unknown paths are an error that lists the names there are. Reads only."},
@@ -519,7 +522,18 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 			if err != nil {
 				return nil, partsOut{}, err
 			}
-			return nil, partsOut{Version: n, Parts: parts}, nil
+			out := partsOut{Version: n, Parts: parts}
+			if in.Version == 0 {
+				for _, e := range p.UnsavedPreviewChanges(in.App) {
+					if slices.Contains(in.Paths, "seed") || slices.Contains(in.Paths, "seed."+e.Table) {
+						out.Unsaved = append(out.Unsaved, e)
+					}
+				}
+				if len(out.Unsaved) > 0 {
+					out.UnsavedNote = platform.UnsavedNote
+				}
+			}
+			return nil, out, nil
 		})
 
 	type applyIn struct {
