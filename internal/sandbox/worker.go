@@ -91,7 +91,7 @@ func finish(resp *Response, err error) message {
 		m.Error = err.Error()
 	case resp != nil:
 		m.Response = &wireResponse{Status: resp.Status, Template: resp.Template, Data: resp.Data,
-			JSON: resp.JSON, HasJSON: resp.HasJSON, Text: resp.Text, Redirect: resp.Redirect}
+			JSON: resp.JSON, HasJSON: resp.HasJSON, Text: resp.Text, Redirect: resp.Redirect, Message: resp.Message}
 	}
 	return m
 }

@@ -78,6 +78,8 @@ type TestResponse struct {
 	Admin *TestAdminResult `json:"admin,omitempty"`
 	// Unsaved names rows changed only in the preview's data (set by the MCP tools).
 	Unsaved string `json:"unsaved_preview_changes,omitempty" jsonschema:"rows changed only in the preview's data (for example what the owner added in the admin panel); put them in seed rows before saying they are kept"`
+	// PageChecks are problems a visitor would see, found by this test.
+	PageChecks []string `json:"page_checks,omitempty" jsonschema:"what a visitor would see as wrong after this test, for example a save that the page does not show"`
 	// Note is a plain warning about what this test did.
 	Note string `json:"note,omitempty"`
 	// SentAs says how a POST test was sent.
@@ -199,6 +201,7 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 	var body []byte
 	ctype := ""
 	via := ""
+	var beforeBody, beforePath string // the page the form was on, to tell whether the save shows
 	if in.FromPage != "" {
 		pageHost, pagePath, err := p.testTarget(app, stage, in.FromPage)
 		if err != nil {
@@ -211,6 +214,7 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 		if page.Status != http.StatusOK {
 			return page, fmt.Errorf("from_page %s answered %d, so there is no form to send (%s)", pagePath, page.Status, or(page.Reason, page.Location))
 		}
+		beforeBody, beforePath = page.Body, pagePath
 		f, err := pickForm(parseForms(page.Body), pagePath, path)
 		if err != nil {
 			return TestResponse{}, err
@@ -296,6 +300,7 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 		p.notePayment(app, stage, &out, path)
 		return out, err
 	}
+	lastPath := path
 	for hops := 0; out.Location != "" && out.Status >= 300 && out.Status < 400; hops++ {
 		if hops == maxTestRedirects {
 			out.Redirects = append(out.Redirects, "stopped after too many redirects")
@@ -313,15 +318,43 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 			break
 		}
 		chain := append(out.Redirects, fmt.Sprintf("%d %s", out.Status, out.Location))
-		logs := out.Logs
+		logs, sentAs := out.Logs, out.SentAs
 		one = testHop{method: http.MethodGet, host: h, path: pth}
 		if out, at, err = p.testSend(ctx, app, stage, one, jar, visitorToken); err != nil {
 			return out, err
 		}
-		out.Redirects, out.Logs = chain, append(logs, out.Logs...) // the log of every hop, in order
+		out.Redirects, out.Logs, out.SentAs = chain, append(logs, out.Logs...), sentAs // the log of every hop, in order
+		lastPath = pth
+	}
+	// A save the page does not show: the visitor cannot tell it worked
+	// (orders and new shops were saved, and My route looked the same).
+	if beforeBody != "" && len(out.Redirects) > 0 && out.Status == http.StatusOK && samePage(lastPath, beforePath) &&
+		visibleText(beforeBody, len(out.Body)) == visibleText(out.Body, len(out.Body)) {
+		out.PageChecks = append(out.PageChecks, "the form saved, but the page it returns to shows nothing about it: a visitor cannot tell it worked. "+
+			"Redirect with a query such as ?saved=order and show a short confirmation for it")
 	}
 	p.notePayment(app, stage, &out, path)
 	return out, nil
+}
+
+// samePage reports whether two paths are the same page, queries aside.
+func samePage(a, b string) bool {
+	return strings.SplitN(a, "?", 2)[0] == strings.SplitN(b, "?", 2)[0]
+}
+
+var (
+	invisibleRE = regexp.MustCompile(`(?is)<(script|style|template)\b.*?</(script|style|template)\s*>|<input\b[^>]*>|<!--.*?-->`)
+	anyTagRE    = regexp.MustCompile(`(?s)<[^>]*>`)
+)
+
+// visibleText is what a visitor reads on a page (its first limit bytes):
+// tags, scripts, styles and form values such as tokens left out.
+func visibleText(page string, limit int) string {
+	if len(page) > limit {
+		page = page[:limit]
+	}
+	page = invisibleRE.ReplaceAllString(page, " ")
+	return strings.Join(strings.Fields(anyTagRE.ReplaceAllString(page, " ")), " ")
 }
 
 // notePayment labels a test that went through the preview's checkout as

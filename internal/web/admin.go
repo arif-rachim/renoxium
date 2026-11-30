@@ -217,6 +217,9 @@ func (s *Site) adminForm(w http.ResponseWriter, r *http.Request) {
 	values := map[string]string{}
 	for _, c := range t.Columns {
 		values[c.Name] = formValue(row[c.Name], c.Type)
+		if row == nil && c.Type == "boolean" && onByDefault(c.Name) {
+			values[c.Name] = "1"
+		}
 	}
 	s.renderForm(w, r, http.StatusOK, app, t, id, row, values, nil, r.URL.Query().Get("saved") == "1")
 }
@@ -619,4 +622,15 @@ func startingRowsText(rows map[string]int) string {
 		parts = append(parts, fmt.Sprintf("%s %d", k, rows[k]))
 	}
 	return strings.Join(parts, ", ")
+}
+
+// onByDefault reports whether a boolean column is ticked on a new row's
+// form: a product or service the owner adds is meant to show, and an
+// unticked "active" box left new rows hidden (waha-distribution).
+func onByDefault(name string) bool {
+	switch strings.TrimPrefix(strings.ToLower(name), "is_") {
+	case "active", "enabled", "available", "visible", "published", "in_stock":
+		return true
+	}
+	return false
 }

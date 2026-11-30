@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"html/template"
 	"net/http"
+	"net/url"
 	"strings"
 )
 
@@ -73,4 +74,26 @@ func browserPage(r *http.Request, out result, home string) result {
 	}
 	out.contentType = "text/html; charset=utf-8"
 	return out
+}
+
+// messagePage shows a script's {status, message} answer as a simple page
+// with a Back link, instead of plain text, so a visitor who is refused
+// (403) or sent to a missing order (404) still sees a page and a way back.
+func messagePage(r *http.Request, status int, msg string) result {
+	back := "/"
+	if ref, err := url.Parse(r.Referer()); err == nil && ref.Host == r.Host && ref.Path != "" &&
+		(ref.Path != r.URL.Path || ref.RawQuery != r.URL.RawQuery) {
+		back = ref.RequestURI()
+	}
+	heading := http.StatusText(status)
+	if status == http.StatusOK || heading == "" {
+		heading = "Notice"
+	}
+	code := status
+	if status < 400 {
+		code = 0
+	}
+	body := template.HTML("<p>" + template.HTMLEscapeString(msg) + "</p>")
+	return result{status: status, contentType: "text/html; charset=utf-8", message: msg,
+		body: sysPage(sysPageData{Title: heading, Code: code, Heading: heading, Body: body, Link: back, LinkText: "Back"})}
 }

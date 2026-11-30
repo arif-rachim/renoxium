@@ -110,9 +110,14 @@ Exact data types in scripts:
   for 8 to 64 bytes). Use it for secret links, codes and tokens, never Math.random or realtime.token.
   crypto.sha256(text) returns lowercase hex, e.g. store only the hash of a lookup code and compare hashes.
 - Return {template: "name", data: {...}} for HTML (full page or fragment), {json: value}, {text: "..."}, or {redirect: "/path"} (303 after a POST);
-  add status to change the HTTP status. 502 and 504 are served as 503, so the page reaches visitors (Cloudflare replaces 502 and 504 pages).
+  add status to change the HTTP status. For an error a visitor sees (not allowed, not found), return
+  {status: 403, message: "This shop is not assigned to you today"}: a simple page with the message and a Back link,
+  instead of {text}, which shows bare text. 502 and 504 are served as 503, so the page reaches visitors (Cloudflare replaces 502 and 504 pages).
 
 Working on a large definition (one short example each):
+- After a form saves, show it: redirect back with a query such as {redirect: "/my-route?saved=order"} and show a short
+  confirmation for it on that page. A save that returns to an unchanged page leaves the visitor unsure it worked
+  (submit_form with from_page reports it in page_checks).
 - Start from an example: create_app {"app": "sparkle-clean", "from_example": "home-service-uae"} returns version 1 and an outline.
 - Read parts: get_app_outline {"app": "sparkle-clean"}, then get_app_parts {"app": "sparkle-clean", "paths": ["templates.css_extra",
   "scripts.book", "seed.texts"]}. Paths: templates[.name], scripts[.name], lib[.name], tables[.name], seed[.table], routes, jobs, tools,
@@ -522,7 +527,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		Definition appdef.App `json:"definition" jsonschema:"the complete app definition; replaces the previous version"`
 	}
 	addTool(s, &mcp.Tool{Name: "apply_change", Title: toolAnnotations["apply_change"].Title, Annotations: toolAnnotations["apply_change"], InputSchema: inputSchema[applyIn](),
-		Description: "Only for a definition written from scratch: to change an existing app, use edit_app or patch_app, which send only what changes. Check a complete app definition, save it as a new version and serve it on the app's private preview address (reachable on the internet with the preview link) with a fresh copy of live data, replacing the previous preview and its data. Renders every page without parameters and reports failures. The live site is not changed. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf."},
+		Description: "Only for a definition written from scratch: to change an existing app, use edit_app or patch_app, which send only what changes. Check a complete app definition, save it as a new version and serve it on the app's private preview address (reachable on the internet with the preview link) with a fresh copy of live data, replacing the previous preview and its data. Renders every page without parameters and reports failures. The live site is not changed. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf. The result's removed lists what the page or script offered before and no longer does (forms, buttons, links, maps, the phone's location): check it against what the owner asked, and put back what they did not ask to remove."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in applyIn) (*mcp.CallToolResult, platform.ApplyResult, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.ApplyResult{}, err
@@ -677,7 +682,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		platform.Patch
 	}
 	addTool(s, &mcp.Tool{Name: "patch_app", Title: toolAnnotations["patch_app"].Title, Annotations: toolAnnotations["patch_app"], InputSchema: inputSchema[patchIn](),
-		Description: "Change part of the newest app definition and apply it to the app's private preview address (reachable on the internet with the preview link), replacing the previous preview and its data: add or replace templates, scripts and lib entries by name, delete them, replace the route list, or add tables and columns. Fields you leave out are kept. The live site is not changed. Returns the same result as apply_change. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf."},
+		Description: "Change part of the newest app definition and apply it to the app's private preview address (reachable on the internet with the preview link), replacing the previous preview and its data: add or replace templates, scripts and lib entries by name, delete them, replace the route list, or add tables and columns. Fields you leave out are kept. The live site is not changed. Returns the same result as apply_change. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf. The result's removed lists what the page or script offered before and no longer does (forms, buttons, links, maps, the phone's location): check it against what the owner asked, and put back what they did not ask to remove."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in patchIn) (*mcp.CallToolResult, platform.ApplyResult, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.ApplyResult{}, err
@@ -692,7 +697,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		Edits       []platform.Edit `json:"edits" jsonschema:"exact text replacements, applied in order and all or none, e.g. [{\"target\": \"templates.css\", \"old_text\": \"--radius:14px\", \"new_text\": \"--radius:20px\"}]"`
 	}
 	addTool(s, &mcp.Tool{Name: "edit_app", Title: toolAnnotations["edit_app"].Title, Annotations: toolAnnotations["edit_app"], InputSchema: inputSchema[editIn](),
-		Description: "Brand colour, font and logo are in the settings row (seed), not the CSS; restyle in the empty css_extra template. Change a few lines of the newest app definition without sending whole entries: each edit replaces old_text, which must occur exactly once, inside one template, script or lib entry (an empty old_text creates a new entry). All edits apply or none. The result is checked and applied to the app's private preview exactly like patch_app, replacing the previous preview and its data; the live site is not changed. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf."},
+		Description: "Brand colour, font and logo are in the settings row (seed), not the CSS; restyle in the empty css_extra template. Change a few lines of the newest app definition without sending whole entries: each edit replaces old_text, which must occur exactly once, inside one template, script or lib entry (an empty old_text creates a new entry). All edits apply or none. The result is checked and applied to the app's private preview exactly like patch_app, replacing the previous preview and its data; the live site is not changed. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are never executed by you and cannot call other systems on your behalf. The result's removed lists what the page or script offered before and no longer does (forms, buttons, links, maps, the phone's location): check it against what the owner asked, and put back what they did not ask to remove."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in editIn) (*mcp.CallToolResult, platform.EditResult, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.EditResult{}, err

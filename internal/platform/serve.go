@@ -199,6 +199,7 @@ type result struct {
 	body        []byte
 	errMsg      string   // set when the app failed; also written to the log
 	warnings    []string // missing template keys, found only while checking a change (checks.go)
+	message     string   // a script's {status, message}, shown on a page (syspage.go)
 }
 
 // handle runs one request against a stage and logs it.
@@ -320,6 +321,8 @@ func (p *Platform) dispatch(st *stage, r *http.Request, rid string) result {
 			status = http.StatusSeeOther
 		}
 		return result{status: status, location: resp.Redirect}
+	case resp.Message != "" && !resp.HasJSON && resp.Text == "":
+		return messagePage(r, status, resp.Message)
 	default:
 		return result{status: status, contentType: "text/plain; charset=utf-8", body: []byte(resp.Text)}
 	}
@@ -341,7 +344,12 @@ func (p *Platform) answerReason(st *stage, r *http.Request, out result) string {
 		}
 	}
 	body := strings.TrimSpace(string(out.body))
-	if strings.HasPrefix(out.contentType, "text/html") {
+	if out.message != "" {
+		body = "a page saying: " + out.message
+		if r := []rune(body); len(r) > 300 {
+			body = string(r[:297]) + "..."
+		}
+	} else if strings.HasPrefix(out.contentType, "text/html") {
 		body = "an HTML page"
 	} else if r := []rune(body); len(r) > 300 {
 		body = string(r[:297]) + "..."

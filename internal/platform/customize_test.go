@@ -631,3 +631,134 @@ func TestBrandOnAListIsWarned(t *testing.T) {
 		t.Fatalf("example warned: %q", res.Warnings)
 	}
 }
+
+// v18 of waha-distribution rewrote My route to add stock counting and
+// silently dropped the map, Check out and the phone's GPS. A change lists,
+// per template, the forms, buttons, links, maps and browser APIs it
+// removed; a change that only adds lists none.
+func TestRemovedFeaturesPerTemplate(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "waha")
+	def := catalog(t)
+	def.Templates["my_route"] = `<h1>My route</h1><iframe src="https://maps.google.com/maps?q=25.2,55.3&output=embed"></iframe>
+<form method="post" action="/my-route/checkin"><button>Check in</button></form>
+<form method="post" action="/my-route/checkout"><button>Check out</button></form><a href="/shops">All shops</a>
+<script>navigator.geolocation.getCurrentPosition((p) => { document.querySelector("[name=lat]").value = p.coords.latitude })</script>`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/my-route", Template: "my_route"})
+	if res, err := p.ApplyChange(ctx, "waha", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	// Only adds: nothing listed for the page.
+	def.Templates["my_route"] += `<form method="post" action="/my-route/count"><button>Save count</button></form>`
+	if res, _ := p.ApplyChange(ctx, "waha", def); strings.Contains(strings.Join(res.Removed, " "), "my_route") {
+		t.Fatalf("an addition listed removals: %q", res.Removed)
+	}
+	// The rewrite.
+	def.Templates["my_route"] = `<h1>My route</h1><form method="post" action="/my-route/checkin"><input type="hidden" name="lat" value="25.2"><button>Check in</button></form>
+<form method="post" action="/my-route/count"><button>Save count</button></form><a href="/shops">All shops</a>`
+	res, _ := p.ApplyChange(ctx, "waha", def)
+	got := strings.Join(res.Removed, "\n")
+	for _, want := range []string{"template my_route: removed", "the form posting to /my-route/checkout", `the button "Check out"`,
+		"the map (maps.google.com)", "the use of navigator.geolocation"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("removed lacks %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, `"Check in"`) || strings.Contains(got, "All shops") {
+		t.Errorf("kept parts listed:\n%s", got)
+	}
+}
+
+// Three runs in a row, an order was saved and the page went straight back
+// to My route with no message; the assistant's test read the database and
+// passed. A form sent with from_page that returns to the same page, which
+// shows nothing new, gets a page check; a confirmation clears it.
+func TestSaveThatShowsNothingIsReported(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "silent")
+	def := catalog(t)
+	def.Tables = append(def.Tables, appdef.Table{Name: "sales", Columns: []appdef.Column{{Name: "qty", Type: "integer"}}})
+	def.Templates["route"] = `<h1>My route</h1>{{if eq .query.saved "order"}}<p class="ok">Order saved</p>{{end}}
+<form method="post" action="/order"><input type="hidden" name="csrf" value="x"><input name="qty" value="1"><button>Save order</button></form>`
+	def.Scripts["order"] = `function handle(req) { db.exec("INSERT INTO sales (qty) VALUES (?)", Number(req.form.qty)); return {redirect: req.form.confirm ? "/my-route?saved=order" : "/my-route"} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/my-route", Template: "route"}, appdef.Route{Method: "POST", Path: "/order", Script: "order"})
+	if res, err := p.ApplyChange(ctx, "silent", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	r, err := p.TestRequest(ctx, "silent", platform.TestRequestInput{Method: "POST", Path: "/order", FromPage: "/my-route", Form: map[string]string{"qty": "3"}, Follow: true})
+	if err != nil || len(r.PageChecks) != 1 || !strings.Contains(r.PageChecks[0], "shows nothing about it") || !strings.Contains(r.SentAs, "through the form") {
+		t.Fatalf("silent save: %v %q %q", err, r.PageChecks, r.SentAs)
+	}
+	// The script confirms when the form asks it to.
+	def.Templates["route"] = strings.Replace(def.Templates["route"], `<input name="qty" value="1">`, `<input name="qty" value="1"><input type="hidden" name="confirm" value="1">`, 1)
+	p.ApplyChange(ctx, "silent", def)
+	r, _ = p.TestRequest(ctx, "silent", platform.TestRequestInput{Method: "POST", Path: "/order", FromPage: "/my-route", Form: map[string]string{"qty": "3"}, Follow: true})
+	if len(r.PageChecks) != 0 || !strings.Contains(r.Body, "Order saved") {
+		t.Fatalf("confirmed save: %q", r.PageChecks)
+	}
+}
+
+// The change that added WhatsApp sign-in was followed by "it must be
+// enabled on Renoxium" and "I can't see the code". That change now says how
+// the owner tests sign-in on the preview; later changes do not repeat it.
+func TestSignInNoteWhenSignInIsAdded(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "waha-signin")
+	def := catalog(t)
+	if res, _ := p.ApplyChange(ctx, "waha-signin", def); res.SignInNote != "" {
+		t.Fatalf("no sign-in yet: %q", res.SignInNote)
+	}
+	def.Templates["mine"] = `<p>Mine</p><a href="/_rx/auth/phone?next=/mine">Sign in with WhatsApp</a>`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/mine", Template: "mine", Auth: "user"})
+	res, err := p.ApplyChange(ctx, "waha-signin", def)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(res.SignInNote, `get_logs {kind: "codes"}`) || !strings.Contains(res.SignInNote, "nothing needs enabling") {
+		t.Fatalf("sign-in note: %q %v %q", res.SignInNote, res.OK, res.Problems)
+	}
+	def.Templates["mine"] += "<!-- v3 -->"
+	if res, _ := p.ApplyChange(ctx, "waha-signin", def); res.SignInNote != "" {
+		t.Fatalf("repeated: %q", res.SignInNote)
+	}
+}
+
+// waha-distribution's scripts answered refusals with {status: 403, text}:
+// the visitor saw bare text and no way back. {status, message} is shown
+// as a simple page with the message and a Back link to the page before.
+func TestScriptMessagePage(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "waha-msg")
+	def := catalog(t)
+	def.Scripts["deny"] = `function handle(req) { return {status: 403, message: "This shop <b>is not</b> assigned to you today"} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/visit", Script: "deny"})
+	res, err := p.ApplyChange(ctx, "waha-msg", def)
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	r := httptest.NewRequest("GET", "http://waha-msg--preview.renoxium.test/visit", nil)
+	r.Header.Set("Referer", "http://waha-msg--preview.renoxium.test/shops?day=mon")
+	w := httptest.NewRecorder()
+	p.ServeApp(w, r)
+	body := w.Body.String()
+	if w.Code != 403 || !strings.HasPrefix(w.Header().Get("Content-Type"), "text/html") {
+		t.Fatalf("status %d, type %q", w.Code, w.Header().Get("Content-Type"))
+	}
+	for _, want := range []string{"This shop &lt;b&gt;is not&lt;/b&gt; assigned to you today", `href="/shops?day=mon"`, ">Back<", "Forbidden"} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("page lacks %q:\n%s", want, body)
+		}
+	}
+	events, _ := p.Logs("waha-msg", applog.Filter{Stage: platform.Preview})
+	var logged bool
+	for _, e := range events {
+		logged = logged || strings.Contains(e.Message, "a page saying: This shop <b>is not</b> assigned")
+	}
+	if !logged {
+		t.Fatal("the log does not give the message")
+	}
+}

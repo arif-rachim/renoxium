@@ -104,6 +104,11 @@ func TestAdminPanel(t *testing.T) {
 		t.Fatalf("orders: %d", code)
 	}
 
+	// A new row's form ticks "active", so a product the owner adds shows.
+	if code, page := get(alice, "/apps/al-noor/t/products/new"); code != 200 || !strings.Contains(page, `name="active" value="1" checked`) {
+		t.Fatalf("new form: %d %s", code, page)
+	}
+
 	// Add a product with every column type.
 	r, _ := post(alice, "/apps/al-noor/t/products/new", url.Values{
 		"name": {`<script>alert(1)</script> Musk`}, "price_aed": {"95.5"}, "stock": {"12"}, "active": {"1"},
