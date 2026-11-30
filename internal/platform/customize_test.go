@@ -870,3 +870,16 @@ func TestScriptMessagePage(t *testing.T) {
 		t.Fatal("the log does not give the message")
 	}
 }
+
+// The change result's preview note says the same rule.
+func TestPreviewNoteSaysWhatIsKept(t *testing.T) {
+	p := newPlatform(t)
+	p.CreateApp("usr_test", "noor-keep")
+	res, err := p.ApplyChange(context.Background(), "noor-keep", catalog(t))
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	if !strings.Contains(res.PreviewData, platform.PreviewKeepRule) || !strings.Contains(res.PreviewData, "Nothing needs exporting before a change") {
+		t.Fatalf("preview_data: %q", res.PreviewData)
+	}
+}

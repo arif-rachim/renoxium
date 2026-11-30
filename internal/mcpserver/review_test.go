@@ -226,3 +226,33 @@ func TestMovedDetailsAreInTheirTools(t *testing.T) {
 		}
 	}
 }
+
+// noor-distribution's assistant refused a change, thinking it would wipe
+// the preview's check-ins ("replaces its private preview database"). The
+// change tools say which rows a change keeps, and none says it replaces
+// the preview's data.
+func TestChangeToolsSayWhatPreviewRowsAreKept(t *testing.T) {
+	s := New(nil, Options{ConfirmRename: func(a, n string) string { return "" }, ConfirmDelete: func(a string) string { return "" }})
+	ct, st := mcp.NewInMemoryTransports()
+	ctx := context.Background()
+	s.Connect(ctx, st, nil)
+	cs, _ := mcp.NewClient(&mcp.Implementation{Name: "x"}, nil).Connect(ctx, ct, nil)
+	res, _ := cs.ListTools(ctx, nil)
+	n := 0
+	for _, tool := range res.Tools {
+		switch tool.Name {
+		case "apply_change", "patch_app", "edit_app":
+			n++
+			if !strings.Contains(tool.Description, "A change keeps the preview rows people added through the app's pages") ||
+				!strings.Contains(tool.Description, "replaces the starting (seed) rows with the new seed") {
+				t.Errorf("%s does not say which preview rows a change keeps", tool.Name)
+			}
+			if strings.Contains(tool.Description, "replacing the previous preview and its data") {
+				t.Errorf("%s still says a change replaces the preview's data", tool.Name)
+			}
+		}
+	}
+	if n != 3 {
+		t.Fatalf("found %d change tools", n)
+	}
+}
