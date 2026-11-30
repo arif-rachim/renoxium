@@ -561,7 +561,10 @@ func TestOwnersChangesToSeedRowsSurvive(t *testing.T) {
 	if r := do(t, p, "POST", "yusuf--preview.renoxium.test", "/sell", url.Values{"item": {"Water"}, "qty": {"10"}}); r.status != 200 {
 		t.Fatalf("owner's order: %d", r.status)
 	}
-	stock := func() string { r, _ := p.TestRequest(ctx, "yusuf", platform.TestRequestInput{Path: "/stock"}); return r.Body }
+	stock := func() string {
+		r, _ := p.TestRequest(ctx, "yusuf", platform.TestRequestInput{Path: "/stock"})
+		return r.Body
+	}
 	def.Scripts["sell"] += "\n// v2"
 	res, _ := p.ApplyChange(ctx, "yusuf", def)
 	if got := stock(); got != "410 1" || !strings.Contains(res.PreviewData, "Kept 1 changes people made on the preview to existing rows (warehouse_stock 1)") {
@@ -572,5 +575,41 @@ func TestOwnersChangesToSeedRowsSurvive(t *testing.T) {
 	res, _ = p.ApplyChange(ctx, "yusuf", def)
 	if got := stock(); got != "500 1" || !strings.Contains(res.PreviewData, "warehouse_stock#1 (cartons: the owner had changed it from 420 to 410)") {
 		t.Fatalf("seed changed: %s %q", got, res.PreviewData)
+	}
+}
+
+// The owner added a product in the admin panel's preview data; the
+// assistant saw only its field names and asked the owner to type the SKU
+// and price again. Unsaved preview changes carry the values.
+func TestUnsavedChangesCarryValues(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "vals")
+	if res, err := p.ApplyChange(ctx, "vals", catalog(t)); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	long := strings.Repeat("Crisp, cold and from a spring. ", 20)
+	if _, err := p.TestRequest(ctx, "vals", platform.TestRequestInput{Admin: &platform.TestAdminInput{Action: "insert", Table: "products",
+		Values: map[string]any{"name": "Mai Dubai 24x500ml", "price_aed": 18.5, "description": long}}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.TestRequest(ctx, "vals", platform.TestRequestInput{Admin: &platform.TestAdminInput{Action: "update", Table: "products", ID: 1,
+		Values: map[string]any{"price_aed": 99}}}); err != nil {
+		t.Fatal(err)
+	}
+	var added, changed platform.PreviewEdit
+	for _, e := range p.UnsavedPreviewChanges("vals") {
+		if e.Action == "insert" {
+			added = e
+		} else {
+			changed = e
+		}
+	}
+	desc, _ := added.Values["description"].(string)
+	if added.Values["name"] != "Mai Dubai 24x500ml" || fmt.Sprint(added.Values["price_aed"]) != "18.5" || len([]rune(desc)) != 203 {
+		t.Fatalf("insert values: %+v", added.Values)
+	}
+	if fmt.Sprint(changed.Values) != "map[price_aed:99]" {
+		t.Fatalf("update values: %+v", changed.Values)
 	}
 }
