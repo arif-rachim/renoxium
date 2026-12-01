@@ -276,7 +276,11 @@ func TestThrottleLimitsOnlyThatAppAndExpires(t *testing.T) {
 	if time.Duration(slow.Load()) < 380*time.Millisecond {
 		t.Fatalf("the throttled app ran two scripts at once (slowest took %s)", time.Duration(slow.Load()))
 	}
-	if calmTook > 350*time.Millisecond {
+	// Whether the other app waited for a slot is its slot wait, checked
+	// below. Its wall time also counts CPU shared with the hog's loops: four
+	// busy loops on a two-core CI runner took 351 ms, so wall time only
+	// guards against a run that is stuck.
+	if calmTook > 2*time.Second {
 		t.Fatalf("the other app was slowed down: %s", calmTook)
 	}
 	// The per-minute budget: 3 runs, then refused, for this app only.
