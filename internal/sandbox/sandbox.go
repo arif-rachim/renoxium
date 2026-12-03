@@ -33,7 +33,7 @@ var platformFunctions = map[string][]string{
 	"whatsapp": {"send"},
 	"realtime": {"publish", "token"},
 	"http":     {"fetch"},
-	"files":    {"get", "delete", "url"},
+	"files":    {"get", "delete", "url", "publish"},
 }
 
 // Request is what a script's handle(req) receives.

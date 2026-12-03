@@ -724,8 +724,8 @@ func (h *scriptHost) Call(ctx context.Context, fn string, arg any) (any, error) 
 		return h.p.realtimePublish(h.st, arg)
 	case "realtime.token":
 		return h.p.realtimeToken(h.st, arg)
-	case "files.get", "files.delete", "files.url":
-		return h.p.filesCall(ctx, h.st, fn, arg)
+	case "files.get", "files.delete", "files.url", "files.publish":
+		return h.p.filesCall(ctx, h.st, h.rid, fn, arg)
 	}
 	return nil, fmt.Errorf("unknown platform function %s", fn)
 }

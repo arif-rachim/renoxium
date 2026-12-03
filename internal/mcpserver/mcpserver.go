@@ -382,15 +382,18 @@ Visitor uploads (private files a visitor chooses to share, e.g. a photo of the p
   On phones accept="image/*" offers the camera; add capture="environment" to open the camera directly.
 - Store the id in a column of type file. Files are private: /_rx/private/<id> opens only for the visitor who uploaded it
   (others get 404); only the owner opens them from the admin panel (staff see that a document is attached, never the file or its
-  name). Never put them in image columns or on public pages. One visitor may keep at most 40 MB of files.
+  name). Never put them in image columns or on public pages (files.publish, below, makes a public copy of one photo). One visitor may keep at most 40 MB of files.
 - The id arrives from the form, so check it before saving: const f = files.get(req.form.document);
   if (!f || f.user_id !== req.user.id) return {status: 400, text: "upload the file again"}.
 - files.get(id) returns {id, name, size, type, user_id, created_at, url} or null; files.delete(id) returns true or false;
   files.url(id) returns "/_rx/private/<id>" or null. Scripts never see the bytes.
-- In one place: a visitor upload's id is "pf_" and 32 hex characters (pf_3f9a...); it goes in a file column, never an image column.
+- In one place: a visitor upload's id is "pf_" and 32 hex characters (pf_3f9a...); it goes in a file column, not an image column (files.publish below makes a public copy).
   It is not an image url: /_rx/files/pf_... answers 404, so <img src> of it shows nothing. Image columns hold upload_file urls
   (/_rx/files/<hash>.jpg). To link it for the visitor who uploaded it: in the script, doc: files.url(row.document), in the template
   <a href="{{.doc}}">. A form with enctype="multipart/form-data" to an app route sends its text fields; its files never arrive.
+- To show one uploaded photo to people who cannot open private files (e.g. on a page reached by a link, signed out), a script calls
+  files.publish(id): it copies a JPEG, PNG or WebP upload into the app's public images and returns its /_rx/files/ url for an image
+  column (null for an unknown id; it throws for PDF and HEIC, which stay private). The copy is public to anyone with the url; it is logged.
 - Preview uploads stay on preview and are dropped with the rest of preview data on the next change. Test with
   upload_as_visitor {"as_visitor": "<visitor's email>", "name": "photo.jpg", "data_base64": "..."}; its answer has the file's id.
 

@@ -458,9 +458,40 @@ func ServePrivateFile(w http.ResponseWriter, r *http.Request, f *PrivateFile, co
 	http.ServeContent(w, r, "", time.Time{}, content)
 }
 
-// filesCall implements files.get, files.delete and files.url for scripts.
-// Scripts see the records, never the bytes.
-func (p *Platform) filesCall(_ context.Context, st *stage, fn string, arg any) (any, error) {
+// PublishesPerAppPerDay caps files.publish calls of one app stage.
+const PublishesPerAppPerDay = 200
+
+// publishableTypes are the private uploads files.publish can make public:
+// photos every browser shows. PDFs and HEIC photos stay private.
+var publishableTypes = map[string]bool{"image/jpeg": true, "image/png": true, "image/webp": true}
+
+// publishPrivate copies one private photo of a stage into the app's public
+// images (as upload_file stores them, shrunk to the largest size shown) and
+// returns its /_rx/files/ address, which works on every host of the app,
+// a link holder's token page included. The private file stays as it was.
+func (p *Platform) publishPrivate(st *stage, rid string, f *PrivateFile) (string, error) {
+	if !publishableTypes[f.ContentType] {
+		return "", fmt.Errorf("files.publish: only JPEG, PNG and WebP photos can be made public; %s is %s and stays private", f.ID, f.ContentType)
+	}
+	if !p.allowDurable("publish-file:"+st.app+":"+st.name, PublishesPerAppPerDay, 24*time.Hour) {
+		return "", fmt.Errorf("files.publish: at most %d files a day can be made public", PublishesPerAppPerDay)
+	}
+	_, fh, err := p.OpenPrivateFile(st.app, st.name, f.ID)
+	if err != nil {
+		return "", err
+	}
+	defer fh.Close()
+	info, err := p.AddFile(st.app, fh)
+	if err != nil {
+		return "", fmt.Errorf("files.publish: %v", err)
+	}
+	p.event(st, "server", "info", rid, fmt.Sprintf("files.publish: visitor #%d's upload %s is now public at %s", f.UserID, f.ID, info.URL))
+	return info.URL, nil
+}
+
+// filesCall implements files.get, files.delete, files.url and files.publish
+// for scripts. Scripts see the records, never the bytes.
+func (p *Platform) filesCall(_ context.Context, st *stage, rid, fn string, arg any) (any, error) {
 	id, ok := arg.(string)
 	if !ok {
 		return nil, fmt.Errorf("%s expects a file id (a string such as the id /_rx/upload returned)", fn)
@@ -480,6 +511,8 @@ func (p *Platform) filesCall(_ context.Context, st *stage, fn string, arg any) (
 		return f.Map(), nil
 	case "files.url":
 		return PrivatePrefix + f.ID, nil
+	case "files.publish":
+		return p.publishPrivate(st, rid, f)
 	case "files.delete":
 		if err := p.DeletePrivateFile(st.app, st.name, f.ID); err != nil {
 			return nil, err
