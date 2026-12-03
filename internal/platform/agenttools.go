@@ -223,7 +223,7 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 			return page, fmt.Errorf("from_page %s answered %d, so there is no form to send (%s)", pagePath, page.Status, or(page.Reason, page.Location))
 		}
 		beforeBody, beforePath = page.Body, pagePath
-		f, err := pickForm(parseForms(page.Body), pagePath, path)
+		f, err := pickForm(parseForms(page.Body), pagePath, path, in.Form)
 		if err != nil {
 			return TestResponse{}, err
 		}
@@ -295,6 +295,13 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 	if stage == Live {
 		ctx = context.WithValue(ctx, liveTestKey{}, true)
 	}
+	// A form sent directly to a path that is also a page (GET and POST on
+	// /my-page): that page is the one the form is on.
+	if beforeBody == "" && method == http.MethodPost && stage == Preview && !strings.HasPrefix(path, "/_rx/") && p.hasPage(app, path) {
+		if page, _, err := p.testSend(context.WithValue(ctx, fullBodyKey{}, true), app, stage, testHop{method: http.MethodGet, host: host, path: path}, jar, visitorToken); err == nil && page.Status == http.StatusOK {
+			beforeBody, beforePath = page.Body, path
+		}
+	}
 	one := testHop{method: method, host: host, path: path, body: body, ctype: ctype, form: in.Form, files: len(in.Files) > 0}
 	out, at, err := p.testSend(ctx, app, stage, one, jar, visitorToken)
 	if method == http.MethodPost && !strings.HasPrefix(path, "/_rx/") {
@@ -305,6 +312,19 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 		}
 	}
 	if err != nil || !in.Follow {
+		// Without follow_redirects the visitor still lands on the page the
+		// redirect names: when that is the page the form was on, load it
+		// to tell whether the save shows.
+		if err == nil && beforeBody != "" && out.Status >= 300 && out.Status < 400 && out.Location != "" {
+			if next, perr := url.Parse(out.Location); perr == nil {
+				base, _ := url.Parse("http://" + at + strings.SplitN(one.path, "?", 2)[0])
+				if h, pth, terr := p.testTarget(app, stage, base.ResolveReference(next).String()); terr == nil && samePage(pth, beforePath) {
+					if back, _, berr := p.testSend(ctx, app, stage, testHop{method: http.MethodGet, host: h, path: pth}, jar, visitorToken); berr == nil && back.Status == http.StatusOK && silentSave(beforeBody, back.Body) {
+						out.PageChecks = append(out.PageChecks, silentSaveCheck)
+					}
+				}
+			}
+		}
 		p.notePayment(app, stage, &out, path)
 		return out, err
 	}
@@ -336,13 +356,34 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 	}
 	// A save the page does not show: the visitor cannot tell it worked
 	// (orders and new shops were saved, and My route looked the same).
-	if beforeBody != "" && len(out.Redirects) > 0 && out.Status == http.StatusOK && samePage(lastPath, beforePath) &&
-		visibleText(beforeBody, len(out.Body)) == visibleText(out.Body, len(out.Body)) {
-		out.PageChecks = append(out.PageChecks, "the form saved, but the page it returns to shows nothing about it: a visitor cannot tell it worked. "+
-			"Redirect with a query such as ?saved=1 and show a short confirmation for it")
+	if beforeBody != "" && len(out.Redirects) > 0 && out.Status == http.StatusOK && samePage(lastPath, beforePath) && silentSave(beforeBody, out.Body) {
+		out.PageChecks = append(out.PageChecks, silentSaveCheck)
 	}
 	p.notePayment(app, stage, &out, path)
 	return out, nil
+}
+
+const silentSaveCheck = "the form saved, but the page it returns to shows nothing about it: a visitor cannot tell it worked. " +
+	"Redirect with a query such as ?saved=1 and show a short confirmation for it"
+
+// silentSave reports whether the page after a form reads the same as before.
+func silentSave(before, after string) bool {
+	return visibleText(before, len(after)) == visibleText(after, len(after))
+}
+
+// hasPage reports whether the preview has a GET page at exactly path.
+func (p *Platform) hasPage(app, path string) bool {
+	st, err := p.loadStage(app, Preview)
+	if err != nil || st == nil || st.def == nil {
+		return false
+	}
+	path = strings.SplitN(path, "?", 2)[0]
+	for _, r := range st.def.Routes {
+		if strings.EqualFold(r.Method, http.MethodGet) && r.Path == path {
+			return true
+		}
+	}
+	return false
 }
 
 // samePage reports whether two paths are the same page, queries aside.
