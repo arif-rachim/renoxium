@@ -8,6 +8,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -412,5 +413,46 @@ func TestScreenshotMaps(t *testing.T) {
 	r, _ = p.ScreenshotPreview(ctx, "maps", platform.ScreenshotInput{Path: "/map"})
 	if strings.Contains(strings.Join(r.BlockedHosts, " "), "google") {
 		t.Fatalf("the Google Maps embed was blocked: %q", r.BlockedHosts)
+	}
+}
+
+// A page script's console.log lines reach browser_log, marked as such and
+// capped, and the page's errors are still there after many log lines.
+func TestBrowserLogCarriesConsoleLog(t *testing.T) {
+	bin := chromium(t)
+	p, err := platform.New(platform.Config{DataDir: t.TempDir(), AppsDomain: "renoxium.test", PublicScheme: "https", Chromium: bin, ChromiumNoSandbox: true}, sandbox.NewGoja())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(p.Close)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "t-console")
+	def := catalog(t)
+	def.Templates["logs"] = `<!doctype html><html><head><title>l</title><meta name="viewport" content="width=device-width"></head><body><p>hi</p>
+<script>console.log("items loaded", 3); console.info("long", "x".repeat(1000));
+for (let i = 0; i < 40; i++) console.log("line " + i);
+console.error("after the logs");</script></body></html>`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/logs", Template: "logs"})
+	if res, err := p.ApplyChange(ctx, "t-console", def); err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	r, err := p.ScreenshotPreview(ctx, "t-console", platform.ScreenshotInput{Path: "/logs"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	logs, long, errs := 0, "", 0
+	for _, l := range r.BrowserLog {
+		switch {
+		case strings.HasPrefix(l, "console.log: ") || strings.HasPrefix(l, "console.info: "):
+			logs++
+			if strings.HasPrefix(l, "console.info: long") {
+				long = l
+			}
+		case l == "console.error: after the logs":
+			errs++
+		}
+	}
+	if !slices.Contains(r.BrowserLog, "console.log: items loaded 3") || logs != 20 || errs != 1 || len(long) > 320 || !strings.HasSuffix(long, "…") {
+		t.Fatalf("browser_log (%d log lines, %d errors): %q", logs, errs, r.BrowserLog)
 	}
 }
