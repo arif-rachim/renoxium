@@ -382,8 +382,12 @@ func TestRefreshTokenRotates(t *testing.T) {
 	if _, errText := call(t, e.mcpSession(second.AccessToken), "list_apps", map[string]any{}); errText != "" {
 		t.Fatal(errText)
 	}
-	// Presenting a rotated-away refresh token means it was copied: it fails,
-	// and every token of that grant is revoked.
+	// Presenting a rotated-away refresh token after the retry grace means it
+	// was copied: it fails, and every token of that grant is revoked. (The
+	// grace itself is tested in accounts.TestTokensLastALongChat.)
+	grace := accounts.RefreshReuseGrace
+	accounts.RefreshReuseGrace = 0
+	t.Cleanup(func() { accounts.RefreshReuseGrace = grace })
 	if r, _ := refresh(first.RefreshToken); r.StatusCode != 400 {
 		t.Fatal("old refresh token still works")
 	}
