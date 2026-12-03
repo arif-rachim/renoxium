@@ -357,9 +357,17 @@ func (s *previewShot) scriptFailed(description, text string, line int) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if len(s.broken) < 5 {
-		s.broken = append(s.broken, fmt.Sprintf("a script on this page failed: %q%s: the page is broken, and the parts that need this script will not work", msg, where))
+	if len(s.broken) >= 5 {
+		return
 	}
+	if strings.Contains(strings.ToLower(msg), "webgl") {
+		// A 3D library that found no WebGL: the test browser's limit when
+		// it has none, not a broken page.
+		s.broken = append(s.broken, fmt.Sprintf("platform: a script failed with a WebGL error (%q%s): WebGL may be missing in this test browser, "+
+			"so a 3D scene is not drawn here; this alone does not mean the page is broken for visitors", msg, where))
+		return
+	}
+	s.broken = append(s.broken, fmt.Sprintf("a script on this page failed: %q%s: the page is broken, and the parts that need this script will not work", msg, where))
 }
 
 func (s *previewShot) take(ctx context.Context, b *browser, target string, w, h int, mobile, full, reduce bool, wait time.Duration) (ScreenshotResult, error) {
@@ -691,13 +699,21 @@ const pageAudit = `((W, H) => {
     } if (hit) break; }
     if (hit) add('overlap', 'text overlaps text: "' + short(texts[i][0].nodeValue) + '" and "' + short(texts[j][0].nodeValue) + '"');
   }
+  // WebGL is drawn in software; where this browser has none, a 3D scene is
+  // missing from the picture only, and is not the app's fault.
+  const gl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+  let dark = false;
   for (const el of document.querySelectorAll('body *')) {
     const r = el.getBoundingClientRect();
     if (r.width * r.height < 0.12 * W * H || r.top > 3 * H) continue;
     const c = rgba(getComputedStyle(el).backgroundColor);
     if (!c || c[3] < 0.9 || lum(c) > 0.03) continue;
     if ((el.innerText || '').trim() || el.querySelector('img,svg,video,canvas,picture,iframe')) continue;
-    add('dark', 'a large empty dark block (' + Math.round(r.width) + 'x' + Math.round(r.height) + 'px, ' + getComputedStyle(el).backgroundColor + ') at ' + where(el) + ': probably a leftover background');
+    dark = true;
+    add('dark', 'a large empty dark block (' + Math.round(r.width) + 'x' + Math.round(r.height) + 'px, ' + getComputedStyle(el).backgroundColor + ') at ' + where(el) + (gl ? ': probably a leftover background' : ': a leftover background, or a 3D scene this test browser cannot draw (see the WebGL note)'));
+  }
+  if (!gl && (dark || document.querySelector('canvas') || [...document.scripts].some((s) => /three|webgl|babylon|pixi/i.test(s.src || '')))) {
+    out.push('platform: this test browser has no WebGL right now, so 3D scenes (WebGL canvases, e.g. Three.js) are not drawn in this screenshot and their scripts may fail with a WebGL error here; this is the test browser, not the app. Visitors\' browsers draw them');
   }
   for (const [k, n] of Object.entries(per)) if (n > 4) out.push('... and ' + (n - 4) + ' more of the same (' + k + ')');
   return JSON.stringify(out);
@@ -1025,8 +1041,14 @@ func spawnChromium(ctx context.Context, chromium string, noSandbox bool) (*chrom
 	for _, h := range screenshotCDNs {
 		rules += ", EXCLUDE " + h
 	}
+	// WebGL (3D scenes, e.g. Three.js) is drawn by SwiftShader, Chromium's
+	// software renderer, in the sandboxed GPU process: no GPU is touched
+	// (--disable-gpu), and the sandbox stays on. Newer Chromium versions no
+	// longer fall back to it by themselves, hence the explicit opt-in;
+	// without it a 3D scene was an empty block in every shot.
 	args := []string{"--headless=new", "--remote-debugging-pipe", "--user-data-dir=" + dir,
-		"--no-first-run", "--no-default-browser-check", "--disable-gpu", "--disable-extensions", "--disable-sync",
+		"--no-first-run", "--no-default-browser-check", "--disable-gpu", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+		"--disable-extensions", "--disable-sync",
 		"--disable-background-networking", "--disable-component-update", "--disable-default-apps", "--mute-audio",
 		"--hide-scrollbars", "--force-color-profile=srgb", "--disable-dev-shm-usage",
 		"--host-resolver-rules=" + rules, "--disable-features=Translate,MediaRouter,OptimizationHints", "about:blank"}
