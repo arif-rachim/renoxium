@@ -372,6 +372,9 @@ func (p *Platform) runScript(ctx context.Context, st *stage, what, src string, r
 		p.meterMax(st.app, st.name, mPeakScripts, int64(mine))
 		p.meterMax(PlatformRow, "", mPeakScripts, int64(all))
 	}
+	if req.Zone == "" {
+		req.Zone = zoneOf(st.def)
+	}
 	resp, err := p.sb.Run(sandbox.WithStats(ctx, stats), src, req, host)
 	if held {
 		p.meter.unhold(k)

@@ -884,25 +884,36 @@ func (p *Platform) localTimes(app string, events []applog.Event) {
 func (p *Platform) appLocation(app string) *time.Location {
 	name := "Asia/Dubai"
 	if def, _, err := p.Definition(app, 0); err == nil && def != nil {
-		if def.Brand != nil && len(def.Seed[def.Brand.Table]) > 0 {
-			for _, k := range []string{"timezone", "time_zone"} {
-				if v, ok := def.Seed[def.Brand.Table][0][k].(string); ok && v != "" {
-					name = v
-				}
-			}
-		}
-		for _, j := range def.Jobs {
-			if j.Timezone != "" {
-				name = j.Timezone
-				break
-			}
-		}
+		name = zoneOf(def)
 	}
 	loc, err := time.LoadLocation(name)
 	if err != nil {
 		loc, _ = time.LoadLocation("Asia/Dubai")
 	}
 	return loc
+}
+
+// zoneOf is the name of a definition's time zone, as appLocation reads it;
+// scripts get it for dates.*.
+func zoneOf(def *appdef.App) string {
+	name := "Asia/Dubai"
+	if def == nil {
+		return name
+	}
+	if def.Brand != nil && len(def.Seed[def.Brand.Table]) > 0 {
+		for _, k := range []string{"timezone", "time_zone"} {
+			if v, ok := def.Seed[def.Brand.Table][0][k].(string); ok && v != "" {
+				name = v
+			}
+		}
+	}
+	for _, j := range def.Jobs {
+		if j.Timezone != "" {
+			name = j.Timezone
+			break
+		}
+	}
+	return name
 }
 
 func (p *Platform) log(app string) (*applog.Log, error) {

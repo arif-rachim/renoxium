@@ -52,6 +52,9 @@ type Request struct {
 	// Origin is the app's own address, e.g. https://shop.renoxium.app, for
 	// links in emails.
 	Origin string `json:"origin,omitempty"`
+	// Zone is the app's IANA time zone for dates.*; DefaultZone when empty.
+	// Scripts read it as dates.zone.
+	Zone string `json:"zone,omitempty"`
 }
 
 // Visitor is a signed-in visitor of an app.
@@ -155,6 +158,7 @@ func (g *Goja) CheckLib(lib []Lib, src string) error {
 		defer g.Watch(func(reason string) { vm.Interrupt(reason) })()
 	}
 	installCrypto(vm)
+	installDates(vm, "")
 	if err := g.runLib(vm, lib, true); err != nil {
 		return err
 	}
@@ -268,6 +272,7 @@ func (g *Goja) run(ctx context.Context, lib []Lib, src string, req Request, host
 	}
 	vm.Set("console", console)
 	installCrypto(vm)
+	installDates(vm, req.Zone)
 
 	if err := g.runLib(vm, lib, false); err != nil {
 		return Response{}, err
