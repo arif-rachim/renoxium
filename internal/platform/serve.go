@@ -439,11 +439,23 @@ func injectTelemetry(page []byte, rid string) ([]byte, bool) {
 		return page, false // a fragment, not a full document
 	}
 	at += len("<head>")
-	snippet := strings.Replace(telemetryJS, "__RID__", template.JSEscapeString(rid), 1)
+	snippet := headSnippet(rid)
 	out := make([]byte, 0, len(page)+len(snippet))
 	out = append(out, page[:at]...)
 	out = append(out, snippet...)
 	return append(out, page[at:]...), true
+}
+
+// baseStyle comes first in every full page's <head>: the hidden attribute
+// hides an element even when the app's CSS gives it a display (a
+// .card{display:block} rule kept every hidden card on screen). The app's
+// own rules come later and win everywhere else.
+const baseStyle = `<style>[hidden]{display:none!important}</style>`
+
+// headSnippet is what the platform puts right after <head>: the base style
+// and the telemetry script.
+func headSnippet(rid string) string {
+	return baseStyle + strings.Replace(telemetryJS, "__RID__", template.JSEscapeString(rid), 1)
 }
 
 // telemetryJS reports browser errors to /_rx/log. It is small on purpose.

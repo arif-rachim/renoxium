@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"html/template"
 	"mime"
 	"mime/multipart"
 	"net/http"
@@ -492,7 +491,7 @@ func (p *Platform) testSend(ctx context.Context, app, stage string, hop testHop,
 	out := TestResponse{Status: w.Code, ContentType: w.Header().Get("Content-Type"), Location: w.Header().Get("Location"), RequestID: rid}
 	text := w.Body.String()
 	if rid != "" {
-		text = strings.Replace(text, strings.Replace(telemetryJS, "__RID__", template.JSEscapeString(rid), 1), "", 1)
+		text = strings.Replace(text, headSnippet(rid), "", 1)
 	}
 	if !utf8.ValidString(text) {
 		text = fmt.Sprintf("(%d bytes of binary content)", w.Body.Len())
