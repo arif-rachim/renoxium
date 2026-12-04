@@ -94,9 +94,7 @@ App definition:
   table (or set "group_table"). Only date is required.
 - templates: Go html/template sources. Any HTML, CSS and browser JavaScript is allowed. Include templates in each other with {{template "name" .}}.
   Full pages must contain <head>. Compare numbers with eq, e.g. {{if eq .done 1}}.
-  Page details (the hidden attribute, data attributes, links with ?lang=, number inputs): reference part "pages".
-  Inside {{range .items}} the dot is each item, so {{.key}} reads the item's key: write {{$.key}} for a top-level key, and keep an
-  outer item before a nested range with {{range .items}}{{$item := .}}{{range .lots}}{{$item.name}}{{end}}{{end}}.
+  Page details (outer values inside {{range}}, the hidden attribute, data attributes, links with ?lang=, number inputs): reference part "pages".
 - scripts: server JavaScript defining function handle(req).
 - lib: {"<name>": "<javascript>"}: put helpers shared by several scripts in lib instead of repeating them in every script.
   Lib entries are evaluated in name order before every script, job, tool and hook, so their functions and constants are
@@ -131,6 +129,8 @@ Exact data types in scripts:
   instead of {text}, which shows bare text. 502 and 504 are served as 503, so the page reaches visitors (Cloudflare replaces 502 and 504 pages).
 
 Pages and links (details of templates):
+- Inside {{range .items}} the dot is each item, so {{.key}} reads the item's key: write {{$.key}} for a top-level key, and keep an
+  outer item before a nested range with {{range .items}}{{$item := .}}{{range .lots}}{{$item.name}}{{end}}{{end}}.
 - Every full page gets [hidden]{display:none!important} first in <head>, so the hidden attribute hides an element whatever its CSS display.
 - Server values for browser JavaScript go in data attributes (<div id="cart" data-total="{{.total}}">, then el.dataset.total),
   not in JSON-quoted strings inside an inline script or a URL.
