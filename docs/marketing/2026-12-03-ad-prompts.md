@@ -76,7 +76,7 @@ PRODUCT FACTS (use only these, never add numbers or features):
 - Prices in AED with 5% VAT, English and Arabic (right-to-left), cash on delivery, card payments
   straight to the owner's own Stripe account.
 - No credits: the owner can ask for as many changes as they like; nothing is counted or charged per request.
-- A static site is free. A shop has no monthly fee: Renoxium takes 2% of card payments only;
+- A simple site is free. A shop has no monthly fee: Renoxium takes 2% of card payments only;
   cash on delivery costs nothing. An app for running the business (queue, CRM, staff) is AED 99 a month.
 - Nothing goes live until the owner checks the private preview and confirms.
 - Website: renoxium.com

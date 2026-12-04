@@ -147,7 +147,7 @@ testing a full payment in the sandbox, and create the live webhook the same way.
 
 ### Renoxium billing: cards on file, shops, work apps and grants (optional)
 
-Each app is paid for by what it does. A static site is free. A shop pays a 2% Renoxium fee on its card
+Each app is paid for by what it does. A simple site is free. A shop pays a 2% Renoxium fee on its card
 payments (taken by Stripe as an application fee). A work app has its own AED 99 monthly subscription on the
 Renoxium platform's own Stripe account, bought on the app's Plan page; when it ends, the app is paused. An
 account is free (3 apps) until its owner saves a card at `/billing` (Stripe Checkout in setup mode, nothing is

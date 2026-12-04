@@ -202,9 +202,9 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 {{template "nav" "home"}}
 <main id="main">
 <section class="hero" aria-labelledby="hero-h"><div class="wrap">
-<div class="sign"><h1 id="hero-h" class="en">Orders, bookings and payments in one place, from your website to your customers' AI assistants.</h1><span class="rule" aria-hidden="true"></span><p class="ar" lang="ar" dir="rtl">الطلبات والحجوزات والمدفوعات في مكان واحد، من موقعك إلى مساعدي الذكاء الاصطناعي لدى عملائك.</p></div>
-<p class="how-it">Describe your business to ChatGPT or Claude. Renoxium builds your website and connects it to AI assistants, so customers can find you, book and pay. Every order lands in one panel, and you get a WhatsApp message for each.</p>
-<p class="paidfirst"><strong>You get paid first. Then we do.</strong> A shop has no monthly fee: Renoxium takes {{.Fee}}% only when a customer pays you by card. Cash on delivery costs you nothing, and there are no credits to buy.</p>
+<div class="sign"><h1 id="hero-h" class="en">You get paid first. Then we do.</h1><span class="rule" aria-hidden="true"></span><p class="ar" lang="ar" dir="rtl">يدفع لك عميلك أولاً، ثم تدفع لنا.</p></div>
+<p class="how-it">Tell ChatGPT or Claude about your business, and Renoxium makes your shop or booking website. Customers order, book and pay on it, and you get a WhatsApp message for every order.</p>
+<p class="paidfirst">A shop has no monthly fee: Renoxium takes {{.Fee}}% only when a customer pays you by card. Cash on delivery costs you nothing, and there are no credits to buy.</p>
 <div class="cta"><a class="btn" href="/signup">Create your account</a><a class="btn line" href="/templates">Try a demo</a></div>
 <div class="ways">{{range .Paths}}<section class="way" id="{{.ID}}" aria-labelledby="{{.ID}}-h" data-r>
 <img class="shot" src="{{.Screen.Src}}" width="{{.Screen.W}}" height="{{.Screen.H}}" alt="{{.Screen.Alt}}">
@@ -218,7 +218,7 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <ol class="steps" data-w>
 <li><div><h3>Connect Renoxium</h3><p>Add Renoxium to ChatGPT or Claude once and sign in. The <a href="/connect">connect page</a> shows the steps.</p></div></li>
 <li><div><h3>Describe your business</h3><p>Your name, what you sell or book, prices, delivery areas or opening hours, in English or Arabic. The assistant builds the site and tests every page.</p></div></li>
-<li><div><h3>Check the preview and publish</h3><p>Open the private preview on your phone. When you are happy, press Publish. Connect Stripe to take cards.</p></div></li>
+<li><div><h3>Check it, then go live</h3><p>Open a private copy of your site on your phone; only you can see it. When you are happy, press Publish and it is online. To take cards, connect Stripe, the card payment service.</p></div></li>
 </ol></div>
 <figure class="rec"><video poster="{{.Rec.Poster}}" width="540" height="720" autoplay muted loop playsinline preload="none" data-rec="{{.Rec.Describe}} 1 {{.Rec.Change}} 1 {{.Rec.Publish}} 2 {{.Rec.Connect}} 0" aria-label="Screen recording: one message to ChatGPT builds a salon booking site with Renoxium, a change by chat, then publishing"></video>
 <figcaption>A real recording of ChatGPT (free plan) with Renoxium connected, building a test salon site. Waiting is sped up and marked.</figcaption></figure>
@@ -278,13 +278,13 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 
 <section class="block" aria-labelledby="has-h"><div class="wrap">
 <div data-r><h2 id="has-h">What every shop and work app has</h2>
-<p class="sub">A free static site is pages and photos. A shop or a work app comes with all of the below; card payments, deposits and card refunds come with a shop.</p></div>
+<p class="sub">A free simple site is just pages and photos. A shop or a work app comes with everything below; card payments, deposits and card refunds come with a shop.</p></div>
 <div class="groups">
 <section class="group" data-r><h3>Your customers</h3>
 <div class="spec" aria-hidden="true"><div class="row"><span>Sara A. · code sent on WhatsApp</span><span class="tag">Signed in</span></div><div class="row"><span class="dim">Order 208, cash on delivery</span><span class="num dim">AED 120.00</span></div></div>
 <dl><div><dt>Customer sign-in</dt><dd>By email or a code sent on WhatsApp. Customers see their own orders, bookings or records.</dd></div>
 <div><dt>Forms and bookings</dt><dd>Customers book a time, join a queue or send a form, and it lands in your panel.</dd></div>
-<div><dt>Cash or transfer</dt><dd>Take cash on delivery, at the venue or by bank transfer. Works without Stripe.</dd></div></dl></section>
+<div><dt>Cash or transfer</dt><dd>Take cash on delivery, at the venue or by bank transfer. No card payment account needed.</dd></div></dl></section>
 <section class="group" data-r><h3>Run the day</h3>
 <div class="spec" aria-hidden="true"><div class="lanes"><div><b>Layla</b><span>10:00 Colour</span><span>13:30 Haircut</span></div><div><b>Maryam</b><span class="gap">.</span><span>12:00 Manicure</span></div><div><b>Priya</b><span>11:00 Facial</span><span>15:00 Haircut</span></div></div></div>
 <dl><div><dt>Admin panel</dt><dd>Your products, orders, bookings, customers or records, on any phone.</dd></div>
@@ -295,22 +295,22 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <div class="spec" aria-hidden="true"><div class="bi"><span>AED 250.00</span> <span lang="ar" dir="rtl">250.00 د.إ</span></div><div class="row dim"><span>Includes 5% VAT</span><span lang="ar" dir="rtl">شامل ضريبة القيمة المضافة 5%</span></div></div>
 <dl><div><dt>AED with 5% VAT</dt><dd>Prices in dirhams, and tax invoices for what you sell once you add your TRN.</dd></div>
 <div><dt>English and Arabic</dt><dd>Right-to-left layout in Arabic, switched with one tap.</dd></div>
-<div><dt>Your own domain</dt><dd>www.yourname.ae instead of a Renoxium address.</dd></div></dl></section>
+<div><dt>Your own web address</dt><dd>www.yourname.ae instead of a Renoxium address.</dd></div></dl></section>
 <section class="group" data-r><h3>You stay in control</h3>
-<div class="spec" aria-hidden="true"><div class="flow"><span class="tag">Preview</span><i></i><span class="tag">You press Publish</span><i></i><span class="tag">Version 12 live</span></div><div class="row dim"><span>Backup taken before publishing</span><span>Roll back to version 11</span></div></div>
+<div class="spec" aria-hidden="true"><div class="flow"><span class="tag">Private copy</span><i></i><span class="tag">You press Publish</span><i></i><span class="tag">Version 12 live</span></div><div class="row dim"><span>Backup taken before it goes live</span><span>Roll back to version 11</span></div></div>
 <dl><div><dt>No credits</dt><dd>Change your site as often as you like. Nothing is counted or charged per request.</dd></div>
-<div><dt>Preview first</dt><dd>Nothing goes live until you press Publish, and you can roll back to an earlier version.</dd></div>
-<div><dt>Backups</dt><dd>Your live data is backed up before every publish.</dd></div>
+<div><dt>Check before it goes live</dt><dd>Nothing goes online until you press Publish, and you can go back to an earlier version.</dd></div>
+<div><dt>Backups</dt><dd>Your orders and records are saved before every new version goes live.</dd></div>
 <div><dt>Your data</dt><dd>Download everything your site holds at any time, or delete it.</dd></div></dl></section>
 </div></div></section>
 
 <section class="block workapp" id="work" aria-labelledby="work-h"><div class="wrap">
 <div data-r><h2 id="work-h">Not selling online? Run your work on it</h2>
-<p class="sub">A clinic queue, staff attendance, a simple CRM, a members' portal: describe it to your assistant the same way, and it builds the app around how you work.</p></div>
+<p class="sub">A clinic queue, staff attendance, a customer list, a members' portal: describe it to your assistant the same way, and it builds the app around how you work.</p></div>
 <ul class="uses">
 <li data-r><h3>Clinic queue</h3><p>Patients take a number on their phone and see when it is their turn. The front desk calls the next one.</p></li>
 <li data-r><h3>Staff attendance</h3><p>Staff check in and out on their phone. You see who is in today and each person's hours for the month.</p></li>
-<li data-r><h3>Simple CRM</h3><p>Every customer, call and follow-up in one list, with an email when a follow-up is due.</p></li>
+<li data-r><h3>Customer list</h3><p>Every customer, call and follow-up in one list, with an email when a follow-up is due.</p></li>
 <li data-r><h3>Members' portal</h3><p>Members sign in to see their membership, when it renews and your notices.</p></li>
 </ul>
 <div class="wkprice" data-r><p><strong>A work app: AED {{.WorkPrice}} a month per app, {{.WorkUsers}} staff included.</strong> Each one more is AED {{.SeatPrice}} a month. Nothing is charged on what your customers pay you.</p><a class="btn line" href="/templates#clinic-queue-uae">Try the clinic queue</a></div>
@@ -323,16 +323,16 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <li><strong>Public from day one.</strong> Publish and anyone can open your site, not only people you invite.</li>
 <li><strong>No Renoxium branding.</strong> Your site carries your name only, on every plan.</li></ul>
 <div class="prices" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))">
-<div class="plan" data-r><h3>Static site</h3><p class="for">A profile, a menu or a portfolio</p><p class="amount">Free</p><ul><li>Pages and photos</li><li>At yourname.renoxium.app</li><li>No database, sign-in or server code</li></ul><a class="btn line" href="/signup">Create your account</a></div>
-<div class="plan pick" data-r><h3>Shop</h3><p class="for">An app that takes money from its customers</p><p class="amount">AED 0 <span>+ {{.Fee}}% of card payments</span></p><ul><li>Orders, bookings, an admin panel and customer sign-in</li><li>On AED 1,000 of card sales Renoxium takes AED {{.FeeOn1k}}; with no card sales, nothing</li><li>Your own domain, {{.ShopStaff}} staff</li></ul><a class="btn" href="/signup">Create your account</a></div>
-<div class="plan" data-r><h3>Work app</h3><p class="for">A CRM, a queue, staff attendance, a members' portal</p><p class="amount">AED {{.WorkPrice}} <span>an app, a month</span></p><ul><li>For an app that does not charge its customers</li><li>Also for a shop paid only in cash or by bank transfer</li><li>Your own domain, {{.WorkUsers}} staff included; each one more AED {{.SeatPrice}} a month</li></ul><a class="btn line" href="/signup">Create your account</a></div>
+<div class="plan" data-r><h3>Simple site</h3><p class="for">A profile, a menu or a portfolio</p><p class="amount">Free</p><ul><li>Pages and photos</li><li>At yourname.renoxium.app</li><li>No orders, payments or customer sign-in</li></ul><a class="btn line" href="/signup">Create your account</a></div>
+<div class="plan pick" data-r><h3>Shop</h3><p class="for">An app that takes money from its customers</p><p class="amount">AED 0 <span>+ {{.Fee}}% of card payments</span></p><ul><li>Orders, bookings, an admin panel and customer sign-in</li><li>On AED 1,000 of card sales Renoxium takes AED {{.FeeOn1k}}; with no card sales, nothing</li><li>Your own web address, {{.ShopStaff}} staff</li></ul><a class="btn" href="/signup">Create your account</a></div>
+<div class="plan" data-r><h3>Work app</h3><p class="for">A customer list, a queue, staff attendance, a members' portal</p><p class="amount">AED {{.WorkPrice}} <span>an app, a month</span></p><ul><li>For an app that does not charge its customers</li><li>Also for a shop paid only in cash or by bank transfer</li><li>Your own web address, {{.WorkUsers}} staff included; each one more AED {{.SeatPrice}} a month</li></ul><a class="btn line" href="/signup">Create your account</a></div>
 <div class="plan" data-r><h3>Larger businesses</h3><p class="for">Many staff, branches or brands</p><p class="amount">By agreement</p><ul><li>A price agreed with Renoxium</li><li>Higher limits where you need them</li></ul><a class="btn line" href="/support">Contact Renoxium</a></div>
 </div>
 <p class="note" id="app-limit"><strong>Up to 3 apps on a free account; save a card for up to 50. Saving a card charges nothing.</strong></p>
-<p class="note">Stripe charges its own card fees to your Stripe account on every plan. You build with your own ChatGPT or Claude account; Claude's free plan is enough.</p></div></section>
+<p class="note">Card payments go through Stripe, which charges its own small fee on each one. You build with your own ChatGPT or Claude account; Claude's free plan is enough.</p></div></section>
 
 <section class="block" aria-labelledby="faq-h"><div class="wrap"><h2 id="faq-h" data-r>Questions owners ask</h2><div class="faq" data-r>
-<details><summary>Do I need to know anything technical?</summary><p>No. You describe your business in your own words, in English or Arabic. The assistant does the building and testing, and you check the result in a preview before it goes live.</p></details>
+<details><summary>Do I need to know anything technical?</summary><p>No. You describe your business in your own words, in English or Arabic. The assistant does the building and testing, and you check a private copy of your site before it goes live.</p></details>
 <details><summary>Which AI assistant do I need?</summary><p>ChatGPT or Claude, with your own account. Claude's free plan is enough: it lets you add one connector, and that can be Renoxium. In ChatGPT, adding Renoxium by its address needs developer mode, which ChatGPT has on its paid plans. You add Renoxium once; the <a href="/connect">connect page</a> shows the steps.</p></details>
 <details><summary>How many apps can I have?</summary><p>Up to 3 on a free account. Save a card on your Plan and billing page for up to 50: saving a card charges nothing, and each app is still paid for as Pricing shows. If you remove the card later, your apps keep running; you just cannot add a new one beyond 3.</p></details>
 <details><summary>Are there credits, or a limit on changes?</summary><p>No. Renoxium has no credits. Ask your assistant to build, change and test your site as often as you like, on every plan. What you pay depends on what each app does: see Pricing.</p></details>
@@ -340,7 +340,7 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <details><summary>Can my customers use ChatGPT or Claude to order?</summary><p>They can add your business to ChatGPT or Claude and ask about your products, prices and free times. To book or pay, the assistant sends them to the right page of your site.</p></details>
 <details><summary>What if the assistant makes a mistake?</summary><p>Changes always go to a private preview first, and only you can publish. If something slips through, roll back to an earlier version from your panel; live data is backed up before every publish.</p></details>
 <details><summary>Do I need Stripe?</summary><p>For a shop, yes: card payments go straight to your own Stripe account, and Renoxium takes {{.Fee}}% of each. A shop paid only in cash or by bank transfer needs no Stripe and is a work app, AED {{.WorkPrice}} a month.</p></details>
-<details><summary>Can I use my own domain?</summary><p>Yes, for shops and work apps, for example www.yourshop.ae. A free static site lives at yourname.renoxium.app.</p></details>
+<details><summary>Can I use my own domain?</summary><p>Yes, for shops and work apps, for example www.yourshop.ae. A free simple site lives at yourname.renoxium.app.</p></details>
 <details><summary>Who owns the customers and orders?</summary><p>You do. Download everything your site holds at any time, or delete your account and all of its data.</p></details>
 </div></div></section>
 
@@ -564,9 +564,9 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <a class="wide" href="/templates">القوالب</a><a class="wide" href="#pricing">الأسعار</a><a class="wide" href="/connect">الربط</a><a href="/" lang="en" dir="ltr">English</a><a href="/login">تسجيل الدخول</a><a class="btn sm" href="/signup">إنشاء حساب</a></div></nav></header>
 <main id="main">
 <section class="hero" aria-labelledby="hero-h"><div class="wrap">
-<div class="sign"><h1 id="hero-h" class="ar">الطلبات والحجوزات والمدفوعات في مكان واحد، من موقعك إلى مساعدي الذكاء الاصطناعي لدى عملائك.</h1><span class="rule" aria-hidden="true"></span><p class="en" lang="en" dir="ltr">Orders, bookings and payments in one place, from your website to your customers' AI assistants.</p></div>
-<p class="how-it">صِف نشاطك التجاري لـ ChatGPT أو Claude. يبني Renoxium موقعك ويربطه بمساعدي الذكاء الاصطناعي، ليجدك العملاء ويحجزوا ويدفعوا. كل طلب يصل إلى لوحة واحدة، وتصلك رسالة واتساب عن كل طلب.</p>
-<p class="paidfirst"><strong>يدفع لك عميلك أولاً، ثم تدفع لنا.</strong> لا رسوم شهرية على المتجر: يأخذ Renoxium نسبة {{.Fee}}% فقط عندما يدفع لك العميل بالبطاقة. والدفع عند الاستلام بلا أي رسوم، ولا توجد أرصدة لتشتريها.</p>
+<div class="sign"><h1 id="hero-h" class="ar">يدفع لك عميلك أولاً، ثم تدفع لنا.</h1><span class="rule" aria-hidden="true"></span><p class="en" lang="en" dir="ltr">You get paid first. Then we do.</p></div>
+<p class="how-it">أخبر ChatGPT أو Claude عن نشاطك، ويصنع لك Renoxium متجرك أو موقع حجوزاتك. يطلب العملاء ويحجزون ويدفعون عليه، وتصلك رسالة واتساب عن كل طلب.</p>
+<p class="paidfirst">لا رسوم شهرية على المتجر: يأخذ Renoxium نسبة {{.Fee}}% فقط عندما يدفع لك العميل بالبطاقة. والدفع عند الاستلام بلا أي رسوم، ولا توجد أرصدة لتشتريها.</p>
 <div class="cta"><a class="btn" href="/signup">أنشئ حسابك</a><a class="btn line" href="/templates">جرّب نسخة تجريبية</a></div>
 <div class="ways">{{range .Paths}}<section class="way" id="{{.ID}}" aria-labelledby="{{.ID}}-h" data-r>
 <img class="shot" src="{{.Screen.Src}}" width="{{.Screen.W}}" height="{{.Screen.H}}" alt="{{.Screen.Alt}}">
@@ -580,7 +580,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <ol class="steps" data-w>
 <li><div><h3>اربط Renoxium</h3><p>أضف Renoxium إلى ChatGPT أو Claude مرة واحدة وسجّل الدخول. <a href="/connect">صفحة الربط</a> تشرح الخطوات.</p></div></li>
 <li><div><h3>صِف نشاطك</h3><p>اسمك، وما تبيعه أو تحجزه، والأسعار، ومناطق التوصيل أو ساعات العمل، بالعربية أو الإنجليزية. يبني المساعد الموقع ويختبر كل صفحة.</p></div></li>
-<li><div><h3>راجع المعاينة وانشر</h3><p>افتح المعاينة الخاصة على هاتفك. عندما يعجبك الموقع اضغط «نشر». اربط Stripe لقبول البطاقات.</p></div></li>
+<li><div><h3>راجع موقعك ثم أطلقه</h3><p>افتح نسخة خاصة من موقعك على هاتفك، لا يراها أحد غيرك. عندما يعجبك اضغط «نشر» فيصبح متاحاً للجميع. ولقبول البطاقات اربط Stripe، خدمة الدفع بالبطاقة.</p></div></li>
 </ol></div>
 <figure class="rec"><video poster="{{.Rec.Poster}}" width="540" height="720" autoplay muted loop playsinline preload="none" data-rec="{{.Rec.Describe}} 1 {{.Rec.Change}} 1 {{.Rec.Publish}} 2 {{.Rec.Connect}} 0" aria-label="تسجيل شاشة: رسالة واحدة إلى ChatGPT تبني موقع حجوزات لصالون عبر Renoxium، ثم تعديل بالمحادثة، ثم النشر"></video>
 <figcaption>تسجيل حقيقي لـ ChatGPT (الخطة المجانية) بعد ربط Renoxium، يبني موقعاً تجريبياً لصالون. واجهة ChatGPT بالإنجليزية، ووقت الانتظار مُسرَّع ومُعلَّم.</figcaption></figure>
@@ -640,13 +640,13 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 
 <section class="block" aria-labelledby="has-h"><div class="wrap">
 <div data-r><h2 id="has-h">ما يتضمنه كل متجر وكل تطبيق عمل</h2>
-<p class="sub">الموقع الثابت المجاني صفحات وصور فقط. أما المتجر وتطبيق العمل فيأتيان بكل ما يلي، والدفع بالبطاقة والعربون واسترداد مبالغ البطاقة خاصة بالمتجر.</p></div>
+<p class="sub">الموقع البسيط المجاني صفحات وصور فقط. أما المتجر وتطبيق العمل فيأتيان بكل ما يلي، والدفع بالبطاقة والعربون واسترداد مبالغ البطاقة خاصة بالمتجر.</p></div>
 <div class="groups">
 <section class="group" data-r><h3>عملاؤك</h3>
 <div class="spec" aria-hidden="true"><div class="row"><span>سارة أ. · رمز على واتساب</span><span class="tag">سجّلت الدخول</span></div><div class="row"><span class="dim">الطلب 208، الدفع عند الاستلام</span><span class="num dim">120.00 د.إ</span></div></div>
 <dl><div><dt>تسجيل دخول العملاء</dt><dd>بالبريد الإلكتروني أو برمز يصل على واتساب. يرى كل عميل طلباته أو حجوزاته أو سجلاته.</dd></div>
 <div><dt>النماذج والحجوزات</dt><dd>يحجز العملاء موعداً أو ينضمون إلى الطابور أو يرسلون نموذجاً، فيصل إلى لوحتك.</dd></div>
-<div><dt>نقداً أو بالتحويل</dt><dd>استلم المال عند التوصيل أو في المكان أو بتحويل بنكي. يعمل دون Stripe.</dd></div></dl></section>
+<div><dt>نقداً أو بالتحويل</dt><dd>استلم المال عند التوصيل أو في المكان أو بتحويل بنكي. لا تحتاج إلى حساب للدفع بالبطاقة.</dd></div></dl></section>
 <section class="group" data-r><h3>إدارة اليوم</h3>
 <div class="spec" aria-hidden="true"><div class="lanes"><div><b>ليلى</b><span>10:00 صبغة</span><span>13:30 قص شعر</span></div><div><b>مريم</b><span class="gap">.</span><span>12:00 مانيكير</span></div><div><b>بريا</b><span>11:00 عناية بالبشرة</span><span>15:00 قص شعر</span></div></div></div>
 <dl><div><dt>لوحة التحكم</dt><dd>منتجاتك أو طلباتك أو حجوزاتك أو عملاؤك أو سجلاتك، من أي هاتف.</dd></div>
@@ -657,12 +657,12 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <div class="spec" aria-hidden="true"><div class="bi"><span>250.00 د.إ</span><span lang="en" dir="ltr">AED 250.00</span></div><div class="row dim"><span>شامل ضريبة القيمة المضافة 5%</span><span lang="en" dir="ltr">Includes 5% VAT</span></div></div>
 <dl><div><dt>الدرهم مع ضريبة 5%</dt><dd>الأسعار بالدرهم، وفواتير ضريبية لما تبيعه بعد إضافة رقم التسجيل الضريبي.</dd></div>
 <div><dt>العربية والإنجليزية</dt><dd>تخطيط من اليمين إلى اليسار بالعربية، والتبديل بنقرة واحدة.</dd></div>
-<div><dt>نطاقك الخاص</dt><dd><span dir="ltr">www.yourname.ae</span> بدلاً من عنوان على Renoxium.</dd></div></dl></section>
+<div><dt>عنوان موقعك الخاص</dt><dd><span dir="ltr">www.yourname.ae</span> بدلاً من عنوان على Renoxium.</dd></div></dl></section>
 <section class="group" data-r><h3>التحكم بيدك</h3>
-<div class="spec" aria-hidden="true"><div class="flow"><span class="tag">معاينة</span><i></i><span class="tag">تضغط «نشر»</span><i></i><span class="tag">الإصدار 12 منشور</span></div><div class="row dim"><span>نسخة احتياطية قبل النشر</span><span>العودة إلى الإصدار 11</span></div></div>
+<div class="spec" aria-hidden="true"><div class="flow"><span class="tag">نسخة خاصة</span><i></i><span class="tag">تضغط «نشر»</span><i></i><span class="tag">الإصدار 12 منشور</span></div><div class="row dim"><span>نسخة احتياطية قبل النشر</span><span>العودة إلى الإصدار 11</span></div></div>
 <dl><div><dt>بلا أرصدة</dt><dd>عدّل موقعك بقدر ما تشاء. لا يُحسب شيء ولا يُدفع شيء عن كل طلب.</dd></div>
-<div><dt>المعاينة أولاً</dt><dd>لا يُنشر شيء حتى تضغط «نشر»، ويمكنك العودة إلى إصدار سابق.</dd></div>
-<div><dt>النسخ الاحتياطية</dt><dd>تُحفظ نسخة احتياطية من بياناتك قبل كل نشر.</dd></div>
+<div><dt>تراجع قبل الإطلاق</dt><dd>لا يظهر شيء للناس حتى تضغط «نشر»، ويمكنك العودة إلى إصدار سابق.</dd></div>
+<div><dt>النسخ الاحتياطية</dt><dd>تُحفظ طلباتك وسجلاتك قبل إطلاق كل إصدار جديد.</dd></div>
 <div><dt>بياناتك</dt><dd>نزّل كل ما يحتويه موقعك في أي وقت، أو احذفه.</dd></div></dl></section>
 </div></div></section>
 
@@ -685,16 +685,16 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <li><strong>متاح للجميع من اليوم الأول.</strong> انشر موقعك ويستطيع أي شخص فتحه، لا من تدعوهم فقط.</li>
 <li><strong>بلا علامة Renoxium.</strong> يحمل موقعك اسمك وحدك، في كل الخطط.</li></ul>
 <div class="prices" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))">
-<div class="plan" data-r><h3>موقع ثابت</h3><p class="for">تعريف بنشاطك أو قائمة طعام أو معرض أعمال</p><p class="amount">مجاناً</p><ul><li>صفحات وصور</li><li>على <span dir="ltr">yourname.renoxium.app</span></li><li>بلا قاعدة بيانات أو تسجيل دخول أو برمجة خادم</li></ul><a class="btn line" href="/signup">أنشئ حسابك</a></div>
-<div class="plan pick" data-r><h3>متجر</h3><p class="for">تطبيق يتقاضى المال من عملائه</p><p class="amount">0 درهم <span>+ {{.Fee}}% من مدفوعات البطاقة</span></p><ul><li>طلبات وحجوزات ولوحة تحكم وتسجيل دخول للعملاء</li><li>عن كل 1,000 درهم مبيعات بالبطاقة يأخذ Renoxium {{.FeeOn1k}} درهماً، وبلا مبيعات بالبطاقة لا يأخذ شيئاً</li><li>نطاقك الخاص، و{{.ShopStaff}} موظفين</li></ul><a class="btn" href="/signup">أنشئ حسابك</a></div>
-<div class="plan" data-r><h3>تطبيق عمل</h3><p class="for">إدارة العملاء أو طابور انتظار أو حضور الموظفين أو بوابة أعضاء</p><p class="amount">{{.WorkPrice}} درهماً <span>للتطبيق شهرياً</span></p><ul><li>لتطبيق لا يتقاضى المال من عملائه</li><li>وكذلك لمتجر يُدفع له نقداً أو بالتحويل فقط</li><li>نطاقك الخاص، و{{.WorkUsers}} موظفين ضمن السعر، وكل موظف إضافي بـ {{.SeatPrice}} درهماً شهرياً</li></ul><a class="btn line" href="/signup">أنشئ حسابك</a></div>
+<div class="plan" data-r><h3>موقع بسيط</h3><p class="for">تعريف بنشاطك أو قائمة طعام أو معرض أعمال</p><p class="amount">مجاناً</p><ul><li>صفحات وصور</li><li>على <span dir="ltr">yourname.renoxium.app</span></li><li>بلا طلبات أو مدفوعات أو تسجيل دخول للعملاء</li></ul><a class="btn line" href="/signup">أنشئ حسابك</a></div>
+<div class="plan pick" data-r><h3>متجر</h3><p class="for">تطبيق يتقاضى المال من عملائه</p><p class="amount">0 درهم <span>+ {{.Fee}}% من مدفوعات البطاقة</span></p><ul><li>طلبات وحجوزات ولوحة تحكم وتسجيل دخول للعملاء</li><li>عن كل 1,000 درهم مبيعات بالبطاقة يأخذ Renoxium {{.FeeOn1k}} درهماً، وبلا مبيعات بالبطاقة لا يأخذ شيئاً</li><li>عنوان موقعك الخاص، و{{.ShopStaff}} موظفين</li></ul><a class="btn" href="/signup">أنشئ حسابك</a></div>
+<div class="plan" data-r><h3>تطبيق عمل</h3><p class="for">إدارة العملاء أو طابور انتظار أو حضور الموظفين أو بوابة أعضاء</p><p class="amount">{{.WorkPrice}} درهماً <span>للتطبيق شهرياً</span></p><ul><li>لتطبيق لا يتقاضى المال من عملائه</li><li>وكذلك لمتجر يُدفع له نقداً أو بالتحويل فقط</li><li>عنوان موقعك الخاص، و{{.WorkUsers}} موظفين ضمن السعر، وكل موظف إضافي بـ {{.SeatPrice}} درهماً شهرياً</li></ul><a class="btn line" href="/signup">أنشئ حسابك</a></div>
 <div class="plan" data-r><h3>الأنشطة الأكبر</h3><p class="for">موظفون كثيرون أو فروع أو علامات تجارية</p><p class="amount">بالاتفاق</p><ul><li>سعر تتفق عليه مع Renoxium</li><li>حدود أعلى حيث تحتاجها</li></ul><a class="btn line" href="/support">تواصل مع Renoxium</a></div>
 </div>
 <p class="note" id="app-limit"><strong>حتى 3 تطبيقات في الحساب المجاني؛ احفظ بطاقة لتصل إلى 50. حفظ البطاقة لا يكلّفك شيئاً.</strong></p>
-<p class="note">تخصم Stripe رسوم البطاقات الخاصة بها من حسابك في Stripe في كل الخطط. تبني بحسابك الخاص في ChatGPT أو Claude؛ والخطة المجانية في Claude تكفي.</p></div></section>
+<p class="note">تمر مدفوعات البطاقة عبر Stripe، التي تأخذ رسماً صغيراً خاصاً بها على كل دفعة. تبني بحسابك الخاص في ChatGPT أو Claude؛ والخطة المجانية في Claude تكفي.</p></div></section>
 
 <section class="block" aria-labelledby="faq-h"><div class="wrap"><h2 id="faq-h" data-r>أسئلة يطرحها أصحاب الأنشطة</h2><div class="faq" data-r>
-<details><summary>هل أحتاج إلى معرفة تقنية؟</summary><p>لا. تصف نشاطك بكلماتك، بالعربية أو الإنجليزية. يتولى المساعد البناء والاختبار، وتراجع النتيجة في معاينة قبل نشرها.</p></details>
+<details><summary>هل أحتاج إلى معرفة تقنية؟</summary><p>لا. تصف نشاطك بكلماتك، بالعربية أو الإنجليزية. يتولى المساعد البناء والاختبار، وتراجع نسخة خاصة من موقعك قبل إطلاقه.</p></details>
 <details><summary>أي مساعد ذكاء اصطناعي أحتاج؟</summary><p>ChatGPT أو Claude، بحسابك الخاص. الخطة المجانية في Claude تكفي: تسمح بإضافة موصّل واحد، ويمكن أن يكون Renoxium. وفي ChatGPT تحتاج إضافة Renoxium بعنوانه إلى وضع المطوّر، وهو متاح في خططه المدفوعة. تضيف Renoxium مرة واحدة؛ و<a href="/connect">صفحة الربط</a> تشرح الخطوات.</p></details>
 <details><summary>كم تطبيقاً أستطيع أن أملك؟</summary><p>حتى 3 في الحساب المجاني. احفظ بطاقة في صفحة الخطة والفوترة لتصل إلى 50: حفظ البطاقة لا يكلّفك شيئاً، ويبقى كل تطبيق مدفوعاً كما في الأسعار. وإن أزلت البطاقة لاحقاً تبقى تطبيقاتك تعمل، لكن لا يمكنك إضافة تطبيق جديد بعد الثالث.</p></details>
 <details><summary>هل هناك أرصدة أو حد للتعديلات؟</summary><p>لا. لا توجد أرصدة في Renoxium. اطلب من مساعدك بناء موقعك وتعديله واختباره بقدر ما تشاء في كل الخطط. ما تدفعه يعتمد على ما يفعله كل تطبيق: انظر الأسعار.</p></details>
@@ -702,7 +702,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <details><summary>هل يستطيع عملائي الطلب عبر ChatGPT أو Claude؟</summary><p>يمكنهم إضافة نشاطك إلى ChatGPT أو Claude والسؤال عن منتجاتك وأسعارك وأوقاتك المتاحة. وللحجز أو الدفع يوجّههم المساعد إلى الصفحة المناسبة في موقعك.</p></details>
 <details><summary>ماذا لو أخطأ المساعد؟</summary><p>تذهب التغييرات دائماً إلى معاينة خاصة أولاً، ولا ينشر أحد غيرك. وإن فاتك شيء، عُد إلى إصدار سابق من لوحتك؛ فبياناتك تُنسخ احتياطياً قبل كل نشر.</p></details>
 <details><summary>هل أحتاج إلى Stripe؟</summary><p>للمتجر نعم: تذهب مدفوعات البطاقة مباشرة إلى حسابك في Stripe، ويأخذ Renoxium نسبة {{.Fee}}% من كل دفعة. والمتجر الذي يُدفع له نقداً أو بالتحويل فقط لا يحتاج إلى Stripe ويُعدّ تطبيق عمل بسعر {{.WorkPrice}} درهماً شهرياً.</p></details>
-<details><summary>هل أستطيع استخدام نطاقي الخاص؟</summary><p>نعم، للمتاجر وتطبيقات العمل، مثل <span dir="ltr">www.yourshop.ae</span>. ويكون الموقع الثابت المجاني على <span dir="ltr">yourname.renoxium.app</span>.</p></details>
+<details><summary>هل أستطيع استخدام نطاقي الخاص؟</summary><p>نعم، للمتاجر وتطبيقات العمل، مثل <span dir="ltr">www.yourshop.ae</span>. ويكون الموقع البسيط المجاني على <span dir="ltr">yourname.renoxium.app</span>.</p></details>
 <details><summary>من يملك بيانات العملاء والطلبات؟</summary><p>أنت. نزّل كل ما يحتويه موقعك في أي وقت، أو احذف حسابك وكل بياناته.</p></details>
 </div></div></section>
 

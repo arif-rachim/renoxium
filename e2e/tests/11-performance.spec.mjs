@@ -153,7 +153,7 @@ test('home page: budget, reveals on scroll, tabs and reduced motion', async ({ b
   await pa.getByRole('navigation').getByRole('link', { name: 'العربية' }).click();
   await expect(pa).toHaveURL(/\/ar$/);
   await expect(pa.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(pa.getByRole('heading', { level: 1 })).toContainText('الطلبات والحجوزات والمدفوعات في مكان واحد');
+  await expect(pa.getByRole('heading', { level: 1 })).toContainText('يدفع لك عميلك أولاً، ثم تدفع لنا.');
   const arHeight = await pa.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < arHeight; y += 600) { await pa.evaluate((v) => scrollTo(0, v), y); await pa.waitForTimeout(100); }
   await expect(pa.locator('[data-r]:not(.in)')).toHaveCount(0);

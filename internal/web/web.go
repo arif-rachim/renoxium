@@ -1255,10 +1255,10 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <p class="name">{{if .Member}}Up to {{.MaxApps}} apps{{else}}Up to {{.FreeApps}} apps{{end}} <span class="per">{{.AppCount}} used</span></p>
 {{if .Granted}}<p><span class="pill plain">granted</span> <span class="muted">Given by Renoxium: your apps pay no shop fee and need no work app subscription.</span></p>
 {{else if .HasCard}}<p><span class="pill live">card saved</span> <span class="muted">{{.Card}}</span></p>
-<p class="muted">Saving a card charges nothing. Each app is still paid for on its own: static sites are free, shops pay {{.Fee}}% of their card payments, work apps AED {{.WorkPrice}} a month each.</p>
+<p class="muted">Saving a card charges nothing. Each app is still paid for on its own: simple sites are free, shops pay {{.Fee}}% of their card payments, work apps AED {{.WorkPrice}} a month each.</p>
 {{else}}{{if .CardExpired}}<p><span class="pill wait">card expired</span> <span class="muted">{{.Card}}</span></p>{{end}}
 <p class="muted">A free account may have {{.FreeApps}} apps. Save a card to create up to {{.MaxApps}}: saving a card charges nothing, and your apps keep running if you remove it later.</p>
-<p class="muted">Each app is paid for on its own: static sites are free, shops pay {{.Fee}}% of their card payments, work apps AED {{.WorkPrice}} a month each.</p>{{end}}</div>
+<p class="muted">Each app is paid for on its own: simple sites are free, shops pay {{.Fee}}% of their card payments, work apps AED {{.WorkPrice}} a month each.</p>{{end}}</div>
 {{if not .Granted}}<div><div class="acts">{{if and .Ready (not .HasCard)}}<form method="post" action="/billing/card"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Save a card</button></form>{{end}}
 {{if .CanManage}}<form method="post" action="/billing/portal"><input type="hidden" name="csrf" value="{{.CSRF}}"><button{{if not .HasCard}} class="secondary"{{end}}>Manage billing</button></form>{{end}}</div>
 {{if .CanManage}}<p class="fine" style="margin-top:8px">Replace or remove your card, manage work app subscriptions and download invoices.</p>{{end}}</div>{{end}}</div></section>
@@ -1323,7 +1323,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{with .Error}}<p class="flash bad error">{{.}}</p>{{end}}
 {{if .Plan.Included}}<section class="panel"><p>Your agreement with Renoxium covers this app: no fee on card payments and no subscription.</p></section>
 {{else}}<div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
-<section class="panel bcell{{if .Plan.Static}} current{{end}}"><div class="ph"><h2>Static site</h2>{{if .Plan.Static}}<span class="pill live">this app now</span>{{end}}</div>
+<section class="panel bcell{{if .Plan.Static}} current{{end}}"><div class="ph"><h2>Simple site</h2>{{if .Plan.Static}}<span class="pill live">this app now</span>{{end}}</div>
 <p class="price">Free</p><p>Pages and photos only: no database, no server code, no sign-in. It stays at its Renoxium address.</p>
 <p class="muted">Renoxium decides this from the app itself. As soon as it has tables, scripts or sign-in, it needs one of the two plans beside.</p></section>
 <section class="panel bcell"><div class="ph"><h2>Shop</h2>{{if eq .Plan.Kind "shop"}}<span class="pill live">chosen</span>{{end}}</div>
@@ -1348,7 +1348,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{with .Error}}<p class="flash bad error">{{.}}</p>{{end}}
 <div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
 <section class="panel bcell"><div class="ph"><h2>Domain</h2></div>{{if not .Available}}<p>Custom domains are not available on this Renoxium server yet.</p>
-{{else if not .Allowed}}<p>Your own domain comes with a shop or a work app. A static site keeps its Renoxium address: see <a href="/apps/{{.App}}/plan">Plan</a>.</p>
+{{else if not .Allowed}}<p>Your own domain comes with a shop or a work app. A simple site keeps its Renoxium address: see <a href="/apps/{{.App}}/plan">Plan</a>.</p>
 {{else if not .Domain}}<p>Serve this app on a domain you own, such as <strong>www.yourshop.com</strong>. A subdomain like www works with every domain provider.</p>
 <form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="add">
 <label for="host">Domain</label><input id="host" name="host" placeholder="www.yourshop.com" required autocomplete="off"><button>Add domain</button></form>
