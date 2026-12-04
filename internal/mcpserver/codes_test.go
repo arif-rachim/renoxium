@@ -62,3 +62,11 @@ func TestFindSignInCode(t *testing.T) {
 		t.Fatal("nonsense accepted")
 	}
 }
+
+// "No code found" on the first ask: the code is written only once the
+// person asks for it. An empty list says so.
+func TestNoCodesYet(t *testing.T) {
+	if noCodesNote(0) == "" || noCodesNote(1) != "" {
+		t.Fatal(noCodesNote(0))
+	}
+}

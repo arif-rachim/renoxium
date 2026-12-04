@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"image/png"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -208,5 +209,64 @@ watch("/_rx/live/order-1?token={{.token}}", "own", "Order");
 	}
 	if !strings.Contains(strings.Join(r.PlatformNotes, " "), "live updates") {
 		t.Fatalf("notes %q", r.PlatformNotes)
+	}
+}
+
+// Preview sign-ins are kept on the preview's own host, apart from the
+// sign-in host, so a person could not tell who they were signed in as
+// (a page answered 403 for another test visitor still signed in). Preview
+// pages now say it, with a sign-out button; live pages and the test tools'
+// pages do not.
+func TestPreviewShowsWhoIsSignedIn(t *testing.T) {
+	p, err := platform.New(platform.Config{DataDir: t.TempDir(), AppsDomain: "renoxium.test", PublicScheme: "https",
+		SiteURL: "https://site.test", PreviewKey: []byte("0123456789abcdef0123456789abcdef")}, sandbox.NewGoja())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	ctx := context.Background()
+	p.CreateApp("usr_test", "club")
+	p.ApplyChange(ctx, "club", membersApp())
+	owner := newVisitor(t, p, "club--preview.renoxium.test")
+	link, _ := url.Parse(p.PreviewLink("club"))
+	owner.do("GET", link.RequestURI(), nil)
+	if w := owner.do("GET", "/", nil); strings.Contains(w.Body.String(), "Signed in as") {
+		t.Fatalf("a signed-out page shows the bar: %s", w.Body.String())
+	}
+	w := owner.submit("/_rx/auth/signup?next=/", "/_rx/auth/signup", url.Values{"email": {"test@club.ae"}, "password": {"preview password"}, "next": {"/"}})
+	if w.Code != 303 {
+		t.Fatalf("sign-up: %d", w.Code)
+	}
+	home := owner.do("GET", "/", nil).Body.String()
+	if !strings.Contains(home, "Signed in as") || !strings.Contains(home, "test@club.ae") || !strings.Contains(home, `action="/_rx/auth/logout"`) {
+		t.Fatalf("no bar on the signed-in preview page: %s", home)
+	}
+	// The bar's button signs out.
+	if w := owner.do("POST", "/_rx/auth/logout", url.Values{}); w.Code != 303 {
+		t.Fatalf("sign out: %d", w.Code)
+	}
+	if home := owner.do("GET", "/", nil).Body.String(); strings.Contains(home, "Signed in as") || !strings.Contains(home, "Welcome, guest") {
+		t.Fatalf("after sign-out: %s", home)
+	}
+	// The test tools see the page as the app makes it.
+	v, _ := p.CreateTestVisitor(ctx, "club", platform.TestVisitorInput{Email: "visitor@example.com"})
+	if r, _ := p.TestRequest(ctx, "club", platform.TestRequestInput{Path: "/", UserEmail: v.Email}); !strings.Contains(r.Body, "Hi ") || strings.Contains(r.Body, "Signed in as") {
+		t.Fatalf("view_page: %s", r.Body)
+	}
+	// create_test_visitor says which links sign in and out as it.
+	if !strings.Contains(v.SignInURL, "https://site.test/apps/club/preview/_rx/auth/login") || !strings.Contains(v.SignOutURL, "/apps/club/preview/_rx/auth/logout") ||
+		!strings.Contains(v.Note, v.SignInURL) || !strings.Contains(v.Note, "Sign out") {
+		t.Fatalf("test visitor: %+v", v)
+	}
+	// Those links open the sign-in and sign-out pages of the preview.
+	for _, l := range []string{v.SignInURL, v.SignOutURL} {
+		u, _ := url.Parse(l)
+		next := strings.TrimPrefix(u.Path, "/apps/club/preview")
+		to, _ := url.Parse(p.PreviewLinkTo("club", next))
+		b := newVisitor(t, p, "club--preview.renoxium.test")
+		w := b.do("GET", to.RequestURI(), nil)
+		if loc := w.Header().Get("Location"); w.Code != 303 || loc != next {
+			t.Fatalf("%s: %d %s", l, w.Code, loc)
+		}
 	}
 }

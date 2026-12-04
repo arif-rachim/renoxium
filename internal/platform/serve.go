@@ -162,6 +162,9 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 		*sink = append(*sink, handled.warnings...)
 	}
 	out := browserPage(r, handled, "/")
+	if stageName == Preview && !demo {
+		out = p.withVisitorBar(st, r, out)
+	}
 	if track {
 		p.recordOwnerRows(r.Context(), st, before)
 		if snap != nil {

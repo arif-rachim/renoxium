@@ -549,7 +549,7 @@ func (p *Platform) testSend(ctx context.Context, app, stage string, hop testHop,
 			}
 		}
 	}
-	req := httptest.NewRequestWithContext(ctx, hop.method, "http://"+host+path, bytes.NewReader(body))
+	req := httptest.NewRequestWithContext(withToolRequest(ctx), hop.method, "http://"+host+path, bytes.NewReader(body))
 	if hop.ctype != "" {
 		req.Header.Set("Content-Type", hop.ctype)
 	}

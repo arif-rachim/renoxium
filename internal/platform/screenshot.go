@@ -908,7 +908,7 @@ func (s *previewShot) answer(ctx context.Context, b *browser, sid string, raw js
 	}
 	rctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
-	req := httptest.NewRequestWithContext(rctx, ev.Request.Method, "http://"+s.host+u.RequestURI(), body)
+	req := httptest.NewRequestWithContext(withToolRequest(rctx), ev.Request.Method, "http://"+s.host+u.RequestURI(), body)
 	for k, v := range ev.Request.Headers {
 		if !strings.EqualFold(k, "Cookie") && !strings.EqualFold(k, "Host") {
 			req.Header.Set(k, v)
