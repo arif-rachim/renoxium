@@ -728,8 +728,9 @@ function handle(req) {
 			t.Errorf("removed lacks %q:\n%s", want, got)
 		}
 	}
-	if strings.Contains(got, "stops") || strings.Contains(got, "dist()") {
-		t.Errorf("kept parts listed:\n%s", got)
+	// dist stays in lib, but the script no longer calls it.
+	if strings.Contains(got, "stops") || strings.Contains(got, "defines dist()") || !strings.Contains(got, "script optimize: no longer calls dist()") {
+		t.Errorf("kept parts listed, or the unused helper not:\n%s", got)
 	}
 	// Removing the helper from lib is listed there.
 	def.Lib["geo"] = "const R = 6371"

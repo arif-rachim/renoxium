@@ -219,7 +219,7 @@ type ApplyResult struct {
 	Migrations []string `json:"migrations,omitempty" jsonschema:"schema changes applied to the preview database"`
 	Fixed      []string `json:"fixed,omitempty" jsonschema:"mistakes in the definition the platform repaired as it saved it"`
 	Warnings   []string `json:"warnings,omitempty" jsonschema:"parts of the definition saved as written that will not work for visitors, although the checks pass; fix them before telling the user the feature works"`
-	Removed    []string `json:"removed,omitempty" jsonschema:"what the version before had and this one does not (routes, templates, scripts, element ids, form targets, script functions); if the user did not ask for that, put it back, else tell them"`
+	Removed    []string `json:"removed,omitempty" jsonschema:"what the version before had and this one does not (routes, templates, scripts, element ids, form targets, script functions); lines starting with \"behaviour changed:\" come first and mean a script lost logic it had (helpers it no longer defines or calls, tables it no longer reads); if the user did not ask for that, put it back, else tell them"`
 	Note       string   `json:"note,omitempty"`
 	SignInNote string   `json:"sign_in_note,omitempty" jsonschema:"set by the change that turns on visitor sign-in: how the owner tests it on the preview"`
 	// PublicData lists what a signed-out visitor can see.

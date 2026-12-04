@@ -312,7 +312,7 @@ func removedFeatures(prev, def *appdef.App) []string {
 	if prev == nil {
 		return nil
 	}
-	var out []string
+	var out, logicOut []string
 	for _, name := range sortedKeys(def.Templates) {
 		old, ok := prev.Templates[name]
 		if !ok || old == def.Templates[name] {
@@ -344,7 +344,7 @@ func removedFeatures(prev, def *appdef.App) []string {
 			}
 		}
 		if len(gone) > 0 {
-			out = append(out, fmt.Sprintf("script %s: no longer calls %s", name, strings.Join(gone, ", ")))
+			logicOut = append(logicOut, fmt.Sprintf(behaviourChanged+"script %s: no longer calls %s", name, strings.Join(gone, ", ")))
 		}
 	}
 	// The logic of a feature: helper functions a script or lib entry
@@ -352,10 +352,15 @@ func removedFeatures(prev, def *appdef.App) []string {
 	// counts as there), and tables it read or wrote before and no longer
 	// touches. noor-distribution's Optimize lost its distance ordering
 	// (dist, nearest) while its button and form stayed.
-	newLib := map[string]bool{}
+	newLib, oldLib := map[string]bool{}, map[string]bool{}
 	for _, src := range def.Lib {
 		for _, f := range scriptFuncs(src) {
 			newLib[f] = true
+		}
+	}
+	for _, src := range prev.Lib {
+		for _, f := range scriptFuncs(src) {
+			oldLib[f] = true
 		}
 	}
 	tables := map[string]bool{}
@@ -374,13 +379,31 @@ func removedFeatures(prev, def *appdef.App) []string {
 			has[f] = true
 		}
 		var funcs []string
+		dropped := map[string]bool{}
 		for _, f := range scriptFuncs(old) {
 			if !has[f] && !also[f] {
 				funcs = append(funcs, f+"()")
+				dropped[f] = true
 			}
 		}
 		if len(funcs) > 0 {
-			out = append(out, fmt.Sprintf("%s %s: no longer defines %s", kind, name, strings.Join(funcs, ", ")))
+			logicOut = append(logicOut, fmt.Sprintf(behaviourChanged+"%s %s: no longer defines %s", kind, name, strings.Join(funcs, ", ")))
+		}
+		// Helpers still defined (here or in lib) that this code called
+		// before and no longer does: the loop that used them was replaced.
+		var unused []string
+		seen := map[string]bool{}
+		for _, f := range append(append(scriptFuncs(old), sortedSet(oldLib)...), sortedSet(newLib)...) {
+			if seen[f] || dropped[f] || !(has[f] || newLib[f]) {
+				continue
+			}
+			seen[f] = true
+			if funcUses(old, f) > 0 && funcUses(cur, f) == 0 {
+				unused = append(unused, f+"()")
+			}
+		}
+		if len(unused) > 0 {
+			logicOut = append(logicOut, fmt.Sprintf(behaviourChanged+"%s %s: no longer calls %s", kind, name, strings.Join(unused, ", ")))
 		}
 		touched := map[string]bool{}
 		for _, t := range scriptTables(cur, tables) {
@@ -393,7 +416,7 @@ func removedFeatures(prev, def *appdef.App) []string {
 			}
 		}
 		if len(gone) > 0 {
-			out = append(out, fmt.Sprintf("%s %s: no longer reads or writes the table %s", kind, name, strings.Join(gone, ", ")))
+			logicOut = append(logicOut, fmt.Sprintf(behaviourChanged+"%s %s: no longer reads or writes the table %s", kind, name, strings.Join(gone, ", ")))
 		}
 	}
 	for _, name := range sortedKeys(def.Scripts) {
@@ -406,21 +429,70 @@ func removedFeatures(prev, def *appdef.App) []string {
 			logic("lib", name, prev.Lib[name], cur, newLib)
 		}
 	}
+	// What the code does comes first: a page can look the same while its
+	// logic changed.
+	return append(logicOut, out...)
+}
+
+// behaviourChanged starts the removed lines about a script's logic.
+const behaviourChanged = "behaviour changed: "
+
+func sortedSet(m map[string]bool) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
 	return out
+}
+
+// funcUses counts the places src uses the function name (calls it or
+// passes it), leaving out where it is defined and properties (.name).
+func funcUses(src, name string) int {
+	n := 0
+	for i := 0; ; {
+		j := strings.Index(src[i:], name)
+		if j < 0 {
+			return n
+		}
+		at := i + j
+		end := at + len(name)
+		i = end
+		if at > 0 && (isIdentChar(src[at-1]) || src[at-1] == '.') || end < len(src) && isIdentChar(src[end]) {
+			continue
+		}
+		before := strings.TrimRight(src[:at], " \t\r\n")
+		if strings.HasSuffix(before, "function") || funcDefAfterRE.MatchString(src[end:]) ||
+			strings.HasSuffix(before, "const") || strings.HasSuffix(before, "let") || strings.HasSuffix(before, "var") {
+			continue
+		}
+		n++
+	}
+}
+
+func isIdentChar(c byte) bool {
+	return c == '_' || c == '$' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
 }
 
 var (
 	funcDeclRE = regexp.MustCompile(`\bfunction\s+([A-Za-z_$][\w$]*)\s*\(`)
 	funcVarRE  = regexp.MustCompile(`\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:function\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)`)
-	sqlTouchRE = regexp.MustCompile(`(?i)\b(?:from|into|update|join)\s+["'\x60\[]?([a-z_][a-z0-9_]*)`)
+	// objMethodRE and propFuncRE find functions defined in an object literal:
+	// {length(a, b) { ... }} and {length: (a, b) => ...}.
+	objMethodRE = regexp.MustCompile(`[{,]\s*([A-Za-z_$][\w$]*)\s*\([^()]*\)\s*\{`)
+	propFuncRE  = regexp.MustCompile(`[{,]\s*([A-Za-z_$][\w$]*)\s*:\s*(?:async\s+)?(?:function\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)`)
+	// funcDefAfterRE follows a name where it is defined, not used: a key
+	// (name:), an assignment (name =) or a method (name(a) {).
+	funcDefAfterRE = regexp.MustCompile(`^\s*(?::|=[^=>]|\([^()]*\)\s*\{)`)
+	sqlTouchRE     = regexp.MustCompile(`(?i)\b(?:from|into|update|join)\s+["'\x60\[]?([a-z_][a-z0-9_]*)`)
 )
 
 // scriptFuncs lists the named functions a script defines, other than
 // handle, in source order.
 func scriptFuncs(src string) []string {
 	var out []string
-	seen := map[string]bool{"handle": true}
-	for _, re := range []*regexp.Regexp{funcDeclRE, funcVarRE} {
+	seen := map[string]bool{"handle": true, "if": true, "for": true, "while": true, "switch": true, "catch": true, "function": true, "return": true}
+	for _, re := range []*regexp.Regexp{funcDeclRE, funcVarRE, objMethodRE, propFuncRE} {
 		for _, m := range re.FindAllStringSubmatch(src, -1) {
 			if !seen[m[1]] {
 				seen[m[1]] = true
