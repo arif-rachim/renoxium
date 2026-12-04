@@ -270,3 +270,43 @@ func TestPreviewShowsWhoIsSignedIn(t *testing.T) {
 		}
 	}
 }
+
+// Animated pages (a script tweening text into place, as GSAP does) were
+// checked mid-animation and reported "text overlaps text". The check now
+// waits for the page to stop moving; on a page that never stops, an
+// overlap is marked as possibly mid-animation.
+func TestOverlapCheckWaitsForAnimations(t *testing.T) {
+	p := shotPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "t-anim")
+	def := catalog(t)
+	page := func(endless bool) string {
+		end := "if (k >= 1) clearInterval(timer);"
+		if endless {
+			end = "if (k >= 1) start = Date.now();"
+		}
+		return `<!doctype html><html><head><title>a</title><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0;background:#fff;color:#111;font:20px sans-serif">
+<div style="position:relative;height:120px"><p style="position:absolute;top:0;left:10px;margin:0">Fresh bread daily</p><p id="m" style="position:absolute;top:0;left:10px;margin:0">Open every morning</p></div>
+<script>const m = document.getElementById("m"); let start = Date.now();
+const timer = setInterval(() => { const k = Math.min(1, (Date.now() - start) / 1500); m.style.transform = "translateY(" + (60 * k) + "px)"; ` + end + ` }, 16);</script></body></html>`
+	}
+	def.Templates["settles"], def.Templates["endless"] = page(false), page(true)
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/settles", Template: "settles"}, appdef.Route{Method: "GET", Path: "/endless", Template: "endless"})
+	if res, err := p.ApplyChange(ctx, "t-anim", def); err != nil || !res.OK {
+		t.Fatal(err, res)
+	}
+	r, err := p.ScreenshotPreview(ctx, "t-anim", platform.ScreenshotInput{Path: "/settles"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(r.PageChecks, "\n"); strings.Contains(got, "overlaps") {
+		t.Fatalf("an animation that ends was checked mid-way:\n%s", got)
+	}
+	r, err = p.ScreenshotPreview(ctx, "t-anim", platform.ScreenshotInput{Path: "/endless"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(r.PageChecks, "\n"); strings.Contains(got, "overlaps") && !strings.Contains(got, "mid-animation") {
+		t.Fatalf("an overlap on a moving page is not marked:\n%s", got)
+	}
+}

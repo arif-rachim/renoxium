@@ -659,7 +659,7 @@ func blockedHostChecks(hosts []string, imageOnly map[string]bool) []string {
 // pageAudit runs in the shot page and returns what a person looking at the
 // picture would see is wrong, for assistants that cannot see the picture.
 // Each kind of problem is reported a few times at most.
-const pageAudit = `((W, H) => {
+const pageAudit = `((W, H, moving) => {
   const out = [], per = {};
   const add = (kind, msg) => { per[kind] = (per[kind] || 0) + 1; if (per[kind] <= 4 && out.length < 16) out.push(msg); };
   const short = (t) => { t = (t || '').replace(/\s+/g, ' ').trim(); return t.length > 60 ? t.slice(0, 57) + '...' : t; };
@@ -753,7 +753,7 @@ const pageAudit = `((W, H) => {
       const x = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), y = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
       if (x > 3 && y > 0.4 * Math.min(ra.height, rb.height)) { hit = true; break; }
     } if (hit) break; }
-    if (hit) add('overlap', 'text overlaps text: "' + short(texts[i][0].nodeValue) + '" and "' + short(texts[j][0].nodeValue) + '"');
+    if (hit) add('overlap', 'text overlaps text: "' + short(texts[i][0].nodeValue) + '" and "' + short(texts[j][0].nodeValue) + '"' + (moving ? ' (the page was still moving when checked, so this may be mid-animation: check the picture)' : ''));
   }
   // WebGL is drawn in software; where this browser has none, a 3D scene is
   // missing from the picture only, and is not the app's fault.
@@ -775,11 +775,53 @@ const pageAudit = `((W, H) => {
   return JSON.stringify(out);
 })`
 
+// settleMax is how long a shot waits for a moving page to stop.
+const settleMax = 2500 * time.Millisecond
+
+// settleJS waits until the page's animations (CSS and Web Animations, as
+// Motion uses) have finished and its layout stops changing (script tweens,
+// as GSAP does), at most max ms. It returns whether the page settled.
+const settleJS = `(async (max) => {
+  const until = Date.now() + max;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const finite = () => (document.getAnimations ? document.getAnimations() : []).filter((a) => {
+    const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+    return a.playState === 'running' && t && isFinite(t.endTime);
+  });
+  const anims = finite();
+  if (anims.length) await Promise.race([Promise.all(anims.map((a) => a.finished.catch(() => 0))), sleep(Math.max(0, until - Date.now()))]);
+  const shape = () => { let s = ''; const all = document.body ? document.body.getElementsByTagName('*') : []; for (let i = 0; i < all.length && i < 1500; i++) { const r = all[i].getBoundingClientRect(); s += (r.left | 0) + ',' + (r.top | 0) + ',' + (r.width | 0) + ',' + (r.height | 0) + ';'; } return s; };
+  let last = shape();
+  while (Date.now() < until) {
+    await sleep(120);
+    const now = shape();
+    if (now === last) return true;
+    last = now;
+  }
+  return false;
+})`
+
 // audit runs pageAudit; a page the audit cannot run on simply has no checks.
+// It is run once the page stops moving (settleJS), so text an animation
+// slides into place is not caught on the way; on a page that keeps moving
+// an overlap is marked as possibly mid-animation.
 func (s *previewShot) audit(ctx context.Context, b *browser, sid string) []string {
+	moving := false
+	sctx, scancel := context.WithTimeout(ctx, settleMax+time.Second)
+	if raw, err := b.call(sctx, sid, "Runtime.evaluate", map[string]any{"expression": fmt.Sprintf("(%s)(%d)", settleJS, settleMax.Milliseconds()),
+		"awaitPromise": true, "returnByValue": true}); err == nil {
+		var r struct {
+			Result struct {
+				Value bool `json:"value"`
+			} `json:"result"`
+		}
+		json.Unmarshal(raw, &r)
+		moving = !r.Result.Value
+	}
+	scancel()
 	actx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
-	raw, err := b.call(actx, sid, "Runtime.evaluate", map[string]any{"expression": fmt.Sprintf("(%s)(%d, %d)", pageAudit, s.w, s.h), "returnByValue": true})
+	raw, err := b.call(actx, sid, "Runtime.evaluate", map[string]any{"expression": fmt.Sprintf("(%s)(%d, %d, %t)", pageAudit, s.w, s.h, moving), "returnByValue": true})
 	if err != nil {
 		return nil
 	}
