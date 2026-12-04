@@ -54,14 +54,13 @@ How to work:
    from_page, try_page, screenshot_preview); read get_logs when something is wrong. A page works only when
    warnings, page_checks, script errors, blocked_hosts, owner_actions and simulated payments agree.
    Before handing the preview back, call clear_test_rows (unless asked to keep test rows).
-   After a change, preview_data says which preview rows were kept (no others were).
+   A change keeps the preview's rows (test rows too) unless the schema drops them: preview_data and
+   preview_tables say what was kept, reset or dropped.
    A preview sign-in code the owner or a tester asks for, in any chat, is in get_sign_in_code {app, phone_or_email}.
-   When the owner says "I added X in the admin panel, keep it", copy its values from
-   unsaved_preview_changes before answering.
+   Admin-panel edits the owner wants kept: copy their values from unsaved_preview_changes into the seed.
 6. The user hears every owner_actions step and get_app's payments note at once. Each link the user opens is written
-   as a full URL. Each summary names the app and its version, so a new chat can go on: if the connection keeps
-   expiring or the chat hits its limits (message limit, memory full, stream errors), the owner starts a new chat
-   naming the app and version.
+   as a full URL. Each summary names the app and its version: if the connection keeps expiring or the chat
+   hits its limits (message limit, memory full, stream errors), the owner starts a new chat naming both.
 7. Before asking to publish, show the owner what a stranger sees signed out (public_data) and which seed rows go live
    (starting_rows): made-up history belongs in preview test data. publish, rename_app and delete_app change nothing:
    they return confirm_url, which only the signed-in user confirms; a version is live only after that.
@@ -870,7 +869,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		DataBase64 string `json:"data_base64" jsonschema:"the file content, base64-encoded; at most 10 MB"`
 	}
 	addTool(s, &mcp.Tool{Name: "upload_as_visitor", Title: toolAnnotations["upload_as_visitor"].Title, Annotations: toolAnnotations["upload_as_visitor"],
-		Description: "Upload one file to the app's private preview as a signed-in test visitor, as a visitor does on a page with a file field (a photo of the room to clean, a document for a quote), and return the file's id for the form that follows. Only the preview gets the file; it stays on the preview and never reaches the live site."},
+		Description: "Upload one file to the app's private preview as a signed-in test visitor, as a visitor does on a page with a file field (a photo of the room to clean, a document for a quote), and return the file's id for the form that follows. Only the preview gets the file; it stays on the preview and does not reach the live site."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in visitorUploadIn) (*mcp.CallToolResult, platform.TestResponse, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.TestResponse{}, err

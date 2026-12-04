@@ -41,10 +41,10 @@ func TestWhatReviewersRead(t *testing.T) {
 		"same business and same kind of app", "Otherwise create the new app without asking",
 		// Things ChatGPT claimed without a tool call in the from-scratch runs.
 		"A preview sign-in code the owner or a tester asks for, in any chat, is in get_sign_in_code {app, phone_or_email}",
-		"preview_data says which preview rows were kept (no others were)",
+		"preview_tables say what was kept, reset or dropped",
 		"the owner starts a new chat", "Renoxium has no public docs on the web", "realtime", "uploads", "emails", "data-types (form bodies",
-		"unsaved_preview_changes before answering", "from_page", "try_page",
-		`"I added X in the admin panel, keep it"`, "Before handing the preview back, call clear_test_rows"} {
+		"copy their values from unsaved_preview_changes into the seed", "from_page", "try_page",
+		"(test rows too)", "Before handing the preview back, call clear_test_rows"} {
 		if !strings.Contains(instr, want) {
 			t.Errorf("instructions lack %q", want)
 		}
