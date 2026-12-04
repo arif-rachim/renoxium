@@ -84,7 +84,16 @@ func (s *Site) landingData(ar bool) map[string]any {
 	}
 	return map[string]any{"MCP": s.base + "/mcp", "Fee": fee, "FeeOn10k": 10000 * fee / 100, "FeeOn1k": 1000 * fee / 100, "WorkPrice": platform.WorkAppPriceAED, "WorkUsers": platform.WorkAppUsers, "SeatPrice": platform.WorkSeatPriceAED, "ShopStaff": platform.ShopStaff, "ProFrom": thousands(pro * 100 / fee),
 		"Legal": s.legalOrDefaults(), "Paths": s.sitePaths(cards, ar), "Trades": s.siteTrades(cards, ar),
-		"Calendar": calendar, "Base": s.base}
+		"Calendar": calendar, "Base": s.base, "Rec": howRecordings}
+}
+
+// howRecordings are the screen recordings in "How it works": real course
+// recordings of ChatGPT (free plan) with Renoxium connected, building a test
+// salon site (fictional data). Waiting is sped up and marked "4×" in the
+// picture. The page plays them in turn and marks the step each one shows.
+var howRecordings = map[string]string{
+	"Poster": staticURL("how-poster.webp"), "Describe": staticURL("how-describe.mp4"), "Change": staticURL("how-change.mp4"),
+	"Publish": staticURL("how-publish.mp4"), "Connect": staticURL("how-connect.mp4"),
 }
 
 // thousands writes n with a comma between thousands: 4950 is "4,950".
@@ -211,13 +220,8 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <li><div><h3>Describe your business</h3><p>Your name, what you sell or book, prices, delivery areas or opening hours, in English or Arabic. The assistant builds the site and tests every page.</p></div></li>
 <li><div><h3>Check the preview and publish</h3><p>Open the private preview on your phone. When you are happy, press Publish. Connect Stripe to take cards.</p></div></li>
 </ol></div>
-<figure class="chat" data-seq>
-<p class="me">Make a booking site for Lamsa, my salon in Jumeirah. Haircuts, colour and nails, three stylists.</p>
-<p class="me" lang="ar">وأريد عربوناً بقيمة ٥٠ درهماً عند الحجز</p>
-<p class="used">Used Renoxium</p>
-<p class="reply">Done. Customers pick a service, a stylist and a free time, and pay a AED 50 deposit by card. I tested every page. Your private preview is at lamsa.renoxium.app; check it on your phone, then tell me to publish.</p>
-<p class="me">Close on Fridays until 2pm.</p>
-<figcaption>An example conversation in ChatGPT with Renoxium connected.</figcaption></figure>
+<figure class="rec"><video src="{{.Rec.Describe}}" poster="{{.Rec.Poster}}" width="540" height="720" autoplay muted loop playsinline preload="metadata" data-rec="{{.Rec.Describe}} 1 {{.Rec.Change}} 1 {{.Rec.Publish}} 2 {{.Rec.Connect}} 0" aria-label="Screen recording: one message to ChatGPT builds a salon booking site with Renoxium, a change by chat, then publishing"></video>
+<figcaption>A real recording of ChatGPT (free plan) with Renoxium connected, building a test salon site. Waiting is sped up and marked.</figcaption></figure>
 </div></section>
 
 <section class="block band" aria-labelledby="ai-h"><div class="wrap">
@@ -382,6 +386,11 @@ background:radial-gradient(closest-side,color-mix(in srgb,var(--gold) 15%,transp
 .steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:18px;position:relative}
 .steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;font-size:16px;font-weight:600;line-height:1;color:var(--ink)}
 .steps h3{font-size:20px;margin:4px 0 4px}.steps p{margin:0;color:var(--slate)}
+.rec{margin:0;max-width:420px;width:100%;justify-self:center}
+.rec video{display:block;width:100%;height:auto;aspect-ratio:3/4;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.rec figcaption{font-size:14px;color:var(--slate);margin-top:12px}
+.steps li::before{transition:background .3s,color .3s,border-color .3s}
+.steps li.on::before{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .chat{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:14px;font-size:16px;max-width:540px}
 .chat .me{align-self:flex-end;max-width:82%;background:var(--mist);border-radius:18px;padding:10px 16px;margin:0}
 .band .chat .me{background:color-mix(in srgb,var(--mist) 60%,var(--line))}
@@ -516,6 +525,10 @@ function pick(t,f){tabs.forEach(function(x){var s=x===t;x.setAttribute("aria-sel
 tabs.forEach(function(t,i){t.addEventListener("click",function(){pick(t)});t.addEventListener("keydown",function(e){var n=tabs.length,r=h.dir==="rtl",j=e.key===(r?"ArrowLeft":"ArrowRight")?(i+1)%n:e.key===(r?"ArrowRight":"ArrowLeft")?(i+n-1)%n:e.key==="Home"?0:e.key==="End"?n-1:-1;if(j>=0){e.preventDefault();pick(tabs[j],true)}})});
 if(tabs.length){d.getElementById("trades").classList.add("tabbed");pick(tabs[0])}
 function sc(){h.classList.toggle("scrolled",window.scrollY>8)}sc();addEventListener("scroll",sc,{passive:true});
+[].forEach.call(d.querySelectorAll("video[data-rec]"),function(v){var l=v.getAttribute("data-rec").split(" "),k=0,st=v.closest(".split").querySelectorAll(".steps li");
+function mark(){[].forEach.call(st,function(x,j){x.classList.toggle("on",j==+l[k+1])})}
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");v.pause();v.controls=true;return}
+v.loop=false;mark();v.addEventListener("ended",function(){k=(k+2)%l.length;v.src=l[k];mark();v.play()})});
 if(!h.classList.contains("js"))return;
 var first=true,io=new IntersectionObserver(function(es){var n=0;es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;io.unobserve(t);
 if(t.hasAttribute("data-seq")){[].forEach.call(t.children,function(c,i){setTimeout(function(){c.classList.add("in")},first?0:200+i*520)});if(first)t.classList.add("now");return}
@@ -566,13 +579,8 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <li><div><h3>صِف نشاطك</h3><p>اسمك، وما تبيعه أو تحجزه، والأسعار، ومناطق التوصيل أو ساعات العمل، بالعربية أو الإنجليزية. يبني المساعد الموقع ويختبر كل صفحة.</p></div></li>
 <li><div><h3>راجع المعاينة وانشر</h3><p>افتح المعاينة الخاصة على هاتفك. عندما يعجبك الموقع اضغط «نشر». اربط Stripe لقبول البطاقات.</p></div></li>
 </ol></div>
-<figure class="chat" data-seq>
-<p class="me">أنشئ موقع حجوزات لـ«لمسة»، صالوني في جميرا. قص شعر وصبغة وأظافر، وثلاث مصففات.</p>
-<p class="me">وأريد عربوناً بقيمة ٥٠ درهماً عند الحجز</p>
-<p class="used">تم استخدام Renoxium</p>
-<p class="reply">تم. يختار العملاء الخدمة والمصففة والوقت المتاح، ويدفعون عربوناً قدره ٥٠ درهماً بالبطاقة. اختبرتُ كل الصفحات. معاينتك الخاصة على <span dir="ltr">lamsa.renoxium.app</span>؛ راجعها على هاتفك ثم اطلب مني النشر.</p>
-<p class="me">أغلق يوم الجمعة حتى الساعة ٢ ظهراً.</p>
-<figcaption>مثال لمحادثة في ChatGPT بعد ربط Renoxium.</figcaption></figure>
+<figure class="rec"><video src="{{.Rec.Describe}}" poster="{{.Rec.Poster}}" width="540" height="720" autoplay muted loop playsinline preload="metadata" data-rec="{{.Rec.Describe}} 1 {{.Rec.Change}} 1 {{.Rec.Publish}} 2 {{.Rec.Connect}} 0" aria-label="تسجيل شاشة: رسالة واحدة إلى ChatGPT تبني موقع حجوزات لصالون عبر Renoxium، ثم تعديل بالمحادثة، ثم النشر"></video>
+<figcaption>تسجيل حقيقي لـ ChatGPT (الخطة المجانية) بعد ربط Renoxium، يبني موقعاً تجريبياً لصالون. واجهة ChatGPT بالإنجليزية، ووقت الانتظار مُسرَّع ومُعلَّم.</figcaption></figure>
 </div></section>
 
 <section class="block band" aria-labelledby="ai-h"><div class="wrap">
