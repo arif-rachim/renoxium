@@ -89,7 +89,7 @@ type TestResponse struct {
 	TestRows     []string `json:"test_rows,omitempty" jsonschema:"rows this test added to the preview's data, as table#id; remove them with clear_test_rows when you are done testing"`
 	TestRowsNote string   `json:"test_rows_note,omitempty"`
 	// Payment is set when the request reached the preview's checkout.
-	Payment string `json:"payment,omitempty" jsonschema:"set when this request went to a checkout: on preview it is always the simulator (no money moves, Stripe is not used), so a paid preview order says nothing about live card payments; it also says whether the owner has connected Stripe for live"`
+	Payment string `json:"payment,omitempty" jsonschema:"set when this request went to a checkout: on preview it is always the platform's simulator (no money moves, Stripe is not used), so a paid preview order says nothing about live card payments. It says how to pay on the simulator, or what was recorded and what on_payment received, and separately whether the owner has connected Stripe for the live app"`
 }
 
 // maxTestBody is where a test response's body is cut; tests that run a page's
@@ -325,7 +325,7 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 				}
 			}
 		}
-		p.notePayment(app, stage, &out, path)
+		p.notePayment(app, stage, &out, method, path)
 		return out, err
 	}
 	lastPath := path
@@ -359,7 +359,7 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 	if beforeBody != "" && len(out.Redirects) > 0 && out.Status == http.StatusOK && samePage(lastPath, beforePath) && silentSave(beforeBody, out.Body) {
 		out.PageChecks = append(out.PageChecks, silentSaveCheck)
 	}
-	p.notePayment(app, stage, &out, path)
+	p.notePayment(app, stage, &out, method, path)
 	return out, nil
 }
 
@@ -408,18 +408,61 @@ func visibleText(page string, limit int) string {
 
 // notePayment labels a test that went through the preview's checkout as
 // simulated, so a paid test order is not taken for working card payments.
-func (p *Platform) notePayment(app, stage string, out *TestResponse, path string) {
+func (p *Platform) notePayment(app, stage string, out *TestResponse, method, path string) {
 	if stage != Preview {
 		return
 	}
-	seen := strings.HasPrefix(path, PayPrefix) || strings.Contains(out.Location, PayPrefix)
+	at := []string{path, out.Location}
 	for _, r := range out.Redirects {
-		seen = seen || strings.Contains(r, PayPrefix)
+		if f := strings.Fields(r); len(f) > 1 {
+			at = append(at, f[1])
+		}
 	}
-	if !seen {
-		return
+	for _, a := range at {
+		if i := strings.Index(a, PayPrefix); i >= 0 {
+			id := strings.SplitN(strings.SplitN(a[i+len(PayPrefix):], "?", 2)[0], "/", 2)[0]
+			out.Payment = p.previewPaymentNote(app, id, method == http.MethodPost && strings.HasPrefix(path, PayPrefix))
+			return
+		}
 	}
-	out.Payment = "simulated: the preview's checkout is a simulator; no money moved and Stripe was not used. " + p.PaymentStatus(app).Note
+}
+
+// previewPaymentNote says what a test did with the preview's simulated
+// checkout id: opened it (with how to pay there, as the buyer would), or
+// sent its decision (with what on_payment received). It is the platform's
+// simulator, so a paid test order says nothing about live card payments.
+func (p *Platform) previewPaymentNote(app, id string, decided bool) string {
+	live := " For the live app (not this test): " + p.PaymentStatus(app).Note
+	if !decided {
+		button := "Pay (simulated)"
+		if strings.HasPrefix(id, subscriptionPrefix) {
+			button = "Subscribe (simulated)"
+		}
+		return fmt.Sprintf("simulated checkout: the preview's checkout is the platform's simulator at %s%s (no money moves, Stripe is not used). "+
+			"To pay as the buyer would: submit_form {method: \"POST\", path: \"%s%s\", form: {decision: \"pay\"}, follow_redirects: true} "+
+			"(decision \"fail\" simulates a declined card, \"cancel\" goes back), or a try_page step {click_text: \"%s\"} on that page; "+
+			"on_payment then runs with the payment.", PayPrefix, id, PayPrefix, id, button) + live
+	}
+	st, err := p.loadStage(app, Preview)
+	if err != nil || st == nil {
+		return "simulated payment: no money moved and Stripe was not used." + live
+	}
+	list, _ := queryPayments(context.Background(), st, `WHERE id = ?`, id)
+	if len(list) == 0 {
+		return "simulated payment: no money moved and Stripe was not used." + live
+	}
+	pm := list[0]
+	hook := "the app has no on_payment script, so nothing marked the order: add on_payment to record the payment"
+	if st.def.OnPayment != "" {
+		hook = fmt.Sprintf("on_payment ran (script %s) with req.body {event: %q, status: %q, reference: %q, id: %q, amount: %v, currency: %q, "+
+			"customer_email: %q, customer_name: %q}; its log is in get_logs", st.def.OnPayment, pm.Status, pm.Status, pm.Reference, pm.ID, pm.Amount,
+			pm.Currency, pm.CustomerEmail, pm.CustomerName)
+	}
+	if pm.Status == "pending" {
+		hook = "the payment is still pending (cancelled on the simulator), so on_payment did not run"
+	}
+	return fmt.Sprintf("simulated payment: the preview's simulator recorded %s as %s (%.2f %s); %s. No money moved and Stripe was not used: this is "+
+		"platform behaviour of the preview, not an app error.", pm.Reference, pm.Status, pm.Amount, strings.ToUpper(pm.Currency), hook) + live
 }
 
 // PaymentStatus says whether an app can take card payments live.

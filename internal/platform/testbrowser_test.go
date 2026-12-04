@@ -86,3 +86,127 @@ func TestScreenshotSaysWhenWebGLIsMissing(t *testing.T) {
 		t.Fatalf("page checks:\n%s", got)
 	}
 }
+
+// checkoutApp sells from a page: a plain form, and a button whose script
+// opens the checkout in a new tab. on_payment marks the order paid.
+func checkoutApp(t *testing.T) *appdef.App {
+	def := shopWithCheckout()
+	def.Templates = map[string]string{
+		"shop": `<!doctype html><html><head><title>shop</title><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>
+<form method="post" action="/buy"><button type="submit" id="buy">Buy now</button></form>
+<button type="button" id="tab">Pay in a new tab</button>
+<script>document.getElementById("tab").addEventListener("click", async () => {
+  const r = await fetch("/buy-json", {method: "POST"}); const j = await r.json(); window.open(j.url, "_blank");
+});</script></body></html>`,
+		"thanks": `<!doctype html><html><head><title>t</title><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><p>Order {{.order}}: {{.status}}</p></body></html>`,
+	}
+	def.Scripts["buyjson"] = `function handle(req) {
+		const o = db.exec("INSERT INTO orders (status, total) VALUES ('awaiting payment', 500)");
+		return {json: payments.checkout({items: [{name: "Item", price: 500}], reference: "order-" + o.lastInsertId, success_path: "/thanks?order=" + o.lastInsertId, cancel_path: "/shop"})};
+	}`
+	def.Scripts["thanks"] = `function handle(req) { const o = db.query("SELECT status FROM orders WHERE id = ?", Number(req.query.order))[0];
+		return {template: "thanks", data: {order: req.query.order, status: o ? o.status : "none"}} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/shop", Template: "shop"}, appdef.Route{Method: "POST", Path: "/buy-json", Script: "buyjson"})
+	return def
+}
+
+// The test tools could not finish a preview checkout: try_page's browser
+// refused the simulator's Pay button (and a checkout opened in a new tab),
+// and the results did not say what happened. Now the simulator is paid in
+// the browser, on_payment marks the order, and the result says it was
+// simulated.
+func TestTryPagePaysOnTheSimulator(t *testing.T) {
+	p := shotPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "t-pay")
+	if res, err := p.ApplyChange(ctx, "t-pay", checkoutApp(t)); err != nil || !res.OK {
+		t.Fatal(err, res)
+	}
+	r, err := p.TryPage(ctx, "t-pay", platform.TryPageInput{Path: "/shop", Steps: []platform.PageStep{{Click: "#buy"}, {ClickText: "Pay (simulated)"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(r.Text, "Order 1: paid") || !strings.Contains(r.Payment, "simulated") || !strings.Contains(r.Payment, "on_payment") {
+		t.Fatalf("form checkout: steps %q text %q payment %q log %q notes %q", r.Steps, r.Text, r.Payment, r.BrowserLog, r.PlatformNotes)
+	}
+	r, err = p.TryPage(ctx, "t-pay", platform.TryPageInput{Path: "/shop", Steps: []platform.PageStep{{Click: "#tab", WaitMS: 500}, {ClickText: "Pay (simulated)"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("payment %q notes %q steps %q", r.Payment, r.PlatformNotes, r.Steps)
+	if !strings.Contains(r.Text, "Order 2: paid") || !strings.Contains(strings.Join(r.PlatformNotes, " "), "new tab") {
+		t.Fatalf("new-tab checkout: steps %q text %q payment %q log %q notes %q", r.Steps, r.Text, r.Payment, r.BrowserLog, r.PlatformNotes)
+	}
+}
+
+// submit_form ends on the simulator page with follow_redirects and says
+// how to pay there; paying says what on_payment got.
+func TestSubmitFormReachesTheSimulator(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "t-pay2")
+	if res, err := p.ApplyChange(ctx, "t-pay2", checkoutApp(t)); err != nil || !res.OK {
+		t.Fatal(err, res)
+	}
+	r, err := p.TestRequest(ctx, "t-pay2", platform.TestRequestInput{Method: "POST", Path: "/buy", FromPage: "/shop", Follow: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Status != 200 || !strings.Contains(r.Body, "Pay (simulated)") || !strings.Contains(r.Payment, `form: {decision: "pay"}`) {
+		t.Fatalf("to the simulator: %d %q", r.Status, r.Payment)
+	}
+	pay := strings.Fields(r.Redirects[len(r.Redirects)-1])[1]
+	paid, err := p.TestRequest(ctx, "t-pay2", platform.TestRequestInput{Method: "POST", Path: pay, Form: map[string]string{"decision": "pay"}, Follow: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(paid.Body, "Order 1: paid") || !strings.Contains(paid.Payment, "on_payment ran") {
+		t.Fatalf("paid: %d %q %q", paid.Status, paid.Body, paid.Payment)
+	}
+}
+
+// The assistant could not check that an open page receives a realtime
+// message, and the test browser closing the stream showed as the app's
+// "connection interrupted" warning. A send step now posts while the page
+// stays open and says how the page changed; the stream is the test
+// browser's to close, and said so.
+func TestTryPageSeesRealtimeOnAnOpenPage(t *testing.T) {
+	p := shotPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "t-live")
+	def := catalog(t)
+	def.Templates["board"] = `<!doctype html><html><head><title>b</title><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>
+<p id="pub">Queue: waiting</p><p id="own">Order: waiting</p>
+<script>
+const watch = (url, id, label) => { const es = new EventSource(url);
+  es.onmessage = (e) => { document.getElementById(id).textContent = label + ": " + JSON.parse(e.data).state; };
+  es.onerror = () => console.warn("realtime connection interrupted"); };
+watch("/_rx/live/public:queue", "pub", "Queue");
+watch("/_rx/live/order-1?token={{.token}}", "own", "Order");
+</script></body></html>`
+	def.Scripts["board"] = `function handle(req) { return {template: "board", data: {token: realtime.token("order-1")}} }`
+	def.Scripts["bump"] = `function handle(req) { realtime.publish({channel: req.form.channel, data: {state: req.form.state}}); return {text: "ok"} }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/board", Script: "board"}, appdef.Route{Method: "POST", Path: "/bump", Script: "bump"})
+	if res, err := p.ApplyChange(ctx, "t-live", def); err != nil || !res.OK {
+		t.Fatal(err, res)
+	}
+	r, err := p.TryPage(ctx, "t-live", platform.TryPageInput{Path: "/board", Steps: []platform.PageStep{
+		{WaitMS: 300},
+		{Send: &platform.PageSend{Path: "/bump", Form: map[string]string{"channel": "public:queue", "state": "served"}}},
+		{Send: &platform.PageSend{Path: "/bump", Form: map[string]string{"channel": "order-1", "state": "on the way"}}},
+		{Send: &platform.PageSend{Path: "/bump", Form: map[string]string{"channel": "order-2", "state": "elsewhere"}}, WaitMS: 1000},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(r.Steps[1], "ok: sent POST /bump (200); the open page's text changed") || !strings.Contains(r.Steps[1], `"Queue: served"`) ||
+		!strings.Contains(r.Steps[2], `"Order: on the way"`) || !strings.Contains(r.Steps[3], "did not change") {
+		t.Fatalf("steps %q", r.Steps)
+	}
+	if log := strings.Join(r.BrowserLog, " "); strings.Contains(log, "interrupted") {
+		t.Fatalf("the test browser's stream showed as the app's warning: %q", r.BrowserLog)
+	}
+	if !strings.Contains(strings.Join(r.PlatformNotes, " "), "live updates") {
+		t.Fatalf("notes %q", r.PlatformNotes)
+	}
+}
