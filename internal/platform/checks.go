@@ -32,7 +32,7 @@ import (
 //     reported as a warning with the text around it.
 //
 // Checks only read the preview: a GET script that writes changes preview
-// data, which the next change replaces anyway.
+// data, which never goes live.
 
 // maxCheckedRoutes caps the routes rendered per change.
 const maxCheckedRoutes = 60

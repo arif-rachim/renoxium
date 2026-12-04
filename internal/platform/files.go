@@ -250,7 +250,7 @@ func downloadable(address string) error {
 // and where the preview's rows use it.
 type UploadedFile struct {
 	URL       string   `json:"url"`
-	UsedIn    []string `json:"used_in,omitempty" jsonschema:"preview rows whose image columns hold this url, as table#id.column; rows the owner edited in the admin panel's preview data are replaced on the next change, so copy the url into the seed rows or settings to keep it"`
+	UsedIn    []string `json:"used_in,omitempty" jsonschema:"preview rows whose image columns hold this url, as table#id.column; rows the owner edited in the admin panel's preview data are only preview data, which publish does not take, so copy the url into the seed rows or settings to keep it"`
 	CreatedAt string   `json:"created_at"`
 }
 

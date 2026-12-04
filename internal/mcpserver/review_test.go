@@ -280,8 +280,10 @@ func TestChangeToolsSayWhatPreviewRowsAreKept(t *testing.T) {
 		switch tool.Name {
 		case "apply_change", "patch_app", "edit_app":
 			n++
-			if !strings.Contains(tool.Description, "A change keeps the preview rows people added through the app's pages") ||
-				!strings.Contains(tool.Description, "replaces the starting (seed) rows with the new seed") {
+			if !strings.Contains(tool.Description, "A change keeps the preview's data: every row stays with its id") ||
+				!strings.Contains(tool.Description, "seed rows the change adds, changes or removes are applied to the preview") ||
+				!strings.Contains(tool.Description, "the first change after a publish starts the preview again from a copy of the live data") ||
+				!strings.Contains(tool.Description, "(preview_tables)") {
 				t.Errorf("%s does not say which preview rows a change keeps", tool.Name)
 			}
 			if strings.Contains(tool.Description, "replacing the previous preview and its data") {

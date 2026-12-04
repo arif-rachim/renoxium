@@ -199,7 +199,7 @@ func (p *Platform) deleteVisitorFiles(app, stageName string, userID int64) error
 }
 
 // dropPrivateFiles removes every private file of a stage (a stage ""
-// means both), e.g. when preview data is rebuilt from live.
+// means both), e.g. when a demo's preview data is built anew.
 func (p *Platform) dropPrivateFiles(app, stageName string) error {
 	if stageName == "" {
 		if _, err := p.db.Exec(`DELETE FROM private_files WHERE app = ?`, app); err != nil {

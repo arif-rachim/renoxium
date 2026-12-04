@@ -11,8 +11,9 @@ import (
 
 // Business data changed only in the preview's test data (change_preview_row)
 // is reported by get_app, and publish makes no confirm link until it is
-// saved in the definition or dropped on purpose. Saving the definition
-// rebuilds the preview, which clears the report.
+// saved in the definition or dropped on purpose. The rows stay in the
+// preview's data across a change; once the seed rows hold their values,
+// they are no longer reported.
 func TestUnsavedPreviewChangesBlockPublish(t *testing.T) {
 	e := newEnv(t)
 	c := e.browser()
@@ -42,11 +43,22 @@ func TestUnsavedPreviewChangesBlockPublish(t *testing.T) {
 	if page := read(t, resp); !strings.Contains(page, "Not in this version") || !strings.Contains(page, "services #1") {
 		t.Fatalf("publish page: %s", page)
 	}
-	// Saving in the definition clears it.
+	// A change that does not save them keeps them, and keeps blocking.
 	version := int(app["version"].(float64))
 	if out, errText := call(t, s, "edit_app", map[string]any{"app": "sara-salon", "base_version": version, "edits": []any{
-		map[string]any{"target": "templates.css_extra", "old_text": "", "new_text": "<style>:root{--r:1}</style>"}}}); errText != "" || out["ok"] != true {
+		map[string]any{"target": "templates.css_extra", "old_text": "", "new_text": "<style>:root{--r:1}</style>"}}}); errText != "" || out["ok"] != true ||
+		!strings.Contains(fmt.Sprint(out["preview_data"]), "1 rows changed only in the preview's test data") {
 		t.Fatalf("edit: %v %s", out, errText)
+	}
+	if pub, _ := call(t, s, "publish", map[string]any{"app": "sara-salon"}); pub["confirm_url"] != nil {
+		t.Fatalf("publish after an unrelated change: %v", pub)
+	}
+	// Saving the values in the seed rows clears it.
+	parts, _ := call(t, s, "get_app_parts", map[string]any{"app": "sara-salon", "paths": []any{"seed.services"}})
+	rows := parts["parts"].(map[string]any)["seed.services"].([]any)
+	rows[0].(map[string]any)["name"] = "Keratin blow-dry"
+	if out, errText := call(t, s, "patch_app", map[string]any{"app": "sara-salon", "base_version": version + 1, "seed": map[string]any{"services": rows}}); errText != "" || out["ok"] != true {
+		t.Fatalf("patch: %v %s", out, errText)
 	}
 	if pub, _ := call(t, s, "publish", map[string]any{"app": "sara-salon"}); pub["confirm_url"] == nil {
 		t.Fatalf("publish after saving: %v", pub)

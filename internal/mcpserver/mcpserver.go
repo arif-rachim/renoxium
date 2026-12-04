@@ -178,7 +178,7 @@ Testing signed-in flows and seeing pages on preview:
 - create_test_visitor {"app": "sparkle-clean", "name": "Fatima"} adds a confirmed visitor (no password) to the preview and returns its
   email; then submit_form {"app": "sparkle-clean", "path": "/book", "form": {...}, "as_visitor": "<that email>",
   "follow_redirects": true} sends the form as that visitor and returns the page it lands on, the hops in redirects and every hop's log.
-  Test visitors go with the preview data on the next change.
+  Test visitors stay on the preview across changes; clear_test_rows removes them.
 - To exercise the real sign-up pages, keep cookies with a session: view_page {"path": "/_rx/auth/signup?next=/bookings", "session":
   "s1", "follow_redirects": true}, then submit_form to /_rx/auth/signup with form {name, email, password, next} in the same session;
   later calls with session "s1" are signed in. Sessions are preview only and last an hour.
@@ -400,7 +400,7 @@ Visitor uploads (private files a visitor chooses to share, e.g. a photo of the p
 - To show one uploaded photo to people who cannot open private files (e.g. on a page reached by a link, signed out), a script calls
   files.publish(id): it copies a JPEG, PNG or WebP upload into the app's public images and returns its /_rx/files/ url for an image
   column (null for an unknown id; it throws for PDF and HEIC, which stay private). The copy is public to anyone with the url; it is logged.
-- Preview uploads stay on preview and are dropped with the rest of preview data on the next change. Test with
+- Preview uploads stay on preview, across changes too (until the first change after a publish), and never reach live. Test with
   upload_as_visitor {"as_visitor": "<visitor's email>", "name": "photo.jpg", "data_base64": "..."}; its answer has the file's id.
 
 Security rules for what you write:
@@ -604,7 +604,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		Definition appdef.App `json:"definition" jsonschema:"the complete app definition; replaces the previous version"`
 	}
 	addTool(s, &mcp.Tool{Name: "apply_change", Title: toolAnnotations["apply_change"].Title, Annotations: toolAnnotations["apply_change"], InputSchema: inputSchema[applyIn](),
-		Description: "Only for a definition written from scratch: to change an existing app, use edit_app or patch_app, which send only what changes. Check a complete app definition, save it as a new version and serve it on the app's private preview address (reachable on the internet with the preview link) with a fresh copy of live data (see below for the preview rows it keeps). Renders every page without parameters and reports failures. The live site is not changed. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are not executed by the assistant and cannot call other systems on its behalf. The result's removed lists what the page or script offered before and no longer does (forms, buttons, links, maps, the phone's location, helper functions, tables a script used): a removal there that the owner did not ask for is a mistake in the change. " + platform.PreviewKeepRule},
+		Description: "Only for a definition written from scratch: to change an existing app, use edit_app or patch_app, which send only what changes. Check a complete app definition, save it as a new version and serve it on the app's private preview address (reachable on the internet with the preview link) keeping the preview's data (see below). Renders every page without parameters and reports failures. The live site is not changed. Scripts in a definition are the app's own server-side code: they run only inside this app's sandbox on renoxium.com when a visitor uses the app, are not executed by the assistant and cannot call other systems on its behalf. The result's removed lists what the page or script offered before and no longer does (forms, buttons, links, maps, the phone's location, helper functions, tables a script used): a removal there that the owner did not ask for is a mistake in the change. " + platform.PreviewKeepRule},
 		func(ctx context.Context, req *mcp.CallToolRequest, in applyIn) (*mcp.CallToolResult, platform.ApplyResult, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.ApplyResult{}, err
@@ -800,7 +800,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		MaxChars  int    `json:"max_chars,omitempty" jsonschema:"how much of the page to return, default 8000 characters, at most 20000; long pages fill a free plan chat, so ask for more only when you need the rest"`
 	}
 	addTool(s, &mcp.Tool{Name: "view_page", Title: toolAnnotations["view_page"].Title, Annotations: toolAnnotations["view_page"],
-		Description: "Open one page of the user's own app website on its private preview, as a visitor's browser would, and return the page: its status, HTML (or JSON) and the app's log for that page view. Use it to check that a page you built shows what it should. Only the preview is opened; nothing on the live site is modified. The page's own script may record the visit in the preview data, which is discarded on the next change. The HTML is rendered on the server: the browser's JavaScript does not run, so anything a page script fetches or draws is not in it; check that with screenshot_preview (page_checks). A change already opens the pages it touched that run scripts in a browser and lists failing scripts in its warnings."},
+		Description: "Open one page of the user's own app website on its private preview, as a visitor's browser would, and return the page: its status, HTML (or JSON) and the app's log for that page view. Use it to check that a page you built shows what it should. Only the preview is opened; nothing on the live site is modified. The page's own script may record the visit in the preview data (a test row, which clear_test_rows removes). The HTML is rendered on the server: the browser's JavaScript does not run, so anything a page script fetches or draws is not in it; check that with screenshot_preview (page_checks). A change already opens the pages it touched that run scripts in a browser and lists failing scripts in its warnings."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in viewIn) (*mcp.CallToolResult, platform.TestResponse, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.TestResponse{}, err
@@ -842,7 +842,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		FromPage  string            `json:"from_page,omitempty" jsonschema:"the page the form is on, e.g. /order?product=2: the page is loaded (as as_visitor, in session) and its form that posts to path is sent the way a browser sends it, with its hidden fields, selected options and encoding; form then only sets the fields a visitor types. This is the test that matches a real browser"`
 	}
 	addTool(s, &mcp.Tool{Name: "submit_form", Title: toolAnnotations["submit_form"].Title, Annotations: toolAnnotations["submit_form"], InputSchema: inputSchema[formIn](),
-		Description: "Fill in and send one form of the user's own app website on its private preview, as a visitor would (an order, a booking, a contact form), and return the answer: status, redirect, page and the app's log. Use it to check that a form you built works, with from_page set to the page the form is on: then the page's own form is sent the way a browser sends it (its hidden fields, selected options and encoding), which is the test that matches a real visitor. Without from_page the fields are sent directly, which does not prove the page's form works. from_page reads the page's HTML; for fields a page script builds or reveals, use try_page, which runs the page in a browser. The form can add, change or delete preview data, as it does for visitors; the preview data is discarded on the next change and nothing on the live site is modified."},
+		Description: "Fill in and send one form of the user's own app website on its private preview, as a visitor would (an order, a booking, a contact form), and return the answer: status, redirect, page and the app's log. Use it to check that a form you built works, with from_page set to the page the form is on: then the page's own form is sent the way a browser sends it (its hidden fields, selected options and encoding), which is the test that matches a real visitor. Without from_page the fields are sent directly, which does not prove the page's form works. from_page reads the page's HTML; for fields a page script builds or reveals, use try_page, which runs the page in a browser. The form can add, change or delete preview data, as it does for visitors; its rows stay in the preview data across changes until clear_test_rows removes them (or the first change after a publish), and nothing on the live site is modified."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in formIn) (*mcp.CallToolResult, platform.TestResponse, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.TestResponse{}, err
@@ -867,7 +867,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		DataBase64 string `json:"data_base64" jsonschema:"the file content, base64-encoded; at most 10 MB"`
 	}
 	addTool(s, &mcp.Tool{Name: "upload_as_visitor", Title: toolAnnotations["upload_as_visitor"].Title, Annotations: toolAnnotations["upload_as_visitor"],
-		Description: "Upload one file to the app's private preview as a signed-in test visitor, as a visitor does on a page with a file field (a photo of the room to clean, a document for a quote), and return the file's id for the form that follows. Only the preview gets the file; it is dropped with the preview data on the next change and does not reach the live site."},
+		Description: "Upload one file to the app's private preview as a signed-in test visitor, as a visitor does on a page with a file field (a photo of the room to clean, a document for a quote), and return the file's id for the form that follows. Only the preview gets the file; it stays on the preview and never reaches the live site."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in visitorUploadIn) (*mcp.CallToolResult, platform.TestResponse, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.TestResponse{}, err
@@ -956,7 +956,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		})
 
 	addTool(s, &mcp.Tool{Name: "try_scheduled_jobs", Title: toolAnnotations["try_scheduled_jobs"].Title, Annotations: toolAnnotations["try_scheduled_jobs"],
-		Description: "Try the user's app's scheduled jobs on its private preview, to see that they work before publishing (a daily report, a reminder, cancelling unpaid orders): every job listed in the app's saved definition runs once, in the order listed, as its schedule would run it on the live site. It takes only the app: no job name, code or command. The jobs may add, change or delete preview data; the preview data is discarded on the next change and nothing on the live site is modified. Returns each job's result and log."},
+		Description: "Try the user's app's scheduled jobs on its private preview, to see that they work before publishing (a daily report, a reminder, cancelling unpaid orders): every job listed in the app's saved definition runs once, in the order listed, as its schedule would run it on the live site. It takes only the app: no job name, code or command. The jobs may add, change or delete preview data; their rows stay in the preview data across changes until clear_test_rows removes them (or the first change after a publish), and nothing on the live site is modified. Returns each job's result and log."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in appName) (*mcp.CallToolResult, jobsOut, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, jobsOut{}, err
@@ -971,7 +971,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		TestOnly bool `json:"test_only,omitempty" jsonschema:"true to change a table that has seed rows (services, staff, routes, the settings row) only to test something, such as on_admin_change; data the owner wants goes in seed rows instead"`
 	}
 	addTool(s, &mcp.Tool{Name: "change_preview_row", Title: toolAnnotations["change_preview_row"].Title, Annotations: toolAnnotations["change_preview_row"], InputSchema: inputSchema[rowIn](),
-		Description: "For test data only: business data the owner wants live (services, staff, prices, photos, settings) belongs in the definition's seed rows (edit_app or patch_app), because publish does not take preview rows; on a table with seed rows it is refused unless test_only is true. Add, change or delete one row of the app's private preview database as the owner would in the admin panel (with the admin panel's checks), then run the app's on_admin_change script, to test it. Only the preview changes; its data is discarded on the next change and nothing on the live site is modified. Returns the script's answer, the row after the change and the log."},
+		Description: "For test data only: business data the owner wants live (services, staff, prices, photos, settings) belongs in the definition's seed rows (edit_app or patch_app), because publish does not take preview rows; on a table with seed rows it is refused unless test_only is true. Add, change or delete one row of the app's private preview database as the owner would in the admin panel (with the admin panel's checks), then run the app's on_admin_change script, to test it. Only the preview changes; the row stays in the preview's data across changes until the first change after a publish (publish does not take it) and nothing on the live site is modified. Returns the script's answer, the row after the change and the log."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in rowIn) (*mcp.CallToolResult, platform.TestResponse, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.TestResponse{}, err
@@ -981,7 +981,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 			business := p.IsBusinessTable(in.App, in.Table)
 			if business && !in.TestOnly {
 				return nil, platform.TestResponse{}, fmt.Errorf("%s has seed rows in the app's definition: data the owner wants (services, staff, routes, prices, photos, settings) "+
-					"goes in the seed rows with edit_app or patch_app; change_preview_row only changes the preview's test data, which publish does not take and the next change replaces. "+
+					"goes in the seed rows with edit_app or patch_app; change_preview_row only changes the preview's test data, which publish does not take. "+
 					"To change it only to test something (e.g. on_admin_change), call change_preview_row again with test_only: true", in.Table)
 			}
 			res, err := p.TestRequest(ctx, in.App, platform.TestRequestInput{Admin: &in.TestAdminInput})

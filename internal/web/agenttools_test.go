@@ -146,8 +146,8 @@ func TestAgentPatchesOnePart(t *testing.T) {
 	if errText != "" || out["ok"] != true || out["version"] != float64(2) {
 		t.Fatalf("patch: %v %s", out, errText)
 	}
-	// Not published yet, so preview is rebuilt from seed data with the new column.
-	if m := strings.Join(toStrings(out["migrations"]), "; "); m != "created table tasks; seeded tasks with 2 rows" {
+	// The preview keeps its data: the column is added to the rows it has.
+	if m := strings.Join(toStrings(out["migrations"]), "; "); m != "added column tasks.priority" {
 		t.Fatalf("migrations: %s", m)
 	}
 	home, _ := call(t, s, "view_page", map[string]any{"app": "lia-tasks", "path": "/"})
