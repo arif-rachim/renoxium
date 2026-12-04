@@ -270,6 +270,8 @@ Emails (plain text; live sends them, preview writes them with their links to get
   past it email.send throws an error. Replies go to the owner.
 - notify.owner({subject, text}) emails the app owner, e.g. "New order #12". Card payments already email the owner
   "Payment received" automatically, so use it for other events such as cash-on-delivery orders.
+  It goes to the owner's confirmed Renoxium email (and WhatsApp, if turned on), so it needs no address: no setting or question for
+  one, e.g. for a daily summary job. Scripts cannot read the owner's address.
 - Numbers in email, WhatsApp and notify text are plain JavaScript: format them first, or a job writes "0.3333333333333333
   days". Use n.toFixed(1) (or toFixed(2) for AED), Math.round(n), or String(Math.round(n * 10) / 10).
   If the owner turned on WhatsApp notices, the subject is also sent to their WhatsApp, so put the essentials in the subject
@@ -277,6 +279,8 @@ Emails (plain text; live sends them, preview writes them with their links to get
 - req.origin is the app's own address (e.g. https://shop.renoxium.app); use it for links in emails.
 
 WhatsApp messages (a short one-way notice to one number, e.g. "two patients are ahead of you"):
+- Some Renoxium servers send no WhatsApp at all (the owner's Notifications page then says WhatsApp notices are not available):
+  there whatsapp.send throws on live too, and the preview's get_logs line says so. Then email.send is the way to reach visitors.
 - whatsapp.send({to, text}) sends text (one line, at most 200 characters) to a number with its country code (+971501234567;
   a UAE number typed as 050 123 4567 also works). It arrives as a notice from the app: "<app>: <text>"; replies do not reach
   the app, so give a phone number or link in the text when the visitor may need to answer. Send it only to a number the visitor gave
