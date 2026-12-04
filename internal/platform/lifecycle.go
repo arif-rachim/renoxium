@@ -15,6 +15,23 @@ import (
 	"github.com/arif-rachim/renoxium/internal/tenantdb"
 )
 
+// NeverPublished reports whether an app has never had a live version nor
+// live data (no live database, no live visitor files): deleting it loses
+// only its preview and versions.
+func (p *Platform) NeverPublished(app string) bool {
+	info, err := p.Info(app)
+	if err != nil || info.LiveVersion != 0 {
+		return false
+	}
+	if _, err := os.Stat(p.dbPath(app, Live)); !os.IsNotExist(err) {
+		return false
+	}
+	if _, err := os.Stat(p.privateDir(app, Live)); !os.IsNotExist(err) {
+		return false
+	}
+	return true
+}
+
 // DeleteApp removes an app for good: its versions, hosts, Stripe link,
 // databases, logs and backups. Uploaded files shared with other apps stay
 // on disk; only this app's record of them goes.

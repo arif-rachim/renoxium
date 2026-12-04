@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -83,6 +84,50 @@ func TestPaymentsListShowsWhatEachPaidFor(t *testing.T) {
 	http.Get(linkRE.FindString(e.mail.last(t, "omar@shop.ae", "verify_email").Text))
 	if r, _ := staff.Get(e.base + "/apps/lina-shop/payments"); r.StatusCode != 404 {
 		t.Fatalf("staff payments page: %d", r.StatusCode)
+	}
+}
+
+// An app never published is deleted by its signed-in owner after a simple
+// confirm, without the password; a published app still needs it.
+func TestDeleteNeverPublishedAppWithoutPassword(t *testing.T) {
+	e := newEnv(t)
+	owner := e.browser()
+	e.signup(owner, "lina@shop.ae")
+	def := &appdef.App{Templates: map[string]string{"t": "x"}, Routes: []appdef.Route{{Method: "GET", Path: "/", Template: "t"}}}
+	e.applyDef(owner, "lina-test", def)
+	e.publishDef(owner, "lina-live", def)
+
+	r, _ := owner.Get(e.base + "/apps/lina-test/delete")
+	page := read(t, r)
+	if r.StatusCode != 200 || !strings.Contains(page, "was never published") || strings.Contains(page, `name="password"`) {
+		t.Fatalf("delete page of a test app: %d %s", r.StatusCode, page)
+	}
+	r, _ = owner.Get(e.base + "/apps/lina-live/delete")
+	if page := read(t, r); !strings.Contains(page, `name="password"`) || strings.Contains(page, "was never published") {
+		t.Fatalf("delete page of a published app: %s", page)
+	}
+	post := func(c *http.Client, app string) int {
+		r, _ := c.PostForm(e.base+"/apps/"+app+"/delete", url.Values{"csrf": {e.csrf(c, "/account")}, "confirm": {app}})
+		read(t, r)
+		return r.StatusCode
+	}
+	// Someone else cannot, and a published app still asks for the password.
+	stranger := e.browser()
+	e.signup(stranger, "sam@other.ae")
+	if code := post(stranger, "lina-test"); code != 404 {
+		t.Fatalf("stranger: %d", code)
+	}
+	if code := post(owner, "lina-live"); code != 401 {
+		t.Fatalf("published app without password: %d", code)
+	}
+	if code := post(owner, "lina-test"); code != 200 {
+		t.Fatalf("test app without password: %d", code)
+	}
+	if _, err := e.p.Info("lina-test"); err == nil {
+		t.Fatal("the test app still exists")
+	}
+	if _, err := e.p.Info("lina-live"); err != nil {
+		t.Fatalf("the published app was touched: %v", err)
 	}
 }
 

@@ -1379,12 +1379,15 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <form class="panel danger-zone bcell" method="post" action="/apps/{{.App}}/delete"><div class="ph"><h2>Delete app for good</h2></div>
 <div class="warnbox" role="alert"><p><strong>This cannot be undone.</strong> Renoxium cannot bring this app back, not even on request.</p>
 <p>Deleting <strong>{{.App}}</strong> removes at once:</p><ul>
-<li>the website{{with .Info.LiveURL}} at <strong>{{.}}</strong>{{end}}; your customers will get "not found"</li>
+{{if not .NeverPublished}}<li>the website{{with .Info.LiveURL}} at <strong>{{.}}</strong>{{end}}; your customers will get "not found"</li>{{end}}
 {{range .Losses}}<li><strong>{{.Count}}</strong> {{.Label}}</li>{{end}}
 <li>every version, uploaded file, staff member, notification and custom domain</li></ul>
 <p>Customers who signed in lose their accounts and order history. The address stays reserved for your account for 90 days. Your Stripe account and the money in it are not changed.</p></div>
 {{with .Error}}<p class="error">{{.}}</p>{{end}}
 {{if .Running}}<p class="error">{{.Running}} customer subscription(s) are still running. Cancel them in <a href="/apps/{{.App}}/payments">Payments</a> first, so nobody keeps being charged.</p>
+{{else if .NeverPublished}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="confirm" value="{{.App}}">
+<p>{{.App}} was never published: no customer has used it and it has no live data, so your password is not needed.</p>
+<button class="danger" id="delete-btn" onclick="return confirm('Delete {{.App}} for good?')">Delete {{.App}} for good</button>
 {{else}}<input type="hidden" name="csrf" value="{{.CSRF}}"><label for="confirm">To confirm, type the app's name: <strong>{{.App}}</strong></label>
 <input id="confirm" name="confirm" autocomplete="off" autocapitalize="off" spellcheck="false" required pattern="{{.App}}" data-name="{{.App}}">
 <input type="text" name="username" value="{{.Email}}" autocomplete="username" hidden><label for="dpassword">Your Renoxium password</label><input id="dpassword" name="password" type="password" autocomplete="current-password" required>
