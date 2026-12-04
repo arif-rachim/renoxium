@@ -115,6 +115,8 @@ func (p *Platform) checkRoutesSeen(ctx context.Context, st *stage, def *appdef.A
 						}
 					}
 				}
+				c.Warnings = append(c.Warnings, quotedURLWarnings(string(out.body))...)
+				c.Warnings = append(c.Warnings, shownValueChecks(cand.path, visibleText(string(out.body), len(out.body)))...)
 			}
 			// Another row may fit when this one is not found (a row of a
 			// different table, or one this visitor may not see).

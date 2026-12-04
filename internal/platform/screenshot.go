@@ -498,6 +498,22 @@ func (s *previewShot) take(ctx context.Context, b *browser, target string, w, h 
 	}
 	s.w, s.h = w, h
 	checks := s.audit(ctx, b, sid)
+	// Machine values in the text a visitor reads (raw timestamps).
+	if raw, err := b.call(ctx, sid, "Runtime.evaluate", map[string]any{"expression": "document.body ? document.body.innerText.slice(0, 20000) : ''", "returnByValue": true}); err == nil {
+		var r struct {
+			Result struct {
+				Value string `json:"value"`
+			} `json:"result"`
+		}
+		json.Unmarshal(raw, &r)
+		s.mu.Lock()
+		page := s.finalURL
+		s.mu.Unlock()
+		if u, err := url.Parse(page); err == nil && u.Path != "" {
+			page = u.Path
+		}
+		checks = append(checks, shownValueChecks(page, r.Result.Value)...)
+	}
 
 	params := map[string]any{"format": "png"}
 	outW, outH := w, h

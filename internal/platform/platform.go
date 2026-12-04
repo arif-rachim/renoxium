@@ -683,6 +683,7 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	res.Warnings = append(res.Warnings, p.browserChecks(ctx, st, prev, def)...)
 	res.Removed = removedParts(prev, def)
 	res.Warnings = append(res.Warnings, scriptWarnings(prev, def)...)
+	res.Warnings = append(res.Warnings, codeWarnings(prev, def)...)
 	for _, route := range unlinkedRoutes(prev, def) {
 		w := route + " is not linked from any page: visitors cannot reach it. Link it from the page it belongs to (an <a href> or a form)"
 		placed := false

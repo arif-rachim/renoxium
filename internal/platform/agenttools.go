@@ -567,6 +567,10 @@ func (p *Platform) testSend(ctx context.Context, app, stage string, hop testHop,
 		text, out.Truncated = text[:cut], true
 	}
 	out.Body = text
+	if hop.method == http.MethodGet && out.Status == http.StatusOK && strings.HasPrefix(out.ContentType, "text/html") {
+		out.PageChecks = append(out.PageChecks, quotedURLWarnings(text)...)
+		out.PageChecks = append(out.PageChecks, shownValueChecks(strings.SplitN(path, "?", 2)[0], visibleText(text, len(text)))...)
+	}
 	out.Logs = []applog.Event{}
 	if rid != "" {
 		if l, err := p.log(app); err == nil {

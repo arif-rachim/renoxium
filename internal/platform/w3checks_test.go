@@ -2,12 +2,140 @@ package platform_test
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 
+	"github.com/arif-rachim/renoxium/examples"
+
 	"github.com/arif-rachim/renoxium/internal/appdef"
 	"github.com/arif-rachim/renoxium/internal/platform"
+	"github.com/arif-rachim/renoxium/internal/sandbox"
 )
+
+// allWarnings joins a change's warnings and its route checks' warnings.
+func allWarnings(res platform.ApplyResult) string {
+	all := append([]string{}, res.Warnings...)
+	for _, c := range res.Checks {
+		for _, w := range c.Warnings {
+			all = append(all, c.Route+": "+w)
+		}
+	}
+	return strings.Join(all, "\n")
+}
+
+// Save-time checks of scripts a change adds or edits: SQL columns the
+// schema lacks ("no such column" showed visitors "Something went wrong"),
+// Intl and toLocale…String with options (the runtime has no Intl), and
+// new RegExp("\d+"), whose backslash the string drops.
+func TestScriptSaveChecks(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "t-code")
+	def := catalog(t)
+	def.Tables = append(def.Tables, appdef.Table{Name: "visits", Columns: []appdef.Column{{Name: "item_id", Type: "integer"}, {Name: "note", Type: "text"}, {Name: "done", Type: "integer"}}})
+	def.Scripts["visit"] = `function handle(req) {
+  db.exec("INSERT INTO visits (item_id, notes, done) VALUES (?, ?, 0)", Number(req.form.item), req.form.note);
+  db.exec("UPDATE visits SET done = 1, closed_at = ? WHERE id = ?", Date.now(), 1);
+  const rows = db.query("SELECT id, note, COUNT(*) AS n, upper(note) AS big FROM visits WHERE item_ref = ? AND n > 0 AND big = ?", 1, "X");
+  const joined = db.query("SELECT v.id, v.whatever FROM visits v JOIN products p ON p.id = v.item_id");
+  const all = db.query(` + "`SELECT * FROM visits WHERE done = ${1} ORDER BY created_at`" + `);
+  const label = new Date().toLocaleDateString("en-GB", {day: "numeric", month: "short"});
+  const money = new Intl.NumberFormat("en").format(3);
+  const digits = new RegExp("^\d+$");
+  const ok = new RegExp("^\\d+$");
+  return {redirect: "/"};
+}`
+	def.Routes = append(def.Routes, appdef.Route{Method: "POST", Path: "/visit", Script: "visit"})
+	res, err := p.ApplyChange(ctx, "t-code", def)
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	got := strings.Join(res.Warnings, "\n")
+	for _, want := range []string{
+		`script visit: its SQL uses the column visits.notes`, `no such column: notes`, `visits has `,
+		`the column visits.closed_at`, `the column visits.item_ref`,
+		`script visit uses Intl`, `Intl is not defined`, `Dates section`,
+		`script visit calls toLocaleDateString with a locale or options`,
+		`script visit builds a regular expression from a string, RegExp("^\d+$")`, `/\d+/`,
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("warnings lack %q:\n%s", want, got)
+		}
+	}
+	for _, not := range []string{"visits.note,", "visits.n,", "visits.big", "whatever", "visits.done", "visits.created_at"} {
+		if strings.Contains(got, not) {
+			t.Errorf("false positive %q:\n%s", not, got)
+		}
+	}
+	if n := strings.Count(got, "regular expression"); n != 1 {
+		t.Errorf("regexp warnings: %d", n)
+	}
+	// An unchanged script is not looked at again.
+	def.Templates["home"] += " "
+	if res, _ := p.ApplyChange(ctx, "t-code", def); strings.Contains(strings.Join(res.Warnings, " "), "script visit") {
+		t.Fatalf("unchanged script warned again: %q", res.Warnings)
+	}
+}
+
+// A value encoded as JSON in an address made requests like
+// /_rx/live/%22name%22?token=%22...%22; a raw ISO timestamp and a 999-day
+// stand-in were shown to people. Route checks and view_page name them.
+func TestPageValueChecks(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "t-shown")
+	def := catalog(t)
+	def.Templates["board"] = `<head></head><h1>Board</h1><p>Updated {{.updated}}</p><p>Last order: {{.gap}} days ago</p>
+<script>const channel = {{.channel}}; const es = new EventSource('/_rx/live/' + channel);</script>`
+	def.Templates["links"] = `<head></head><a href="/item/{{.name}}">Item</a>`
+	def.Templates["build"] = `<head></head><script>const c = "x"; fetch("/api/items/" + JSON.stringify(c));</script>`
+	def.Scripts["board"] = `function handle(req) { return {template: "board", data: {updated: "2026-12-04T23:47:51.511Z", gap: 999, channel: JSON.stringify("orders")}}; }`
+	def.Scripts["links"] = `function handle(req) { return {template: "links", data: {name: JSON.stringify("a")}}; }`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/board", Script: "board"}, appdef.Route{Method: "GET", Path: "/links", Script: "links"},
+		appdef.Route{Method: "GET", Path: "/build", Template: "build"})
+	def.Templates["home"] += `<a href="/board">b</a><a href="/links">l</a><a href="/build">x</a>`
+	res, err := p.ApplyChange(ctx, "t-shown", def)
+	if err != nil || !res.OK {
+		t.Fatal(err, res.Problems)
+	}
+	got := allWarnings(res)
+	for _, want := range []string{
+		"GET /board: the page /board shows a raw timestamp (2026-12-04T23:47:51.511Z)", "Dates section",
+		`GET /board: the page /board shows "999 days"`,
+		`GET /board: an inline script gets a value that already has quotes`, "data attribute",
+		`GET /links: the href address "/item/%22a%22" holds a value in quotes`,
+		`GET /build: an inline script puts JSON.stringify(...) into an address`,
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("checks lack %q:\n%s", want, got)
+		}
+	}
+	r, err := p.TestRequest(ctx, "t-shown", platform.TestRequestInput{Path: "/board"})
+	if pc := strings.Join(r.PageChecks, "\n"); err != nil || !strings.Contains(pc, "raw timestamp") || !strings.Contains(pc, "999 days") {
+		t.Fatalf("view_page page_checks: %v %q", err, r.PageChecks)
+	}
+}
+
+// The bundled examples raise none of these warnings.
+func TestExamplesRaiseNoW3Warnings(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	markers := []string{"no such column", "Intl", "toLocale", "regular expression from a string", "in quotes", "already has quotes",
+		"JSON.stringify(...) into an address", "raw timestamp", "stand-in number", "inside {{range", "behaviour changed"}
+	for i, e := range examples.All() {
+		_, res, err := p.CreateFromExample(ctx, "usr_test", fmt.Sprintf("ex-%d-w3", i), e.Name)
+		if err != nil || !res.OK {
+			t.Fatalf("%s: %v %v", e.Name, err, res.Problems)
+		}
+		got := allWarnings(res)
+		for _, m := range markers {
+			if strings.Contains(got, m) {
+				t.Errorf("%s raises %q:\n%s", e.Name, m, got)
+			}
+		}
+	}
+}
 
 // A save that showed nothing was missed: the page /my-route had several
 // forms posting to /my-route itself, told apart by a hidden intent field;
@@ -150,5 +278,28 @@ func TestOuterValueInNestedRange(t *testing.T) {
 	r, err := p.TestRequest(ctx, "t-nested", platform.TestRequestInput{Path: "/stock"})
 	if err != nil || !strings.Contains(strings.Join(r.PageChecks, "\n"), `{{$.currency}}`) {
 		t.Fatalf("view_page page_checks: %v %q", err, r.PageChecks)
+	}
+}
+
+// A page script that writes a raw ISO time shows it only in a browser:
+// screenshot_preview's page_checks name it.
+func TestScreenshotRawTimestamp(t *testing.T) {
+	bin := chromium(t)
+	p, err := platform.New(platform.Config{DataDir: t.TempDir(), AppsDomain: "renoxium.test", PublicScheme: "https", Chromium: bin, ChromiumNoSandbox: true}, sandbox.NewGoja())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(p.Close)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "t-shot-time")
+	def := catalog(t)
+	def.Templates["when"] = `<!doctype html><html><head><title>w</title></head><body><p id="t"></p><script>document.getElementById("t").textContent = "Saved " + new Date(Date.UTC(2026, 11, 4, 23, 47, 51)).toISOString()</script></body></html>`
+	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/when", Template: "when"})
+	if res, err := p.ApplyChange(ctx, "t-shot-time", def); err != nil || !res.OK {
+		t.Fatal(err, res)
+	}
+	r, err := p.ScreenshotPreview(ctx, "t-shot-time", platform.ScreenshotInput{Path: "/when"})
+	if err != nil || !strings.Contains(strings.Join(r.PageChecks, "\n"), "the page /when shows a raw timestamp (2026-12-04T23:47:51.000Z)") {
+		t.Fatalf("screenshot page_checks: %v %q", err, r.PageChecks)
 	}
 }
