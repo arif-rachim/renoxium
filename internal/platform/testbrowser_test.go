@@ -5,6 +5,7 @@ import (
 	"context"
 	"image/png"
 	"net/url"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -184,7 +185,9 @@ const watch = (url, id, label) => { const es = new EventSource(url);
   es.onerror = () => console.warn("realtime connection interrupted"); };
 watch("/_rx/live/public:queue", "pub", "Queue");
 watch("/_rx/live/order-1?token={{.token}}", "own", "Order");
-</script></body></html>`
+const bump = (channel, state) => fetch("/bump", {method: "POST", headers: {"Content-Type": "application/x-www-form-urlencoded"},
+  body: new URLSearchParams({channel, state})});
+</script><button id="serve" onclick="bump('public:queue','served')">Serve</button><button id="ship" onclick="bump('order-1','on the way')">Ship</button></body></html>`
 	def.Scripts["board"] = `function handle(req) { return {template: "board", data: {token: realtime.token("order-1")}} }`
 	def.Scripts["bump"] = `function handle(req) { realtime.publish({channel: req.form.channel, data: {state: req.form.state}}); return {text: "ok"} }`
 	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/board", Script: "board"}, appdef.Route{Method: "POST", Path: "/bump", Script: "bump"})
@@ -193,16 +196,16 @@ watch("/_rx/live/order-1?token={{.token}}", "own", "Order");
 	}
 	r, err := p.TryPage(ctx, "t-live", platform.TryPageInput{Path: "/board", Steps: []platform.PageStep{
 		{WaitMS: 300},
-		{Send: &platform.PageSend{Path: "/bump", Form: map[string]string{"channel": "public:queue", "state": "served"}}},
-		{Send: &platform.PageSend{Path: "/bump", Form: map[string]string{"channel": "order-1", "state": "on the way"}}},
-		{Send: &platform.PageSend{Path: "/bump", Form: map[string]string{"channel": "order-2", "state": "elsewhere"}}, WaitMS: 1000},
+		{Click: "#serve"}, {WatchMS: 3000},
+		{Click: "#ship"}, {WatchMS: 3000},
+		{WatchMS: 800},
 	}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(r.Steps[1], "ok: sent POST /bump (200); the open page's text changed") || !strings.Contains(r.Steps[1], `"Queue: served"`) ||
-		!strings.Contains(r.Steps[2], `"Order: on the way"`) || !strings.Contains(r.Steps[3], "did not change") {
-		t.Fatalf("steps %q", r.Steps)
+	if !strings.HasPrefix(r.Steps[2], "ok: the page's text") || strings.Contains(r.Steps[2], "did not change") || !strings.Contains(r.Steps[2], `"Queue: served"`) ||
+		!strings.Contains(r.Steps[4], `"Order: on the way"`) || !strings.Contains(r.Steps[5], "did not change") {
+		t.Fatalf("steps %q\nlog %q\nnotes %q", r.Steps, r.BrowserLog, r.PlatformNotes)
 	}
 	if log := strings.Join(r.BrowserLog, " "); strings.Contains(log, "interrupted") {
 		t.Fatalf("the test browser's stream showed as the app's warning: %q", r.BrowserLog)
@@ -308,5 +311,19 @@ const timer = setInterval(() => { const k = Math.min(1, (Date.now() - start) / 1
 	}
 	if got := strings.Join(r.PageChecks, "\n"); strings.Contains(got, "overlaps") && !strings.Contains(got, "mid-animation") {
 		t.Fatalf("an overlap on a moving page is not marked:\n%s", got)
+	}
+}
+
+// try_page only does what a visitor does on the page (choose, type, tick,
+// click, wait, watch): it has no step that runs a request or job of its own,
+// which submit_form and try_scheduled_jobs expose as tools.
+func TestTryPageStepsArePageActionsOnly(t *testing.T) {
+	allowed := map[string]bool{"select": true, "fill": true, "check": true, "click": true, "click_text": true, "value": true, "wait_ms": true, "watch_ms": true}
+	ty := reflect.TypeOf(platform.PageStep{})
+	for i := 0; i < ty.NumField(); i++ {
+		name := strings.Split(ty.Field(i).Tag.Get("json"), ",")[0]
+		if !allowed[name] {
+			t.Errorf("try_page step field %q is not something a visitor does on the page", name)
+		}
 	}
 }

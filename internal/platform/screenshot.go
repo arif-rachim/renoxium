@@ -88,22 +88,14 @@ type ScreenshotResult struct {
 
 // PageStep is one thing try_page does on a page, as a visitor would.
 type PageStep struct {
-	Select    string    `json:"select,omitempty" jsonschema:"CSS selector of a <select>, also one a page script made; value is the option's value"`
-	Fill      string    `json:"fill,omitempty" jsonschema:"CSS selector of an input or textarea to type value into"`
-	Check     string    `json:"check,omitempty" jsonschema:"CSS selector of a checkbox or radio button to tick"`
-	Click     string    `json:"click,omitempty" jsonschema:"CSS selector of what to click (a button, a link, a label)"`
-	ClickText string    `json:"click_text,omitempty" jsonschema:"click the button, link or label showing this text, e.g. Owner not there"`
-	Value     string    `json:"value,omitempty" jsonschema:"for select and fill"`
-	WaitMS    int       `json:"wait_ms,omitempty" jsonschema:"wait this long (at most 5000) for the page's script, e.g. after a change shows more fields; with send or run_job, how long to watch the page for a change (default 3000)"`
-	Send      *PageSend `json:"send,omitempty" jsonschema:"while this page stays open, send one request to the preview from elsewhere (another visitor or tab, e.g. the form post that publishes a realtime message), then report whether this page's visible text changed, and how"`
-	RunJob    string    `json:"run_job,omitempty" jsonschema:"while this page stays open, run this scheduled job once, then report whether this page's visible text changed, and how"`
-}
-
-// PageSend is a form post sent while a try_page page stays open.
-type PageSend struct {
-	Path      string            `json:"path" jsonschema:"where the form posts on the preview, e.g. /orders/1/status"`
-	Form      map[string]string `json:"form,omitempty" jsonschema:"the form's fields by name"`
-	AsVisitor string            `json:"as_visitor,omitempty" jsonschema:"email or phone of the preview visitor who sends it (see create_test_visitor); by default signed out"`
+	Select    string `json:"select,omitempty" jsonschema:"CSS selector of a <select>, also one a page script made; value is the option's value"`
+	Fill      string `json:"fill,omitempty" jsonschema:"CSS selector of an input or textarea to type value into"`
+	Check     string `json:"check,omitempty" jsonschema:"CSS selector of a checkbox or radio button to tick"`
+	Click     string `json:"click,omitempty" jsonschema:"CSS selector of what to click (a button, a link, a label)"`
+	ClickText string `json:"click_text,omitempty" jsonschema:"click the button, link or label showing this text, e.g. Owner not there"`
+	Value     string `json:"value,omitempty" jsonschema:"for select and fill"`
+	WaitMS    int    `json:"wait_ms,omitempty" jsonschema:"wait this long (at most 5000) for the page's script, e.g. after a change shows more fields"`
+	WatchMS   int    `json:"watch_ms,omitempty" jsonschema:"keep the page open up to this long (at most 5000) and say whether its visible text changed, and how: e.g. after a click whose result arrives as a live update"`
 }
 
 // screenshotCDNs are the outside hosts a screenshot may load from: fonts,
@@ -316,7 +308,8 @@ type previewShot struct {
 	broken    []string        // the page's scripts that failed: plain problems for page_checks
 	steps     []PageStep      // try_page's steps; with them the page may post forms
 	navigated chan struct{}
-	w, h      int // the viewport shot, in CSS pixels
+	stepText  string // the page's text before the latest action step, for watch_ms
+	w, h      int    // the viewport shot, in CSS pixels
 
 	payment string               // the simulated checkout, when the page opened or paid it
 	notes   []string             // what the test browser itself did (platform_notes)
@@ -1354,8 +1347,11 @@ const stepJS = `(async (s) => {
 // runStep does one step and, when it starts loading a page (a form sent,
 // a link followed), waits for that page.
 func (s *previewShot) runStep(ctx context.Context, b *browser, sid string, step PageStep, loaded chan struct{}) string {
-	if step.Send != nil || step.RunJob != "" {
-		return s.runElsewhere(ctx, b, sid, step)
+	if step.WatchMS > 0 && step.Select == "" && step.Fill == "" && step.Check == "" && step.Click == "" && step.ClickText == "" {
+		return s.watchText(ctx, b, sid, step.WatchMS)
+	}
+	if step.Select != "" || step.Fill != "" || step.Check != "" || step.Click != "" || step.ClickText != "" {
+		s.stepText = pageText(ctx, b, sid)
 	}
 	if step.WaitMS > 0 && step.Select == "" && step.Fill == "" && step.Check == "" && step.Click == "" && step.ClickText == "" {
 		time.Sleep(min(time.Duration(step.WaitMS)*time.Millisecond, maxShotWait))
@@ -1425,14 +1421,6 @@ func (p *Platform) TryPage(ctx context.Context, app string, in TryPageInput) (Sc
 	}
 	if len(in.Steps) > maxTrySteps {
 		return ScreenshotResult{}, fmt.Errorf("at most %d steps", maxTrySteps)
-	}
-	for i, s := range in.Steps {
-		if s.Send != nil && s.RunJob != "" {
-			return ScreenshotResult{}, fmt.Errorf("step %d: send or run_job, not both", i+1)
-		}
-		if s.Send != nil && strings.TrimSpace(s.Send.Path) == "" {
-			return ScreenshotResult{}, fmt.Errorf("step %d: send needs a path", i+1)
-		}
 	}
 	ctx = context.WithValue(ctx, testToolKey{}, true)
 	var res ScreenshotResult

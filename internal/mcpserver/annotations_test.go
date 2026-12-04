@@ -13,7 +13,7 @@ func TestPreviewToolAnnotations(t *testing.T) {
 	want := map[string]struct{ readOnly, destructive bool }{
 		"view_page": {true, false}, "screenshot_preview": {true, false},
 		"submit_form": {false, false}, "try_page": {false, false}, "create_test_visitor": {false, false},
-		"upload_as_visitor": {false, false}, "clear_test_rows": {false, false}, "try_scheduled_jobs": {false, false},
+		"upload_as_visitor": {false, false}, "clear_test_rows": {false, true}, "try_scheduled_jobs": {false, false},
 		"change_preview_row": {false, true},
 		"apply_change":       {false, false}, "patch_app": {false, false}, "edit_app": {false, false},
 		"get_sign_in_code": {true, false},
