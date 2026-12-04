@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -224,6 +225,9 @@ type ApplyResult struct {
 	// PublicData lists what a signed-out visitor can see.
 	PublicData     []PublicRead `json:"public_data,omitempty" jsonschema:"pages anyone can open without signing in that show rows of these tables; tell the owner what a stranger will see before publishing"`
 	PublicDataNote string       `json:"public_data_note,omitempty"`
+	// LinkPages lists the pages marked access token that look rows up by their link.
+	LinkPages     []PublicRead `json:"link_pages,omitempty" jsonschema:"pages without sign-in marked access token whose script looks rows up by the link's path parameter (by): reached by link only, not listed in public_data"`
+	LinkPagesNote string       `json:"link_pages_note,omitempty"`
 	// PreviewData says what the rebuild did to data people added on the preview.
 	PreviewData string  `json:"preview_data,omitempty" jsonschema:"what this change did to the preview's data: rows people added while testing that were kept or are gone; repeat what it says, never claim more was kept"`
 	Checks      []Check `json:"checks,omitempty" jsonschema:"result of rendering every GET route on preview: parameters filled from preview rows, signed-in routes as a visitor"`
@@ -696,8 +700,12 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 		res.SignInNote = SignInNote
 	}
 	res.PreviewData = carry.Sentence()
-	if res.PublicData = publicReads(def); len(res.PublicData) > 0 {
+	res.PublicData, res.LinkPages = pageReads(def)
+	if len(res.PublicData) > 0 {
 		res.PublicDataNote = PublicReadsNote
+	}
+	if len(res.LinkPages) > 0 {
+		res.LinkPagesNote = LinkReadsNote
 	}
 	for _, problem := range checkSitemap(ctx, st) {
 		res.Checks = append(res.Checks, Check{Route: "GET " + SitemapPath, Status: http.StatusInternalServerError, Error: problem})
@@ -778,6 +786,14 @@ func (p *Platform) rebuildPreview(name string, def *appdef.App) (migrations []st
 // Publish makes a stored version live. version 0 means the current preview
 // version. The live database is backed up, then migrated additively.
 func (p *Platform) Publish(name string, version int) (PublishResult, error) {
+	return p.PublishWithoutSeed(name, version, nil)
+}
+
+// PublishWithoutSeed publishes like Publish, but the tables named in
+// skipSeed get the schema without their seed rows on live. Seed rows only
+// ever go into tables the publish creates, so live rows are never touched;
+// the preview keeps its rows.
+func (p *Platform) PublishWithoutSeed(name string, version int, skipSeed []string) (PublishResult, error) {
 	info, err := p.Info(name)
 	if err != nil {
 		return PublishResult{}, err
@@ -813,7 +829,16 @@ func (p *Platform) Publish(name string, version int) (PublishResult, error) {
 		}
 		p.pruneBackups(name)
 	}
-	migrations, err := tenantdb.Migrate(live, def.Tables, def.Seed)
+	seed := def.Seed
+	if len(skipSeed) > 0 {
+		seed = make(map[string][]map[string]any, len(def.Seed))
+		for t, rows := range def.Seed {
+			if !slices.Contains(skipSeed, t) {
+				seed[t] = rows
+			}
+		}
+	}
+	migrations, err := tenantdb.Migrate(live, def.Tables, seed)
 	if err != nil {
 		return PublishResult{}, fmt.Errorf("database migration failed; live was not changed: %w", err)
 	}

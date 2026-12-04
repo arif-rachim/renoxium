@@ -95,6 +95,8 @@ App definition:
   available everywhere. They must not define handle; a script must not redeclare their const/let names. Errors show lib/<name>:line.
   Change one entry with patch_app {lib: {"<name>": "..."}}.
 - routes: {method: GET|POST, path: "/tasks/:id", template or script}. A template route gets {params, query} as data.
+  A page without sign-in reached only by an unguessable link (e.g. /orders/:token) takes "access": "token" (GET, with a path
+  parameter); when its script looks rows up by it (WHERE token = ? with req.params.token), it is listed in link_pages, not public_data.
 - seed: rows inserted when a table is first created (sample data).
 
 Exact data types in scripts:
@@ -567,7 +569,9 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		Note              string                 `json:"note,omitempty"`
 		PublicData        []platform.PublicRead  `json:"public_data,omitempty" jsonschema:"pages of this version anyone can open without signing in that show rows of these tables; tell the owner what a stranger will see"`
 		PublicDataNote    string                 `json:"public_data_note,omitempty"`
-		StartingRows      map[string]int         `json:"starting_rows,omitempty" jsonschema:"on a first publish: how many seed rows each table starts with on the live site; made-up history (visits, orders) shows here"`
+		LinkPages         []platform.PublicRead  `json:"link_pages,omitempty" jsonschema:"pages without sign-in marked access token whose script looks rows up by the link's path parameter: reached by link only, not listed in public_data"`
+		LinkPagesNote     string                 `json:"link_pages_note,omitempty"`
+		StartingRows      map[string]int         `json:"starting_rows,omitempty" jsonschema:"on a first publish: how many seed rows each table starts with on the live site; made-up history (visits, orders) shows here. The confirm page lets the owner publish a table without its starting rows"`
 	}
 	addTool(s, &mcp.Tool{Name: "publish", Title: toolAnnotations["publish"].Title, Annotations: toolAnnotations["publish"],
 		Description: "Ask to make a version live (also to roll back to an earlier version). This call changes nothing live: it only returns confirm_url. The user opens that link, signed in to Renoxium, and chooses Publish; only then does the version go live (live data is backed up first and only additive schema changes are applied). Ask the user before calling it. Write confirm_url in your reply as a full URL, and never say the version is live until the user says they confirmed."},
@@ -606,6 +610,9 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 				NeedsConfirmation: true, ConfirmURL: opts.ConfirmPublish(in.App, version), Version: version}
 			if out.PublicData = p.PublicReadsOf(in.App, version); len(out.PublicData) > 0 {
 				out.PublicDataNote = platform.PublicReadsNote
+			}
+			if out.LinkPages = p.LinkReadsOf(in.App, version); len(out.LinkPages) > 0 {
+				out.LinkPagesNote = platform.LinkReadsNote
 			}
 			out.StartingRows = p.StartingRows(in.App, version)
 			return nil, out, nil

@@ -235,6 +235,18 @@ type Route struct {
 	Template string `json:"template,omitempty" jsonschema:"render this template directly (set this or script, not both)"`
 	Script   string `json:"script,omitempty" jsonschema:"run this script (set this or template, not both)"`
 	Auth     string `json:"auth,omitempty" jsonschema:"set to user so only signed-in visitors reach the route; others are sent to the sign-in page"`
+	Access   string `json:"access,omitempty" jsonschema:"set to token on a GET page without sign-in that is reached only by its unguessable link (e.g. /orders/:token) and whose script looks rows up by that path parameter (WHERE token = ? with req.params.token); it is then listed as reached by link only instead of as public data"`
+}
+
+// PathParams lists a path's parameter names (/orders/:token -> token).
+func PathParams(path string) []string {
+	var out []string
+	for _, seg := range splitPath(path) {
+		if strings.HasPrefix(seg, ":") && len(seg) > 1 {
+			out = append(out, seg[1:])
+		}
+	}
+	return out
 }
 
 // Static reports whether the app is only pages and pictures: no tables, no
@@ -508,6 +520,17 @@ func (a *App) Validate() []string {
 		}
 		if r.Auth != "" && r.Auth != "user" {
 			add("%s: auth must be empty or \"user\"", where)
+		}
+		switch {
+		case r.Access == "":
+		case r.Access != "token":
+			add("%s: access must be empty or \"token\"", where)
+		case r.Method != "GET" || len(PathParams(r.Path)) == 0:
+			add("%s: access \"token\" is for GET routes with a path parameter (e.g. /orders/:token)", where)
+		case r.Auth != "":
+			add("%s: access \"token\" is for pages without sign-in; with auth \"user\" leave access out", where)
+		case r.Script == "":
+			add("%s: access \"token\" needs a script that looks rows up by the path parameter", where)
 		}
 		key := r.Method + " " + r.Path
 		if seen[key] {
