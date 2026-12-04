@@ -29,7 +29,7 @@ func TestReservationBoutiqueTheme(t *testing.T) {
 		`<a href="#items"><strong>3</strong><span>Tours and cruises</span></a>`, `<strong>5</strong><span>Rentals</span>`, `<strong>3</strong><span>Categories</span>`,
 		`<strong>23</strong><span>Departures a week</span>`, `<a href="#extras"><strong>5</strong><span>Extras to add</span></a>`,
 		`class="r-facts"`, "20% by card to reserve<small>Balance on the day · Or reserve now, pay on the day</small>", "Free until 24 hours before",
-		"Up to 60 days ahead", "Prices include VAT (5%)", "Held on your card, not charged", "Office 804, Bay Square 3, Business Bay, Dubai",
+		"Up to 60 days ahead", "Prices include VAT (5%)", "Held on your card, not charged", "Office 804, Building 3, Street 10, Dubai",
 		// Every item is on the page: the first category as tall cards, the others as compact cards.
 		`id="r-track"`, `data-scroll="1"`, `class="r-tall" href="/item/1"`, "Tours · From AED 150.00 · 6 hours", `class="r-tall" href="/item/3"`,
 		`<a href="#cat-2">Cars<span>2</span></a>`, `<a href="#cat-3">Party rental<span>3</span></a>`, `class="r-group" id="cat-2"`, `<h3>Party rental<span>3 options</span></h3>`,

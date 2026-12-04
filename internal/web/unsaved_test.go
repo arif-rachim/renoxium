@@ -3,6 +3,7 @@ package web_test
 import (
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
@@ -10,8 +11,9 @@ import (
 
 // Business data changed only in the preview's test data (change_preview_row)
 // is reported by get_app, and publish makes no confirm link until it is
-// saved in the definition or dropped on purpose. Saving the definition
-// rebuilds the preview, which clears the report.
+// saved in the definition or dropped on purpose. The rows stay in the
+// preview's data across a change; once the seed rows hold their values,
+// they are no longer reported.
 func TestUnsavedPreviewChangesBlockPublish(t *testing.T) {
 	e := newEnv(t)
 	c := e.browser()
@@ -41,11 +43,22 @@ func TestUnsavedPreviewChangesBlockPublish(t *testing.T) {
 	if page := read(t, resp); !strings.Contains(page, "Not in this version") || !strings.Contains(page, "services #1") {
 		t.Fatalf("publish page: %s", page)
 	}
-	// Saving in the definition clears it.
+	// A change that does not save them keeps them, and keeps blocking.
 	version := int(app["version"].(float64))
 	if out, errText := call(t, s, "edit_app", map[string]any{"app": "sara-salon", "base_version": version, "edits": []any{
-		map[string]any{"target": "templates.css_extra", "old_text": "", "new_text": "<style>:root{--r:1}</style>"}}}); errText != "" || out["ok"] != true {
+		map[string]any{"target": "templates.css_extra", "old_text": "", "new_text": "<style>:root{--r:1}</style>"}}}); errText != "" || out["ok"] != true ||
+		!strings.Contains(fmt.Sprint(out["preview_data"]), "1 rows changed only in the preview's test data") {
 		t.Fatalf("edit: %v %s", out, errText)
+	}
+	if pub, _ := call(t, s, "publish", map[string]any{"app": "sara-salon"}); pub["confirm_url"] != nil {
+		t.Fatalf("publish after an unrelated change: %v", pub)
+	}
+	// Saving the values in the seed rows clears it.
+	parts, _ := call(t, s, "get_app_parts", map[string]any{"app": "sara-salon", "paths": []any{"seed.services"}})
+	rows := parts["parts"].(map[string]any)["seed.services"].([]any)
+	rows[0].(map[string]any)["name"] = "Keratin blow-dry"
+	if out, errText := call(t, s, "patch_app", map[string]any{"app": "sara-salon", "base_version": version + 1, "seed": map[string]any{"services": rows}}); errText != "" || out["ok"] != true {
+		t.Fatalf("patch: %v %s", out, errText)
 	}
 	if pub, _ := call(t, s, "publish", map[string]any{"app": "sara-salon"}); pub["confirm_url"] == nil {
 		t.Fatalf("publish after saving: %v", pub)
@@ -304,6 +317,63 @@ func TestPublishShowsPublicDataAndStartingRows(t *testing.T) {
 	if !strings.Contains(page, "Anyone can see this without signing in") || !strings.Contains(page, "GET / (no sign-in) shows rows from route_visits") ||
 		!strings.Contains(page, "The live site starts with these rows:</strong> route_visits 3") {
 		t.Fatalf("publish page: %s", page)
+	}
+}
+
+// The confirm page warned that made-up starting rows would go live but
+// offered no way out: the owner can tick a table to publish it without its
+// starting rows (the other tables keep theirs). A token page reached by
+// its own link is listed as such, not as open to anyone.
+func TestPublishWithoutStartingRows(t *testing.T) {
+	e := newEnv(t)
+	c := e.browser()
+	e.signup(c, "nora@example.com")
+	s := e.mcpSession(e.connect(c, e.registerClient()).AccessToken)
+	call(t, s, "create_app", map[string]any{"app": "nora-items"})
+	def := map[string]any{
+		"tables": []any{
+			map[string]any{"name": "items", "columns": []any{map[string]any{"name": "name", "type": "text"}}},
+			map[string]any{"name": "visits", "columns": []any{map[string]any{"name": "day", "type": "text"}}},
+			map[string]any{"name": "orders", "columns": []any{map[string]any{"name": "token", "type": "text"}}},
+		},
+		"seed": map[string]any{"items": []any{map[string]any{"name": "Box"}},
+			"visits": []any{map[string]any{"day": "mon"}, map[string]any{"day": "tue"}}},
+		"scripts": map[string]any{
+			"count": `function handle(req) { return {text: db.query("SELECT count(*) AS n FROM items")[0].n + " items " + db.query("SELECT count(*) AS n FROM visits")[0].n + " visits"} }`,
+			"order": `function handle(req) { return {json: db.query("SELECT * FROM orders WHERE token = ?", req.params.token)} }`,
+		},
+		"routes": []any{
+			map[string]any{"method": "GET", "path": "/", "script": "count"},
+			map[string]any{"method": "GET", "path": "/orders/:token", "script": "order", "access": "token"},
+		},
+	}
+	if out, errText := call(t, s, "apply_change", map[string]any{"app": "nora-items", "definition": def}); errText != "" || out["ok"] != true {
+		t.Fatalf("apply: %v %s", out, errText)
+	}
+	pub, _ := call(t, s, "publish", map[string]any{"app": "nora-items"})
+	if strings.Contains(fmt.Sprint(pub["public_data"]), "/orders/") || !strings.Contains(fmt.Sprint(pub["link_pages"]), "/orders/:token") {
+		t.Fatalf("publish: %v", pub)
+	}
+	link, _ := pub["confirm_url"].(string)
+	path := strings.TrimPrefix(link, e.base)
+	resp, _ := c.Get(link)
+	page := read(t, resp)
+	if !strings.Contains(page, `name="skip_seed" value="visits"`) || !strings.Contains(page, `name="skip_seed" value="items"`) ||
+		!strings.Contains(page, "GET /orders/:token (reached by link only) reads orders by :token") {
+		t.Fatalf("publish page: %s", page)
+	}
+	r, err := c.PostForm(e.base+strings.Split(path, "?")[0], url.Values{"csrf": {e.csrf(c, path)}, "version": {fmt.Sprint(pub["version"])},
+		"skip_seed": {"visits", "not_a_table"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if body := read(t, r); r.StatusCode != 200 || !strings.Contains(body, "is live") {
+		t.Fatalf("confirm: %d %s", r.StatusCode, body)
+	}
+	w := httptest.NewRecorder()
+	e.p.ServeApp(w, httptest.NewRequest("GET", "http://nora-items.renoxium.test/", nil))
+	if got := w.Body.String(); got != "1 items 0 visits" {
+		t.Fatalf("live: %q", got)
 	}
 }
 

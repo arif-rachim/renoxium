@@ -29,7 +29,30 @@ type TestVisitor struct {
 	Name     string `json:"name"`
 	Verified bool   `json:"verified"`
 	Existed  bool   `json:"existed,omitempty" jsonschema:"true when a preview visitor with this email or phone was already there; it is returned unchanged"`
-	Note     string `json:"note"`
+	// SignInURL and SignOutURL are for a person acting as this visitor in
+	// a browser (the owner, through their account).
+	SignInURL  string `json:"sign_in_url" jsonschema:"the link a person opens to sign in to the preview as this visitor in their browser (it opens through the owner's Renoxium account)"`
+	SignOutURL string `json:"sign_out_url" jsonschema:"the link that signs the browser out of the preview, to switch to another visitor"`
+	Note       string `json:"note"`
+}
+
+// actAs fills in how a person signs in to the preview as v, and switches.
+func (p *Platform) actAs(app string, v *TestVisitor) {
+	page, how := AuthPrefix+"login", ""
+	switch {
+	case v.Phone != "":
+		page = AuthPrefix + "phone"
+		how = "enter " + v.Phone + "; the preview sends no WhatsApp, so the code is in get_logs {kind: \"codes\"} right after they ask for it"
+	default:
+		how = "use \"Forgot password\" with " + v.Email + " (a test visitor has no password); the preview sends no email, so the reset link is in " +
+			"get_logs {kind: \"codes\"} right after they ask for it"
+	}
+	v.SignInURL, v.SignOutURL = p.previewPageURL(app, page), p.previewPageURL(app, AuthPrefix+"logout")
+	v.Note = "Preview only: the preview keeps its visitors and their sign-ins across changes, and never copies them to the live site. " +
+		"The test tools act as this visitor with as_visitor (view_page, submit_form, try_page, screenshot_preview). " +
+		"For a person to act as them in a browser: open " + v.SignInURL + " and " + how + ". Sign-in pages are on a separate address of the preview " +
+		"(" + p.IDURL(app, Preview) + ") that sends the browser back when done. A browser stays signed in as one visitor at a time: preview pages show " +
+		"\"Signed in as ... · Sign out\" at the top; to switch visitors, press Sign out there (or open " + v.SignOutURL + "), then open the sign-in link again."
 }
 
 // TestVisitorInput describes the visitor to make; every field is optional.
@@ -76,14 +99,14 @@ func (p *Platform) CreateTestVisitor(ctx context.Context, app string, in TestVis
 	if len(name) > 100 {
 		return TestVisitor{}, errors.New("name: at most 100 characters")
 	}
-	note := "Preview only: the preview keeps its visitors and their sign-ins across changes, and never copies them to the live site. Call view_page or submit_form with as_visitor set to act as them."
 	var v TestVisitor
 	var e, ph sql.NullString
 	var verified sql.NullString
 	err = st.admin.QueryRowContext(ctx, `SELECT id, email, phone, name, verified_at FROM rx_users WHERE (email = ? AND email != '') OR (phone = ? AND phone != '')`,
 		email, phone).Scan(&v.ID, &e, &ph, &v.Name, &verified)
 	if err == nil {
-		v.Email, v.Phone, v.Verified, v.Existed, v.Note = e.String, ph.String, verified.Valid, true, note
+		v.Email, v.Phone, v.Verified, v.Existed = e.String, ph.String, verified.Valid, true
+		p.actAs(app, &v)
 		return v, nil
 	}
 	// Test visitors are listed in a table of the preview database only; it
@@ -104,7 +127,9 @@ func (p *Platform) CreateTestVisitor(ctx context.Context, app string, in TestVis
 	id, _ := res.LastInsertId()
 	st.admin.ExecContext(ctx, `INSERT INTO rx_test_visitors (user_id) VALUES (?)`, id)
 	p.markTestVisitor(app, id)
-	return TestVisitor{ID: id, Email: email, Phone: phone, Name: name, Verified: true, Note: note}, nil
+	v = TestVisitor{ID: id, Email: email, Phone: phone, Name: name, Verified: true}
+	p.actAs(app, &v)
+	return v, nil
 }
 
 func nullIfEmpty(s string) any {

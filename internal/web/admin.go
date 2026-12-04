@@ -69,9 +69,11 @@ func (s *Site) publishForm(w http.ResponseWriter, r *http.Request) {
 	}
 	sh := s.shell(r, u, app, "Publish", "", false)
 	sh.PreviewData = false // the page is about what goes live, not the preview's test data
+	starting := s.platform.StartingRows(app, version)
 	render(w, http.StatusOK, "publish", map[string]any{"Shell": sh, "Info": info, "Version": version, "CSRF": s.csrfToken(w, r),
 		"Rollback": version < info.LiveVersion, "Plan": pl, "Unsaved": platform.UnsavedSummary(s.platform.UnsavedPreviewChanges(app)),
-		"Public": platform.PublicReadsText(s.platform.PublicReadsOf(app, version)), "Starting": startingRowsText(s.platform.StartingRows(app, version))})
+		"Public": platform.PublicReadsText(s.platform.PublicReadsOf(app, version)), "Link": platform.LinkReadsText(s.platform.LinkReadsOf(app, version)),
+		"Starting": startingRowsText(starting), "SeedTables": sortedKeys(starting)})
 }
 
 func (s *Site) publishConfirm(w http.ResponseWriter, r *http.Request) {
@@ -88,12 +90,25 @@ func (s *Site) publishConfirm(w http.ResponseWriter, r *http.Request) {
 		notFound(w, err)
 		return
 	}
-	res, err := s.platform.Publish(app, version)
+	// Only tables whose seed rows would go live now can be left out.
+	starting := s.platform.StartingRows(app, version)
+	var skip []string
+	for _, t := range r.PostForm["skip_seed"] {
+		if starting[t] > 0 && !slices.Contains(skip, t) {
+			skip = append(skip, t)
+		}
+	}
+	res, err := s.platform.PublishWithoutSeed(app, version, skip)
 	if err != nil {
 		render(w, http.StatusConflict, "error", map[string]any{"Signed": true, "Message": "Could not publish: " + err.Error()})
 		return
 	}
-	s.platform.Note(app, fmt.Sprintf("%s published version %d", u.Email, version))
+	note := fmt.Sprintf("%s published version %d", u.Email, version)
+	if len(skip) > 0 {
+		sort.Strings(skip)
+		note += " without the starting rows of " + strings.Join(skip, ", ")
+	}
+	s.platform.Note(app, note)
 	// Just published: the owner now looks at live data, not the preview's.
 	http.SetCookie(w, &http.Cookie{Name: previewDataCookie, Path: "/apps/" + app, MaxAge: -1, HttpOnly: true, Secure: s.secure, SameSite: http.SameSiteLaxMode})
 	render(w, http.StatusOK, "notice", map[string]any{"Signed": true, "Title": "Published", "Message": fmt.Sprintf("Version %d is live at %s.", res.LiveVersion, res.LiveURL),
@@ -612,16 +627,21 @@ func short(s string) string {
 
 // startingRowsText is "orders 63, route_visits 40" for the publish page.
 func startingRowsText(rows map[string]int) string {
-	keys := make([]string, 0, len(rows))
-	for k := range rows {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
 	var parts []string
-	for _, k := range keys {
+	for _, k := range sortedKeys(rows) {
 		parts = append(parts, fmt.Sprintf("%s %d", k, rows[k]))
 	}
 	return strings.Join(parts, ", ")
+}
+
+// sortedKeys lists a map's keys in order.
+func sortedKeys(m map[string]int) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
 }
 
 // onByDefault reports whether a boolean column is ticked on a new row's

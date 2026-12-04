@@ -294,7 +294,7 @@ func TestAgentBuildsAppForSignedInUser(t *testing.T) {
 	for _, tool := range tools.Tools {
 		names = append(names, tool.Name)
 	}
-	if got := strings.Join(names, ","); got != "apply_change,change_preview_row,clear_test_rows,create_app,create_test_visitor,delete_app,edit_app,get_app,get_app_outline,get_app_parts,get_example,get_logs,list_apps,patch_app,publish,rename_app,screenshot_preview,submit_form,try_page,try_scheduled_jobs,upload_as_visitor,upload_file,view_live_page,view_page" {
+	if got := strings.Join(names, ","); got != "apply_change,change_preview_row,clear_test_rows,create_app,create_test_visitor,delete_app,edit_app,get_app,get_app_outline,get_app_parts,get_example,get_logs,get_sign_in_code,list_apps,patch_app,publish,rename_app,screenshot_preview,submit_form,try_page,try_scheduled_jobs,upload_as_visitor,upload_file,view_live_page,view_page" {
 		t.Fatalf("tools = %s", got)
 	}
 
@@ -382,8 +382,12 @@ func TestRefreshTokenRotates(t *testing.T) {
 	if _, errText := call(t, e.mcpSession(second.AccessToken), "list_apps", map[string]any{}); errText != "" {
 		t.Fatal(errText)
 	}
-	// Presenting a rotated-away refresh token means it was copied: it fails,
-	// and every token of that grant is revoked.
+	// Presenting a rotated-away refresh token after the retry grace means it
+	// was copied: it fails, and every token of that grant is revoked. (The
+	// grace itself is tested in accounts.TestTokensLastALongChat.)
+	grace := accounts.RefreshReuseGrace
+	accounts.RefreshReuseGrace = 0
+	t.Cleanup(func() { accounts.RefreshReuseGrace = grace })
 	if r, _ := refresh(first.RefreshToken); r.StatusCode != 400 {
 		t.Fatal("old refresh token still works")
 	}

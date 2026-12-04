@@ -12,7 +12,8 @@ import (
 )
 
 // Deleting one app: only its owner, from the console (never from an agent's
-// tools), after typing the app's name and their password. An app whose
+// tools), after typing the app's name and their password; an app never
+// published (no live version, no live data) needs no password. An app whose
 // customers still have running subscriptions cannot be deleted, so nobody
 // keeps being charged by an app that is gone.
 func (s *Site) registerDeleteApp() {
@@ -29,7 +30,8 @@ func (s *Site) renderDeleteApp(w http.ResponseWriter, r *http.Request, app strin
 	}
 	info, _ := s.platform.Info(app)
 	render(w, status, "admin_delete", map[string]any{"Shell": s.shell(r, u, app, "Delete app", "/apps/"+app+"/delete", false), "App": app,
-		"Info": info, "Running": running, "Losses": s.appLosses(r, app), "CSRF": s.csrfToken(w, r), "Error": errText, "Email": u.Email})
+		"Info": info, "Running": running, "Losses": s.appLosses(r, app), "CSRF": s.csrfToken(w, r), "Error": errText, "Email": u.Email,
+		"NeverPublished": s.platform.NeverPublished(app)})
 }
 
 // loss is one kind of data a delete destroys, with how much of it there is.
@@ -81,9 +83,14 @@ func (s *Site) deleteApp(w http.ResponseWriter, r *http.Request) {
 		s.renderDeleteApp(w, r, app, http.StatusBadRequest, "Type the app's name exactly to confirm.")
 		return
 	}
-	if _, err := s.accounts.Authenticate(u.Email, r.PostFormValue("password")); err != nil {
-		s.renderDeleteApp(w, r, app, http.StatusUnauthorized, "Your password is not right.")
-		return
+	// An app never published has no customers or live data to lose: the
+	// signed-in owner's confirmation is enough. A published app also needs
+	// the owner's password.
+	if !s.platform.NeverPublished(app) {
+		if _, err := s.accounts.Authenticate(u.Email, r.PostFormValue("password")); err != nil {
+			s.renderDeleteApp(w, r, app, http.StatusUnauthorized, "Your password is not right.")
+			return
+		}
 	}
 	running, err := s.platform.RunningSubscriptions(r.Context(), app)
 	if err != nil {

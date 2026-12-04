@@ -355,10 +355,9 @@ func TestMultipartFormsReachScripts(t *testing.T) {
 }
 
 // Omar, the owner testing as a salesman, checked in on the preview; every
-// change wiped it and the assistant once called it "preserved". Rows a
-// person adds through the preview's own pages are carried into the
-// rebuilt preview data, the change says so, and says when they are gone;
-// the assistant's test rows are not carried.
+// change wiped it and the assistant once called it "preserved". A change
+// keeps the preview's rows (the assistant's test rows too, which
+// clear_test_rows removes), says so, and says when they are gone.
 func TestOwnersPreviewRowsSurviveChanges(t *testing.T) {
 	p := newPlatform(t)
 	ctx := context.Background()
@@ -380,11 +379,11 @@ func TestOwnersPreviewRowsSurviveChanges(t *testing.T) {
 	}
 	def.Scripts["checkin"] += "\n// v2"
 	res, err := p.ApplyChange(ctx, "omar", def)
-	if err != nil || !res.OK || !strings.Contains(res.PreviewData, "Kept 1 rows people added while testing on the preview (visits 1)") ||
-		!strings.Contains(res.PreviewData, "The 1 test rows of your tests are gone") {
+	if err != nil || !res.OK || !strings.Contains(res.PreviewData, "Kept rows: products 3, visits 2") ||
+		!strings.Contains(res.PreviewData, "1 of the kept rows were written by your test tools") {
 		t.Fatalf("change: %v %q", err, res.PreviewData)
 	}
-	if r, _ := p.TestRequest(ctx, "omar", platform.TestRequestInput{Path: "/visits"}); r.Body != "Al Noor Grocery" {
+	if r, _ := p.TestRequest(ctx, "omar", platform.TestRequestInput{Path: "/visits"}); r.Body != "Al Noor Grocery,Test shop" {
 		t.Fatalf("visits after the change: %q", r.Body)
 	}
 	// A change that drops the table says the row is gone.
@@ -393,7 +392,7 @@ func TestOwnersPreviewRowsSurviveChanges(t *testing.T) {
 	delete(def.Scripts, "visits")
 	def.Routes = def.Routes[:len(def.Routes)-2]
 	res, _ = p.ApplyChange(ctx, "omar", def)
-	if !strings.Contains(res.PreviewData, "Gone: 1 rows people added while testing") || !strings.Contains(res.PreviewData, "visits#1") {
+	if !strings.Contains(res.PreviewData, "visits: 2 rows; tell the user") {
 		t.Fatalf("dropped table: %q", res.PreviewData)
 	}
 }
@@ -549,8 +548,8 @@ func TestPreviewDataSaysAdminHookRowsGo(t *testing.T) {
 
 // The owner ordered as Yusuf (warehouse water 420 -> 410); the next change
 // kept the order but reset the stock to 420, and the assistant set it back
-// by hand. The owner's change to the seed row is applied again, and when
-// it no longer fits, the change result says the row went back.
+// by hand. A change keeps the row as the order left it; only a change to
+// that seed value itself sets it, and the change result says so.
 func TestOwnersChangesToSeedRowsSurvive(t *testing.T) {
 	p := newPlatform(t)
 	ctx := context.Background()
@@ -577,13 +576,13 @@ func TestOwnersChangesToSeedRowsSurvive(t *testing.T) {
 	}
 	def.Scripts["sell"] += "\n// v2"
 	res, _ := p.ApplyChange(ctx, "yusuf", def)
-	if got := stock(); got != "410 1" || !strings.Contains(res.PreviewData, "Kept 1 changes people made on the preview to existing rows (warehouse_stock 1)") {
+	if got := stock(); got != "410 1" || !strings.Contains(res.PreviewData, "warehouse_stock 1, sales 1") {
 		t.Fatalf("after a change: %s %q", got, res.PreviewData)
 	}
-	// The seed now starts from another value: the change no longer fits, and it is said.
+	// The change sets the seed value itself: the row takes it, and it is said.
 	def.Seed["warehouse_stock"] = []map[string]any{{"item": "Water", "cartons": 500}}
 	res, _ = p.ApplyChange(ctx, "yusuf", def)
-	if got := stock(); got != "500 1" || !strings.Contains(res.PreviewData, "warehouse_stock#1 (cartons: the owner had changed it from 420 to 410)") {
+	if got := stock(); got != "500 1" || !strings.Contains(res.PreviewData, "Took the new seed values of this change: warehouse_stock 1") {
 		t.Fatalf("seed changed: %s %q", got, res.PreviewData)
 	}
 }
@@ -728,8 +727,9 @@ function handle(req) {
 			t.Errorf("removed lacks %q:\n%s", want, got)
 		}
 	}
-	if strings.Contains(got, "stops") || strings.Contains(got, "dist()") {
-		t.Errorf("kept parts listed:\n%s", got)
+	// dist stays in lib, but the script no longer calls it.
+	if strings.Contains(got, "stops") || strings.Contains(got, "defines dist()") || !strings.Contains(got, "script optimize: no longer calls dist()") {
+		t.Errorf("kept parts listed, or the unused helper not:\n%s", got)
 	}
 	// Removing the helper from lib is listed there.
 	def.Lib["geo"] = "const R = 6371"
@@ -835,7 +835,7 @@ func TestSignInNoteWhenSignInIsAdded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(res.SignInNote, `get_logs {kind: "codes"}`) || !strings.Contains(res.SignInNote, "nothing needs enabling") {
+	if !strings.Contains(res.SignInNote, "get_sign_in_code {app, phone_or_email}") || !strings.Contains(res.SignInNote, `get_logs {kind: "codes"}`) || !strings.Contains(res.SignInNote, "nothing needs enabling") {
 		t.Fatalf("sign-in note: %q %v %q", res.SignInNote, res.OK, res.Problems)
 	}
 	def.Templates["mine"] += "<!-- v3 -->"

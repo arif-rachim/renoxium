@@ -13,11 +13,11 @@ import (
 
 // Owner rows: rows a real person added on the preview through the app's
 // own pages (the owner signed in as their salesman, checking in and
-// counting stock). Every change rebuilds the preview data from the
+// counting stock). A change used to rebuild the preview data from the
 // definition, which wiped them: Omar did his check-in again four times in
-// one lesson, and the assistant once said his count was "preserved". They
-// are carried into the rebuilt preview when their table still fits, and
-// each change says what was kept and what was not.
+// one lesson, and the assistant once said his count was "preserved". A
+// change now keeps the preview's data (previewcarry.go); a preview built
+// anew (a template demo) still carries them when their table still fits.
 
 // testToolKey marks a request made by an assistant's test tool.
 type testToolKey struct{}
@@ -57,6 +57,13 @@ type PreviewCarry struct {
 	UnsavedEdits int            // rows changed with change_preview_row or the admin panel's preview data, which a rebuild drops
 	TestRowsGone int
 	FromLive     bool
+
+	// A preview whose data was kept and migrated (carryPreview).
+	Carried      bool
+	SincePublish bool           // built anew from live data: the app was published since the preview's data was built
+	Live         bool           // the app is live: seed rows only fill new tables
+	TestRowsKept int            // rows your test tools wrote, still there
+	Tables       []PreviewTable // per table: kept, reset, dropped
 }
 
 // savedOwnerRows reads the owner's rows from the preview before a rebuild.
@@ -103,19 +110,29 @@ func (p *Platform) restoreOwnerRows(app, path string, saved []tenantdb.SavedRow,
 // tools' descriptions and results. noor-distribution's assistant refused a
 // change, thinking it would wipe the salesman's check-ins, and asked the
 // owner to export them first.
-const PreviewKeepRule = "A change keeps the preview rows people added through the app's pages in a browser (orders, bookings, sign-ups, messages), " +
-	"their sign-ins, and what those pages changed in other rows; it replaces the starting (seed) rows with the new seed, and drops rows " +
-	"your test tools wrote and rows changed only with change_preview_row or the admin panel's preview data. Nothing needs exporting before a change."
+const PreviewKeepRule = "A change keeps the preview's data: every row stays with its id (rows people added on the preview's pages, rows your test tools wrote, " +
+	"rows changed with change_preview_row or the admin panel's preview data), and so do sign-ins and uploads. " +
+	"Before the first publish, seed rows the change adds, changes or removes are applied to the preview, as they will be on the live site; " +
+	"once the app is live, seed rows only fill new tables, on the preview as on the live site. " +
+	"Only tables and columns the definition no longer has lose their data. The exception: the first change after a publish starts the preview again " +
+	"from a copy of the live data, keeping only the rows people added on the preview's pages and their sign-ins. " +
+	"The result says per table what was kept, reset or dropped (preview_tables). Nothing needs exporting before a change."
 
 // Sentence says in words what happened to the preview data, for the change
 // result: the assistant must not claim rows were kept that were not.
 func (c PreviewCarry) Sentence() string {
+	if c.Carried {
+		return c.carriedSentence()
+	}
 	var b strings.Builder
 	b.WriteString("The preview data was rebuilt from the definition's starting rows")
 	if c.FromLive {
 		b.WriteString(" and a copy of the live data")
 	}
 	b.WriteString(".")
+	if c.SincePublish {
+		b.WriteString(" This is the first change since a publish, so the preview starts again from the live data; the next changes keep the preview's data.")
+	}
 	total := 0
 	var parts []string
 	for _, t := range sortedCount(c.Kept) {
@@ -147,7 +164,58 @@ func (c PreviewCarry) Sentence() string {
 	if total == 0 && len(c.Lost) == 0 && c.UnsavedEdits == 0 && changed == 0 && len(c.ResetChanges) == 0 {
 		b.WriteString(" Nobody had added rows while testing.")
 	}
-	b.WriteString(" Other changes to the preview's data start again from the starting rows. ")
+	b.WriteString(" Other changes to the preview's data start again from the live data or the starting rows. ")
+	b.WriteString(PreviewKeepRule)
+	return b.String()
+}
+
+// carriedSentence says what a change did to a preview whose data it kept.
+func (c PreviewCarry) carriedSentence() string {
+	var b strings.Builder
+	b.WriteString("The preview kept its data across this change (same row ids).")
+	var kept, reset, fresh, gone, notes []string
+	for _, t := range c.Tables {
+		if t.Kept > 0 {
+			kept = append(kept, fmt.Sprintf("%s %d", t.Table, t.Kept))
+		}
+		switch {
+		case strings.HasPrefix(t.Note, "new table"):
+			fresh = append(fresh, fmt.Sprintf("%s (%d starting rows)", t.Table, t.Reset))
+		case t.Reset > 0:
+			reset = append(reset, fmt.Sprintf("%s %d", t.Table, t.Reset))
+		}
+		if t.Dropped > 0 {
+			gone = append(gone, fmt.Sprintf("%s: %d rows", t.Table, t.Dropped))
+		}
+		for _, col := range t.DroppedColumns {
+			gone = append(gone, fmt.Sprintf("the values of column %s.%s", t.Table, col))
+		}
+		if t.Note != "" && !strings.HasPrefix(t.Note, "new table") && !strings.HasPrefix(t.Note, "the table is no longer") {
+			notes = append(notes, t.Table+": "+t.Note)
+		}
+	}
+	if len(kept) > 0 {
+		fmt.Fprintf(&b, " Kept rows: %s.", strings.Join(kept, ", "))
+	}
+	if len(reset) > 0 {
+		fmt.Fprintf(&b, " Took the new seed values of this change: %s.", strings.Join(reset, ", "))
+	}
+	if len(fresh) > 0 {
+		fmt.Fprintf(&b, " New tables: %s.", strings.Join(fresh, ", "))
+	}
+	if len(gone) > 0 {
+		fmt.Fprintf(&b, " Gone, because the definition no longer has them (a removed table or column, or seed rows the change removed): %s; tell the user.", strings.Join(gone, "; "))
+	}
+	if len(notes) > 0 {
+		fmt.Fprintf(&b, " Notes: %s.", strings.Join(notes, "; "))
+	}
+	if c.TestRowsKept > 0 {
+		fmt.Fprintf(&b, " %d of the kept rows were written by your test tools; clear_test_rows removes them.", c.TestRowsKept)
+	}
+	if c.UnsavedEdits > 0 {
+		fmt.Fprintf(&b, " %d rows changed only in the preview's test data (change_preview_row or the admin panel's preview data) are still there; publish does not take them (unsaved_preview_changes).", c.UnsavedEdits)
+	}
+	b.WriteString(" ")
 	b.WriteString(PreviewKeepRule)
 	return b.String()
 }

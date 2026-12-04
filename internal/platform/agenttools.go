@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"html/template"
 	"mime"
 	"mime/multipart"
 	"net/http"
@@ -90,7 +89,7 @@ type TestResponse struct {
 	TestRows     []string `json:"test_rows,omitempty" jsonschema:"rows this test added to the preview's data, as table#id; remove them with clear_test_rows when you are done testing"`
 	TestRowsNote string   `json:"test_rows_note,omitempty"`
 	// Payment is set when the request reached the preview's checkout.
-	Payment string `json:"payment,omitempty" jsonschema:"set when this request went to a checkout: on preview it is always the simulator (no money moves, Stripe is not used), so a paid preview order says nothing about live card payments; it also says whether the owner has connected Stripe for live"`
+	Payment string `json:"payment,omitempty" jsonschema:"set when this request went to a checkout: on preview it is always the platform's simulator (no money moves, Stripe is not used), so a paid preview order says nothing about live card payments. It says how to pay on the simulator, or what was recorded and what on_payment received, and separately whether the owner has connected Stripe for the live app"`
 }
 
 // maxTestBody is where a test response's body is cut; tests that run a page's
@@ -224,7 +223,7 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 			return page, fmt.Errorf("from_page %s answered %d, so there is no form to send (%s)", pagePath, page.Status, or(page.Reason, page.Location))
 		}
 		beforeBody, beforePath = page.Body, pagePath
-		f, err := pickForm(parseForms(page.Body), pagePath, path)
+		f, err := pickForm(parseForms(page.Body), pagePath, path, in.Form)
 		if err != nil {
 			return TestResponse{}, err
 		}
@@ -296,6 +295,13 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 	if stage == Live {
 		ctx = context.WithValue(ctx, liveTestKey{}, true)
 	}
+	// A form sent directly to a path that is also a page (GET and POST on
+	// /my-page): that page is the one the form is on.
+	if beforeBody == "" && method == http.MethodPost && stage == Preview && !strings.HasPrefix(path, "/_rx/") && p.hasPage(app, path) {
+		if page, _, err := p.testSend(context.WithValue(ctx, fullBodyKey{}, true), app, stage, testHop{method: http.MethodGet, host: host, path: path}, jar, visitorToken); err == nil && page.Status == http.StatusOK {
+			beforeBody, beforePath = page.Body, path
+		}
+	}
 	one := testHop{method: method, host: host, path: path, body: body, ctype: ctype, form: in.Form, files: len(in.Files) > 0}
 	out, at, err := p.testSend(ctx, app, stage, one, jar, visitorToken)
 	if method == http.MethodPost && !strings.HasPrefix(path, "/_rx/") {
@@ -306,7 +312,20 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 		}
 	}
 	if err != nil || !in.Follow {
-		p.notePayment(app, stage, &out, path)
+		// Without follow_redirects the visitor still lands on the page the
+		// redirect names: when that is the page the form was on, load it
+		// to tell whether the save shows.
+		if err == nil && beforeBody != "" && out.Status >= 300 && out.Status < 400 && out.Location != "" {
+			if next, perr := url.Parse(out.Location); perr == nil {
+				base, _ := url.Parse("http://" + at + strings.SplitN(one.path, "?", 2)[0])
+				if h, pth, terr := p.testTarget(app, stage, base.ResolveReference(next).String()); terr == nil && samePage(pth, beforePath) {
+					if back, _, berr := p.testSend(ctx, app, stage, testHop{method: http.MethodGet, host: h, path: pth}, jar, visitorToken); berr == nil && back.Status == http.StatusOK && silentSave(beforeBody, back.Body) {
+						out.PageChecks = append(out.PageChecks, silentSaveCheck)
+					}
+				}
+			}
+		}
+		p.notePayment(app, stage, &out, method, path)
 		return out, err
 	}
 	lastPath := path
@@ -337,13 +356,34 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 	}
 	// A save the page does not show: the visitor cannot tell it worked
 	// (orders and new shops were saved, and My route looked the same).
-	if beforeBody != "" && len(out.Redirects) > 0 && out.Status == http.StatusOK && samePage(lastPath, beforePath) &&
-		visibleText(beforeBody, len(out.Body)) == visibleText(out.Body, len(out.Body)) {
-		out.PageChecks = append(out.PageChecks, "the form saved, but the page it returns to shows nothing about it: a visitor cannot tell it worked. "+
-			"Redirect with a query such as ?saved=1 and show a short confirmation for it")
+	if beforeBody != "" && len(out.Redirects) > 0 && out.Status == http.StatusOK && samePage(lastPath, beforePath) && silentSave(beforeBody, out.Body) {
+		out.PageChecks = append(out.PageChecks, silentSaveCheck)
 	}
-	p.notePayment(app, stage, &out, path)
+	p.notePayment(app, stage, &out, method, path)
 	return out, nil
+}
+
+const silentSaveCheck = "the form saved, but the page it returns to shows nothing about it: a visitor cannot tell it worked. " +
+	"Redirect with a query such as ?saved=1 and show a short confirmation for it"
+
+// silentSave reports whether the page after a form reads the same as before.
+func silentSave(before, after string) bool {
+	return visibleText(before, len(after)) == visibleText(after, len(after))
+}
+
+// hasPage reports whether the preview has a GET page at exactly path.
+func (p *Platform) hasPage(app, path string) bool {
+	st, err := p.loadStage(app, Preview)
+	if err != nil || st == nil || st.def == nil {
+		return false
+	}
+	path = strings.SplitN(path, "?", 2)[0]
+	for _, r := range st.def.Routes {
+		if strings.EqualFold(r.Method, http.MethodGet) && r.Path == path {
+			return true
+		}
+	}
+	return false
 }
 
 // samePage reports whether two paths are the same page, queries aside.
@@ -368,18 +408,61 @@ func visibleText(page string, limit int) string {
 
 // notePayment labels a test that went through the preview's checkout as
 // simulated, so a paid test order is not taken for working card payments.
-func (p *Platform) notePayment(app, stage string, out *TestResponse, path string) {
+func (p *Platform) notePayment(app, stage string, out *TestResponse, method, path string) {
 	if stage != Preview {
 		return
 	}
-	seen := strings.HasPrefix(path, PayPrefix) || strings.Contains(out.Location, PayPrefix)
+	at := []string{path, out.Location}
 	for _, r := range out.Redirects {
-		seen = seen || strings.Contains(r, PayPrefix)
+		if f := strings.Fields(r); len(f) > 1 {
+			at = append(at, f[1])
+		}
 	}
-	if !seen {
-		return
+	for _, a := range at {
+		if i := strings.Index(a, PayPrefix); i >= 0 {
+			id := strings.SplitN(strings.SplitN(a[i+len(PayPrefix):], "?", 2)[0], "/", 2)[0]
+			out.Payment = p.previewPaymentNote(app, id, method == http.MethodPost && strings.HasPrefix(path, PayPrefix))
+			return
+		}
 	}
-	out.Payment = "simulated: the preview's checkout is a simulator; no money moved and Stripe was not used. " + p.PaymentStatus(app).Note
+}
+
+// previewPaymentNote says what a test did with the preview's simulated
+// checkout id: opened it (with how to pay there, as the buyer would), or
+// sent its decision (with what on_payment received). It is the platform's
+// simulator, so a paid test order says nothing about live card payments.
+func (p *Platform) previewPaymentNote(app, id string, decided bool) string {
+	live := " For the live app (not this test): " + p.PaymentStatus(app).Note
+	if !decided {
+		button := "Pay (simulated)"
+		if strings.HasPrefix(id, subscriptionPrefix) {
+			button = "Subscribe (simulated)"
+		}
+		return fmt.Sprintf("simulated checkout: the preview's checkout is the platform's simulator at %s%s (no money moves, Stripe is not used). "+
+			"To pay as the buyer would: submit_form {method: \"POST\", path: \"%s%s\", form: {decision: \"pay\"}, follow_redirects: true} "+
+			"(decision \"fail\" simulates a declined card, \"cancel\" goes back), or a try_page step {click_text: \"%s\"} on that page; "+
+			"on_payment then runs with the payment.", PayPrefix, id, PayPrefix, id, button) + live
+	}
+	st, err := p.loadStage(app, Preview)
+	if err != nil || st == nil {
+		return "simulated payment: no money moved and Stripe was not used." + live
+	}
+	list, _ := queryPayments(context.Background(), st, `WHERE id = ?`, id)
+	if len(list) == 0 {
+		return "simulated payment: no money moved and Stripe was not used." + live
+	}
+	pm := list[0]
+	hook := "the app has no on_payment script, so nothing marked the order: add on_payment to record the payment"
+	if st.def.OnPayment != "" {
+		hook = fmt.Sprintf("on_payment ran (script %s) with req.body {event: %q, status: %q, reference: %q, id: %q, amount: %v, currency: %q, "+
+			"customer_email: %q, customer_name: %q}; its log is in get_logs", st.def.OnPayment, pm.Status, pm.Status, pm.Reference, pm.ID, pm.Amount,
+			pm.Currency, pm.CustomerEmail, pm.CustomerName)
+	}
+	if pm.Status == "pending" {
+		hook = "the payment is still pending (cancelled on the simulator), so on_payment did not run"
+	}
+	return fmt.Sprintf("simulated payment: the preview's simulator recorded %s as %s (%.2f %s); %s. No money moved and Stripe was not used: this is "+
+		"platform behaviour of the preview, not an app error.", pm.Reference, pm.Status, pm.Amount, strings.ToUpper(pm.Currency), hook) + live
 }
 
 // PaymentStatus says whether an app can take card payments live.
@@ -456,7 +539,17 @@ func (p *Platform) testSend(ctx context.Context, app, stage string, hop testHop,
 		}
 		body = []byte(form.Encode())
 	}
-	req := httptest.NewRequestWithContext(ctx, hop.method, "http://"+host+path, bytes.NewReader(body))
+	// A page a test opens on preview is also rendered with the strict
+	// templates, so a key its data lacks is named in page_checks.
+	var templateWarns []string
+	if hop.method == http.MethodGet && stage == Preview {
+		if st, err := p.loadStage(app, Preview); err == nil && st != nil && st.def != nil {
+			if strict := newStrictChecker(st.def); strict != nil {
+				ctx = context.WithValue(context.WithValue(ctx, strictKey{}, strict), templateWarnKey{}, &templateWarns)
+			}
+		}
+	}
+	req := httptest.NewRequestWithContext(withToolRequest(ctx), hop.method, "http://"+host+path, bytes.NewReader(body))
 	if hop.ctype != "" {
 		req.Header.Set("Content-Type", hop.ctype)
 	}
@@ -489,14 +582,17 @@ func (p *Platform) testSend(ctx context.Context, app, stage string, hop testHop,
 	jar.keep(host, w.Result().Cookies())
 
 	rid := w.Header().Get("X-Request-Id")
-	out := TestResponse{Status: w.Code, ContentType: w.Header().Get("Content-Type"), Location: w.Header().Get("Location"), RequestID: rid}
+	out := TestResponse{Status: w.Code, ContentType: w.Header().Get("Content-Type"), Location: w.Header().Get("Location"), RequestID: rid, PageChecks: templateWarns}
 	text := w.Body.String()
 	if rid != "" {
-		text = strings.Replace(text, strings.Replace(telemetryJS, "__RID__", template.JSEscapeString(rid), 1), "", 1)
+		text = strings.Replace(text, headSnippet(rid), "", 1)
 	}
 	if !utf8.ValidString(text) {
 		text = fmt.Sprintf("(%d bytes of binary content)", w.Body.Len())
 	} else if strings.HasPrefix(out.ContentType, "text/html") {
+		if out.Status == http.StatusOK {
+			out.PageChecks = append(out.PageChecks, escapedQueryWarnings(text)...)
+		}
 		text = shortenStyles(text)
 	}
 	limit := maxTestBody
@@ -514,6 +610,10 @@ func (p *Platform) testSend(ctx context.Context, app, stage string, hop testHop,
 		text, out.Truncated = text[:cut], true
 	}
 	out.Body = text
+	if hop.method == http.MethodGet && out.Status == http.StatusOK && strings.HasPrefix(out.ContentType, "text/html") {
+		out.PageChecks = append(out.PageChecks, quotedURLWarnings(text)...)
+		out.PageChecks = append(out.PageChecks, shownValueChecks(strings.SplitN(path, "?", 2)[0], visibleText(text, len(text)))...)
+	}
 	out.Logs = []applog.Event{}
 	if rid != "" {
 		if l, err := p.log(app); err == nil {

@@ -618,7 +618,10 @@ func TestQuotePortalUAEExample(t *testing.T) {
 	}
 
 	// ---- Prices that include VAT, and a TRN: 2100 holds 100 VAT, and receipts become tax invoices.
+	// The owner sets it on live, and the same on the preview, whose data a
+	// change keeps (it no longer copies live data again before a publish).
 	edit("business", 1, map[string]string{"prices_include_vat": "1", "trn": "100123456700003"})
+	admin(platform.TestAdminInput{Action: "update", Table: "business", ID: 1, Values: map[string]any{"prices_include_vat": 1, "trn": "100123456700003"}})
 	apply()
 	q5 = as(client, "GET", "/quotes/5", nil).Body
 	has("quote with VAT included", q5, "AED 2000.00", "AED 100.00", "AED 2100.00", "The prices above include VAT", "AED 1050.00 (50%)")
@@ -626,8 +629,10 @@ func TestQuotePortalUAEExample(t *testing.T) {
 		t.Fatalf("accept with VAT included: %+v", r)
 	}
 	pay("/quotes/5/pay", "1050.00 AED", "pay")
-	// The accepted quote 1 keeps its totals; its receipt is now a tax invoice.
-	has("tax invoice", as(client, "GET", invoice, nil).Body, "<h1>Tax invoice</h1>", "TRN: 100123456700003", ">7500.00<", ">375.00<")
+	// The accepted quote 1 keeps its totals; its receipt is now a tax invoice
+	// (on live: on the preview, quote 1 was cancelled above, and a change
+	// now keeps that).
+	has("tax invoice", page(fatima, invoice), "<h1>Tax invoice</h1>", "TRN: 100123456700003", ">7500.00<", ">375.00<")
 	has("package with VAT included", req(platform.TestRequestInput{Path: "/packages/5"}).Body, "including VAT")
 }
 

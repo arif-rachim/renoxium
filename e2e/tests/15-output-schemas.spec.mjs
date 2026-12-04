@@ -53,6 +53,7 @@ test('structured results match the declared output schemas', async ({ browser })
       await call('publish', { app });
       await call('publish', { app, discard_preview_changes: true });
       const v = await call('create_test_visitor', { app, name: 'Test Visitor' });
+      await call('get_sign_in_code', { app, phone_or_email: v.email });
       await call('submit_form', { app, path: '/', form: {}, follow_redirects: true });
       await call('upload_as_visitor', { app, path: '/', field: 'photo', file_name: 'a.png', data_base64: PNG, as_visitor: v.email });
       const file = await call('upload_file', { app, data_base64: PNG });

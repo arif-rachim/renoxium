@@ -2,6 +2,10 @@ package platform
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -117,7 +121,7 @@ func toInt(v any) int {
 // PaymentsPage is one page of an app's payments, newest first, with the
 // total. status narrows to one status ("" for all).
 func (p *Platform) PaymentsPage(ctx context.Context, app, status string, page int) ([]Payment, int, error) {
-	st, err := p.loadStage(app, p.AdminStage(app))
+	st, err := p.loadStage(app, p.AdminStageFor(ctx, app))
 	if err != nil || st == nil {
 		return nil, 0, err
 	}
@@ -138,7 +142,7 @@ func (p *Platform) PaymentsPage(ctx context.Context, app, status string, page in
 
 // SubscriptionsPage is one page of an app's subscriptions, newest first.
 func (p *Platform) SubscriptionsPage(ctx context.Context, app string, page int) ([]Subscription, int, error) {
-	st, err := p.loadStage(app, p.AdminStage(app))
+	st, err := p.loadStage(app, p.AdminStageFor(ctx, app))
 	if err != nil || st == nil {
 		return nil, 0, err
 	}
@@ -152,4 +156,72 @@ func (p *Platform) SubscriptionsPage(ctx context.Context, app string, page int) 
 	}
 	list, err := querySubscriptions(ctx, st, where+`ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?`, AdminPageSize, (page-1)*AdminPageSize)
 	return list, total, err
+}
+
+// PaymentCount is how many payments a stage of an app has recorded, e.g.
+// the simulated payments of preview tests.
+func (p *Platform) PaymentCount(ctx context.Context, app, stageName string) int {
+	st, err := p.loadStage(app, stageName)
+	if err != nil || st == nil {
+		return 0
+	}
+	n := 0
+	st.admin.QueryRowContext(ctx, `SELECT count(*) FROM rx_payments`).Scan(&n)
+	return n
+}
+
+// PaidFor is what one payment was for, as the admin panel shows it: the
+// items of the checkout and, when the payment's reference names a row of
+// a table ("order-12", "booking_3", "invoice #7"), that row.
+type PaidFor struct {
+	Items string
+	Table string
+	RowID int64
+}
+
+var referenceRowRE = regexp.MustCompile(`^([A-Za-z][A-Za-z_]*?)[\s_#:-]*(\d+)$`)
+
+// PaymentsPaidFor maps the payment ids of a list to what each paid for,
+// read from the same stage as PaymentsPage.
+func (p *Platform) PaymentsPaidFor(ctx context.Context, app string, list []Payment) map[string]PaidFor {
+	out := map[string]PaidFor{}
+	st, err := p.loadStage(app, p.AdminStageFor(ctx, app))
+	if err != nil || st == nil {
+		return out
+	}
+	for _, pm := range list {
+		var pf PaidFor
+		var raw string
+		if st.admin.QueryRowContext(ctx, `SELECT items FROM rx_payments WHERE id = ?`, pm.ID).Scan(&raw) == nil {
+			var items []checkoutItem
+			if json.Unmarshal([]byte(raw), &items) == nil {
+				var parts []string
+				for _, it := range items {
+					if it.Quantity > 1 {
+						parts = append(parts, fmt.Sprintf("%d × %s", it.Quantity, it.Name))
+					} else {
+						parts = append(parts, it.Name)
+					}
+				}
+				pf.Items = strings.Join(parts, ", ")
+			}
+		}
+		if m := referenceRowRE.FindStringSubmatch(strings.TrimSpace(pm.Reference)); m != nil {
+			word := strings.ToLower(strings.TrimRight(m[1], "_"))
+			id, _ := strconv.ParseInt(m[2], 10, 64)
+			for _, t := range st.def.Tables {
+				name := strings.ToLower(t.Name)
+				if name != word && name != word+"s" && name != word+"es" && strings.TrimSuffix(name, "s") != word {
+					continue
+				}
+				var one int
+				if st.admin.QueryRowContext(ctx, "SELECT 1 FROM "+quote(t.Name)+" WHERE id = ?", id).Scan(&one) == nil {
+					pf.Table, pf.RowID = t.Name, id
+					break
+				}
+			}
+		}
+		out[pm.ID] = pf
+	}
+	return out
 }
