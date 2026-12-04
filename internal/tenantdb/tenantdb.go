@@ -314,6 +314,15 @@ func Migrate(path string, tables []appdef.Table, seed map[string][]map[string]an
 	}
 	defer tx.Rollback()
 
+	applied, err := migrateTx(tx, tables, seed)
+	if err != nil {
+		return nil, err
+	}
+	return applied, tx.Commit()
+}
+
+// migrateTx is Migrate inside a transaction the caller commits.
+func migrateTx(tx *sql.Tx, tables []appdef.Table, seed map[string][]map[string]any) ([]string, error) {
 	if err := upgradePlatformTables(tx); err != nil {
 		return nil, fmt.Errorf("platform tables: %w", err)
 	}
@@ -360,7 +369,7 @@ func Migrate(path string, tables []appdef.Table, seed map[string][]map[string]an
 			applied = append(applied, "added column "+t.Name+"."+c.Name)
 		}
 	}
-	return applied, tx.Commit()
+	return applied, nil
 }
 
 // usersTable is the current rx_users definition. A visitor has an email and

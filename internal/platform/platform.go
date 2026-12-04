@@ -229,8 +229,9 @@ type ApplyResult struct {
 	LinkPages     []PublicRead `json:"link_pages,omitempty" jsonschema:"pages without sign-in marked access token whose script looks rows up by the link's path parameter (by): reached by link only, not listed in public_data"`
 	LinkPagesNote string       `json:"link_pages_note,omitempty"`
 	// PreviewData says what the rebuild did to data people added on the preview.
-	PreviewData string  `json:"preview_data,omitempty" jsonschema:"what this change did to the preview's data: rows people added while testing that were kept or are gone; no other rows were kept"`
-	Checks      []Check `json:"checks,omitempty" jsonschema:"result of rendering every GET route on preview: parameters filled from preview rows, signed-in routes as a visitor"`
+	PreviewData   string         `json:"preview_data,omitempty" jsonschema:"what this change did to the preview's data: which rows were kept, took new seed values or are gone; nothing beyond what it says was kept"`
+	PreviewTables []PreviewTable `json:"preview_tables,omitempty" jsonschema:"per table of the preview's data: rows kept, reset to seed values and dropped by this change"`
+	Checks        []Check        `json:"checks,omitempty" jsonschema:"result of rendering every GET route on preview: parameters filled from preview rows, signed-in routes as a visitor"`
 	// OwnerActions are steps only the owner can take before http.fetch works.
 	OwnerActions []string `json:"owner_actions,omitempty" jsonschema:"steps only the owner can take, signed in to Renoxium (allow hosts, enter API keys, turn on test calls for the preview). Tell the user all of them now, in this reply, each with its full link, before testing or saying the feature works"`
 }
@@ -389,6 +390,9 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		return nil, err
 	}
 	if err := pl.initOwnerChanges(); err != nil {
+		return nil, err
+	}
+	if err := pl.initPreviewBase(); err != nil {
 		return nil, err
 	}
 	if err := pl.ensureLimitTable(); err != nil {
@@ -614,8 +618,9 @@ func (p *Platform) Definition(name string, version int) (*appdef.App, int, error
 	return &def, n, nil
 }
 
-// ApplyChange validates a definition, stores it as a new version and rebuilds
-// the preview stage from a snapshot of live data. Live is not touched.
+// ApplyChange validates a definition, stores it as a new version and
+// migrates the preview's data to it, keeping its rows (previewcarry.go).
+// Live is not touched.
 func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App) (ApplyResult, error) {
 	if _, err := p.Info(name); err != nil {
 		return ApplyResult{}, err
@@ -676,7 +681,9 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	if err != nil {
 		return res, err
 	}
-	p.reapplyOwnerChanges(ctx, name, &carry) // before the checks, which then see the preview as people left it
+	if !carry.Carried {
+		p.reapplyOwnerChanges(ctx, name, &carry) // before the checks, which then see the preview as people left it
+	}
 	var seen map[string]bool
 	res.Checks, seen = p.checkRoutesSeen(ctx, st, def)
 	res.Warnings = append(res.Warnings, unusedTemplateWarnings(prev, def, seen)...)
@@ -700,7 +707,7 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	if usesSignIn(def) && !usesSignIn(prev) {
 		res.SignInNote = SignInNote
 	}
-	res.PreviewData = carry.Sentence()
+	res.PreviewData, res.PreviewTables = carry.Sentence(), carry.Tables
 	res.PublicData, res.LinkPages = pageReads(def)
 	if len(res.PublicData) > 0 {
 		res.PublicDataNote = PublicReadsNote
@@ -733,10 +740,18 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	return res, nil
 }
 
-// rebuildPreview replaces an app's preview data with a copy of live data
-// (or an empty database before the first publish) migrated to def, seed rows
-// included. problem explains a failed migration. The caller holds p.change.
+// rebuildPreview brings an app's preview data to def. A preview that has
+// data keeps it (carryPreview); a template demo, a preview with no data yet
+// and the first change after a publish build it anew from a copy of live
+// data (or an empty database before the first publish) migrated to def,
+// seed rows included. problem explains a failed migration. The caller holds
+// p.change.
 func (p *Platform) rebuildPreview(name string, def *appdef.App) (migrations []string, carry PreviewCarry, problem string, err error) {
+	prevDef, published := p.keptPreview(name)
+	if prevDef != nil {
+		return p.carryPreview(name, prevDef, def)
+	}
+	carry.SincePublish = published
 	p.dropStage(name, Preview)
 	carry.UnsavedEdits = len(p.UnsavedPreviewChanges(name))
 	p.db.QueryRow(`SELECT count(*) FROM test_rows WHERE app = ? AND tbl != ?`, name, visitorsTable).Scan(&carry.TestRowsGone)
@@ -781,6 +796,8 @@ func (p *Platform) rebuildPreview(name string, def *appdef.App) (migrations []st
 		slog.Warn("keep preview visitors", "app", name, "err", err) // they sign in again
 	}
 	p.restoreOwnerRows(name, prev, owned, &carry)
+	carry.Tables = freshTables(prev, def, carry.FromLive)
+	p.setPreviewBase(name)
 	return migrations, carry, "", nil
 }
 
