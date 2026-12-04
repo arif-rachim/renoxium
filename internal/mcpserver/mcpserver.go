@@ -94,14 +94,7 @@ App definition:
   table (or set "group_table"). Only date is required.
 - templates: Go html/template sources. Any HTML, CSS and browser JavaScript is allowed. Include templates in each other with {{template "name" .}}.
   Full pages must contain <head>. Compare numbers with eq, e.g. {{if eq .done 1}}.
-  Every full page gets [hidden]{display:none!important} first in <head>, so the hidden attribute hides an element whatever its CSS display.
-  Server values for browser JavaScript go in data attributes (<div id="cart" data-total="{{.total}}">, then el.dataset.total),
-  not in JSON-quoted strings inside an inline script or a URL. A query value is escaped whole: href="/?c={{.c}}{{.amp}}" with
-  amp "&lang=ar" becomes /?c=new%26lang%3dar; build the whole href in the script ('/?c=' + encodeURIComponent(c) + '&lang=ar')
-  and write href="{{.href}}", or write &lang=ar in the template.
-  Number inputs: step and min must fit together (min="1" step="1000" rejects 1050000); use step="any" or min="0" for free amounts.
-  Years and ids are shown as they are, never through a thousands formatter (2028, not 2,028). A value that does not exist yet
-  is shown as such ("no sales yet"), not as a made-up sentinel such as 999 days.
+  Page details (the hidden attribute, data attributes, links with ?lang=, number inputs): reference part "pages".
 - scripts: server JavaScript defining function handle(req).
 - lib: {"<name>": "<javascript>"}: put helpers shared by several scripts in lib instead of repeating them in every script.
   Lib entries are evaluated in name order before every script, job, tool and hook, so their functions and constants are
@@ -129,7 +122,24 @@ Exact data types in scripts:
   for 8 to 64 bytes). Use it for secret links, codes and tokens, never Math.random or realtime.token.
   crypto.sha256(text) returns lowercase hex, e.g. store only the hash of a lookup code and compare hashes.
 - Regex: prefer literals (/^\d{4}$/). Inside a JavaScript string a backslash is doubled: new RegExp("^\\d{4}$").
-- Dates: created_at is UTC text "YYYY-MM-DD HH:MM:SS"; new Date().toISOString() gives "2026-12-04T23:47:51.511Z"; a datetime column
+- Dates: there is no Intl; dates.format, dates.parse and dates.today work in the app's time zone (reference part "dates").
+- Return {template: "name", data: {...}} for HTML (full page or fragment), {json: value}, {text: "..."}, or {redirect: "/path"} (303 after a POST);
+  add status to change the HTTP status. For an error a visitor sees (not allowed, not found), return
+  {status: 403, message: "You cannot open this page"}: a simple page with the message and a Back link,
+  instead of {text}, which shows bare text. 502 and 504 are served as 503, so the page reaches visitors (Cloudflare replaces 502 and 504 pages).
+
+Pages and links (details of templates):
+- Every full page gets [hidden]{display:none!important} first in <head>, so the hidden attribute hides an element whatever its CSS display.
+- Server values for browser JavaScript go in data attributes (<div id="cart" data-total="{{.total}}">, then el.dataset.total),
+  not in JSON-quoted strings inside an inline script or a URL.
+- A query value is escaped whole: href="/?c={{.c}}{{.amp}}" with amp "&lang=ar" becomes /?c=new%26lang%3dar; build the whole
+  href in the script ('/?c=' + encodeURIComponent(c) + '&lang=ar') and write href="{{.href}}", or write &lang=ar in the template.
+- Number inputs: step and min must fit together (min="1" step="1000" rejects 1050000); use step="any" or min="0" for free amounts.
+- Years and ids are shown as they are, never through a thousands formatter (2028, not 2,028). A value that does not exist yet
+  is shown as such ("no sales yet"), not as a made-up sentinel such as 999 days.
+
+Dates and times in scripts:
+- Stored values: created_at is UTC text "YYYY-MM-DD HH:MM:SS"; new Date().toISOString() gives "2026-12-04T23:47:51.511Z"; a datetime column
   edited in the admin panel holds the business's local "YYYY-MM-DD HH:MM:SS". Values of one format compare as text (ORDER BY, >=);
   mixed formats compare after dates.parse (milliseconds), or in SQL with datetime(?), e.g. WHERE created_at >= datetime(?).
   There is no Intl, toLocaleString ignores its locale, options and time zone, and Number toLocaleString("en-US") throws.
@@ -140,10 +150,6 @@ Exact data types in scripts:
   as local time, or in zone (dates.parse(row.created_at, "UTC")); dates.toISO(value) returns ISO text in UTC;
   dates.today() is the local "YYYY-MM-DD"; dates.startOfToday() is the ISO instant of local midnight.
   When a status changes, fill the time a later step reads in the same UPDATE (status = 'ready', ready_at = ?).
-- Return {template: "name", data: {...}} for HTML (full page or fragment), {json: value}, {text: "..."}, or {redirect: "/path"} (303 after a POST);
-  add status to change the HTTP status. For an error a visitor sees (not allowed, not found), return
-  {status: 403, message: "You cannot open this page"}: a simple page with the message and a Back link,
-  instead of {text}, which shows bare text. 502 and 504 are served as 503, so the page reaches visitors (Cloudflare replaces 502 and 504 pages).
 
 Working on a large definition (one short example each):
 - After a form saves, show it: redirect back with a query such as {redirect: "/my-page?saved=1"} and show a short

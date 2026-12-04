@@ -221,10 +221,11 @@ func TestReferenceNotesFromRuns(t *testing.T) {
 		part[p.Key] += p.Text
 	}
 	want := map[string][]string{
-		"app-definition": {"[hidden]{display:none!important}", "data attributes", "%26lang%3dar", "build the whole href in the script",
+		"app-definition": {`reference part "pages"`},
+		"pages": {"[hidden]{display:none!important}", "data attributes", "%26lang%3dar", "build the whole\n  href in the script",
 			`step="any"`, "2028, not 2,028", "no sales yet"},
-		"data-types": {"req.body is null for it", "multipart/form-data", `new RegExp("^\\d{4}$")`, "There is no Intl",
-			"dates.format(", "dates.parse(", "dates.today()", "dates.startOfToday()", "dates.zone", `"2026-12-04T23:47:51.511Z"`,
+		"data-types": {"req.body is null for it", "multipart/form-data", `new RegExp("^\\d{4}$")`, `reference part "dates"`},
+		"dates": {"There is no Intl", "dates.format(", "dates.parse(", "dates.today()", "dates.startOfToday()", "dates.zone", `"2026-12-04T23:47:51.511Z"`,
 			"datetime(?)", "ready_at"},
 		"visitor-accounts": {"req.user.verified", "role", "proves nothing"},
 		"payments": {`req.path "/_rx/payment"`, `{text: "ok"}`, "returning nothing is logged as an error", "preview.buyer@example.com",
