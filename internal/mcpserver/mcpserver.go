@@ -374,6 +374,8 @@ Images:
 - Add ?w=WIDTH to an uploaded JPEG, PNG or WebP url for a smaller copy, e.g. <img src="{{.image}}?w=480"> in product lists and ?w=960 on a product page.
   Widths round up to 160, 320, 480, 640, 960, 1280 or 1920 and are never larger than the original.
 - The owner can also upload images in the admin panel at the Renoxium site, /apps/<app>.
+- upload_file also takes a 3D model as one binary glTF file (.glb, at most 10 MB), served as model/gltf-binary at /_rx/files/<hash>.glb,
+  e.g. for <model-viewer src="..."> from a CDN; keep it in a text column (image columns and the admin panel take images only).
 
 Visitor uploads (private files a visitor chooses to share, e.g. a photo of the problem, a floor plan or a signed form as PDF):
 - Signed-in visitors upload one file per request to POST /_rx/upload (multipart/form-data, field "file"); it answers
@@ -1001,7 +1003,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 	}
 	addTool(s, &mcp.Tool{Name: "upload_file", Title: toolAnnotations["upload_file"].Title, Annotations: toolAnnotations["upload_file"], InputSchema: inputSchema[uploadIn](),
 		Meta: mcp.Meta{"openai/fileParams": []string{"file"}},
-		Description: "Upload an image (JPEG, PNG, GIF, WebP or AVIF, at most 25 MB; large photos are scaled down) for one of the user's apps and get its url. " +
+		Description: "Upload an image (JPEG, PNG, GIF, WebP or AVIF, at most 25 MB; large photos are scaled down) or a 3D model (.glb, at most 10 MB) for one of the user's apps and get its url. " +
 			"Give exactly one of: file (a photo the user attached in this chat: the attachment itself, not converted), url (a public https address to copy from) " +
 			"or data_base64 (the file's bytes; slow and error-prone for photos, so only as a last resort). " +
 			"The image becomes publicly reachable at that url, for use on the app's pages. Identical content is stored once and returns the same url. " +
@@ -1032,7 +1034,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 			if err != nil {
 				return nil, platform.FileInfo{}, err
 			}
-			info, err := p.AddFile(in.App, bytes.NewReader(raw))
+			info, err := p.AddAsset(in.App, bytes.NewReader(raw))
 			return nil, info, err
 		})
 
