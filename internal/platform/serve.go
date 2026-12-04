@@ -157,7 +157,11 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 	if track {
 		before, snap = p.maxIDs(r.Context(), st), p.snapshotRows(r.Context(), st)
 	}
-	out := browserPage(r, p.handle(st, r, rid), "/")
+	handled := p.handle(st, r, rid)
+	if sink, ok := r.Context().Value(templateWarnKey{}).(*[]string); ok {
+		*sink = append(*sink, handled.warnings...)
+	}
+	out := browserPage(r, handled, "/")
 	if track {
 		p.recordOwnerRows(r.Context(), st, before)
 		if snap != nil {

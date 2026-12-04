@@ -496,6 +496,16 @@ func (p *Platform) testSend(ctx context.Context, app, stage string, hop testHop,
 		}
 		body = []byte(form.Encode())
 	}
+	// A page a test opens on preview is also rendered with the strict
+	// templates, so a key its data lacks is named in page_checks.
+	var templateWarns []string
+	if hop.method == http.MethodGet && stage == Preview {
+		if st, err := p.loadStage(app, Preview); err == nil && st != nil && st.def != nil {
+			if strict := newStrictChecker(st.def); strict != nil {
+				ctx = context.WithValue(context.WithValue(ctx, strictKey{}, strict), templateWarnKey{}, &templateWarns)
+			}
+		}
+	}
 	req := httptest.NewRequestWithContext(ctx, hop.method, "http://"+host+path, bytes.NewReader(body))
 	if hop.ctype != "" {
 		req.Header.Set("Content-Type", hop.ctype)
@@ -529,7 +539,7 @@ func (p *Platform) testSend(ctx context.Context, app, stage string, hop testHop,
 	jar.keep(host, w.Result().Cookies())
 
 	rid := w.Header().Get("X-Request-Id")
-	out := TestResponse{Status: w.Code, ContentType: w.Header().Get("Content-Type"), Location: w.Header().Get("Location"), RequestID: rid}
+	out := TestResponse{Status: w.Code, ContentType: w.Header().Get("Content-Type"), Location: w.Header().Get("Location"), RequestID: rid, PageChecks: templateWarns}
 	text := w.Body.String()
 	if rid != "" {
 		text = strings.Replace(text, headSnippet(rid), "", 1)

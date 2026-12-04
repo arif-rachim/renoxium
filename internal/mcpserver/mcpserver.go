@@ -95,6 +95,8 @@ App definition:
 - templates: Go html/template sources. Any HTML, CSS and browser JavaScript is allowed. Include templates in each other with {{template "name" .}}.
   Full pages must contain <head>. Compare numbers with eq, e.g. {{if eq .done 1}}.
   Page details (the hidden attribute, data attributes, links with ?lang=, number inputs): reference part "pages".
+  Inside {{range .items}} the dot is each item, so {{.key}} reads the item's key: write {{$.key}} for a top-level key, and keep an
+  outer item before a nested range with {{range .items}}{{$item := .}}{{range .lots}}{{$item.name}}{{end}}{{end}}.
 - scripts: server JavaScript defining function handle(req).
 - lib: {"<name>": "<javascript>"}: put helpers shared by several scripts in lib instead of repeating them in every script.
   Lib entries are evaluated in name order before every script, job, tool and hook, so their functions and constants are

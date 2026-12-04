@@ -13,6 +13,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"text/template/parse"
 	"time"
 
 	"github.com/arif-rachim/renoxium/internal/appdef"
@@ -294,6 +295,10 @@ func (p *Platform) checkOnce(ctx context.Context, st *stage, path string, user i
 // renders an empty value for a key its data lacks is reported.
 type strictKey struct{}
 
+// templateWarnKey carries a *[]string that collects the strict checker's
+// warnings of a test request (view_page), for its page_checks.
+type templateWarnKey struct{}
+
 // missingKeyRE picks the parts of a missing-key error:
 // `template: service:4:20: executing "service" at <.s.price>: map has no entry for key "price"`.
 var missingKeyRE = regexp.MustCompile(`template: ([^:]+):(\d+):(\d+): executing "[^"]*" at <([^>]*)>: map has no entry for key "([^"]*)"`)
@@ -378,7 +383,12 @@ func (c *strictChecker) missing(name string, data any) []string {
 		if off < 0 {
 			return warns
 		}
-		if !inCondition(src, off) {
+		if hint := c.outerHint(tname, name, off, node, key, data); hint != "" {
+			warns = append(warns, fmt.Sprintf("%s:%d:%d: %s", tname, line, col, hint))
+			if len(warns) == 3 {
+				return warns
+			}
+		} else if !inCondition(src, off) {
 			warns = append(warns, fmt.Sprintf("%s:%d:%d: {{%s}} prints nothing because the data has no key %q (check the spelling or the data the script returns)", tname, line, col, node, key))
 			if len(warns) == 3 {
 				return warns
@@ -394,6 +404,131 @@ func (c *strictChecker) missing(name string, data any) []string {
 		}
 	}
 	return warns
+}
+
+// outerHint explains a key missing inside {{range}} that the data has one
+// level out or at the top level: inside a range the dot is the element, so
+// {{.key}} of the outer value prints nothing ("Available:"), even in if.
+// It is "" when that is not the case.
+func (c *strictChecker) outerHint(tname, page string, off int, node, key string, data any) string {
+	if node != "."+key {
+		return ""
+	}
+	t := c.tmpl.Lookup(tname)
+	if t == nil || t.Tree == nil {
+		return ""
+	}
+	var ranges []*parse.RangeNode
+	rangesAround(t.Tree.Root, off, &ranges)
+	if len(ranges) == 0 {
+		return ""
+	}
+	in := ranges[len(ranges)-1].Pipe.String()
+	if top, ok := data.(map[string]any); ok && tname == page {
+		if _, has := top[key]; has {
+			return fmt.Sprintf("{{.%s}} inside {{range %s}} prints nothing: the dot there is each element, which has no key %q; the page's top-level data has it, so write {{$.%s}}", key, in, key, key)
+		}
+	}
+	if outerHas(data, key, 0) {
+		return fmt.Sprintf("{{.%s}} inside {{range %s}} prints nothing: the dot there is each element, which has no key %q; the element one level out has it, so name it before the inner range ({{$x := .}}) and write {{$x.%s}}", key, in, key, key)
+	}
+	return ""
+}
+
+// rangesAround collects the {{range}} actions whose body holds off,
+// outermost first.
+func rangesAround(n parse.Node, off int, out *[]*parse.RangeNode) {
+	switch n := n.(type) {
+	case *parse.ListNode:
+		if n == nil {
+			return
+		}
+		for _, c := range n.Nodes {
+			rangesAround(c, off, out)
+		}
+	case *parse.RangeNode:
+		if n.List != nil && int(n.List.Pos) <= off && off <= lastPos(n.List) {
+			*out = append(*out, n)
+		}
+		rangesAround(n.List, off, out)
+		rangesAround(n.ElseList, off, out)
+	case *parse.IfNode:
+		rangesAround(n.List, off, out)
+		rangesAround(n.ElseList, off, out)
+	case *parse.WithNode:
+		rangesAround(n.List, off, out)
+		rangesAround(n.ElseList, off, out)
+	}
+}
+
+// lastPos is the offset of the last node under n.
+func lastPos(n parse.Node) int {
+	end := int(n.Position())
+	switch n := n.(type) {
+	case *parse.ListNode:
+		if n != nil && len(n.Nodes) > 0 {
+			end = max(end, lastPos(n.Nodes[len(n.Nodes)-1]))
+		}
+	case *parse.RangeNode:
+		end = max(end, lastPos(n.List))
+		if n.ElseList != nil {
+			end = max(end, lastPos(n.ElseList))
+		}
+	case *parse.IfNode:
+		end = max(end, lastPos(n.List))
+		if n.ElseList != nil {
+			end = max(end, lastPos(n.ElseList))
+		}
+	case *parse.WithNode:
+		end = max(end, lastPos(n.List))
+		if n.ElseList != nil {
+			end = max(end, lastPos(n.ElseList))
+		}
+	case *parse.ActionNode:
+		for _, c := range n.Pipe.Cmds {
+			for _, a := range c.Args {
+				end = max(end, int(a.Position()))
+			}
+		}
+	}
+	return end
+}
+
+// outerHas reports whether some value in v has key and also holds a list
+// of elements without it: key belongs to an element one level out.
+func outerHas(v any, key string, depth int) bool {
+	if depth > 6 {
+		return false
+	}
+	switch v := v.(type) {
+	case map[string]any:
+		if _, has := v[key]; has {
+			for _, x := range v {
+				if list, ok := x.([]any); ok && len(list) > 0 {
+					if m, ok := list[0].(map[string]any); ok {
+						if _, inner := m[key]; !inner {
+							return true
+						}
+					}
+				}
+			}
+		}
+		for _, x := range v {
+			if outerHas(x, key, depth+1) {
+				return true
+			}
+		}
+	case []any:
+		for i, x := range v {
+			if i == 3 {
+				break
+			}
+			if outerHas(x, key, depth+1) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // nodeAt finds node in src at the line and column of an execution error;
