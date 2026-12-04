@@ -311,7 +311,8 @@ Realtime (live updates in the browser, e.g. a courier on a map, a queue number, 
 - In the browser: new EventSource('/_rx/live/' + channel + '?token=' + token), then onmessage = e => JSON.parse(e.data).
   Channels starting with "public:" need no token; for any other channel a script must hand the page realtime.token(channel)
   (valid 24 hours), e.g. only on the buyer's own order page. Never put tokens of private channels on public pages.
-- Test it: try_page on the listening page with a step {send: {path, form}} (the request that publishes) says whether the open page changed.
+- Test it: try_page on the listening page, with a click step that makes the page publish and then a step {watch_ms: 3000}, says
+  whether the open page changed. An update another visitor causes: send it with submit_form, then view_page shows the result.
 - Live connections per app are limited (50 on the free limits, 2,000 on the member limits). Publishing is limited to 600 messages a minute per app,
   so send positions every few seconds, not on every GPS event. The delivery-tracking example shows a courier page and a live customer map.
 
@@ -934,7 +935,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		platform.TryPageInput
 	}
 	addTool(s, &mcp.Tool{Name: "try_page", Title: toolAnnotations["try_page"].Title, Annotations: toolAnnotations["try_page"],
-		Description: "Use a page of the app's private preview in a real browser, as a visitor does, to test what the page's own script does: open the page (signed in with as_visitor), then do the steps in order (choose in a select, also one a script made; type; tick; click a button, link or label by CSS selector or by its text), and get the page after them as text and as a picture, what each step did, the browser's script errors, page_checks and the test rows it added. A form the page sends is sent, as a visitor's would be; nothing on the live site is modified. Use it when submit_form {from_page} cannot fill a form because a script builds or reveals its fields. The preview's simulated checkout works in it: a step {click_text: \"Pay (simulated)\"} pays and runs on_payment (payment says what it received); a new tab opens in the same tab. Live updates reach the open page: a step {send: {path, form}} or {run_job} runs a request or job from elsewhere while the page stays open and says whether, and how, the page's text changed. platform_notes lists what the test browser itself did (streams it closed at the end, sites it did not open, simulated payments): platform behaviour, not app errors."},
+		Description: "Use a page of the app's private preview in a real browser, as a visitor does, to test what the page's own script does: open the page (signed in with as_visitor), then do the steps in order (choose in a select, also one a script made; type; tick; click a button, link or label by CSS selector or by its text), and get the page after them as text and as a picture, what each step did, the browser's script errors, page_checks and the test rows it added. A form the page sends is sent, as a visitor's would be; nothing on the live site is modified. Use it when submit_form {from_page} cannot fill a form because a script builds or reveals its fields. The preview's simulated checkout works in it: a step {click_text: \"Pay (simulated)\"} pays and runs on_payment (payment says what it received); a new tab opens in the same tab. Live updates reach the open page: a step {watch_ms} keeps it open and says whether, and how, its text changed (e.g. after a click whose result arrives as a live update); it runs nothing itself. platform_notes lists what the test browser itself did (streams it closed at the end, sites it did not open, simulated payments): platform behaviour, not app errors."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in tryIn) (*mcp.CallToolResult, platform.ScreenshotResult, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.ScreenshotResult{}, err
@@ -1267,8 +1268,7 @@ func Handler(s *mcp.Server, verify auth.TokenVerifier, resourceMetadataURL strin
 // which downloads an image from an address on the internet. Every other
 // tool works on the user's own app on renoxium.com.
 //
-// Destructive marks tools that may lose something of the user's. None
-// does any more:
+// Destructive marks tools that may lose something of the user's:
 //   - apply_change, patch_app and edit_app save a new version and rebuild
 //     the private preview from it; every earlier version is kept (publish
 //     {version} rolls back), and the preview keeps the rows people added
@@ -1278,9 +1278,9 @@ func Handler(s *mcp.Server, verify auth.TokenVerifier, resourceMetadataURL strin
 //     GET page (read-only; what the page's own script records is the app's
 //     doing, as for any visitor); submit_form, try_page, upload_as_visitor,
 //     create_test_visitor and try_scheduled_jobs add or change preview test
-//     data; clear_test_rows removes only rows and visitors the test tools
-//     made. change_preview_row deletes or changes one preview row by id as
-//     the owner, so it stays destructive.
+//     data. clear_test_rows deletes rows and visitors the test tools made
+//     and cannot be undone, and change_preview_row deletes or changes one
+//     preview row by id as the owner: both are destructive.
 //   - publish, rename_app and delete_app change nothing: they return a link,
 //     and the change happens when the signed-in user confirms there.
 //
@@ -1306,7 +1306,7 @@ var toolAnnotations = map[string]*mcp.ToolAnnotations{
 	"create_test_visitor": write("Add a test visitor to the preview", false, true, false),
 	"screenshot_preview":  readOnly("See a preview page"),
 	"try_scheduled_jobs":  write("Try the scheduled jobs on the preview", false, false, false),
-	"clear_test_rows":     write("Remove the test rows from the preview", false, true, false),
+	"clear_test_rows":     write("Remove the test rows from the preview", true, true, false),
 	"try_page":            write("Try a page in a browser on the preview", false, false, false),
 	"change_preview_row":  write("Change a preview row as the owner", true, false, false),
 	"publish":             write("Ask to publish a version (the user confirms)", false, true, false),
