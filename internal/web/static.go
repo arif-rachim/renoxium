@@ -7,15 +7,16 @@ import (
 	"encoding/hex"
 	"io/fs"
 	"net/http"
-	"strings"
+	"path"
 	"time"
 	"unicode"
 )
 
-// Screenshots of the template demos shown on the public site pages,
+// Screenshots of the template demos shown on the public site pages, and the
+// short screen recordings of ChatGPT with Renoxium on the home page,
 // embedded in the binary; see static/img/CREDITS.md.
 //
-//go:embed static/img/*.webp
+//go:embed static/img/*.webp static/img/*.mp4
 var staticFiles embed.FS
 
 // staticVersion holds a short content hash per file, added to its URL so
@@ -41,7 +42,8 @@ func (s *Site) registerStatic() {
 
 func serveStatic(w http.ResponseWriter, r *http.Request) {
 	name := r.PathValue("file")
-	if _, ok := staticVersion[name]; !ok || !strings.HasSuffix(name, ".webp") {
+	ctype := map[string]string{".webp": "image/webp", ".mp4": "video/mp4"}[path.Ext(name)]
+	if _, ok := staticVersion[name]; !ok || ctype == "" {
 		http.NotFound(w, r)
 		return
 	}
@@ -50,8 +52,9 @@ func serveStatic(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	w.Header().Set("Content-Type", "image/webp")
+	w.Header().Set("Content-Type", ctype)
 	w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+	// ServeContent answers Range requests, which Safari needs to play a video.
 	http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(b))
 }
 

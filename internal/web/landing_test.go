@@ -13,7 +13,7 @@ func TestLandingAndLegalPages(t *testing.T) {
 	e := newEnv(t)
 	r, _ := http.Get(e.base + "/")
 	page := read(t, r)
-	for _, want := range []string{"Orders, bookings and payments in one place", "You get paid first. Then we do.", "الطلبات والحجوزات والمدفوعات في مكان واحد", "connects it to AI assistants", "وأريد عربوناً بقيمة ٥٠ درهماً عند الحجز", "I sell products", "I take bookings", "I send quotes", "Try a demo", "AED 99", "AED 99", "Larger businesses", "Contact Renoxium", "Up to 3 apps on a free account; save a card for up to 50. Saving a card charges nothing.", "How many apps can I have?", "2% of card payments", "No credits. No limit on changes.", "Unlimited building and changes", "Are there credits, or a limit on changes?", "Claude's free plan is enough", "Renoxium takes AED 20", "Your customers can ask their own AI assistant", "One place behind every channel", "Coming next", `role="tab"`, "Property brokers", "You stay in control", "What every shop and work app has", "Not selling online? Run your work on it", "Clinic queue", "Staff attendance", "Members' portal", "A work app: AED 99 a month per app, 5 staff included.", `class="paidfirst"`, `href="/privacy"`, `href="/terms"`} {
+	for _, want := range []string{"Orders, bookings and payments in one place", "You get paid first. Then we do.", "الطلبات والحجوزات والمدفوعات في مكان واحد", "connects it to AI assistants", "A real recording of ChatGPT (free plan) with Renoxium connected", "I sell products", "I take bookings", "I send quotes", "Try a demo", "AED 99", "AED 99", "Larger businesses", "Contact Renoxium", "Up to 3 apps on a free account; save a card for up to 50. Saving a card charges nothing.", "How many apps can I have?", "2% of card payments", "No credits. No limit on changes.", "Unlimited building and changes", "Are there credits, or a limit on changes?", "Claude's free plan is enough", "Renoxium takes AED 20", "Your customers can ask their own AI assistant", "One place behind every channel", "Coming next", `role="tab"`, "Property brokers", "You stay in control", "What every shop and work app has", "Not selling online? Run your work on it", "Clinic queue", "Staff attendance", "Members' portal", "A work app: AED 99 a month per app, 5 staff included.", `class="paidfirst"`, `href="/privacy"`, `href="/terms"`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("landing lacks %q", want)
 		}
@@ -30,6 +30,26 @@ func TestLandingAndLegalPages(t *testing.T) {
 	}
 	if r, _ := http.Get(e.base + "/static/img/nothing.webp"); r.StatusCode != 404 {
 		t.Fatalf("missing photo: %d", r.StatusCode)
+	}
+	// "How it works" plays real screen recordings in turn (no drawn chat), served as video with Range support.
+	if strings.Contains(page, "Make a booking site for Lamsa") {
+		t.Error("How it works still shows the drawn chat")
+	}
+	for _, name := range []string{"how-describe.mp4", "how-change.mp4", "how-publish.mp4", "how-connect.mp4"} {
+		i := strings.Index(page, "/static/img/"+name+"?v=")
+		if i < 0 {
+			t.Fatalf("landing lacks the recording %s", name)
+		}
+		src := page[i : i+strings.IndexAny(page[i:], "\" ")]
+		req, _ := http.NewRequest("GET", e.base+src, nil)
+		req.Header.Set("Range", "bytes=0-99")
+		r, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if b := read(t, r); r.StatusCode != 206 || r.Header.Get("Content-Type") != "video/mp4" || len(b) != 100 {
+			t.Fatalf("recording %s: %d %s %d bytes", src, r.StatusCode, r.Header.Get("Content-Type"), len(b))
+		}
 	}
 	r, _ = http.Get(e.base + "/privacy")
 	if p := read(t, r); r.StatusCode != 200 || !strings.Contains(p, "Draft.") || !strings.Contains(p, "Privacy Policy") {
