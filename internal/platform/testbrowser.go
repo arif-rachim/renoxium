@@ -208,15 +208,11 @@ func (s *previewShot) runElsewhere(ctx context.Context, b *browser, sid string, 
 		}
 		did = fmt.Sprintf("ran job %s (%d)", step.RunJob, out.Status)
 	} else {
-		m := strings.ToUpper(step.Send.Method)
-		if m == "" {
-			m = http.MethodPost
-		}
-		out, err := s.p.testRequest(ctx, s.app, TestRequestInput{Method: m, Path: step.Send.Path, Form: step.Send.Form, JSON: step.Send.JSON, UserEmail: step.Send.AsVisitor})
+		out, err := s.p.testRequest(ctx, s.app, TestRequestInput{Method: http.MethodPost, Path: step.Send.Path, Form: step.Send.Form, UserEmail: step.Send.AsVisitor})
 		if err != nil {
 			return "the request was not sent: " + err.Error()
 		}
-		did = fmt.Sprintf("sent %s %s (%d)", m, step.Send.Path, out.Status)
+		did = fmt.Sprintf("sent POST %s (%d)", step.Send.Path, out.Status)
 		if out.Reason != "" {
 			did += ": " + out.Reason
 		}

@@ -99,12 +99,10 @@ type PageStep struct {
 	RunJob    string    `json:"run_job,omitempty" jsonschema:"while this page stays open, run this scheduled job once, then report whether this page's visible text changed, and how"`
 }
 
-// PageSend is a request sent while a try_page page stays open.
+// PageSend is a form post sent while a try_page page stays open.
 type PageSend struct {
-	Method    string            `json:"method,omitempty" jsonschema:"GET or POST (default)"`
-	Path      string            `json:"path" jsonschema:"path on the preview, e.g. /orders/1/status"`
-	Form      map[string]string `json:"form,omitempty" jsonschema:"form fields, sent as application/x-www-form-urlencoded"`
-	JSON      any               `json:"json,omitempty" jsonschema:"JSON body instead of form"`
+	Path      string            `json:"path" jsonschema:"where the form posts on the preview, e.g. /orders/1/status"`
+	Form      map[string]string `json:"form,omitempty" jsonschema:"the form's fields by name"`
 	AsVisitor string            `json:"as_visitor,omitempty" jsonschema:"email or phone of the preview visitor who sends it (see create_test_visitor); by default signed out"`
 }
 
