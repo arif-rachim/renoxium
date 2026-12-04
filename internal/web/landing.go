@@ -220,7 +220,7 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <li><div><h3>Describe your business</h3><p>Your name, what you sell or book, prices, delivery areas or opening hours, in English or Arabic. The assistant builds the site and tests every page.</p></div></li>
 <li><div><h3>Check the preview and publish</h3><p>Open the private preview on your phone. When you are happy, press Publish. Connect Stripe to take cards.</p></div></li>
 </ol></div>
-<figure class="rec"><video src="{{.Rec.Describe}}" poster="{{.Rec.Poster}}" width="540" height="720" autoplay muted loop playsinline preload="metadata" data-rec="{{.Rec.Describe}} 1 {{.Rec.Change}} 1 {{.Rec.Publish}} 2 {{.Rec.Connect}} 0" aria-label="Screen recording: one message to ChatGPT builds a salon booking site with Renoxium, a change by chat, then publishing"></video>
+<figure class="rec"><video poster="{{.Rec.Poster}}" width="540" height="720" autoplay muted loop playsinline preload="none" data-rec="{{.Rec.Describe}} 1 {{.Rec.Change}} 1 {{.Rec.Publish}} 2 {{.Rec.Connect}} 0" aria-label="Screen recording: one message to ChatGPT builds a salon booking site with Renoxium, a change by chat, then publishing"></video>
 <figcaption>A real recording of ChatGPT (free plan) with Renoxium connected, building a test salon site. Waiting is sped up and marked.</figcaption></figure>
 </div></section>
 
@@ -527,8 +527,11 @@ if(tabs.length){d.getElementById("trades").classList.add("tabbed");pick(tabs[0])
 function sc(){h.classList.toggle("scrolled",window.scrollY>8)}sc();addEventListener("scroll",sc,{passive:true});
 [].forEach.call(d.querySelectorAll("video[data-rec]"),function(v){var l=v.getAttribute("data-rec").split(" "),k=0,st=v.closest(".split").querySelectorAll(".steps li");
 function mark(){[].forEach.call(st,function(x,j){x.classList.toggle("on",j==+l[k+1])})}
-if(matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");v.pause();v.controls=true;return}
-v.loop=false;mark();v.addEventListener("ended",function(){k=(k+2)%l.length;v.src=l[k];mark();v.play()})});
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){v.removeAttribute("autoplay");v.controls=true;v.src=l[0];return}
+v.loop=false;mark();v.addEventListener("ended",function(){k=(k+2)%l.length;v.src=l[k];mark();v.play()});
+function load(){v.src=l[0];v.play().catch(function(){})}
+if(!("IntersectionObserver" in window)){load();return}
+var vo=new IntersectionObserver(function(es){if(es[0].isIntersecting){vo.disconnect();load()}},{rootMargin:"300px 0px"});vo.observe(v)});
 if(!h.classList.contains("js"))return;
 var first=true,io=new IntersectionObserver(function(es){var n=0;es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;io.unobserve(t);
 if(t.hasAttribute("data-seq")){[].forEach.call(t.children,function(c,i){setTimeout(function(){c.classList.add("in")},first?0:200+i*520)});if(first)t.classList.add("now");return}
@@ -579,7 +582,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <li><div><h3>صِف نشاطك</h3><p>اسمك، وما تبيعه أو تحجزه، والأسعار، ومناطق التوصيل أو ساعات العمل، بالعربية أو الإنجليزية. يبني المساعد الموقع ويختبر كل صفحة.</p></div></li>
 <li><div><h3>راجع المعاينة وانشر</h3><p>افتح المعاينة الخاصة على هاتفك. عندما يعجبك الموقع اضغط «نشر». اربط Stripe لقبول البطاقات.</p></div></li>
 </ol></div>
-<figure class="rec"><video src="{{.Rec.Describe}}" poster="{{.Rec.Poster}}" width="540" height="720" autoplay muted loop playsinline preload="metadata" data-rec="{{.Rec.Describe}} 1 {{.Rec.Change}} 1 {{.Rec.Publish}} 2 {{.Rec.Connect}} 0" aria-label="تسجيل شاشة: رسالة واحدة إلى ChatGPT تبني موقع حجوزات لصالون عبر Renoxium، ثم تعديل بالمحادثة، ثم النشر"></video>
+<figure class="rec"><video poster="{{.Rec.Poster}}" width="540" height="720" autoplay muted loop playsinline preload="none" data-rec="{{.Rec.Describe}} 1 {{.Rec.Change}} 1 {{.Rec.Publish}} 2 {{.Rec.Connect}} 0" aria-label="تسجيل شاشة: رسالة واحدة إلى ChatGPT تبني موقع حجوزات لصالون عبر Renoxium، ثم تعديل بالمحادثة، ثم النشر"></video>
 <figcaption>تسجيل حقيقي لـ ChatGPT (الخطة المجانية) بعد ربط Renoxium، يبني موقعاً تجريبياً لصالون. واجهة ChatGPT بالإنجليزية، ووقت الانتظار مُسرَّع ومُعلَّم.</figcaption></figure>
 </div></section>
 
