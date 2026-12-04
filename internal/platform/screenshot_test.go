@@ -138,6 +138,14 @@ func TestScreenshotBlocksOtherHosts(t *testing.T) {
 			t.Errorf("%s not reported as blocked: %v", h, r.BlockedHosts)
 		}
 	}
+	// page_checks says why: images from other sites are never loaded by the
+	// test browser and belong on the app (upload_file); a script from
+	// another site is outside data for http.fetch.
+	checks := strings.Join(r.PageChecks, "\n")
+	if !strings.Contains(checks, "images from 127.0.0.1, 169.254.169.254 are missing: the preview's test browser loads only the preview itself and public CDNs") ||
+		!strings.Contains(checks, "upload it with upload_file") || !strings.Contains(checks, "the page tried to reach evil.example") {
+		t.Errorf("page_checks do not say why: %q", r.PageChecks)
+	}
 }
 
 // What is wrong in the picture is also said in words, for assistants that
@@ -405,7 +413,7 @@ func TestScreenshotMaps(t *testing.T) {
 		t.Fatalf("mapbox: %q %q", r.BlockedHosts, r.PageChecks)
 	}
 	// Only the map embed of www.google.com is let through.
-	if !strings.Contains(checks, "the page tried to reach www.google.com") {
+	if !strings.Contains(checks, "images from www.google.com are missing") {
 		t.Fatalf("www.google.com outside /maps: %q", r.PageChecks)
 	}
 	def.Templates["map"] = strings.Replace(def.Templates["map"], `<img src="https://www.google.com/images/logo.png" alt="" width="10" height="10">`, "", 1)
