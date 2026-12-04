@@ -29,9 +29,15 @@ func (p *Platform) ensureAlertTable() error {
 }
 
 // WhatsAppAlertsAvailable reports whether this server can send notices.
+// The owner's Notifications page says WhatsApp is not available when it
+// cannot.
 func (p *Platform) WhatsAppAlertsAvailable() bool {
 	return p.cfg.WhatsApp != nil && p.cfg.WhatsAppNotices != nil
 }
+
+// noWhatsAppNote ends a preview's "not sent" log line on a server that
+// sends no WhatsApp, so nobody reads it as "sent once live".
+const noWhatsAppNote = ". This Renoxium server does not send WhatsApp messages at all, on live either (the owner's Notifications page says WhatsApp notices are not available):"
 
 // AlertPhoneOf returns the app's notice number, or nil.
 func (p *Platform) AlertPhoneOf(app string) *AlertPhone {
@@ -115,7 +121,11 @@ func (p *Platform) whatsappOwner(st *stage, subject string) {
 		return
 	}
 	if st.name == Preview {
-		p.event(st, "whatsapp", "info", "", fmt.Sprintf("not sent from preview: WhatsApp notice to the owner, %q", subject))
+		msg := fmt.Sprintf("not sent from preview: WhatsApp notice to the owner, %q", subject)
+		if !p.WhatsAppAlertsAvailable() {
+			msg += noWhatsAppNote + " the owner gets this notice by email only"
+		}
+		p.event(st, "whatsapp", "info", "", msg)
 		return
 	}
 	if p.cfg.WhatsAppNotices == nil {
