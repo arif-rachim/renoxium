@@ -130,7 +130,7 @@ type ClearedTestRows struct {
 	Removed      map[string]int `json:"removed" jsonschema:"rows removed per table (rx_users: test visitor accounts)"`
 	KeptVisitors []string       `json:"kept_visitors,omitempty" jsonschema:"test visitor accounts that were not removed because a person is signed in as them in a browser (same phone or email); their rows from your tests were removed, their sign-in stays"`
 	Restored     map[string]int `json:"restored,omitempty" jsonschema:"rows your tests changed or deleted, put back as they were, per table (e.g. stock an order took)"`
-	NotRestored  []string       `json:"not_restored,omitempty" jsonschema:"rows your tests changed that were not put back, and why (changed again since); fix them with change_preview_row or tell the user"`
+	NotRestored  []string       `json:"not_restored,omitempty" jsonschema:"rows your tests changed that were not put back, and why (changed again since); change_preview_row can fix them, otherwise the user needs to know"`
 	RemovedBy    []string       `json:"removed_by,omitempty" jsonschema:"per table, how many rows were removed and which test tool wrote them; if the owner asked for any of them (e.g. made-up orders to see a chart), tell them they are gone"`
 	Note         string         `json:"note"`
 	Messages     []string       `json:"problems,omitempty"`

@@ -468,7 +468,7 @@ func usesSignIn(def *appdef.App) bool {
 // assistant told the owner WhatsApp sign-in "must be enabled" and that it
 // could not see the code, while the preview had it in the logs.
 const SignInNote = "Visitors now sign in (by WhatsApp code or email). It works on the preview already; nothing needs enabling. " +
-	"On the preview no code or email is sent: when the owner tests sign-in and asks for the code, read it with get_logs {kind: \"codes\"} and give it to them."
+	"On the preview no code or email is sent: when the owner tests sign-in and asks for the code, get_sign_in_code {app, phone_or_email} returns it for the owner (get_logs {kind: \"codes\"} lists every one)."
 
 // unlinkedRoutes lists the GET pages this change added that no other page
 // links to (href, form action, a script's redirect or link): noor-

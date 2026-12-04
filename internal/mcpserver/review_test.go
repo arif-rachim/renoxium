@@ -35,12 +35,15 @@ func TestWhatReviewersRead(t *testing.T) {
 	if len(instr) > 4000 || strings.Contains(instr, "payments.checkout") || !strings.Contains(reference, "payments.checkout") {
 		t.Errorf("instructions are %d characters; the reference belongs in get_example", len(instr))
 	}
-	const idRule = "Never ask users for government-issued ID numbers or ID documents (passport, Emirates ID, driver's licence, visa)."
-	for _, want := range []string{idRule, "there are no other operations", "You never execute them",
+	const idRule = "Renoxium needs no government-issued ID numbers or ID documents (passport, Emirates ID, driver's licence, visa) from users,"
+	for _, want := range []string{idRule, "and no card numbers or passwords", "there are no other operations", "The assistant does not execute them",
 		// Ask about an existing app only when it does the same job for the same business.
 		"same business and same kind of app", "Otherwise create the new app without asking",
 		// Things ChatGPT claimed without a tool call in the from-scratch runs.
-		`get_logs {kind: "codes"}`, `Asked for a preview sign-in code, in any chat: call get_logs {kind: "codes"}`, "what preview_data says", "unsaved_preview_changes before answering", "from_page", "try_page",
+		"A preview sign-in code the owner or a tester asks for, in any chat, is in get_sign_in_code {app, phone_or_email}",
+		"preview_data says which preview rows were kept (no others were)",
+		"the owner starts a new chat", "Renoxium has no public docs on the web", "realtime", "uploads", "emails", "data-types (form bodies",
+		"unsaved_preview_changes before answering", "from_page", "try_page",
 		`"I added X in the admin panel, keep it"`, "Before handing the preview back, call clear_test_rows"} {
 		if !strings.Contains(instr, want) {
 			t.Errorf("instructions lack %q", want)
@@ -60,12 +63,12 @@ func TestWhatReviewersRead(t *testing.T) {
 	}
 
 	want := map[string]struct{ readOnly, destructive, openWorld bool }{
-		"list_apps": {true, false, false}, "get_app": {true, false, false}, "get_app_outline": {true, false, false}, "get_app_parts": {true, false, false}, "get_example": {true, false, false}, "get_logs": {true, false, false},
-		"create_app": {false, false, false}, "apply_change": {false, true, true}, "patch_app": {false, true, true},
+		"list_apps": {true, false, false}, "get_app": {true, false, false}, "get_app_outline": {true, false, false}, "get_app_parts": {true, false, false}, "get_example": {true, false, false}, "get_logs": {true, false, false}, "get_sign_in_code": {true, false, false},
+		"create_app": {false, false, false}, "apply_change": {false, false, false}, "patch_app": {false, false, false},
 		"upload_file": {false, false, true}, "publish": {false, false, false},
-		"view_page": {false, false, true}, "view_live_page": {true, false, false}, "submit_form": {false, true, true},
-		"upload_as_visitor": {false, false, false}, "try_scheduled_jobs": {false, true, true}, "clear_test_rows": {false, true, false}, "try_page": {false, true, true}, "change_preview_row": {false, true, true},
-		"edit_app": {false, true, true}, "create_test_visitor": {false, false, false}, "screenshot_preview": {false, false, true},
+		"view_page": {true, false, false}, "view_live_page": {true, false, false}, "submit_form": {false, false, false},
+		"upload_as_visitor": {false, false, false}, "try_scheduled_jobs": {false, false, false}, "clear_test_rows": {false, false, false}, "try_page": {false, false, false}, "change_preview_row": {false, true, false},
+		"edit_app": {false, false, false}, "create_test_visitor": {false, false, false}, "screenshot_preview": {true, false, false},
 		"rename_app": {false, false, false}, "delete_app": {false, false, false},
 	}
 	if len(res.Tools) != len(want) {
@@ -118,12 +121,13 @@ func TestWhatReviewersRead(t *testing.T) {
 			t.Errorf("%s names a platform address: a tool describes its own operation", tool.Name)
 		}
 	}
-	says := map[string]string{"create_app": "never executed by you", "apply_change": "never executed by you", "patch_app": "never executed by you",
+	says := map[string]string{"create_app": "not executed by the assistant", "apply_change": "not executed by the assistant", "patch_app": "not executed by the assistant",
 		"publish": "changes nothing live", "view_page": "nothing on the live site is modified",
 		"view_live_page": "nothing on the live site is modified", "submit_form": "nothing on the live site is modified",
-		"upload_as_visitor": "never reaches the live site", "try_scheduled_jobs": "nothing on the live site is modified", "change_preview_row": "nothing on the live site is modified",
-		"edit_app": "never executed by you", "create_test_visitor": "never reaches the live site", "screenshot_preview": "the live site is never opened",
-		"rename_app": "This call changes nothing", "delete_app": "This call changes nothing"}
+		"upload_as_visitor": "does not reach the live site", "try_scheduled_jobs": "nothing on the live site is modified", "change_preview_row": "nothing on the live site is modified",
+		"edit_app": "not executed by the assistant", "create_test_visitor": "does not reach the live site", "screenshot_preview": "the live site is not opened",
+		"get_sign_in_code": "live sign-in messages are not shown here",
+		"rename_app":       "This call changes nothing", "delete_app": "This call changes nothing"}
 	for _, tool := range res.Tools {
 		if want, ok := says[tool.Name]; ok && !strings.Contains(tool.Description, want) {
 			t.Errorf("%s's description does not say %q", tool.Name, want)
@@ -192,7 +196,7 @@ func TestCodesAreFindable(t *testing.T) {
 	cs, _ := mcp.NewClient(&mcp.Implementation{Name: "x"}, nil).Connect(ctx, ct, nil)
 	res, _ := cs.ListTools(ctx, nil)
 	for _, tool := range res.Tools {
-		if (tool.Name == "create_test_visitor" || tool.Name == "get_logs") && !strings.Contains(tool.Description, `kind`) {
+		if (tool.Name == "create_test_visitor" || tool.Name == "get_logs") && (!strings.Contains(tool.Description, `kind`) || !strings.Contains(tool.Description, "get_sign_in_code")) {
 			t.Errorf("%s does not say where preview codes are", tool.Name)
 		}
 	}
@@ -218,7 +222,7 @@ func TestMovedDetailsAreInTheirTools(t *testing.T) {
 	want := map[string]string{
 		"apply_change": "Only for a definition written from scratch",
 		"edit_app":     "Brand colour, font and logo are in the settings row",
-		"upload_file":  "never convert it",
+		"upload_file":  "the attachment itself, not converted",
 		"create_app":   "give the business's data in the same call",
 		"get_logs":     "kind",
 	}

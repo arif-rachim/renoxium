@@ -835,7 +835,7 @@ func TestSignInNoteWhenSignInIsAdded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(res.SignInNote, `get_logs {kind: "codes"}`) || !strings.Contains(res.SignInNote, "nothing needs enabling") {
+	if !strings.Contains(res.SignInNote, "get_sign_in_code {app, phone_or_email}") || !strings.Contains(res.SignInNote, `get_logs {kind: "codes"}`) || !strings.Contains(res.SignInNote, "nothing needs enabling") {
 		t.Fatalf("sign-in note: %q %v %q", res.SignInNote, res.OK, res.Problems)
 	}
 	def.Templates["mine"] += "<!-- v3 -->"
