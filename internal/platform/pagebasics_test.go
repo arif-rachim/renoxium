@@ -76,3 +76,34 @@ func TestPagesGetHiddenRule(t *testing.T) {
 		t.Fatalf("view_page body: %v %s", err, r.Body)
 	}
 }
+
+// href="/?c={{.value}}{{$.amp}}" with amp "&lang=ar" became
+// /?c=Amber%26lang%3dar (an English page, "nothing in this category"). The
+// checks of a change render the page's other language too and say so;
+// view_page says it in page_checks. A next= address is not reported.
+func TestChecksFindEscapedQueryValues(t *testing.T) {
+	p := newPlatform(t)
+	res := applyJSON(t, p, "t-amp", `{
+		"templates": {"home": "<!doctype html><html><head><title>x</title></head><body><a href=\"{{.switch}}\">AR</a>{{range .cats}}<a href=\"/?c={{.}}{{$.amp}}#items\">{{.}}</a>{{end}}<a href=\"/_rx/auth/login?next={{.next}}\">in</a></body></html>"},
+		"scripts": {"home": "function handle(req) { const ar = req.query.lang === 'ar'; return {template: 'home', data: {cats: ['Amber', 'Oud'], amp: ar ? '&lang=ar' : '', switch: ar ? '/' : '/?lang=ar', next: '/?c=Oud&lang=ar'}} }"},
+		"routes": [{"method": "GET", "path": "/", "script": "home"}]
+	}`)
+	var warned []string
+	for _, c := range res.Checks {
+		if c.Route == "GET /" {
+			warned = c.Warnings
+		}
+	}
+	if len(warned) != 1 || !strings.Contains(warned[0], "on /?lang=ar: the link \"/?c=Amber%26lang%3dar#items\" (and 1 more like it) puts \"&lang=ar\" inside the value of c") ||
+		!strings.Contains(warned[0], "Build the whole href in the script") {
+		t.Fatalf("checks of GET /: %q", warned)
+	}
+	r, err := p.TestRequest(context.Background(), "t-amp", platform.TestRequestInput{Method: "GET", Path: "/?lang=ar"})
+	if err != nil || len(r.PageChecks) != 1 || !strings.Contains(r.PageChecks[0], "inside the value of c") {
+		t.Fatalf("view_page: %v %q", err, r.PageChecks)
+	}
+	r, _ = p.TestRequest(context.Background(), "t-amp", platform.TestRequestInput{Method: "GET", Path: "/"})
+	if len(r.PageChecks) != 0 {
+		t.Fatalf("English page: %q", r.PageChecks)
+	}
+}

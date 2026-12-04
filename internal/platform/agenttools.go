@@ -496,6 +496,9 @@ func (p *Platform) testSend(ctx context.Context, app, stage string, hop testHop,
 	if !utf8.ValidString(text) {
 		text = fmt.Sprintf("(%d bytes of binary content)", w.Body.Len())
 	} else if strings.HasPrefix(out.ContentType, "text/html") {
+		if out.Status == http.StatusOK {
+			out.PageChecks = append(out.PageChecks, escapedQueryWarnings(text)...)
+		}
 		text = shortenStyles(text)
 	}
 	limit := maxTestBody

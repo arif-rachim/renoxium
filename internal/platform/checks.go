@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"html"
 	"html/template"
 	"io"
 	"net/http"
@@ -48,6 +49,7 @@ func (p *Platform) checkRoutesSeen(ctx context.Context, st *stage, def *appdef.A
 		seen = strict.seen
 	}
 	var checkUser int64 // a throwaway visitor for signed-in routes, made on first need
+	variants := maxLanguageVariants
 	defer func() {
 		if checkUser != 0 {
 			st.admin.Exec(`DELETE FROM rx_sessions WHERE user_id = ?`, checkUser)
@@ -98,6 +100,20 @@ func (p *Platform) checkRoutesSeen(ctx context.Context, st *stage, def *appdef.A
 				c.Warnings = append(c.Warnings, noValueWarnings(string(out.body))...)
 				c.Warnings = append(c.Warnings, badFormatWarnings(string(out.body))...)
 				c.Warnings = append(c.Warnings, formWarnings(string(out.body))...)
+				c.Warnings = append(c.Warnings, escapedQueryWarnings(string(out.body))...)
+				// Links built for another language (?lang=ar) appear only on
+				// that language's page: check it too, a few times per change.
+				if variants > 0 {
+					if v := languageVariant(string(out.body), cand.path); v != "" {
+						variants--
+						vo := p.checkOnce(ctx, st, v, as)
+						if strings.HasPrefix(vo.contentType, "text/html") {
+							for _, w := range escapedQueryWarnings(string(vo.body)) {
+								c.Warnings = append(c.Warnings, "on "+v+": "+w)
+							}
+						}
+					}
+				}
 			}
 			// Another row may fit when this one is not found (a row of a
 			// different table, or one this visitor may not see).
@@ -524,6 +540,92 @@ func formWarnings(page string) []string {
 			}
 			out = append(out, n+" has no data-rx-upload, so its file never reaches a script; add data-rx-upload and <script src=\"/_rx/upload.js\"></script>")
 		}
+	}
+	return out
+}
+
+// maxLanguageVariants caps the other-language pages (?lang=) a change's
+// checks render besides the routes themselves.
+const maxLanguageVariants = 8
+
+var (
+	linkAttrRE = regexp.MustCompile(`(?is)\b(?:href|action|src|formaction)\s*=\s*"([^"]*)"`)
+	langLinkRE = regexp.MustCompile(`^\?lang=([a-z]{2})$`)
+)
+
+// languageVariant is the page's own address in another language when the
+// page links to it (its language switch: path?lang=ar), else "".
+func languageVariant(page, path string) string {
+	if strings.Contains(path, "?") {
+		return ""
+	}
+	for _, m := range linkAttrRE.FindAllStringSubmatch(page, -1) {
+		href := html.UnescapeString(m[1])
+		if rest, ok := strings.CutPrefix(href, path); ok && langLinkRE.MatchString(rest) {
+			return href
+		}
+	}
+	return ""
+}
+
+// escapedQueryWarnings finds links whose query value holds an escaped & and
+// = (/?c=Amber%26lang%3dar): a template wrote href="/?c={{.c}}{{.amp}}"
+// with amp "&lang=ar", html/template escaped it as part of the value, and
+// the parameter never arrives (an English page, "nothing in this
+// category"). A value that is itself an address (next=/shop%3Fc%3D...) is
+// left alone.
+func escapedQueryWarnings(page string) []string {
+	type found struct {
+		href, key, extra string
+		more             int
+	}
+	var list []*found
+	byPattern := map[string]*found{}
+	seen := map[string]bool{}
+	for _, m := range linkAttrRE.FindAllStringSubmatch(page, -1) {
+		href := html.UnescapeString(m[1])
+		_, query, ok := strings.Cut(href, "?")
+		if !ok || seen[href] {
+			continue
+		}
+		query, _, _ = strings.Cut(query, "#")
+		for _, part := range strings.Split(query, "&") {
+			key, val, _ := strings.Cut(part, "=")
+			low := strings.ToLower(val)
+			amp := strings.Index(low, "%26")
+			if amp < 0 || !strings.Contains(low[amp:], "%3d") {
+				continue
+			}
+			dec, err := url.QueryUnescape(val)
+			if err != nil || strings.HasPrefix(dec, "/") || strings.Contains(dec, "?") || strings.Contains(dec, "://") {
+				continue
+			}
+			seen[href] = true
+			extra := dec[strings.Index(dec, "&"):]
+			if f := byPattern[key+"\x00"+extra]; f != nil {
+				f.more++
+				break
+			}
+			f := &found{href: href, key: key, extra: extra}
+			byPattern[key+"\x00"+extra] = f
+			list = append(list, f)
+			break
+		}
+	}
+	var out []string
+	for i, f := range list {
+		if i == 3 {
+			out = append(out, fmt.Sprintf("and %d more links like that", len(list)-i))
+			break
+		}
+		more := ""
+		if f.more > 0 {
+			more = fmt.Sprintf(" (and %d more like it)", f.more)
+		}
+		out = append(out, fmt.Sprintf("the link %q%s puts %q inside the value of %s: the template escaped & and = as part of that value, "+
+			"so the parameter never arrives. Build the whole href in the script (e.g. href: '/?%s=' + encodeURIComponent(value) + '%s') "+
+			"and write href=\"{{.href}}\", or write the extra parameter in the template itself (...{{.value}}%s)",
+			f.href, more, f.extra, f.key, f.key, f.extra, f.extra))
 	}
 	return out
 }
