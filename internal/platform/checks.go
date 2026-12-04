@@ -70,7 +70,9 @@ func (p *Platform) checkRoutesSeen(ctx context.Context, st *stage, def *appdef.A
 		if r.HasParams() {
 			candidates = p.fillParams(ctx, st, def, r.Path)
 			if len(candidates) == 0 {
-				c.Note = "not rendered: no row found to fill its parameters (add seed rows to check it)"
+				c.Note = "no row to test with: no row has a value for " + strings.Join(routeParams(r.Path), ", ") + " yet, so the page was not rendered; " +
+					"this is a note, not an error. Rows such pages show (orders, bookings) are usually made by visitors: to check the page, make one " +
+					"with a test (submit_form or try_page) and open the page with view_page. Seed rows go live, so they are not needed for this check"
 				checks = append(checks, c)
 				continue
 			}
@@ -130,6 +132,17 @@ func (p *Platform) checkRoutesSeen(ctx context.Context, st *stage, def *appdef.A
 		checks = append(checks, c)
 	}
 	return checks, seen
+}
+
+// routeParams lists a path's parameters, e.g. [:token] for /x/:token.
+func routeParams(path string) []string {
+	var out []string
+	for _, seg := range strings.Split(path, "/") {
+		if strings.HasPrefix(seg, ":") {
+			out = append(out, seg)
+		}
+	}
+	return out
 }
 
 // filled is a route path with its parameters filled in, and the visitor
