@@ -85,3 +85,37 @@ func TestPaymentsListShowsWhatEachPaidFor(t *testing.T) {
 		t.Fatalf("staff payments page: %d", r.StatusCode)
 	}
 }
+
+// The Status page lists scheduled jobs with their next run in the job's
+// own time zone, and an app not published yet lists its preview's jobs as
+// starting after publishing.
+func TestStatusListsScheduledJobs(t *testing.T) {
+	e := newEnv(t)
+	owner := e.browser()
+	e.signup(owner, "lina@shop.ae")
+	def := &appdef.App{
+		Scripts:   map[string]string{"r": `function handle(req) { return {text: "done"} }`},
+		Templates: map[string]string{"t": "x"},
+		Routes:    []appdef.Route{{Method: "GET", Path: "/", Template: "t"}},
+		Jobs:      []appdef.Job{{Name: "nightly_summary", Script: "r", DailyAt: "21:15"}},
+	}
+	e.applyDef(owner, "lina-jobs", def)
+	r, _ := owner.Get(e.base + "/apps/lina-jobs/status")
+	page := read(t, r)
+	if r.StatusCode != 200 || !strings.Contains(page, "nightly_summary") || !strings.Contains(page, "after publishing") ||
+		!strings.Contains(page, "Jobs run only on the live app") {
+		t.Fatalf("status before publishing: %d %s", r.StatusCode, page)
+	}
+	sess := e.mcpSession(e.connect(owner, e.registerClient()).AccessToken)
+	out, errText := call(t, sess, "publish", map[string]any{"app": "lina-jobs"})
+	if errText != "" {
+		t.Fatal(errText)
+	}
+	e.confirmPublish(owner, out)
+	r, _ = owner.Get(e.base + "/apps/lina-jobs/status")
+	page = read(t, r)
+	if !strings.Contains(page, "<th>Next run</th>") || !strings.Contains(page, `21:15 <span class="muted">(Asia/Dubai)</span>`) ||
+		strings.Contains(page, "after publishing") || !strings.Contains(page, "not yet") {
+		t.Fatalf("status after publishing: %s", page)
+	}
+}
