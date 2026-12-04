@@ -25,13 +25,25 @@ import (
 )
 
 const (
-	SessionTTL      = 30 * 24 * time.Hour
-	CodeTTL         = 10 * time.Minute
-	AccessTokenTTL  = time.Hour
+	SessionTTL = 30 * 24 * time.Hour
+	CodeTTL    = 10 * time.Minute
+	// AccessTokenTTL is long enough for a working session in one chat:
+	// with one hour, a chat that went on longer depended on the agent
+	// refreshing in time, and owners saw "the tool session expired".
+	// Tokens are looked up on every call, so Disconnect still ends one at
+	// once.
+	AccessTokenTTL  = 12 * time.Hour
 	RefreshTokenTTL = 60 * 24 * time.Hour
 	MinPassword     = password.MinLength
 	maxRedirectURIs = 10
 )
+
+// RefreshReuseGrace is how long after a refresh token was rotated it may
+// be presented again without revoking the grant. An agent that sent the
+// refresh twice (a retry after a lost answer, two calls refreshing at the
+// same moment) otherwise lost the whole connection mid-chat. Later reuse
+// still means the token was copied, and revokes every token of the grant.
+var RefreshReuseGrace = 2 * time.Minute
 
 var (
 	ErrNotFound       = errors.New("not found")
@@ -96,9 +108,14 @@ func Open(path string) (*Store, error) {
 			return nil, err
 		}
 	}
-	if _, err := db.Exec(`ALTER TABLE users ADD COLUMN verified_at TEXT`); err != nil && !strings.Contains(err.Error(), "duplicate column") {
-		db.Close()
-		return nil, err
+	for _, stmt := range []string{`ALTER TABLE users ADD COLUMN verified_at TEXT`,
+		// When a refresh token was rotated away, and its grant's scope, for RefreshReuseGrace.
+		`ALTER TABLE used_refresh ADD COLUMN used_at INTEGER NOT NULL DEFAULT 0`,
+		`ALTER TABLE used_refresh ADD COLUMN scope TEXT NOT NULL DEFAULT ''`} {
+		if _, err := db.Exec(stmt); err != nil && !strings.Contains(err.Error(), "duplicate column") {
+			db.Close()
+			return nil, err
+		}
 	}
 	s := &Store{db: db, now: time.Now}
 	s.Cleanup()
@@ -497,8 +514,20 @@ func (s *Store) Refresh(refreshToken, clientID string) (Tokens, error) {
 	err = tx.QueryRow(`SELECT user_id, client_id, scope, refresh_expires_at FROM tokens WHERE refresh_hash = ?`, hash(refreshToken)).
 		Scan(&userID, &wantClient, &scope, &expires)
 	if errors.Is(err, sql.ErrNoRows) {
-		var usedClient, usedUser string
-		if tx.QueryRow(`SELECT client_id, user_id FROM used_refresh WHERE hash = ?`, hash(refreshToken)).Scan(&usedClient, &usedUser) == nil {
+		var usedClient, usedUser, usedScope string
+		var usedAt int64
+		if tx.QueryRow(`SELECT client_id, user_id, used_at, scope FROM used_refresh WHERE hash = ?`, hash(refreshToken)).Scan(&usedClient, &usedUser, &usedAt, &usedScope) == nil {
+			// Sent again just after it was rotated, by the same client, while
+			// the grant is still connected: the same agent retrying, not a copy.
+			var live int
+			tx.QueryRow(`SELECT count(*) FROM tokens WHERE client_id = ? AND user_id = ?`, usedClient, usedUser).Scan(&live)
+			if RefreshReuseGrace > 0 && usedClient == clientID && usedAt > 0 && s.now().Unix()-usedAt <= int64(RefreshReuseGrace/time.Second) && live > 0 {
+				t, err := s.issue(tx, clientID, usedUser, usedScope)
+				if err != nil {
+					return Tokens{}, err
+				}
+				return t, tx.Commit()
+			}
 			tx.Exec(`DELETE FROM tokens WHERE client_id = ? AND user_id = ?`, usedClient, usedUser)
 			tx.Commit()
 		}
@@ -510,8 +539,8 @@ func (s *Store) Refresh(refreshToken, clientID string) (Tokens, error) {
 	if _, err := tx.Exec(`DELETE FROM tokens WHERE refresh_hash = ?`, hash(refreshToken)); err != nil {
 		return Tokens{}, err
 	}
-	if _, err := tx.Exec(`INSERT OR IGNORE INTO used_refresh (hash, client_id, user_id, expires_at) VALUES (?, ?, ?, ?)`,
-		hash(refreshToken), clientID, userID, expires); err != nil {
+	if _, err := tx.Exec(`INSERT OR IGNORE INTO used_refresh (hash, client_id, user_id, expires_at, used_at, scope) VALUES (?, ?, ?, ?, ?, ?)`,
+		hash(refreshToken), clientID, userID, expires, s.now().Unix(), scope); err != nil {
 		return Tokens{}, err
 	}
 	t, err := s.issue(tx, clientID, userID, scope)

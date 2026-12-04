@@ -15,6 +15,23 @@ import (
 	"github.com/arif-rachim/renoxium/internal/tenantdb"
 )
 
+// NeverPublished reports whether an app has never had a live version nor
+// live data (no live database, no live visitor files): deleting it loses
+// only its preview and versions.
+func (p *Platform) NeverPublished(app string) bool {
+	info, err := p.Info(app)
+	if err != nil || info.LiveVersion != 0 {
+		return false
+	}
+	if _, err := os.Stat(p.dbPath(app, Live)); !os.IsNotExist(err) {
+		return false
+	}
+	if _, err := os.Stat(p.privateDir(app, Live)); !os.IsNotExist(err) {
+		return false
+	}
+	return true
+}
+
 // DeleteApp removes an app for good: its versions, hosts, Stripe link,
 // databases, logs and backups. Uploaded files shared with other apps stay
 // on disk; only this app's record of them goes.
@@ -57,7 +74,7 @@ func (p *Platform) DeleteApp(app string) error {
 	for _, stmt := range []string{
 		`DELETE FROM versions WHERE app = ?`, `DELETE FROM domains WHERE app = ?`, `DELETE FROM payment_accounts WHERE app = ?`,
 		`DELETE FROM app_files WHERE app = ?`, `DELETE FROM app_staff WHERE app = ?`, `DELETE FROM owner_alerts WHERE app = ?`, `DELETE FROM job_runs WHERE app = ?`, `DELETE FROM app_hosts WHERE app = ?`,
-		`DELETE FROM app_secrets WHERE app = ?`, `DELETE FROM private_files WHERE app = ?`, `DELETE FROM preview_edits WHERE app = ?`, `DELETE FROM test_rows WHERE app = ?`, `DELETE FROM owner_rows WHERE app = ?`, `DELETE FROM owner_changes WHERE app = ?`, `DELETE FROM test_changes WHERE app = ?`,
+		`DELETE FROM app_secrets WHERE app = ?`, `DELETE FROM private_files WHERE app = ?`, `DELETE FROM preview_edits WHERE app = ?`, `DELETE FROM test_rows WHERE app = ?`, `DELETE FROM owner_rows WHERE app = ?`, `DELETE FROM owner_changes WHERE app = ?`, `DELETE FROM test_changes WHERE app = ?`, `DELETE FROM preview_base WHERE app = ?`,
 		`DELETE FROM apps WHERE name = ?`,
 	} {
 		if _, err := tx.Exec(stmt, app); err != nil {

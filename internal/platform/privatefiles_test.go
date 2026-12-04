@@ -383,12 +383,23 @@ func TestPreviewUploadsStayOnPreview(t *testing.T) {
 	if w := live.do("GET", platform.PrivatePrefix+prev.ID, nil); w.Code != 404 {
 		t.Fatalf("preview file on live host: %d", w.Code)
 	}
-	// The next change drops preview files with the rest of preview data.
+	// The next change keeps the preview's data, its files included.
+	if res, err := p.ApplyChange(ctx, "rental", rentalApp()); err != nil || !res.OK {
+		t.Fatal(err, res)
+	}
+	if _, err := p.PrivateFileInfo("rental", platform.Preview, prev.ID); err != nil {
+		t.Fatalf("preview file after a change: %v", err)
+	}
+	// The first change after a publish starts again from live data, without
+	// the preview's files.
+	if _, err := p.Publish("rental", 0); err != nil {
+		t.Fatal(err)
+	}
 	if res, err := p.ApplyChange(ctx, "rental", rentalApp()); err != nil || !res.OK {
 		t.Fatal(err, res)
 	}
 	if _, err := p.PrivateFileInfo("rental", platform.Preview, prev.ID); !errors.Is(err, platform.ErrNotFound) {
-		t.Fatalf("preview file after rebuild: %v", err)
+		t.Fatalf("preview file after a publish and a change: %v", err)
 	}
 	if _, fh, err := p.OpenPrivateFile("rental", platform.Live, liveFile.ID); err != nil {
 		t.Fatalf("live file after preview rebuild: %v", err)

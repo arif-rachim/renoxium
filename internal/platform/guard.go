@@ -148,7 +148,7 @@ func (p *Platform) PreviewLink(app string) string { return p.PreviewLinkTo(app, 
 // PreviewLinkTo is PreviewLink opening a page of the preview other than its
 // home page: next is a path with an optional query, e.g. /queue?lang=ar.
 func (p *Platform) PreviewLinkTo(app, next string) string {
-	next = localPath(next)
+	next = previewNext(next)
 	if len(p.cfg.PreviewKey) == 0 {
 		return p.URL(app, Preview) + next
 	}
@@ -157,6 +157,24 @@ func (p *Platform) PreviewLinkTo(app, next string) string {
 		link += "&next=" + url.QueryEscape(next)
 	}
 	return link
+}
+
+// previewNext is the page a preview link opens: a page of the app, or the
+// start of a visitor's sign-in or sign-out (create_test_visitor hands those
+// out, so the owner can act as a test visitor and switch to another).
+func previewNext(next string) string {
+	path, query, _ := strings.Cut(next, "?")
+	switch path {
+	case AuthPrefix + "login", AuthPrefix + "phone", AuthPrefix + "logout":
+		if q, err := url.ParseQuery(query); err == nil && !strings.ContainsAny(next, "\\\r\n") {
+			out := path
+			if n := q.Get("next"); n != "" {
+				out += "?next=" + url.QueryEscape(localPath(n))
+			}
+			return out
+		}
+	}
+	return localPath(next)
 }
 
 func (p *Platform) previewCookie(app string) *http.Cookie {
@@ -178,7 +196,7 @@ func (p *Platform) guardPreview(w http.ResponseWriter, r *http.Request, app stri
 		}
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		http.SetCookie(w, p.previewCookie(app))
-		next := localPath(r.URL.Query().Get("next"))
+		next := previewNext(r.URL.Query().Get("next"))
 		if strings.HasPrefix(next, previewPath) {
 			next = "/"
 		}

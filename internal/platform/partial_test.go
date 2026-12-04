@@ -67,6 +67,8 @@ func TestPartialReadsAndEdits(t *testing.T) {
 		want  string
 	}{
 		{n, edits, "base_version must be the newest version"},
+		// get_app has no only parameter: the stale-version message names the tools that read what changed.
+		{n, edits, "read what changed with get_app_outline (its last_change) and the changed parts with get_app_parts"},
 		{n + 1, []platform.Edit{{Target: "css", OldText: "--radius:-1px", NewText: "x"}}, "was not found"},
 		{n + 1, []platform.Edit{{Target: "templates.css", OldText: "{", NewText: "x"}}, "occurs"},
 		{n + 1, []platform.Edit{{Target: "lib.dates", OldText: "function", NewText: "function"}, {Target: "scripts.missing", OldText: "a", NewText: "b"}}, "no scripts.missing"},

@@ -19,7 +19,8 @@ type refPart struct {
 var refCore = map[string]bool{"intro": true, "app-definition": true, "data-types": true, "security": true}
 
 var refKeys = []struct{ prefix, key string }{
-	{"App definition", "app-definition"}, {"Exact data types", "data-types"}, {"Working on a large definition", "large-definitions"},
+	{"App definition", "app-definition"}, {"Exact data types", "data-types"}, {"Pages and links", "pages"}, {"Dates and times", "dates"},
+	{"Working on a large definition", "large-definitions"},
 	{"Testing signed-in flows", "testing"}, {"Visitor accounts", "visitor-accounts"}, {"Payments", "payments"}, {"Emails", "emails"},
 	{"WhatsApp messages", "whatsapp"}, {"Calling other services", "http-fetch"}, {"Realtime", "realtime"}, {"Scheduled jobs", "jobs"},
 	{"Admin changes", "admin-changes"}, {"Search engines", "seo"}, {"Tools for shoppers", "mcp-tools"}, {"Images", "images"},

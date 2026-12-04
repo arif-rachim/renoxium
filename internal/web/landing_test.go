@@ -1,6 +1,7 @@
 package web_test
 
 import (
+	"io"
 	"net/http"
 	"strings"
 	"testing"
@@ -143,5 +144,24 @@ func TestSupportAndOpenAIChallenge(t *testing.T) {
 	r, _ = http.Get(e.base + "/")
 	if !strings.Contains(read(t, r), `href="/support"`) {
 		t.Fatal("no support link in the footer")
+	}
+}
+
+// The connect page names the chat app's own limits and the way through:
+// a new chat naming the app and its version.
+func TestConnectPageSaysHowPastChatLimits(t *testing.T) {
+	e := newEnv(t)
+	r, err := http.Get(e.base + "/llms.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := io.ReadAll(r.Body)
+	r.Body.Close()
+	body := string(raw)
+	for _, want := range []string{"hourly limit", "memory full", "error in the message stream", "failed upload",
+		"connection that keeps expiring", "start a new chat and name your app and its version"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("connect page lacks %q", want)
+		}
 	}
 }

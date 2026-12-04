@@ -21,7 +21,10 @@ type pageForm struct {
 	files                   []string    // names of file inputs
 }
 
-type formField struct{ name, value string }
+type formField struct {
+	name, value string
+	hidden      bool // type=hidden: the page sets it, a visitor does not type it
+}
 
 var (
 	formBlockRE = regexp.MustCompile(`(?is)<form\b([^>]*)>(.*?)</form\s*>`)
@@ -73,9 +76,9 @@ func parseForms(page string) []pageForm {
 					if !ok {
 						v = "on"
 					}
-					f.fields = append(f.fields, formField{name, v})
+					f.fields = append(f.fields, formField{name: name, value: v})
 				default:
-					f.fields = append(f.fields, formField{name, a["value"]})
+					f.fields = append(f.fields, formField{name, a["value"], typ == "hidden"})
 				}
 			case strings.HasPrefix(strings.ToLower(c[0]), "<select"):
 				a := attrs("<select " + c[1] + ">")
@@ -99,11 +102,11 @@ func parseForms(page string) []pageForm {
 				if !picked {
 					value = first
 				}
-				f.fields = append(f.fields, formField{a["name"], value})
+				f.fields = append(f.fields, formField{name: a["name"], value: value})
 			default:
 				a := attrs("<textarea " + c[3] + ">")
 				if a["name"] != "" {
-					f.fields = append(f.fields, formField{a["name"], html.UnescapeString(c[4])})
+					f.fields = append(f.fields, formField{name: a["name"], value: html.UnescapeString(c[4])})
 				}
 			}
 		}
@@ -113,10 +116,14 @@ func parseForms(page string) []pageForm {
 }
 
 // pickForm finds the page's form that is sent to path (its action, or the
-// page itself for a form without one).
-func pickForm(forms []pageForm, pagePath, path string) (pageForm, error) {
+// page itself for a form without one). Several forms can post to the same
+// path, told apart by a hidden field (intent=add, intent=remove): the form
+// whose hidden fields agree with values and that has all their names wins,
+// then one that has all the names, then the first.
+func pickForm(forms []pageForm, pagePath, path string, values map[string]string) (pageForm, error) {
 	target := strings.SplitN(path, "?", 2)[0]
 	var seen []string
+	var matching []pageForm
 	for _, f := range forms {
 		action := f.action
 		if action == "" {
@@ -132,13 +139,41 @@ func pickForm(forms []pageForm, pagePath, path string) (pageForm, error) {
 		seen = append(seen, f.method+" "+u.Path)
 		if u.Path == target && f.method == "POST" {
 			f.action = u.RequestURI()
-			return f, nil
+			matching = append(matching, f)
 		}
+	}
+	for _, strict := range []bool{true, false} {
+		for _, f := range matching {
+			if f.accepts(values, strict) {
+				return f, nil
+			}
+		}
+	}
+	if len(matching) > 0 {
+		return matching[0], nil
 	}
 	if len(seen) == 0 {
 		return pageForm{}, fmt.Errorf("the page %s has no form", pagePath)
 	}
 	return pageForm{}, fmt.Errorf("no form on %s posts to %s; its forms: %s", pagePath, target, strings.Join(seen, ", "))
+}
+
+// accepts reports whether f has every field of values and, when strict,
+// whether its hidden fields hold the values given for them.
+func (f pageForm) accepts(values map[string]string, strict bool) bool {
+	for k, v := range values {
+		found, agrees := false, false
+		for _, fl := range f.fields {
+			if fl.name == k {
+				found = true
+				agrees = agrees || !fl.hidden || fl.value == v
+			}
+		}
+		if !found || strict && !agrees {
+			return false
+		}
+	}
+	return true
 }
 
 // fill sets the named fields of f (replacing what the page put there) and

@@ -32,7 +32,7 @@ func TestBookingBoutiqueTheme(t *testing.T) {
 	// team with what each specialist does, the week's opening hours and the footer's categories and hours.
 	for _, want := range []string{`<a href="#services"><b>6</b><span>Services</span></a>`, `<a href="#services"><b>3</b><span>Categories</span></a>`,
 		`<a href="#team"><b>3</b><span>Specialists</span></a>`, `<a href="#classes"><b>2</b><span>Classes</span></a>`,
-		`class="b-fl"`, `<bdi dir="ltr">10:00 – 21:00</bdi><small>Every day</small>`, "Villa 14, Al Wasl Road, Jumeirah 1, Dubai",
+		`class="b-fl"`, `<bdi dir="ltr">10:00 – 21:00</bdi><small>Every day</small>`, "Villa 14, Street 2, Dubai",
 		"50% deposit by card<small>Pay at the venue</small>", "Until 4 hours before your visit", "Up to 30 days ahead<small>A time every 30 min</small>",
 		`data-cat="0" aria-current="true">All<b>6</b></a>`, `<a href="#cat-3" data-cat="3">Face &amp; Body<b>2</b></a>`,
 		`data-cat="2" id="cat-2"`, `style="--f:2"`, "Not sure what to book?", `<span class="b-dur">60 min</span><span class="price">AED 150.00</span>`,
@@ -168,7 +168,7 @@ func TestStoreBoutiqueTheme(t *testing.T) {
 		`<strong>Card payment · Cash on delivery</strong>`, `<strong>Includes VAT (5%)</strong>`,
 		// Collections with their product count, new arrivals, the few-left note, footer category links.
 		`<span class="e-fam-name">Oud</span><span class="e-fam-n">2</span>`, `id="new-h">New arrivals</h2>`, `<span class="e-stock">Only 4 left</span>`,
-		`<a href="/?c=Gifts#products">Gifts</a>`, "Shop 12, Gold Souk, Deira, Dubai</strong>"} {
+		`<a href="/?c=Gifts#products">Gifts</a>`, "Shop 12, Street 6, Dubai</strong>"} {
 		if !strings.Contains(home, want) {
 			t.Errorf("boutique store home lacks %q", want)
 		}

@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -218,15 +219,19 @@ type ApplyResult struct {
 	Migrations []string `json:"migrations,omitempty" jsonschema:"schema changes applied to the preview database"`
 	Fixed      []string `json:"fixed,omitempty" jsonschema:"mistakes in the definition the platform repaired as it saved it"`
 	Warnings   []string `json:"warnings,omitempty" jsonschema:"parts of the definition saved as written that will not work for visitors, although the checks pass; fix them before telling the user the feature works"`
-	Removed    []string `json:"removed,omitempty" jsonschema:"what the version before had and this one does not (routes, templates, scripts, element ids, form targets, script functions); if the user did not ask for that, put it back, else tell them"`
+	Removed    []string `json:"removed,omitempty" jsonschema:"what the version before had and this one does not (routes, templates, scripts, element ids, form targets, script functions); lines starting with \"behaviour changed:\" come first and mean a script lost logic it had (helpers it no longer defines or calls, tables it no longer reads); if the user did not ask for that, put it back, else tell them"`
 	Note       string   `json:"note,omitempty"`
 	SignInNote string   `json:"sign_in_note,omitempty" jsonschema:"set by the change that turns on visitor sign-in: how the owner tests it on the preview"`
 	// PublicData lists what a signed-out visitor can see.
 	PublicData     []PublicRead `json:"public_data,omitempty" jsonschema:"pages anyone can open without signing in that show rows of these tables; tell the owner what a stranger will see before publishing"`
 	PublicDataNote string       `json:"public_data_note,omitempty"`
+	// LinkPages lists the pages marked access token that look rows up by their link.
+	LinkPages     []PublicRead `json:"link_pages,omitempty" jsonschema:"pages without sign-in marked access token whose script looks rows up by the link's path parameter (by): reached by link only, not listed in public_data"`
+	LinkPagesNote string       `json:"link_pages_note,omitempty"`
 	// PreviewData says what the rebuild did to data people added on the preview.
-	PreviewData string  `json:"preview_data,omitempty" jsonschema:"what this change did to the preview's data: rows people added while testing that were kept or are gone; repeat what it says, never claim more was kept"`
-	Checks      []Check `json:"checks,omitempty" jsonschema:"result of rendering every GET route on preview: parameters filled from preview rows, signed-in routes as a visitor"`
+	PreviewData   string         `json:"preview_data,omitempty" jsonschema:"what this change did to the preview's data: which rows were kept, took new seed values or are gone; nothing beyond what it says was kept"`
+	PreviewTables []PreviewTable `json:"preview_tables,omitempty" jsonschema:"per table of the preview's data: rows kept, reset to seed values and dropped by this change"`
+	Checks        []Check        `json:"checks,omitempty" jsonschema:"result of rendering every GET route on preview: parameters filled from preview rows, signed-in routes as a visitor"`
 	// OwnerActions are steps only the owner can take before http.fetch works.
 	OwnerActions []string `json:"owner_actions,omitempty" jsonschema:"steps only the owner can take, signed in to Renoxium (allow hosts, enter API keys, turn on test calls for the preview). Tell the user all of them now, in this reply, each with its full link, before testing or saying the feature works"`
 }
@@ -385,6 +390,9 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		return nil, err
 	}
 	if err := pl.initOwnerChanges(); err != nil {
+		return nil, err
+	}
+	if err := pl.initPreviewBase(); err != nil {
 		return nil, err
 	}
 	if err := pl.ensureLimitTable(); err != nil {
@@ -610,8 +618,9 @@ func (p *Platform) Definition(name string, version int) (*appdef.App, int, error
 	return &def, n, nil
 }
 
-// ApplyChange validates a definition, stores it as a new version and rebuilds
-// the preview stage from a snapshot of live data. Live is not touched.
+// ApplyChange validates a definition, stores it as a new version and
+// migrates the preview's data to it, keeping its rows (previewcarry.go).
+// Live is not touched.
 func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App) (ApplyResult, error) {
 	if _, err := p.Info(name); err != nil {
 		return ApplyResult{}, err
@@ -672,13 +681,16 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	if err != nil {
 		return res, err
 	}
-	p.reapplyOwnerChanges(ctx, name, &carry) // before the checks, which then see the preview as people left it
+	if !carry.Carried {
+		p.reapplyOwnerChanges(ctx, name, &carry) // before the checks, which then see the preview as people left it
+	}
 	var seen map[string]bool
 	res.Checks, seen = p.checkRoutesSeen(ctx, st, def)
 	res.Warnings = append(res.Warnings, unusedTemplateWarnings(prev, def, seen)...)
 	res.Warnings = append(res.Warnings, p.browserChecks(ctx, st, prev, def)...)
 	res.Removed = removedParts(prev, def)
 	res.Warnings = append(res.Warnings, scriptWarnings(prev, def)...)
+	res.Warnings = append(res.Warnings, codeWarnings(prev, def)...)
 	for _, route := range unlinkedRoutes(prev, def) {
 		w := route + " is not linked from any page: visitors cannot reach it. Link it from the page it belongs to (an <a href> or a form)"
 		placed := false
@@ -695,9 +707,13 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	if usesSignIn(def) && !usesSignIn(prev) {
 		res.SignInNote = SignInNote
 	}
-	res.PreviewData = carry.Sentence()
-	if res.PublicData = publicReads(def); len(res.PublicData) > 0 {
+	res.PreviewData, res.PreviewTables = carry.Sentence(), carry.Tables
+	res.PublicData, res.LinkPages = pageReads(def)
+	if len(res.PublicData) > 0 {
 		res.PublicDataNote = PublicReadsNote
+	}
+	if len(res.LinkPages) > 0 {
+		res.LinkPagesNote = LinkReadsNote
 	}
 	for _, problem := range checkSitemap(ctx, st) {
 		res.Checks = append(res.Checks, Check{Route: "GET " + SitemapPath, Status: http.StatusInternalServerError, Error: problem})
@@ -724,10 +740,18 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	return res, nil
 }
 
-// rebuildPreview replaces an app's preview data with a copy of live data
-// (or an empty database before the first publish) migrated to def, seed rows
-// included. problem explains a failed migration. The caller holds p.change.
+// rebuildPreview brings an app's preview data to def. A preview that has
+// data keeps it (carryPreview); a template demo, a preview with no data yet
+// and the first change after a publish build it anew from a copy of live
+// data (or an empty database before the first publish) migrated to def,
+// seed rows included. problem explains a failed migration. The caller holds
+// p.change.
 func (p *Platform) rebuildPreview(name string, def *appdef.App) (migrations []string, carry PreviewCarry, problem string, err error) {
+	prevDef, published := p.keptPreview(name)
+	if prevDef != nil {
+		return p.carryPreview(name, prevDef, def)
+	}
+	carry.SincePublish = published
 	p.dropStage(name, Preview)
 	carry.UnsavedEdits = len(p.UnsavedPreviewChanges(name))
 	p.db.QueryRow(`SELECT count(*) FROM test_rows WHERE app = ? AND tbl != ?`, name, visitorsTable).Scan(&carry.TestRowsGone)
@@ -772,12 +796,22 @@ func (p *Platform) rebuildPreview(name string, def *appdef.App) (migrations []st
 		slog.Warn("keep preview visitors", "app", name, "err", err) // they sign in again
 	}
 	p.restoreOwnerRows(name, prev, owned, &carry)
+	carry.Tables = freshTables(prev, def, carry.FromLive)
+	p.setPreviewBase(name)
 	return migrations, carry, "", nil
 }
 
 // Publish makes a stored version live. version 0 means the current preview
 // version. The live database is backed up, then migrated additively.
 func (p *Platform) Publish(name string, version int) (PublishResult, error) {
+	return p.PublishWithoutSeed(name, version, nil)
+}
+
+// PublishWithoutSeed publishes like Publish, but the tables named in
+// skipSeed get the schema without their seed rows on live. Seed rows only
+// ever go into tables the publish creates, so live rows are never touched;
+// the preview keeps its rows.
+func (p *Platform) PublishWithoutSeed(name string, version int, skipSeed []string) (PublishResult, error) {
 	info, err := p.Info(name)
 	if err != nil {
 		return PublishResult{}, err
@@ -813,7 +847,16 @@ func (p *Platform) Publish(name string, version int) (PublishResult, error) {
 		}
 		p.pruneBackups(name)
 	}
-	migrations, err := tenantdb.Migrate(live, def.Tables, def.Seed)
+	seed := def.Seed
+	if len(skipSeed) > 0 {
+		seed = make(map[string][]map[string]any, len(def.Seed))
+		for t, rows := range def.Seed {
+			if !slices.Contains(skipSeed, t) {
+				seed[t] = rows
+			}
+		}
+	}
+	migrations, err := tenantdb.Migrate(live, def.Tables, seed)
 	if err != nil {
 		return PublishResult{}, fmt.Errorf("database migration failed; live was not changed: %w", err)
 	}
@@ -859,25 +902,36 @@ func (p *Platform) localTimes(app string, events []applog.Event) {
 func (p *Platform) appLocation(app string) *time.Location {
 	name := "Asia/Dubai"
 	if def, _, err := p.Definition(app, 0); err == nil && def != nil {
-		if def.Brand != nil && len(def.Seed[def.Brand.Table]) > 0 {
-			for _, k := range []string{"timezone", "time_zone"} {
-				if v, ok := def.Seed[def.Brand.Table][0][k].(string); ok && v != "" {
-					name = v
-				}
-			}
-		}
-		for _, j := range def.Jobs {
-			if j.Timezone != "" {
-				name = j.Timezone
-				break
-			}
-		}
+		name = zoneOf(def)
 	}
 	loc, err := time.LoadLocation(name)
 	if err != nil {
 		loc, _ = time.LoadLocation("Asia/Dubai")
 	}
 	return loc
+}
+
+// zoneOf is the name of a definition's time zone, as appLocation reads it;
+// scripts get it for dates.*.
+func zoneOf(def *appdef.App) string {
+	name := "Asia/Dubai"
+	if def == nil {
+		return name
+	}
+	if def.Brand != nil && len(def.Seed[def.Brand.Table]) > 0 {
+		for _, k := range []string{"timezone", "time_zone"} {
+			if v, ok := def.Seed[def.Brand.Table][0][k].(string); ok && v != "" {
+				name = v
+			}
+		}
+	}
+	for _, j := range def.Jobs {
+		if j.Timezone != "" {
+			name = j.Timezone
+			break
+		}
+	}
+	return name
 }
 
 func (p *Platform) log(app string) (*applog.Log, error) {

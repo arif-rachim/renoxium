@@ -93,6 +93,10 @@ func TestScheduledJobs(t *testing.T) {
 	if s := states["morning"]; s.Status != "ok" || s.Schedule != "daily at 08:00 (Asia/Dubai)" || !s.NextRun.Equal(time.Date(2026, 11, 19, 4, 0, 0, 0, time.UTC)) {
 		t.Errorf("morning = %+v", s)
 	}
+	// The owner reads times in the job's own zone.
+	if s := states["morning"]; s.Zone != "Asia/Dubai" || s.NextLocal != "Thu 19 Nov 08:00" || s.LastLocal != "Wed 18 Nov 08:00" {
+		t.Errorf("morning in local time = %+v", s)
+	}
 	if errs := p.TakeErrors(); errs["shop"].N == 0 {
 		t.Error("job failure not counted for the owner alert")
 	}

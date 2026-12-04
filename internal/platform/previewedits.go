@@ -14,10 +14,10 @@ import (
 // rows, such as services, staff, products and the settings row) changed
 // on the preview with change_preview_row or the admin panel's preview
 // data. They live only in the preview's database, which publish never
-// copies to live and every change replaces, so an assistant that keeps
-// the owner's data there loses it. They are recorded until the next
-// change rebuilds the preview, and publish asks for them to be saved in
-// the definition or dropped on purpose.
+// copies to live, so an assistant that keeps the owner's data there loses
+// it. They are recorded (and stay in the preview's data across changes)
+// until the definition's seed rows hold the same values, and publish asks
+// for them to be saved in the definition or dropped on purpose.
 
 // PreviewEdit is one row of the business's data changed only on the preview.
 type PreviewEdit struct {
@@ -30,7 +30,7 @@ type PreviewEdit struct {
 
 // UnsavedNote is said with every list of preview edits.
 const UnsavedNote = "These rows were changed only in the preview's test data (change_preview_row or the admin panel's preview data). " +
-	"They are not in the app's definition, so publish does not take them and the next change replaces them. " +
+	"They are not in the app's definition, so publish does not take them; they stay in the preview's data across changes until the first change after a publish. " +
 	"To keep them, put the same values in the definition's seed rows (or the settings row) with edit_app or patch_app. " +
 	"The owner typed these values in the admin panel (or asked for them): copy them from values into the seed as they are; " +
 	"do not ask the owner to type them again."
@@ -204,5 +204,5 @@ func (p *Platform) IsBusinessTable(app, table string) bool {
 }
 
 // TestOnlyNote is said when change_preview_row changes the business's data.
-const TestOnlyNote = "This is test data only: it is in the preview's data, not in the app, so publish does not take it and the next change replaces it. " +
+const TestOnlyNote = "This is test data only: it is in the preview's data, not in the app, so publish does not take it (it stays in the preview's data across changes until the first change after a publish). " +
 	"To keep it for the owner, also put it in the seed rows (edit_app or patch_app), and do not tell the user it is done until you have."

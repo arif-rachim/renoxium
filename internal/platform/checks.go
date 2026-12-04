@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"html"
 	"html/template"
 	"io"
 	"net/http"
@@ -12,6 +13,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"text/template/parse"
 	"time"
 
 	"github.com/arif-rachim/renoxium/internal/appdef"
@@ -30,7 +32,7 @@ import (
 //     reported as a warning with the text around it.
 //
 // Checks only read the preview: a GET script that writes changes preview
-// data, which the next change replaces anyway.
+// data, which never goes live.
 
 // maxCheckedRoutes caps the routes rendered per change.
 const maxCheckedRoutes = 60
@@ -48,6 +50,7 @@ func (p *Platform) checkRoutesSeen(ctx context.Context, st *stage, def *appdef.A
 		seen = strict.seen
 	}
 	var checkUser int64 // a throwaway visitor for signed-in routes, made on first need
+	variants := maxLanguageVariants
 	defer func() {
 		if checkUser != 0 {
 			st.admin.Exec(`DELETE FROM rx_sessions WHERE user_id = ?`, checkUser)
@@ -67,7 +70,9 @@ func (p *Platform) checkRoutesSeen(ctx context.Context, st *stage, def *appdef.A
 		if r.HasParams() {
 			candidates = p.fillParams(ctx, st, def, r.Path)
 			if len(candidates) == 0 {
-				c.Note = "not rendered: no row found to fill its parameters (add seed rows to check it)"
+				c.Note = "no row to test with: no row has a value for " + strings.Join(routeParams(r.Path), ", ") + " yet, so the page was not rendered; " +
+					"this is a note, not an error. Rows such pages show (orders, bookings) are usually made by visitors: to check the page, make one " +
+					"with a test (submit_form or try_page) and open the page with view_page. Seed rows go live, so they are not needed for this check"
 				checks = append(checks, c)
 				continue
 			}
@@ -98,6 +103,22 @@ func (p *Platform) checkRoutesSeen(ctx context.Context, st *stage, def *appdef.A
 				c.Warnings = append(c.Warnings, noValueWarnings(string(out.body))...)
 				c.Warnings = append(c.Warnings, badFormatWarnings(string(out.body))...)
 				c.Warnings = append(c.Warnings, formWarnings(string(out.body))...)
+				c.Warnings = append(c.Warnings, escapedQueryWarnings(string(out.body))...)
+				// Links built for another language (?lang=ar) appear only on
+				// that language's page: check it too, a few times per change.
+				if variants > 0 {
+					if v := languageVariant(string(out.body), cand.path); v != "" {
+						variants--
+						vo := p.checkOnce(ctx, st, v, as)
+						if strings.HasPrefix(vo.contentType, "text/html") {
+							for _, w := range escapedQueryWarnings(string(vo.body)) {
+								c.Warnings = append(c.Warnings, "on "+v+": "+w)
+							}
+						}
+					}
+				}
+				c.Warnings = append(c.Warnings, quotedURLWarnings(string(out.body))...)
+				c.Warnings = append(c.Warnings, shownValueChecks(cand.path, visibleText(string(out.body), len(out.body)))...)
 			}
 			// Another row may fit when this one is not found (a row of a
 			// different table, or one this visitor may not see).
@@ -111,6 +132,17 @@ func (p *Platform) checkRoutesSeen(ctx context.Context, st *stage, def *appdef.A
 		checks = append(checks, c)
 	}
 	return checks, seen
+}
+
+// routeParams lists a path's parameters, e.g. [:token] for /x/:token.
+func routeParams(path string) []string {
+	var out []string
+	for _, seg := range strings.Split(path, "/") {
+		if strings.HasPrefix(seg, ":") {
+			out = append(out, seg)
+		}
+	}
+	return out
 }
 
 // filled is a route path with its parameters filled in, and the visitor
@@ -278,6 +310,10 @@ func (p *Platform) checkOnce(ctx context.Context, st *stage, path string, user i
 // renders an empty value for a key its data lacks is reported.
 type strictKey struct{}
 
+// templateWarnKey carries a *[]string that collects the strict checker's
+// warnings of a test request (view_page), for its page_checks.
+type templateWarnKey struct{}
+
 // missingKeyRE picks the parts of a missing-key error:
 // `template: service:4:20: executing "service" at <.s.price>: map has no entry for key "price"`.
 var missingKeyRE = regexp.MustCompile(`template: ([^:]+):(\d+):(\d+): executing "[^"]*" at <([^>]*)>: map has no entry for key "([^"]*)"`)
@@ -362,7 +398,12 @@ func (c *strictChecker) missing(name string, data any) []string {
 		if off < 0 {
 			return warns
 		}
-		if !inCondition(src, off) {
+		if hint := c.outerHint(tname, name, off, node, key, data); hint != "" {
+			warns = append(warns, fmt.Sprintf("%s:%d:%d: %s", tname, line, col, hint))
+			if len(warns) == 3 {
+				return warns
+			}
+		} else if !inCondition(src, off) {
 			warns = append(warns, fmt.Sprintf("%s:%d:%d: {{%s}} prints nothing because the data has no key %q (check the spelling or the data the script returns)", tname, line, col, node, key))
 			if len(warns) == 3 {
 				return warns
@@ -378,6 +419,131 @@ func (c *strictChecker) missing(name string, data any) []string {
 		}
 	}
 	return warns
+}
+
+// outerHint explains a key missing inside {{range}} that the data has one
+// level out or at the top level: inside a range the dot is the element, so
+// {{.key}} of the outer value prints nothing ("Available:"), even in if.
+// It is "" when that is not the case.
+func (c *strictChecker) outerHint(tname, page string, off int, node, key string, data any) string {
+	if node != "."+key {
+		return ""
+	}
+	t := c.tmpl.Lookup(tname)
+	if t == nil || t.Tree == nil {
+		return ""
+	}
+	var ranges []*parse.RangeNode
+	rangesAround(t.Tree.Root, off, &ranges)
+	if len(ranges) == 0 {
+		return ""
+	}
+	in := ranges[len(ranges)-1].Pipe.String()
+	if top, ok := data.(map[string]any); ok && tname == page {
+		if _, has := top[key]; has {
+			return fmt.Sprintf("{{.%s}} inside {{range %s}} prints nothing: the dot there is each element, which has no key %q; the page's top-level data has it, so write {{$.%s}}", key, in, key, key)
+		}
+	}
+	if outerHas(data, key, 0) {
+		return fmt.Sprintf("{{.%s}} inside {{range %s}} prints nothing: the dot there is each element, which has no key %q; the element one level out has it, so name it before the inner range ({{$x := .}}) and write {{$x.%s}}", key, in, key, key)
+	}
+	return ""
+}
+
+// rangesAround collects the {{range}} actions whose body holds off,
+// outermost first.
+func rangesAround(n parse.Node, off int, out *[]*parse.RangeNode) {
+	switch n := n.(type) {
+	case *parse.ListNode:
+		if n == nil {
+			return
+		}
+		for _, c := range n.Nodes {
+			rangesAround(c, off, out)
+		}
+	case *parse.RangeNode:
+		if n.List != nil && int(n.List.Pos) <= off && off <= lastPos(n.List) {
+			*out = append(*out, n)
+		}
+		rangesAround(n.List, off, out)
+		rangesAround(n.ElseList, off, out)
+	case *parse.IfNode:
+		rangesAround(n.List, off, out)
+		rangesAround(n.ElseList, off, out)
+	case *parse.WithNode:
+		rangesAround(n.List, off, out)
+		rangesAround(n.ElseList, off, out)
+	}
+}
+
+// lastPos is the offset of the last node under n.
+func lastPos(n parse.Node) int {
+	end := int(n.Position())
+	switch n := n.(type) {
+	case *parse.ListNode:
+		if n != nil && len(n.Nodes) > 0 {
+			end = max(end, lastPos(n.Nodes[len(n.Nodes)-1]))
+		}
+	case *parse.RangeNode:
+		end = max(end, lastPos(n.List))
+		if n.ElseList != nil {
+			end = max(end, lastPos(n.ElseList))
+		}
+	case *parse.IfNode:
+		end = max(end, lastPos(n.List))
+		if n.ElseList != nil {
+			end = max(end, lastPos(n.ElseList))
+		}
+	case *parse.WithNode:
+		end = max(end, lastPos(n.List))
+		if n.ElseList != nil {
+			end = max(end, lastPos(n.ElseList))
+		}
+	case *parse.ActionNode:
+		for _, c := range n.Pipe.Cmds {
+			for _, a := range c.Args {
+				end = max(end, int(a.Position()))
+			}
+		}
+	}
+	return end
+}
+
+// outerHas reports whether some value in v has key and also holds a list
+// of elements without it: key belongs to an element one level out.
+func outerHas(v any, key string, depth int) bool {
+	if depth > 6 {
+		return false
+	}
+	switch v := v.(type) {
+	case map[string]any:
+		if _, has := v[key]; has {
+			for _, x := range v {
+				if list, ok := x.([]any); ok && len(list) > 0 {
+					if m, ok := list[0].(map[string]any); ok {
+						if _, inner := m[key]; !inner {
+							return true
+						}
+					}
+				}
+			}
+		}
+		for _, x := range v {
+			if outerHas(x, key, depth+1) {
+				return true
+			}
+		}
+	case []any:
+		for i, x := range v {
+			if i == 3 {
+				break
+			}
+			if outerHas(x, key, depth+1) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // nodeAt finds node in src at the line and column of an execution error;
@@ -524,6 +690,92 @@ func formWarnings(page string) []string {
 			}
 			out = append(out, n+" has no data-rx-upload, so its file never reaches a script; add data-rx-upload and <script src=\"/_rx/upload.js\"></script>")
 		}
+	}
+	return out
+}
+
+// maxLanguageVariants caps the other-language pages (?lang=) a change's
+// checks render besides the routes themselves.
+const maxLanguageVariants = 8
+
+var (
+	linkAttrRE = regexp.MustCompile(`(?is)\b(?:href|action|src|formaction)\s*=\s*"([^"]*)"`)
+	langLinkRE = regexp.MustCompile(`^\?lang=([a-z]{2})$`)
+)
+
+// languageVariant is the page's own address in another language when the
+// page links to it (its language switch: path?lang=ar), else "".
+func languageVariant(page, path string) string {
+	if strings.Contains(path, "?") {
+		return ""
+	}
+	for _, m := range linkAttrRE.FindAllStringSubmatch(page, -1) {
+		href := html.UnescapeString(m[1])
+		if rest, ok := strings.CutPrefix(href, path); ok && langLinkRE.MatchString(rest) {
+			return href
+		}
+	}
+	return ""
+}
+
+// escapedQueryWarnings finds links whose query value holds an escaped & and
+// = (/?c=Amber%26lang%3dar): a template wrote href="/?c={{.c}}{{.amp}}"
+// with amp "&lang=ar", html/template escaped it as part of the value, and
+// the parameter never arrives (an English page, "nothing in this
+// category"). A value that is itself an address (next=/shop%3Fc%3D...) is
+// left alone.
+func escapedQueryWarnings(page string) []string {
+	type found struct {
+		href, key, extra string
+		more             int
+	}
+	var list []*found
+	byPattern := map[string]*found{}
+	seen := map[string]bool{}
+	for _, m := range linkAttrRE.FindAllStringSubmatch(page, -1) {
+		href := html.UnescapeString(m[1])
+		_, query, ok := strings.Cut(href, "?")
+		if !ok || seen[href] {
+			continue
+		}
+		query, _, _ = strings.Cut(query, "#")
+		for _, part := range strings.Split(query, "&") {
+			key, val, _ := strings.Cut(part, "=")
+			low := strings.ToLower(val)
+			amp := strings.Index(low, "%26")
+			if amp < 0 || !strings.Contains(low[amp:], "%3d") {
+				continue
+			}
+			dec, err := url.QueryUnescape(val)
+			if err != nil || strings.HasPrefix(dec, "/") || strings.Contains(dec, "?") || strings.Contains(dec, "://") {
+				continue
+			}
+			seen[href] = true
+			extra := dec[strings.Index(dec, "&"):]
+			if f := byPattern[key+"\x00"+extra]; f != nil {
+				f.more++
+				break
+			}
+			f := &found{href: href, key: key, extra: extra}
+			byPattern[key+"\x00"+extra] = f
+			list = append(list, f)
+			break
+		}
+	}
+	var out []string
+	for i, f := range list {
+		if i == 3 {
+			out = append(out, fmt.Sprintf("and %d more links like that", len(list)-i))
+			break
+		}
+		more := ""
+		if f.more > 0 {
+			more = fmt.Sprintf(" (and %d more like it)", f.more)
+		}
+		out = append(out, fmt.Sprintf("the link %q%s puts %q inside the value of %s: the template escaped & and = as part of that value, "+
+			"so the parameter never arrives. Build the whole href in the script (e.g. href: '/?%s=' + encodeURIComponent(value) + '%s') "+
+			"and write href=\"{{.href}}\", or write the extra parameter in the template itself (...{{.value}}%s)",
+			f.href, more, f.extra, f.key, f.key, f.extra, f.extra))
 	}
 	return out
 }
