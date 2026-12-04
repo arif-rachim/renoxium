@@ -815,8 +815,8 @@
         "whatsapp": "+971500000000",
         "legal_name": "Bayti Home Services LLC",
         "legal_name_ar": "بيتي للخدمات المنزلية ذ.م.م",
-        "address": "Office 804, Bay Square 3, Business Bay, Dubai",
-        "address_ar": "مكتب 804، باي سكوير 3، الخليج التجاري، دبي",
+        "address": "Office 804, Building 3, Street 10, Dubai",
+        "address_ar": "مكتب 804، مبنى 3، شارع 10، دبي",
         "trn": "",
         "first_slot": "08:00",
         "last_slot": "18:00",
@@ -1145,8 +1145,8 @@
       },
       {
         "key": "address_hint",
-        "en": "e.g. Marina Heights Tower, Al Marsa Street",
-        "ar": "مثال: برج مارينا هايتس، شارع المرسى"
+        "en": "e.g. Tower 4, Street 12",
+        "ar": "مثال: برج 4، شارع 12"
       },
       {
         "key": "flat",

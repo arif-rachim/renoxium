@@ -19,7 +19,7 @@
           "name": "tagline",
           "type": "text",
           "label": "Tagline",
-          "help": "One short line under the business name, e.g. Hair, nails and skincare in Jumeirah."
+          "help": "One short line under the business name, e.g. Hair, nails and skincare, close to home."
         },
         {
           "name": "tagline_ar",
@@ -754,18 +754,18 @@
       {
         "name": "Lamsa Beauty Lounge",
         "name_ar": "لمسة بيوتي لاونج",
-        "tagline": "Hair, nails and skincare in Jumeirah",
-        "tagline_ar": "عناية بالشعر والأظافر والبشرة في جميرا",
+        "tagline": "Hair, nails and skincare, close to home",
+        "tagline_ar": "عناية بالشعر والأظافر والبشرة قريباً منك",
         "logo": "",
         "hero_image": "",
-        "story": "A women-only lounge in a quiet villa on Al Wasl Road. Our stylists, nail artists and therapists take their time, one guest at a time.",
-        "story_ar": "صالون نسائي في فيلا هادئة على شارع الوصل، تعتني فيه مصففاتنا وخبيرات الأظافر والبشرة بكل ضيفة على مهل، ضيفة واحدة في كل مرة.",
+        "story": "A women-only lounge in a quiet villa. Our stylists, nail artists and therapists take their time, one guest at a time.",
+        "story_ar": "صالون نسائي في فيلا هادئة، تعتني فيه مصففاتنا وخبيرات الأظافر والبشرة بكل ضيفة على مهل، ضيفة واحدة في كل مرة.",
         "story_image": "",
         "brand_color": "#B4643F",
         "font": "boutique",
         "whatsapp": "+971500000000",
-        "address": "Villa 14, Al Wasl Road, Jumeirah 1, Dubai",
-        "address_ar": "فيلا 14، شارع الوصل، جميرا 1، دبي",
+        "address": "Villa 14, Street 2, Dubai",
+        "address_ar": "فيلا 14، شارع 2، دبي",
         "legal_name": "Lamsa Beauty Lounge LLC",
         "legal_name_ar": "لمسة بيوتي لاونج ذ.م.م",
         "trn": "",
@@ -782,8 +782,8 @@
         "eyebrow_ar": "حيث يلتقي الهدوء بالعناية",
         "tagline_accent": "Every visit.",
         "tagline_accent_ar": "في كل زيارة.",
-        "intro": "Hair, nails and skincare by people who take their time, in a quiet villa in Jumeirah.",
-        "intro_ar": "شعر وأظافر وعناية بالبشرة على أيدي فريق يمنحك وقته، في فيلا هادئة في جميرا."
+        "intro": "Hair, nails and skincare by people who take their time, in a quiet villa.",
+        "intro_ar": "شعر وأظافر وعناية بالبشرة على أيدي فريق يمنحك وقته، في فيلا هادئة."
       }
     ],
     "services": [

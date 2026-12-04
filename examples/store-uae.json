@@ -537,8 +537,8 @@
         "name_ar": "عطور النور",
         "tagline": "Oud, musk and amber from the UAE",
         "tagline_ar": "عود ومسك وعنبر من الإمارات",
-        "story": "For three generations our family has blended oud, musk and amber in the Gold Souk of Deira. Every bottle is still filled by hand.",
-        "story_ar": "منذ ثلاثة أجيال تمزج عائلتنا العود والمسك والعنبر في سوق الذهب بديرة، وما زلنا نملأ كل زجاجة بأيدينا.",
+        "story": "For three generations our family has blended oud, musk and amber in our own shop. Every bottle is still filled by hand.",
+        "story_ar": "منذ ثلاثة أجيال تمزج عائلتنا العود والمسك والعنبر في متجرنا، وما زلنا نملأ كل زجاجة بأيدينا.",
         "brand_color": "#1F3A2E",
         "font": "boutique",
         "whatsapp": "+971500000000",
@@ -548,8 +548,8 @@
         "card_enabled": 1,
         "legal_name": "Al Noor Perfumes Trading LLC",
         "legal_name_ar": "عطور النور للتجارة ذ.م.م",
-        "address": "Shop 12, Gold Souk, Deira, Dubai",
-        "address_ar": "محل 12، سوق الذهب، ديرة، دبي",
+        "address": "Shop 12, Street 6, Dubai",
+        "address_ar": "محل 12، شارع 6، دبي",
         "trn": "",
         "preorder_days": 0,
         "eyebrow": "Premium perfume collection",
@@ -1073,8 +1073,8 @@
       },
       {
         "key": "address_hint",
-        "en": "Building, street and area, e.g. Villa 3, Street 12, Al Barsha 2",
-        "ar": "المبنى والشارع والمنطقة، مثال: فيلا 3، شارع 12، البرشاء 2"
+        "en": "Building, street and area, e.g. Villa 3, Street 12, Area 2",
+        "ar": "المبنى والشارع والمنطقة، مثال: فيلا 3، شارع 12، المنطقة 2"
       },
       {
         "key": "pay_card_hint",
