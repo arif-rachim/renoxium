@@ -35,6 +35,22 @@ type JobState struct {
 	Status   string // "" before the first run, then ok or error
 	Message  string
 	NextRun  time.Time
+	// NotLive marks the jobs of an app not published yet: listed from the
+	// preview's definition, they run only once the app is live.
+	NotLive bool
+	// Zone is the time zone the times below are in: the job's own, or
+	// DefaultJobTimezone for jobs that run every few minutes or hours.
+	Zone string
+	// NextLocal and LastLocal are NextRun and LastRun in Zone, e.g.
+	// "Thu 19 Nov 08:00"; "" when unknown.
+	NextLocal, LastLocal string
+}
+
+func localTime(t time.Time, loc *time.Location) string {
+	if t.IsZero() {
+		return ""
+	}
+	return t.In(loc).Format("Mon 2 Jan 15:04")
 }
 
 type liveJobs struct {
@@ -268,15 +284,30 @@ func (p *Platform) runJob(ctx context.Context, st *stage, j appdef.Job, schedule
 	return text, nil
 }
 
-// JobStates lists the live app's jobs with their last run.
+// JobStates lists the live app's jobs with their last and next run, in
+// each job's time zone. An app not published yet lists its preview's
+// jobs, marked NotLive: jobs run only on the live app.
 func (p *Platform) JobStates(app string) []JobState {
-	var version int
-	if p.db.QueryRow(`SELECT live_version FROM apps WHERE name = ?`, app).Scan(&version) != nil || version == 0 {
+	var version, preview int
+	if p.db.QueryRow(`SELECT live_version, preview_version FROM apps WHERE name = ?`, app).Scan(&version, &preview) != nil {
 		return nil
 	}
+	notLive := version == 0
+	jobs := p.jobsOf(app, version)
+	if notLive {
+		if preview == 0 {
+			return nil
+		}
+		def, _, err := p.Definition(app, preview)
+		if err != nil {
+			return nil
+		}
+		jobs = def.Jobs
+	}
 	var out []JobState
-	for _, j := range p.jobsOf(app, version) {
-		s := JobState{Name: j.Name}
+	for _, j := range jobs {
+		loc := jobLocation(j)
+		s := JobState{Name: j.Name, NotLive: notLive, Zone: loc.String()}
 		if j.Every != "" {
 			s.Schedule = "every " + p.jobInterval(app, j).String()
 		} else {
@@ -286,14 +317,22 @@ func (p *Platform) JobStates(app string) []JobState {
 			}
 			s.Schedule = "daily at " + j.DailyAt + " (" + tz + ")"
 		}
+		if notLive {
+			out = append(out, s)
+			continue
+		}
 		var last int64
 		if p.db.QueryRow(`SELECT last_run, status, message FROM job_runs WHERE app = ? AND job = ?`, app, j.Name).Scan(&last, &s.Status, &s.Message) == nil {
 			s.LastRun = time.Unix(last, 0)
 			s.NextRun = p.nextRun(app, j, s.LastRun)
+		} else {
+			// Not seen by the scheduler yet: it starts counting at its next check.
+			s.NextRun = p.nextRun(app, j, time.Now())
 		}
 		if s.Status == "" {
 			s.LastRun = time.Time{}
 		}
+		s.NextLocal, s.LastLocal = localTime(s.NextRun, loc), localTime(s.LastRun, loc)
 		out = append(out, s)
 	}
 	return out

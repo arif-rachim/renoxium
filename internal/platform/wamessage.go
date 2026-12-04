@@ -54,7 +54,11 @@ func (p *Platform) whatsappSend(ctx context.Context, st *stage, arg any) (any, e
 		return nil, errors.New("whatsapp.send: too many WhatsApp messages to this number today")
 	}
 	if st.name == Preview {
-		p.event(st, "whatsapp", "info", "", fmt.Sprintf("not sent from preview: WhatsApp to %s: %s", phone, text))
+		msg := fmt.Sprintf("not sent from preview: WhatsApp to %s: %s", phone, text)
+		if p.cfg.WhatsAppNotices == nil {
+			msg += noWhatsAppNote + " whatsapp.send throws an error on the live app; reach this person with email.send instead"
+		}
+		p.event(st, "whatsapp", "info", "", msg)
 		p.demoDeliver(ctx, st, DemoMessage{Kind: "whatsapp", To: phone, Subject: "WhatsApp message", Text: text})
 		return map[string]any{"sent": false}, nil
 	}

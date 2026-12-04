@@ -75,8 +75,15 @@ func (s *Site) renderPayments(w http.ResponseWriter, r *http.Request, u accounts
 	for _, f := range []struct{ v, l string }{{"", "All"}, {"paid", "Paid"}, {"pending", "Waiting"}, {"authorized", "Card holds"}, {"refunded", "Refunded"}} {
 		filters = append(filters, shellLink{Label: f.l, Href: "?status=" + f.v, Current: f.v == filter})
 	}
+	// Simulated payments of preview tests are in the preview's data: say
+	// where they are when live has none.
+	previewPayments := 0
+	if !platform.PreviewData(r.Context()) && total == 0 && filter == "" && !s.platform.IsDemo(app) {
+		previewPayments = s.platform.PaymentCount(r.Context(), app, platform.Preview)
+	}
 	render(w, status, "admin_payments", map[string]any{"Shell": s.shell(r, u, app, "Payments", "/apps/"+app+"/payments", false),
-		"App": app, "Account": pa, "Payments": list, "Subscriptions": subs, "Total": total, "Pager": newPager(r, page, platform.AdminPageSize, total),
+		"App": app, "Account": pa, "Payments": list, "PaidFor": s.platform.PaymentsPaidFor(r.Context(), app, list), "Subscriptions": subs,
+		"Total": total, "Pager": newPager(r, page, platform.AdminPageSize, total), "PreviewPayments": previewPayments,
 		"Filters": filters, "Filter": filter, "CSRF": s.csrfToken(w, r), "Fee": fee, "Notice": notice, "Error": problem})
 }
 

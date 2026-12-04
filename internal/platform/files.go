@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"fmt"
@@ -29,11 +30,29 @@ type FileInfo struct {
 
 func fileURL(b files.Blob) string { return FilesPrefix + b.Hash + "." + b.Ext() }
 
-// AddFile stores a file for an app. Identical content is stored once on disk
-// and recorded once per app.
+// AddFile stores an image for an app. Identical content is stored once on
+// disk and recorded once per app.
 func (p *Platform) AddFile(app string, r io.Reader) (FileInfo, error) {
+	return p.addFile(app, r, false)
+}
+
+// AddAsset stores an image or a 3D model (.glb) for an app, as upload_file
+// does; the admin panel's image columns take images only (AddFile).
+func (p *Platform) AddAsset(app string, r io.Reader) (FileInfo, error) {
+	return p.addFile(app, r, true)
+}
+
+func (p *Platform) addFile(app string, r io.Reader, models bool) (FileInfo, error) {
 	if _, err := p.Info(app); err != nil {
 		return FileInfo{}, err
+	}
+	if !models {
+		br := bufio.NewReaderSize(r, 512)
+		head, _ := br.Peek(512)
+		if ctype := files.Detect(head); !files.IsImage(ctype) {
+			return FileInfo{}, files.ErrImageType
+		}
+		r = br
 	}
 	var count int64
 	if err := p.db.QueryRow(`SELECT count(*) FROM app_files WHERE app = ?`, app).Scan(&count); err != nil {
@@ -176,8 +195,8 @@ func (p *Platform) FitStoredPhotos(ctx context.Context, pause time.Duration) int
 	return changed
 }
 
-// AddFileFrom downloads an image from a public https address and stores it
-// for an app like AddFile. It is how an assistant hands over a photo the
+// AddFileFrom downloads an image (or a .glb 3D model) from a public https address and stores it
+// for an app like AddAsset. It is how an assistant hands over a photo the
 // user attached in the chat (ChatGPT gives a temporary download address)
 // or one already on the web, instead of typing the file out as base64. The
 // download uses the same guarded client as http.fetch: public addresses
@@ -195,7 +214,7 @@ func (p *Platform) AddFileFrom(ctx context.Context, app, address string) (FileIn
 	if err != nil {
 		return FileInfo{}, fmt.Errorf("the file address cannot be used: %v", err)
 	}
-	req.Header.Set("Accept", "image/*")
+	req.Header.Set("Accept", "image/*, model/gltf-binary")
 	client := p.fetchClient()
 	client.CheckRedirect = func(r *http.Request, via []*http.Request) error {
 		if len(via) >= 5 {
@@ -215,7 +234,7 @@ func (p *Platform) AddFileFrom(ctx context.Context, app, address string) (FileIn
 	if resp.ContentLength > files.MaxUpload {
 		return FileInfo{}, files.ErrPhotoTooLarge
 	}
-	return p.AddFile(app, resp.Body)
+	return p.AddAsset(app, resp.Body)
 }
 
 // downloadable checks an address AddFileFrom may download from.
@@ -231,7 +250,7 @@ func downloadable(address string) error {
 // and where the preview's rows use it.
 type UploadedFile struct {
 	URL       string   `json:"url"`
-	UsedIn    []string `json:"used_in,omitempty" jsonschema:"preview rows whose image columns hold this url, as table#id.column; rows the owner edited in the admin panel's preview data are replaced on the next change, so copy the url into the seed rows or settings to keep it"`
+	UsedIn    []string `json:"used_in,omitempty" jsonschema:"preview rows whose image columns hold this url, as table#id.column; rows the owner edited in the admin panel's preview data are only preview data, which publish does not take, so copy the url into the seed rows or settings to keep it"`
 	CreatedAt string   `json:"created_at"`
 }
 

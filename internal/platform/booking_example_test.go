@@ -374,7 +374,7 @@ func TestBookingUAETools(t *testing.T) {
 	for _, want := range []string{`not sent from preview: to noura@mail.ae, "تأكيد الحجز رقم 2: مانيكير كلاسيكي يوم ` + ar + `"`,
 		"شكراً لكِ! تم تأكيد الحجز رقم 2 لدى لمسة بيوتي لاونج.\n\nمانيكير كلاسيكي\n" + ar + "، من 12:00 إلى 12:30\nمع مريم",
 		"السعر: 70.00 د.إ\nالمدفوع عبر الإنترنت: 0.00 د.إ\nيُدفع في الصالون: 70.00 د.إ\n",
-		"لعرض الحجز أو إلغائه: https://lamsa--preview.renoxium.test/bookings/2?lang=ar\n\nفيلا 14، شارع الوصل، جميرا 1، دبي",
+		"لعرض الحجز أو إلغائه: https://lamsa--preview.renoxium.test/bookings/2?lang=ar\n\nفيلا 14، شارع 2، دبي",
 		`to noura@mail.ae, "تذكير: مانيكير كلاسيكي غداً الساعة 12:00"`, "نذكّركِ بالحجز رقم 2 لدى لمسة بيوتي لاونج غداً."} {
 		if !anyLog(logs, want) {
 			t.Errorf("Arabic emails: missing in log: %s", want)

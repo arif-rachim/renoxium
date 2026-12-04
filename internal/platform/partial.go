@@ -249,7 +249,7 @@ func (p *Platform) ApplyEdits(ctx context.Context, app string, base int, edits [
 		return EditResult{}, err
 	}
 	if base != n {
-		return EditResult{ApplyResult: ApplyResult{Problems: []string{fmt.Sprintf("base_version must be the newest version, %d (you sent %d): read what changed with get_app {only: [...]} and edit that", n, base)}}}, nil
+		return EditResult{ApplyResult: ApplyResult{Problems: []string{fmt.Sprintf("base_version must be the newest version, %d (you sent %d): read what changed with get_app_outline (its last_change) and the changed parts with get_app_parts, and edit that", n, base)}}}, nil
 	}
 	applied, problems := editDefinition(def, edits)
 	if len(problems) > 0 {

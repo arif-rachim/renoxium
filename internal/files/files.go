@@ -26,13 +26,28 @@ var Allowed = map[string]string{
 	"image/gif":  "gif",
 	"image/webp": "webp",
 	"image/avif": "avif",
+	// A 3D model in one file (binary glTF), e.g. for <model-viewer>.
+	ModelGLB: "glb",
+}
+
+// ModelGLB is the content type of a binary glTF 3D model (.glb).
+const ModelGLB = "model/gltf-binary"
+
+// IsImage reports whether an accepted content type is an image (not a 3D
+// model), the only kind image columns and the admin panel take.
+func IsImage(contentType string) bool {
+	_, ok := Allowed[contentType]
+	return ok && contentType != ModelGLB
 }
 
 var (
 	// ErrTooLarge is returned for files over MaxSize.
 	ErrTooLarge = fmt.Errorf("the file is larger than %d MB", MaxSize>>20)
-	// ErrType is returned for content that is not an accepted image.
-	ErrType = errors.New("only JPEG, PNG, GIF, WebP and AVIF images are accepted")
+	// ErrType is returned for content that is neither an accepted image
+	// nor a 3D model.
+	ErrType = errors.New("only JPEG, PNG, GIF, WebP and AVIF images and GLB 3D models (.glb) are accepted")
+	// ErrImageType is returned where only images are taken.
+	ErrImageType = errors.New("only JPEG, PNG, GIF, WebP and AVIF images are accepted")
 
 	hashRE = regexp.MustCompile(`^[0-9a-f]{64}$`)
 )
@@ -128,6 +143,10 @@ func Detect(head []byte) string {
 	// net/http does not know AVIF: an ISO-BMFF "ftyp" box with an avif brand.
 	if len(head) >= 12 && string(head[4:8]) == "ftyp" && (string(head[8:12]) == "avif" || string(head[8:12]) == "avis") {
 		return "image/avif"
+	}
+	// Binary glTF 2.0: "glTF", then the version as a little-endian uint32.
+	if len(head) >= 12 && string(head[0:4]) == "glTF" && head[4] == 2 && head[5] == 0 && head[6] == 0 && head[7] == 0 {
+		return ModelGLB
 	}
 	return http.DetectContentType(head)
 }

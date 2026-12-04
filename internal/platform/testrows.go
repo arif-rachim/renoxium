@@ -11,8 +11,8 @@ import (
 
 // Test rows: rows the assistant's test tools wrote on the preview (orders
 // from submit_form, visits a page script records, rows a job makes, the
-// accounts of create_test_visitor). They stay in the preview's data until
-// the next change, and got in the owner's way: a test order made a shop
+// accounts of create_test_visitor). They stay in the preview's data, across
+// changes too, and got in the owner's way: a test order made a shop
 // look already ordered for the day, test counts made a stock plan wrong.
 // They are recorded so they can be shown as test rows in the admin panel
 // and removed with clear_test_rows.
@@ -121,7 +121,7 @@ func TestRowsNote(rows []string) string {
 	if len(rows) == 0 {
 		return ""
 	}
-	return "this test wrote rows " + strings.Join(rows, ", ") + " to the preview's data; they stay there and can change what the owner sees " +
+	return "this test wrote rows " + strings.Join(rows, ", ") + " to the preview's data; they stay there, across changes too (until the first change after a publish), and can change what the owner sees " +
 		"when testing (an order already booked, wrong totals) until you remove them with clear_test_rows"
 }
 
@@ -130,7 +130,7 @@ type ClearedTestRows struct {
 	Removed      map[string]int `json:"removed" jsonschema:"rows removed per table (rx_users: test visitor accounts)"`
 	KeptVisitors []string       `json:"kept_visitors,omitempty" jsonschema:"test visitor accounts that were not removed because a person is signed in as them in a browser (same phone or email); their rows from your tests were removed, their sign-in stays"`
 	Restored     map[string]int `json:"restored,omitempty" jsonschema:"rows your tests changed or deleted, put back as they were, per table (e.g. stock an order took)"`
-	NotRestored  []string       `json:"not_restored,omitempty" jsonschema:"rows your tests changed that were not put back, and why (changed again since); fix them with change_preview_row or tell the user"`
+	NotRestored  []string       `json:"not_restored,omitempty" jsonschema:"rows your tests changed that were not put back, and why (changed again since); change_preview_row can fix them, otherwise the user needs to know"`
 	RemovedBy    []string       `json:"removed_by,omitempty" jsonschema:"per table, how many rows were removed and which test tool wrote them; if the owner asked for any of them (e.g. made-up orders to see a chart), tell them they are gone"`
 	Note         string         `json:"note"`
 	Messages     []string       `json:"problems,omitempty"`
@@ -235,13 +235,14 @@ func (p *Platform) ClearTestRows(ctx context.Context, app string) (ClearedTestRo
 		}
 	}
 	out.Note = "The preview's test rows are gone and the rows your tests changed are back as they were (see not_restored); the business's data and the owner's own rows are as they were. " +
-		"Test rows are the rows submit_form, view_page, upload_as_visitor, try_page, try_scheduled_jobs and create_test_visitor wrote (removed_by); rows added with change_preview_row are not removed. " +
+		"Test rows are the rows submit_form, view_page, upload_as_visitor, try_page, try_scheduled_jobs and create_test_visitor wrote (removed_by), across changes too; rows added with change_preview_row are not removed. " +
 		"If the owner asked for any removed rows (made-up history to see a chart), tell them they are gone and offer to add them again; when the owner wants rows a test wrote, do not call clear_test_rows."
 	return out, nil
 }
 
-// forgetTestRows is called when the preview's data is rebuilt: its rows are
-// gone, and only test visitor accounts are carried over.
+// forgetTestRows is called when the preview's data is built anew (a
+// template demo): its rows are gone, and only test visitor accounts are
+// carried over.
 func (p *Platform) forgetTestRows(app string) {
 	p.db.Exec(`DELETE FROM test_rows WHERE app = ? AND tbl != ?`, app, visitorsTable)
 	p.db.Exec(`DELETE FROM test_changes WHERE app = ?`, app)

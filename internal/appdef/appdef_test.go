@@ -24,6 +24,36 @@ func TestValidateReportsProblems(t *testing.T) {
 	}
 }
 
+// "access": "token" marks a GET page without sign-in reached by its link:
+// it needs a path parameter and a script.
+func TestValidateAccessToken(t *testing.T) {
+	a := &App{
+		Scripts:   map[string]string{"s": "function handle(req) { return {text: 'x'} }"},
+		Templates: map[string]string{"t": "x"},
+		Routes: []Route{
+			{Method: "GET", Path: "/orders/:token", Script: "s", Access: "token"},
+		},
+	}
+	if problems := a.Validate(); len(problems) != 0 {
+		t.Fatalf("good token route: %v", problems)
+	}
+	for _, c := range []struct {
+		r    Route
+		want string
+	}{
+		{Route{Method: "POST", Path: "/orders/:token", Script: "s", Access: "token"}, "is for GET routes with a path parameter"},
+		{Route{Method: "GET", Path: "/orders", Script: "s", Access: "token"}, "is for GET routes with a path parameter"},
+		{Route{Method: "GET", Path: "/orders/:token", Script: "s", Access: "token", Auth: "user"}, "with auth \"user\" leave access out"},
+		{Route{Method: "GET", Path: "/orders/:token", Template: "t", Access: "token"}, "needs a script"},
+		{Route{Method: "GET", Path: "/orders/:token", Script: "s", Access: "link"}, "access must be empty or \"token\""},
+	} {
+		a.Routes = []Route{c.r}
+		if got := strings.Join(a.Validate(), "\n"); !strings.Contains(got, c.want) {
+			t.Errorf("%+v: want %q in %q", c.r, c.want, got)
+		}
+	}
+}
+
 func TestMatch(t *testing.T) {
 	a := &App{Routes: []Route{{Method: "GET", Path: "/"}, {Method: "GET", Path: "/products/:id"}}}
 	if r, _ := a.Match("GET", "/"); r == nil || r.Path != "/" {
