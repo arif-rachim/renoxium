@@ -210,6 +210,36 @@ func TestReferenceFormatsNumbersInMessages(t *testing.T) {
 	}
 }
 
+// Notes from real runs (Intl missing in scripts, escaped query values,
+// hidden cards shown, req.body read for a form, pf_ ids used as images,
+// role checks by any phone field, single backslashes in RegExp strings,
+// step/min mismatches, on_payment contract, 2,028 for a year, 999-day
+// sentinels) are in the reference part they are about.
+func TestReferenceNotesFromRuns(t *testing.T) {
+	part := map[string]string{}
+	for _, p := range refParts {
+		part[p.Key] += p.Text
+	}
+	want := map[string][]string{
+		"app-definition": {"[hidden]{display:none!important}", "data attributes", "%26lang%3dar", "build the whole href in the script",
+			`step="any"`, "2028, not 2,028", "no sales yet"},
+		"data-types": {"req.body is null for it", "multipart/form-data", `new RegExp("^\\d{4}$")`, "There is no Intl",
+			"dates.format(", "dates.parse(", "dates.today()", "dates.startOfToday()", "dates.zone", `"2026-12-04T23:47:51.511Z"`,
+			"datetime(?)", "ready_at"},
+		"visitor-accounts": {"req.user.verified", "role", "proves nothing"},
+		"payments": {`req.path "/_rx/payment"`, `{text: "ok"}`, "returning nothing is logged as an error", "preview.buyer@example.com",
+			"crypto.randomId(8)", "WHERE reference = ?"},
+		"uploads": {`"pf_" and 32 hex characters`, "/_rx/files/pf_... answers 404", "files.url(row.document)", "never arrive"},
+	}
+	for key, phrases := range want {
+		for _, ph := range phrases {
+			if !strings.Contains(part[key], ph) {
+				t.Errorf("reference part %s lacks %q", key, ph)
+			}
+		}
+	}
+}
+
 // Details moved out of the instructions to make room are in the tools they
 // are about.
 func TestMovedDetailsAreInTheirTools(t *testing.T) {

@@ -94,6 +94,14 @@ App definition:
   table (or set "group_table"). Only date is required.
 - templates: Go html/template sources. Any HTML, CSS and browser JavaScript is allowed. Include templates in each other with {{template "name" .}}.
   Full pages must contain <head>. Compare numbers with eq, e.g. {{if eq .done 1}}.
+  Every full page gets [hidden]{display:none!important} first in <head>, so the hidden attribute hides an element whatever its CSS display.
+  Server values for browser JavaScript go in data attributes (<div id="cart" data-total="{{.total}}">, then el.dataset.total),
+  not in JSON-quoted strings inside an inline script or a URL. A query value is escaped whole: href="/?c={{.c}}{{.amp}}" with
+  amp "&lang=ar" becomes /?c=new%26lang%3dar; build the whole href in the script ('/?c=' + encodeURIComponent(c) + '&lang=ar')
+  and write href="{{.href}}", or write &lang=ar in the template.
+  Number inputs: step and min must fit together (min="1" step="1000" rejects 1050000); use step="any" or min="0" for free amounts.
+  Years and ids are shown as they are, never through a thousands formatter (2028, not 2,028). A value that does not exist yet
+  is shown as such ("no sales yet"), not as a made-up sentinel such as 999 days.
 - scripts: server JavaScript defining function handle(req).
 - lib: {"<name>": "<javascript>"}: put helpers shared by several scripts in lib instead of repeating them in every script.
   Lib entries are evaluated in name order before every script, job, tool and hook, so their functions and constants are
@@ -108,6 +116,8 @@ Exact data types in scripts:
 - req.method, req.path: strings. req.params, req.query, req.form: objects whose values are always strings.
   A form field sent several times (checkboxes with one name) keeps only its first value in req.form; req.formAll has every value as an array of strings.
   An unchecked checkbox is absent from req.form. req.body is the parsed JSON body for application/json requests, else null.
+  An HTML form post (default urlencoded, or multipart/form-data, whose text fields arrive and files never do) fills req.form;
+  req.body is null for it. A fetch with a JSON body fills req.body; req.form is then empty.
   Convert yourself: Number(req.params.id), req.form.done === '1' ? 1 : 0.
 - db.query(sql, ...args) returns an array of objects; each key is exactly the column name or alias as written in the SELECT.
   Values: integer and boolean columns are numbers (booleans are 0 or 1), real is a number, text, datetime, json, image and file are strings, NULL is null.
@@ -118,6 +128,18 @@ Exact data types in scripts:
 - crypto.randomId() returns a URL-safe random string from a secure generator (16 bytes = 22 characters; crypto.randomId(32)
   for 8 to 64 bytes). Use it for secret links, codes and tokens, never Math.random or realtime.token.
   crypto.sha256(text) returns lowercase hex, e.g. store only the hash of a lookup code and compare hashes.
+- Regex: prefer literals (/^\d{4}$/). Inside a JavaScript string a backslash is doubled: new RegExp("^\\d{4}$").
+- Dates: created_at is UTC text "YYYY-MM-DD HH:MM:SS"; new Date().toISOString() gives "2026-12-04T23:47:51.511Z"; a datetime column
+  edited in the admin panel holds the business's local "YYYY-MM-DD HH:MM:SS". Values of one format compare as text (ORDER BY, >=);
+  mixed formats compare after dates.parse (milliseconds), or in SQL with datetime(?), e.g. WHERE created_at >= datetime(?).
+  There is no Intl, toLocaleString ignores its locale, options and time zone, and Number toLocaleString("en-US") throws.
+  dates.* works in the app's time zone (dates.zone: the settings row's timezone or time_zone column, else the jobs' timezone,
+  else Asia/Dubai): dates.format(value, "ddd D MMM YYYY, h:mm A") shows an ISO string, milliseconds, a Date or local text on the
+  business's clock (default layout "YYYY-MM-DD HH:mm"; tokens YYYY MMMM MMM MM M DD D dddd ddd HH H hh h mm ss A, [text] as is;
+  text it cannot read is returned unchanged); dates.parse(value, zone) returns milliseconds or null, reading text without a zone
+  as local time, or in zone (dates.parse(row.created_at, "UTC")); dates.toISO(value) returns ISO text in UTC;
+  dates.today() is the local "YYYY-MM-DD"; dates.startOfToday() is the ISO instant of local midnight.
+  When a status changes, fill the time a later step reads in the same UPDATE (status = 'ready', ready_at = ?).
 - Return {template: "name", data: {...}} for HTML (full page or fragment), {json: value}, {text: "..."}, or {redirect: "/path"} (303 after a POST);
   add status to change the HTTP status. For an error a visitor sees (not allowed, not found), return
   {status: 403, message: "You cannot open this page"}: a simple page with the message and a Back link,
@@ -173,6 +195,10 @@ Visitor accounts (sign-in for the app's own users, e.g. customers or members):
   then /_rx/auth/phone/verify with form {phone, code, name}.
 - Scripts get req.user: {id, email, phone, name, verified} or null; email or phone may be "" depending on how the visitor signed up. Template routes get .user the same way. Use req.user.id as the owner
   of the visitor's own rows (e.g. orders.user_id) and always filter by it: WHERE user_id = ?.
+- Owner and staff roles: keep a table the owner fills in the admin panel (e.g. team: email, role) and check the signed-in visitor
+  against it: const m = req.user && req.user.verified && db.query("SELECT role FROM team WHERE lower(email) = lower(?)",
+  req.user.email || '-')[0]; if (!m || m.role !== 'manager') return {status: 403, message: "Only managers can open this page"}.
+  A phone, WhatsApp or mobile number typed into a form proves nothing about who is asking.
 - Visitor accounts live in platform tables that scripts cannot read; the owner sees nothing of passwords.
 - Emails (confirmation and reset) are sent from live only. On preview they are written to get_logs, links included.
 - Test with create_test_visitor and as_visitor (above), or follow the real sign-up in a session.
@@ -188,6 +214,13 @@ Payments (card payments through the owner's own Stripe account; in a shop Renoxi
   "failed", "expired", or later "partially_refunded" / "refunded" (a refund from a script, the admin panel or Stripe), and for
   holds and subscriptions the events below. Mark the order there
   (e.g. UPDATE orders SET status = 'paid' WHERE id = ?). It runs once per change.
+  The script gets req.method "POST", req.path "/_rx/payment", req.user null and empty req.form and req.query. It must return an
+  object such as {text: "ok"}: the answer is ignored, but returning nothing is logged as an error. Its errors go to get_logs
+  and it is not run again. On live it runs when Stripe confirms, which can be after the visitor sees the success page; on
+  preview, "Pay (simulated)" runs it (customer_email "preview.buyer@example.com") before redirecting to success_path.
+- A reference made of the order id alone ("order-12") can match an older payment: payments.get prefers a paid one, and a
+  deleted row's id can come back. Make it unique and keep it on the order: const ref = 'order-' + id + '-' + crypto.randomId(8);
+  UPDATE orders SET reference = ? WHERE id = ?; on_payment then finds the order with WHERE reference = ?.
 - On the success page do not trust the URL: read payments.get(reference), which returns the newest payment for the reference
   ({status, amount, ...}) or null. Status "pending" can still turn "paid" a few seconds later.
 - Database changes are not undone when a script fails afterwards: if checkout fails, the order you created stays; show an error
@@ -346,6 +379,10 @@ Visitor uploads (private files a visitor chooses to share, e.g. a photo of the p
   if (!f || f.user_id !== req.user.id) return {status: 400, text: "upload the file again"}.
 - files.get(id) returns {id, name, size, type, user_id, created_at, url} or null; files.delete(id) returns true or false;
   files.url(id) returns "/_rx/private/<id>" or null. Scripts never see the bytes.
+- In one place: a visitor upload's id is "pf_" and 32 hex characters (pf_3f9a...); it goes in a file column, never an image column.
+  It is not an image url: /_rx/files/pf_... answers 404, so <img src> of it shows nothing. Image columns hold upload_file urls
+  (/_rx/files/<hash>.jpg). To link it for the visitor who uploaded it: in the script, doc: files.url(row.document), in the template
+  <a href="{{.doc}}">. A form with enctype="multipart/form-data" to an app route sends its text fields; its files never arrive.
 - Preview uploads stay on preview and are dropped with the rest of preview data on the next change. Test with
   upload_as_visitor {"as_visitor": "<visitor's email>", "name": "photo.jpg", "data_base64": "..."}; its answer has the file's id.
 
