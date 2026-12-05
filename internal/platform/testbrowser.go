@@ -196,31 +196,19 @@ func pageText(ctx context.Context, b *browser, sid string) string {
 	return r.Result.Value
 }
 
-// runElsewhere does a send or run_job step: the request or job runs while
-// the page stays open, and the step says whether the page's text changed.
-func (s *previewShot) runElsewhere(ctx context.Context, b *browser, sid string, step PageStep) string {
-	before := pageText(ctx, b, sid)
-	var did string
-	if step.RunJob != "" {
-		out, err := s.p.testJob(ctx, s.app, Preview, step.RunJob)
-		if err != nil {
-			return "the job did not run: " + err.Error()
-		}
-		did = fmt.Sprintf("ran job %s (%d)", step.RunJob, out.Status)
-	} else {
-		out, err := s.p.testRequest(ctx, s.app, TestRequestInput{Method: http.MethodPost, Path: step.Send.Path, Form: step.Send.Form, UserEmail: step.Send.AsVisitor})
-		if err != nil {
-			return "the request was not sent: " + err.Error()
-		}
-		did = fmt.Sprintf("sent POST %s (%d)", step.Send.Path, out.Status)
-		if out.Reason != "" {
-			did += ": " + out.Reason
-		}
+// watchText keeps the page open and says whether its visible text changed
+// since the latest action step began (or since the watch began, with no
+// action before it), e.g. when a live update arrives after a click. It runs
+// nothing itself: the change comes from the page and what earlier steps did.
+func (s *previewShot) watchText(ctx context.Context, b *browser, sid string, ms int) string {
+	before := s.stepText
+	s.stepText = ""
+	if before == "" {
+		before = pageText(ctx, b, sid)
+	} else if now := pageText(ctx, b, sid); now != before {
+		return "ok: the page's text had already changed: " + textChange(before, now)
 	}
-	watch := 3 * time.Second
-	if step.WaitMS > 0 {
-		watch = min(time.Duration(step.WaitMS)*time.Millisecond, maxShotWait)
-	}
+	watch := min(time.Duration(ms)*time.Millisecond, maxShotWait)
 	start := time.Now()
 	for time.Since(start) < watch {
 		time.Sleep(150 * time.Millisecond)
@@ -228,10 +216,10 @@ func (s *previewShot) runElsewhere(ctx context.Context, b *browser, sid string, 
 		if after != before {
 			time.Sleep(150 * time.Millisecond) // let the update finish
 			after = pageText(ctx, b, sid)
-			return fmt.Sprintf("ok: %s; the open page's text changed within %.1f s: %s", did, time.Since(start).Seconds(), textChange(before, after))
+			return fmt.Sprintf("ok: the page's text changed within %.1f s: %s", time.Since(start).Seconds(), textChange(before, after))
 		}
 	}
-	return fmt.Sprintf("%s; the open page's text did not change within %.1f s: no update reached it, or the update did not change what it shows", did, watch.Seconds())
+	return fmt.Sprintf("ok: the page's text did not change within %.1f s: no update reached it, or the update did not change what it shows", watch.Seconds())
 }
 
 // textChange describes in a few words what lines a page gained and lost.
