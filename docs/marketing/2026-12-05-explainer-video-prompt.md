@@ -117,8 +117,49 @@ MOTION GRAPHICS AND REAL-TIME SIMULATION:
   the ETA ticks down, the customer's phone mirrors the same position.
 - Queue: a large number counts down on a TV frame; "2 ahead" triggers a WhatsApp-style banner.
 - The "2%" scene: the number drops in, then a single line of arithmetic writes itself.
-- Transitions: chat bubbles fold into the logo; phone frames glide between scenes. Calm, confident,
-  never flashy. No more than one main movement on screen at a time.
+- Transitions: chat bubbles fold into the logo; phone frames glide between scenes.
+
+MOTION DIRECTION (agency quality, never boring):
+The bar is a premium product launch film from a top motion studio, not a slideshow or a template.
+Energetic and modern, but always clean and easy to follow.
+- Rhythm: cut to the music. Pick a 110-120 BPM track and put every scene change, text reveal and
+  check-mark on a beat. A new visual event every 1.5-3 seconds; nothing sits still longer than that.
+- Camera: a virtual camera that is always moving. Slow push-ins on the phone, parallax between
+  foreground UI, the device and the background, and a 3D phone (@remotion/three or CSS perspective)
+  that tilts and turns as it travels between scenes. Fast camera moves get motion blur
+  (@remotion/motion-blur).
+- Transitions, never a plain cross-fade:
+  - match cuts (the chat bubble becomes the order card, the notebook line becomes the admin row,
+    the spinning clock becomes the "2 ahead" counter);
+  - whip pans with blur;
+  - mask wipes in the shape of UI elements (a card expands to fill the screen);
+  - the gold accent line drawing itself and leading the eye into the next scene.
+- Kinetic typography: words reveal through masks, line by line or word by word, with one key word in
+  gold. Big, bold type that fills the frame for the hook and the end line. Words slide in on the beat,
+  never typed slowly as plain text.
+- Easing: no linear motion anywhere. Custom curves (strong ease-out, cubic-bezier(0.16, 1, 0.3, 1))
+  for entrances, springs with a small overshoot for UI elements (Remotion spring, damping 12-18),
+  and anticipation before big moves. Stagger lists and cards by 2-4 frames.
+- Depth and finish: soft drop shadows under floating UI, shallow depth of field (background blur when
+  the phone is the subject), a gentle light sweep across the phone glass at key moments, subtle film
+  grain (@remotion/noise) and a slightly warm colour grade. Ink #13203a backgrounds for the dramatic
+  scenes, mist and white for the calm "after" scenes, so the day visibly gets lighter.
+- The hook must feel chaotic (fast split screens, shaking phone, overlapping notifications, the clock
+  spinning), then everything snaps into order with the logo. The contrast between the messy "before"
+  and the calm "after" carries the whole ad.
+- The to-do list check-marks: a satisfying draw-on tick, a small scale pop and a soft click sound,
+  each one on a beat.
+- Sound design: a whoosh on each camera move, soft UI clicks and taps, a notification chime on every
+  WhatsApp-style banner, a riser into the logo and a clean hit on the end line. Royalty-free only.
+- Avoid what makes motion look cheap: default fades, everything bouncing, clip-art icons, stock
+  "business people" footage, rainbow gradients, text that wobbles, or more than two typefaces.
+- Keep it readable: one focal point at a time, text on screen long enough to read twice, and
+  every animation serves the message.
+
+QUALITY CHECK BEFORE RENDERING:
+- Render a 6-second test of the hook and the logo snap first, at full quality, and show me.
+- Watch every scene at 0.25x speed and fix any jump, pop, overlap or text that is hard to read.
+- Check the 9:16 cut on a real phone size.
 
 DESIGN (Renoxium brand):
 - Colours: ink #13203a (text, dark backgrounds), gold #b8892e (accent, one thing per scene),
@@ -130,8 +171,8 @@ DESIGN (Renoxium brand):
 SOUND AND TEXT:
 - Captions burned in for every voice-over line (most people watch without sound).
 - Put the voice-over lines in one file (voiceover.json) with start and end times per scene,
-  so a recorded or generated voice (calm, warm, Gulf English) can be dropped in later as voiceover.mp3.
-- Leave space for soft background music at -20 dB; no copyrighted tracks.
+  so a recorded or generated voice (confident, warm, Gulf English) can be dropped in later as voiceover.mp3.
+- Music: modern, upbeat, royalty-free (110-120 BPM), ducked to -18 dB under the voice-over.
 - Make an Arabic version from the same scenes with Arabic captions (right to left), using
   the landing page's line "يدفع لك عميلك أولاً، ثم تدفع لنا." for the main message.
   Mark the Arabic text for a native speaker to check.
