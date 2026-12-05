@@ -66,9 +66,9 @@ func TestWhatReviewersRead(t *testing.T) {
 		"list_apps": {true, false, false}, "get_app": {true, false, false}, "get_app_outline": {true, false, false}, "get_app_parts": {true, false, false}, "get_example": {true, false, false}, "get_logs": {true, false, false}, "get_sign_in_code": {true, false, false},
 		"create_app": {false, false, false}, "apply_change": {false, false, false}, "patch_app": {false, false, false},
 		"upload_file": {false, false, true}, "publish": {false, false, false},
-		"view_page": {true, false, false}, "view_live_page": {true, false, false}, "submit_form": {false, false, false},
-		"upload_as_visitor": {false, false, false}, "try_scheduled_jobs": {false, false, false}, "clear_test_rows": {false, true, false}, "try_page": {false, false, false}, "change_preview_row": {false, true, false},
-		"edit_app": {false, false, false}, "create_test_visitor": {false, false, false}, "screenshot_preview": {true, false, false},
+		"view_page": {true, false, false}, "view_live_page": {true, false, false}, "submit_form": {false, true, false},
+		"upload_as_visitor": {false, false, false}, "try_scheduled_jobs": {false, false, false}, "clear_test_rows": {false, true, false}, "try_page": {false, true, true}, "change_preview_row": {false, true, false},
+		"edit_app": {false, false, false}, "create_test_visitor": {false, false, false}, "screenshot_preview": {true, false, true},
 		"rename_app": {false, false, false}, "delete_app": {false, false, false},
 	}
 	if len(res.Tools) != len(want) {

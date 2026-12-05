@@ -1264,8 +1264,10 @@ func Handler(s *mcp.Server, verify auth.TokenVerifier, resourceMetadataURL strin
 // so they can ask before changing anything (ChatGPT and Claude require them
 // for their directories).
 //
-// openWorld marks tools that reach outside Renoxium: only upload_file,
-// which downloads an image from an address on the internet. Every other
+// openWorld marks tools that reach outside Renoxium: upload_file downloads
+// an image from an address on the internet, and screenshot_preview and
+// try_page run the page in a real browser, which loads public fonts, script
+// libraries and map tiles from other sites as the page asks. Every other
 // tool works on the user's own app on renoxium.com.
 //
 // Destructive marks tools that may lose something of the user's:
@@ -1276,11 +1278,13 @@ func Handler(s *mcp.Server, verify auth.TokenVerifier, resourceMetadataURL strin
 //   - The preview test tools act only on the private preview, as a visitor
 //     or the owner testing would: view_page and screenshot_preview open a
 //     GET page (read-only; what the page's own script records is the app's
-//     doing, as for any visitor); submit_form, try_page, upload_as_visitor,
-//     create_test_visitor and try_scheduled_jobs add or change preview test
-//     data. clear_test_rows deletes rows and visitors the test tools made
-//     and cannot be undone, and change_preview_row deletes or changes one
-//     preview row by id as the owner: both are destructive.
+//     doing, as for any visitor); upload_as_visitor, create_test_visitor and
+//     try_scheduled_jobs add or change preview test data. submit_form and
+//     try_page send the page's forms and click its buttons, and a form or
+//     button may delete or change preview rows; clear_test_rows deletes rows
+//     and visitors the test tools made; change_preview_row deletes or changes
+//     one preview row by id as the owner. None of these can be undone, so
+//     all four are destructive.
 //   - publish, rename_app and delete_app change nothing: they return a link,
 //     and the change happens when the signed-in user confirms there.
 //
@@ -1301,13 +1305,13 @@ var toolAnnotations = map[string]*mcp.ToolAnnotations{
 	"upload_file":         write("Upload an image", false, true, true),
 	"view_page":           readOnly("Open a preview page"),
 	"view_live_page":      readOnly("Open a live page"),
-	"submit_form":         write("Send a form on the preview", false, false, false),
+	"submit_form":         write("Send a form on the preview", true, false, false),
 	"upload_as_visitor":   write("Upload a file as a test visitor", false, false, false),
 	"create_test_visitor": write("Add a test visitor to the preview", false, true, false),
-	"screenshot_preview":  readOnly("See a preview page"),
+	"screenshot_preview":  readOnlyWeb("See a preview page"),
 	"try_scheduled_jobs":  write("Try the scheduled jobs on the preview", false, false, false),
 	"clear_test_rows":     write("Remove the test rows from the preview", true, true, false),
-	"try_page":            write("Try a page in a browser on the preview", false, false, false),
+	"try_page":            write("Try a page in a browser on the preview", true, false, true),
 	"change_preview_row":  write("Change a preview row as the owner", true, false, false),
 	"publish":             write("Ask to publish a version (the user confirms)", false, true, false),
 	"rename_app":          write("Ask to rename an app (the user confirms)", false, true, false),
@@ -1438,6 +1442,14 @@ func notNull(s *jsonschema.Schema) {
 
 func readOnly(title string) *mcp.ToolAnnotations {
 	return &mcp.ToolAnnotations{Title: title, ReadOnlyHint: true, DestructiveHint: new(false), IdempotentHint: true, OpenWorldHint: new(false)}
+}
+
+// readOnlyWeb is a read-only tool whose browser also loads public files
+// from other sites (fonts, script libraries, map tiles).
+func readOnlyWeb(title string) *mcp.ToolAnnotations {
+	a := readOnly(title)
+	a.OpenWorldHint = new(true)
+	return a
 }
 
 func write(title string, destructive, idempotent, openWorld bool) *mcp.ToolAnnotations {
