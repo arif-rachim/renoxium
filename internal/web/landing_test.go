@@ -13,7 +13,7 @@ func TestLandingAndLegalPages(t *testing.T) {
 	e := newEnv(t)
 	r, _ := http.Get(e.base + "/")
 	page := read(t, r)
-	for _, want := range []string{"<h1 id=\"hero-h\" class=\"en\">You get paid first. Then we do.</h1>", "يدفع لك عميلك أولاً، ثم تدفع لنا.", "makes your shop or booking website", "Simple site", "Your customers can ask their own AI assistant", "A real recording of ChatGPT (free plan) with Renoxium connected", "I sell products", "I take bookings", "I send quotes", "Try a demo", "AED 99", "AED 99", "Larger businesses", "Contact Renoxium", "Up to 3 apps on a free account; save a card for up to 50. Saving a card charges nothing.", "How many apps can I have?", "2% of card payments", "No credits. No limit on changes.", "Unlimited building and changes", "Are there credits, or a limit on changes?", "Claude's free plan is enough", "Renoxium takes AED 20", "Your customers can ask their own AI assistant", "One place behind every channel", "Coming next", `role="tab"`, "Property brokers", "You stay in control", "What every shop and work app has", "Not selling online? Run your work on it", "Clinic queue", "Staff attendance", "Members' portal", "A work app: AED 99 a month per app, 5 staff included.", `class="paidfirst"`, `href="/privacy"`, `href="/terms"`} {
+	for _, want := range []string{"<h1 id=\"hero-h\" class=\"en\">Your online business, end to end, from one chat.</h1>", "عملك على الإنترنت، من البداية إلى النهاية، بمحادثة واحدة.", "You get paid first. Then we do.", "What Renoxium does for your business", "Delivery tracking", "See it working", "Simple site", "Your customers can ask their own AI assistant", "A real recording of ChatGPT (free plan) with Renoxium connected", "I sell products", "I take bookings", "I send quotes", "Try a demo", "AED 99", "AED 99", "Larger businesses", "Contact Renoxium", "Up to 3 apps on a free account; save a card for up to 50. Saving a card charges nothing.", "How many apps can I have?", "2% of card payments", "No credits. No limit on changes.", "Unlimited building and changes", "Are there credits, or a limit on changes?", "Claude's free plan is enough", "Renoxium takes AED 20", "Your customers can ask their own AI assistant", "One place behind every channel", "Coming next", `role="tab"`, "Property brokers", "Not selling online? Run your work on it", "Clinic queue", "Staff attendance", "Members' portal", "A work app: AED 99 a month per app, 5 staff included.", `class="paidfirst"`, `href="/privacy"`, `href="/terms"`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("landing lacks %q", want)
 		}
@@ -66,15 +66,15 @@ func TestLandingAndLegalPages(t *testing.T) {
 	if r.StatusCode != 200 || r.Header.Get("Content-Language") != "ar" {
 		t.Fatalf("/ar: %d %s", r.StatusCode, r.Header.Get("Content-Language"))
 	}
-	for _, want := range []string{`<html lang="ar" dir="rtl">`, "<h1 id=\"hero-h\" class=\"ar\">يدفع لك عميلك أولاً، ثم تدفع لنا.</h1>", "موقع بسيط", "بلا أرصدة. بلا حد للتعديلات.", "تطبيق عمل", "الخطة المجانية في Claude تكفي", "أبيع منتجات", "أستقبل حجوزات", "أرسل عروض أسعار",
-		"يدفع لك عميلك أولاً، ثم تدفع لنا.", "عملاؤك يستطيعون سؤال مساعدهم الذكي", "مكان واحد خلف كل قناة", "الوسطاء العقاريون", "التحكم بيدك", "ما يتضمنه كل متجر وكل تطبيق عمل", "لا تبيع عبر الإنترنت؟ أدِر عملك عليه", "طابور العيادة", "حضور الموظفين", "بوابة الأعضاء", "تطبيق عمل: 99 درهماً شهرياً لكل تطبيق، و5 موظفين ضمن السعر.", `class="paidfirst"`, "99 درهماً", "بالاتفاق", "?lang=ar",
+	for _, want := range []string{`<html lang="ar" dir="rtl">`, "<h1 id=\"hero-h\" class=\"ar\">عملك على الإنترنت، من البداية إلى النهاية، بمحادثة واحدة.</h1>", "ما يقدمه Renoxium لنشاطك", "شاهده يعمل", "موقع بسيط", "بلا أرصدة. بلا حد للتعديلات.", "تطبيق عمل", "الخطة المجانية في Claude تكفي", "أبيع منتجات", "أستقبل حجوزات", "أرسل عروض أسعار",
+		"يدفع لك عميلك أولاً، ثم تدفع لنا.", "عملاؤك يستطيعون سؤال مساعدهم الذكي", "مكان واحد خلف كل قناة", "الوسطاء العقاريون", "لا تبيع عبر الإنترنت؟ أدِر عملك عليه", "طابور العيادة", "حضور الموظفين", "بوابة الأعضاء", "تطبيق عمل: 99 درهماً شهرياً لكل تطبيق، و5 موظفين ضمن السعر.", `class="paidfirst"`, "99 درهماً", "بالاتفاق", "?lang=ar",
 		"wide-booking-ar.webp", `hreflang="en"`, `href="/" lang="en"`, `href="/signup"`} {
 		if !strings.Contains(ar, want) {
 			t.Errorf("/ar lacks %q", want)
 		}
 	}
 	// Both pages have the same sections and tabs, and point to each other.
-	for _, id := range []string{`id="hero-h"`, `id="how-h"`, `id="ai-h"`, `id="chan-h"`, `id="panel-h"`, `id="trade-h"`, `id="work-h"`, `id="has-h"`, `id="pricing-h"`, `id="faq-h"`, `id="end-h"`} {
+	for _, id := range []string{`id="hero-h"`, `id="how-h"`, `id="ai-h"`, `id="chan-h"`, `id="panel-h"`, `id="trade-h"`, `id="work-h"`, `id="does-h"`, `id="demo-h"`, `id="pricing-h"`, `id="faq-h"`, `id="end-h"`} {
 		if !strings.Contains(page, id) || !strings.Contains(ar, id) {
 			t.Errorf("section %s is not on both home pages", id)
 		}

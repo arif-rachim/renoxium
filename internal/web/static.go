@@ -190,24 +190,24 @@ func (s *Site) sitePaths(cards []galleryCard, ar bool) []sitePath {
 	if ar {
 		return []sitePath{
 			{ID: "sell", Title: "أبيع منتجات", Screen: screensWideAR["store-uae"], Demos: pick("store-uae"),
-				Text: "متجر بسلة مشتريات وصفحة دفع، لمتجر عطور أو بوتيك أو كعك يُطلب قبل أيام. يدفع العملاء بالبطاقة أو نقداً عند الاستلام."},
+				Text: "سلة ودفع بالبطاقة أو نقداً عند الاستلام. للعطور والبوتيكات والكعك."},
 			{ID: "book", Title: "أستقبل حجوزات", Screen: screensWideAR["booking-uae"], Demos: pick("booking-uae", "home-service-uae", "reservation-uae"),
-				Text: "يختار العملاء وقتاً متاحاً ويدفعون عربوناً، لصالون أو شركة تنظيف أو رحلة سفاري."},
+				Text: "يختار العميل موعداً ويدفع عربوناً. للصالونات والتنظيف ورحلات السفاري."},
 			{ID: "quote", Title: "أرسل عروض أسعار", Screen: screensWideAR["quote-portal-uae"], Demos: pick("quote-portal-uae", "listings-uae"),
-				Text: "يطلب العملاء عرض سعر ويقبلونه ويدفعون العربون عبر الإنترنت، لمكتب تأسيس شركات أو وسيط عقاري."},
+				Text: "يطلب العميل عرضاً ويقبله ويدفع عربوناً. لتأسيس الشركات والعقارات."},
 			{ID: "walkin", Title: "أستقبل الزوار بلا موعد", Screen: screensWideAR["clinic-queue-uae"], Demos: pick("clinic-queue-uae"),
-				Text: "يأخذ المراجع رقماً من هاتفه وتصله رسالة واتساب عندما يقترب دوره، لعيادة أو صالون حلاقة أو مركز خدمة."},
+				Text: "رقم من الهاتف، ورسالة واتساب عندما يقترب الدور. للعيادات والحلاقين."},
 		}
 	}
 	return []sitePath{
 		{ID: "sell", Title: "I sell products", Screen: screensWide["store-uae"], Demos: pick("store-uae"),
-			Text: "A shop with a cart and checkout for a perfume shop, a boutique or cakes ordered days ahead. Customers pay by card or cash on delivery."},
+			Text: "Cart and checkout, card or cash on delivery. For perfumes, boutiques and cakes."},
 		{ID: "book", Title: "I take bookings", Screen: screensWide["booking-uae"], Demos: pick("booking-uae", "home-service-uae", "reservation-uae"),
-			Text: "Customers pick a free time and pay a deposit, for a salon, a cleaning company or a desert safari."},
+			Text: "Customers pick a time and pay a deposit. For salons, cleaning and safaris."},
 		{ID: "quote", Title: "I send quotes", Screen: screensWide["quote-portal-uae"], Demos: pick("quote-portal-uae", "listings-uae"),
-			Text: "Clients ask for a quote, accept it and pay a deposit online, for a business setup firm or a property broker."},
+			Text: "Clients ask, accept and pay a deposit online. For business setup and property."},
 		{ID: "walkin", Title: "I serve walk-ins", Screen: screensWide["clinic-queue-uae"], Demos: pick("clinic-queue-uae"),
-			Text: "Visitors take a number on their phone and get a WhatsApp message when their turn is near, for a clinic, a barber or a service counter."},
+			Text: "A number on their phone, a WhatsApp message near their turn. For clinics and barbers."},
 	}
 }
 
