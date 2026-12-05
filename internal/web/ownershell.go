@@ -79,7 +79,7 @@ type planCard struct {
 func planCards() []planCard {
 	fee, price, users := strconv.Itoa(platform.ShopFeePercent), strconv.Itoa(platform.WorkAppPriceAED), strconv.Itoa(platform.WorkAppUsers)
 	return []planCard{
-		{ID: "static", Name: "Static site", Price: "Free", Tagline: "Pages and photos.",
+		{ID: "static", Name: "Simple site", Price: "Free", Tagline: "Pages and photos.",
 			Features: []string{"No database, server code or sign-in", "Stays at its Renoxium address"}},
 		{ID: "shop", Name: "Shop", Price: "AED 0 + " + fee + "% of card payments", Tagline: "Takes money from its customers.",
 			Features: []string{"Nothing to pay when nobody pays you", "Your own domain", strconv.Itoa(platform.ShopStaff) + " staff"}},
@@ -108,7 +108,7 @@ func appPlanRows(p *platform.Platform, apps []platform.AppInfo) []appPlanRow {
 		case pl.Included:
 			row.Label, row.Status = "Included", "covered by your agreement"
 		case pl.Static:
-			row.Label, row.Status = "Static site", "free"
+			row.Label, row.Status = "Simple site", "free"
 		case pl.Kind == platform.KindShop:
 			row.Label, row.Status = "Shop", map[bool]string{true: "taking card payments", false: "connect Stripe"}[pl.StripeReady]
 		case pl.Kind == platform.KindWork && pl.WorkPaid:

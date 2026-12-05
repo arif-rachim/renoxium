@@ -153,7 +153,7 @@ are refused.
 
 | App | Price | Notes |
 |---|---|---|
-| Static site | Free | Only pages and photos (no tables, scripts, jobs or sign-in); keeps its Renoxium address |
+| Simple site | Free | Only pages and photos (no tables, scripts, jobs or sign-in); keeps its Renoxium address |
 | Shop | AED 0 + 2% of card payments | Takes money from its customers; the fee is a Stripe application fee. Custom domain, 2 staff |
 | Work app | AED 99 / month per app | Does not charge its customers (CRM, queue, attendance), or a shop paid only in cash or by transfer. Custom domain, 5 staff included and AED 25 a month for each one more (up to 10, billed as a second item of the same subscription), member limits; paused when its subscription ends |
 | Larger businesses | By agreement | An operator grants the account membership (`status granted`): every app covered, no fee, 10 staff per app |
