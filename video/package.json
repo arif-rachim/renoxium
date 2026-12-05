@@ -1,0 +1,21 @@
+{
+  "name": "renoxium-video",
+  "private": true,
+  "description": "Renoxium video ads, made in code with Remotion",
+  "type": "commonjs",
+  "scripts": {
+    "prepare-assets": "sh scripts/prepare.sh",
+    "studio": "remotion studio src/index.tsx",
+    "render": "remotion render src/index.tsx Main45 out/renoxium-ad-45s.mp4 --codec=h264 --crf=20"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "@remotion/motion-blur": "4.0.548",
+    "@remotion/noise": "4.0.548",
+    "kokoro-js": "1.2.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.548"
+  }
+}
