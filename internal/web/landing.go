@@ -57,6 +57,11 @@ func (l Legal) Socials() []SocialLink {
 
 func (s *Site) registerLanding() {
 	s.mux.HandleFunc("GET /ar", s.landingAR)
+	// The home page stays short; the details are on their own pages.
+	s.mux.HandleFunc("GET /features", s.landingPage("features", false))
+	s.mux.HandleFunc("GET /pricing", s.landingPage("pricing", false))
+	s.mux.HandleFunc("GET /ar/features", s.landingPage("features", true))
+	s.mux.HandleFunc("GET /ar/pricing", s.landingPage("pricing", true))
 	s.mux.HandleFunc("GET /privacy", s.legalPage("privacy"))
 	s.mux.HandleFunc("GET /terms", s.legalPage("terms"))
 	s.mux.HandleFunc("GET /support", func(w http.ResponseWriter, r *http.Request) {
@@ -135,7 +140,32 @@ func (s *Site) landingAR(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Content-Language", "ar")
 	w.Header().Set("Cache-Control", "no-store")
-	landingPages.ExecuteTemplate(w, "landing-ar", s.landingData(true))
+	data := s.landingData(true)
+	data["Title"], data["Page"], data["Path"], data["ARPath"] = "Renoxium: الطلبات والحجوزات والمدفوعات على موقعك", "home", "/", "/ar"
+	landingPages.ExecuteTemplate(w, "landing-ar", data)
+}
+
+// arTitles are the Arabic titles of the pages after the home page.
+var arTitles = map[string]string{
+	"features": "مزايا Renoxium: مساعدو الذكاء الاصطناعي ولوحة واحدة والقوالب وتطبيقات العمل",
+	"pricing":  "أسعار Renoxium: بلا أرصدة، وتدفع بحسب ما يفعله كل تطبيق",
+}
+
+// landingPage serves a page after the home page (features or pricing), in
+// English or Arabic, with the same data as the home page.
+func (s *Site) landingPage(page string, ar bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		data := s.landingData(ar)
+		name := page
+		if ar {
+			w.Header().Set("Content-Language", "ar")
+			name += "-ar"
+			data["Title"], data["Page"], data["Path"], data["ARPath"] = arTitles[page], page, "/"+page, "/ar/"+page
+		}
+		landingPages.ExecuteTemplate(w, name, data)
+	}
 }
 
 // The public pages share one small design system: navy ink on white with
@@ -187,11 +217,11 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 </style>{{end}}
 
 {{define "nav"}}<a class="skip" href="#main">Skip to content</a><header class="wrap"><nav class="top" aria-label="Main"><a class="logo" href="/" aria-label="Renoxium home">{{template "brandlogo"}}</a><div class="links">
-<a href="/templates"{{if eq . "templates"}} aria-current="page"{{end}}>Templates</a><a class="wide" href="/#pricing">Pricing</a><a class="wide" href="/connect">Connect</a><a href="/ar" lang="ar">العربية</a><a href="/login">Sign in</a><a class="btn sm" href="/signup">Create account</a></div></nav></header>{{end}}
+<a href="/templates"{{if eq . "templates"}} aria-current="page"{{end}}>Templates</a><a class="wide" href="/features"{{if eq . "features"}} aria-current="page"{{end}}>Features</a><a class="wide" href="/pricing"{{if eq . "pricing"}} aria-current="page"{{end}}>Pricing</a><a class="wide" href="/connect">Connect</a><a href="/ar{{if eq . "features"}}/features{{else if eq . "pricing"}}/pricing{{end}}" lang="ar">العربية</a><a href="/login">Sign in</a><a class="btn sm" href="/signup">Create account</a></div></nav></header>{{end}}
 
 {{define "contact"}}{{if or .Email .WA .Address .Socials}}<address class="contact">{{with .Email}}<a href="mailto:{{.}}">{{.}}</a>{{end}}{{with .WA}}<a href="https://wa.me/{{.}}" rel="noopener">WhatsApp <bdi dir="ltr">{{$.WhatsApp}}</bdi></a>{{end}}{{with .Address}}<span>{{.}}</span>{{end}}{{range .Socials}}<a href="{{.URL}}" rel="me noopener">{{.Name}}</a>{{end}}</address>{{end}}{{end}}
 
-{{define "footer"}}<div class="wrap"><footer class="site"><span>© {{.Company}}</span><div class="links"><a href="/templates">Templates</a><a href="/connect">Connect</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/support">Support</a><a href="/abuse">Report a site</a><a href="/login">Sign in</a></div>{{template "contact" .}}</footer></div>{{end}}
+{{define "footer"}}<div class="wrap"><footer class="site"><span>© {{.Company}}</span><div class="links"><a href="/templates">Templates</a><a href="/features">Features</a><a href="/pricing">Pricing</a><a href="/connect">Connect</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/support">Support</a><a href="/abuse">Report a site</a><a href="/login">Sign in</a></div>{{template "contact" .}}</footer></div>{{end}}
 
 {{define "og"}}<meta property="og:type" content="website"><meta property="og:site_name" content="Renoxium"><meta property="og:locale" content="en_AE"><meta property="og:locale:alternate" content="ar_AE"><meta property="og:title" content="Renoxium: orders, bookings and payments on your own website">
 <meta property="og:description" content="UAE online store, booking and WhatsApp orders on your own website, with card payments. Built by describing your business to ChatGPT or Claude.">
@@ -202,150 +232,49 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 {{template "nav" "home"}}
 <main id="main">
 <section class="hero" aria-labelledby="hero-h"><div class="wrap">
-<div class="sign"><h1 id="hero-h" class="en">You get paid first. Then we do.</h1><span class="rule" aria-hidden="true"></span><p class="ar" lang="ar" dir="rtl">يدفع لك عميلك أولاً، ثم تدفع لنا.</p></div>
-<p class="how-it">Tell ChatGPT or Claude about your business, and Renoxium makes your shop or booking website. Customers order, book and pay on it, and you get a WhatsApp message for every order.</p>
-<p class="paidfirst">A shop has no monthly fee: Renoxium takes {{.Fee}}% only when a customer pays you by card. Cash on delivery costs you nothing, and there are no credits to buy.</p>
+<div class="sign"><h1 id="hero-h" class="en">Your online business, end to end, from one chat.</h1><span class="rule" aria-hidden="true"></span><p class="ar" lang="ar" dir="rtl">عملك على الإنترنت، من البداية إلى النهاية، بمحادثة واحدة.</p></div>
+<p class="how-it">Tell ChatGPT or Claude what you sell. Renoxium builds your website, takes orders and payments, and sends you a WhatsApp message for each one.</p>
+<p class="paidfirst"><strong>You get paid first. Then we do.</strong> No monthly fee for a shop: {{.Fee}}% of card payments only. No credits.</p>
 <div class="cta"><a class="btn" href="/signup">Create your account</a><a class="btn line" href="/templates">Try a demo</a></div>
+</div></section>
+
+<section class="block" aria-labelledby="does-h"><div class="wrap">
+<div data-r><h2 id="does-h">What Renoxium does for your business</h2></div>
+<ul class="does"><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg><div><h3>Website by chat</h3><p>Describe it. It is built and tested for you.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><div><h3>Your own address</h3><p>Online at www.yourshop.ae when you press Publish.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg><div><h3>Payments</h3><p>Card straight to your account, or cash on delivery.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><div><h3>Bookings</h3><p>Customers pick a time. It lands in your calendar.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg><div><h3>Quotes</h3><p>Clients ask, accept and pay a deposit online.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg><div><h3>Delivery tracking</h3><p>Customers follow the courier on a map.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><div><h3>WhatsApp alerts</h3><p>A message for every order and booking.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 7h4M10 11h4M10 15h2"/></svg><div><h3>Admin panel</h3><p>Orders, products and prices on your phone.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M9 4v2c0 5-3 9-5 10M7 10c1 3 4 5 7 6"/><path d="M14 20l4-9 4 9M15.5 17h5"/></svg><div><h3>Arabic, AED and VAT</h3><p>English and Arabic, dirham prices, tax invoices.</p></div></li></ul>
+<p class="more" data-r><a class="btn line" href="/features">See everything it does</a></p>
+</div></section>
+
+<section class="block band demos" aria-labelledby="demo-h"><div class="wrap">
+<div data-r><h2 id="demo-h">See it working</h2><p class="sub">Try a demo as a customer, then open the owner's panel.</p></div>
 <div class="ways">{{range .Paths}}<section class="way" id="{{.ID}}" aria-labelledby="{{.ID}}-h" data-r>
-<img class="shot" src="{{.Screen.Src}}" width="{{.Screen.W}}" height="{{.Screen.H}}" alt="{{.Screen.Alt}}">
-<h2 id="{{.ID}}-h">{{.Title}}</h2><p>{{.Text}}</p>
+<img class="shot" src="{{.Screen.Src}}" width="{{.Screen.W}}" height="{{.Screen.H}}" alt="{{.Screen.Alt}}" loading="lazy">
+<h3 id="{{.ID}}-h">{{.Title}}</h3><p>{{.Text}}</p>
 <ul>{{range .Demos}}<li><a href="{{.URL}}">{{.Label}}</a></li>{{end}}</ul></section>{{end}}</div>
-<p class="also">Delivering too? <a href="/templates#delivery-tracking">Live delivery tracking</a> lets customers follow the courier on a map. Or <a href="/templates">see every template</a> with its owner's admin panel.</p>
+<p class="also"><a href="/templates">See every template</a> · <a href="/templates#delivery-tracking">Live delivery tracking demo</a></p>
 </div></section>
 
 <section class="block" aria-labelledby="how-h"><div class="wrap split">
-<div data-r><h2 id="how-h">How it works</h2><p class="sub">You describe, the assistant builds, you decide what goes live.</p>
+<div data-r><h2 id="how-h">How it works</h2><p class="sub">You describe. It builds. You decide what goes live.</p>
 <ol class="steps" data-w>
-<li><div><h3>Connect Renoxium</h3><p>Add Renoxium to ChatGPT or Claude once and sign in. The <a href="/connect">connect page</a> shows the steps.</p></div></li>
-<li><div><h3>Describe your business</h3><p>Your name, what you sell or book, prices, delivery areas or opening hours, in English or Arabic. The assistant builds the site and tests every page.</p></div></li>
-<li><div><h3>Check it, then go live</h3><p>Open a private copy of your site on your phone; only you can see it. When you are happy, press Publish and it is online. To take cards, connect Stripe, the card payment service.</p></div></li>
+<li><div><h3>Connect Renoxium</h3><p>Add it to ChatGPT or Claude once. <a href="/connect">Here is how</a>.</p></div></li>
+<li><div><h3>Describe your business</h3><p>What you sell and your prices, in English or Arabic.</p></div></li>
+<li><div><h3>Check it, then go live</h3><p>See a private copy on your phone. Press Publish when you are happy.</p></div></li>
 </ol></div>
 <figure class="rec"><video poster="{{.Rec.Poster}}" width="540" height="720" autoplay muted loop playsinline preload="none" data-rec="{{.Rec.Describe}} 1 {{.Rec.Change}} 1 {{.Rec.Publish}} 2 {{.Rec.Connect}} 0" aria-label="Screen recording: one message to ChatGPT builds a salon booking site with Renoxium, a change by chat, then publishing"></video>
-<figcaption>A real recording of ChatGPT (free plan) with Renoxium connected, building a test salon site. Waiting is sped up and marked.</figcaption></figure>
-</div></section>
-
-<section class="block band" aria-labelledby="ai-h"><div class="wrap">
-<div data-r><h2 id="ai-h">Your customers can ask their own AI assistant</h2>
-<p class="sub">Every Renoxium site also answers ChatGPT and Claude with your real prices, stock and free times. The assistant sends the customer to the right page to book or pay, and the booking reaches you like any other.</p></div>
-<div class="relay">
-<figure class="chat" data-seq>
-<p class="me">Can I get a haircut at Lamsa Beauty Lounge tomorrow after 5?</p>
-<p class="used">Used Lamsa Beauty Lounge</p>
-<p class="reply">Yes. Tomorrow Layla is free at 17:30 and 18:15, and Priya at 19:00. A haircut and blow-dry takes an hour and costs AED 150; a AED 50 deposit holds your time. <u>Book with Layla at Lamsa</u></p>
-<figcaption>An example: a customer in ChatGPT with the salon added. She opens the link, picks 18:15 and pays the deposit on the salon's site.</figcaption></figure>
-<div class="lands" data-seq>
-<p class="lab">What reaches you a minute later</p>
-<div class="card"><span class="from">WhatsApp message to the owner</span><p>New booking: Haircut and blow-dry, tomorrow 18:15 with Layla. Sara A., deposit AED 50 paid by card.</p></div>
-<div class="card slot"><span class="t">18:15</span><span>Haircut and blow-dry</span><span class="tag">Confirmed</span><span class="who">Sara A. · Layla's lane in your calendar</span></div>
-<p class="fine">The same happens when she books from your website's home page or a link in your Instagram bio.</p>
-</div></div>
-</div></section>
-
-<section class="block" aria-labelledby="chan-h"><div class="wrap">
-<div data-r><h2 id="chan-h">One place behind every channel</h2>
-<p class="sub">Customers reach you in more than one way. What they order and book ends up in the same panel, whichever way they came.</p></div>
-<div class="chans">
-<article class="chan" data-r><h3>Your website</h3><dl><div><dt>Today</dt><dd>Customers browse, order, book and pay, by card or cash on delivery.</dd></div></dl></article>
-<article class="chan" data-r><h3>Customers' AI assistants</h3><dl><div><dt>Today</dt><dd>ChatGPT and Claude read your products, prices and free times, and send the customer to the page to book or pay.</dd></div><div class="next"><dt>Coming next</dt><dd>Booking and paying without leaving the chat.</dd></div></dl></article>
-<article class="chan" data-r><h3>WhatsApp</h3><dl><div><dt>Today</dt><dd>Customers sign in with a code on WhatsApp, and you get a WhatsApp message for each order.</dd></div><div class="next"><dt>Coming next</dt><dd>Customers order and book by chatting with your own WhatsApp number.</dd></div></dl></article>
-</div>
-<div class="join" data-w aria-hidden="true"><i></i><i></i><i></i><b></b><u></u></div>
-<div class="panel-head" data-r><h3 id="panel-h">Every order and booking in one panel</h3>
-<p class="sub">Your site comes with an admin panel made from your own data. Change a price or a photo yourself, on your phone or computer, or ask your assistant.</p></div>
-<figure class="panel-shot" data-r><img src="{{.Calendar.Src}}" width="{{.Calendar.W}}" height="{{.Calendar.H}}" alt="{{.Calendar.Alt}}" loading="lazy">
-<figcaption>The bookings calendar of the salon demo, one lane per stylist. <a href="/templates/booking-uae/admin">Open the demo's admin panel</a>; it is read-only.</figcaption></figure>
-<h3 class="after-h" data-r>After an order or booking comes in</h3>
-<ol class="after">
-<li data-r><h4>You are told</h4><p>A WhatsApp message and an email, with the customer's name and what they ordered.</p></li>
-<li data-r><h4>It is in your panel</h4><p>In the orders list, or in the calendar lane of the stylist, crew or agent.</p></li>
-<li data-r><h4>Your customer is told</h4><p>A confirmation by email, and for bookings a reminder the day before.</p></li>
-<li data-r><h4>You can change it</h4><p>Move, cancel or refund from the panel. The customer gets an email, and a card refund goes back at once.</p></li>
-</ol>
-</div></section>
-
-<section class="block band" aria-labelledby="trade-h"><div class="wrap" id="trades">
-<div data-r><h2 id="trade-h">Made for your kind of business</h2>
-<p class="sub">Each template is a complete, working site. You change the names, prices and photos; the booking rules and payments are already there.</p></div>
-<div class="tabs" role="tablist" aria-label="Kinds of business">{{range .Trades}}<button type="button" role="tab" id="tab-{{.ID}}" aria-controls="trade-{{.ID}}" aria-selected="false">{{.Tab}}</button>{{end}}</div>
-{{range .Trades}}<div class="trade" role="tabpanel" id="trade-{{.ID}}" aria-labelledby="tab-{{.ID}}">
-<img class="shot" src="{{.Screen.Src}}" width="{{.Screen.W}}" height="{{.Screen.H}}" alt="{{.Screen.Alt}}" loading="lazy">
-<div><h3>{{.Tab}}</h3><div class="cols">
-<div><h4>Your customers</h4><ul>{{range .Customers}}<li>{{.}}</li>{{end}}</ul></div>
-<div><h4>You</h4><ul>{{range .Owner}}<li>{{.}}</li>{{end}}</ul></div></div>
-<p class="go"><a href="{{.DemoURL}}">Try the demo as a customer</a><a href="{{.AdminURL}}">See the owner's panel</a></p></div>
-</div>{{end}}
-</div></section>
-
-<section class="block" aria-labelledby="has-h"><div class="wrap">
-<div data-r><h2 id="has-h">What every shop and work app has</h2>
-<p class="sub">A free simple site is just pages and photos. A shop or a work app comes with everything below; card payments, deposits and card refunds come with a shop.</p></div>
-<div class="groups">
-<section class="group" data-r><h3>Your customers</h3>
-<div class="spec" aria-hidden="true"><div class="row"><span>Sara A. · code sent on WhatsApp</span><span class="tag">Signed in</span></div><div class="row"><span class="dim">Order 208, cash on delivery</span><span class="num dim">AED 120.00</span></div></div>
-<dl><div><dt>Customer sign-in</dt><dd>By email or a code sent on WhatsApp. Customers see their own orders, bookings or records.</dd></div>
-<div><dt>Forms and bookings</dt><dd>Customers book a time, join a queue or send a form, and it lands in your panel.</dd></div>
-<div><dt>Cash or transfer</dt><dd>Take cash on delivery, at the venue or by bank transfer. No card payment account needed.</dd></div></dl></section>
-<section class="group" data-r><h3>Run the day</h3>
-<div class="spec" aria-hidden="true"><div class="lanes"><div><b>Layla</b><span>10:00 Colour</span><span>13:30 Haircut</span></div><div><b>Maryam</b><span class="gap">.</span><span>12:00 Manicure</span></div><div><b>Priya</b><span>11:00 Facial</span><span>15:00 Haircut</span></div></div></div>
-<dl><div><dt>Admin panel</dt><dd>Your products, orders, bookings, customers or records, on any phone.</dd></div>
-<div><dt>Calendar</dt><dd>Day and week views, one lane per stylist, crew or item.</dd></div>
-<div><dt>Staff access</dt><dd>Staff sign in with their own account, without seeing your payments or documents: {{.ShopStaff}} on a shop, {{.WorkUsers}} included on a work app.</dd></div>
-<div><dt>Alerts</dt><dd>Each new order, booking or entry on WhatsApp and by email, with a daily summary.</dd></div></dl></section>
-<section class="group" data-r><h3>Made for the UAE</h3>
-<div class="spec" aria-hidden="true"><div class="bi"><span>AED 250.00</span> <span lang="ar" dir="rtl">250.00 د.إ</span></div><div class="row dim"><span>Includes 5% VAT</span><span lang="ar" dir="rtl">شامل ضريبة القيمة المضافة 5%</span></div></div>
-<dl><div><dt>AED with 5% VAT</dt><dd>Prices in dirhams, and tax invoices for what you sell once you add your TRN.</dd></div>
-<div><dt>English and Arabic</dt><dd>Right-to-left layout in Arabic, switched with one tap.</dd></div>
-<div><dt>Your own web address</dt><dd>www.yourname.ae instead of a Renoxium address.</dd></div></dl></section>
-<section class="group" data-r><h3>You stay in control</h3>
-<div class="spec" aria-hidden="true"><div class="flow"><span class="tag">Private copy</span><i></i><span class="tag">You press Publish</span><i></i><span class="tag">Version 12 live</span></div><div class="row dim"><span>Backup taken before it goes live</span><span>Roll back to version 11</span></div></div>
-<dl><div><dt>No credits</dt><dd>Change your site as often as you like. Nothing is counted or charged per request.</dd></div>
-<div><dt>Check before it goes live</dt><dd>Nothing goes online until you press Publish, and you can go back to an earlier version.</dd></div>
-<div><dt>Backups</dt><dd>Your orders and records are saved before every new version goes live.</dd></div>
-<div><dt>Your data</dt><dd>Download everything your site holds at any time, or delete it.</dd></div></dl></section>
-</div></div></section>
-
-<section class="block workapp" id="work" aria-labelledby="work-h"><div class="wrap">
-<div data-r><h2 id="work-h">Not selling online? Run your work on it</h2>
-<p class="sub">A clinic queue, staff attendance, a customer list, a members' portal: describe it to your assistant the same way, and it builds the app around how you work.</p></div>
-<ul class="uses">
-<li data-r><h3>Clinic queue</h3><p>Patients take a number on their phone and see when it is their turn. The front desk calls the next one.</p></li>
-<li data-r><h3>Staff attendance</h3><p>Staff check in and out on their phone. You see who is in today and each person's hours for the month.</p></li>
-<li data-r><h3>Customer list</h3><p>Every customer, call and follow-up in one list, with an email when a follow-up is due.</p></li>
-<li data-r><h3>Members' portal</h3><p>Members sign in to see their membership, when it renews and your notices.</p></li>
-</ul>
-<div class="wkprice" data-r><p><strong>A work app: AED {{.WorkPrice}} a month per app, {{.WorkUsers}} staff included.</strong> Each one more is AED {{.SeatPrice}} a month. Nothing is charged on what your customers pay you.</p><a class="btn line" href="/templates#clinic-queue-uae">Try the clinic queue</a></div>
+<figcaption>A real recording of ChatGPT (free plan) with Renoxium connected. Waiting is sped up.</figcaption></figure>
 </div></section>
 
 <section class="block band" id="pricing" aria-labelledby="pricing-h"><div class="wrap">
-<div data-r><h2 id="pricing-h">Pricing</h2><p class="sub">You pay for each app by what it does: nothing for a simple site, a share of card payments for a shop, a monthly price for a work app.</p></div>
-<p class="nocredit" data-r><strong>No credits. No limit on changes.</strong> Ask your assistant for one change or a hundred a day: Renoxium does not count them and does not charge for them. You are never charged per request.</p>
-<ul class="never" data-r><li><strong>Never paused for credits.</strong> There is no balance to run out, so your site keeps working whether you change it every day or not for months.</li>
-<li><strong>Public from day one.</strong> Publish and anyone can open your site, not only people you invite.</li>
-<li><strong>No Renoxium branding.</strong> Your site carries your name only, on every plan.</li></ul>
+<div data-r><h2 id="pricing-h">Simple pricing</h2><p class="sub">No credits. No limit on changes.</p></div>
 <div class="prices" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))">
-<div class="plan" data-r><h3>Simple site</h3><p class="for">A profile, a menu or a portfolio</p><p class="amount">Free</p><ul><li>Pages and photos</li><li>At yourname.renoxium.app</li><li>No orders, payments or customer sign-in</li></ul><a class="btn line" href="/signup">Create your account</a></div>
-<div class="plan pick" data-r><h3>Shop</h3><p class="for">An app that takes money from its customers</p><p class="amount">AED 0 <span>+ {{.Fee}}% of card payments</span></p><ul><li>Orders, bookings, an admin panel and customer sign-in</li><li>On AED 1,000 of card sales Renoxium takes AED {{.FeeOn1k}}; with no card sales, nothing</li><li>Your own web address, {{.ShopStaff}} staff</li></ul><a class="btn" href="/signup">Create your account</a></div>
-<div class="plan" data-r><h3>Work app</h3><p class="for">A customer list, a queue, staff attendance, a members' portal</p><p class="amount">AED {{.WorkPrice}} <span>an app, a month</span></p><ul><li>For an app that does not charge its customers</li><li>Also for a shop paid only in cash or by bank transfer</li><li>Your own web address, {{.WorkUsers}} staff included; each one more AED {{.SeatPrice}} a month</li></ul><a class="btn line" href="/signup">Create your account</a></div>
-<div class="plan" data-r><h3>Larger businesses</h3><p class="for">Many staff, branches or brands</p><p class="amount">By agreement</p><ul><li>A price agreed with Renoxium</li><li>Higher limits where you need them</li></ul><a class="btn line" href="/support">Contact Renoxium</a></div>
+<div class="plan" data-r><h3>Simple site</h3><p class="for">Pages and photos</p><p class="amount">Free</p></div>
+<div class="plan pick" data-r><h3>Shop</h3><p class="for">You get paid first. Then we do.</p><p class="amount">AED 0 <span>+ {{.Fee}}% of card payments</span></p></div>
+<div class="plan" data-r><h3>Work app</h3><p class="for">For apps that take no payments</p><p class="amount">AED {{.WorkPrice}} <span>a month</span></p></div>
 </div>
-<p class="note" id="app-limit"><strong>Up to 3 apps on a free account; save a card for up to 50. Saving a card charges nothing.</strong></p>
-<p class="note">Card payments go through Stripe, which charges its own small fee on each one. You build with your own ChatGPT or Claude account; Claude's free plan is enough.</p></div></section>
-
-<section class="block" aria-labelledby="faq-h"><div class="wrap"><h2 id="faq-h" data-r>Questions owners ask</h2><div class="faq" data-r>
-<details><summary>Do I need to know anything technical?</summary><p>No. You describe your business in your own words, in English or Arabic. The assistant does the building and testing, and you check a private copy of your site before it goes live.</p></details>
-<details><summary>Which AI assistant do I need?</summary><p>ChatGPT or Claude, with your own account. Claude's free plan is enough: it lets you add one connector, and that can be Renoxium. In ChatGPT, adding Renoxium by its address needs developer mode, which ChatGPT has on its paid plans. You add Renoxium once; the <a href="/connect">connect page</a> shows the steps.</p></details>
-<details><summary>How many apps can I have?</summary><p>Up to 3 on a free account. Save a card on your Plan and billing page for up to 50: saving a card charges nothing, and each app is still paid for as Pricing shows. If you remove the card later, your apps keep running; you just cannot add a new one beyond 3.</p></details>
-<details><summary>Are there credits, or a limit on changes?</summary><p>No. Renoxium has no credits. Ask your assistant to build, change and test your site as often as you like, on every plan. What you pay depends on what each app does: see Pricing.</p></details>
-<details><summary>I already talk to customers on WhatsApp and Instagram. Where does the site fit?</summary><p>Keep chatting with them there. Share your site's link in your bio and your replies: the site and its AI-assistant tools take the order, the payment and the booking and put them in your panel and schedule, so nothing gets lost in a chat.</p></details>
-<details><summary>Can my customers use ChatGPT or Claude to order?</summary><p>They can add your business to ChatGPT or Claude and ask about your products, prices and free times. To book or pay, the assistant sends them to the right page of your site.</p></details>
-<details><summary>What if the assistant makes a mistake?</summary><p>Changes always go to a private preview first, and only you can publish. If something slips through, roll back to an earlier version from your panel; live data is backed up before every publish.</p></details>
-<details><summary>Do I need Stripe?</summary><p>For a shop, yes: card payments go straight to your own Stripe account, and Renoxium takes {{.Fee}}% of each. A shop paid only in cash or by bank transfer needs no Stripe and is a work app, AED {{.WorkPrice}} a month.</p></details>
-<details><summary>Can I use my own domain?</summary><p>Yes, for shops and work apps, for example www.yourshop.ae. A free simple site lives at yourname.renoxium.app.</p></details>
-<details><summary>Who owns the customers and orders?</summary><p>You do. Download everything your site holds at any time, or delete your account and all of its data.</p></details>
-</div></div></section>
+<p class="more" data-r><a class="btn line" href="/pricing">See full pricing</a></p></div></section>
 
 <section class="block end" aria-labelledby="end-h"><div class="wrap" data-r>
-<h2 id="end-h">Try a demo before you sign up</h2><p class="sub">Book a haircut, order a perfume or ask for a quote on a demo, then open the owner's admin panel to see what you would get.</p>
+<h2 id="end-h">Try a demo before you sign up</h2><p class="sub">Order, book or ask for a quote, then see the owner's panel.</p>
 <div class="cta"><a class="btn" href="/templates">Try a demo</a><a class="btn line" href="/signup">Create your account</a></div></div></section>
 </main>
 {{template "footer" .Legal}}
@@ -373,10 +302,11 @@ background:radial-gradient(closest-side,color-mix(in srgb,var(--gold) 15%,transp
 @media(max-width:760px){.sign{grid-template-columns:1fr;row-gap:20px}.sign .rule{height:2px;width:56px;justify-self:end}}
 .how-it{font-size:19px;line-height:1.55;color:var(--slate);max-width:40em;margin:clamp(28px,4vw,44px) 0 28px}
 .ways{display:grid;gap:64px;margin-top:clamp(64px,8vw,104px)}
+.does{list-style:none;padding:0;margin:32px 0 0;display:grid;gap:14px}@media(min-width:640px){.does{grid-template-columns:1fr 1fr}}@media(min-width:960px){.does{grid-template-columns:repeat(3,1fr)}}.does li{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:14px;background:var(--mist)}.does svg{flex:none;width:40px;height:40px;padding:8px;border-radius:10px;background:var(--paper);fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.does h3{margin:0 0 2px;font-size:18px;font-weight:600;line-height:1.3}.does p{margin:0;color:var(--slate);font-size:16px}.demos .ways{margin-top:40px}.more{margin:32px 0 0}.page-head{padding-bottom:clamp(32px,4vw,48px)}.page-head+.block{padding-top:clamp(32px,4vw,56px)}.page-head h1{max-width:18em}.way h3{font-size:24px;margin:28px 0 6px}
 @media(min-width:760px){.ways{grid-template-columns:repeat(2,1fr);gap:56px 48px}}
 .way .shot{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:14px;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
 @media(hover:hover){.way:hover .shot{transform:translateY(-6px)}}
-.way h2{font-size:26px;margin:32px 0 8px}
+
 .way p{margin:0;color:var(--slate);max-width:28em}
 .way ul{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
 .also{margin:64px 0 0;color:var(--slate);border-top:1px solid var(--line);padding-top:24px}
@@ -426,12 +356,6 @@ background:radial-gradient(closest-side,color-mix(in srgb,var(--gold) 15%,transp
 .panel-head h3{font-size:clamp(24px,2.4vw,30px);letter-spacing:-.02em}
 .panel-shot{margin:40px 0 0}.panel-shot img{border-radius:12px;border:1px solid var(--line);width:100%;box-shadow:var(--shot-shadow)}
 .panel-shot figcaption{font-size:15px;color:var(--slate);margin-top:12px;max-width:48em}
-.after{list-style:none;padding:0;margin:56px 0 0;display:grid;gap:24px;counter-reset:a}
-@media(min-width:700px){.after{grid-template-columns:1fr 1fr}}@media(min-width:1000px){.after{grid-template-columns:repeat(4,1fr);gap:32px}}
-.after li{counter-increment:a;border-top:1px solid var(--ink);padding-top:14px}
-.after li::before{content:counter(a);display:block;font-size:14px;font-weight:600;color:var(--slate);margin-bottom:6px}
-.after h4{margin:0 0 4px;font-size:18px;font-weight:600;line-height:1.3}.after p{margin:0;color:var(--slate);font-size:16px}
-.after-h{margin:64px 0 0;font-size:22px}
 .tabs{display:none;gap:8px;margin-top:32px;overflow-x:auto;padding:4px 20px 6px;margin-inline:-20px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
 .tabbed .tabs{display:flex}
 .tabs button{flex:none;font:inherit;font-size:16px;font-weight:500;min-height:44px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--slate);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
@@ -464,25 +388,6 @@ background:radial-gradient(closest-side,color-mix(in srgb,var(--gold) 15%,transp
 .wkprice{margin:28px 0 0;padding:20px 24px;border-inline-start:3px solid var(--gold);background:var(--mist);border-radius:4px 12px 12px 4px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
 [dir=rtl] .wkprice{border-radius:12px 4px 4px 12px}
 .wkprice p{margin:0;max-width:44em;color:var(--slate)}.wkprice strong{display:block;color:var(--ink);font-size:19px;font-weight:600;margin-bottom:2px}
-.groups{display:grid;gap:16px;margin-top:40px}@media(min-width:900px){.groups{grid-template-columns:1fr 1fr;gap:24px}}
-.group{border:1px solid var(--line);border-radius:12px;padding:28px;display:flex;flex-direction:column}
-.group h3{font-size:22px}
-.group dl{margin:20px 0 0}
-.group dl div{display:grid;grid-template-columns:minmax(120px,34%) 1fr;gap:4px 20px;padding:13px 0;border-top:1px solid var(--line)}
-@media(max-width:520px){.group dl div{grid-template-columns:1fr}}
-.group dt{font-weight:500}.group dd{margin:0;color:var(--slate)}
-.spec{margin:20px 0 4px;background:var(--mist);border-radius:8px;padding:16px 18px;font-size:15px;display:grid;gap:10px}
-.spec .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.spec .num{font-variant-numeric:tabular-nums;font-weight:500;margin-inline-start:auto;white-space:nowrap}
-.spec .tag{background:var(--paper)}
-.spec .lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.spec .lanes b{font-weight:500;font-size:13px;color:var(--slate)}
-.spec .lanes span{display:block;background:var(--paper);border-left:3px solid var(--gold);border-radius:3px 6px 6px 3px;padding:6px 8px;font-size:13px;line-height:1.3;margin-top:6px}
-.spec .lanes span.gap{visibility:hidden}
-.spec .bi{display:flex;justify-content:space-between;gap:12px;font-size:20px;font-weight:600;letter-spacing:-.01em}
-.spec .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.spec .flow i{flex:1;min-width:12px;height:1px;background:var(--slate);opacity:.5}
-.spec .dim{color:var(--slate)}
 .prices{display:grid;gap:16px;margin-top:40px}@media(min-width:900px){.prices{grid-template-columns:repeat(3,1fr);gap:24px}}
 .plan{padding:28px;border:2px solid transparent;border-radius:12px;display:flex;flex-direction:column}
 .plan.pick{border-color:var(--gold);background:var(--paper)}
@@ -538,8 +443,127 @@ if(t.hasAttribute("data-seq")){[].forEach.call(t.children,function(c,i){setTimeo
 if(first)t.classList.add("now");else t.style.setProperty("--i",Math.min(n++,5));t.classList.add("in")});first=false},{rootMargin:"0px 0px -8% 0px",threshold:.12});
 [].forEach.call(d.querySelectorAll("[data-r],[data-w],[data-seq]"),function(x){io.observe(x)})})()</script>{{end}}
 
-{{define "landing-ar"}}<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Renoxium: الطلبات والحجوزات والمدفوعات على موقعك</title><meta name="description" content="متجر إلكتروني وحجوزات وطلبات واتساب في الإمارات على موقعك الخاص، مع الدفع بالبطاقة. يُبنى بوصف نشاطك لـ ChatGPT أو Claude.">
+{{define "features"}}{{template "lhead" "Renoxium features: AI assistants, one panel, templates and work apps"}}{{template "landing-css"}}<link rel="alternate" hreflang="en" href="{{.Base}}/features"><link rel="alternate" hreflang="ar" href="{{.Base}}/ar/features">{{template "og" .Base}}</head><body>
+{{template "nav" "features"}}
+<main id="main">
+<section class="hero page-head" aria-labelledby="hero-h"><div class="wrap">
+<h1 id="hero-h">Everything Renoxium does</h1>
+<p class="how-it">Your website, your customers' AI assistants and WhatsApp, all in one panel.</p>
+<div class="cta"><a class="btn" href="/signup">Create your account</a><a class="btn line" href="/templates">Try a demo</a></div>
+</div></section>
+
+<section class="block band" aria-labelledby="ai-h"><div class="wrap">
+<div data-r><h2 id="ai-h">Your customers can ask their own AI assistant</h2>
+<p class="sub">Your site answers ChatGPT and Claude with your real prices and free times, and sends customers to book or pay.</p></div>
+<div class="relay">
+<figure class="chat" data-seq>
+<p class="me">Can I get a haircut at Lamsa Beauty Lounge tomorrow after 5?</p>
+<p class="used">Used Lamsa Beauty Lounge</p>
+<p class="reply">Yes. Tomorrow Layla is free at 17:30 and 18:15, and Priya at 19:00. A haircut and blow-dry takes an hour and costs AED 150; a AED 50 deposit holds your time. <u>Book with Layla at Lamsa</u></p>
+<figcaption>Example: a customer asks ChatGPT, then books on the salon's site.</figcaption></figure>
+<div class="lands" data-seq>
+<p class="lab">What reaches you a minute later</p>
+<div class="card"><span class="from">WhatsApp message to the owner</span><p>New booking: Haircut and blow-dry, tomorrow 18:15 with Layla. Sara A., deposit AED 50 paid by card.</p></div>
+<div class="card slot"><span class="t">18:15</span><span>Haircut and blow-dry</span><span class="tag">Confirmed</span><span class="who">Sara A. · Layla's lane in your calendar</span></div>
+<p class="fine">Same when she books from your site or your Instagram bio.</p>
+</div></div>
+</div></section>
+
+<section class="block" aria-labelledby="chan-h"><div class="wrap">
+<div data-r><h2 id="chan-h">One place behind every channel</h2>
+<p class="sub">Website, AI assistants or WhatsApp: every order lands in one panel.</p></div>
+<div class="chans">
+<article class="chan" data-r><h3>Your website</h3><dl><div><dt>Today</dt><dd>Customers order, book and pay.</dd></div></dl></article>
+<article class="chan" data-r><h3>Customers' AI assistants</h3><dl><div><dt>Today</dt><dd>They find your prices and free times.</dd></div><div class="next"><dt>Coming next</dt><dd>Booking inside the chat.</dd></div></dl></article>
+<article class="chan" data-r><h3>WhatsApp</h3><dl><div><dt>Today</dt><dd>Sign-in codes and order alerts.</dd></div><div class="next"><dt>Coming next</dt><dd>Ordering by chat on your number.</dd></div></dl></article>
+</div>
+<div class="join" data-w aria-hidden="true"><i></i><i></i><i></i><b></b><u></u></div>
+<div class="panel-head" data-r><h3 id="panel-h">Every order and booking in one panel</h3>
+<p class="sub">Change a price or a photo yourself, or ask your assistant.</p></div>
+<figure class="panel-shot" data-r><img src="{{.Calendar.Src}}" width="{{.Calendar.W}}" height="{{.Calendar.H}}" alt="{{.Calendar.Alt}}" loading="lazy">
+<figcaption>The salon demo's calendar. <a href="/templates/booking-uae/admin">Open the demo's panel</a> (read-only).</figcaption></figure>
+</div></section>
+
+<section class="block band" aria-labelledby="trade-h"><div class="wrap" id="trades">
+<div data-r><h2 id="trade-h">Made for your kind of business</h2>
+<p class="sub">Complete, working sites. Change the names, prices and photos.</p></div>
+<div class="tabs" role="tablist" aria-label="Kinds of business">{{range .Trades}}<button type="button" role="tab" id="tab-{{.ID}}" aria-controls="trade-{{.ID}}" aria-selected="false">{{.Tab}}</button>{{end}}</div>
+{{range .Trades}}<div class="trade" role="tabpanel" id="trade-{{.ID}}" aria-labelledby="tab-{{.ID}}">
+<img class="shot" src="{{.Screen.Src}}" width="{{.Screen.W}}" height="{{.Screen.H}}" alt="{{.Screen.Alt}}" loading="lazy">
+<div><h3>{{.Tab}}</h3><div class="cols">
+<div><h4>Your customers</h4><ul>{{range .Customers}}<li>{{.}}</li>{{end}}</ul></div>
+<div><h4>You</h4><ul>{{range .Owner}}<li>{{.}}</li>{{end}}</ul></div></div>
+<p class="go"><a href="{{.DemoURL}}">Try the demo as a customer</a><a href="{{.AdminURL}}">See the owner's panel</a></p></div>
+</div>{{end}}
+</div></section>
+
+<section class="block workapp" id="work" aria-labelledby="work-h"><div class="wrap">
+<div data-r><h2 id="work-h">Not selling online? Run your work on it</h2>
+<p class="sub">Clinic queue, staff attendance, customer list, members' portal.</p></div>
+<ul class="uses">
+<li data-r><h3>Clinic queue</h3><p>Patients take a number and see their turn.</p></li>
+<li data-r><h3>Staff attendance</h3><p>Check in and out by phone; hours per month.</p></li>
+<li data-r><h3>Customer list</h3><p>Customers and follow-ups, with reminders.</p></li>
+<li data-r><h3>Members' portal</h3><p>Members see their plan, renewal and notices.</p></li>
+</ul>
+<div class="wkprice" data-r><p><strong>A work app: AED {{.WorkPrice}} a month per app, {{.WorkUsers}} staff included.</strong> Each extra: AED {{.SeatPrice}} a month. No fee on payments.</p><a class="btn line" href="/templates#clinic-queue-uae">Try the clinic queue</a></div>
+</div></section>
+
+{{template "page-end" "en"}}
+</main>
+{{template "footer" .Legal}}
+{{template "landing-js"}}
+</body></html>{{end}}
+
+{{define "pricing"}}{{template "lhead" "Renoxium pricing: no credits, pay by what each app does"}}{{template "landing-css"}}<link rel="alternate" hreflang="en" href="{{.Base}}/pricing"><link rel="alternate" hreflang="ar" href="{{.Base}}/ar/pricing">{{template "og" .Base}}</head><body>
+{{template "nav" "pricing"}}
+<main id="main">
+<section class="hero page-head" aria-labelledby="hero-h"><div class="wrap">
+<h1 id="hero-h">Pricing</h1>
+<p class="how-it">Pay by what each app does. No credits, no limit on changes.</p>
+</div></section>
+
+<section class="block band" id="plans" aria-label="Plans"><div class="wrap">
+<p class="nocredit" data-r><strong>No credits. No limit on changes.</strong> Change it as often as you like.</p>
+<ul class="never" data-r><li><strong>Never paused for credits.</strong> Nothing to run out.</li>
+<li><strong>Public from day one.</strong> Anyone can open your site.</li>
+<li><strong>No Renoxium branding.</strong> Your name only.</li></ul>
+<div class="prices" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))">
+<div class="plan" data-r><h3>Simple site</h3><p class="for">A profile, a menu or a portfolio</p><p class="amount">Free</p><ul><li>Pages and photos</li><li>At yourname.renoxium.app</li><li>No orders or payments</li></ul><a class="btn line" href="/signup">Create your account</a></div>
+<div class="plan pick" data-r><h3>Shop</h3><p class="for">Takes payments from customers</p><p class="amount">AED 0 <span>+ {{.Fee}}% of card payments</span></p><ul><li>Orders, bookings and an admin panel</li><li>On AED 1,000 of card sales Renoxium takes AED {{.FeeOn1k}}</li><li>Your own web address, {{.ShopStaff}} staff</li></ul><a class="btn" href="/signup">Create your account</a></div>
+<div class="plan" data-r><h3>Work app</h3><p class="for">Customer list, queue, attendance, portal</p><p class="amount">AED {{.WorkPrice}} <span>an app, a month</span></p><ul><li>No payments from customers</li><li>Or a shop paid only in cash</li><li>Your own web address, {{.WorkUsers}} staff; each extra AED {{.SeatPrice}} a month</li></ul><a class="btn line" href="/signup">Create your account</a></div>
+<div class="plan" data-r><h3>Larger businesses</h3><p class="for">Many staff, branches or brands</p><p class="amount">By agreement</p><ul><li>A price agreed with Renoxium</li><li>Higher limits where you need them</li></ul><a class="btn line" href="/support">Contact Renoxium</a></div>
+</div>
+<p class="note" id="app-limit"><strong>Up to 3 apps on a free account; save a card for up to 50. Saving a card charges nothing.</strong></p>
+<p class="note">Stripe charges its own small fee on card payments. Claude's free plan is enough.</p></div></section>
+
+<section class="block" aria-labelledby="faq-h"><div class="wrap"><h2 id="faq-h" data-r>Questions owners ask</h2><div class="faq" data-r>
+<details><summary>Do I need to know anything technical?</summary><p>No. You describe your business in your own words, in English or Arabic. The assistant does the building and testing, and you check a private copy of your site before it goes live.</p></details>
+<details><summary>Which AI assistant do I need?</summary><p>ChatGPT or Claude, with your own account. Claude's free plan is enough: it lets you add one connector, and that can be Renoxium. In ChatGPT, adding Renoxium by its address needs developer mode, which ChatGPT has on its paid plans. You add Renoxium once; the <a href="/connect">connect page</a> shows the steps.</p></details>
+<details><summary>How many apps can I have?</summary><p>Up to 3 on a free account. Save a card on your Plan and billing page for up to 50: saving a card charges nothing, and each app is still paid for as Pricing shows. If you remove the card later, your apps keep running; you just cannot add a new one beyond 3.</p></details>
+<details><summary>Are there credits, or a limit on changes?</summary><p>No. Renoxium has no credits. Ask your assistant to build, change and test your site as often as you like, on every plan. What you pay depends on what each app does: see Pricing.</p></details>
+<details><summary>I already talk to customers on WhatsApp and Instagram. Where does the site fit?</summary><p>Keep chatting with them there. Share your site's link in your bio and your replies: the site and its AI-assistant tools take the order, the payment and the booking and put them in your panel and schedule, so nothing gets lost in a chat.</p></details>
+<details><summary>Can my customers use ChatGPT or Claude to order?</summary><p>They can add your business to ChatGPT or Claude and ask about your products, prices and free times. To book or pay, the assistant sends them to the right page of your site.</p></details>
+<details><summary>What if the assistant makes a mistake?</summary><p>Changes always go to a private preview first, and only you can publish. If something slips through, roll back to an earlier version from your panel; live data is backed up before every publish.</p></details>
+<details><summary>Do I need Stripe?</summary><p>For a shop, yes: card payments go straight to your own Stripe account, and Renoxium takes {{.Fee}}% of each. A shop paid only in cash or by bank transfer needs no Stripe and is a work app, AED {{.WorkPrice}} a month.</p></details>
+<details><summary>Can I use my own domain?</summary><p>Yes, for shops and work apps, for example www.yourshop.ae. A free simple site lives at yourname.renoxium.app.</p></details>
+<details><summary>Who owns the customers and orders?</summary><p>You do. Download everything your site holds at any time, or delete your account and all of its data.</p></details>
+</div></div></section>
+
+{{template "page-end" "en"}}
+</main>
+{{template "footer" .Legal}}
+{{template "landing-js"}}
+</body></html>{{end}}
+
+{{define "page-end"}}{{if eq . "ar"}}<section class="block end" aria-labelledby="end-h"><div class="wrap" data-r>
+<h2 id="end-h">جرّب نسخة تجريبية قبل التسجيل</h2><p class="sub">اطلب أو احجز أو اطلب عرض سعر، ثم شاهد لوحة صاحب النشاط.</p>
+<div class="cta"><a class="btn" href="/templates">جرّب نسخة تجريبية</a><a class="btn line" href="/signup">أنشئ حسابك</a></div></div></section>{{else}}<section class="block end" aria-labelledby="end-h"><div class="wrap" data-r>
+<h2 id="end-h">Try a demo before you sign up</h2><p class="sub">Order, book or ask for a quote, then see the owner's panel.</p>
+<div class="cta"><a class="btn" href="/templates">Try a demo</a><a class="btn line" href="/signup">Create your account</a></div></div></section>{{end}}{{end}}
+
+{{define "arhead"}}<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title><meta name="description" content="متجر إلكتروني وحجوزات وطلبات واتساب في الإمارات على موقعك الخاص، مع الدفع بالبطاقة. يُبنى بوصف نشاطك لـ ChatGPT أو Claude.">
 {{template "lcommon"}}{{template "landing-css"}}<style>
 h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 .sign .en{font-size:.82em;line-height:1.15;text-align:left;font-weight:600}
@@ -555,79 +579,112 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 .tabbed .trade h3{left:auto;right:-9999px}
 .amount{font-size:36px}
 </style>
-<link rel="alternate" hreflang="en" href="{{.Base}}/"><link rel="alternate" hreflang="ar" href="{{.Base}}/ar"><link rel="alternate" hreflang="x-default" href="{{.Base}}/">
+<link rel="alternate" hreflang="en" href="{{.Base}}{{.Path}}"><link rel="alternate" hreflang="ar" href="{{.Base}}{{.ARPath}}"><link rel="alternate" hreflang="x-default" href="{{.Base}}{{.Path}}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Renoxium"><meta property="og:locale" content="ar_AE"><meta property="og:locale:alternate" content="en_AE"><meta property="og:title" content="Renoxium: الطلبات والحجوزات والمدفوعات على موقعك">
 <meta property="og:description" content="متجر إلكتروني وحجوزات وطلبات واتساب في الإمارات على موقعك الخاص، مع الدفع بالبطاقة. يُبنى بوصف نشاطك لـ ChatGPT أو Claude.">
 <meta property="og:image" content="{{.Base}}/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Renoxium: الطلبات والحجوزات والمدفوعات على موقعك"><meta name="twitter:description" content="متجر إلكتروني وحجوزات وطلبات واتساب في الإمارات على موقعك الخاص، مع الدفع بالبطاقة. يُبنى بوصف نشاطك لـ ChatGPT أو Claude."><meta name="twitter:image" content="{{.Base}}/og-image.png"></head><body>
 <a class="skip" href="#main">انتقل إلى المحتوى</a><header class="wrap"><nav class="top" aria-label="القائمة الرئيسية"><a class="logo" href="/ar" aria-label="الصفحة الرئيسية لـ Renoxium" dir="ltr">{{template "brandlogo"}}</a><div class="links">
-<a class="wide" href="/templates">القوالب</a><a class="wide" href="#pricing">الأسعار</a><a class="wide" href="/connect">الربط</a><a href="/" lang="en" dir="ltr">English</a><a href="/login">تسجيل الدخول</a><a class="btn sm" href="/signup">إنشاء حساب</a></div></nav></header>
-<main id="main">
+<a class="wide" href="/templates">القوالب</a><a class="wide" href="/ar/features"{{if eq .Page "features"}} aria-current="page"{{end}}>المزايا</a><a class="wide" href="/ar/pricing"{{if eq .Page "pricing"}} aria-current="page"{{end}}>الأسعار</a><a class="wide" href="/connect">الربط</a><a href="{{.Path}}" lang="en" dir="ltr">English</a><a href="/login">تسجيل الدخول</a><a class="btn sm" href="/signup">إنشاء حساب</a></div></nav></header>
+{{end}}
+
+{{define "arfoot"}}<div class="wrap"><footer class="site"><span>© {{.Legal.Company}}</span><div class="links"><a href="/templates">القوالب</a><a href="/ar/features">المزايا</a><a href="/ar/pricing">الأسعار</a><a href="/connect">الربط</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a><a href="/support">الدعم</a><a href="/abuse">الإبلاغ عن موقع</a><a href="/" lang="en" dir="ltr">English</a><a href="/login">تسجيل الدخول</a></div>{{template "contact" .Legal}}</footer></div>
+{{template "landing-js"}}
+{{end}}
+
+{{define "landing-ar"}}{{template "arhead" .}}<main id="main">
 <section class="hero" aria-labelledby="hero-h"><div class="wrap">
-<div class="sign"><h1 id="hero-h" class="ar">يدفع لك عميلك أولاً، ثم تدفع لنا.</h1><span class="rule" aria-hidden="true"></span><p class="en" lang="en" dir="ltr">You get paid first. Then we do.</p></div>
-<p class="how-it">أخبر ChatGPT أو Claude عن نشاطك، ويصنع لك Renoxium متجرك أو موقع حجوزاتك. يطلب العملاء ويحجزون ويدفعون عليه، وتصلك رسالة واتساب عن كل طلب.</p>
-<p class="paidfirst">لا رسوم شهرية على المتجر: يأخذ Renoxium نسبة {{.Fee}}% فقط عندما يدفع لك العميل بالبطاقة. والدفع عند الاستلام بلا أي رسوم، ولا توجد أرصدة لتشتريها.</p>
+<div class="sign"><h1 id="hero-h" class="ar">عملك على الإنترنت، من البداية إلى النهاية، بمحادثة واحدة.</h1><span class="rule" aria-hidden="true"></span><p class="en" lang="en" dir="ltr">Your online business, end to end, from one chat.</p></div>
+<p class="how-it">أخبر ChatGPT أو Claude بما تبيعه. يبني Renoxium موقعك، ويستقبل الطلبات والمدفوعات، ويرسل لك رسالة واتساب عن كل طلب.</p>
+<p class="paidfirst"><strong>يدفع لك عميلك أولاً، ثم تدفع لنا.</strong> لا رسوم شهرية على المتجر: {{.Fee}}% من مدفوعات البطاقة فقط. بلا أرصدة.</p>
 <div class="cta"><a class="btn" href="/signup">أنشئ حسابك</a><a class="btn line" href="/templates">جرّب نسخة تجريبية</a></div>
+</div></section>
+
+<section class="block" aria-labelledby="does-h"><div class="wrap">
+<div data-r><h2 id="does-h">ما يقدمه Renoxium لنشاطك</h2></div>
+<ul class="does"><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg><div><h3>موقع بالمحادثة</h3><p>صِفه، فيُبنى ويُختبر لك.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><div><h3>عنوانك الخاص</h3><p>يظهر على <span dir="ltr">www.yourshop.ae</span> عندما تضغط «نشر».</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg><div><h3>المدفوعات</h3><p>بالبطاقة مباشرة إلى حسابك، أو نقداً عند الاستلام.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><div><h3>الحجوزات</h3><p>يختار العميل موعداً، فيظهر في تقويمك.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg><div><h3>عروض الأسعار</h3><p>يطلب العميل عرضاً ويقبله ويدفع عربوناً.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg><div><h3>تتبع التوصيل</h3><p>يتابع العميل المندوب على الخريطة.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><div><h3>تنبيهات واتساب</h3><p>رسالة عن كل طلب وحجز.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 7h4M10 11h4M10 15h2"/></svg><div><h3>لوحة التحكم</h3><p>الطلبات والمنتجات والأسعار على هاتفك.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M9 4v2c0 5-3 9-5 10M7 10c1 3 4 5 7 6"/><path d="M14 20l4-9 4 9M15.5 17h5"/></svg><div><h3>العربية والدرهم والضريبة</h3><p>بالعربية والإنجليزية، بالدرهم، مع فواتير ضريبية.</p></div></li></ul>
+<p class="more" data-r><a class="btn line" href="/ar/features">شاهد كل ما يقدمه</a></p>
+</div></section>
+
+<section class="block band demos" aria-labelledby="demo-h"><div class="wrap">
+<div data-r><h2 id="demo-h">شاهده يعمل</h2><p class="sub">جرّب نسخة تجريبية كعميل، ثم افتح لوحة صاحب النشاط.</p></div>
 <div class="ways">{{range .Paths}}<section class="way" id="{{.ID}}" aria-labelledby="{{.ID}}-h" data-r>
-<img class="shot" src="{{.Screen.Src}}" width="{{.Screen.W}}" height="{{.Screen.H}}" alt="{{.Screen.Alt}}">
-<h2 id="{{.ID}}-h">{{.Title}}</h2><p>{{.Text}}</p>
+<img class="shot" src="{{.Screen.Src}}" width="{{.Screen.W}}" height="{{.Screen.H}}" alt="{{.Screen.Alt}}" loading="lazy">
+<h3 id="{{.ID}}-h">{{.Title}}</h3><p>{{.Text}}</p>
 <ul>{{range .Demos}}<li><a href="{{.URL}}">{{.Label}}</a></li>{{end}}</ul></section>{{end}}</div>
-<p class="also">هل لديك توصيل أيضاً؟ <a href="/templates#delivery-tracking">التتبع المباشر للتوصيل</a> يتيح للعملاء متابعة المندوب على الخريطة. أو <a href="/templates">شاهد كل القوالب</a> مع لوحة تحكم صاحب النشاط.</p>
+<p class="also"><a href="/templates">شاهد كل القوالب</a> · <a href="/templates#delivery-tracking">تجربة تتبع التوصيل المباشر</a></p>
 </div></section>
 
 <section class="block" aria-labelledby="how-h"><div class="wrap split">
-<div data-r><h2 id="how-h">كيف يعمل</h2><p class="sub">أنت تصف، والمساعد يبني، وأنت تقرر ما يُنشر.</p>
+<div data-r><h2 id="how-h">كيف يعمل</h2><p class="sub">أنت تصف، وهو يبني، وأنت تقرر ما يُنشر.</p>
 <ol class="steps" data-w>
-<li><div><h3>اربط Renoxium</h3><p>أضف Renoxium إلى ChatGPT أو Claude مرة واحدة وسجّل الدخول. <a href="/connect">صفحة الربط</a> تشرح الخطوات.</p></div></li>
-<li><div><h3>صِف نشاطك</h3><p>اسمك، وما تبيعه أو تحجزه، والأسعار، ومناطق التوصيل أو ساعات العمل، بالعربية أو الإنجليزية. يبني المساعد الموقع ويختبر كل صفحة.</p></div></li>
-<li><div><h3>راجع موقعك ثم أطلقه</h3><p>افتح نسخة خاصة من موقعك على هاتفك، لا يراها أحد غيرك. عندما يعجبك اضغط «نشر» فيصبح متاحاً للجميع. ولقبول البطاقات اربط Stripe، خدمة الدفع بالبطاقة.</p></div></li>
+<li><div><h3>اربط Renoxium</h3><p>أضفه إلى ChatGPT أو Claude مرة واحدة. <a href="/connect">إليك الطريقة</a>.</p></div></li>
+<li><div><h3>صِف نشاطك</h3><p>ما تبيعه وأسعارك، بالعربية أو الإنجليزية.</p></div></li>
+<li><div><h3>راجع موقعك ثم أطلقه</h3><p>شاهد نسخة خاصة على هاتفك، واضغط «نشر» عندما يعجبك.</p></div></li>
 </ol></div>
 <figure class="rec"><video poster="{{.Rec.Poster}}" width="540" height="720" autoplay muted loop playsinline preload="none" data-rec="{{.Rec.Describe}} 1 {{.Rec.Change}} 1 {{.Rec.Publish}} 2 {{.Rec.Connect}} 0" aria-label="تسجيل شاشة: رسالة واحدة إلى ChatGPT تبني موقع حجوزات لصالون عبر Renoxium، ثم تعديل بالمحادثة، ثم النشر"></video>
-<figcaption>تسجيل حقيقي لـ ChatGPT (الخطة المجانية) بعد ربط Renoxium، يبني موقعاً تجريبياً لصالون. واجهة ChatGPT بالإنجليزية، ووقت الانتظار مُسرَّع ومُعلَّم.</figcaption></figure>
+<figcaption>تسجيل حقيقي لـ ChatGPT (الخطة المجانية) بعد ربط Renoxium. واجهة ChatGPT بالإنجليزية، والانتظار مُسرَّع.</figcaption></figure>
+</div></section>
+
+<section class="block band" id="pricing" aria-labelledby="pricing-h"><div class="wrap">
+<div data-r><h2 id="pricing-h">أسعار بسيطة</h2><p class="sub">بلا أرصدة. بلا حد للتعديلات.</p></div>
+<div class="prices" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))">
+<div class="plan" data-r><h3>موقع بسيط</h3><p class="for">صفحات وصور</p><p class="amount">مجاناً</p></div>
+<div class="plan pick" data-r><h3>متجر</h3><p class="for">يدفع لك عميلك أولاً، ثم تدفع لنا.</p><p class="amount">0 درهم <span>+ {{.Fee}}% من مدفوعات البطاقة</span></p></div>
+<div class="plan" data-r><h3>تطبيق عمل</h3><p class="for">لتطبيقات لا تستقبل مدفوعات</p><p class="amount">{{.WorkPrice}} درهماً <span>شهرياً</span></p></div>
+</div>
+<p class="more" data-r><a class="btn line" href="/ar/pricing">شاهد كل الأسعار</a></p></div></section>
+
+<section class="block end" aria-labelledby="end-h"><div class="wrap" data-r>
+<h2 id="end-h">جرّب نسخة تجريبية قبل التسجيل</h2><p class="sub">اطلب أو احجز أو اطلب عرض سعر، ثم شاهد لوحة صاحب النشاط.</p>
+<div class="cta"><a class="btn" href="/templates">جرّب نسخة تجريبية</a><a class="btn line" href="/signup">أنشئ حسابك</a></div>
+<p class="note">صفحات إنشاء الحساب والقوالب والربط ولوحة التحكم متاحة بالإنجليزية حالياً. أما المواقع التي تبنيها فتعمل بالعربية والإنجليزية.</p></div></section>
+</main>
+{{template "arfoot" .}}
+</body></html>{{end}}
+
+{{define "features-ar"}}{{template "arhead" .}}<main id="main">
+<section class="hero page-head" aria-labelledby="hero-h"><div class="wrap">
+<h1 id="hero-h">كل ما يقدمه Renoxium</h1>
+<p class="how-it">موقعك ومساعدو الذكاء الاصطناعي لدى عملائك وواتساب، في لوحة واحدة.</p>
+<div class="cta"><a class="btn" href="/signup">أنشئ حسابك</a><a class="btn line" href="/templates">جرّب نسخة تجريبية</a></div>
 </div></section>
 
 <section class="block band" aria-labelledby="ai-h"><div class="wrap">
 <div data-r><h2 id="ai-h">عملاؤك يستطيعون سؤال مساعدهم الذكي</h2>
-<p class="sub">كل موقع على Renoxium يجيب ChatGPT و Claude بأسعارك ومخزونك وأوقاتك المتاحة الفعلية. يوجّه المساعد العميل إلى الصفحة المناسبة للحجز أو الدفع، ويصلك الحجز كأي حجز آخر.</p></div>
+<p class="sub">يجيب موقعك ChatGPT و Claude بأسعارك وأوقاتك المتاحة الفعلية، ويوجّه العملاء للحجز أو الدفع.</p></div>
 <div class="relay">
 <figure class="chat" data-seq>
 <p class="me">هل أستطيع حجز قص شعر في لمسة بيوتي لاونج غداً بعد الخامسة؟</p>
 <p class="used">تم استخدام لمسة بيوتي لاونج</p>
 <p class="reply">نعم. ليلى متاحة غداً الساعة 17:30 و18:15، وبريا الساعة 19:00. قص الشعر مع السشوار يستغرق ساعة وسعره 150 درهماً، وعربون 50 درهماً يحجز موعدك. <u>احجزي مع ليلى في لمسة</u></p>
-<figcaption>مثال: عميلة في ChatGPT أضافت الصالون. تفتح الرابط وتختار 18:15 وتدفع العربون على موقع الصالون.</figcaption></figure>
+<figcaption>مثال: عميلة تسأل ChatGPT، ثم تحجز على موقع الصالون.</figcaption></figure>
 <div class="lands" data-seq>
 <p class="lab">ما يصلك بعد دقيقة</p>
 <div class="card"><span class="from">رسالة واتساب إلى صاحب النشاط</span><p>حجز جديد: قص شعر مع سشوار، غداً 18:15 مع ليلى. سارة أ.، دُفع عربون 50 درهماً بالبطاقة.</p></div>
 <div class="card slot"><span class="t">18:15</span><span>قص شعر مع سشوار</span><span class="tag">مؤكد</span><span class="who">سارة أ. · عمود ليلى في تقويمك</span></div>
-<p class="fine">يحدث الشيء نفسه عندما تحجز من الصفحة الرئيسية لموقعك أو من رابط في حسابك على إنستغرام.</p>
+<p class="fine">وكذلك عندما تحجز من موقعك أو من رابط إنستغرام.</p>
 </div></div>
 </div></section>
 
 <section class="block" aria-labelledby="chan-h"><div class="wrap">
 <div data-r><h2 id="chan-h">مكان واحد خلف كل قناة</h2>
-<p class="sub">يصل إليك العملاء بأكثر من طريقة. ما يطلبونه ويحجزونه ينتهي في اللوحة نفسها، أياً كانت الطريقة.</p></div>
+<p class="sub">من موقعك أو مساعدي الذكاء الاصطناعي أو واتساب: كل طلب يصل إلى لوحة واحدة.</p></div>
 <div class="chans">
-<article class="chan" data-r><h3>موقعك</h3><dl><div><dt>اليوم</dt><dd>يتصفح العملاء ويطلبون ويحجزون ويدفعون، بالبطاقة أو نقداً عند الاستلام.</dd></div></dl></article>
-<article class="chan" data-r><h3>مساعدو الذكاء الاصطناعي لدى العملاء</h3><dl><div><dt>اليوم</dt><dd>يقرأ ChatGPT و Claude منتجاتك وأسعارك وأوقاتك المتاحة، ويوجّهان العميل إلى صفحة الحجز أو الدفع.</dd></div><div class="next"><dt>قريباً</dt><dd>الحجز والدفع دون مغادرة المحادثة.</dd></div></dl></article>
-<article class="chan" data-r><h3>واتساب</h3><dl><div><dt>اليوم</dt><dd>يسجّل العملاء الدخول برمز يصلهم على واتساب، وتصلك رسالة واتساب عن كل طلب.</dd></div><div class="next"><dt>قريباً</dt><dd>يطلب العملاء ويحجزون بمحادثة رقم واتساب الخاص بنشاطك.</dd></div></dl></article>
+<article class="chan" data-r><h3>موقعك</h3><dl><div><dt>اليوم</dt><dd>يطلب العملاء ويحجزون ويدفعون.</dd></div></dl></article>
+<article class="chan" data-r><h3>مساعدو الذكاء الاصطناعي لدى العملاء</h3><dl><div><dt>اليوم</dt><dd>يعرفون أسعارك وأوقاتك المتاحة.</dd></div><div class="next"><dt>قريباً</dt><dd>الحجز داخل المحادثة.</dd></div></dl></article>
+<article class="chan" data-r><h3>واتساب</h3><dl><div><dt>اليوم</dt><dd>رموز الدخول وتنبيهات الطلبات.</dd></div><div class="next"><dt>قريباً</dt><dd>الطلب بالمحادثة على رقمك.</dd></div></dl></article>
 </div>
 <div class="join" data-w aria-hidden="true"><i></i><i></i><i></i><b></b><u></u></div>
 <div class="panel-head" data-r><h3 id="panel-h">كل طلب وحجز في لوحة واحدة</h3>
-<p class="sub">يأتي موقعك مع لوحة تحكم مبنية من بياناتك. غيّر سعراً أو صورة بنفسك، من هاتفك أو حاسوبك، أو اطلب ذلك من مساعدك.</p></div>
+<p class="sub">غيّر سعراً أو صورة بنفسك، أو اطلب ذلك من مساعدك.</p></div>
 <figure class="panel-shot" data-r><img src="{{.Calendar.Src}}" width="{{.Calendar.W}}" height="{{.Calendar.H}}" alt="{{.Calendar.Alt}}" loading="lazy">
-<figcaption>تقويم الحجوزات في تجربة الصالون، عمود لكل مصففة. <a href="/templates/booking-uae/admin">افتح لوحة التحكم التجريبية</a>؛ وهي للقراءة فقط وبالإنجليزية.</figcaption></figure>
-<h3 class="after-h" data-r>بعد وصول طلب أو حجز</h3>
-<ol class="after">
-<li data-r><h4>يصلك إشعار</h4><p>رسالة واتساب وبريد إلكتروني، فيهما اسم العميل وما طلبه.</p></li>
-<li data-r><h4>يظهر في لوحتك</h4><p>في قائمة الطلبات، أو في عمود المصففة أو الفريق أو الوكيل في التقويم.</p></li>
-<li data-r><h4>يصل العميلَ تأكيد</h4><p>تأكيد بالبريد الإلكتروني، وللحجوزات تذكير قبل الموعد بيوم.</p></li>
-<li data-r><h4>يمكنك تعديله</h4><p>انقل الموعد أو ألغِه أو استردّ المبلغ من اللوحة. يصل العميلَ بريد إلكتروني، ويعود مبلغ البطاقة فوراً.</p></li>
-</ol>
+<figcaption>تقويم تجربة الصالون. <a href="/templates/booking-uae/admin">افتح اللوحة التجريبية</a> (للقراءة فقط، بالإنجليزية).</figcaption></figure>
 </div></section>
 
 <section class="block band" aria-labelledby="trade-h"><div class="wrap" id="trades">
 <div data-r><h2 id="trade-h">مصمَّم لنوع نشاطك</h2>
-<p class="sub">كل قالب موقع كامل وجاهز للعمل. تغيّر الأسماء والأسعار والصور؛ أما قواعد الحجز والمدفوعات فجاهزة.</p></div>
+<p class="sub">مواقع كاملة جاهزة. غيّر الأسماء والأسعار والصور.</p></div>
 <div class="tabs" role="tablist" aria-label="أنواع الأنشطة">{{range .Trades}}<button type="button" role="tab" id="tab-{{.ID}}" aria-controls="trade-{{.ID}}" aria-selected="false">{{.Tab}}</button>{{end}}</div>
 {{range .Trades}}<div class="trade" role="tabpanel" id="trade-{{.ID}}" aria-labelledby="tab-{{.ID}}">
 <img class="shot" src="{{.Screen.Src}}" width="{{.Screen.W}}" height="{{.Screen.H}}" alt="{{.Screen.Alt}}" loading="lazy">
@@ -638,60 +695,43 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 </div>{{end}}
 </div></section>
 
-<section class="block" aria-labelledby="has-h"><div class="wrap">
-<div data-r><h2 id="has-h">ما يتضمنه كل متجر وكل تطبيق عمل</h2>
-<p class="sub">الموقع البسيط المجاني صفحات وصور فقط. أما المتجر وتطبيق العمل فيأتيان بكل ما يلي، والدفع بالبطاقة والعربون واسترداد مبالغ البطاقة خاصة بالمتجر.</p></div>
-<div class="groups">
-<section class="group" data-r><h3>عملاؤك</h3>
-<div class="spec" aria-hidden="true"><div class="row"><span>سارة أ. · رمز على واتساب</span><span class="tag">سجّلت الدخول</span></div><div class="row"><span class="dim">الطلب 208، الدفع عند الاستلام</span><span class="num dim">120.00 د.إ</span></div></div>
-<dl><div><dt>تسجيل دخول العملاء</dt><dd>بالبريد الإلكتروني أو برمز يصل على واتساب. يرى كل عميل طلباته أو حجوزاته أو سجلاته.</dd></div>
-<div><dt>النماذج والحجوزات</dt><dd>يحجز العملاء موعداً أو ينضمون إلى الطابور أو يرسلون نموذجاً، فيصل إلى لوحتك.</dd></div>
-<div><dt>نقداً أو بالتحويل</dt><dd>استلم المال عند التوصيل أو في المكان أو بتحويل بنكي. لا تحتاج إلى حساب للدفع بالبطاقة.</dd></div></dl></section>
-<section class="group" data-r><h3>إدارة اليوم</h3>
-<div class="spec" aria-hidden="true"><div class="lanes"><div><b>ليلى</b><span>10:00 صبغة</span><span>13:30 قص شعر</span></div><div><b>مريم</b><span class="gap">.</span><span>12:00 مانيكير</span></div><div><b>بريا</b><span>11:00 عناية بالبشرة</span><span>15:00 قص شعر</span></div></div></div>
-<dl><div><dt>لوحة التحكم</dt><dd>منتجاتك أو طلباتك أو حجوزاتك أو عملاؤك أو سجلاتك، من أي هاتف.</dd></div>
-<div><dt>التقويم</dt><dd>عرض يومي وأسبوعي، بعمود لكل مصففة أو فريق أو عنصر.</dd></div>
-<div><dt>صلاحيات الموظفين</dt><dd>يدخل كل موظف بحسابه دون أن يرى مدفوعاتك أو مستنداتك: {{.ShopStaff}} في المتجر، و{{.WorkUsers}} ضمن سعر تطبيق العمل.</dd></div>
-<div><dt>التنبيهات</dt><dd>كل طلب أو حجز أو تسجيل جديد على واتساب وبالبريد الإلكتروني، مع ملخص يومي.</dd></div></dl></section>
-<section class="group" data-r><h3>مصمَّم للإمارات</h3>
-<div class="spec" aria-hidden="true"><div class="bi"><span>250.00 د.إ</span><span lang="en" dir="ltr">AED 250.00</span></div><div class="row dim"><span>شامل ضريبة القيمة المضافة 5%</span><span lang="en" dir="ltr">Includes 5% VAT</span></div></div>
-<dl><div><dt>الدرهم مع ضريبة 5%</dt><dd>الأسعار بالدرهم، وفواتير ضريبية لما تبيعه بعد إضافة رقم التسجيل الضريبي.</dd></div>
-<div><dt>العربية والإنجليزية</dt><dd>تخطيط من اليمين إلى اليسار بالعربية، والتبديل بنقرة واحدة.</dd></div>
-<div><dt>عنوان موقعك الخاص</dt><dd><span dir="ltr">www.yourname.ae</span> بدلاً من عنوان على Renoxium.</dd></div></dl></section>
-<section class="group" data-r><h3>التحكم بيدك</h3>
-<div class="spec" aria-hidden="true"><div class="flow"><span class="tag">نسخة خاصة</span><i></i><span class="tag">تضغط «نشر»</span><i></i><span class="tag">الإصدار 12 منشور</span></div><div class="row dim"><span>نسخة احتياطية قبل النشر</span><span>العودة إلى الإصدار 11</span></div></div>
-<dl><div><dt>بلا أرصدة</dt><dd>عدّل موقعك بقدر ما تشاء. لا يُحسب شيء ولا يُدفع شيء عن كل طلب.</dd></div>
-<div><dt>تراجع قبل الإطلاق</dt><dd>لا يظهر شيء للناس حتى تضغط «نشر»، ويمكنك العودة إلى إصدار سابق.</dd></div>
-<div><dt>النسخ الاحتياطية</dt><dd>تُحفظ طلباتك وسجلاتك قبل إطلاق كل إصدار جديد.</dd></div>
-<div><dt>بياناتك</dt><dd>نزّل كل ما يحتويه موقعك في أي وقت، أو احذفه.</dd></div></dl></section>
-</div></div></section>
-
 <section class="block workapp" id="work" aria-labelledby="work-h"><div class="wrap">
 <div data-r><h2 id="work-h">لا تبيع عبر الإنترنت؟ أدِر عملك عليه</h2>
-<p class="sub">طابور انتظار لعيادة، أو تسجيل حضور الموظفين، أو نظام بسيط لإدارة العملاء، أو بوابة للأعضاء: صِفه لمساعدك بالطريقة نفسها، فيبني التطبيق على طريقة عملك.</p></div>
+<p class="sub">طابور العيادة، حضور الموظفين، إدارة العملاء، بوابة الأعضاء.</p></div>
 <ul class="uses">
-<li data-r><h3>طابور العيادة</h3><p>يأخذ المريض رقماً من هاتفه ويرى متى يحين دوره، ويستدعي موظف الاستقبال المريض التالي.</p></li>
-<li data-r><h3>حضور الموظفين</h3><p>يسجّل الموظفون حضورهم وانصرافهم من هواتفهم، وترى من حضر اليوم وساعات كل موظف خلال الشهر.</p></li>
-<li data-r><h3>إدارة العملاء</h3><p>كل عميل ومكالمة ومتابعة في قائمة واحدة، مع رسالة بريد إلكتروني عندما يحين موعد المتابعة.</p></li>
-<li data-r><h3>بوابة الأعضاء</h3><p>يسجّل الأعضاء الدخول ليروا عضويتهم وموعد تجديدها وإعلاناتك.</p></li>
+<li data-r><h3>طابور العيادة</h3><p>يأخذ المريض رقماً ويرى دوره.</p></li>
+<li data-r><h3>حضور الموظفين</h3><p>حضور وانصراف من الهاتف، وساعات كل شهر.</p></li>
+<li data-r><h3>إدارة العملاء</h3><p>العملاء والمتابعات، مع تذكير.</p></li>
+<li data-r><h3>بوابة الأعضاء</h3><p>يرى العضو خطته وموعد تجديده وإعلاناتك.</p></li>
 </ul>
-<div class="wkprice" data-r><p><strong>تطبيق عمل: {{.WorkPrice}} درهماً شهرياً لكل تطبيق، و{{.WorkUsers}} موظفين ضمن السعر.</strong> وكل موظف إضافي بـ {{.SeatPrice}} درهماً شهرياً. لا يُقتطع شيء مما يدفعه لك عملاؤك.</p><a class="btn line" href="/templates#clinic-queue-uae">جرّب طابور العيادة</a></div>
+<div class="wkprice" data-r><p><strong>تطبيق عمل: {{.WorkPrice}} درهماً شهرياً لكل تطبيق، و{{.WorkUsers}} موظفين ضمن السعر.</strong> وكل موظف إضافي بـ {{.SeatPrice}} درهماً شهرياً. بلا نسبة من المدفوعات.</p><a class="btn line" href="/templates#clinic-queue-uae">جرّب طابور العيادة</a></div>
 </div></section>
 
-<section class="block band" id="pricing" aria-labelledby="pricing-h"><div class="wrap">
-<div data-r><h2 id="pricing-h">الأسعار</h2><p class="sub">تدفع عن كل تطبيق بحسب ما يفعله: لا شيء للموقع البسيط، ونسبة من مدفوعات البطاقة للمتجر، وسعر شهري لتطبيق العمل.</p></div>
-<p class="nocredit" data-r><strong>بلا أرصدة. بلا حد للتعديلات.</strong> اطلب من مساعدك تعديلاً واحداً أو مئة تعديل في اليوم: Renoxium لا يعدّها ولا يحاسبك عليها. لا رسوم على أي طلب.</p>
-<ul class="never" data-r><li><strong>لا يتوقف بسبب الأرصدة.</strong> لا يوجد رصيد ينفد، فيبقى موقعك يعمل سواء عدّلته كل يوم أو لم تعدّله لأشهر.</li>
-<li><strong>متاح للجميع من اليوم الأول.</strong> انشر موقعك ويستطيع أي شخص فتحه، لا من تدعوهم فقط.</li>
-<li><strong>بلا علامة Renoxium.</strong> يحمل موقعك اسمك وحدك، في كل الخطط.</li></ul>
+{{template "page-end" "ar"}}
+</main>
+{{template "arfoot" .}}
+{{template "landing-js"}}
+</body></html>{{end}}
+
+{{define "pricing-ar"}}{{template "arhead" .}}<main id="main">
+<section class="hero page-head" aria-labelledby="hero-h"><div class="wrap">
+<h1 id="hero-h">الأسعار</h1>
+<p class="how-it">تدفع عن كل تطبيق بحسب ما يفعله. بلا أرصدة، وبلا حد للتعديلات.</p>
+</div></section>
+
+<section class="block band" id="plans" aria-label="الخطط"><div class="wrap">
+<p class="nocredit" data-r><strong>بلا أرصدة. بلا حد للتعديلات.</strong> عدّل بقدر ما تشاء.</p>
+<ul class="never" data-r><li><strong>لا يتوقف بسبب الأرصدة.</strong> لا شيء ينفد.</li>
+<li><strong>متاح للجميع من اليوم الأول.</strong> أي شخص يستطيع فتح موقعك.</li>
+<li><strong>بلا علامة Renoxium.</strong> اسمك فقط.</li></ul>
 <div class="prices" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))">
-<div class="plan" data-r><h3>موقع بسيط</h3><p class="for">تعريف بنشاطك أو قائمة طعام أو معرض أعمال</p><p class="amount">مجاناً</p><ul><li>صفحات وصور</li><li>على <span dir="ltr">yourname.renoxium.app</span></li><li>بلا طلبات أو مدفوعات أو تسجيل دخول للعملاء</li></ul><a class="btn line" href="/signup">أنشئ حسابك</a></div>
-<div class="plan pick" data-r><h3>متجر</h3><p class="for">تطبيق يتقاضى المال من عملائه</p><p class="amount">0 درهم <span>+ {{.Fee}}% من مدفوعات البطاقة</span></p><ul><li>طلبات وحجوزات ولوحة تحكم وتسجيل دخول للعملاء</li><li>عن كل 1,000 درهم مبيعات بالبطاقة يأخذ Renoxium {{.FeeOn1k}} درهماً، وبلا مبيعات بالبطاقة لا يأخذ شيئاً</li><li>عنوان موقعك الخاص، و{{.ShopStaff}} موظفين</li></ul><a class="btn" href="/signup">أنشئ حسابك</a></div>
-<div class="plan" data-r><h3>تطبيق عمل</h3><p class="for">إدارة العملاء أو طابور انتظار أو حضور الموظفين أو بوابة أعضاء</p><p class="amount">{{.WorkPrice}} درهماً <span>للتطبيق شهرياً</span></p><ul><li>لتطبيق لا يتقاضى المال من عملائه</li><li>وكذلك لمتجر يُدفع له نقداً أو بالتحويل فقط</li><li>عنوان موقعك الخاص، و{{.WorkUsers}} موظفين ضمن السعر، وكل موظف إضافي بـ {{.SeatPrice}} درهماً شهرياً</li></ul><a class="btn line" href="/signup">أنشئ حسابك</a></div>
+<div class="plan" data-r><h3>موقع بسيط</h3><p class="for">تعريف أو قائمة طعام أو معرض أعمال</p><p class="amount">مجاناً</p><ul><li>صفحات وصور</li><li>على <span dir="ltr">yourname.renoxium.app</span></li><li>بلا طلبات أو مدفوعات</li></ul><a class="btn line" href="/signup">أنشئ حسابك</a></div>
+<div class="plan pick" data-r><h3>متجر</h3><p class="for">يستقبل المدفوعات من العملاء</p><p class="amount">0 درهم <span>+ {{.Fee}}% من مدفوعات البطاقة</span></p><ul><li>طلبات وحجوزات ولوحة تحكم</li><li>عن كل 1,000 درهم مبيعات بالبطاقة يأخذ Renoxium {{.FeeOn1k}} درهماً</li><li>عنوان موقعك الخاص، و{{.ShopStaff}} موظفين</li></ul><a class="btn" href="/signup">أنشئ حسابك</a></div>
+<div class="plan" data-r><h3>تطبيق عمل</h3><p class="for">إدارة العملاء، طابور، حضور، بوابة</p><p class="amount">{{.WorkPrice}} درهماً <span>للتطبيق شهرياً</span></p><ul><li>بلا مدفوعات من العملاء</li><li>أو متجر يُدفع له نقداً فقط</li><li>عنوان موقعك الخاص، و{{.WorkUsers}} موظفين، والإضافي بـ {{.SeatPrice}} درهماً شهرياً</li></ul><a class="btn line" href="/signup">أنشئ حسابك</a></div>
 <div class="plan" data-r><h3>الأنشطة الأكبر</h3><p class="for">موظفون كثيرون أو فروع أو علامات تجارية</p><p class="amount">بالاتفاق</p><ul><li>سعر تتفق عليه مع Renoxium</li><li>حدود أعلى حيث تحتاجها</li></ul><a class="btn line" href="/support">تواصل مع Renoxium</a></div>
 </div>
 <p class="note" id="app-limit"><strong>حتى 3 تطبيقات في الحساب المجاني؛ احفظ بطاقة لتصل إلى 50. حفظ البطاقة لا يكلّفك شيئاً.</strong></p>
-<p class="note">تمر مدفوعات البطاقة عبر Stripe، التي تأخذ رسماً صغيراً خاصاً بها على كل دفعة. تبني بحسابك الخاص في ChatGPT أو Claude؛ والخطة المجانية في Claude تكفي.</p></div></section>
+<p class="note">تأخذ Stripe رسماً صغيراً على مدفوعات البطاقة. الخطة المجانية في Claude تكفي.</p></div></section>
 
 <section class="block" aria-labelledby="faq-h"><div class="wrap"><h2 id="faq-h" data-r>أسئلة يطرحها أصحاب الأنشطة</h2><div class="faq" data-r>
 <details><summary>هل أحتاج إلى معرفة تقنية؟</summary><p>لا. تصف نشاطك بكلماتك، بالعربية أو الإنجليزية. يتولى المساعد البناء والاختبار، وتراجع نسخة خاصة من موقعك قبل إطلاقه.</p></details>
@@ -706,14 +746,13 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <details><summary>من يملك بيانات العملاء والطلبات؟</summary><p>أنت. نزّل كل ما يحتويه موقعك في أي وقت، أو احذف حسابك وكل بياناته.</p></details>
 </div></div></section>
 
-<section class="block end" aria-labelledby="end-h"><div class="wrap" data-r>
-<h2 id="end-h">جرّب نسخة تجريبية قبل التسجيل</h2><p class="sub">احجز قص شعر، أو اطلب عطراً، أو اطلب عرض سعر في إحدى التجارب، ثم افتح لوحة تحكم صاحب النشاط لترى ما ستحصل عليه.</p>
-<div class="cta"><a class="btn" href="/templates">جرّب نسخة تجريبية</a><a class="btn line" href="/signup">أنشئ حسابك</a></div>
-<p class="note">صفحات إنشاء الحساب والقوالب والربط ولوحة التحكم متاحة بالإنجليزية حالياً. أما المواقع التي تبنيها فتعمل بالعربية والإنجليزية.</p></div></section>
+{{template "page-end" "ar"}}
 </main>
-<div class="wrap"><footer class="site"><span>© {{.Legal.Company}}</span><div class="links"><a href="/templates">القوالب</a><a href="/connect">الربط</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a><a href="/support">الدعم</a><a href="/abuse">الإبلاغ عن موقع</a><a href="/" lang="en" dir="ltr">English</a><a href="/login">تسجيل الدخول</a></div>{{template "contact" .Legal}}</footer></div>
+{{template "arfoot" .}}
 {{template "landing-js"}}
 </body></html>{{end}}
+
+
 
 {{define "gallery"}}{{template "lhead" "Templates | Renoxium"}}<style>
 .thead{display:flex;flex-wrap:wrap;gap:16px 24px;justify-content:space-between;align-items:flex-end;padding:clamp(28px,4vw,48px) 0 20px}

@@ -38,21 +38,29 @@ func TestSiteIsFound(t *testing.T) {
 		}
 	}
 
-	_, home := get("/")
-	m := regexp.MustCompile(`(?s)<script type="application/ld\+json">(.*?)</script>`).FindStringSubmatch(home)
-	if m == nil {
-		t.Fatal("the home page has no structured data")
+	ldTypes := func(path string) (string, map[string]map[string]any) {
+		t.Helper()
+		_, page := get(path)
+		m := regexp.MustCompile(`(?s)<script type="application/ld\+json">(.*?)</script>`).FindStringSubmatch(page)
+		if m == nil {
+			t.Fatalf("%s has no structured data", path)
+		}
+		var ld struct {
+			Graph []map[string]any `json:"@graph"`
+		}
+		if err := json.Unmarshal([]byte(m[1]), &ld); err != nil {
+			t.Fatal(err)
+		}
+		types := map[string]map[string]any{}
+		for _, node := range ld.Graph {
+			types[node["@type"].(string)] = node
+		}
+		return page, types
 	}
-	var ld struct {
-		Graph []map[string]any `json:"@graph"`
-	}
-	if err := json.Unmarshal([]byte(m[1]), &ld); err != nil {
-		t.Fatal(err)
-	}
-	types := map[string]map[string]any{}
-	for _, node := range ld.Graph {
-		types[node["@type"].(string)] = node
-	}
+	home, types := ldTypes("/")
+	// The FAQ is on the pricing page, and its structured data with it.
+	_, pricingTypes := ldTypes("/pricing")
+	types["FAQPage"] = pricingTypes["FAQPage"]
 	for _, want := range []string{"Organization", "WebSite", "SoftwareApplication", "FAQPage"} {
 		if types[want] == nil {
 			t.Errorf("structured data lacks %s", want)

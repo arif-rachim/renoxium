@@ -13,8 +13,33 @@ func TestLandingAndLegalPages(t *testing.T) {
 	e := newEnv(t)
 	r, _ := http.Get(e.base + "/")
 	page := read(t, r)
-	for _, want := range []string{"<h1 id=\"hero-h\" class=\"en\">You get paid first. Then we do.</h1>", "يدفع لك عميلك أولاً، ثم تدفع لنا.", "makes your shop or booking website", "Simple site", "Your customers can ask their own AI assistant", "A real recording of ChatGPT (free plan) with Renoxium connected", "I sell products", "I take bookings", "I send quotes", "Try a demo", "AED 99", "AED 99", "Larger businesses", "Contact Renoxium", "Up to 3 apps on a free account; save a card for up to 50. Saving a card charges nothing.", "How many apps can I have?", "2% of card payments", "No credits. No limit on changes.", "Unlimited building and changes", "Are there credits, or a limit on changes?", "Claude's free plan is enough", "Renoxium takes AED 20", "Your customers can ask their own AI assistant", "One place behind every channel", "Coming next", `role="tab"`, "Property brokers", "You stay in control", "What every shop and work app has", "Not selling online? Run your work on it", "Clinic queue", "Staff attendance", "Members' portal", "A work app: AED 99 a month per app, 5 staff included.", `class="paidfirst"`, `href="/privacy"`, `href="/terms"`} {
+	// The home page stays short: the details are on /features and /pricing, in English and Arabic.
+	get := func(path, lang string) string {
+		t.Helper()
+		r, _ := http.Get(e.base + path)
+		p := read(t, r)
+		if r.StatusCode != 200 || r.Header.Get("Content-Language") != lang {
+			t.Fatalf("%s: %d %q", path, r.StatusCode, r.Header.Get("Content-Language"))
+		}
+		return p
+	}
+	features, pricing := get("/features", ""), get("/pricing", "")
+	for _, long := range []string{"One place behind every channel", "Not selling online? Run your work on it", "Questions owners ask", "Larger businesses"} {
+		if strings.Contains(page, long) {
+			t.Errorf("the home page still has %q; it belongs on /features or /pricing", long)
+		}
+	}
+	for _, want := range []string{`href="/features"`, `href="/pricing"`, "See full pricing", "See everything it does"} {
 		if !strings.Contains(page, want) {
+			t.Errorf("the home page lacks %q", want)
+		}
+	}
+	if !strings.Contains(features, `<h1 id="hero-h">Everything Renoxium does</h1>`) || !strings.Contains(features, `href="/ar/features" lang="ar"`) || !strings.Contains(pricing, `<h1 id="hero-h">Pricing</h1>`) || !strings.Contains(pricing, `href="/ar/pricing" lang="ar"`) {
+		t.Error("/features or /pricing lacks its heading or its Arabic link")
+	}
+	all := page + features + pricing
+	for _, want := range []string{"<h1 id=\"hero-h\" class=\"en\">Your online business, end to end, from one chat.</h1>", "عملك على الإنترنت، من البداية إلى النهاية، بمحادثة واحدة.", "You get paid first. Then we do.", "What Renoxium does for your business", "Delivery tracking", "See it working", "Simple site", "Your customers can ask their own AI assistant", "A real recording of ChatGPT (free plan) with Renoxium connected", "I sell products", "I take bookings", "I send quotes", "Try a demo", "AED 99", "AED 99", "Larger businesses", "Contact Renoxium", "Up to 3 apps on a free account; save a card for up to 50. Saving a card charges nothing.", "How many apps can I have?", "2% of card payments", "No credits. No limit on changes.", "Unlimited building and changes", "Are there credits, or a limit on changes?", "Claude's free plan is enough", "Renoxium takes AED 20", "Your customers can ask their own AI assistant", "One place behind every channel", "Coming next", `role="tab"`, "Property brokers", "Not selling online? Run your work on it", "Clinic queue", "Staff attendance", "Members' portal", "A work app: AED 99 a month per app, 5 staff included.", `class="paidfirst"`, `href="/privacy"`, `href="/terms"`} {
+		if !strings.Contains(all, want) {
 			t.Errorf("landing lacks %q", want)
 		}
 	}
@@ -66,21 +91,30 @@ func TestLandingAndLegalPages(t *testing.T) {
 	if r.StatusCode != 200 || r.Header.Get("Content-Language") != "ar" {
 		t.Fatalf("/ar: %d %s", r.StatusCode, r.Header.Get("Content-Language"))
 	}
-	for _, want := range []string{`<html lang="ar" dir="rtl">`, "<h1 id=\"hero-h\" class=\"ar\">يدفع لك عميلك أولاً، ثم تدفع لنا.</h1>", "موقع بسيط", "بلا أرصدة. بلا حد للتعديلات.", "تطبيق عمل", "الخطة المجانية في Claude تكفي", "أبيع منتجات", "أستقبل حجوزات", "أرسل عروض أسعار",
-		"يدفع لك عميلك أولاً، ثم تدفع لنا.", "عملاؤك يستطيعون سؤال مساعدهم الذكي", "مكان واحد خلف كل قناة", "الوسطاء العقاريون", "التحكم بيدك", "ما يتضمنه كل متجر وكل تطبيق عمل", "لا تبيع عبر الإنترنت؟ أدِر عملك عليه", "طابور العيادة", "حضور الموظفين", "بوابة الأعضاء", "تطبيق عمل: 99 درهماً شهرياً لكل تطبيق، و5 موظفين ضمن السعر.", `class="paidfirst"`, "99 درهماً", "بالاتفاق", "?lang=ar",
+	arFeatures, arPricing := get("/ar/features", "ar"), get("/ar/pricing", "ar")
+	if !strings.Contains(arFeatures, `href="/features" lang="en"`) || !strings.Contains(arPricing, `href="/pricing" lang="en"`) || !strings.Contains(arPricing, `hreflang="ar" href="`+e.base+`/ar/pricing"`) {
+		t.Error("/ar/features or /ar/pricing does not point to its English page")
+	}
+	arAll := ar + arFeatures + arPricing
+	for _, want := range []string{`<html lang="ar" dir="rtl">`, "<h1 id=\"hero-h\" class=\"ar\">عملك على الإنترنت، من البداية إلى النهاية، بمحادثة واحدة.</h1>", "ما يقدمه Renoxium لنشاطك", "شاهده يعمل", "موقع بسيط", "بلا أرصدة. بلا حد للتعديلات.", "تطبيق عمل", "الخطة المجانية في Claude تكفي", "أبيع منتجات", "أستقبل حجوزات", "أرسل عروض أسعار",
+		"يدفع لك عميلك أولاً، ثم تدفع لنا.", "عملاؤك يستطيعون سؤال مساعدهم الذكي", "مكان واحد خلف كل قناة", "الوسطاء العقاريون", "لا تبيع عبر الإنترنت؟ أدِر عملك عليه", "طابور العيادة", "حضور الموظفين", "بوابة الأعضاء", "تطبيق عمل: 99 درهماً شهرياً لكل تطبيق، و5 موظفين ضمن السعر.", `class="paidfirst"`, "99 درهماً", "بالاتفاق", "?lang=ar",
 		"wide-booking-ar.webp", `hreflang="en"`, `href="/" lang="en"`, `href="/signup"`} {
-		if !strings.Contains(ar, want) {
+		if !strings.Contains(arAll, want) {
 			t.Errorf("/ar lacks %q", want)
 		}
 	}
-	// Both pages have the same sections and tabs, and point to each other.
-	for _, id := range []string{`id="hero-h"`, `id="how-h"`, `id="ai-h"`, `id="chan-h"`, `id="panel-h"`, `id="trade-h"`, `id="work-h"`, `id="has-h"`, `id="pricing-h"`, `id="faq-h"`, `id="end-h"`} {
-		if !strings.Contains(page, id) || !strings.Contains(ar, id) {
-			t.Errorf("section %s is not on both home pages", id)
+	// Each page and its Arabic twin have the same sections and tabs, and point to each other.
+	for _, pair := range [][3]string{{page, ar, `id="hero-h" id="how-h" id="does-h" id="demo-h" id="pricing-h" id="end-h"`},
+		{features, arFeatures, `id="hero-h" id="ai-h" id="chan-h" id="panel-h" id="trade-h" id="work-h" id="end-h"`},
+		{pricing, arPricing, `id="hero-h" id="plans" id="faq-h" id="end-h"`}} {
+		for _, id := range strings.Fields(pair[2]) {
+			if !strings.Contains(pair[0], id) || !strings.Contains(pair[1], id) {
+				t.Errorf("section %s is not on both pages", id)
+			}
 		}
 	}
 	for _, n := range []string{`role="tab"`, "<details>", `class="chan"`, "<dt>", "<li data-r>"} {
-		if a, b := strings.Count(page, n), strings.Count(ar, n); a != b || a == 0 {
+		if a, b := strings.Count(all, n), strings.Count(arAll, n); a != b || a == 0 {
 			t.Errorf("%s: %d in English, %d in Arabic", n, a, b)
 		}
 	}
