@@ -9,12 +9,48 @@ built from Renoxium's real pages.
 
 | Version | Length | Where |
 |---|---|---|
-| **Main video** | **90 seconds** | Home page, YouTube, WhatsApp, sales meetings |
-| Short cut | 30 seconds | YouTube ads, LinkedIn |
+| **Main ad** | **45 seconds** | Instagram, YouTube, LinkedIn |
 | Vertical | 15 seconds, 9:16 | Instagram and TikTok stories, Reels |
+| Long version (later, optional) | 90 seconds | Home page, sales meetings |
 
-90 seconds is enough to show a full working day, and short enough that a busy owner watches to the end.
-Business owners decide in the first 5 seconds, so the hook and the brand come first.
+45 seconds keeps a fast, agency-style pace and still shows bookings, orders, payments and delivery.
+Business owners decide in the first 4 seconds, so the hook comes first and the brand by second 10.
+
+## Visual style (decided)
+
+Two references from motion agencies were compared:
+
+| | Reference 1: calm SaaS promo | Reference 2: neon app promo |
+|---|---|---|
+| Look | White, soft glows, one accent colour | Dark, neon green |
+| Product | Real UI, 3D tilt, slow camera, depth of field, cursor clicks, one element pulled out | UI tilted with glow, 3D feature buttons |
+| Type | Thin kinetic line, a star that draws a tick | Fast, punchy, key word in a solid colour box |
+| Rhythm | Calm, continuous | Quick cuts, one full-colour flash frame, label rails |
+
+**Decision: reference 1 as the base, with the punch of reference 2.**
+Renoxium's audience is non-technical UAE owners who need to trust it; a neon dark look reads as crypto or gaming.
+The light navy and gold look matches the brand and shows the product clearly.
+
+From reference 2 we take:
+1. The key word in a solid gold box ("Bookings, **handled.**", "Less admin. More **business.**").
+2. One full-colour flash frame as the hook (gold: "Lost an order **again?**").
+3. Big labels over scenes ("Built by chat", "Phone", "Desktop").
+4. A rail of pills near the end: "ORDERS · PAYMENTS · WHATSAPP · VAT".
+5. A fast pace: a new visual event every 1.5-3 seconds.
+
+Dark is used only for the final scene: the screen dims and a phone with a gold rim light carries the end line.
+
+## The story (45 seconds): the main ad
+
+| Seconds | Scene | On screen | Picture |
+|---|---|---|---|
+| 0–4 | Hook | "Lost an order **again?**" | Chat bubbles pop in with dings, then a smash cut to a full gold frame |
+| 4–10 | Brand | "Let the work **do itself.**" | The chats stack up and fold into the Renoxium mark; logo and line |
+| 10–18 | Built by chat | "Built by chat" | An AI assistant chat types the business; the real booking site assembles on a phone; Publish is pressed |
+| 18–26 | Bookings | "Bookings, **handled.**" | The real admin calendar in a tilted browser; the camera finds the new booking; a WhatsApp-style message to the owner |
+| 26–33 | Orders | "Paid. Invoiced. Delivered." | A card payment; a VAT invoice builds itself; the real delivery page with the courier moving on the map |
+| 33–39 | Everywhere | "Phone · Desktop", then the pill rail | Phone and laptop with real screens; "ORDERS · PAYMENTS · WHATSAPP · VAT" |
+| 39–45 | End | "Less admin. More **business.**" | Dark scene, the real clinic page on a phone with a gold rim light; logo and renoxium.com |
 
 ## The angle: efficiency and productivity
 
@@ -35,7 +71,7 @@ done for them.
 **Never put a number on the time saved** ("save 10 hours a week"): we have not measured it.
 Show the tasks disappearing instead, and let the owner do the maths.
 
-## The story (90 seconds): one working day
+## Optional: the 90-second version (one working day)
 
 | Seconds | Scene | On screen (max 7 words) | Voice-over |
 |---|---|---|---|
@@ -56,8 +92,8 @@ The owner and customers are fictional (Al Noor Perfumes and the other demo busin
 Paste this into Claude Code in an empty folder:
 
 ```text
-Build a 90-second video ad for Renoxium with Remotion (React, TypeScript), 1920x1080 at 30 fps,
-plus two cuts from the same scenes: 30 seconds 16:9 and 15 seconds 9:16 (1080x1920).
+Build a 45-second video ad for Renoxium with Remotion (React, TypeScript), 1920x1080 at 30 fps,
+plus a 15-second 9:16 cut (1080x1920) from the same scenes.
 
 AUDIENCE: owners of small businesses in the UAE (shops, salons, home services, clinics, B2B services)
 who take orders in WhatsApp today. Not technical. Business benefit first, technology never.
@@ -68,9 +104,11 @@ orders from chats, writing VAT invoices, chasing payments, "where is my order?" 
 the owner for everything. End with the owner having time back for customers and growth.
 Never state a number of hours or percentage saved (it has not been measured); show it instead.
 
-RECURRING DEVICE: the owner's to-do list sits in a corner of the screen from the hook onwards.
-Each scene ticks one task off automatically with a small check animation; by the end it is empty.
-A wall clock spins fast in the hook and slows down by the end.
+VISUAL STYLE: a calm, premium SaaS promo with punch. White backgrounds with soft gold and navy glows,
+the real product in a 3D-tilted browser or phone, a slow moving camera with depth of field, a cursor
+that clicks, one element pulled out of the screen at a time. Add punch with: the key word of each
+line in a solid gold box, one full gold flash frame as the hook, big labels over scenes, and a rail of
+pills near the end. Dark only for the final scene, with a gold rim light on the phone.
 
 PRODUCT FACTS (use only these; never add numbers, features or promises):
 - Renoxium builds and hosts a business website through a chat with ChatGPT or Claude,
@@ -92,8 +130,9 @@ PRODUCT FACTS (use only these; never add numbers, features or promises):
   Work app: AED 99 a month. No credits, no limit on changes.
 - Website: renoxium.com
 
-STORYBOARD: follow the scene table below exactly (seconds, on-screen text, voice-over).
-[paste the "The story (90 seconds)" table from this document]
+STORYBOARD: follow the 45-second scene table below exactly (seconds, on-screen text, picture),
+and write a short voice-over line per scene that says the same as the on-screen text.
+[paste the "The story (45 seconds)" table from this document]
 
 REAL SCREENS FIRST:
 1. With Playwright, open https://renoxium.com/templates and the demos it links to
@@ -144,11 +183,8 @@ Energetic and modern, but always clean and easy to follow.
   the phone is the subject), a gentle light sweep across the phone glass at key moments, subtle film
   grain (@remotion/noise) and a slightly warm colour grade. Ink #13203a backgrounds for the dramatic
   scenes, mist and white for the calm "after" scenes, so the day visibly gets lighter.
-- The hook must feel chaotic (fast split screens, shaking phone, overlapping notifications, the clock
-  spinning), then everything snaps into order with the logo. The contrast between the messy "before"
-  and the calm "after" carries the whole ad.
-- The to-do list check-marks: a satisfying draw-on tick, a small scale pop and a soft click sound,
-  each one on a beat.
+- The hook: chat bubbles pop in fast with dings, then a smash cut to a full gold frame with the question;
+  the key word lands in a navy box on the beat. Then the chats fold neatly into the Renoxium mark.
 - Sound design: a whoosh on each camera move, soft UI clicks and taps, a notification chime on every
   WhatsApp-style banner, a riser into the logo and a clean hit on the end line. Royalty-free only.
 - Avoid what makes motion look cheap: default fades, everything bouncing, clip-art icons, stock
@@ -157,7 +193,7 @@ Energetic and modern, but always clean and easy to follow.
   every animation serves the message.
 
 QUALITY CHECK BEFORE RENDERING:
-- Render a 6-second test of the hook and the logo snap first, at full quality, and show me.
+- Render the first 10 seconds first, at full quality, and show me.
 - Watch every scene at 0.25x speed and fix any jump, pop, overlap or text that is hard to read.
 - Check the 9:16 cut on a real phone size.
 
@@ -178,10 +214,8 @@ SOUND AND TEXT:
   Mark the Arabic text for a native speaker to check.
 
 CUTS:
-- 30 s: hook (5 s), brand (3 s), orders without typing (8 s), live delivery (6 s), time back (4 s),
-  call to action (4 s).
-- 15 s 9:16: hook with the spinning clock (4 s), the to-do list ticking itself off over an order and a
-  WhatsApp message (6 s), "More time for your business" (2 s), logo and renoxium.com (3 s). Keep text out of the top 250 px and bottom 340 px.
+- 15 s 9:16: the gold hook frame (3 s), a booking landing with the WhatsApp-style message (6 s),
+  "Less admin. More business." (3 s), logo and renoxium.com (3 s). Keep text out of the top 250 px and bottom 340 px.
 
 RULES:
 - No fake testimonials, customer names presented as real, sales figures or "fastest / cheapest / #1".
@@ -189,8 +223,8 @@ RULES:
 - Every claim must be in the product facts above.
 
 DELIVER:
-1. The Remotion project with one composition per version (Main90, Cut30, Vertical15, Main90Arabic).
-2. Render all four to MP4 (H.264) in out/.
+1. The Remotion project with one composition per version (Main45, Vertical15, Main45Arabic).
+2. Render all three to MP4 (H.264) in out/.
 3. A still frame of every scene as PNG so I can review the story before watching.
 4. A short list of anything you had to recreate instead of capture.
 Start by capturing the screenshots and showing me the still frames; render the videos after I approve.
