@@ -1,6 +1,7 @@
-# Renoxium explainer video, made with Claude Code
+# Renoxium video ad (efficiency and productivity), made with Claude Code
 
-A video for business owners: how Renoxium makes them money and saves them time.
+An ad for business owners: how Renoxium takes the daily manual work off them and their team
+(efficiency and productivity), so they spend their time on the business, not on chats and paperwork.
 Made entirely in code (Remotion, React), with motion graphics and live-looking simulations
 built from Renoxium's real pages.
 
@@ -12,22 +13,41 @@ built from Renoxium's real pages.
 | Short cut | 30 seconds | YouTube ads, LinkedIn |
 | Vertical | 15 seconds, 9:16 | Instagram and TikTok stories, Reels |
 
-90 seconds is enough to show four real situations, and short enough that a busy owner watches to the end.
+90 seconds is enough to show a full working day, and short enough that a busy owner watches to the end.
 Business owners decide in the first 5 seconds, so the hook and the brand come first.
 
-## The story (90 seconds)
+## The angle: efficiency and productivity
+
+The ad does not sell "a website". It sells **time back**: the same daily tasks every owner does by hand,
+done for them.
+
+| Done by hand today | With Renoxium |
+|---|---|
+| Answering "how much?" and "are you free at 5?" all day | Customers see prices and free times, and can ask their own AI assistant |
+| Copying orders from chats into a notebook | Every order and booking is recorded, with a WhatsApp message to the owner |
+| Writing invoices and working out VAT | Tax invoices with 5% VAT, in AED |
+| Chasing payments | Card payments straight to the owner's account, or cash on delivery |
+| "Where is my order?" calls | The customer follows the courier on a map, live |
+| Bookings in a paper diary | Customers pick a time; it lands in the calendar |
+| Staff asking the owner for everything | Staff work in one admin panel, without access to payments |
+| A crowded waiting room | Customers take a number online and get a WhatsApp message near their turn |
+
+**Never put a number on the time saved** ("save 10 hours a week"): we have not measured it.
+Show the tasks disappearing instead, and let the owner do the maths.
+
+## The story (90 seconds): one working day
 
 | Seconds | Scene | On screen (max 7 words) | Voice-over |
 |---|---|---|---|
-| 0–6 | **Hook.** A WhatsApp chat floods with messages; one order slides away and fades | "Lost an order in the chat again?" | "Still taking orders in WhatsApp chats? Some get lost." |
-| 6–12 | **Brand.** The chat bubbles fold into the Renoxium logo | "Your online business, end to end" | "Renoxium: your online business, end to end, from one chat." |
-| 12–27 | **Built by chat.** An AI assistant chat is typed letter by letter: the shop name, products, AED prices, delivery fee. A phone frame beside it builds the shop part by part (header, products, cart) | "Describe it. It's built." | "Tell ChatGPT or Claude what you sell. Renoxium builds your website, in English and Arabic, with AED prices and VAT." |
-| 27–33 | **You decide.** A private preview on the phone, a "Publish" button pressed, the address appears | "Check it, then go live" | "Nothing goes live until you check it and press Publish." |
-| 33–48 | **Money in.** A customer adds to cart and pays by card. A counter ticks up "AED 0 → AED 350". The owner's phone lights up with a WhatsApp message "New order" | "Paid by card. Told on WhatsApp." | "Customers pay by card, straight to your account, or cash on delivery. You get a WhatsApp message for every order." |
-| 48–60 | **Live tracking.** A map; the courier marker moves along the road in real time; the customer's screen follows | "Customers follow the courier live" | "Your customers follow the delivery on a map, live." |
-| 60–70 | **Bookings, quotes, queues.** Three quick panels: a calendar slot fills; a quote is accepted with a deposit; a clinic queue number counts down on a TV screen | "Bookings. Quotes. Queues." | "Bookings, quotes with a deposit, even a waiting-room queue. It fits your trade." |
-| 70–80 | **The model.** A large "2%" drops in; a simple line: "AED 1,000 in card sales → AED 20 to Renoxium" | "You get paid first. Then we do." | "No monthly fee for a shop. No credits. Renoxium takes 2% only when a customer pays you by card." |
-| 80–90 | **Call to action.** Logo, renoxium.com, a "Try a demo" button pulses | "Try a demo at renoxium.com" | "Try a demo today at renoxium.com." |
+| 0–7 | **Hook.** Split screen, fast: the owner answers the same price question in chat, copies an order into a notebook, types VAT on a calculator, a phone rings "Where's my order?". A clock spins | "Busy all day, but not growing?" | "Answering the same questions. Copying orders. Working out VAT. Chasing deliveries." |
+| 7–12 | **Brand.** The pile of chats, notes and receipts folds into the Renoxium logo | "Let the work do itself" | "Renoxium takes that work off your hands." |
+| 12–24 | **Set up by chat.** An AI assistant chat is typed letter by letter: business name, products, AED prices, delivery fee. A phone beside it builds the site part by part. "Publish" is pressed | "Describe it. Check it. Go live." | "Tell ChatGPT or Claude what you sell. Renoxium builds your website. You check it, then press Publish." |
+| 24–35 | **Questions answer themselves.** A customer opens the site: prices, a calendar with free times; a booking is made and drops into the owner's calendar. The "Answer price questions" task on the owner's to-do list ticks itself off | "Prices and free times, answered" | "Customers see your prices and free times, and book on their own. It lands in your calendar." |
+| 35–48 | **Orders without typing.** A customer pays by card; the order appears in the admin panel; a tax invoice with VAT builds itself; a WhatsApp banner "New order" drops on the owner's phone. "Copy orders" and "Write invoices" tick off | "No more copying orders by hand" | "Orders, payments and VAT invoices are recorded for you. You get a WhatsApp message for each one." |
+| 48–58 | **No more "where is it?" calls.** A map; the courier marker moves in real time; the customer's phone mirrors it. The ringing phone from the hook goes quiet. "Answer delivery calls" ticks off | "Customers follow the delivery live" | "Customers follow the courier on a map, live. Fewer calls for you." |
+| 58–70 | **The team works without you.** A staff member updates an order in the admin panel on their phone; a payments tab shows a lock for staff. Then quick panels: a quote accepted with a deposit; a clinic queue number counting down on a TV, a WhatsApp banner "2 ahead of you" | "Your team, one panel" | "Your staff work from one panel, without seeing your payments. Quotes, bookings and queues run on their own." |
+| 70–80 | **Time back.** The to-do list is now all ticked; the clock slows; the owner steps away from the counter to serve a customer face to face. Then: "Shop: no monthly fee, 2% of card payments" and "Work app: AED 99 a month" | "More time for your business" | "Less paperwork, more time for customers. A shop has no monthly fee: 2% of card payments only. No credits." |
+| 80–90 | **Call to action.** Logo, renoxium.com, a "Try a demo" button pulses | "Try a demo at renoxium.com" | "See it work for your business. Try a demo at renoxium.com." |
 
 The owner and customers are fictional (Al Noor Perfumes and the other demo businesses). Never present them as real customers.
 
@@ -36,15 +56,21 @@ The owner and customers are fictional (Al Noor Perfumes and the other demo busin
 Paste this into Claude Code in an empty folder:
 
 ```text
-Build a 90-second explainer video for Renoxium with Remotion (React, TypeScript), 1920x1080 at 30 fps,
+Build a 90-second video ad for Renoxium with Remotion (React, TypeScript), 1920x1080 at 30 fps,
 plus two cuts from the same scenes: 30 seconds 16:9 and 15 seconds 9:16 (1080x1920).
 
 AUDIENCE: owners of small businesses in the UAE (shops, salons, home services, clinics, B2B services)
 who take orders in WhatsApp today. Not technical. Business benefit first, technology never.
 
-GOAL: in 90 seconds, show how Renoxium makes them money and saves them time:
-fewer lost orders, card payments, a WhatsApp message for every order, live delivery tracking,
-and no monthly fee for a shop until customers pay.
+GOAL: an ad about EFFICIENCY and PRODUCTIVITY. Follow one owner through a working day and show the
+manual tasks disappearing one by one: answering the same price and availability questions, copying
+orders from chats, writing VAT invoices, chasing payments, "where is my order?" calls, staff asking
+the owner for everything. End with the owner having time back for customers and growth.
+Never state a number of hours or percentage saved (it has not been measured); show it instead.
+
+RECURRING DEVICE: the owner's to-do list sits in a corner of the screen from the hook onwards.
+Each scene ticks one task off automatically with a small check animation; by the end it is empty.
+A wall clock spins fast in the hook and slows down by the end.
 
 PRODUCT FACTS (use only these; never add numbers, features or promises):
 - Renoxium builds and hosts a business website through a chat with ChatGPT or Claude,
@@ -53,6 +79,11 @@ PRODUCT FACTS (use only these; never add numbers, features or promises):
 - English and Arabic, AED prices with 5% VAT, cash on delivery, card payments straight to the
   owner's own Stripe account.
 - A WhatsApp message to the owner for every order and booking.
+- Customers see prices and free times and book on their own; bookings land in the owner's calendar.
+- Customers can ask their own AI assistant (ChatGPT or Claude) and get the site's real prices and free times.
+- Tax invoices with 5% VAT in AED.
+- Staff accounts in the admin panel, without access to payments.
+- Work apps (AED 99 a month): customer list, queue, attendance, portal.
 - Customers can follow the courier on a map in real time.
 - Clinic queue: take a number online, follow it live, WhatsApp message when two ahead, called on a TV screen.
 - Nothing goes live until the owner checks the private preview and presses Publish.
@@ -106,9 +137,10 @@ SOUND AND TEXT:
   Mark the Arabic text for a native speaker to check.
 
 CUTS:
-- 30 s: hook, brand, built by chat (short), money in, the 2% scene, call to action.
-- 15 s 9:16: hook (3 s), money in with the WhatsApp message (6 s), "You get paid first. Then we do." (3 s),
-  logo and renoxium.com (3 s). Keep text out of the top 250 px and bottom 340 px.
+- 30 s: hook (5 s), brand (3 s), orders without typing (8 s), live delivery (6 s), time back (4 s),
+  call to action (4 s).
+- 15 s 9:16: hook with the spinning clock (4 s), the to-do list ticking itself off over an order and a
+  WhatsApp message (6 s), "More time for your business" (2 s), logo and renoxium.com (3 s). Keep text out of the top 250 px and bottom 340 px.
 
 RULES:
 - No fake testimonials, customer names presented as real, sales figures or "fastest / cheapest / #1".
@@ -125,7 +157,7 @@ Start by capturing the screenshots and showing me the still frames; render the v
 
 ## Before it goes out
 
-- [ ] Every claim is in the product facts.
+- [ ] Every claim is in the product facts. No number of hours or percentage of time saved.
 - [ ] No competitor names, and no ChatGPT, Claude, WhatsApp or Stripe logos.
 - [ ] Phone and laptop screens are built on real Renoxium screenshots.
 - [ ] The businesses shown are the demo businesses, not presented as real customers.
