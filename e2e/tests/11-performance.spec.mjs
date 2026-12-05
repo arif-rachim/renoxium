@@ -135,6 +135,13 @@ test('home page: budget, reveals on scroll, tabs and reduced motion', async ({ b
   await expect(page.locator('[data-seq] > :not(.in)')).toHaveCount(0, { timeout: 10_000 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
+  // The details are on their own pages: features (with the tabs) and pricing (with the questions).
+  await page.getByRole('link', { name: 'See everything it does' }).click();
+  await expect(page).toHaveURL(/\/features$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Everything Renoxium does');
+  const fh = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < fh; y += 500) { await page.evaluate((v) => scrollTo(0, v), y); await page.waitForTimeout(120); }
+  await expect(page.locator('[data-r]:not(.in)')).toHaveCount(0);
   // Tabs: one kind of business at a time, by click and by arrow key.
   await expect(page.getByRole('tabpanel')).toHaveCount(1);
   await expect(page.getByRole('tabpanel')).toContainText('one lane per stylist');
@@ -143,6 +150,10 @@ test('home page: budget, reveals on scroll, tabs and reduced motion', async ({ b
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Business services' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('tabpanel')).toContainText('accept it online');
+  await page.getByRole('navigation').getByRole('link', { name: 'Pricing' }).click();
+  await expect(page).toHaveURL(/\/pricing$/);
+  await expect(page.locator('#plans')).toContainText('Larger businesses');
+  await expect(page.locator('.faq summary').first()).toHaveText('Do I need to know anything technical?');
   await ctx.close();
 
   // Arabic: right to left without sideways scrolling, reached from the English page, and the left arrow goes to the next tab.
@@ -159,12 +170,18 @@ test('home page: budget, reveals on scroll, tabs and reduced motion', async ({ b
   await expect(pa.locator('[data-r]:not(.in)')).toHaveCount(0);
   expect(await pa.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   expect(await pa.evaluate(() => scrollX)).toBe(0);
+  await pa.getByRole('link', { name: 'شاهد كل ما يقدمه' }).click();
+  await expect(pa).toHaveURL(/\/ar\/features$/);
+  const afh = await pa.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < afh; y += 600) { await pa.evaluate((v) => scrollTo(0, v), y); await pa.waitForTimeout(100); }
+  await expect(pa.locator('[data-r]:not(.in)')).toHaveCount(0);
+  expect(await pa.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await pa.getByRole('tab', { name: 'الصالونات والسبا' }).focus();
   await pa.keyboard.press('ArrowLeft');
   await expect(pa.getByRole('tab', { name: 'المتاجر' })).toHaveAttribute('aria-selected', 'true');
   await expect(pa.getByRole('tabpanel')).toContainText('الدفع بالبطاقة أو نقداً عند الاستلام');
   await pa.getByRole('navigation').getByRole('link', { name: 'English' }).click();
-  await expect(pa).toHaveURL(/\/$/);
+  await expect(pa).toHaveURL(/\/features$/);
   await arabic.close();
 
   const calm = await browser.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: 'reduce' });

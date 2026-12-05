@@ -13,7 +13,7 @@ import (
 
 // publicPages are the site's pages meant for search engines: the only ones
 // in the sitemap, and the ones that get a canonical address.
-var publicPages = []string{"/", "/ar", "/templates", "/connect", "/support", "/privacy", "/terms"}
+var publicPages = []string{"/", "/ar", "/features", "/ar/features", "/pricing", "/ar/pricing", "/templates", "/connect", "/support", "/privacy", "/terms"}
 
 func isPublicPage(path string) bool {
 	for _, p := range publicPages {
@@ -195,7 +195,8 @@ func (s *Site) servePublic(w http.ResponseWriter, r *http.Request) {
 	if buf.status == http.StatusOK && strings.HasPrefix(w.Header().Get("Content-Type"), "text/html") {
 		h := seo.Head{Canonical: s.base + r.URL.Path, SiteName: "Renoxium"}
 		// Signed-in visitors get their dashboard at /, which has no landing copy.
-		if (r.URL.Path == "/" || r.URL.Path == "/ar") && bytes.Contains(page, []byte(`property="og:title"`)) {
+		// The FAQ's structured data goes with the FAQ itself, on the pricing pages.
+		if (r.URL.Path == "/" || r.URL.Path == "/ar" || r.URL.Path == "/pricing" || r.URL.Path == "/ar/pricing") && bytes.Contains(page, []byte(`property="og:title"`)) {
 			h.JSONLD = s.siteJSONLD(page)
 		}
 		page = seo.Inject(page, h)
