@@ -41,6 +41,14 @@ func TestDashboardFiguresOpenWhatTheyCount(t *testing.T) {
 		t.Error("only the app with errors gets the error badge")
 	}
 
+	// An app's overview: each figure and chart opens its detail.
+	r, _ = c.Get(e.base + "/apps/omar-shop")
+	if page := read(t, r); !strings.Contains(page, `<a class="kpi" href="/apps/omar-shop/sales?days=30">`) ||
+		!strings.Contains(page, `<a class="kpi" href="/apps/omar-shop/payments">`) || !strings.Contains(page, `<a class="kpi" href="/apps/omar-shop/visitors">`) ||
+		!strings.Contains(page, `data-href="/apps/omar-shop/payments"`) {
+		t.Errorf("overview figures must be links: %s", page)
+	}
+
 	// A figure filters the apps; an unknown filter shows them all.
 	r, _ = c.Get(e.base + "/?show=errors")
 	if page := read(t, r); !strings.Contains(page, "Showing 1 apps with recent errors") || strings.Contains(page, `<a href="/apps/omar-shop">omar-shop`) {
