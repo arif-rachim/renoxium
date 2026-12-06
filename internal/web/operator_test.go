@@ -92,3 +92,20 @@ func TestOperatorPanel(t *testing.T) {
 		t.Fatal("report not resolved")
 	}
 }
+
+// The figures above the apps on the dashboard are links: to the app list, or
+// to the one app a figure is about.
+func TestDashboardFiguresAreLinks(t *testing.T) {
+	e := newEnv(t)
+	c := e.browser()
+	e.signup(c, "zara@shop.ae")
+	e.publishDef(c, "zara-shop", &appdef.App{Templates: map[string]string{"t": "shop"}, Routes: []appdef.Route{{Method: "GET", Path: "/", Template: "t"}}})
+	r, _ := c.Get(e.base + "/")
+	body := read(t, r)
+	for _, want := range []string{`<a class="kpi" href="#apps"><div class="l">Apps</div>`, `<a class="kpi" href="#apps"><div class="l">Live</div>`,
+		`<a class="kpi" href="#apps"><div class="l">Customers</div>`, `<a class="kpi" href="#apps"><div class="l">Recent errors</div>`, `<div class="apps" id="apps">`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("dashboard lacks %s", want)
+		}
+	}
+}

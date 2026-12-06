@@ -398,16 +398,33 @@ func (s *Site) home(w http.ResponseWriter, r *http.Request) {
 		sharedCards = append(sharedCards, s.appCard(r.Context(), a))
 	}
 	live, errs, customers := 0, 0, 0
+	// Each figure links to where it can be acted on: the one app it is about,
+	// or the list of apps when several share it.
+	customersLink, errorsLink := "#apps", "#apps"
+	var withCustomers, withErrors []string
 	for _, c := range cards {
 		if c.LiveVersion > 0 {
 			live++
 		}
 		errs += c.Errors
 		customers += c.Visitors
+		if c.Visitors > 0 {
+			withCustomers = append(withCustomers, c.App)
+		}
+		if c.Errors > 0 {
+			withErrors = append(withErrors, c.App)
+		}
+	}
+	if len(withCustomers) == 1 {
+		customersLink = "/apps/" + withCustomers[0] + "/visitors"
+	}
+	if len(withErrors) == 1 {
+		errorsLink = "/apps/" + withErrors[0] + "/status"
 	}
 	csrf := s.csrfToken(w, r)
 	render(w, http.StatusOK, "dashboard", map[string]any{"User": u, "Apps": cards, "MCP": s.base + "/mcp", "CSRF": csrf, "Plan": plan,
 		"Shared": sharedCards, "AppLimit": platform.AppsPerPlan[s.accounts.OwnerPlan(u.ID)], "Live": live, "Errors": errs, "Customers": customers,
+		"CustomersLink": customersLink, "ErrorsLink": errorsLink,
 		"Shell": s.ownerShell(u, "Your apps", "/", csrf)})
 }
 
@@ -918,7 +935,7 @@ code{font-size:13.5px;background:var(--bg);border:1px solid var(--line);border-r
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.seg a{padding:7px 12px;font-size:14px;color:var(--fg);text-decoration:none}.seg a+a{border-inline-start:1px solid var(--line)}
 .seg a[aria-current]{background:var(--fg);color:var(--bg)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}.kpi .l{font-size:13px;color:var(--muted)}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}a.kpi{display:block;color:var(--fg);text-decoration:none;transition:border-color .15s,box-shadow .15s}a.kpi:hover{border-color:color-mix(in srgb,var(--fg) 35%,var(--line));box-shadow:0 10px 28px -20px rgb(19 32 58 / .5)}.kpi .l{font-size:13px;color:var(--muted)}
 .kpi .v{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.2;margin:4px 0 2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.kpi .n{font-size:13px;color:var(--muted)}
 .delta{font-size:12.5px;font-weight:500;padding:1px 7px;border-radius:999px;background:var(--bg);margin-inline-start:6px;white-space:nowrap}.delta.up{color:var(--live)}.delta.down{color:var(--bad)}
 .grid2{display:grid;gap:16px}@media(min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
@@ -1054,7 +1071,7 @@ body.menu-open .sidenav .signout button{width:100%;margin-top:24px;padding:12px}
 .say{background:var(--accent-soft);border-radius:12px;padding:10px 14px;font-size:15px;margin:8px 0 0}
 .steps{list-style:none;counter-reset:s;padding:0;margin:0 0 12px;display:grid;gap:12px;font-size:14.5px}.steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start}
 .steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
-.copy{display:flex;gap:6px;margin-top:8px}.copy input{font-size:13px;font-family:ui-monospace,monospace;padding:8px 10px;margin:0}.copy button{margin:0;padding:8px 12px;font-size:13px}
+.copy{display:flex;gap:6px;margin-top:8px}.copy input{flex:1;min-width:0;font-size:13px;font-family:ui-monospace,monospace;padding:8px 10px;margin:0}.copy button{flex:none;white-space:nowrap;margin:0;padding:8px 12px;font-size:13px}
 .side{display:grid;gap:16px}.side .panel+.panel{margin-top:0}
 @media(min-width:1100px) and (min-height:600px){.dash{grid-template-rows:minmax(0,1fr)}.dash>.bcell{display:flex;flex-direction:column;height:100%}.dash .apps{flex:none;align-content:start}.dash .empty{flex:1}
 .side{height:100%;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);overflow:hidden}.side .panel{overflow:auto;scrollbar-width:thin}}
@@ -1062,12 +1079,12 @@ body.menu-open .sidenav .signout button{width:100%;margin-top:24px;padding:12px}
 <div class="pagehead"><div><h1>Your apps</h1><p class="sub"><a href="/billing">{{.Plan}} plan</a> · {{len .Apps}} of {{.AppLimit}} app{{if ne .AppLimit 1}}s{{end}} used</p></div>
 <div class="acts"><a class="button secondary" href="/templates">Browse templates</a><a class="button" href="/connect">New app</a></div></div>
 {{if not .User.Verified}}<form class="flash" method="post" action="/verify/resend" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><span><strong>Confirm your email.</strong> You need it to publish apps and to reset your password if you forget it.</span><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="secondary" style="margin:0">Send the link again</button></form>{{end}}
-{{if .Apps}}<div class="kpis"><div class="kpi"><div class="l">Apps</div><div class="v">{{len .Apps}}</div><div class="n">of {{.AppLimit}} on your plan</div></div>
-<div class="kpi"><div class="l">Live</div><div class="v">{{.Live}}</div><div class="n">published sites</div></div>
-<div class="kpi"><div class="l">Customers</div><div class="v">{{.Customers}}</div><div class="n">accounts across your apps</div></div>
-<div class="kpi"><div class="l">Recent errors</div><div class="v"{{if .Errors}} style="color:var(--bad)"{{end}}>{{.Errors}}</div><div class="n">on live sites</div></div></div>{{end}}
+{{if .Apps}}<div class="kpis"><a class="kpi" href="#apps"><div class="l">Apps</div><div class="v">{{len .Apps}}</div><div class="n">of {{.AppLimit}} on your plan</div></a>
+<a class="kpi" href="#apps"><div class="l">Live</div><div class="v">{{.Live}}</div><div class="n">published sites</div></a>
+<a class="kpi" href="{{.CustomersLink}}"><div class="l">Customers</div><div class="v">{{.Customers}}</div><div class="n">accounts across your apps</div></a>
+<a class="kpi" href="{{.ErrorsLink}}"><div class="l">Recent errors</div><div class="v"{{if .Errors}} style="color:var(--bad)"{{end}}>{{.Errors}}</div><div class="n">on live sites</div></a></div>{{end}}
 <div class="dash fill"><div class="bcell" data-long>
-{{if .Apps}}<div class="apps">{{range .Apps}}{{template "app_card" .}}{{end}}</div>
+{{if .Apps}}<div class="apps" id="apps">{{range .Apps}}{{template "app_card" .}}{{end}}</div>
 {{else}}<div class="empty"><h2>No apps yet</h2><p>Connect Renoxium to ChatGPT or Claude, then ask for what you need. Your assistant starts from a finished template and shows you a preview before anything goes live.</p>
 <p class="say">"Build me an online store for my perfume shop in Dubai."</p><p class="say">"Make a booking site for my salon with three stylists."</p>
 <p style="margin-top:16px"><a href="/templates">See the templates you can start from</a></p></div>{{end}}
