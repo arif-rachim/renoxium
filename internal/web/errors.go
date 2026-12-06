@@ -16,9 +16,8 @@ const recentErrors = 20
 // errorRow is one error on the errors page.
 type errorRow struct {
 	App, Time, Source, Message string
-	Short                      string // the start of a long message
+	Plain                      plainError
 	Version                    int
-	Long                       bool   // the message is cut on the page and shown in full on demand
 	at                         string // the UTC time, for sorting
 }
 
@@ -65,10 +64,7 @@ func (s *Site) errorsPage(w http.ResponseWriter, r *http.Request) {
 			if t == "" {
 				t = e.Time
 			}
-			row := errorRow{App: a.App, Time: t, Source: e.Source, Message: e.Message, Version: e.Version, at: e.Time}
-			if m := []rune(e.Message); len(m) > 280 {
-				row.Long, row.Short = true, string(m[:280])
-			}
+			row := errorRow{App: a.App, Time: t, Source: e.Source, Message: e.Message, Version: e.Version, at: e.Time, Plain: friendlyError(e.Message)}
 			rows = append(rows, row)
 		}
 	}

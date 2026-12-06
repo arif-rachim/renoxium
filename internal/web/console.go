@@ -380,8 +380,8 @@ func (s *Site) adminApp(w http.ResponseWriter, r *http.Request) {
 		"Shell": sh, "Info": info, "Days": days, "Periods": periodLinks, "KPIs": kpis,
 		"VisitorsChart": visitorsChart, "SalesChart": salesChart,
 		"Pages": shares(traffic.Pages), "Sources": shares(traffic.Sources),
-		"Tiles": tiles, "Recent": recent, "Problems": problems,
-		"MCPURL": s.platform.LiveMCPURL(app), "Jobs": s.platform.JobStates(app),
+		"Tiles": tiles, "Recent": recent, "Problems": plainProblems(problems),
+		"MCPURL": s.platform.LiveMCPURL(app), "Jobs": plainJobs(s.platform.JobStates(app)),
 		"Example": strings.TrimPrefix(app, platform.DemoPrefix),
 	})
 }
