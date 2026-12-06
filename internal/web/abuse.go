@@ -26,8 +26,9 @@ func (s *Site) abuseReport(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
 		return
 	}
-	if !s.mailLimiter.allow("abuse:" + s.clientIP(r)) {
-		http.Error(w, "too many reports; try again later", http.StatusTooManyRequests)
+	tooMany := func() { http.Error(w, "too many reports; try again later", http.StatusTooManyRequests) }
+	if !s.limiter.allow("abuse-form:" + s.clientIP(r)) {
+		tooMany()
 		return
 	}
 	clip := func(v string, n int) string {
@@ -43,6 +44,27 @@ func (s *Site) abuseReport(w http.ResponseWriter, r *http.Request) {
 			"Contact": contact, "Error": "Tell us which app and what is wrong."})
 		return
 	}
+	// A hidden field only bots fill in: thank them and drop the report.
+	if r.PostFormValue("website") != "" {
+		slog.Info("abuse report dropped", "why", "honeypot", "address", address)
+		render(w, http.StatusOK, "notice", map[string]any{"Title": "Thank you", "Message": "We received your report and will look at it."})
+		return
+	}
+	app, ok := s.platform.AppOfAddress(address)
+	if !ok {
+		slog.Info("abuse report dropped", "why", "not an app here", "address", address)
+		render(w, http.StatusBadRequest, "abuse", map[string]any{"CSRF": s.csrfToken(w, r), "Address": address, "Details": details,
+			"Contact": contact, "Error": "We could not find an app on Renoxium at that address. Give the app's address, for example https://name." + s.platform.AppsDomain() + "."})
+		return
+	}
+	// Only reports on a real app count toward the emails an address may send.
+	if !s.mailLimiter.allow("abuse:" + s.clientIP(r)) {
+		tooMany()
+		return
+	}
+	if app != address {
+		address += " (app " + app + ")"
+	}
 	slog.Warn("abuse report", "address", address, "contact", contact, "details", details)
 	if err := s.platform.RecordAbuseReport(address, contact, details); err != nil {
 		slog.Error("store abuse report", "err", err)
@@ -50,7 +72,7 @@ func (s *Site) abuseReport(w http.ResponseWriter, r *http.Request) {
 	if s.AbuseEmail != "" {
 		m := email.Message{To: s.AbuseEmail, Tag: "abuse_report", Subject: "Abuse report: " + clip(address, 80),
 			Text: "App: " + address + "\nReporter: " + contact + "\n\n" + details +
-				"\n\nTo take the app offline: renoxium -data <dir> suspend <app> \"reason\"\n"}
+				"\n\nTo take the app offline: renoxium -data <dir> suspend " + app + " \"reason\"\n"}
 		if addr, err := emailAddress(contact); err == nil {
 			m.ReplyTo = addr
 		}

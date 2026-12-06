@@ -30,7 +30,7 @@ func TestOperatorPanel(t *testing.T) {
 
 	// An abuse report lands in the panel.
 	reporter := e.browser()
-	reporter.PostForm(e.base+"/abuse", url.Values{"csrf": {e.csrf(reporter, "/abuse")}, "address": {"zara-shop.renoxium.app"}, "details": {"Sells fake perfume"}})
+	reporter.PostForm(e.base+"/abuse", url.Values{"csrf": {e.csrf(reporter, "/abuse")}, "address": {"zara-shop.renoxium.test"}, "details": {"Sells fake perfume"}})
 
 	// The Platform section is three pages: overview, accounts and apps.
 	page := ""

@@ -2,6 +2,7 @@ package platform
 
 import (
 	"database/sql"
+	"net/url"
 	"strings"
 )
 
@@ -83,6 +84,42 @@ func (p *Platform) ensureAbuseTable() error {
 func (p *Platform) RecordAbuseReport(address, contact, details string) error {
 	_, err := p.db.Exec(`INSERT INTO abuse_reports (address, contact, details) VALUES (?, ?, ?)`, address, contact, details)
 	return err
+}
+
+// AppOfAddress finds the app an abuse report is about: a URL or host it is
+// served on (its Renoxium address, preview, sign-in host, custom domain or a
+// recent old name), or its bare name. ok is false when the address is not an
+// app on this server.
+func (p *Platform) AppOfAddress(address string) (app string, ok bool) {
+	address = strings.ToLower(strings.TrimSpace(address))
+	if address == "" || strings.ContainsAny(address, " \t\n<>\"") {
+		return "", false
+	}
+	if !strings.Contains(address, ".") {
+		if _, err := p.Info(address); err == nil {
+			return address, true
+		}
+		return "", false
+	}
+	if !strings.Contains(address, "://") {
+		address = "https://" + address
+	}
+	u, err := url.Parse(address)
+	if err != nil || u.Host == "" {
+		return "", false
+	}
+	if app, _, ok := p.Resolve(u.Host); ok {
+		return app, true
+	}
+	if app, _, ok := p.resolveID(u.Host); ok {
+		return app, true
+	}
+	if target, moved := p.renamedHost(u.Host); moved {
+		if app, _, ok := p.Resolve(target); ok {
+			return app, true
+		}
+	}
+	return "", false
 }
 
 // AbuseReports lists reports, open ones first.

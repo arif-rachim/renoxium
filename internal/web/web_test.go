@@ -702,19 +702,53 @@ func TestSiteRefusesCrossSiteForms(t *testing.T) {
 
 func TestAbuseReportsReachTheOperator(t *testing.T) {
 	e := newEnv(t)
+	if _, err := e.p.CreateApp("owner@shop.ae", "fake-bank"); err != nil {
+		t.Fatal(err)
+	}
 	c := e.browser()
 	token := e.csrf(c, "/abuse")
-	r, _ := c.PostForm(e.base+"/abuse", url.Values{"csrf": {token}, "address": {"https://fake-bank.renoxium.app"},
+	r, _ := c.PostForm(e.base+"/abuse", url.Values{"csrf": {token}, "address": {"https://fake-bank.renoxium.test/login"},
 		"details": {"asks for card numbers"}, "contact": {"reporter@example.com"}})
 	if body := read(t, r); r.StatusCode != 200 || !strings.Contains(body, "received your report") {
 		t.Fatalf("report: %d %s", r.StatusCode, body)
 	}
 	m := e.mail.last(t, "abuse@renoxium.test", "abuse_report")
-	if !strings.Contains(m.Text, "asks for card numbers") || m.ReplyTo != "reporter@example.com" {
+	if !strings.Contains(m.Text, "asks for card numbers") || m.ReplyTo != "reporter@example.com" ||
+		!strings.Contains(m.Text, "suspend fake-bank ") || !strings.Contains(m.Subject, "(app fake-bank)") {
 		t.Fatalf("report email: %+v", m)
 	}
 	if r, _ := c.PostForm(e.base+"/abuse", url.Values{"csrf": {token}, "address": {""}, "details": {""}}); r.StatusCode != 400 {
 		t.Fatalf("empty report: %d", r.StatusCode)
+	}
+	sent := e.mail.count()
+	// The bare name and the preview address are the same app.
+	for _, a := range []string{"fake-bank", "fake-bank--preview.renoxium.test"} {
+		r, _ := c.PostForm(e.base+"/abuse", url.Values{"csrf": {token}, "address": {a}, "details": {"phishing"}})
+		if read(t, r); r.StatusCode != 200 {
+			t.Fatalf("report on %q: %d", a, r.StatusCode)
+		}
+	}
+	if e.mail.count() != sent+2 {
+		t.Fatalf("reports on the name and preview: %d emails, want %d", e.mail.count(), sent+2)
+	}
+	sent = e.mail.count()
+	// Spam that names no app on Renoxium is refused and not emailed.
+	for _, a := range []string{"* * * SCAM SERVICE 24/7: https://scam.example/ * * *", "https://scam.example/", "no-such-app"} {
+		r, _ := c.PostForm(e.base+"/abuse", url.Values{"csrf": {token}, "address": {a}, "details": {"czn4vr"}})
+		if body := read(t, r); r.StatusCode != 400 || !strings.Contains(body, "could not find an app") {
+			t.Fatalf("report on %q: %d %s", a, r.StatusCode, body)
+		}
+	}
+	// A bot that fills in the hidden field is thanked, but nothing is sent.
+	r, _ = c.PostForm(e.base+"/abuse", url.Values{"csrf": {token}, "address": {"fake-bank"}, "details": {"x"}, "website": {"https://scam.example/"}})
+	if body := read(t, r); r.StatusCode != 200 || !strings.Contains(body, "received your report") {
+		t.Fatalf("honeypot: %d %s", r.StatusCode, body)
+	}
+	if e.mail.count() != sent {
+		t.Fatalf("spam was emailed: %d emails, want %d", e.mail.count(), sent)
+	}
+	if reports, _ := e.p.AbuseReports(50); len(reports) != 3 {
+		t.Fatalf("stored reports: %d, want 3", len(reports))
 	}
 }
 
