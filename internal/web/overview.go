@@ -50,7 +50,7 @@ func (s *Site) appCard(ctx context.Context, info platform.AppInfo) appCard {
 		c.Sales, c.SalesCount = fmt.Sprintf("%s %.2f", cur, last.Amount), last.Count
 	}
 	_, c.Visitors, _ = s.platform.Visitors(ctx, info.App, "", 1)
-	if errs, err := s.platform.Logs(info.App, applog.Filter{Stage: platform.Live, Level: "error", Limit: 20}); err == nil {
+	if errs, err := s.platform.Logs(info.App, applog.Filter{Stage: platform.Live, Level: "error", Limit: recentErrors}); err == nil {
 		c.Errors = len(errs)
 	}
 	return c

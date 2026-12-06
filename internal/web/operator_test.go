@@ -93,8 +93,8 @@ func TestOperatorPanel(t *testing.T) {
 	}
 }
 
-// The figures above the apps on the dashboard are links: to the app list, or
-// to the one app a figure is about.
+// The figures above the apps on the dashboard are links: to the app list,
+// filtered to what the figure counts, or to the errors page.
 func TestDashboardFiguresAreLinks(t *testing.T) {
 	e := newEnv(t)
 	c := e.browser()
@@ -102,8 +102,8 @@ func TestDashboardFiguresAreLinks(t *testing.T) {
 	e.publishDef(c, "zara-shop", &appdef.App{Templates: map[string]string{"t": "shop"}, Routes: []appdef.Route{{Method: "GET", Path: "/", Template: "t"}}})
 	r, _ := c.Get(e.base + "/")
 	body := read(t, r)
-	for _, want := range []string{`<a class="kpi" href="#apps"><div class="l">Apps</div>`, `<a class="kpi" href="#apps"><div class="l">Live</div>`,
-		`<a class="kpi" href="#apps"><div class="l">Customers</div>`, `<a class="kpi" href="#apps"><div class="l">Recent errors</div>`, `<div class="apps" id="apps">`} {
+	for _, want := range []string{`<a class="kpi" href="/#apps" aria-current="true"><div class="l">Apps</div>`, `<a class="kpi" href="/?show=live#apps"><div class="l">Live</div>`,
+		`<a class="kpi" href="/?show=customers#apps"><div class="l">Customers</div>`, `<a class="kpi" href="/errors"><div class="l">Recent errors</div>`, `id="apps"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("dashboard lacks %s", want)
 		}

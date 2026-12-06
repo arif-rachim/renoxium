@@ -351,7 +351,7 @@ func (s *Site) adminApp(w http.ResponseWriter, r *http.Request) {
 	}
 	var problems []applog.Event
 	if !demo {
-		problems, _ = s.platform.Logs(app, applog.Filter{Stage: platform.Live, Level: "error", Limit: 5})
+		problems, _ = s.platform.Logs(app, applog.Filter{Stage: platform.Live, Level: "error", Limit: recentErrors})
 	}
 	periodLinks := []shellLink{}
 	for _, p := range periods {
