@@ -1031,6 +1031,7 @@ body.menu-open .sidenav .signout button{width:100%;margin-top:24px;padding:12px}
 <label for="address">App address</label><input id="address" name="address" required placeholder="https://name.renoxium.app" value="{{.Address}}">
 <label for="details">What is wrong?</label><textarea id="details" name="details" required>{{.Details}}</textarea>
 <label for="contact">Your email (optional, if you want an answer)</label><input id="contact" name="contact" type="email" value="{{.Contact}}">
+<div style="position:absolute;left:-9999px" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 <button>Send report</button></form>{{template "bottom"}}{{end}}
 
 {{define "dashboard"}}{{template "owntop" .}}{{template "owncss"}}<style>

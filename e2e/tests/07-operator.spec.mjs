@@ -3,7 +3,7 @@
 // reports.
 import { test, expect } from '@playwright/test';
 import { OPERATOR } from '../env.mjs';
-import { person, ownerWithStore, signUp, signIn, email, PASSWORD } from '../lib.mjs';
+import { person, ownerWithStore, signUp, signIn, email, waitEmail, PASSWORD } from '../lib.mjs';
 
 test('operator panel', async ({ browser }) => {
   const shop = await ownerWithStore(browser);
@@ -58,10 +58,16 @@ test('operator panel', async ({ browser }) => {
 
   // Abuse reports arrive in the panel and can be marked handled.
   const reporter = await person(browser);
+  const sentAt = Date.now();
   await reporter.page.goto('/abuse');
   await reporter.page.fill('#address', shop.live);
   await reporter.page.fill('#details', 'Operator test report');
+  await reporter.page.fill('#contact', 'reporter@e2e.test');
   await reporter.page.getByRole('button', { name: 'Send report' }).click();
+  await expect(reporter.page.locator('body')).toContainText(/received your report/i);
+  const mail = await waitEmail('abuse@e2e.test', /report|abuse/i, { after: sentAt });
+  expect(mail.text).toContain('Operator test report');
+  expect(mail.text).toContain('suspend ' + shop.app + ' ');
   await page.goto('/operator');
   const report = page.locator('.report', { hasText: 'Operator test report' });
   await expect(report).toBeVisible();

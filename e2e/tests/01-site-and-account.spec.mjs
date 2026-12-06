@@ -160,17 +160,16 @@ test('account page: change password signs out other sessions; export downloads a
   expect(head).toBe('PK');
 });
 
-test('abuse report reaches the abuse address', async ({ browser }) => {
+// A report on a real app reaching the operator is tested in 07-operator.
+test('abuse report on an address that is no app here is refused', async ({ browser }) => {
   const { page } = await person(browser);
-  const t = Date.now();
   await page.goto('/abuse');
-  await page.fill('#address', 'https://phishy.localhost');
-  await page.fill('#details', 'This app asks for bank passwords.');
+  await page.fill('#address', '* * * SCAM SERVICE 24/7: https://scam.example/ * * *');
+  await page.fill('#details', 'czn4vr');
   await page.fill('#contact', 'reporter@e2e.test');
   await page.getByRole('button', { name: 'Send report' }).click();
-  await expect(page.locator('body')).toContainText(/thank|received|sent/i);
-  const m = await waitEmail('abuse@e2e.test', /report|abuse/i, { after: t });
-  expect(m.text).toContain('bank passwords');
+  await expect(page.locator('.error')).toContainText('could not find an app');
+  await expect(page.locator('#details')).toHaveValue('czn4vr');
 });
 
 test('forms without the CSRF token are refused', async ({ browser }) => {
