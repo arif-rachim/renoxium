@@ -139,6 +139,7 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 	s.registerEmailFlows()
 	s.registerPayments()
 	s.registerBilling()
+	s.registerAcademy()
 	s.registerAccount()
 	s.registerOperator()
 	s.registerResources()
