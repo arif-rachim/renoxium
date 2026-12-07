@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { RENOXIUM } from '../env.mjs';
-import { person, signUp, signIn, signInCode, signOut, email, waitEmail, fake } from '../lib.mjs';
+import { person, signUp, signIn, signInCode, signOut, email, waitEmail, fake, fillIdent } from '../lib.mjs';
 
 test('public pages answer', async ({ browser }) => {
   const { page } = await person(browser);
@@ -42,12 +42,12 @@ test('sign-up with an email code: checks its input, creates a confirmed account'
 
   await page.goto('/signup'); // the old address leads to sign-in, which also creates accounts
   await expect(page).toHaveURL(/\/login/);
-  await page.fill('#ident', 'not an address');
+  await fillIdent(page, 'i', 'not an address');
   await page.getByRole('button', { name: 'Send code' }).click();
-  await expect(page.locator('.error')).toContainText('country code');
+  await expect(page.locator('.error')).toContainText('not a WhatsApp number or an email address');
 
   const t = Date.now();
-  await page.fill('#ident', address);
+  await fillIdent(page, 'i', address);
   await page.getByRole('button', { name: 'Send code' }).click();
   await expect(page.getByRole('heading', { name: 'Enter your code' })).toBeVisible();
   const m = await waitEmail(address, /Your Renoxium code/, { after: t });
@@ -71,7 +71,7 @@ test('sign-up with WhatsApp, then add an email and a PIN', async ({ browser }) =
 
   const address = email('wa');
   const t = Date.now();
-  await page.fill('#lident', address);
+  await fillIdent(page, 'l', address);
   await page.getByRole('button', { name: 'Send code' }).click();
   await page.fill('#lcode', await signInCode(address, t));
   await page.getByRole('button', { name: 'Confirm' }).click();
@@ -86,7 +86,7 @@ test('sign-up with WhatsApp, then add an email and a PIN', async ({ browser }) =
   const other = await person(browser);
   await other.page.goto('/login?next=%2Faccount');
   await other.page.getByText('Sign in with your PIN').click();
-  await other.page.fill('#pident', address);
+  await fillIdent(other.page, 'p', address);
   await other.page.fill('#pin', '482913');
   await other.page.locator('form[action="/login/pin"]').getByRole('button', { name: 'Sign in' }).click();
   await expect(other.page).toHaveURL(RENOXIUM + '/account');
@@ -105,7 +105,7 @@ test('sign-in: return to the page asked for, outside addresses ignored, sign-out
   await c.page.goto('/account');
   await expect(c.page).toHaveURL(/\/login\?next=/);
   const t = Date.now();
-  await c.page.fill('#ident', address);
+  await fillIdent(c.page, 'i', address);
   await c.page.getByRole('button', { name: 'Send code' }).click();
   await c.page.fill('#code', await signInCode(address, t));
   await c.page.getByRole('button', { name: 'Sign in' }).click();

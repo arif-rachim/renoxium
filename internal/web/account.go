@@ -76,7 +76,7 @@ func (s *Site) renderAccount(w http.ResponseWriter, r *http.Request, u accounts.
 		}
 	}
 	data := map[string]any{"User": u, "CSRF": csrf, "Apps": apps, "Billing": b, "PlanName": planName(b.Plan), "Connections": s.connections(u.ID), "WorkApps": workApps,
-		"Shell": s.ownerShell(u, "Account", "/account", csrf)}
+		"Shell": s.ownerShell(u, "Account", "/account", csrf), "LinkField": s.identField("l", nil, linkMethod(u))}
 	for k, v := range extra {
 		data[k] = v
 	}

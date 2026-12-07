@@ -889,6 +889,21 @@ h1{font-size:24px;line-height:1.25;margin:0 0 14px;font-weight:600;letter-spacin
 p{margin:0 0 12px}.muted{color:var(--muted);font-size:14px}ul{padding-inline-start:20px}
 label{display:block;font-size:14px;font-weight:500;margin:14px 0 6px}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}
+.idtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin:14px 0 2px}
+.idtabs input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.idtabs label{margin:0;text-align:center;padding:9px 10px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:500}
+.idtabs input:checked+label{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgb(0 0 0 / .12)}
+.idtabs input:focus-visible+label{outline:2px solid var(--accent);outline-offset:1px}
+.idf:has(input[value=email]:checked) .idwa,.idf:has(input[value=whatsapp]:checked) .idem{display:none}
+.idf .phone{position:relative;display:flex;gap:8px}.idf .phone input[type=tel]{flex:1;min-width:0}
+.idf select.cc{width:auto;max-width:45%}
+.idf .phone .ccbtn{flex:none;width:auto;margin:0;min-height:0;gap:6px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font-weight:500}
+.ccbtn::after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-inline-start:2px}
+.ccpop{position:absolute;z-index:30;top:calc(100% + 6px);inset-inline:0;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0 / .16);padding:8px}
+.ccpop input{margin:0 0 6px}.ccpop ul{list-style:none;margin:0;padding:0;max-height:260px;overflow-y:auto}
+.ccpop li{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;cursor:pointer}.ccpop li.on,.ccpop li:hover{background:var(--accent-soft)}
+.ccpop .nm{flex:1;min-width:0}.ccpop li[hidden]{display:none}.ccpop .cd{color:var(--muted);font-variant-numeric:tabular-nums}
+h3.sub{font-size:15px;margin:16px 0 0;font-weight:600}
 textarea{min-height:96px}textarea.json{font-family:ui-monospace,monospace;font-size:14px}
 button,.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:18px;padding:10px 18px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:500;cursor:pointer;text-decoration:none;line-height:1.3}
 button.secondary,.button.secondary{background:transparent;color:var(--fg);border-color:var(--line)}button.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
@@ -1153,15 +1168,52 @@ body.menu-open .sidenav .signout button{width:100%;margin-top:24px;padding:12px}
 {{define "turnstile"}}{{if .Turnstile}}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <div class="cf-turnstile" data-sitekey="{{.Turnstile}}" style="margin:12px 0 4px"></div>{{end}}{{end}}
 
+{{define "identfield"}}<div class="idf">{{if .WhatsApp}}<div class="idtabs" role="radiogroup" aria-label="Send the code by">
+<input type="radio" name="method" value="whatsapp" id="{{.ID}}-wa"{{if ne .Method "email"}} checked{{end}}><label for="{{.ID}}-wa">WhatsApp</label>
+<input type="radio" name="method" value="email" id="{{.ID}}-em"{{if eq .Method "email"}} checked{{end}}><label for="{{.ID}}-em">Email</label></div>
+<div class="idwa"><label for="{{.ID}}-phone">WhatsApp number</label><div class="phone">
+<select class="cc" name="country" id="{{.ID}}-country" aria-label="Country">{{range .Countries}}<option value="{{.ISO}}" data-flag="{{.Flag}}" data-code="+{{.Code}}" data-name="{{.Name}}"{{if eq .ISO $.Country}} selected{{end}}>{{.Flag}} {{.Name}} (+{{.Code}})</option>{{end}}</select>
+<input id="{{.ID}}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" value="{{.Phone}}" placeholder="50 123 4567"></div>
+<p class="help muted">Without the 0 at the start.{{if .Limited}} Number from another country? Use your email.{{end}}</p></div>
+<div class="idem"><label for="{{.ID}}-email">Email</label><input id="{{.ID}}-email" name="email" type="email" autocomplete="email" value="{{.Email}}" placeholder="you@example.com"></div>
+{{else}}<input type="hidden" name="method" value="email"><label for="{{.ID}}-email">Email</label><input id="{{.ID}}-email" name="email" type="email" autocomplete="email" required value="{{.Email}}" placeholder="you@example.com">{{end}}</div>
+<script>(function(){if(window.ccPicker)return;window.ccPicker=1;
+function norm(t){return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ+]/g,"")}
+function enhance(sel){if(sel.dataset.done)return;sel.dataset.done=1;var box=sel.parentNode,id=sel.id+"-list";
+var btn=document.createElement("button");btn.type="button";btn.className="ccbtn";btn.setAttribute("aria-haspopup","listbox");btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-controls",id);
+var pop=document.createElement("div");pop.className="ccpop";pop.hidden=true;
+var q=document.createElement("input");q.type="search";q.placeholder="Search country or code";q.setAttribute("aria-label","Search country or code");q.autocomplete="off";
+var ul=document.createElement("ul");ul.id=id;ul.setAttribute("role","listbox");ul.setAttribute("aria-label","Country");pop.append(q,ul);
+var items=[].map.call(sel.options,function(o,i){var li=document.createElement("li");li.setAttribute("role","option");li.dataset.i=i;
+li.innerHTML='<span class="fl"></span><span class="nm"></span><span class="cd"></span>';li.children[0].textContent=o.dataset.flag;li.children[1].textContent=o.dataset.name;li.children[2].textContent=o.dataset.code;
+li.dataset.k=norm(o.dataset.name+" "+o.dataset.code+" "+o.value);ul.append(li);return li});
+var active=-1;
+function show(){var o=sel.options[sel.selectedIndex];btn.innerHTML='<span class="fl"></span><span class="cd"></span>';btn.children[0].textContent=o.dataset.flag;btn.children[1].textContent=o.dataset.code;btn.setAttribute("aria-label","Country: "+o.dataset.name+" "+o.dataset.code)}
+function visible(){return items.filter(function(li){return !li.hidden})}
+function mark(li){items.forEach(function(x){x.classList.remove("on");x.setAttribute("aria-selected","false")});if(!li)return;li.classList.add("on");li.setAttribute("aria-selected","true");li.scrollIntoView({block:"nearest"})}
+function filter(){var t=norm(q.value.trim());items.forEach(function(li){li.hidden=t!==""&&li.dataset.k.indexOf(t)<0});var v=visible();mark(v[0]);active=0}
+function open(){pop.hidden=false;btn.setAttribute("aria-expanded","true");q.value="";filter();mark(items[sel.selectedIndex]);active=visible().indexOf(items[sel.selectedIndex]);q.focus()}
+function close(f){pop.hidden=true;btn.setAttribute("aria-expanded","false");if(f)btn.focus()}
+function pick(li){sel.selectedIndex=+li.dataset.i;show();close();var ph=box.querySelector('input[type=tel]');if(ph)ph.focus()}
+btn.addEventListener("click",function(){pop.hidden?open():close(true)});
+q.addEventListener("input",filter);
+q.addEventListener("keydown",function(e){var v=visible();if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();active=Math.max(0,Math.min(v.length-1,active+(e.key==="ArrowDown"?1:-1)));mark(v[active])}
+else if(e.key==="Enter"){e.preventDefault();if(v[active])pick(v[active])}else if(e.key==="Escape"){e.preventDefault();close(true)}});
+ul.addEventListener("click",function(e){var li=e.target.closest("li");if(li)pick(li)});
+document.addEventListener("click",function(e){if(!pop.hidden&&!box.contains(e.target))close()});
+sel.hidden=true;box.insertBefore(btn,sel);box.append(pop);show()}
+function all(){document.querySelectorAll("select.cc").forEach(enhance)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",all);else all()})()</script>{{end}}
+
 {{define "login"}}{{template "auth" "Sign in"}}<div class="card"><h1>Sign in or create an account</h1>
 <p class="muted" style="margin-top:0">We send you a 6-digit code. No password needed; a new number or address gets an account straight away.</p>
 <form method="post" action="/login/code">{{with .Error}}<p class="error">{{.}}</p>{{end}}
 <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
-<label for="ident">{{if .WhatsApp}}WhatsApp number or email{{else}}Email{{end}}</label><input id="ident" name="ident" autocomplete="username" inputmode="email" required value="{{.Ident}}" placeholder="{{if .WhatsApp}}+971 50 123 4567 or you@example.com{{else}}you@example.com{{end}}">
+{{template "identfield" .Field}}
 {{template "turnstile" .}}<button>Send code</button></form>
 <details style="margin-top:18px"{{if eq .Open "pin"}} open{{end}}><summary class="muted">Sign in with your PIN</summary>
 <form method="post" action="/login/pin">{{with .PINError}}<p class="error">{{.}}</p>{{end}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
-<label for="pident">WhatsApp number or email</label><input id="pident" name="ident" autocomplete="username" required value="{{.Ident}}">
+{{template "identfield" .PField}}
 <label for="pin">PIN</label><input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required>
 <button class="secondary">Sign in</button></form></details>
 <details style="margin-top:8px"{{if eq .Open "password"}} open{{end}}><summary class="muted">Sign in with a password (older accounts)</summary>
@@ -1332,8 +1384,8 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <label for="lcode">Code sent {{if eq .LinkKind "whatsapp"}}on WhatsApp{{else}}by email{{end}} to {{.LinkPending}}</label><input id="lcode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus>
 <button>Confirm</button></form>
 {{else}}<form method="post" action="/account/link"><input type="hidden" name="csrf" value="{{.CSRF}}">
-<label for="lident">{{if and .User.Email .User.Phone}}Change your email or WhatsApp number{{else if .User.Email}}Add a WhatsApp number{{else}}Add an email address{{end}}</label>
-<input id="lident" name="ident" required value="{{.LinkIdent}}" placeholder="{{if .User.Email}}+971 50 123 4567{{else}}you@example.com{{end}}"><button class="secondary">Send code</button>
+<h3 class="sub">{{if and .User.Email .User.Phone}}Change your email or WhatsApp number{{else if .User.Phone}}Add an email address{{else}}Add a WhatsApp number{{end}}</h3>
+{{template "identfield" .LinkField}}<button class="secondary">Send code</button>
 <p class="fine">We send a code to confirm it. Then you can sign in with either.</p></form>{{end}}{{end}}</section>
 {{if not .Shell.SingleApp}}<form class="panel bcell" method="post" action="/account/pin" id="pin"><div class="ph"><h2>PIN</h2></div>
 {{with .PINSaved}}<p class="flash ok">{{.}}</p>{{end}}{{with .PINError}}<p class="flash bad error">{{.}}</p>{{end}}

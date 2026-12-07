@@ -261,3 +261,45 @@ func TestAgentConnectWithCodeSignIn(t *testing.T) {
 		t.Fatalf("consent: %d", r.StatusCode)
 	}
 }
+
+// The sign-in form sends a country and the number without its leading 0,
+// or an email address, each under its own tab.
+func TestSignInFormCountryAndNumber(t *testing.T) {
+	e := newEnv(t)
+	c := e.browser()
+	r, _ := c.Get(e.base + "/login")
+	page := read(t, r)
+	for _, want := range []string{`name="country"`, `value="AE"`, `name="phone"`, `name="email"`, `value="whatsapp" id="i-wa" checked`} {
+		if !strings.Contains(page, want) {
+			t.Errorf("login page lacks %s", want)
+		}
+	}
+	send := func(form url.Values) (int, string) {
+		form.Set("csrf", e.csrf(c, "/login"))
+		r, _ := c.PostForm(e.base+"/login/code", form)
+		return r.StatusCode, read(t, r)
+	}
+	if code, page := send(url.Values{"method": {"whatsapp"}, "country": {"AE"}, "phone": {"0509018075"}}); code != 200 || !strings.Contains(page, "&#43;971509018075") {
+		t.Fatalf("whatsapp with leading 0: %d", code)
+	}
+	if code, _ := send(url.Values{"method": {"whatsapp"}, "country": {"AE"}, "phone": {"509018076"}}); code != 200 {
+		t.Fatalf("whatsapp without 0: %d", code)
+	}
+	if got := e.wa.sent[len(e.wa.sent)-1][0]; got != "+971509018076" {
+		t.Fatalf("code went to %s", got)
+	}
+	if code, page := send(url.Values{"method": {"email"}, "email": {"Sara@Shop.ae"}, "phone": {"123"}}); code != 200 || !strings.Contains(page, "by email to <strong>sara@shop.ae") {
+		t.Fatalf("email tab: %d", code)
+	}
+	// A wrong number comes back with the tab, country and number kept.
+	code, page := send(url.Values{"method": {"whatsapp"}, "country": {"SA"}, "phone": {"12"}})
+	if code != 400 || !strings.Contains(page, `value="SA" data-flag`) || !strings.Contains(page, `value="12"`) {
+		t.Fatalf("bad number: %d", code)
+	}
+	if !strings.Contains(page, `<option value="SA" data-flag="🇸🇦" data-code="+966" data-name="Saudi Arabia" selected>`) {
+		t.Error("the chosen country is not kept")
+	}
+	if code, page := send(url.Values{"method": {"email"}, "email": {""}}); code != 400 || !strings.Contains(page, `value="email" id="i-em" checked`) {
+		t.Fatalf("empty email: %d", code)
+	}
+}

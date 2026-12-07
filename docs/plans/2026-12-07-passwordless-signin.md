@@ -6,6 +6,9 @@
 - Deleting an account, an app, or renaming one asks for the password only when the account has one;
   accounts without a password confirm by typing the name. A fresh code before these actions is not built yet.
 - Staff and operator access need a confirmed email (they are granted by email address).
+- The form has two tabs instead of one field: **WhatsApp** (a searchable country list, then the number without
+  its leading 0) and **Email**. The list shows only the countries WhatsApp codes may go to
+  (`WHATSAPP_SIGNIN_COUNTRIES`, `*` for all). The same field is used for PIN sign-in and on `/account`.
 
 ## Goal
 

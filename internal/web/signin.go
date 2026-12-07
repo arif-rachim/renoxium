@@ -55,7 +55,7 @@ func (s *Site) registerSignIn() {
 // loginData fills the sign-in page.
 func (s *Site) loginData(w http.ResponseWriter, r *http.Request, next string) map[string]any {
 	return map[string]any{"CSRF": s.csrfToken(w, r), "Next": next, "Turnstile": s.SignIn.TurnstileSiteKey,
-		"WhatsApp": s.SignIn.WhatsApp != nil, "Open": ""}
+		"WhatsApp": s.SignIn.WhatsApp != nil, "Open": "", "Field": s.identField("i", nil, "whatsapp"), "PField": s.identField("p", nil, "whatsapp")}
 }
 
 func (s *Site) renderLogin(w http.ResponseWriter, r *http.Request, status int, next string, extra map[string]any) {
@@ -191,9 +191,9 @@ func (s *Site) sendSignInCode(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
 		return
 	}
-	raw := r.PostFormValue("ident")
+	raw := s.formIdent(r)
 	fail := func(status int, msg string) {
-		s.renderLogin(w, r, status, next, map[string]any{"Error": msg, "Ident": raw})
+		s.renderLogin(w, r, status, next, map[string]any{"Error": msg, "Field": s.identField("i", r, "whatsapp")})
 	}
 	if !s.limiter.allow("code:" + s.clientIP(r)) {
 		fail(http.StatusTooManyRequests, "Too many codes were asked for from your network. Try again in 15 minutes.")
@@ -205,7 +205,11 @@ func (s *Site) sendSignInCode(w http.ResponseWriter, r *http.Request) {
 	}
 	ident, kind, err := accounts.Identify(raw)
 	if err != nil {
-		fail(http.StatusBadRequest, "Enter a WhatsApp number with its country code, such as +971 50 123 4567, or an email address.")
+		if raw == "" {
+			fail(http.StatusBadRequest, "Enter your WhatsApp number or your email address.")
+			return
+		}
+		fail(http.StatusBadRequest, "That is not a WhatsApp number or an email address. For WhatsApp, choose your country and type the number, such as 50 123 4567.")
 		return
 	}
 	if why := s.issueAndSend(r, ident, kind, accounts.PurposeSignIn, next); why != "" {
@@ -278,10 +282,9 @@ func (s *Site) pinSignIn(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
 		return
 	}
-	raw := r.PostFormValue("ident")
-	ident, kind, err := accounts.Identify(raw)
+	ident, kind, err := accounts.Identify(s.formIdent(r))
 	fail := func(status int, msg string) {
-		s.renderLogin(w, r, status, next, map[string]any{"PINError": msg, "Ident": raw, "Open": "pin"})
+		s.renderLogin(w, r, status, next, map[string]any{"PINError": msg, "PField": s.identField("p", r, "whatsapp"), "Open": "pin"})
 	}
 	if err != nil {
 		fail(http.StatusBadRequest, "Enter your WhatsApp number or email address.")
@@ -308,10 +311,10 @@ func (s *Site) sendLinkCode(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
 		return
 	}
-	raw := r.PostFormValue("ident")
-	ident, kind, err := accounts.Identify(raw)
+	ident, kind, err := accounts.Identify(s.formIdent(r))
+	field := s.identField("l", r, linkMethod(u))
 	if err != nil {
-		s.renderAccount(w, r, u, http.StatusBadRequest, map[string]any{"LinkError": "Enter a WhatsApp number with its country code, or an email address.", "LinkIdent": raw})
+		s.renderAccount(w, r, u, http.StatusBadRequest, map[string]any{"LinkError": "Choose your country and type the WhatsApp number, or type an email address.", "LinkField": field})
 		return
 	}
 	if (kind == accounts.KindEmail && ident == u.Email && u.EmailConfirmed) || (kind == accounts.KindWhatsApp && ident == u.Phone) {
@@ -319,15 +322,15 @@ func (s *Site) sendLinkCode(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.accounts.IdentTaken(ident, kind, u.ID) {
-		s.renderAccount(w, r, u, http.StatusConflict, map[string]any{"LinkError": ident + " belongs to another Renoxium account. Sign in with it to use that account.", "LinkIdent": raw})
+		s.renderAccount(w, r, u, http.StatusConflict, map[string]any{"LinkError": ident + " belongs to another Renoxium account. Sign in with it to use that account.", "LinkField": field})
 		return
 	}
 	if !s.limiter.allow("link:" + u.ID) {
-		s.renderAccount(w, r, u, http.StatusTooManyRequests, map[string]any{"LinkError": "Too many codes. Try again in 15 minutes.", "LinkIdent": raw})
+		s.renderAccount(w, r, u, http.StatusTooManyRequests, map[string]any{"LinkError": "Too many codes. Try again in 15 minutes.", "LinkField": field})
 		return
 	}
 	if why := s.issueAndSend(r, ident, kind, accounts.LinkPurpose(u.ID), ""); why != "" {
-		s.renderAccount(w, r, u, http.StatusBadRequest, map[string]any{"LinkError": why, "LinkIdent": raw})
+		s.renderAccount(w, r, u, http.StatusBadRequest, map[string]any{"LinkError": why, "LinkField": field})
 		return
 	}
 	s.renderAccount(w, r, u, http.StatusOK, map[string]any{"LinkPending": ident, "LinkKind": kind})

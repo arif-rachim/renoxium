@@ -2,7 +2,7 @@
 // and every builder MCP tool, then publishing, a second version and roll-back.
 import { test, expect } from '@playwright/test';
 import { RENOXIUM, appURL } from '../env.mjs';
-import { person, signUp, email, unique, registerClient, pkce, authorizeURL, consent, exchange, connectAgent, builder,
+import { person, signUp, fillIdent, email, unique, registerClient, pkce, authorizeURL, consent, exchange, connectAgent, builder,
   confirmPublish, storeExample, REDIRECT, signInCode } from '../lib.mjs';
 
 test('OAuth: registration rules, consent and its refusal, PKCE, refresh tokens', async ({ browser }) => {
@@ -19,7 +19,7 @@ test('OAuth: registration rules, consent and its refusal, PKCE, refresh tokens',
   await expect(page).toHaveURL(/\/login\?next=%2Foauth%2Fauthorize/);
   // The first code for a new address creates the account and returns to consent.
   const t = Date.now();
-  await page.fill('#ident', address);
+  await fillIdent(page, 'i', address);
   await page.getByRole('button', { name: 'Send code' }).click();
   await page.fill('#code', await signInCode(address, t));
   await page.getByRole('button', { name: 'Sign in' }).click();
