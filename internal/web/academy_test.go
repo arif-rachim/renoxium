@@ -42,3 +42,27 @@ func TestAcademy(t *testing.T) {
 		t.Error("the menu links the academy")
 	}
 }
+
+// Signed in, the Academy opens inside the owner's panel, with Academy in its
+// menu, and asks for no account.
+func TestAcademySignedIn(t *testing.T) {
+	e := newEnv(t)
+	c := e.browser()
+	e.signup(c, "omar@shop.ae")
+	r, _ := c.Get(e.base + "/")
+	if page := read(t, r); !strings.Contains(page, `href="/academy"`) {
+		t.Error("the owner's menu links the academy")
+	}
+	r, _ = c.Get(e.base + "/academy")
+	page := read(t, r)
+	if r.StatusCode != 200 || !strings.Contains(page, `class="sidenav"`) || !strings.Contains(page, "omar@shop.ae") ||
+		strings.Count(page, `class="ac-card"`) != 21 || strings.Contains(page, "Create account") {
+		t.Fatalf("signed-in academy: %d %s", r.StatusCode, page)
+	}
+	r, _ = c.Get(e.base + "/academy/rename-and-delete")
+	page = read(t, r)
+	if !strings.Contains(page, "youtube-nocookie.com/embed/eZ1M_vPwbTA") || !strings.Contains(page, "Go to your apps") ||
+		strings.Contains(page, "/signup") || !strings.Contains(page, `class="sidenav"`) {
+		t.Errorf("signed-in lesson: %s", page)
+	}
+}

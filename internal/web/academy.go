@@ -130,10 +130,18 @@ func (s *Site) registerAcademy() {
 }
 
 func (s *Site) academyIndex(w http.ResponseWriter, r *http.Request) {
+	data := map[string]any{"Course": academyCourse, "Count": len(academyLessons), "Minutes": academyMinutes(),
+		"First": academyLessons[0], "Playlist": academyPlaylist}
+	// Signed in, the course opens inside the owner's panel, like Templates.
+	if u, ok := s.currentUser(r); ok && s.SingleApp == "" {
+		data["Shell"] = s.ownerShell(u, "Academy", "/academy", s.csrfToken(w, r))
+		render(w, http.StatusOK, "academy_app", data)
+		return
+	}
+	for k, v := range s.landingData(false) {
+		data[k] = v
+	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	data := s.landingData(false)
-	data["Course"], data["Count"], data["Minutes"], data["First"], data["Playlist"] =
-		academyCourse, len(academyLessons), academyMinutes(), academyLessons[0], academyPlaylist
 	landingPages.ExecuteTemplate(w, "academy", data)
 }
 
@@ -149,21 +157,31 @@ func (s *Site) academyLesson(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	data := s.landingData(false)
 	l := academyLessons[i]
-	data["Lesson"], data["Course"], data["Count"], data["Playlist"] = l, academyCourse, len(academyLessons), academyPlaylist
-	data["Title"] = fmt.Sprintf("%s | Renoxium Academy", l.Title)
+	data := map[string]any{"Lesson": l, "Course": academyCourse, "Count": len(academyLessons), "Playlist": academyPlaylist,
+		"Title": fmt.Sprintf("%s | Renoxium Academy", l.Title)}
 	if i > 0 {
 		data["Prev"] = academyLessons[i-1]
 	}
 	if i+1 < len(academyLessons) {
 		data["Next"] = academyLessons[i+1]
 	}
+	if u, ok := s.currentUser(r); ok && s.SingleApp == "" {
+		data["SignedIn"] = true
+		data["Shell"] = s.ownerShell(u, l.Title, "/academy", s.csrfToken(w, r))
+		render(w, http.StatusOK, "academy_lesson_app", data)
+		return
+	}
+	for k, v := range s.landingData(false) {
+		data[k] = v
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	landingPages.ExecuteTemplate(w, "academy-lesson", data)
 }
 
-var _ = template.Must(landingPages.Parse(`
+// academyShared are the parts of the course pages that the public site and
+// the owner's panel both show.
+const academyShared = `
 {{define "academy-css"}}<style>
 .ac-hero{padding-bottom:clamp(24px,4vw,40px)}
 .ac-meta{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--slate);font-size:15px;margin:0 0 24px}
@@ -209,8 +227,31 @@ var _ = template.Must(landingPages.Parse(`
 .ac-side .d{margin-inline-start:auto;color:var(--slate);font-size:13px;font-variant-numeric:tabular-nums}
 .ac-try{margin-top:28px;padding:20px;border-radius:12px;background:var(--mist)}
 .ac-try p{margin:0 0 12px}
+.own-ac{--ink:var(--fg);--slate:var(--muted);--mist:var(--bg)}
+.own-ac .ac-meta{margin:10px 0 0}
+.own-ac.ac-lesson{padding-top:0;padding-bottom:24px}
+.own-ac .ac-side{background:var(--card)}
+@media(min-width:1000px){.own-ac .ac-side{top:0;max-height:calc(100vh - 120px)}}
+.own-ac .ac-mods{margin-top:28px}
 </style>{{end}}
 
+{{define "academy-modules"}}<div class="ac-mods">{{range $i, $m := .Course}}<section class="ac-mod" aria-labelledby="mod-{{$i}}"><header><span class="ac-step">Part {{$m.Part}}</span><h2 id="mod-{{$i}}">{{$m.Title}}</h2><p>{{$m.Intro}}</p></header>
+<ol class="ac-grid">{{range $m.Lessons}}<li class="ac-card"><a href="/academy/{{.Slug}}"><span class="ac-thumb"><img src="https://i.ytimg.com/vi/{{.Video}}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="ac-play" aria-hidden="true"></span><span class="ac-dur">{{.Duration}}</span></span><strong><span class="ac-num">{{printf "%02d" .Num}}</span>{{.Title}}</strong><span class="s">{{.Summary}}</span></a></li>{{end}}</ol></section>
+{{end}}</div>{{end}}
+
+{{define "academy-player"}}<p class="ac-crumb"><a href="/academy">Academy</a> · {{.Lesson.Module}} · Lesson {{printf "%02d" .Lesson.Num}}</p>
+<div class="ac-video"><iframe src="https://www.youtube-nocookie.com/embed/{{.Lesson.Video}}?rel=0" title="{{.Lesson.Title}}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>
+<h1>{{.Lesson.Title}}</h1>
+<p class="ac-sum">{{.Lesson.Summary}}</p>
+<p class="ac-meta"><span>{{.Lesson.Duration}}</span><a href="https://www.youtube.com/watch?v={{.Lesson.Video}}" rel="noopener">Watch on YouTube</a></p>
+<nav class="ac-nav" aria-label="Lessons">{{with .Prev}}<a href="/academy/{{.Slug}}" rel="prev"><small>← Previous</small>{{.Title}}</a>{{end}}{{with .Next}}<a class="nx" href="/academy/{{.Slug}}" rel="next"><small>Next →</small>{{.Title}}</a>{{else}}{{if .SignedIn}}<a class="nx" href="/"><small>You finished the course →</small>Go to your apps</a>{{else}}<a class="nx" href="/signup"><small>You finished the course →</small>Create your account</a>{{end}}{{end}}</nav>{{end}}
+
+{{define "academy-side"}}<aside class="ac-side" aria-label="All lessons"><h2>All {{.Count}} lessons</h2>
+{{range .Course}}<h3>{{.Title}}</h3><ol>{{range .Lessons}}<li><a href="/academy/{{.Slug}}"{{if eq .Slug $.Lesson.Slug}} aria-current="page"{{end}}><span class="n">{{printf "%02d" .Num}}</span><span>{{.Title}}</span><span class="d">{{.Duration}}</span></a></li>{{end}}</ol>{{end}}
+</aside>{{end}}
+`
+
+var _ = template.Must(landingPages.Parse(academyShared + `
 {{define "academy"}}{{template "lhead" "Renoxium Academy: build your business app by chatting with ChatGPT"}}{{template "landing-css"}}{{template "academy-css"}}{{template "og" .Base}}</head><body>
 {{template "nav" "academy"}}
 <main id="main">
@@ -220,10 +261,7 @@ var _ = template.Must(landingPages.Parse(`
 <p class="ac-meta"><span><b>{{.Count}}</b> short lessons</span><span><b>{{.Minutes}}</b> minutes in all</span><span>Real recordings of ChatGPT; the waiting is cut</span></p>
 <div class="ac-cta"><a class="btn" href="/academy/{{.First.Slug}}">Start the course</a><a class="btn line" href="{{.Playlist}}" rel="noopener">Watch on YouTube</a></div>
 </div></section>
-<section class="block band" aria-label="Lessons"><div class="wrap">
-{{range $i, $m := .Course}}<section class="ac-mod" aria-labelledby="mod-{{$i}}"><header><span class="ac-step">Part {{$m.Part}}</span><h2 id="mod-{{$i}}">{{$m.Title}}</h2><p>{{$m.Intro}}</p></header>
-<ol class="ac-grid">{{range $m.Lessons}}<li class="ac-card"><a href="/academy/{{.Slug}}"><span class="ac-thumb"><img src="https://i.ytimg.com/vi/{{.Video}}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="ac-play" aria-hidden="true"></span><span class="ac-dur">{{.Duration}}</span></span><strong><span class="ac-num">{{printf "%02d" .Num}}</span>{{.Title}}</strong><span class="s">{{.Summary}}</span></a></li>{{end}}</ol></section>
-{{end}}</div></section>
+<section class="block band" aria-label="Lessons"><div class="wrap">{{template "academy-modules" .}}</div></section>
 {{template "page-end" "en"}}
 </main>
 {{template "footer" .Legal}}
@@ -233,20 +271,26 @@ var _ = template.Must(landingPages.Parse(`
 {{define "academy-lesson"}}{{template "lhead" .Title}}{{template "landing-css"}}{{template "academy-css"}}{{template "og" .Base}}</head><body>
 {{template "nav" "academy"}}
 <main id="main"><div class="wrap ac-lesson">
-<article>
-<p class="ac-crumb"><a href="/academy">Academy</a> · {{.Lesson.Module}} · Lesson {{printf "%02d" .Lesson.Num}}</p>
-<div class="ac-video"><iframe src="https://www.youtube-nocookie.com/embed/{{.Lesson.Video}}?rel=0" title="{{.Lesson.Title}}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>
-<h1>{{.Lesson.Title}}</h1>
-<p class="ac-sum">{{.Lesson.Summary}}</p>
-<p class="ac-meta"><span>{{.Lesson.Duration}}</span><a href="https://www.youtube.com/watch?v={{.Lesson.Video}}" rel="noopener">Watch on YouTube</a></p>
-<nav class="ac-nav" aria-label="Lessons">{{with .Prev}}<a href="/academy/{{.Slug}}" rel="prev"><small>← Previous</small>{{.Title}}</a>{{end}}{{with .Next}}<a class="nx" href="/academy/{{.Slug}}" rel="next"><small>Next →</small>{{.Title}}</a>{{else}}<a class="nx" href="/signup"><small>You finished the course →</small>Create your account</a>{{end}}</nav>
+<article>{{template "academy-player" .}}
 <div class="ac-try"><p><strong>Try it as you watch.</strong> Create a free account, then add Renoxium to ChatGPT or Claude.</p><a class="btn sm" href="/signup">Create your account</a></div>
 </article>
-<aside class="ac-side" aria-label="All lessons"><h2>All {{.Count}} lessons</h2>
-{{range .Course}}<h3>{{.Title}}</h3><ol>{{range .Lessons}}<li><a href="/academy/{{.Slug}}"{{if eq .Slug $.Lesson.Slug}} aria-current="page"{{end}}><span class="n">{{printf "%02d" .Num}}</span><span>{{.Title}}</span><span class="d">{{.Duration}}</span></a></li>{{end}}</ol>{{end}}
-</aside>
+{{template "academy-side" .}}
 </div></main>
 {{template "footer" .Legal}}
 {{template "landing-js"}}
 </body></html>{{end}}
+`))
+
+var _ = template.Must(pages.Parse(academyShared + `
+{{define "academy_app"}}{{template "owntop" .}}{{template "owncss"}}{{template "academy-css"}}<div class="own-ac">
+<div class="pagehead"><div><h1>Academy</h1><p class="sub">Build your business app by chatting with ChatGPT: follow one beauty salon from a single message to a live booking site.</p>
+<p class="ac-meta"><span><b>{{.Count}}</b> short lessons</span><span><b>{{.Minutes}}</b> minutes in all</span></p></div>
+<div class="acts"><a class="button" href="/academy/{{.First.Slug}}">Start the course</a><a class="button secondary" href="{{.Playlist}}" rel="noopener">Watch on YouTube</a></div></div>
+{{template "academy-modules" .}}</div>
+{{template "appbottom"}}{{end}}
+
+{{define "academy_lesson_app"}}{{template "owntop" .}}{{template "owncss"}}{{template "academy-css"}}<div class="own-ac ac-lesson">
+<article>{{template "academy-player" .}}</article>
+{{template "academy-side" .}}</div>
+{{template "appbottom"}}{{end}}
 `))

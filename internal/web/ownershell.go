@@ -32,7 +32,7 @@ func (s *Site) ownerShell(u accounts.User, title, current, csrf string) ownerShe
 		return shellLink{Label: label, Href: href, Current: href == current}
 	}
 	sh := ownerShell{Title: title, Email: u.Email, Plan: plan, PlanName: planName(plan), CSRF: csrf, Verified: u.Verified,
-		Main:    []shellLink{link("Your apps", "/"), link("Templates", "/templates")},
+		Main:    []shellLink{link("Your apps", "/"), link("Templates", "/templates"), link("Academy", "/academy")},
 		Account: []shellLink{link("Plan and billing", "/billing"), link("Account settings", "/account"), link("Connect and help", "/connect")}}
 	if s.SingleApp != "" { // a self-hosted server: one app, no Renoxium service pages
 		sh.Main = []shellLink{link("Your app", "/apps/"+s.SingleApp)}
