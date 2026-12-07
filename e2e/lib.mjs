@@ -88,7 +88,7 @@ export async function signInCode(address, after) {
   if (address.includes('@')) {
     return (await waitEmail(address, /Your Renoxium code/, { after })).subject.match(/(\d{6})/)[1];
   }
-  return (await waitWhatsApp(address, { after, template: 'login_code' })).params[0];
+  return (await waitWhatsApp(address.replace(/[\s-]/g, ''), { after, template: 'login_code' })).params[0];
 }
 // signUp creates an owner account: a sign-in code for a new address.
 export async function signUp(page, address) {
