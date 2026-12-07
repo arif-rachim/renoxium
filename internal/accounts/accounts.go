@@ -64,7 +64,6 @@ type User struct {
 	// EmailConfirmed is true when Email was proved; emails go only there.
 	EmailConfirmed bool
 	HasPassword    bool
-	HasPIN         bool
 }
 
 // Label names the account for people: its email, else its number.
@@ -238,8 +237,8 @@ func (s *Store) Authenticate(email, pw string) (User, error) {
 func (s *Store) User(id string) (User, error) {
 	u := User{ID: id}
 	var verified sql.NullString
-	err := s.db.QueryRow(`SELECT coalesce(email, ''), coalesce(phone, ''), verified_at, email_confirmed, password_hash != '', pin_hash != ''
-		FROM users WHERE id = ?`, id).Scan(&u.Email, &u.Phone, &verified, &u.EmailConfirmed, &u.HasPassword, &u.HasPIN)
+	err := s.db.QueryRow(`SELECT coalesce(email, ''), coalesce(phone, ''), verified_at, email_confirmed, password_hash != ''
+		FROM users WHERE id = ?`, id).Scan(&u.Email, &u.Phone, &verified, &u.EmailConfirmed, &u.HasPassword)
 	if errors.Is(err, sql.ErrNoRows) {
 		return User{}, ErrNotFound
 	}

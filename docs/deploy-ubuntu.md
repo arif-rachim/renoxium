@@ -113,12 +113,12 @@ another sender address, add `-email-from "Renoxium <hello@renoxium.com>"` to `Ex
 ### Sign-in to renoxium.com: codes and Turnstile
 
 Owners sign in with a 6-digit code sent to their WhatsApp number or email address; the first code for a new
-number or address creates the account. There is no password; a 6-digit PIN can be set on `/account`. Accounts
+number or address creates the account. There is no password. Accounts
 made before sign-in codes keep their password under "Sign in with email and password" on `/login`.
 
 WhatsApp codes use the `login_code` template of [WhatsApp sign-in codes](#whatsapp-sign-in-codes-optional);
 without WhatsApp settings the page offers email only. Limits: 3 codes an hour and 10 a day per number or
-address, 10 code requests per 15 minutes per network address, 5 guesses per code, 5 PIN tries an hour.
+address, 10 code requests per 15 minutes per network address, 5 guesses per code.
 
 Optional settings in `/etc/renoxium/env`:
 

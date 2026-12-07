@@ -8,13 +8,15 @@
 - Staff and operator access need a confirmed email (they are granted by email address).
 - The form has two tabs instead of one field: **WhatsApp** (a searchable country list, then the number without
   its leading 0) and **Email**. The list shows only the countries WhatsApp codes may go to
-  (`WHATSAPP_SIGNIN_COUNTRIES`, `*` for all). The same field is used for PIN sign-in and on `/account`.
+  (`WHATSAPP_SIGNIN_COUNTRIES`, `*` for all). The same field is used on `/account`.
+- **No PIN.** It was built, then removed: a code every time is simpler. The only other way in is
+  "Sign in with email and password", for accounts that have a password (such as the app reviewers').
+- The public header says "Start free" (was "Create account") and hides its sign-in links on the sign-in pages.
 
 ## Goal
 
 Signing in to renoxium.com is one step: type a WhatsApp number or an email address, receive a 6-digit code,
-type it. A number or address that has no account yet gets one at that moment. No password. An optional PIN can
-be added later for a quicker sign-in on a known device.
+type it. A number or address that has no account yet gets one at that moment. No password.
 
 ## Decisions
 
@@ -77,5 +79,4 @@ Every WhatsApp code costs money and counts against the 250-new-recipients-a-day 
 
 ## Open
 
-- Should the PIN also be required before sensitive actions (deleting an app, Stripe payouts)?
 - The country allow list for WhatsApp codes: GCC only, or GCC plus Indonesia, India, Pakistan, Philippines?

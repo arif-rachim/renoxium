@@ -140,7 +140,7 @@ func (s *Site) exportAccount(w http.ResponseWriter, r *http.Request) {
 	if f, err := zw.Create("account.json"); err == nil {
 		enc := json.NewEncoder(f)
 		enc.SetIndent("", " ")
-		enc.Encode(map[string]any{"email": u.Email, "email_confirmed": u.EmailConfirmed, "whatsapp": u.Phone, "pin_set": u.HasPIN, "plan": b.Plan, "exported_at": time.Now().UTC(), "apps": len(apps)})
+		enc.Encode(map[string]any{"email": u.Email, "email_confirmed": u.EmailConfirmed, "whatsapp": u.Phone, "plan": b.Plan, "exported_at": time.Now().UTC(), "apps": len(apps)})
 	}
 	for _, a := range apps {
 		if err := s.platform.ExportApp(r.Context(), a.App, zw); err != nil {

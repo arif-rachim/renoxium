@@ -9,8 +9,8 @@ import (
 )
 
 // A new person signs up with only a WhatsApp number, adds an email later,
-// then signs in with either; a PIN skips the code.
-func TestWhatsAppSignUpLinkAndPIN(t *testing.T) {
+// then signs in with either.
+func TestWhatsAppSignUpAndLink(t *testing.T) {
 	e := newEnv(t)
 	c := e.browser()
 	if r := e.signIn(c, "050 123 4567", "/account"); r.StatusCode != 303 || r.Header.Get("Location") != "/account" {
@@ -22,7 +22,7 @@ func TestWhatsAppSignUpLinkAndPIN(t *testing.T) {
 	}
 	r, _ := c.Get(e.base + "/account")
 	page := read(t, r)
-	for _, want := range []string{"&#43;971501234567", "Add an email address", "Set PIN"} {
+	for _, want := range []string{"&#43;971501234567", "Add an email address"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("account page lacks %q", want)
 		}
@@ -68,30 +68,14 @@ func TestWhatsAppSignUpLinkAndPIN(t *testing.T) {
 		t.Fatalf("taken address: %d", code)
 	}
 
-	// PIN.
-	if code, page := post("/account/pin", url.Values{"pin": {"482913"}, "pin2": {"482914"}}); code != 400 || !strings.Contains(page, "not the same") {
-		t.Fatalf("mismatched PIN: %d", code)
+	// PIN sign-in is gone: no form, and its old addresses answer nothing.
+	r, _ = e.browser().Get(e.base + "/login")
+	if page := read(t, r); strings.Contains(page, "PIN") || !strings.Contains(page, "Sign in with email and password") {
+		t.Error("login page offers a PIN, or lacks the password option")
 	}
-	if code, page := post("/account/pin", url.Values{"pin": {"482913"}, "pin2": {"482913"}}); code != 200 || !strings.Contains(page, "PIN saved") {
-		t.Fatalf("set PIN: %d", code)
-	}
-	pin := func(ident, p string) int {
-		b := e.browser()
-		r, _ := b.PostForm(e.base+"/login/pin", url.Values{"csrf": {e.csrf(b, "/login")}, "ident": {ident}, "pin": {p}, "next": {"/account"}})
-		read(t, r)
-		return r.StatusCode
-	}
-	if code := pin("+971 50 123 4567", "482913"); code != 303 {
-		t.Fatalf("PIN sign-in: %d", code)
-	}
-	for i := 0; i < 5; i++ {
-		if code := pin("fatima@shop.ae", "000001"); code != 401 {
-			t.Fatalf("wrong PIN %d: %d", i, code)
-		}
-	}
-	// Five tries an hour per account, even with the right PIN afterwards.
-	if code := pin("fatima@shop.ae", "482913"); code != 429 {
-		t.Fatalf("PIN after the limit: %d", code)
+	b := e.browser()
+	if r, _ := b.PostForm(e.base+"/login/pin", url.Values{"csrf": {e.csrf(b, "/login")}, "ident": {"fatima@shop.ae"}, "pin": {"482913"}}); r.StatusCode == 303 {
+		t.Fatal("PIN sign-in still answers")
 	}
 
 	// Deleting the account asks for the email or number, not a password.
@@ -301,5 +285,27 @@ func TestSignInFormCountryAndNumber(t *testing.T) {
 	}
 	if code, page := send(url.Values{"method": {"email"}, "email": {""}}); code != 400 || !strings.Contains(page, `value="email" id="i-em" checked`) {
 		t.Fatalf("empty email: %d", code)
+	}
+}
+
+// The public header asks newcomers to start free, except on the sign-in
+// pages, where it would only lead back to the same page.
+func TestHeaderSignInLinks(t *testing.T) {
+	e := newEnv(t)
+	c := e.browser()
+	for path, want := range map[string]bool{"/templates": true, "/support": true, "/login": false} {
+		r, _ := c.Get(e.base + path)
+		page := read(t, r)
+		header := page[:strings.Index(page, "</header>")]
+		if strings.Contains(header, "Start free") != want || strings.Contains(header, `href="/login"`) != want {
+			t.Errorf("%s: header sign-in links shown %v, want %v", path, !want, want)
+		}
+		if strings.Contains(page, "Create account") {
+			t.Errorf("%s still says Create account", path)
+		}
+	}
+	r, _ := c.Get(e.base + "/")
+	if page := read(t, r); !strings.Contains(page, ">Start free</a>") {
+		t.Error("home page lacks Start free")
 	}
 }

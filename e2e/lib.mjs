@@ -73,7 +73,7 @@ const rand = () => 1 + Math.floor(Math.random() * 250);
 export const clientIP = () => ({ 'X-E2E-Client-IP': `10.${rand()}.${rand()}.${rand()}` });
 
 // fillIdent types an email address or WhatsApp number into a sign-in field
-// (prefix i: sign-in, p: PIN, l: account). A Gulf number is entered as a
+// (prefix i: sign-in, l: account). A Gulf number is entered as a
 // person does: the country picked from the searchable list, then the number
 // with its leading 0.
 export async function fillIdent(page, prefix, address) {

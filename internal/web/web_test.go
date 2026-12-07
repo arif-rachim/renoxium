@@ -312,7 +312,7 @@ func (e *env) confirmPublish(c *http.Client, pub map[string]any) {
 		e.t.Fatalf("confirm publish: %d %s", r.StatusCode, body)
 	}
 	// The owner just published: the page shows them signed in.
-	if strings.Contains(body, "Create account") || !strings.Contains(body, "Your apps") {
+	if strings.Contains(body, "Start free") || !strings.Contains(body, "Your apps") {
 		e.t.Fatalf("published page looks signed out: %s", body)
 	}
 }

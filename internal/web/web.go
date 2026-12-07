@@ -91,8 +91,6 @@ type Site struct {
 
 	// SignIn configures passwordless sign-in with WhatsApp or email codes.
 	SignIn SignIn
-	// pinLimiter caps PIN guesses per account identifier.
-	pinLimiter *limiter
 
 	// WhatsApp receives messages sent to Renoxium's own WhatsApp number.
 	WhatsApp WhatsAppInbox
@@ -119,7 +117,7 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 		host = h
 	}
 	s := &Site{base: base, host: strings.ToLower(host), secure: strings.HasPrefix(base, "https://"), accounts: acc, platform: p,
-		mux: http.NewServeMux(), limiter: newLimiter(10, 15*time.Minute), accountLimiter: newLimiter(100, time.Hour), apiLimiter: newLimiter(30, 10*time.Minute), Mailer: email.Log{}, mailLimiter: newLimiter(3, time.Hour), waForwardLimiter: newLimiter(whatsappForwardsPerHour, time.Hour), pinLimiter: newLimiter(5, time.Hour)}
+		mux: http.NewServeMux(), limiter: newLimiter(10, 15*time.Minute), accountLimiter: newLimiter(100, time.Hour), apiLimiter: newLimiter(30, 10*time.Minute), Mailer: email.Log{}, mailLimiter: newLimiter(3, time.Hour), waForwardLimiter: newLimiter(whatsappForwardsPerHour, time.Hour)}
 	s.mcp = mcpserver.Handler(mcpserver.New(p, mcpserver.Options{ConfirmPublish: s.publishLink, ConfirmRename: s.renameLink, ConfirmDelete: s.deleteLink}), s.verify, base+"/.well-known/oauth-protected-resource/mcp")
 
 	s.mux.HandleFunc("GET /{$}", s.home)
@@ -824,9 +822,9 @@ func (l *limiter) allow(key string) bool {
 // --- templates ---
 
 var pages = template.Must(template.New("").Parse(brandDefines + `
-{{define "top"}}{{template "head" .}}<body>{{template "pubnav"}}<main>{{end}}
-{{define "wide"}}{{template "head" .}}<body>{{template "pubnav"}}<main class="wide">{{end}}
-{{define "auth"}}{{template "head" .}}<body class="auth">{{template "pubnav"}}<div class="authwrap"><main>{{end}}
+{{define "top"}}{{template "head" .}}<body>{{template "pubnav" false}}<main>{{end}}
+{{define "wide"}}{{template "head" .}}<body>{{template "pubnav" false}}<main class="wide">{{end}}
+{{define "auth"}}{{template "head" .}}<body class="auth">{{template "pubnav" true}}<div class="authwrap"><main>{{end}}
 {{define "authbottom"}}</main><aside class="authside" aria-label="About Renoxium"><h2>Orders, bookings and payments in one place.</h2>
 <p class="ar" lang="ar" dir="rtl">الطلبات والحجوزات والمدفوعات في مكان واحد</p>
 <p>Describe your business to ChatGPT or Claude. Renoxium builds the website, you check the preview, and nothing goes live until you publish.</p>
@@ -856,7 +854,7 @@ var cur=row.querySelector("[aria-current]");if(!cur)return;var r=row.getBounding
 row.scrollLeft+=c.left-r.left-(r.width-c.width)/2})});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.body.classList.contains("menu-open")){document.body.classList.remove("menu-open");var b=document.querySelector(".menubtn");if(b){b.setAttribute("aria-expanded","false");b.focus()}}})</script>{{end}}
 {{define "authsigned"}}{{template "head" .}}<body class="auth"><header class="bar-top"><div class="in"><a class="logo" href="/" aria-label="Renoxium home">{{template "brandlogo"}}</a><nav aria-label="Main"><a href="/support">Support</a></nav></div></header><div class="authwrap"><main>{{end}}
-{{define "pubnav"}}<header class="bar-top"><div class="in"><a class="logo" href="/" aria-label="Renoxium home">{{template "brandlogo"}}</a><nav aria-label="Main"><a href="/templates">Templates</a><a class="wide" href="/#pricing">Pricing</a><a class="wide" href="/connect">Connect</a><a href="/login">Sign in</a><a class="button sm" href="/signup">Create account</a></nav></div></header>{{end}}
+{{/* pubnav is the public header; true leaves out the sign-in links (on the sign-in pages themselves). */}}{{define "pubnav"}}<header class="bar-top"><div class="in"><a class="logo" href="/" aria-label="Renoxium home">{{template "brandlogo"}}</a><nav aria-label="Main"><a href="/templates">Templates</a><a class="wide" href="/#pricing">Pricing</a><a class="wide" href="/connect">Connect</a>{{if not .}}<a href="/login">Sign in</a><a class="button sm" href="/signup">Start free</a>{{end}}</nav></div></header>{{end}}
 {{define "head"}}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.}} · Renoxium</title>{{template "icons"}}{{template "fonts"}}<style>
 :root{color-scheme:light dark;--series:#2b4a85;--brand:#13203a;--fg:#13203a;--muted:#4b5870;--bg:#eef1f5;--card:#fff;--line:#d6dce5;--accent:#13203a;--accent-ink:#fff;--accent-soft:#e6ebf3;--gold:#b8892e;--sun:#b8892e;--sun-soft:#f5ecd9;--live:#1e8a50;--bad:#b3261e;--radius:12px}
@@ -1211,11 +1209,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
 {{template "identfield" .Field}}
 {{template "turnstile" .}}<button>Send code</button></form>
-<details style="margin-top:18px"{{if eq .Open "pin"}} open{{end}}><summary class="muted">Sign in with your PIN</summary>
-<form method="post" action="/login/pin">{{with .PINError}}<p class="error">{{.}}</p>{{end}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
-{{template "identfield" .PField}}
-<label for="pin">PIN</label><input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required>
-<button class="secondary">Sign in</button></form></details>
 <details style="margin-top:8px"{{if eq .Open "password"}} open{{end}}><summary class="muted">Sign in with email and password</summary>
 <form method="post" action="/login">{{with .PasswordError}}<p class="error">{{.}}</p>{{end}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
 <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required value="{{.Email}}">
@@ -1387,12 +1380,6 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <h3 class="sub">{{if and .User.Email .User.Phone}}Change your email or WhatsApp number{{else if .User.Phone}}Add an email address{{else}}Add a WhatsApp number{{end}}</h3>
 {{template "identfield" .LinkField}}<button class="secondary">Send code</button>
 <p class="fine">We send a code to confirm it. Then you can sign in with either.</p></form>{{end}}{{end}}</section>
-{{if not .Shell.SingleApp}}<form class="panel bcell" method="post" action="/account/pin" id="pin"><div class="ph"><h2>PIN</h2></div>
-{{with .PINSaved}}<p class="flash ok">{{.}}</p>{{end}}{{with .PINError}}<p class="flash bad error">{{.}}</p>{{end}}
-<p class="muted">{{if .User.HasPIN}}Your PIN is set. On the sign-in page, choose "Sign in with your PIN" to skip the code.{{else}}Optional: a 6-digit PIN lets you sign in without waiting for a code.{{end}}</p>
-<input type="hidden" name="csrf" value="{{.CSRF}}"><label for="npin">{{if .User.HasPIN}}New PIN{{else}}PIN{{end}}</label><input id="npin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password">
-<label for="npin2">The same PIN again</label><input id="npin2" name="pin2" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password">
-<button name="action" value="set">{{if .User.HasPIN}}Change PIN{{else}}Set PIN{{end}}</button>{{if .User.HasPIN}} <button class="secondary" name="action" value="remove" formnovalidate>Remove PIN</button>{{end}}</form>{{end}}
 {{if .User.HasPassword}}<form class="panel bcell" method="post" action="/account/password"><div class="ph"><h2>Change password</h2></div>
 {{if .Changed}}<p class="flash ok">Password changed. Other devices and connected agents were signed out.</p>{{end}}{{with .PasswordError}}<p class="flash bad error">{{.}}</p>{{end}}
 <input type="hidden" name="csrf" value="{{.CSRF}}"><label for="current">Current password</label><input id="current" name="current" type="password" autocomplete="current-password" required>

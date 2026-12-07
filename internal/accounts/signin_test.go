@@ -110,7 +110,7 @@ func TestCodeAttemptsAndLimits(t *testing.T) {
 	}
 }
 
-func TestLinkAndPIN(t *testing.T) {
+func TestLink(t *testing.T) {
 	s := openTest(t)
 	code, _ := s.IssueCode("+971501234567", KindWhatsApp, PurposeSignIn, DefaultCodeLimits)
 	u, _, _ := s.SignInWithCode("+971501234567", KindWhatsApp, code)
@@ -140,26 +140,6 @@ func TestLinkAndPIN(t *testing.T) {
 	code, _ = s.IssueCode("taken@shop.ae", KindEmail, LinkPurpose(u.ID), DefaultCodeLimits)
 	if _, err := s.LinkWithCode(u.ID, "taken@shop.ae", KindEmail, code); !errors.Is(err, ErrIdentTaken) {
 		t.Fatalf("linked another account's email: %v", err)
-	}
-
-	if err := s.SetPIN(u.ID, "12ab56"); err == nil {
-		t.Fatal("bad PIN accepted")
-	}
-	if err := s.SetPIN(u.ID, "482913"); err != nil {
-		t.Fatal(err)
-	}
-	if p, err := s.AuthenticatePIN("+971501234567", KindWhatsApp, "482913"); err != nil || p.ID != u.ID || !p.HasPIN {
-		t.Fatalf("PIN by phone: %+v %v", p, err)
-	}
-	if _, err := s.AuthenticatePIN("fatima@shop.ae", KindEmail, "482914"); !errors.Is(err, ErrNoPIN) {
-		t.Fatal("wrong PIN accepted")
-	}
-	if _, err := s.AuthenticatePIN("taken@shop.ae", KindEmail, "482913"); !errors.Is(err, ErrNoPIN) {
-		t.Fatal("PIN of an account without one")
-	}
-	s.SetPIN(u.ID, "")
-	if _, err := s.AuthenticatePIN("fatima@shop.ae", KindEmail, "482913"); !errors.Is(err, ErrNoPIN) {
-		t.Fatal("removed PIN still works")
 	}
 }
 

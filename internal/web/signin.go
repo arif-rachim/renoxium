@@ -46,16 +46,14 @@ func (s *Site) registerSignIn() {
 	s.mux.HandleFunc("POST /login/code", s.sendSignInCode)
 	s.mux.HandleFunc("GET /login/code", s.signInCodeForm)
 	s.mux.HandleFunc("POST /login/code/check", s.checkSignInCode)
-	s.mux.HandleFunc("POST /login/pin", s.pinSignIn)
 	s.mux.HandleFunc("POST /account/link", s.sendLinkCode)
 	s.mux.HandleFunc("POST /account/link/check", s.checkLinkCode)
-	s.mux.HandleFunc("POST /account/pin", s.setPIN)
 }
 
 // loginData fills the sign-in page.
 func (s *Site) loginData(w http.ResponseWriter, r *http.Request, next string) map[string]any {
 	return map[string]any{"CSRF": s.csrfToken(w, r), "Next": next, "Turnstile": s.SignIn.TurnstileSiteKey,
-		"WhatsApp": s.SignIn.WhatsApp != nil, "Open": "", "Field": s.identField("i", nil, "whatsapp"), "PField": s.identField("p", nil, "whatsapp")}
+		"WhatsApp": s.SignIn.WhatsApp != nil, "Open": "", "Field": s.identField("i", nil, "whatsapp")}
 }
 
 func (s *Site) renderLogin(w http.ResponseWriter, r *http.Request, status int, next string, extra map[string]any) {
@@ -275,34 +273,6 @@ func (s *Site) checkSignInCode(w http.ResponseWriter, r *http.Request) {
 	s.startSession(w, r, u, next)
 }
 
-// pinSignIn signs in with a number or address and the account's PIN.
-func (s *Site) pinSignIn(w http.ResponseWriter, r *http.Request) {
-	next := safeNext(r.PostFormValue("next"))
-	if !s.checkCSRF(r) {
-		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
-		return
-	}
-	ident, kind, err := accounts.Identify(s.formIdent(r))
-	fail := func(status int, msg string) {
-		s.renderLogin(w, r, status, next, map[string]any{"PINError": msg, "PField": s.identField("p", r, "whatsapp"), "Open": "pin"})
-	}
-	if err != nil {
-		fail(http.StatusBadRequest, "Enter your WhatsApp number or email address.")
-		return
-	}
-	// A PIN has a million values: few tries per account from anywhere.
-	if !s.limiter.allow("pin:"+s.clientIP(r)) || !s.pinLimiter.allow(ident) {
-		fail(http.StatusTooManyRequests, "Too many tries. Sign in with a code instead, or wait an hour.")
-		return
-	}
-	u, err := s.accounts.AuthenticatePIN(ident, kind, r.PostFormValue("pin"))
-	if err != nil {
-		fail(http.StatusUnauthorized, "Wrong number, address or PIN. You can always sign in with a code instead.")
-		return
-	}
-	s.startSession(w, r, u, next)
-}
-
 // sendLinkCode sends a code to a number or address the signed-in account
 // wants to add.
 func (s *Site) sendLinkCode(w http.ResponseWriter, r *http.Request) {
@@ -363,34 +333,4 @@ func (s *Site) checkLinkCode(w http.ResponseWriter, r *http.Request) {
 		slog.Info("sign-in identifier linked", "user", u.ID, "kind", kind)
 		s.renderAccount(w, r, nu, http.StatusOK, map[string]any{"Linked": ident})
 	}
-}
-
-func (s *Site) setPIN(w http.ResponseWriter, r *http.Request) {
-	u, ok := s.currentUser(r)
-	if !ok || !s.checkCSRF(r) {
-		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
-		return
-	}
-	pin := ""
-	if r.PostFormValue("action") != "remove" {
-		pin = strings.TrimSpace(r.PostFormValue("pin"))
-		if !accounts.ValidPIN(pin) {
-			s.renderAccount(w, r, u, http.StatusBadRequest, map[string]any{"PINError": "A PIN is 6 digits."})
-			return
-		}
-		if pin != strings.TrimSpace(r.PostFormValue("pin2")) {
-			s.renderAccount(w, r, u, http.StatusBadRequest, map[string]any{"PINError": "The two PINs are not the same."})
-			return
-		}
-	}
-	if err := s.accounts.SetPIN(u.ID, pin); err != nil {
-		serverError(w, err)
-		return
-	}
-	nu, _ := s.accounts.User(u.ID)
-	msg := "PIN saved. You can now sign in with it."
-	if pin == "" {
-		msg = "PIN removed."
-	}
-	s.renderAccount(w, r, nu, http.StatusOK, map[string]any{"PINSaved": msg})
 }
