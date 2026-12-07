@@ -60,6 +60,12 @@ func reviewerCommand(dataDir, appsDomain string, args []string) int {
 			acc.VerifyEmail(tok)
 		}
 	}
+	if u.FirstName == "" { // so signing in goes straight on, without the name step
+		if _, err := acc.SetName(u.ID, "App", "Reviewer"); err != nil {
+			fmt.Fprintln(os.Stderr, "name:", err)
+			return 1
+		}
+	}
 	if err := acc.GrantPlan(u.ID, accounts.PlanMember); err != nil {
 		fmt.Fprintln(os.Stderr, "plan:", err)
 		return 1

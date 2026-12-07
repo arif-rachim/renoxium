@@ -11,6 +11,9 @@
   (`WHATSAPP_SIGNIN_COUNTRIES`, `*` for all). The same field is used on `/account`.
 - **No PIN.** It was built, then removed: a code every time is simpler. The only other way in is
   "Sign in with email and password", for accounts that have a password (such as the app reviewers').
+- **Name.** After the first code (and on the dashboard until given) the account is asked for a first name
+  (required) and last name (optional: not everyone has one). Shown in the sidebar; changed on `/account`.
+- **Changing** the email or number replaces it after a code; the confirmed email gets a notice.
 - The public header says "Start free" (was "Create account") and hides its sign-in links on the sign-in pages.
 
 ## Goal

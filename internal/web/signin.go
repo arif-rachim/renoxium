@@ -48,6 +48,7 @@ func (s *Site) registerSignIn() {
 	s.mux.HandleFunc("POST /login/code/check", s.checkSignInCode)
 	s.mux.HandleFunc("POST /account/link", s.sendLinkCode)
 	s.mux.HandleFunc("POST /account/link/check", s.checkLinkCode)
+	s.registerName()
 }
 
 // loginData fills the sign-in page.
@@ -330,7 +331,22 @@ func (s *Site) checkLinkCode(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		serverError(w, err)
 	default:
-		slog.Info("sign-in identifier linked", "user", u.ID, "kind", kind)
-		s.renderAccount(w, r, nu, http.StatusOK, map[string]any{"Linked": ident})
+		old := u.Phone
+		if kind == accounts.KindEmail {
+			old = u.Email
+		}
+		slog.Info("sign-in identifier linked", "user", u.ID, "kind", kind, "replaced", old != "")
+		if old != "" && u.EmailConfirmed {
+			// Tell the address the account had, so a change nobody asked for
+			// (a session left open somewhere) does not go unnoticed.
+			what := "email address"
+			if kind == accounts.KindWhatsApp {
+				what = "WhatsApp number"
+			}
+			s.send(r.Context(), email.Message{To: u.Email, Tag: "sign_in_changed", Subject: "Your Renoxium " + what + " was changed",
+				Text: "The " + what + " you sign in to Renoxium with was changed from " + old + " to " + ident + ".\n\n" +
+					"If you did this, there is nothing to do. If you did not, reply to this email or write to us at " + s.base + "/support straight away.\n"})
+		}
+		s.renderAccount(w, r, nu, http.StatusOK, map[string]any{"Linked": ident, "Replaced": old})
 	}
 }

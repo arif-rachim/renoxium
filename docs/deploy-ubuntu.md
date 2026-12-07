@@ -113,7 +113,8 @@ another sender address, add `-email-from "Renoxium <hello@renoxium.com>"` to `Ex
 ### Sign-in to renoxium.com: codes and Turnstile
 
 Owners sign in with a 6-digit code sent to their WhatsApp number or email address; the first code for a new
-number or address creates the account. There is no password. Accounts
+number or address creates the account. There is no password. After the first code the person gives their first and last name (`/account/name`); the
+email or WhatsApp number can be changed on `/account` with a code, and the account's confirmed email is told. Accounts
 made before sign-in codes keep their password under "Sign in with email and password" on `/login`.
 
 WhatsApp codes use the `login_code` template of [WhatsApp sign-in codes](#whatsapp-sign-in-codes-optional);

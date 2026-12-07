@@ -114,7 +114,8 @@ func TestEmailCodeLinkDoesNotSignInByItself(t *testing.T) {
 		t.Fatal("opening the link created the account")
 	}
 	r, _ = scanner.PostForm(e.base+"/login/code/check", url.Values{"csrf": {csrfRE.FindStringSubmatch(page)[1]}, "ident": {"lina@shop.ae"}, "code": {code}, "next": {"/billing"}})
-	if read(t, r); r.StatusCode != 303 || r.Header.Get("Location") != "/billing" {
+	// A new account is asked for its name first, then goes on to the page.
+	if read(t, r); r.StatusCode != 303 || r.Header.Get("Location") != "/account/name?next=%2Fbilling" {
 		t.Fatalf("sign in: %d %s", r.StatusCode, r.Header.Get("Location"))
 	}
 }

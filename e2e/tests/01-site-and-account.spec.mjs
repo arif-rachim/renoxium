@@ -58,7 +58,15 @@ test('sign-up with an email code: checks its input, creates a confirmed account'
   await expect(page.locator('.error')).toContainText('wrong or has expired');
   await page.fill('#code', code);
   await page.getByRole('button', { name: 'Sign in' }).click();
+  // A new account gives its name once, then lands on its apps.
+  await expect(page.getByRole('heading', { name: 'What is your name?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click(); // the first name is required
+  await expect(page).toHaveURL(/\/account\/name/);
+  await page.fill('#first_name', 'Sara');
+  await page.fill('#last_name', 'Haddad');
+  await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'Your apps' })).toBeVisible();
+  await expect(page.locator('.sidenav .who')).toContainText('Sara Haddad');
   await expect(page.locator('body')).not.toContainText('Confirm your email');
 });
 

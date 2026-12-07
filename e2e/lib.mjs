@@ -108,6 +108,17 @@ export async function signIn(page, address, { next } = {}) {
   await expect(page.getByRole('heading', { name: 'Enter your code' })).toBeVisible();
   await page.fill('#code', await signInCode(address, t));
   await page.getByRole('button', { name: 'Sign in' }).click();
+  await giveName(page);
+}
+// giveName answers the name step a new account's first sign-in leads to;
+// an account that has a name goes straight on and this does nothing.
+export async function giveName(page, first = 'Test', last = 'Owner') {
+  await page.waitForURL((u) => !u.pathname.startsWith('/login'));
+  if (new URL(page.url()).pathname !== '/account/name') return;
+  await page.fill('#first_name', first);
+  await page.fill('#last_name', last);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.waitForURL((u) => u.pathname !== '/account/name');
 }
 export async function signInCode(address, after) {
   if (address.includes('@')) {
