@@ -152,6 +152,9 @@ test('take a number, follow it live, told on WhatsApp at two ahead, called to a 
   await expect(s.locator('.q-list', { hasText: 'Just finished' })).toContainText('A003');
   await room(2).getByRole('button', { name: 'Done', exact: true }).click();
   await expect(p.locator('.js-final')).toHaveText('Seen. Thank you for your visit.');
+  // "Done" posts a form and the staff page reloads: let it finish before leaving.
+  await expect(room(2)).toContainText('Nobody in this room.');
+  await s.waitForLoadState('load');
 
   // The report counts today's patients.
   await s.goto(live + '/staff/report');
