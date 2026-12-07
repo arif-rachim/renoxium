@@ -412,6 +412,28 @@ approved **Utility** template:
 Each notice, and each confirmation code, counts towards the account's monthly WhatsApp messages
 (the same quota as sign-in codes), with at most 100 notices per app per day.
 
+#### Incoming WhatsApp messages (optional)
+
+People who write to the sending number get one automatic answer a day, the abuse address (`-abuse-email`)
+gets an email (at most 5 an hour per number), and the operator reads and answers them at `/operator/whatsapp`.
+A free answer is possible for 24 hours after the person's last message; after that WhatsApp only allows templates.
+
+1. In developers.facebook.com, open the Meta app, then **App settings → Basic** and copy the **App secret**.
+2. Choose a random verify token, e.g. `openssl rand -hex 16`.
+3. Add both to `/etc/renoxium/env` and restart Renoxium:
+
+   ```
+   WHATSAPP_APP_SECRET=...
+   WHATSAPP_VERIFY_TOKEN=...
+   # optional, replaces the default automatic answer
+   # WHATSAPP_AUTO_REPLY=Hello, this is Renoxium. ...
+   ```
+
+4. In the Meta app, **WhatsApp → Configuration → Webhook**: callback URL `https://renoxium.com/whatsapp/webhook`,
+   the same verify token, **Verify and save**. Then subscribe to the **messages** field.
+5. Send a message to the number from a phone: the automatic answer arrives and the message shows in
+   `/operator/whatsapp`.
+
 Check that the server is up. This must print `ok`:
 
 ```bash

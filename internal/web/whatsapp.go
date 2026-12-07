@@ -1,0 +1,266 @@
+package web
+
+import (
+	"context"
+	"crypto/subtle"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/url"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/arif-rachim/renoxium/internal/email"
+	"github.com/arif-rachim/renoxium/internal/platform"
+	"github.com/arif-rachim/renoxium/internal/whatsapp"
+)
+
+// WhatsAppInbox receives what people send to Renoxium's own WhatsApp number
+// (the sender of sign-in codes and owner notices) through Meta's webhook.
+// Each person gets one automatic answer a day, the operator gets an email,
+// and answers are written in the operator panel (/operator/whatsapp).
+type WhatsAppInbox struct {
+	// VerifyToken is the token typed into Meta's webhook settings; Meta
+	// sends it back once to check the callback URL.
+	VerifyToken string
+	// AppSecret is the Meta app's secret, which signs every delivery.
+	AppSecret string
+	// PhoneNumberID, when set, ignores messages to other numbers of the
+	// same WhatsApp account.
+	PhoneNumberID string
+	// Replier sends answers. Nil: nothing is answered on WhatsApp.
+	Replier interface {
+		SendText(ctx context.Context, phone, text string) error
+	}
+	// AutoReply is the automatic answer; empty uses defaultAutoReply.
+	AutoReply string
+}
+
+func (s *Site) registerWhatsApp() {
+	s.mux.HandleFunc("GET /whatsapp/webhook", s.whatsappVerify)
+	s.mux.HandleFunc("POST /whatsapp/webhook", s.whatsappWebhook)
+	s.mux.HandleFunc("GET /operator/whatsapp", s.operatorWhatsApp)
+	s.mux.HandleFunc("POST /operator/whatsapp/reply", s.operatorWhatsAppReply)
+	s.mux.HandleFunc("POST /operator/whatsapp/handled", s.operatorWhatsAppHandled)
+}
+
+// whatsappForwardsPerHour caps the operator emails one number can cause.
+const whatsappForwardsPerHour = 5
+
+func (s *Site) autoReply() string {
+	if t := strings.TrimSpace(s.WhatsApp.AutoReply); t != "" {
+		return t
+	}
+	return "Hello, this is Renoxium. This number sends sign-in codes and order notices automatically. " +
+		"We have received your message and a person will answer you here, usually within one working day.\n\n" +
+		"Help and contact: " + s.base + "/support"
+}
+
+// whatsappVerify answers Meta's check of the callback URL.
+func (s *Site) whatsappVerify(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	token := s.WhatsApp.VerifyToken
+	if token == "" || q.Get("hub.mode") != "subscribe" ||
+		subtle.ConstantTimeCompare([]byte(q.Get("hub.verify_token")), []byte(token)) != 1 {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	io.WriteString(w, q.Get("hub.challenge"))
+}
+
+// whatsappWebhook receives messages and delivery updates. Only signed
+// deliveries are read. It answers at once; replies and emails go out after.
+func (s *Site) whatsappWebhook(w http.ResponseWriter, r *http.Request) {
+	if s.WhatsApp.AppSecret == "" {
+		http.Error(w, "whatsapp webhooks are not configured", http.StatusServiceUnavailable)
+		return
+	}
+	payload, err := readLimited(w, r, 1<<20)
+	if err != nil {
+		return
+	}
+	if !whatsapp.VerifySignature(payload, r.Header.Get("X-Hub-Signature-256"), s.WhatsApp.AppSecret) {
+		http.Error(w, "bad signature", http.StatusUnauthorized)
+		return
+	}
+	ev, err := whatsapp.ParseWebhook(payload)
+	if err != nil {
+		// Signed but not understood: acknowledge, or Meta retries it for days.
+		slog.Warn("whatsapp webhook not understood", "err", err)
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+	for _, st := range ev.Statuses {
+		if st.Status == "failed" {
+			for _, e := range st.Errors {
+				slog.Warn("whatsapp message not delivered", "to", st.To, "id", st.ID, "code", e.Code, "title", e.Title, "details", e.Details)
+			}
+		}
+	}
+	var fresh []whatsapp.Incoming
+	for _, m := range ev.Messages {
+		if s.WhatsApp.PhoneNumberID != "" && m.PhoneNumberID != s.WhatsApp.PhoneNumberID {
+			continue
+		}
+		isNew, err := s.platform.RecordWhatsAppMessage(m)
+		if err != nil {
+			slog.Error("store whatsapp message", "err", err)
+			http.Error(w, "try again", http.StatusInternalServerError)
+			return
+		}
+		if isNew {
+			slog.Info("whatsapp message received", "from", m.From, "type", m.Type)
+			fresh = append(fresh, m)
+		}
+	}
+	w.WriteHeader(http.StatusOK)
+	if len(fresh) == 0 {
+		return
+	}
+	ctx := context.WithoutCancel(r.Context())
+	s.bg.Add(1)
+	go func() {
+		defer s.bg.Done()
+		for _, m := range fresh {
+			s.answerWhatsApp(ctx, m)
+		}
+	}()
+}
+
+// answerWhatsApp sends the day's automatic answer and tells the operator.
+func (s *Site) answerWhatsApp(ctx context.Context, m whatsapp.Incoming) {
+	if s.WhatsApp.Replier != nil && !s.platform.WhatsAppAutoReplied(m.From, 24*time.Hour) {
+		text := s.autoReply()
+		sctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+		err := s.WhatsApp.Replier.SendText(sctx, m.From, text)
+		cancel()
+		if err != nil {
+			slog.Error("whatsapp automatic answer", "to", m.From, "err", err)
+		} else if err := s.platform.RecordWhatsAppReply(m.From, text, true); err != nil {
+			slog.Error("store whatsapp answer", "err", err)
+		}
+	}
+	if s.AbuseEmail == "" || !s.waForwardLimiter.allow(m.From) {
+		return
+	}
+	who := m.From
+	if m.Name != "" {
+		who = m.Name + " (" + m.From + ")"
+	}
+	s.send(ctx, email.Message{To: s.AbuseEmail, Tag: "whatsapp_message", Subject: "WhatsApp from " + who,
+		Text: who + " wrote to Renoxium's WhatsApp number:\n\n" + m.Text +
+			"\n\nAnswer within 24 hours in the operator panel: " + s.base + "/operator/whatsapp\n"})
+}
+
+// waThread is one person's messages, oldest first.
+type waThread struct {
+	Phone     string
+	Anchor    string // the number without "+", for links to the thread
+	Name      string
+	Messages  []platform.WhatsAppMessage
+	Last      time.Time
+	Open      int  // messages not yet handled
+	CanAnswer bool // within the 24-hour window
+	Closes    string
+}
+
+func (s *Site) operatorWhatsApp(w http.ResponseWriter, r *http.Request) {
+	op, ok := s.operator(w, r)
+	if !ok {
+		return
+	}
+	msgs, err := s.platform.WhatsAppInbox(500)
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	byPhone := map[string]*waThread{}
+	var threads []*waThread
+	now := time.Now()
+	for _, m := range msgs { // newest first
+		t := byPhone[m.Phone]
+		if t == nil {
+			t = &waThread{Phone: m.Phone, Anchor: strings.TrimPrefix(m.Phone, "+"), Last: m.At}
+			byPhone[m.Phone] = t
+			threads = append(threads, t)
+		}
+		t.Messages = append([]platform.WhatsAppMessage{m}, t.Messages...)
+		if !m.Outgoing {
+			if t.Name == "" {
+				t.Name = m.Name
+			}
+			if !m.Handled {
+				t.Open++
+			}
+			if !t.CanAnswer && now.Sub(m.At) < whatsapp.ReplyWindow {
+				t.CanAnswer = true
+				t.Closes = m.At.Add(whatsapp.ReplyWindow).Format("2 Jan 15:04 UTC")
+			}
+		}
+	}
+	// Threads waiting for an answer first, then the latest.
+	sort.SliceStable(threads, func(i, j int) bool { return threads[i].Open > 0 && threads[j].Open == 0 })
+	csrf := s.csrfToken(w, r)
+	render(w, http.StatusOK, "operator", map[string]any{"Tab": "whatsapp", "Tabs": operatorTabs("whatsapp"), "CSRF": csrf,
+		"Threads": threads, "CanSend": s.WhatsApp.Replier != nil, "Webhook": s.WhatsApp.AppSecret != "",
+		"WebhookURL": s.base + "/whatsapp/webhook", "Flash": r.URL.Query().Get("flash"),
+		"Shell": s.ownerShell(op, "Platform", "/operator", csrf)})
+}
+
+func (s *Site) operatorWhatsAppReply(w http.ResponseWriter, r *http.Request) {
+	op, ok := s.operator(w, r)
+	if !ok {
+		return
+	}
+	if !s.checkCSRF(r) {
+		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
+		return
+	}
+	phone, text := r.PostFormValue("phone"), strings.TrimSpace(r.PostFormValue("text"))
+	back := func(flash string) {
+		http.Redirect(w, r, "/operator/whatsapp?flash="+url.QueryEscape(flash)+"#wa-"+strings.TrimPrefix(phone, "+"), http.StatusSeeOther)
+	}
+	switch {
+	case s.WhatsApp.Replier == nil:
+		back("WhatsApp is not configured on this server.")
+		return
+	case text == "":
+		back("Write an answer first.")
+		return
+	case len(text) > 4000:
+		back("The answer is too long (4,000 characters at most).")
+		return
+	case time.Since(s.platform.WhatsAppLastIncoming(phone)) >= whatsapp.ReplyWindow:
+		back("More than 24 hours have passed since their last message, so WhatsApp does not allow a free answer. Contact them another way.")
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+	defer cancel()
+	if err := s.WhatsApp.Replier.SendText(ctx, phone, text); err != nil {
+		slog.Error("whatsapp answer", "to", phone, "err", err)
+		back("WhatsApp did not accept the answer: " + err.Error())
+		return
+	}
+	if err := s.platform.RecordWhatsAppReply(phone, text, false); err != nil {
+		slog.Error("store whatsapp answer", "err", err)
+	}
+	slog.Info("operator answered on whatsapp", "operator", op.Email, "to", phone)
+	back("Sent.")
+}
+
+func (s *Site) operatorWhatsAppHandled(w http.ResponseWriter, r *http.Request) {
+	if _, ok := s.operator(w, r); !ok {
+		return
+	}
+	if !s.checkCSRF(r) {
+		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
+		return
+	}
+	if err := s.platform.HandleWhatsAppThread(r.PostFormValue("phone")); err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	http.Redirect(w, r, "/operator/whatsapp", http.StatusSeeOther)
+}

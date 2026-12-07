@@ -91,6 +91,11 @@ type Site struct {
 	growth  growthCache // operator funnel figures (growth.go)
 	resFees resFees     // card fees per app for /operator/resources (resources.go)
 
+	// WhatsApp receives messages sent to Renoxium's own WhatsApp number.
+	WhatsApp WhatsAppInbox
+	// waForwardLimiter caps operator emails per WhatsApp sender.
+	waForwardLimiter *limiter
+
 	// StripeWebhookSecret verifies events posted to /stripe/webhook.
 	StripeWebhookSecret string
 
@@ -111,7 +116,7 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 		host = h
 	}
 	s := &Site{base: base, host: strings.ToLower(host), secure: strings.HasPrefix(base, "https://"), accounts: acc, platform: p,
-		mux: http.NewServeMux(), limiter: newLimiter(10, 15*time.Minute), accountLimiter: newLimiter(100, time.Hour), takenLimiter: newLimiter(5, time.Hour), apiLimiter: newLimiter(30, 10*time.Minute), Mailer: email.Log{}, mailLimiter: newLimiter(3, time.Hour)}
+		mux: http.NewServeMux(), limiter: newLimiter(10, 15*time.Minute), accountLimiter: newLimiter(100, time.Hour), takenLimiter: newLimiter(5, time.Hour), apiLimiter: newLimiter(30, 10*time.Minute), Mailer: email.Log{}, mailLimiter: newLimiter(3, time.Hour), waForwardLimiter: newLimiter(whatsappForwardsPerHour, time.Hour)}
 	s.mcp = mcpserver.Handler(mcpserver.New(p, mcpserver.Options{ConfirmPublish: s.publishLink, ConfirmRename: s.renameLink, ConfirmDelete: s.deleteLink}), s.verify, base+"/.well-known/oauth-protected-resource/mcp")
 
 	s.mux.HandleFunc("GET /{$}", s.home)
@@ -142,6 +147,7 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 	s.registerAcademy()
 	s.registerAccount()
 	s.registerOperator()
+	s.registerWhatsApp()
 	s.registerResources()
 	s.registerLanding()
 	s.registerStaff()
@@ -1268,6 +1274,8 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{define "operator"}}{{template "owntop" .}}{{template "owncss"}}<style>
 .optable td{white-space:nowrap}.optable form.inline input{width:150px}.optable .em{max-width:280px;overflow:hidden;text-overflow:ellipsis}
 .alerts{margin:0 0 16px}.alerts li{margin:4px 0}
+.wa{list-style:none;padding:0;margin:8px 0}.wa li{margin:6px 0;padding:8px 10px;border-radius:10px;max-width:640px;white-space:pre-wrap;overflow-wrap:anywhere}
+.wa li.in{background:var(--soft,#f2f4f7)}.wa li.out{background:#e7f6ec;margin-inline-start:auto}
 </style>
 <div class="pagehead"><div><h1>Platform</h1><p class="sub">Accounts, apps and abuse reports across Renoxium.</p></div></div>{{template "tabs" .Tabs}}
 {{if eq .Tab "overview"}}{{with .Health}}{{range .Problems}}<p class="flash bad error">{{.}}</p>{{end}}{{end}}
@@ -1290,6 +1298,16 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <select name="plan" aria-label="Plan"><option value="free">no grant</option><option value="member">member by agreement</option></select><button class="secondary">Set</button></form></td></tr>{{end}}
 </tbody></table></div></section>
 
+{{else if eq .Tab "whatsapp"}}{{with .Flash}}<p class="flash">{{.}}</p>{{end}}
+{{if not .Webhook}}<p class="flash bad error">Incoming messages are off: set WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN, then add {{.WebhookURL}} as the callback URL in the Meta app (field: messages).</p>{{end}}
+<section class="panel col fill"><div class="ph"><h2>WhatsApp messages</h2><span class="muted">Sent to Renoxium's own number. Each person gets one automatic answer a day; a free answer is allowed for 24 hours after their last message.</span></div><div class="grow" data-long>
+{{range .Threads}}<div class="report{{if not .Open}} done{{end}}" id="wa-{{.Anchor}}"><p><strong>{{with .Name}}{{.}} · {{end}}{{.Phone}}</strong>{{if .Open}} <span class="pill">{{.Open}} new</span>{{end}}</p>
+<ul class="wa">{{range .Messages}}<li class="{{if .Outgoing}}out{{else}}in{{end}}"><span class="muted">{{.At.Format "2 Jan 15:04"}}{{if .Outgoing}} · {{if .AutoReply}}automatic answer{{else}}answer{{end}}{{end}}</span><br>{{.Text}}</li>{{end}}</ul>
+{{if and $.CanSend .CanAnswer}}<form method="post" action="/operator/whatsapp/reply"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="phone" value="{{.Phone}}">
+<textarea name="text" rows="2" maxlength="4000" aria-label="Answer to {{.Phone}}" required></textarea><button>Send on WhatsApp</button> <span class="muted">possible until {{.Closes}}</span></form>
+{{else}}<p class="muted">{{if $.CanSend}}More than 24 hours since their last message: answer another way.{{else}}WhatsApp sending is not configured.{{end}}</p>{{end}}
+{{if .Open}}<form method="post" action="/operator/whatsapp/handled"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="phone" value="{{.Phone}}"><button class="secondary" style="margin-top:0">Mark handled</button></form>{{end}}</div>
+{{else}}<p class="muted">No WhatsApp messages yet.</p>{{end}}</div></section>
 {{else}}<form method="get" class="toolbar"><div class="search" style="display:flex;gap:6px;flex:1 1 300px;min-width:260px;max-width:460px"><input name="q" value="{{.Q}}" placeholder="{{.SearchHint}}" aria-label="Search" style="margin:0"><button class="secondary" style="margin:0">Search</button></div>{{if .Q}}<a href="{{.Here}}">Clear</a>{{end}}</form>
 <section class="panel col fill"><div class="ph"><h2>Apps</h2></div><div class="scroll grow" data-long><table class="optable"><thead><tr><th>App</th><th>Owner</th><th>Live</th><th>Stripe</th><th></th></tr></thead><tbody>
 {{range .Apps}}<tr><td><a href="{{.LiveURL}}" target="_blank" rel="noopener">{{.Name}}</a>{{with .Suspended}} <span class="error">suspended: {{.}}</span>{{end}}</td><td class="em">{{.OwnerEmail}}</td>

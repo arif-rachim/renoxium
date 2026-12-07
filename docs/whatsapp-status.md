@@ -25,15 +25,17 @@ The token belongs to a system user and does not expire. Never print it or copy i
 
 ## Not done yet
 
-- **Incoming messages are not handled.**
-  - The Meta app is subscribed to the WhatsApp account, but it has no webhook callback URL for `messages`.
-  - Renoxium has no handler for incoming WhatsApp messages yet (see [roadmap.md](roadmap.md), WhatsApp ordering).
-  - Meta's health check says "Your app is not subscribed to the message webhook". This does not affect sign-in codes or notices.
+- **Incoming messages: code ready, not switched on.**
+  - Renoxium now has a webhook at `/whatsapp/webhook`: it stores messages, sends one automatic answer a day per
+    number, emails the abuse address, and shows them in `/operator/whatsapp`, where the operator can answer
+    within 24 hours of the person's last message.
+  - To switch it on: set `WHATSAPP_APP_SECRET` and `WHATSAPP_VERIFY_TOKEN`, then set the callback URL and subscribe to
+    `messages` in the Meta app (steps in [deploy-ubuntu.md](deploy-ubuntu.md#incoming-whatsapp-messages-optional)).
+  - Until then Meta's health check says "Your app is not subscribed to the message webhook". This does not affect sign-in codes or notices.
 - **The footer number.**
   - `RENOXIUM_WHATSAPP` (shown in the footer of the public pages) is the same number as the Cloud API sender.
-  - A number registered on the Cloud API cannot be used in the WhatsApp app, and Renoxium does not read
-    incoming messages. So people who write to it get no answer.
-  - Change it to a number someone answers, or remove it.
+  - A number registered on the Cloud API cannot be used in the WhatsApp app. Once incoming messages are on,
+    people who write to it get the automatic answer and an operator answers from `/operator/whatsapp`.
 
 ## History
 

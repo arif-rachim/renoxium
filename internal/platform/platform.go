@@ -364,6 +364,10 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		db.Close()
 		return nil, err
 	}
+	if err := pl.ensureWhatsAppInbox(); err != nil {
+		db.Close()
+		return nil, err
+	}
 	if err := pl.ensureUsageTable(); err != nil {
 		db.Close()
 		return nil, err

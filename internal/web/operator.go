@@ -56,7 +56,8 @@ type operatorApp struct {
 func operatorTabs(tab string) []shellLink {
 	return []shellLink{{Label: "Overview", Href: "/operator", Current: tab == "overview"},
 		{Label: "Accounts", Href: "/operator/accounts", Current: tab == "accounts"},
-		{Label: "Apps", Href: "/operator/apps", Current: tab == "apps"}}
+		{Label: "Apps", Href: "/operator/apps", Current: tab == "apps"},
+		{Label: "WhatsApp", Href: "/operator/whatsapp", Current: tab == "whatsapp"}}
 }
 
 func (s *Site) operatorPage(tab string) http.HandlerFunc {

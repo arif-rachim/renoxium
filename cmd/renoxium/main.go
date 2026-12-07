@@ -225,6 +225,12 @@ func main() {
 	site.Mailer = mailer
 	site.Version = buildVersion()
 	site.StripeWebhookSecret = os.Getenv("STRIPE_WEBHOOK_SECRET")
+	site.WhatsApp = web.WhatsAppInbox{VerifyToken: os.Getenv("WHATSAPP_VERIFY_TOKEN"), AppSecret: os.Getenv("WHATSAPP_APP_SECRET"),
+		AutoReply: os.Getenv("WHATSAPP_AUTO_REPLY")}
+	if wa := whatsappFromEnv(); wa != nil {
+		site.WhatsApp.Replier, site.WhatsApp.PhoneNumberID = wa, wa.PhoneNumberID
+	}
+	slog.Info("WhatsApp incoming messages", "on", site.WhatsApp.AppSecret != "" && site.WhatsApp.VerifyToken != "")
 	site.Legal = web.Legal{Company: os.Getenv("RENOXIUM_LEGAL_NAME"), Address: os.Getenv("RENOXIUM_LEGAL_ADDRESS"),
 		Email: os.Getenv("RENOXIUM_LEGAL_EMAIL"), Reviewed: os.Getenv("RENOXIUM_LEGAL_REVIEWED") == "1",
 		WhatsApp: os.Getenv("RENOXIUM_WHATSAPP")}

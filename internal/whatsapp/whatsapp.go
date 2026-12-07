@@ -3,15 +3,12 @@
 package whatsapp
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log/slog"
 	"net/http"
 	"strings"
-	"time"
 )
 
 // Sender delivers a one-time code to a phone number in E.164 form.
@@ -86,14 +83,7 @@ func NoticeText(s string) string {
 }
 
 func (c *CloudAPI) send(ctx context.Context, phone, template, lang string, components []any) error {
-	version, base := c.Version, c.BaseURL
-	if version == "" {
-		version = "v23.0"
-	}
-	if base == "" {
-		base = "https://graph.facebook.com"
-	}
-	body := map[string]any{
+	return c.post(ctx, map[string]any{
 		"messaging_product": "whatsapp",
 		"recipient_type":    "individual",
 		"to":                strings.TrimPrefix(phone, "+"),
@@ -103,31 +93,7 @@ func (c *CloudAPI) send(ctx context.Context, phone, template, lang string, compo
 			"language":   map[string]string{"code": lang},
 			"components": components,
 		},
-	}
-	raw, err := json.Marshal(body)
-	if err != nil {
-		return err
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, fmt.Sprintf("%s/%s/%s/messages", base, version, c.PhoneNumberID), bytes.NewReader(raw))
-	if err != nil {
-		return err
-	}
-	req.Header.Set("Authorization", "Bearer "+c.Token)
-	req.Header.Set("Content-Type", "application/json")
-	client := c.Client
-	if client == nil {
-		client = &http.Client{Timeout: 15 * time.Second}
-	}
-	resp, err := client.Do(req)
-	if err != nil {
-		return fmt.Errorf("send whatsapp message: %w", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode/100 != 2 {
-		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 8192))
-		return parseError(resp.StatusCode, raw, template, lang)
-	}
-	return nil
+	}, template, lang)
 }
 
 // Error is an error answer from the WhatsApp Cloud API.
@@ -243,5 +209,11 @@ func Normalize(raw string) (string, bool) {
 // SendNotice implements Notifier.
 func (Log) SendNotice(_ context.Context, phone string, texts ...string) error {
 	slog.Info("whatsapp notice not sent (WhatsApp is not configured)", "to", phone, "texts", texts)
+	return nil
+}
+
+// SendText implements free-form replies by writing them to the log.
+func (Log) SendText(_ context.Context, phone, text string) error {
+	slog.Info("whatsapp reply not sent (WhatsApp is not configured)", "to", phone, "text", text)
 	return nil
 }
