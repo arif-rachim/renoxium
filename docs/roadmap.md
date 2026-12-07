@@ -42,7 +42,7 @@ payment link. The order or booking appears in the admin panel and calendar exact
    "take over" switch that stops automatic replies.
 
 **Depends on / risks:**
-- Meta business verification and Tech Provider approval (the WhatsApp approval for sign-in codes is still pending).
+- Meta Tech Provider approval. Business verification is done, and Renoxium's own number has been live for sign-in codes and owner notices since 7 Dec 2026 (see [whatsapp-status.md](whatsapp-status.md)).
 - Per-conversation WhatsApp pricing in the UAE: decide whether it comes from the plan's quota or is billed on.
 - Spam and abuse on public numbers: rate limits per sender, no payment action without the customer's confirmation.
 - PDPL: conversations are personal data; retention period, export and deletion like other app data.
