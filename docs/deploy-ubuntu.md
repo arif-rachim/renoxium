@@ -314,6 +314,8 @@ On a development machine, `RENOXIUM_CHROMIUM=/path/to/chrome` starts Chromium fr
 
 ### WhatsApp sign-in codes (optional)
 
+The state of renoxium.com's own WhatsApp setup is recorded in [whatsapp-status.md](whatsapp-status.md).
+
 Visitors of an app can sign in with a 6-digit code sent on WhatsApp, through Meta's WhatsApp Cloud API.
 The setup happens in Meta Business Suite, WhatsApp Manager and developers.facebook.com, in this order:
 
@@ -377,6 +379,7 @@ Errors you may meet on the first test:
 | 132000 or 132012 | Template parameters do not match | The template must be Authentication with a Copy code button |
 | 131030 | Recipient not in the allowed list | The app is limited to test recipients: add your number as a recipient, or finish the setup so the number can message anyone |
 | 133010 | Sending number not registered with the Cloud API | Register the number (with its two-step PIN) in WhatsApp Manager |
+| 1 (HTTP 500, "An unknown error has occurred") | The WhatsApp account is not active yet: its review is pending, or it was just approved and is still ONBOARDING (health error 141008) | Wait for Meta; the account becomes ACTIVE a few hours after approval. Renoxium's own history is in [whatsapp-status.md](whatsapp-status.md) |
 
 #### Order notices to owners on WhatsApp (optional)
 
