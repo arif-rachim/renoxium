@@ -62,9 +62,10 @@ func TestWhatsAppSignUpAndLink(t *testing.T) {
 	if v, _ := e.acc.UserByIdent("fatima@shop.ae", "email"); v.ID != u.ID || !v.EmailConfirmed {
 		t.Fatalf("email reaches %+v", v)
 	}
-	// Someone else's address cannot be added.
+	// Someone else's address is not just taken over: merging is offered
+	// first (TestMergeAccounts covers it), and nothing is sent yet.
 	e.signup(e.browser(), "taken@shop.ae")
-	if code, page := post("/account/link", url.Values{"ident": {"taken@shop.ae"}}); code != 409 || !strings.Contains(page, "another Renoxium account") {
+	if code, page := post("/account/link", url.Values{"ident": {"taken@shop.ae"}}); code != 200 || !strings.Contains(page, "taken@shop.ae already has a Renoxium account") {
 		t.Fatalf("taken address: %d", code)
 	}
 

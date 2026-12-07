@@ -292,19 +292,34 @@ func (s *Site) sendLinkCode(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/account", http.StatusSeeOther)
 		return
 	}
+	purpose, merging := accounts.LinkPurpose(u.ID), false
 	if s.accounts.IdentTaken(ident, kind, u.ID) {
-		s.renderAccount(w, r, u, http.StatusConflict, map[string]any{"LinkError": ident + " belongs to another Renoxium account. Sign in with it to use that account.", "LinkField": field})
-		return
+		other, err := s.accounts.UserByIdent(ident, kind)
+		if err != nil {
+			serverError(w, err)
+			return
+		}
+		offer, ok, why := s.mergePlan(u, other, ident, kind)
+		if !ok {
+			s.renderAccount(w, r, u, http.StatusConflict, map[string]any{"LinkError": why, "LinkField": field})
+			return
+		}
+		if r.PostFormValue("merge") != "1" {
+			// Explain first; the code is sent once they choose to merge.
+			s.renderAccount(w, r, u, http.StatusOK, map[string]any{"MergeOffer": offer})
+			return
+		}
+		purpose, merging = accounts.MergePurpose(u.ID), true
 	}
 	if !s.limiter.allow("link:" + u.ID) {
 		s.renderAccount(w, r, u, http.StatusTooManyRequests, map[string]any{"LinkError": "Too many codes. Try again in 15 minutes.", "LinkField": field})
 		return
 	}
-	if why := s.issueAndSend(r, ident, kind, accounts.LinkPurpose(u.ID), ""); why != "" {
+	if why := s.issueAndSend(r, ident, kind, purpose, ""); why != "" {
 		s.renderAccount(w, r, u, http.StatusBadRequest, map[string]any{"LinkError": why, "LinkField": field})
 		return
 	}
-	s.renderAccount(w, r, u, http.StatusOK, map[string]any{"LinkPending": ident, "LinkKind": kind})
+	s.renderAccount(w, r, u, http.StatusOK, map[string]any{"LinkPending": ident, "LinkKind": kind, "Merging": merging})
 }
 
 func (s *Site) checkLinkCode(w http.ResponseWriter, r *http.Request) {
@@ -320,6 +335,10 @@ func (s *Site) checkLinkCode(w http.ResponseWriter, r *http.Request) {
 	}
 	if !s.accountLimiter.allow("codecheck:" + ident) {
 		s.renderAccount(w, r, u, http.StatusTooManyRequests, map[string]any{"LinkError": "Too many tries. Ask for a new code later."})
+		return
+	}
+	if r.PostFormValue("merge") == "1" {
+		s.checkMergeCode(w, r, u, ident, kind)
 		return
 	}
 	nu, err := s.accounts.LinkWithCode(u.ID, ident, kind, r.PostFormValue("code"))

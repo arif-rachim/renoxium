@@ -92,6 +92,28 @@ test('sign-up with WhatsApp, then add an email and sign in with it', async ({ br
   await expect(other.page.locator('#signin')).toContainText(phone);
 });
 
+test('a new WhatsApp account adds the email of an older account: they merge', async ({ browser }) => {
+  const older = await person(browser);
+  const address = email('merge');
+  await signUp(older.page, address);
+  await older.ctx.close();
+
+  const { page } = await person(browser);
+  const phone = '+97155' + String(Date.now()).slice(-7);
+  await signUp(page, phone);
+  await page.goto('/account');
+  const t = Date.now();
+  await fillIdent(page, 'l', address);
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await expect(page.locator('#link')).toContainText(`${address} already has a Renoxium account`);
+  await page.getByRole('button', { name: 'Send code to merge' }).click();
+  await page.fill('#lcode', await signInCode(address, t));
+  await page.getByRole('button', { name: 'Merge accounts' }).click();
+  await expect(page.locator('body')).toContainText('Your accounts are merged');
+  await expect(page.locator('#signin')).toContainText(address);
+  await expect(page.locator('#signin')).toContainText(phone);
+});
+
 test('sign-in: return to the page asked for, outside addresses ignored, sign-out', async ({ browser }) => {
   const { page } = await person(browser);
   const address = email('login');

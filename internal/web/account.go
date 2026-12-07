@@ -62,7 +62,7 @@ func (s *Site) accountPage(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/login?next=%2Faccount", http.StatusSeeOther)
 		return
 	}
-	extra := map[string]any{"Changed": r.URL.Query().Get("changed") == "1"}
+	extra := map[string]any{"Changed": r.URL.Query().Get("changed") == "1", "MergedHere": r.URL.Query().Get("merged") == "1"}
 	if c := r.URL.Query().Get("change"); c == "email" || c == "whatsapp" {
 		extra["Change"] = c
 		extra["LinkField"] = s.identField("l", nil, c)

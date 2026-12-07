@@ -1385,17 +1385,24 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <div class="settings-grid bento fill">
 <section class="panel bcell" id="signin"><div class="ph"><h2>Sign-in</h2></div>
 {{with .Linked}}<p class="flash ok">{{.}} is {{if $.Replaced}}now yours instead of {{$.Replaced}}, which no longer signs in{{else}}added. You can sign in with it now{{end}}.</p>{{end}}{{with .LinkError}}<p class="flash bad error">{{.}}</p>{{end}}
+{{with .Merged}}<p class="flash ok">The account of {{.}} is merged into this one. Both now sign in here.</p>{{end}}{{if .MergedHere}}<p class="flash ok">Your accounts are merged: this is the account you sign in to now, with either of them.</p>{{end}}
 <dl class="kv">{{if not .Shell.SingleApp}}<dt>Name</dt><dd>{{with .User.Name}}{{.}}{{else}}<span class="muted">not given yet</span>{{end}} · <a href="/account/name?next=%2Faccount">{{if .User.FirstName}}Change{{else}}Add{{end}}</a></dd>{{end}}
 <dt>Email</dt><dd>{{if .User.Email}}{{.User.Email}} {{if .User.EmailConfirmed}}<span class="pill live">confirmed</span>{{else}}<span class="pill wait">not confirmed</span>{{end}}{{if not .Shell.SingleApp}} · <a href="/account?change=email#link">Change</a>{{end}}{{else}}<span class="muted">none yet: needed for receipts, payouts and email notices</span>{{end}}</dd>
 <dt>WhatsApp</dt><dd>{{if .User.Phone}}{{.User.Phone}} <span class="pill live">confirmed</span>{{if not .Shell.SingleApp}} · <a href="/account?change=whatsapp#link">Change</a>{{end}}{{else}}<span class="muted">none yet</span>{{end}}</dd>
 <dt>Plan</dt><dd>{{.PlanName}}{{if not .Shell.SingleApp}} · <a href="/billing">Plan and billing</a>{{end}}</dd><dt>Apps</dt><dd>{{len .Apps}}</dd></dl>
-{{if not .Shell.SingleApp}}{{if .LinkPending}}<form method="post" action="/account/link/check"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="ident" value="{{.LinkPending}}">
-<label for="lcode">Code sent {{if eq .LinkKind "whatsapp"}}on WhatsApp{{else}}by email{{end}} to {{.LinkPending}}</label><input id="lcode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus>
-<button>Confirm</button></form>
+{{if not .Shell.SingleApp}}{{with .MergeOffer}}<form method="post" action="/account/link" id="link" class="merge"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="ident" value="{{.Ident}}"><input type="hidden" name="merge" value="1">
+<h3 class="sub">{{.Ident}} already has a Renoxium account</h3>
+{{if .KeepCurrent}}<p>That account is empty: no apps, no plan. You can merge it into this one: {{.Ident}} then signs in here, and the empty account is deleted.</p>
+{{else}}<p>That account{{if .OtherApps}} has {{.OtherApps}} app{{if ne .OtherApps 1}}s{{end}}{{else}} is the older one{{end}}. You can merge this account into it: your {{if eq .Kind "email"}}WhatsApp number{{else}}email{{end}}{{if and $.User.Name (not .OtherNamed)}} and name{{end}} move there, you are signed in to it, and this account, which has no apps, is deleted.</p>{{end}}
+<p class="fine">We send a code to {{.Ident}} to make sure it is yours. Connected AI assistants of the deleted account have to connect again.</p>
+<button>Send code to merge</button> <a class="button secondary" href="/account" style="margin-inline-start:8px">Cancel</a></form>
+{{else}}{{if .LinkPending}}<form method="post" action="/account/link/check" id="link"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="ident" value="{{.LinkPending}}">{{if .Merging}}<input type="hidden" name="merge" value="1">{{end}}
+<label for="lcode">{{if .Merging}}Code to merge, sent{{else}}Code sent{{end}} {{if eq .LinkKind "whatsapp"}}on WhatsApp{{else}}by email{{end}} to {{.LinkPending}}</label><input id="lcode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus>
+<button>{{if .Merging}}Merge accounts{{else}}Confirm{{end}}</button></form>
 {{else}}<form method="post" action="/account/link" id="link"><input type="hidden" name="csrf" value="{{.CSRF}}">
 <h3 class="sub">{{if eq .Change "email"}}{{if .User.Email}}Change your email{{else}}Add an email address{{end}}{{else if eq .Change "whatsapp"}}{{if .User.Phone}}Change your WhatsApp number{{else}}Add a WhatsApp number{{end}}{{else if and .User.Email .User.Phone}}Change your email or WhatsApp number{{else if .User.Phone}}Add an email address{{else}}Add a WhatsApp number{{end}}</h3>
 {{template "identfield" .LinkField}}<button class="secondary">Send code</button>
-<p class="fine">We send a code to confirm it. A new one replaces the old one{{if .User.EmailConfirmed}}, and we tell your current email{{end}}.</p></form>{{end}}{{end}}</section>
+<p class="fine">We send a code to confirm it. A new one replaces the old one{{if .User.EmailConfirmed}}, and we tell your current email{{end}}.</p></form>{{end}}{{end}}{{end}}</section>
 {{if .User.HasPassword}}<form class="panel bcell" method="post" action="/account/password"><div class="ph"><h2>Change password</h2></div>
 {{if .Changed}}<p class="flash ok">Password changed. Other devices and connected agents were signed out.</p>{{end}}{{with .PasswordError}}<p class="flash bad error">{{.}}</p>{{end}}
 <input type="hidden" name="csrf" value="{{.CSRF}}"><label for="current">Current password</label><input id="current" name="current" type="password" autocomplete="current-password" required>

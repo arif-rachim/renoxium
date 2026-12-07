@@ -14,6 +14,10 @@
 - **Name.** After the first code (and on the dashboard until given) the account is asked for a first name
   (required) and last name (optional: not everyone has one). Shown in the sidebar; changed on `/account`.
 - **Changing** the email or number replaces it after a code; the confirmed email gets a notice.
+- **Merging.** Adding an email or number that belongs to another account offers a merge when the two do not
+  clash (only one has the other kind of identifier) and one of them is empty (no apps, free plan, no Stripe
+  customer, no staff access by an email that would be lost). The empty one is deleted; the code sent to the
+  added email or number confirms it, and the kept account's email is told. Anything else: "ask us at /support".
 - The public header says "Start free" (was "Create account") and hides its sign-in links on the sign-in pages.
 
 ## Goal
