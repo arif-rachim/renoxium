@@ -64,6 +64,7 @@ func (s *Site) registerLanding() {
 	s.mux.HandleFunc("GET /ar/pricing", s.landingPage("pricing", true))
 	s.mux.HandleFunc("GET /privacy", s.legalPage("privacy"))
 	s.mux.HandleFunc("GET /terms", s.legalPage("terms"))
+	s.mux.HandleFunc("GET /data-deletion", s.legalPage("data-deletion"))
 	s.mux.HandleFunc("GET /support", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		landingPages.ExecuteTemplate(w, "support", map[string]any{"Legal": s.legalOrDefaults(), "Base": s.base, "MCP": s.base + "/mcp", "Abuse": s.AbuseEmail})
@@ -794,8 +795,21 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <h2>Who processes it for us</h2><p>Stripe (payments and subscriptions), Meta (WhatsApp sign-in codes), Resend (email delivery), Cloudflare (network and security) and our hosting provider. Each processes data only to provide its service.</p>
 <h2>Store owners are responsible for their stores</h2><p>For data collected by a store, the store owner decides what is collected and why, and Renoxium processes it on the owner's behalf. Shoppers should contact the store first about their orders and data.</p>
 <h2>How long we keep it</h2><p>As long as an account or store exists. Store owners can delete stores and their account at any time; backups that contain deleted data are overwritten within 14 days.</p>
-<h2>Your choices and rights</h2><p>Store owners can download all data of their stores and delete their account from the Account page. Anyone can ask us to access, correct or delete their personal data{{with .Legal.Email}} by writing to <a href="mailto:{{.}}">{{.}}</a>{{end}}. Renoxium uses only the cookies needed to keep you signed in and to protect forms.</p>
+<h2>Your choices and rights</h2><p>Store owners can download all data of their stores and delete their account from the Account page. Anyone can ask us to access, correct or delete their personal data{{with .Legal.Email}} by writing to <a href="mailto:{{.}}">{{.}}</a>{{end}}. How to delete your data is on <a href="/data-deletion">Data deletion</a>. Renoxium uses only the cookies needed to keep you signed in and to protect forms.</p>
 <h2>Changes</h2><p>We will post changes on this page and tell store owners by email about important ones.</p></main></div></body></html>{{end}}
+
+{{define "data-deletion"}}{{template "lhead" "Data deletion | Renoxium"}}{{template "legaltop" .}}
+<h1>Delete your data</h1><p class="meta">How to delete your Renoxium account and the personal data Renoxium holds about you.</p>
+<h2>If you have a Renoxium account</h2><ol>
+<li>Sign in at <a href="/login">{{.Base}}/login</a> and open <a href="/account">Account</a>.</li>
+<li>Optional: choose <b>Download export</b> to keep a copy of your details and your apps.</li>
+<li>Under <b>Delete account</b>, type your email address or WhatsApp number (and your password, if your account has one) and press <b>Delete my account</b>.</li></ol>
+<p>This deletes your account, every app you made with it and the data those apps hold (their pages, orders, bookings, customers and files), and cancels your subscriptions. Payments already made stay in your own Stripe account, which Renoxium does not change. Backups that contain deleted data are overwritten within 14 days.</p>
+<h2>If you used a store or app hosted on Renoxium</h2><p>The owner of that store or app decides what it keeps about you. Ask the owner first, using the contact details on its pages. If the owner does not answer, write to us with the app's address and we will help.</p>
+<h2>If you sent a message to Renoxium on WhatsApp</h2><p>We keep the messages you send to Renoxium's WhatsApp number so we can answer them. To have them deleted, write to us from the same number or by email.</p>
+<h2>Ask us by email</h2><p>{{with .Legal.Email}}Write to <a href="mailto:{{.}}">{{.}}</a>{{else}}Write to us{{end}} with the email address or WhatsApp number your data is under, and what you want deleted. We confirm that it is you, delete the data within 30 days and tell you when it is done.</p>
+<h2>More</h2><p><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="/support">Support</a></p></main></div>
+{{template "footer" .Legal}}</body></html>{{end}}
 
 {{define "support"}}{{template "lhead" "Support | Renoxium"}}{{template "legaltop" .}}
 <h1>Support</h1><p class="meta">Help with your Renoxium account, your apps and the Renoxium connector in ChatGPT and Claude.</p>

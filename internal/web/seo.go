@@ -13,7 +13,7 @@ import (
 
 // publicPages are the site's pages meant for search engines: the only ones
 // in the sitemap, and the ones that get a canonical address.
-var publicPages = []string{"/", "/ar", "/features", "/ar/features", "/pricing", "/ar/pricing", "/templates", "/connect", "/support", "/privacy", "/terms"}
+var publicPages = []string{"/", "/ar", "/features", "/ar/features", "/pricing", "/ar/pricing", "/templates", "/connect", "/support", "/privacy", "/terms", "/data-deletion"}
 
 func isPublicPage(path string) bool {
 	for _, p := range publicPages {
