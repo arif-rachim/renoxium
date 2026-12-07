@@ -1,7 +1,10 @@
 package web
 
 import (
+	"encoding/json"
+	"fmt"
 	"regexp"
+	"sort"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -63,8 +66,12 @@ func friendlyError(raw string) plainError {
 		p.Text = strings.TrimSpace(raw)
 		return p
 	}
-	r, size := utf8.DecodeRuneInString(m)
-	m = string(unicode.ToUpper(r)) + m[size:]
+	// Capitalise a word, not a name from the code such as handle(req).
+	first, _, _ := strings.Cut(m, " ")
+	if !strings.ContainsAny(first, "()._") {
+		r, size := utf8.DecodeRuneInString(m)
+		m = string(unicode.ToUpper(r)) + m[size:]
+	}
 	if !strings.HasSuffix(m, ".") && !strings.HasSuffix(m, "?") && !strings.HasSuffix(m, "!") {
 		m += "."
 	}
@@ -94,18 +101,65 @@ func plainProblems(evs []applog.Event) []problemRow {
 	return rows
 }
 
-// jobRow is a scheduled job with its last error in plain words.
+// jobRow is a scheduled job with its last error in plain words, or what
+// its last good run returned.
 type jobRow struct {
 	platform.JobState
-	Plain plainError
+	Plain  plainError
+	Result string
+}
+
+// friendlyResult turns what a job returned into words: a JSON object becomes
+// "Emails sent: 0 · Failed: 0"; anything else is shown as it is.
+func friendlyResult(raw string) string {
+	var obj map[string]any
+	if json.Unmarshal([]byte(strings.TrimSpace(raw)), &obj) != nil || len(obj) == 0 {
+		return raw
+	}
+	keys := make([]string, 0, len(obj))
+	for k := range obj {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	parts := make([]string, 0, len(keys))
+	for _, k := range keys {
+		label := strings.ReplaceAll(k, "_", " ")
+		if r, size := utf8.DecodeRuneInString(label); size > 0 {
+			label = string(unicode.ToUpper(r)) + label[size:]
+		}
+		parts = append(parts, label+": "+resultValue(obj[k]))
+	}
+	return strings.Join(parts, " · ")
+}
+
+func resultValue(v any) string {
+	switch x := v.(type) {
+	case nil:
+		return "none"
+	case string:
+		return x
+	case bool:
+		return map[bool]string{true: "yes", false: "no"}[x]
+	case float64:
+		return fmt.Sprint(x)
+	case []any:
+		if len(x) == 0 {
+			return "none"
+		}
+	}
+	b, _ := json.Marshal(v)
+	return string(b)
 }
 
 func plainJobs(jobs []platform.JobState) []jobRow {
 	rows := make([]jobRow, len(jobs))
 	for i, j := range jobs {
 		rows[i] = jobRow{JobState: j}
-		if j.Status == "error" {
+		switch j.Status {
+		case "error":
 			rows[i].Plain = friendlyError(j.Message)
+		case "ok":
+			rows[i].Result = friendlyResult(j.Message)
 		}
 	}
 	return rows

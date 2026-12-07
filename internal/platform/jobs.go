@@ -2,6 +2,7 @@ package platform
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -274,7 +275,12 @@ func (p *Platform) runJob(ctx context.Context, st *stage, j appdef.Job, schedule
 	}
 	text := resp.Text
 	if resp.HasJSON {
-		text = fmt.Sprint(resp.JSON)
+		// JSON, not Go's map syntax: the owner and the assistant read it.
+		if b, err := json.Marshal(resp.JSON); err == nil {
+			text = string(b)
+		} else {
+			text = fmt.Sprint(resp.JSON)
+		}
 	}
 	msg := fmt.Sprintf("job %s -> ok in %s", j.Name, took)
 	if t := strings.TrimSpace(text); t != "" {
