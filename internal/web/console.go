@@ -230,6 +230,7 @@ func fmtMoney(cur string, v float64) string {
 // kpi is a headline figure with its change against the period before.
 type kpi struct {
 	Label, Value, Note, Change string
+	Href                       string // the page with the detail behind the figure
 	Up, Down                   bool
 }
 
@@ -305,11 +306,21 @@ func (s *Site) adminApp(w http.ResponseWriter, r *http.Request) {
 	_, customers, _ := s.platform.Visitors(ctx, app, "", 1)
 	vc, vu, vd := change(traffic.Visitors, traffic.PrevVis)
 	pc, pu, pd := change(traffic.Views, traffic.PrevViews)
+	// Each figure and chart opens the page with its detail: traffic on the
+	// "Traffic and payments" tab, sales on Payments, sign-ups on Customers.
+	trafficHref := fmt.Sprintf("/apps/%s/sales?days=%d", sh.App, days)
+	salesHref, customersHref := trafficHref, ""
+	if !sh.Demo {
+		customersHref = "/apps/" + sh.App + "/visitors"
+		if sh.IsOwner {
+			salesHref = "/apps/" + sh.App + "/payments"
+		}
+	}
 	kpis := []kpi{
-		{Label: "Visitors", Value: fmtInt(traffic.Visitors), Note: "people, counted once a day", Change: vc, Up: vu, Down: vd},
-		{Label: "Page views", Value: fmtInt(traffic.Views), Change: pc, Up: pu, Down: pd},
-		{Label: "Card sales", Value: fmtMoney(currency, salesSum), Note: plural(salesCount, "payment", "payments")},
-		{Label: "New customer accounts", Value: fmtInt(signupSum), Note: fmtInt(customers) + " signed up in all"},
+		{Label: "Visitors", Value: fmtInt(traffic.Visitors), Note: "people, counted once a day", Change: vc, Up: vu, Down: vd, Href: trafficHref},
+		{Label: "Page views", Value: fmtInt(traffic.Views), Change: pc, Up: pu, Down: pd, Href: trafficHref},
+		{Label: "Card sales", Value: fmtMoney(currency, salesSum), Note: plural(salesCount, "payment", "payments"), Href: salesHref},
+		{Label: "New customer accounts", Value: fmtInt(signupSum), Note: fmtInt(customers) + " signed up in all", Href: customersHref},
 	}
 	visitorsChart := newChart("Visitors per day", traffic.Days,
 		func(d platform.DayCount) float64 { return float64(d.Count) },
@@ -351,7 +362,7 @@ func (s *Site) adminApp(w http.ResponseWriter, r *http.Request) {
 	}
 	var problems []applog.Event
 	if !demo {
-		problems, _ = s.platform.Logs(app, applog.Filter{Stage: platform.Live, Level: "error", Limit: 5})
+		problems, _ = s.platform.Logs(app, applog.Filter{Stage: platform.Live, Level: "error", Limit: recentErrors})
 	}
 	periodLinks := []shellLink{}
 	for _, p := range periods {
@@ -378,10 +389,10 @@ func (s *Site) adminApp(w http.ResponseWriter, r *http.Request) {
 	render(w, http.StatusOK, "admin_app", map[string]any{
 		"Tab": tab, "Tabs": tabs, "Welcome": welcome,
 		"Shell": sh, "Info": info, "Days": days, "Periods": periodLinks, "KPIs": kpis,
-		"VisitorsChart": visitorsChart, "SalesChart": salesChart,
+		"VisitorsChart": visitorsChart, "SalesChart": salesChart, "TrafficHref": trafficHref, "SalesHref": salesHref,
 		"Pages": shares(traffic.Pages), "Sources": shares(traffic.Sources),
-		"Tiles": tiles, "Recent": recent, "Problems": problems,
-		"MCPURL": s.platform.LiveMCPURL(app), "Jobs": s.platform.JobStates(app),
+		"Tiles": tiles, "Recent": recent, "Problems": plainProblems(problems),
+		"MCPURL": s.platform.LiveMCPURL(app), "Jobs": plainJobs(s.platform.JobStates(app)),
 		"Example": strings.TrimPrefix(app, platform.DemoPrefix),
 	})
 }

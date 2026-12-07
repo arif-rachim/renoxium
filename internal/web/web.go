@@ -15,6 +15,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -114,6 +115,7 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 	s.mcp = mcpserver.Handler(mcpserver.New(p, mcpserver.Options{ConfirmPublish: s.publishLink, ConfirmRename: s.renameLink, ConfirmDelete: s.deleteLink}), s.verify, base+"/.well-known/oauth-protected-resource/mcp")
 
 	s.mux.HandleFunc("GET /{$}", s.home)
+	s.mux.HandleFunc("GET /errors", s.errorsPage)
 	s.mux.HandleFunc("GET /signup", s.signupForm)
 	s.mux.HandleFunc("POST /signup", s.signup)
 	s.mux.HandleFunc("GET /login", s.loginForm)
@@ -397,35 +399,53 @@ func (s *Site) home(w http.ResponseWriter, r *http.Request) {
 	for _, a := range shared {
 		sharedCards = append(sharedCards, s.appCard(r.Context(), a))
 	}
-	live, errs, customers := 0, 0, 0
-	// Each figure links to where it can be acted on: the one app it is about,
-	// or the list of apps when several share it.
-	customersLink, errorsLink := "#apps", "#apps"
-	var withCustomers, withErrors []string
+	live, errs, customers, waiting, orders := 0, 0, 0, 0, 0
 	for _, c := range cards {
 		if c.LiveVersion > 0 {
 			live++
 		}
+		if c.Status != "live" {
+			waiting++
+		}
 		errs += c.Errors
 		customers += c.Visitors
-		if c.Visitors > 0 {
-			withCustomers = append(withCustomers, c.App)
-		}
-		if c.Errors > 0 {
-			withErrors = append(withErrors, c.App)
-		}
+		orders += c.SalesCount
 	}
-	if len(withCustomers) == 1 {
-		customersLink = "/apps/" + withCustomers[0] + "/visitors"
-	}
-	if len(withErrors) == 1 {
-		errorsLink = "/apps/" + withErrors[0] + "/status"
+	// Each figure on the dashboard opens the apps behind it (?show=).
+	show, shown := r.URL.Query().Get("show"), cards
+	if keep, ok := dashboardFilters[show]; ok {
+		shown = nil
+		for _, c := range cards {
+			if keep.match(c) {
+				shown = append(shown, c)
+			}
+		}
+		if keep.order != nil {
+			sort.SliceStable(shown, func(i, j int) bool { return keep.order(shown[i]) > keep.order(shown[j]) })
+		}
+	} else {
+		show = ""
 	}
 	csrf := s.csrfToken(w, r)
-	render(w, http.StatusOK, "dashboard", map[string]any{"User": u, "Apps": cards, "MCP": s.base + "/mcp", "CSRF": csrf, "Plan": plan,
+	render(w, http.StatusOK, "dashboard", map[string]any{"User": u, "Apps": shown, "Total": len(cards), "MCP": s.base + "/mcp", "CSRF": csrf, "Plan": plan,
 		"Shared": sharedCards, "AppLimit": platform.AppsPerPlan[s.accounts.OwnerPlan(u.ID)], "Live": live, "Errors": errs, "Customers": customers,
-		"CustomersLink": customersLink, "ErrorsLink": errorsLink,
+		"Waiting": waiting, "Orders": orders, "Show": show, "ShowLabel": dashboardFilters[show].label,
 		"Shell": s.ownerShell(u, "Your apps", "/", csrf)})
+}
+
+// dashboardFilter is what one figure on the dashboard opens: the apps it counts.
+type dashboardFilter struct {
+	label string
+	match func(appCard) bool
+	order func(appCard) int // most first; nil keeps the usual order
+}
+
+var dashboardFilters = map[string]dashboardFilter{
+	"live":      {label: "live apps", match: func(c appCard) bool { return c.LiveVersion > 0 }},
+	"waiting":   {label: "apps waiting for you to check and publish", match: func(c appCard) bool { return c.Status != "live" }},
+	"customers": {label: "apps with customers, most first", match: func(c appCard) bool { return c.Visitors > 0 }, order: func(c appCard) int { return c.Visitors }},
+	"sales":     {label: "apps with card sales in the last 30 days, most first", match: func(c appCard) bool { return c.SalesCount > 0 }, order: func(c appCard) int { return c.SalesCount }},
+	"errors":    {label: "apps with recent errors, most first", match: func(c appCard) bool { return c.Errors > 0 }, order: func(c appCard) int { return c.Errors }},
 }
 
 func (s *Site) signupForm(w http.ResponseWriter, r *http.Request) {
@@ -954,7 +974,7 @@ details.astable{margin-top:10px;font-size:13px}details.astable summary{cursor:po
 .bars{list-style:none;margin:0;padding:0;display:grid;gap:8px}.bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14px}
 .bars .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bars .ct{font-variant-numeric:tabular-nums;color:var(--muted)}
 .bars .tr{grid-column:1/-1;height:6px;border-radius:3px;background:var(--bg)}.bars .tr i{display:block;height:100%;border-radius:3px;background:var(--series)}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.toolbar form.search{display:flex;gap:6px;flex:1;min-width:220px;max-width:420px}.toolbar form.search input{margin:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.toolbar form.search{display:flex;gap:6px;flex:1;min-width:220px;max-width:420px}.toolbar form.search input{margin:0;min-width:0}.toolbar form.search button{white-space:nowrap}
 .toolbar .button,.toolbar button{margin:0}.toolbar .sp{flex:1}
 details.pick{position:relative}details.pick summary{list-style:none;cursor:pointer;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:15px}details.pick summary::-webkit-details-marker{display:none}
 details.pick .menu{position:absolute;z-index:20;inset-inline-end:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:240px;max-height:60vh;overflow:auto;box-shadow:0 12px 32px -12px rgb(0 0 0 / .3)}
@@ -963,7 +983,10 @@ table.rx{border-collapse:separate;border-spacing:0;width:100%;font-size:14.5px}
 table.rx th{position:sticky;top:0;background:var(--card);z-index:1;text-align:start;font-weight:500;font-size:13px;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 table.rx th a{color:inherit;text-decoration:none}table.rx th a:hover{color:var(--fg)}table.rx th .dir{color:var(--gold);margin-inline-start:4px}
 table.rx td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-table.rx tbody tr:hover td{background:var(--accent-soft)}table.rx td.id a{font-weight:600;font-variant-numeric:tabular-nums}
+table.rx tbody tr:hover td{background:var(--accent-soft)}
+.perr{margin:6px 0 0;white-space:normal;text-align:start}.perr .ptext{margin:0;color:var(--bad);font-weight:500;overflow-wrap:anywhere}.perr .pwhere{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.perr details{margin-top:4px;font-size:13px}.perr summary{cursor:pointer;color:var(--muted)}.perr pre{margin:6px 0 0;padding:10px;border-radius:8px;background:var(--bg);font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+table.rx td.stack{white-space:normal;max-width:420px}table.rx td.stack .when{white-space:nowrap}table.rx td.stack .jres{display:block;font-size:13.5px;overflow-wrap:anywhere;margin-top:2px}table.rx td.id a{font-weight:600;font-variant-numeric:tabular-nums}
 table.rx td.num{font-variant-numeric:tabular-nums}table.rx img{width:40px;height:40px;object-fit:cover;border-radius:8px;display:block}
 .tablebox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:auto;max-height:72vh}
 .tag{display:inline-block;font-size:12.5px;font-weight:500;padding:2px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
@@ -978,6 +1001,7 @@ table.rx tbody tr:hover td{background:none}
 table.rx td{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:4px 0;max-width:none;white-space:normal;text-align:end}
 table.rx td::before{content:attr(data-label);color:var(--muted);font-size:13px;text-align:start;flex:none}
 table.rx td.t{grid-column:1;grid-row:1;font-weight:600;font-size:16px;text-align:start;display:block}table.rx td.t::before,table.rx td.id::before{display:none}
+table.rx td.stack{display:block;text-align:start}table.rx td.stack::before{display:block;margin-bottom:2px}table.rx td.stack .when{white-space:normal}
 table.rx td.id{grid-column:2;grid-row:1;justify-content:flex-end}table.rx td.act{justify-content:flex-end}table.rx td.act::before{display:none}}
 @media (max-width:640px){main{margin-top:20px}.card{padding:18px}.bar input{width:100%}.bar form{flex:1}}
 /* fit: from tablet width the console fills the screen exactly; blocks stretch into a bento and scroll inside themselves only when their data is longer */
@@ -1031,7 +1055,7 @@ body.menu-open .sidenav li a{display:block;white-space:normal;border:0;border-in
 body.menu-open .sidenav li a[aria-current]{background:var(--card);color:var(--fg);border-inline-start-color:var(--gold);font-weight:600}
 body.menu-open .sidenav .signout button{width:100%;margin-top:24px;padding:12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style></head>{{end}}
+/* Phones: the owner pages drop their boxes and use the whole width; sections are split by a line. */.dashk .kpi{position:relative;display:block;color:var(--fg);text-decoration:none;transition:border-color .15s,box-shadow .15s,transform .15s}.dashk .kpi:hover{border-color:color-mix(in srgb,var(--fg) 35%,var(--line));box-shadow:0 10px 24px -18px rgb(19 32 58 / .6);transform:translateY(-1px)}.dashk .kpi:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.dashk .kpi[aria-current]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}.golink{cursor:pointer;transition:border-color .15s,box-shadow .15s}.golink:hover{border-color:color-mix(in srgb,var(--fg) 35%,var(--line));box-shadow:0 10px 24px -18px rgb(19 32 58 / .6)}.golink h2 a{color:inherit;text-decoration:none}.golink h2 a::after{content:" →";color:var(--muted);font-weight:400}.golink h2 a:hover{color:var(--accent)}@media(max-width:760px){body.app{background:var(--card)}body.app :is(.panel,.card,.kpi,.tcard,.tier,.appcard,.empty,.tablebox){background:none;border:0;border-radius:0;box-shadow:none;padding-inline:0}body.app :is(.panel,.card,.tcard,.tier){border-top:1px solid var(--line);padding-top:18px;padding-bottom:4px}body.app .toolbar form.search{flex-basis:100%;max-width:none}body.app .bento{gap:6px}body.app .bento>:first-child{border-top:0;padding-top:4px}body.app .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}body.app .dashk a.kpi .l::after{content:" →";color:var(--muted)}body.app .dashk a.kpi:hover{box-shadow:none;transform:none}body.app .kpi{padding-block:8px}body.app table.rx tr{background:none;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;margin:0}body.app table.rx tr:last-child{border-bottom:0}body.app .tables{grid-template-columns:minmax(0,1fr);gap:0}body.app .tables a{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0}body.app .apps{gap:0}body.app .appcard{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 14px;align-items:start;border-top:1px solid var(--line);padding-block:16px}body.app .appcard .cover{aspect-ratio:1;border:1px solid var(--line);border-radius:12px}body.app .appcard .cover span{font-size:30px}body.app .appcard .cbadge{display:none}body.app .appcard .body{padding:0}body.app .appcard .figs{background:none;padding:0}body.app .dashk .kpi[aria-current]{box-shadow:inset 3px 0 0 var(--fg);padding-inline-start:12px}}</style></head>{{end}}
 {{define "fonts"}}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">{{end}}
 {{define "bottom"}}</main></body></html>{{end}}
 
@@ -1073,18 +1097,34 @@ body.menu-open .sidenav .signout button{width:100%;margin-top:24px;padding:12px}
 .steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
 .copy{display:flex;gap:6px;margin-top:8px}.copy input{flex:1;min-width:0;font-size:13px;font-family:ui-monospace,monospace;padding:8px 10px;margin:0}.copy button{flex:none;white-space:nowrap;margin:0;padding:8px 12px;font-size:13px}
 .side{display:grid;gap:16px}.side .panel+.panel{margin-top:0}
+.dashk .kpi.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.dashk .kpi.bad .v{color:var(--bad)}.dashk .kpi.warn .v{color:var(--sun)}
+.dashk .flag{margin-top:8px;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--sun-soft);color:var(--fg)}
+.dashk .flag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sun)}.dashk .kpi.bad .flag{background:color-mix(in srgb,var(--bad) 14%,var(--card));color:var(--bad)}.dashk .kpi.bad .flag::before{background:var(--bad);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.dashk .kpi.bad .flag::before{animation:none}.dashk .kpi{transition:none}}
+.showing{margin:0 0 12px;font-size:15px}
+.appcard.has-errors{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.appcard.has-wait{border-color:color-mix(in srgb,var(--sun) 55%,var(--line))}
+.cbadge{position:absolute;top:10px;inset-inline-end:10px;z-index:1;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;box-shadow:0 4px 12px rgb(0 0 0 / .18)}
+.cbadge.bad{background:var(--bad);color:#fff}.cbadge.wait{background:var(--sun);color:#fff}
+.appcard .alert{display:block;font-size:14px;border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--fg)}.appcard .alert strong{font-weight:600}
+.appcard .alert.bad{background:color-mix(in srgb,var(--bad) 10%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 35%,transparent)}.appcard .alert.bad strong{color:var(--bad)}
+.appcard .alert.wait{background:var(--sun-soft)}.appcard .alert::after{content:" →"}.appcard .alert:hover{text-decoration:underline}
 @media(min-width:1100px) and (min-height:600px){.dash{grid-template-rows:minmax(0,1fr)}.dash>.bcell{display:flex;flex-direction:column;height:100%}.dash .apps{flex:none;align-content:start}.dash .empty{flex:1}
 .side{height:100%;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);overflow:hidden}.side .panel{overflow:auto;scrollbar-width:thin}}
 </style>
-<div class="pagehead"><div><h1>Your apps</h1><p class="sub"><a href="/billing">{{.Plan}} plan</a> · {{len .Apps}} of {{.AppLimit}} app{{if ne .AppLimit 1}}s{{end}} used</p></div>
+<div class="pagehead"><div><h1>Your apps</h1><p class="sub"><a href="/billing">{{.Plan}} plan</a> · {{.Total}} of {{.AppLimit}} app{{if ne .AppLimit 1}}s{{end}} used</p></div>
 <div class="acts"><a class="button secondary" href="/templates">Browse templates</a><a class="button" href="/connect">New app</a></div></div>
 {{if not .User.Verified}}<form class="flash" method="post" action="/verify/resend" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><span><strong>Confirm your email.</strong> You need it to publish apps and to reset your password if you forget it.</span><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="secondary" style="margin:0">Send the link again</button></form>{{end}}
-{{if .Apps}}<div class="kpis"><a class="kpi" href="#apps"><div class="l">Apps</div><div class="v">{{len .Apps}}</div><div class="n">of {{.AppLimit}} on your plan</div></a>
-<a class="kpi" href="#apps"><div class="l">Live</div><div class="v">{{.Live}}</div><div class="n">published sites</div></a>
-<a class="kpi" href="{{.CustomersLink}}"><div class="l">Customers</div><div class="v">{{.Customers}}</div><div class="n">accounts across your apps</div></a>
-<a class="kpi" href="{{.ErrorsLink}}"><div class="l">Recent errors</div><div class="v"{{if .Errors}} style="color:var(--bad)"{{end}}>{{.Errors}}</div><div class="n">on live sites</div></a></div>{{end}}
-<div class="dash fill"><div class="bcell" data-long>
-{{if .Apps}}<div class="apps" id="apps">{{range .Apps}}{{template "app_card" .}}{{end}}</div>
+{{if .Total}}<nav class="kpis dashk" aria-label="Your apps at a glance">
+<a class="kpi" href="/#apps"{{if not .Show}} aria-current="true"{{end}}><div class="l">Apps</div><div class="v">{{.Total}}</div><div class="n">of {{.AppLimit}} on your plan</div></a>
+<a class="kpi" href="/?show=live#apps"{{if eq .Show "live"}} aria-current="true"{{end}}><div class="l">Live</div><div class="v">{{.Live}}</div><div class="n">published sites</div></a>
+<a class="kpi{{if .Waiting}} warn{{end}}" href="/?show=waiting#apps"{{if eq .Show "waiting"}} aria-current="true"{{end}}><div class="l">Waiting for you</div><div class="v">{{.Waiting}}</div><div class="n">to check and publish</div>{{if .Waiting}}<span class="flag">Check</span>{{end}}</a>
+<a class="kpi" href="/?show=customers#apps"{{if eq .Show "customers"}} aria-current="true"{{end}}><div class="l">Customers</div><div class="v">{{.Customers}}</div><div class="n">accounts across your apps</div></a>
+<a class="kpi" href="/?show=sales#apps"{{if eq .Show "sales"}} aria-current="true"{{end}}><div class="l">Card sales</div><div class="v">{{.Orders}}</div><div class="n">payments, last 30 days</div></a>
+<a class="kpi{{if .Errors}} bad{{end}}" href="/errors"><div class="l">Recent errors</div><div class="v">{{.Errors}}</div><div class="n">on live sites</div>{{if .Errors}}<span class="flag">Needs attention</span>{{end}}</a></nav>{{end}}
+<div class="dash fill"><div class="bcell" data-long id="apps">
+{{if .Show}}<p class="showing">Showing {{len .Apps}} {{.ShowLabel}}. <a href="/#apps">Show all apps</a></p>{{end}}
+{{if .Apps}}<div class="apps">{{range .Apps}}{{template "app_card" .}}{{end}}</div>
+{{else if .Total}}<p class="muted">None right now.</p>
 {{else}}<div class="empty"><h2>No apps yet</h2><p>Connect Renoxium to ChatGPT or Claude, then ask for what you need. Your assistant starts from a finished template and shows you a preview before anything goes live.</p>
 <p class="say">"Build me an online store for my perfume shop in Dubai."</p><p class="say">"Make a booking site for my salon with three stylists."</p>
 <p style="margin-top:16px"><a href="/templates">See the templates you can start from</a></p></div>{{end}}
@@ -1096,10 +1136,29 @@ body.menu-open .sidenav .signout button{width:100%;margin-top:24px;padding:12px}
 <p class="muted"><a href="/connect">Step-by-step for ChatGPT and Claude</a></p></section>
 <section class="panel"><div class="ph"><h2>Start from a template</h2></div><p class="muted">Online store, appointments, home services, tours and rentals, quotes, property listings. Try each one live.</p><a href="/templates">Browse templates →</a></section></aside></div>{{template "appbottom"}}{{end}}
 
-{{define "app_card"}}<article class="appcard"><a class="cover" href="/apps/{{.App}}" tabindex="-1" aria-hidden="true"><span>{{slice .App 0 1}}</span>{{with .Cover}}<img src="{{.}}" alt="" loading="lazy" onerror="this.remove()">{{end}}</a><div class="body"><div class="top"><div><h2><a href="/apps/{{.App}}">{{.App}}</a></h2>{{if .LiveVersion}}<p class="host">{{.Host}}</p>{{end}}</div>
+{{define "plainerr"}}<div class="perr"><p class="ptext">{{.Text}}</p>{{with .Where}}<p class="pwhere">In {{.}}</p>{{end}}{{if ne .Raw .Text}}<details><summary>Technical details</summary><pre>{{.Raw}}</pre></details>{{end}}</div>{{end}}
+
+{{define "errors"}}{{template "owntop" .}}{{template "owncss"}}<style>
+.errlist{list-style:none;padding:0;margin:0}.errlist li{padding:14px 0;border-top:1px solid var(--line);display:grid;gap:4px}.errlist li:first-child{border-top:0}
+.errlist .meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px;color:var(--muted)}.errlist .meta a{font-weight:600;color:var(--fg)}
+.errlist .msg{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;overflow-wrap:anywhere;white-space:pre-wrap;margin:0}
+.errlist details summary{cursor:pointer;font-size:13.5px;color:var(--muted)}.fix{background:var(--accent-soft);border-radius:12px;padding:12px 14px;font-size:15px;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.chips a{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);text-decoration:none;font-size:14px}
+.chips a[aria-current]{background:var(--fg);color:var(--bg);border-color:var(--fg)}.chips b{font-weight:600;color:var(--bad);margin-inline-start:4px}.chips a[aria-current] b{color:inherit}
+</style>
+<div class="pagehead"><div><h1>Errors</h1><p class="sub">The latest errors on your live sites, newest first. {{if .Total}}{{.Total}} in all.{{end}}</p></div><div class="acts"><a class="button secondary" href="/">← Your apps</a></div></div>
+{{if .Apps}}<nav class="chips" aria-label="Filter by app"><a href="/errors"{{if not .Only}} aria-current="true"{{end}}>All apps<b>{{.Total}}</b></a>{{range .Apps}}<a href="{{.Href}}"{{if .Current}} aria-current="true"{{end}}>{{.App}}<b>{{.Count}}</b></a>{{end}}</nav>
+<p class="fix"><strong>To fix them,</strong> ask your AI assistant: "Check the Renoxium logs for {{if .Only}}{{.Only}}{{else}}my app{{end}} and fix the errors."</p>
+<section class="panel"><ul class="errlist">{{range .Rows}}<li><div class="meta"><a href="/apps/{{.App}}/status">{{.App}}</a><span>{{.Time}}</span><span>version {{.Version}}</span><span>{{if eq .Source "browser"}}in the visitor's browser{{else}}on the server{{end}}</span></div>
+{{template "plainerr" .Plain}}</li>{{end}}</ul></section>
+{{else}}<section class="panel"><h2>No errors</h2><p class="muted">Your live sites have no recent errors.</p></section>{{end}}{{template "appbottom"}}{{end}}
+
+{{define "app_card"}}<article class="appcard{{if .Errors}} has-errors{{else if eq .Status "wait"}} has-wait{{end}}"><a class="cover" href="/apps/{{.App}}" tabindex="-1" aria-hidden="true"><span>{{slice .App 0 1}}</span>{{with .Cover}}<img src="{{.}}" alt="" loading="lazy" onerror="this.remove()">{{end}}{{if .Errors}}<b class="cbadge bad">{{.Errors}} error{{if ne .Errors 1}}s{{end}}</b>{{else if eq .Status "wait"}}<b class="cbadge wait">To publish</b>{{end}}</a><div class="body"><div class="top"><div><h2><a href="/apps/{{.App}}">{{.App}}</a></h2>{{if .LiveVersion}}<p class="host">{{.Host}}</p>{{end}}</div>
 <span class="pill {{.Status}}">{{.StatusText}}</span></div>
+{{if .Errors}}<a class="alert bad" href="/apps/{{.App}}/status"><strong>{{.Errors}} recent error{{if ne .Errors 1}}s{{end}}</strong> on the live site. See them</a>{{end}}
+{{if eq .Status "wait"}}<a class="alert wait" href="/apps/{{.App}}/preview"><strong>Version {{.PreviewVersion}} is ready.</strong> Check it, then publish</a>{{end}}
 {{if .LiveVersion}}<dl class="figs"><div><dt>Sales, 30 days</dt><dd>{{if .SalesCount}}{{.Sales}}{{else}}None yet{{end}}</dd></div><div><dt>Customers</dt><dd>{{.Visitors}}</dd></div>
-<div><dt>Recent errors</dt><dd{{if .Errors}} class="bad"{{end}}>{{.Errors}}</dd></div></dl>
+<div><dt>Recent errors</dt><dd{{if .Errors}} class="bad"{{end}}>{{if .Errors}}<a href="/apps/{{.App}}/status">{{.Errors}}</a>{{else}}0{{end}}</dd></div></dl>
 {{else}}<p class="draft">Preview version {{.PreviewVersion}} is ready to check. Publish it when you are happy and it goes live at {{.Host}}.</p>{{end}}
 <div class="acts"><a class="button" href="/apps/{{.App}}">Manage</a>{{if .LiveVersion}}<a href="{{.LiveURL}}/">Open site</a>{{end}}<a href="/apps/{{.App}}/preview">Preview</a></div></div></article>{{end}}
 
@@ -1165,13 +1224,13 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{if eq .Tab "sales"}}<div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><section class="panel bcell"><div class="ph"><h2>Most viewed pages</h2><span class="muted">page views</span></div>{{if .Pages}}<ul class="bars">{{range .Pages}}<li><span class="nm">{{.Name}}</span><span class="ct">{{.Count}}</span><span class="tr"><i style="width:{{.Width}}%"></i></span></li>{{end}}</ul>{{else}}<p class="muted">No visits yet.</p>{{end}}</section><section class="panel bcell"><div class="ph"><h2>Where visitors come from</h2><span class="muted">page views</span></div>{{if .Sources}}<ul class="bars">{{range .Sources}}<li><span class="nm">{{.Name}}</span><span class="ct">{{.Count}}</span><span class="tr"><i style="width:{{.Width}}%"></i></span></li>{{end}}</ul><p class="muted" style="margin:12px 0 0">Add <code>?utm_source=instagram</code> to links you share to see each channel here.</p>{{else}}<p class="muted">No visits yet.</p>{{end}}</section>{{if .Shell.IsOwner}}<section class="panel bcell"><div class="ph"><h2>Latest payments</h2><a href="/apps/{{.Info.App}}/payments">All payments</a></div>{{if .Recent}}<div class="tablebox" style="border:0;max-height:none"><table class="rx"><thead><tr><th>Order</th><th>Status</th><th>Amount</th><th>Customer</th><th>Date</th></tr></thead><tbody>
 {{range .Recent}}<tr><td class="t" data-label="Order">{{.Reference}}</td><td data-label="Status"><span class="tag">{{.Status}}</span></td><td class="num" data-label="Amount"><span>{{printf "%.2f" .Amount}} <span class="cur">{{.Currency}}</span></span></td><td data-label="Customer">{{.CustomerEmail}}</td><td data-label="Date">{{.CreatedAt}}</td></tr>{{end}}</tbody></table></div>{{else}}<p class="muted" style="margin:0">No card payments yet. <a href="/apps/{{.Info.App}}/payments">Connect Stripe</a> to take cards; cash orders are in your tables.</p>{{end}}</section>{{end}}
 {{if not .Shell.IsOwner}}<section class="panel bcell"><p class="muted">Payments are shown to the owner.</p></section>{{end}}</div>
-{{else if eq .Tab "status"}}<div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))"><section class="panel bcell"><div class="ph"><h2>Recent errors</h2><span class="muted">ask your assistant to "check the Renoxium logs and fix the errors"</span></div>{{if .Problems}}<ul class="errs" style="list-style:none;padding:0;margin:0">{{range .Problems}}<li style="padding:8px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere"><span class="muted">{{.Time}}</span><br>{{.Message}}</li>{{end}}</ul>{{else}}<p class="muted">No errors on your site.</p>{{end}}</section>{{if and .Shell.IsOwner .Jobs}}<section class="panel bcell"><div class="ph"><h2>Scheduled jobs</h2></div>{{if (index .Jobs 0).NotLive}}<p class="muted">Jobs run only on the live app: these start once the app is published.</p>{{end}}<table class="rx"><thead><tr><th>Job</th><th>Runs</th><th>Next run</th><th>Last run</th></tr></thead><tbody>
-{{range .Jobs}}<tr><td class="t" data-label="Job">{{.Name}}</td><td data-label="Runs">{{.Schedule}}</td><td data-label="Next run">{{if .NotLive}}after publishing{{else if .NextLocal}}{{.NextLocal}} <span class="muted">({{.Zone}})</span>{{else}}—{{end}}</td><td data-label="Last run">{{if .Status}}{{.LastLocal}} <span class="muted">({{.Zone}})</span> · {{if eq .Status "ok"}}<span class="ok">ok</span>{{with .Message}} <span class="muted">{{.}}</span>{{end}}{{else}}<span class="error">{{.Message}}</span>{{end}}{{else}}not yet{{end}}</td></tr>{{end}}</tbody></table></section>{{end}}
+{{else if eq .Tab "status"}}<div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))"><section class="panel bcell"><div class="ph"><h2>Recent errors</h2><span class="muted">ask your assistant to "check the Renoxium logs and fix the errors"</span></div>{{if .Problems}}<ul class="errs" style="list-style:none;padding:0;margin:0">{{range .Problems}}<li style="padding:10px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere"><span class="muted">{{if .LocalTime}}{{.LocalTime}}{{else}}{{.Time}}{{end}}</span>{{template "plainerr" .Plain}}</li>{{end}}</ul>{{else}}<p class="muted">No errors on your site.</p>{{end}}</section>{{if and .Shell.IsOwner .Jobs}}<section class="panel bcell"><div class="ph"><h2>Scheduled jobs</h2></div>{{if (index .Jobs 0).NotLive}}<p class="muted">Jobs run only on the live app: these start once the app is published.</p>{{end}}<table class="rx"><thead><tr><th>Job</th><th>Runs</th><th>Next run</th><th>Last run</th></tr></thead><tbody>
+{{range .Jobs}}<tr><td class="t" data-label="Job">{{.Name}}</td><td data-label="Runs">{{.Schedule}}</td><td data-label="Next run">{{if .NotLive}}after publishing{{else if .NextLocal}}{{.NextLocal}} <span class="muted">({{.Zone}})</span>{{else}}—{{end}}</td><td data-label="Last run" class="stack">{{if .Status}}<span class="when">{{.LastLocal}} <span class="muted">({{.Zone}})</span></span>{{if eq .Status "ok"}} <span class="ok">ok</span>{{with .Result}}<span class="jres muted">{{.}}</span>{{end}}{{else}}{{template "plainerr" .Plain}}{{end}}{{else}}not yet{{end}}</td></tr>{{end}}</tbody></table></section>{{end}}
 <section class="panel bcell"><div class="ph"><h2>Addresses</h2></div><dl class="addr" style="margin:0">{{with .Shell.SiteURL}}<dt class="muted" style="font-size:13px">Your site</dt><dd style="margin:0 0 10px;overflow-wrap:anywhere"><a href="{{.}}/">{{.}}</a></dd>{{end}}
 {{with .MCPURL}}<dt class="muted" style="font-size:13px">For customers' AI assistants</dt><dd style="margin:0"><input readonly value="{{.}}" aria-label="Address for AI assistants" onfocus="this.select()" style="font:13px ui-monospace,monospace;padding:8px 10px;margin-top:4px"></dd>{{end}}</dl>
 {{if .Shell.Demo}}<p style="margin:14px 0 0"><a class="button" href="/signup" style="margin:0">Create your account</a></p>{{end}}</section></div>
-{{else}}<div class="kpis">{{range .KPIs}}<div class="kpi"><div class="l">{{.Label}}</div><div class="v">{{.Value}}</div><div class="n">{{if .Change}}<span class="delta{{if .Up}} up{{end}}{{if .Down}} down{{end}}" title="against the {{$.Days}} days before">{{.Change}}</span> {{end}}{{.Note}}</div></div>{{end}}</div>
-<div class="bento fill ovw"><section class="panel fitchart"><div class="ph"><h2>{{.VisitorsChart.Title}}</h2><span class="muted">last {{.Days}} days · gold is today</span></div>{{template "chart" .VisitorsChart}}</section><section class="panel bcell" style="grid-area:1/2/3/3"><div class="ph"><h2>Your data</h2><span class="muted">tap a table to search, sort and edit</span></div><div class="tables">{{range .Tiles}}<a href="{{.Href}}"><strong>{{.Label}}</strong><span>{{.Rows}}{{with .Week}} · <b style="color:var(--live);font-weight:500">{{.}}</b>{{end}}</span></a>{{end}}</div></section><section class="panel fitchart"><div class="ph"><h2>{{.SalesChart.Title}}</h2><span class="muted">total {{.SalesChart.Total}}</span></div>{{template "chart" .SalesChart}}</section></div>{{end}}
+{{else}}<nav class="kpis dashk" aria-label="Figures">{{range .KPIs}}{{if .Href}}<a class="kpi" href="{{.Href}}">{{else}}<div class="kpi">{{end}}<div class="l">{{.Label}}</div><div class="v">{{.Value}}</div><div class="n">{{if .Change}}<span class="delta{{if .Up}} up{{end}}{{if .Down}} down{{end}}" title="against the {{$.Days}} days before">{{.Change}}</span> {{end}}{{.Note}}</div>{{if .Href}}</a>{{else}}</div>{{end}}{{end}}</nav>
+<div class="bento fill ovw"><section class="panel fitchart golink" data-href="{{.TrafficHref}}"><div class="ph"><h2><a href="{{.TrafficHref}}">{{.VisitorsChart.Title}}</a></h2><span class="muted">last {{.Days}} days · gold is today</span></div>{{template "chart" .VisitorsChart}}</section><section class="panel bcell" style="grid-area:1/2/3/3"><div class="ph"><h2>Your data</h2><span class="muted">tap a table to search, sort and edit</span></div><div class="tables">{{range .Tiles}}<a href="{{.Href}}"><strong>{{.Label}}</strong><span>{{.Rows}}{{with .Week}} · <b style="color:var(--live);font-weight:500">{{.}}</b>{{end}}</span></a>{{end}}</div></section><section class="panel fitchart golink" data-href="{{.SalesHref}}"><div class="ph"><h2><a href="{{.SalesHref}}">{{.SalesChart.Title}}</a></h2><span class="muted">total {{.SalesChart.Total}}</span></div>{{template "chart" .SalesChart}}</section></div><script>document.querySelectorAll(".golink[data-href]").forEach(function(p){p.addEventListener("click",function(e){if(!e.target.closest("a,button,input,select,summary"))location.href=p.dataset.href})})</script>{{end}}
 {{template "appbottom"}}{{end}}
 
 {{define "publish"}}{{template "apptop" .}}<form class="card formcard" method="post" action="/apps/{{.Info.App}}/publish"><h1>{{if .Rollback}}Roll back{{else}}Publish{{end}} version {{.Version}}?</h1>
@@ -1255,7 +1314,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{with .Disconnected}}<p class="flash ok">{{.}} was disconnected. It can no longer reach your account.</p>{{end}}
 {{if .Connections}}<ul class="plain conns">{{range .Connections}}<li><div><strong>{{.Name}}</strong><span class="muted"> · {{.Host}}</span>
 <div class="fine">{{if not .ConnectedAt.IsZero}}Connected {{.ConnectedAt.UTC.Format "2 Jan 2006"}}{{end}}{{if not .LastUsedAt.IsZero}} · last active {{.LastUsedAt.UTC.Format "2 Jan 2006"}}{{end}}</div></div>
-<form method="post" action="/account/assistants/disconnect"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="client" value="{{.ClientID}}"><button class="secondary" style="margin:0">Disconnect</button></form></li>{{end}}</ul>
+<form method="post" action="/account/assistants/disconnect"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="client" value="{{.ClientID}}"><button class="secondary" style="margin:0;white-space:nowrap">Disconnect</button></form></li>{{end}}</ul>
 <p class="fine">An assistant you disconnect must be connected again, and approved by you, before it can work on your apps.</p>
 {{else}}<p class="muted">No AI assistant is connected. Add Renoxium to ChatGPT or Claude: <a href="/connect">how to connect</a>.</p>{{end}}</section>
 <section class="panel bcell"><div class="ph"><h2>Export your data</h2></div><p class="muted">A zip file with your account details and, for each app, its definition, its live data and its uploaded photos and files.</p>
