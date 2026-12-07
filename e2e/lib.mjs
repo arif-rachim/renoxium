@@ -72,26 +72,28 @@ const rand = () => 1 + Math.floor(Math.random() * 250);
 // clientIP makes a server-to-server call count as a new agent's address.
 export const clientIP = () => ({ 'X-E2E-Client-IP': `10.${rand()}.${rand()}.${rand()}` });
 
-// signUp creates an owner account in the browser and, unless told not to,
-// confirms the email through the link in the confirmation message.
-export async function signUp(page, address, { confirm = true, password = PASSWORD } = {}) {
+// signIn asks for a sign-in code for an email address or WhatsApp number,
+// reads it from the fake Resend or the fake WhatsApp, and types it. The
+// first code for an address creates its account.
+export async function signIn(page, address, { next } = {}) {
   const t = Date.now();
-  await page.goto('/signup');
-  await page.fill('#email', address);
-  await page.fill('#password', password);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Your apps' })).toBeVisible();
-  if (confirm) {
-    const m = await waitEmail(address, /confirm/i, { after: t });
-    await page.goto(linkIn(m, RENOXIUM + '/verify'));
-    await expect(page.locator('body')).toContainText(/confirmed/i);
-  }
-}
-export async function signIn(page, address, { password = PASSWORD, next } = {}) {
   await page.goto('/login' + (next ? '?next=' + encodeURIComponent(next) : ''));
-  await page.fill('#email', address);
-  await page.fill('#password', password);
+  await page.fill('#ident', address);
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await expect(page.getByRole('heading', { name: 'Enter your code' })).toBeVisible();
+  await page.fill('#code', await signInCode(address, t));
   await page.getByRole('button', { name: 'Sign in' }).click();
+}
+export async function signInCode(address, after) {
+  if (address.includes('@')) {
+    return (await waitEmail(address, /Your Renoxium code/, { after })).subject.match(/(\d{6})/)[1];
+  }
+  return (await waitWhatsApp(address, { after, template: 'login_code' })).params[0];
+}
+// signUp creates an owner account: a sign-in code for a new address.
+export async function signUp(page, address) {
+  await signIn(page, address);
+  await expect(page.getByRole('heading', { name: 'Your apps' })).toBeVisible();
 }
 export async function signOut(page) {
   await page.goto('/');

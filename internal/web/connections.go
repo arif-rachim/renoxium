@@ -46,7 +46,7 @@ func (s *Site) connectionsAction(w http.ResponseWriter, r *http.Request) {
 	var err error
 	switch r.PostFormValue("action") {
 	case "allow":
-		err = s.platform.AllowHost(app, r.PostFormValue("host"), u.Email)
+		err = s.platform.AllowHost(app, r.PostFormValue("host"), u.Label())
 	case "revoke":
 		err = s.platform.RevokeHost(app, r.PostFormValue("host"))
 	case "secret":

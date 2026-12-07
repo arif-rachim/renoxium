@@ -30,7 +30,7 @@ func (s *Site) renderDeleteApp(w http.ResponseWriter, r *http.Request, app strin
 	}
 	info, _ := s.platform.Info(app)
 	render(w, status, "admin_delete", map[string]any{"Shell": s.shell(r, u, app, "Delete app", "/apps/"+app+"/delete", false), "App": app,
-		"Info": info, "Running": running, "Losses": s.appLosses(r, app), "CSRF": s.csrfToken(w, r), "Error": errText, "Email": u.Email,
+		"Info": info, "Running": running, "Losses": s.appLosses(r, app), "CSRF": s.csrfToken(w, r), "Error": errText, "Email": u.Email, "HasPassword": u.HasPassword,
 		"NeverPublished": s.platform.NeverPublished(app)})
 }
 
@@ -85,9 +85,9 @@ func (s *Site) deleteApp(w http.ResponseWriter, r *http.Request) {
 	}
 	// An app never published has no customers or live data to lose: the
 	// signed-in owner's confirmation is enough. A published app also needs
-	// the owner's password.
+	// the owner's password, when the account has one.
 	if !s.platform.NeverPublished(app) {
-		if _, err := s.accounts.Authenticate(u.Email, r.PostFormValue("password")); err != nil {
+		if !s.passwordOK(u, r) {
 			s.renderDeleteApp(w, r, app, http.StatusUnauthorized, "Your password is not right.")
 			return
 		}

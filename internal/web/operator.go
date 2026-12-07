@@ -30,7 +30,7 @@ func (s *Site) registerOperator() {
 // does not reveal that it exists.
 func (s *Site) operator(w http.ResponseWriter, r *http.Request) (accounts.User, bool) {
 	u, ok := s.currentUser(r)
-	if !ok || !u.Verified || !s.isOperator(u.Email) {
+	if !ok || !u.EmailConfirmed || !s.isOperator(u.Email) {
 		http.NotFound(w, r)
 		return u, false
 	}
@@ -38,6 +38,9 @@ func (s *Site) operator(w http.ResponseWriter, r *http.Request) (accounts.User, 
 }
 
 func (s *Site) isOperator(email string) bool {
+	if strings.TrimSpace(email) == "" {
+		return false // an account without email, or an empty list entry
+	}
 	for _, o := range s.Operators {
 		if strings.EqualFold(strings.TrimSpace(o), email) {
 			return true
@@ -90,7 +93,7 @@ func (s *Site) operatorView(w http.ResponseWriter, r *http.Request, tab string) 
 	for _, a := range rows {
 		if _, seen := emails[a.Owner]; !seen {
 			if u, err := s.accounts.User(a.Owner); err == nil {
-				emails[a.Owner] = u.Email
+				emails[a.Owner] = u.Label()
 			}
 		}
 		info, _ := s.platform.Info(a.Name)

@@ -95,7 +95,7 @@ sudo cp ~/renoxium.service /etc/systemd/system/renoxium.service && sudo systemct
 
 ### Email (Resend)
 
-Renoxium sends account emails (email confirmation and password reset) through Resend. In the Resend
+Renoxium sends account emails (sign-in codes, and confirmation links for older accounts) through Resend. In the Resend
 dashboard, verify the domain of the sender address first (by default `no-reply@renoxium.com`, so the
 `renoxium.com` domain). Then store the API key on the VPS, readable only by root:
 
@@ -109,6 +109,36 @@ sudo systemctl restart renoxium
 
 Without a key Renoxium still runs, but it writes emails to its log instead of sending them. To use
 another sender address, add `-email-from "Renoxium <hello@renoxium.com>"` to `ExecStart`.
+
+### Sign-in to renoxium.com: codes and Turnstile
+
+Owners sign in with a 6-digit code sent to their WhatsApp number or email address; the first code for a new
+number or address creates the account. There is no password; a 6-digit PIN can be set on `/account`. Accounts
+made before sign-in codes keep their password under "Sign in with a password (older accounts)" on `/login`.
+
+WhatsApp codes use the `login_code` template of [WhatsApp sign-in codes](#whatsapp-sign-in-codes-optional);
+without WhatsApp settings the page offers email only. Limits: 3 codes an hour and 10 a day per number or
+address, 10 code requests per 15 minutes per network address, 5 guesses per code, 5 PIN tries an hour.
+
+Optional settings in `/etc/renoxium/env`:
+
+```
+# Countries WhatsApp codes may go to (calling codes); default GCC: 971,966,965,973,974,968. "*" for all.
+WHATSAPP_SIGNIN_COUNTRIES=971,966,965,973,974,968
+# Site-wide WhatsApp sign-in codes per 24 hours (default 200); after that the page asks for email.
+WHATSAPP_SIGNIN_PER_DAY=200
+```
+
+**Cloudflare Turnstile** (recommended) stops bots from sending codes. In the Cloudflare dashboard, open
+**Turnstile → Add widget**, hostname `renoxium.com` (and `www.renoxium.com`), mode **Managed**. Add the keys
+and restart:
+
+```
+TURNSTILE_SITE_KEY=0x4AAAAAAA...
+TURNSTILE_SECRET=0x4AAAAAAA...
+```
+
+Without both keys there is no check. Set both or neither: a secret without a site key refuses every code.
 
 ### Card payments with Stripe (optional)
 
@@ -271,7 +301,8 @@ The connector address is `https://www.renoxium.com/mcp`; the support page is `ht
 `https://www.renoxium.com/operator` shows totals (accounts per plan, monthly subscription revenue, apps,
 WhatsApp codes) and abuse reports; its tabs list accounts with a plan grant (`/operator/accounts`) and apps with
 suspend and bring back (`/operator/apps`). Resources and Growth are in the same side menu.
-Only confirmed accounts whose email is listed in `RENOXIUM_OPERATORS` can open it; everyone else gets 404.
+Only accounts whose confirmed email is listed in `RENOXIUM_OPERATORS` can open it; everyone else gets 404.
+An operator who signs in with WhatsApp adds that email on `/account` first.
 
 ```bash
 echo 'RENOXIUM_OPERATORS=you@renoxium.com' | sudo tee -a /etc/renoxium/env >/dev/null && sudo systemctl restart renoxium

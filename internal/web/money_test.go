@@ -184,7 +184,6 @@ func TestAdminMoneyActions(t *testing.T) {
 	owner.PostForm(e.base+"/apps/rana-cars/staff", url.Values{"csrf": {e.csrf(owner, "/apps/rana-cars/staff")}, "email": {"sara@shop.ae"}})
 	staff := e.browser()
 	e.signup(staff, "sara@shop.ae")
-	http.Get(linkRE.FindString(e.mail.last(t, "sara@shop.ae", "verify_email").Text))
 	if code, _ := refund(staff, e.csrf(staff, "/"), "10"); code != 404 {
 		t.Fatalf("staff refund: %d", code)
 	}

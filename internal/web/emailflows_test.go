@@ -54,10 +54,13 @@ func (e *env) path(link string) string {
 	return strings.TrimPrefix(link, e.base)
 }
 
-func TestSignupSendsVerificationEmail(t *testing.T) {
+// Accounts made with a password before sign-in codes may still have an
+// unconfirmed email; the dashboard sends the link again.
+func TestOlderAccountConfirmsEmail(t *testing.T) {
 	e := newEnv(t)
 	c := e.browser()
-	e.signup(c, "mona@shop.ae")
+	e.signupPassword(c, "mona@shop.ae")
+	c.PostForm(e.base+"/verify/resend", url.Values{"csrf": {e.csrf(c, "/")}})
 	msg := e.mail.last(t, "mona@shop.ae", "verify_email")
 	link := linkRE.FindString(msg.Text)
 	if link == "" || !strings.Contains(msg.HTML, link) {
@@ -86,7 +89,7 @@ func TestSignupSendsVerificationEmail(t *testing.T) {
 func TestPasswordReset(t *testing.T) {
 	e := newEnv(t)
 	old := e.browser()
-	e.signup(old, "nora@shop.ae")
+	e.signupPassword(old, "nora@shop.ae")
 	agentToken := e.connect(old, e.registerClient()).AccessToken
 
 	ask := func(addr string) string {

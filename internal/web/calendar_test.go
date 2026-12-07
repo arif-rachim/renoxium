@@ -156,7 +156,6 @@ func TestAdminCalendarPage(t *testing.T) {
 	owner.PostForm(e.base+"/apps/salma-salon/staff", url.Values{"csrf": {e.csrf(owner, "/apps/salma-salon/staff")}, "email": {"rana@salon.ae"}})
 	staff := e.browser()
 	e.signup(staff, "rana@salon.ae")
-	http.Get(linkRE.FindString(e.mail.last(t, "rana@salon.ae", "verify_email").Text))
 	if code, page := get(staff, back); code != 200 || !strings.Contains(page, "Fatima · Henna") {
 		t.Fatalf("staff calendar: %d", code)
 	}

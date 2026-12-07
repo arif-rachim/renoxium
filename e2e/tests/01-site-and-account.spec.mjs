@@ -1,9 +1,9 @@
 // The Renoxium site: public pages, owner sign-up, email confirmation,
-// sign-in and sign-out, password reset and change, data export, abuse reports.
+// sign-in with email and WhatsApp codes, PIN, sign-out, data export, abuse reports.
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { RENOXIUM } from '../env.mjs';
-import { person, signUp, signIn, signOut, email, waitEmail, linkIn, fake, PASSWORD } from '../lib.mjs';
+import { person, signUp, signIn, signInCode, signOut, email, waitEmail, fake } from '../lib.mjs';
 
 test('public pages answer', async ({ browser }) => {
   const { page } = await person(browser);
@@ -36,123 +36,92 @@ test('public pages answer', async ({ browser }) => {
   expect(prm.resource).toBe(RENOXIUM + '/mcp');
 });
 
-test('sign-up checks its input, confirms the email and can resend the link', async ({ browser }) => {
+test('sign-up with an email code: checks its input, creates a confirmed account', async ({ browser }) => {
   const { page } = await person(browser);
   const address = email('signup');
 
-  // A short password is refused by the server too, not only by the browser.
-  await page.goto('/signup');
-  await page.fill('#email', address);
-  await page.fill('#password', 'short');
-  await page.evaluate(() => document.querySelector('#password').removeAttribute('minlength'));
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.locator('.error')).toBeVisible();
+  await page.goto('/signup'); // the old address leads to sign-in, which also creates accounts
+  await expect(page).toHaveURL(/\/login/);
+  await page.fill('#ident', 'not an address');
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await expect(page.locator('.error')).toContainText('country code');
 
-  await signUp(page, address, { confirm: false });
-  await expect(page.locator('body')).toContainText('Confirm your email');
-  const first = await waitEmail(address, /confirm/i);
   const t = Date.now();
-  await page.getByRole('button', { name: 'Send the link again' }).click();
-  const second = await waitEmail(address, /confirm/i, { after: t });
-  expect(second.at).toBeGreaterThan(first.at);
-  await page.goto(linkIn(second, RENOXIUM + '/verify'));
-  await expect(page.locator('body')).toContainText(/confirmed/i);
-  await page.goto('/');
+  await page.fill('#ident', address);
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await expect(page.getByRole('heading', { name: 'Enter your code' })).toBeVisible();
+  const m = await waitEmail(address, /Your Renoxium code/, { after: t });
+  expect(m.from).toContain('Renoxium');
+  const code = m.subject.match(/(\d{6})/)[1];
+  await page.fill('#code', code === '000000' ? '111111' : '000000');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.locator('.error')).toContainText('wrong or has expired');
+  await page.fill('#code', code);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('heading', { name: 'Your apps' })).toBeVisible();
   await expect(page.locator('body')).not.toContainText('Confirm your email');
-  expect(second.from).toContain('Renoxium');
-
-  // The same address cannot sign up twice.
-  const other = await person(browser);
-  await other.page.goto('/signup');
-  await other.page.fill('#email', address);
-  await other.page.fill('#password', PASSWORD);
-  await other.page.getByRole('button', { name: 'Create account' }).click();
-  await expect(other.page.locator('.error')).toBeVisible();
 });
 
-test('sign-in: wrong password, return to the page asked for, sign-out', async ({ browser }) => {
+test('sign-up with WhatsApp, then add an email and a PIN', async ({ browser }) => {
+  const { page } = await person(browser);
+  const phone = '+97150' + String(Date.now()).slice(-7);
+  await signUp(page, phone.slice(0, 4) + ' ' + phone.slice(4)); // typed with a space
+  await page.goto('/account');
+  await expect(page.locator('#signin')).toContainText(phone);
+
+  const address = email('wa');
+  const t = Date.now();
+  await page.fill('#lident', address);
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await page.fill('#lcode', await signInCode(address, t));
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.locator('body')).toContainText(`${address} is added`);
+
+  await page.fill('#npin', '482913');
+  await page.fill('#npin2', '482913');
+  await page.getByRole('button', { name: 'Set PIN' }).click();
+  await expect(page.locator('body')).toContainText('PIN saved');
+
+  // The PIN signs in with either the number or the address, without a code.
+  const other = await person(browser);
+  await other.page.goto('/login?next=%2Faccount');
+  await other.page.getByText('Sign in with your PIN').click();
+  await other.page.fill('#pident', address);
+  await other.page.fill('#pin', '482913');
+  await other.page.locator('form[action="/login/pin"]').getByRole('button', { name: 'Sign in' }).click();
+  await expect(other.page).toHaveURL(RENOXIUM + '/account');
+  await expect(other.page.locator('#signin')).toContainText(phone);
+});
+
+test('sign-in: return to the page asked for, outside addresses ignored, sign-out', async ({ browser }) => {
   const { page } = await person(browser);
   const address = email('login');
   await signUp(page, address);
   await signOut(page);
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Sign in' })).toBeVisible();
 
-  await signIn(page, address, { password: 'not the password' });
-  await expect(page.locator('.error')).toHaveText('Wrong email or password.');
-
   // Pages that need an account send the visitor to sign in and back.
-  for (const target of ['/account', '/billing']) {
-    const c = await person(browser);
-    await c.page.goto(target);
-    await expect(c.page).toHaveURL(/\/login\?next=/);
-    await c.page.fill('#email', address);
-    await c.page.fill('#password', PASSWORD);
-    await c.page.getByRole('button', { name: 'Sign in' }).click();
-    await expect(c.page).toHaveURL(RENOXIUM + target);
-    await c.ctx.close();
-  }
+  const c = await person(browser);
+  await c.page.goto('/account');
+  await expect(c.page).toHaveURL(/\/login\?next=/);
+  const t = Date.now();
+  await c.page.fill('#ident', address);
+  await c.page.getByRole('button', { name: 'Send code' }).click();
+  await c.page.fill('#code', await signInCode(address, t));
+  await c.page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(c.page).toHaveURL(RENOXIUM + '/account');
+  await c.ctx.close();
   // An outside address in next= is ignored.
   await signIn(page, address, { next: '//evil.example/' });
   await expect(page).toHaveURL(RENOXIUM + '/');
 });
 
-test('forgotten password: reset link, old password stops working', async ({ browser }) => {
-  const { page } = await person(browser);
-  const address = email('forgot');
-  await signUp(page, address);
-  await signOut(page);
-
-  const t = Date.now();
-  await page.goto('/login');
-  await page.getByRole('link', { name: 'Forgot your password?' }).click();
-  await page.fill('#email', address);
-  await page.getByRole('button', { name: 'Send the link' }).click();
-  // The answer is the same for unknown addresses, so it tells nobody who has an account.
-  const known = (await page.locator('body').innerText()).replace(address, 'ADDRESS');
-  const nobody = email('nobody');
-  await page.goto('/forgot');
-  await page.fill('#email', nobody);
-  await page.getByRole('button', { name: 'Send the link' }).click();
-  expect((await page.locator('body').innerText()).replace(nobody, 'ADDRESS')).toBe(known);
-
-  const m = await waitEmail(address, /password/i, { after: t });
-  await page.goto(linkIn(m, RENOXIUM + '/reset'));
-  await expect(page.locator('body')).toContainText(address);
-  await page.fill('#password', 'a fresh new password');
-  await page.getByRole('button', { name: 'Save and sign in' }).click();
-  await expect(page.getByRole('heading', { name: 'Your apps' })).toBeVisible();
-
-  // The link works once.
-  await page.goto(linkIn(m, RENOXIUM + '/reset'));
-  await expect(page.locator('body')).toContainText(/expired|no longer|invalid|used/i);
-
-  await signOut(page);
-  await signIn(page, address);
-  await expect(page.locator('.error')).toBeVisible();
-  await signIn(page, address, { password: 'a fresh new password' });
-  await expect(page.getByRole('heading', { name: 'Your apps' })).toBeVisible();
-});
-
-test('account page: change password signs out other sessions; export downloads a zip', async ({ browser }) => {
+test('account page: export downloads a zip', async ({ browser }) => {
   const a = await person(browser);
-  const b = await person(browser);
   const address = email('acct');
   await signUp(a.page, address);
-  await signIn(b.page, address);
-  await expect(b.page.getByRole('heading', { name: 'Your apps' })).toBeVisible();
-
   await a.page.goto('/account');
-  await a.page.fill('#current', 'wrong password!');
-  await a.page.fill('#password', 'another good password');
-  await a.page.getByRole('button', { name: /Change password/ }).click();
-  await expect(a.page.locator('.error')).toContainText('not right');
-  await a.page.fill('#current', PASSWORD);
-  await a.page.fill('#password', 'another good password');
-  await a.page.getByRole('button', { name: /Change password/ }).click();
-  await expect(a.page.locator('body')).toContainText('Password changed');
-
-  await b.page.goto('/');
-  await expect(b.page.getByRole('navigation').getByRole('link', { name: 'Sign in' })).toBeVisible();
+  await expect(a.page.locator('body')).not.toContainText('Change password');
 
   const [download] = await Promise.all([a.page.waitForEvent('download'), a.page.getByRole('link', { name: 'Download export' }).click()]);
   expect(download.suggestedFilename()).toMatch(/^renoxium-export-\d{4}-\d{2}-\d{2}\.zip$/);

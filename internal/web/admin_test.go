@@ -75,7 +75,7 @@ func anyMessage(events []applog.Event, text string) bool {
 func TestAdminPanel(t *testing.T) {
 	e := newEnv(t)
 	alice := e.browser()
-	e.signup(alice, "alice@shop.ae")
+	e.signupPassword(alice, "alice@shop.ae")
 	e.publishShop(alice, "al-noor")
 
 	get := func(c *http.Client, path string) (int, string) {

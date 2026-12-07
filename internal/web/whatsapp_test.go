@@ -93,7 +93,6 @@ func TestWhatsAppWebhook(t *testing.T) {
 	// The operator reads and answers in the panel.
 	ops := e.browser()
 	e.signup(ops, "ops@renoxium.ae")
-	http.Get(linkRE.FindString(e.mail.last(t, "ops@renoxium.ae", "verify_email").Text))
 	r, _ = ops.Get(e.base + "/operator/whatsapp")
 	page := read(t, r)
 	for _, want := range []string{"Fatima · &#43;971501234567", "Hi, my code did not come", "Hello?", "2 new", "automatic answer", "Send on WhatsApp"} {

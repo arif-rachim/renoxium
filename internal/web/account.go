@@ -104,6 +104,17 @@ func (s *Site) changePassword(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// passwordOK checks the password typed to confirm a destructive action.
+// Accounts without a password (made with a sign-in code) confirm by
+// typing the name, which every such form asks for.
+func (s *Site) passwordOK(u accounts.User, r *http.Request) bool {
+	if !u.HasPassword {
+		return true
+	}
+	_, err := s.accounts.Authenticate(u.Email, r.PostFormValue("password"))
+	return err == nil
+}
+
 // exportAccount sends a zip with the account's details and, per app, its
 // definition, live database and file list.
 func (s *Site) exportAccount(w http.ResponseWriter, r *http.Request) {
@@ -129,7 +140,7 @@ func (s *Site) exportAccount(w http.ResponseWriter, r *http.Request) {
 	if f, err := zw.Create("account.json"); err == nil {
 		enc := json.NewEncoder(f)
 		enc.SetIndent("", " ")
-		enc.Encode(map[string]any{"email": u.Email, "email_confirmed": u.Verified, "plan": b.Plan, "exported_at": time.Now().UTC(), "apps": len(apps)})
+		enc.Encode(map[string]any{"email": u.Email, "email_confirmed": u.EmailConfirmed, "whatsapp": u.Phone, "pin_set": u.HasPIN, "plan": b.Plan, "exported_at": time.Now().UTC(), "apps": len(apps)})
 	}
 	for _, a := range apps {
 		if err := s.platform.ExportApp(r.Context(), a.App, zw); err != nil {
@@ -140,7 +151,7 @@ func (s *Site) exportAccount(w http.ResponseWriter, r *http.Request) {
 }
 
 // deleteAccount removes the account and all its apps after the owner
-// confirms with their password and email. A running paid subscription is
+// confirms with their email or number (and password, when the account has one). A running paid subscription is
 // cancelled at Stripe first, so nobody is billed for a deleted account.
 func (s *Site) deleteAccount(w http.ResponseWriter, r *http.Request) {
 	u, ok := s.currentUser(r)
@@ -152,11 +163,12 @@ func (s *Site) deleteAccount(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "too many attempts; try again later", http.StatusTooManyRequests)
 		return
 	}
-	if !strings.EqualFold(strings.TrimSpace(r.PostFormValue("confirm")), u.Email) {
-		s.renderAccount(w, r, u, http.StatusBadRequest, map[string]any{"DeleteError": "Type your email address exactly to confirm."})
+	typed := strings.Join(strings.Fields(r.PostFormValue("confirm")), "")
+	if typed == "" || !(strings.EqualFold(typed, u.Email) || (u.Phone != "" && strings.TrimPrefix(typed, "+") == strings.TrimPrefix(u.Phone, "+"))) {
+		s.renderAccount(w, r, u, http.StatusBadRequest, map[string]any{"DeleteError": "Type " + u.Label() + " exactly to confirm."})
 		return
 	}
-	if _, err := s.accounts.Authenticate(u.Email, r.PostFormValue("password")); err != nil {
+	if !s.passwordOK(u, r) {
 		s.renderAccount(w, r, u, http.StatusUnauthorized, map[string]any{"DeleteError": "Your password is not right."})
 		return
 	}

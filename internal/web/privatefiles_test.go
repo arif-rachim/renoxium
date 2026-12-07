@@ -92,7 +92,6 @@ func TestOwnerOpensVisitorFilesInThePanel(t *testing.T) {
 	}
 	staff := e.browser()
 	e.signup(staff, "crew@cars.ae")
-	http.Get(linkRE.FindString(e.mail.last(t, "crew@cars.ae", "verify_email").Text))
 	if _, page := get(staff, "/apps/rana-cars/t/bookings"); strings.Contains(page, "licence.png") || !strings.Contains(page, "Document") {
 		t.Fatalf("staff list shows the file name: %s", page)
 	}

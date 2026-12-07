@@ -19,7 +19,7 @@ import (
 func TestAccountPage(t *testing.T) {
 	e := newEnv(t)
 	c := e.browser()
-	e.signup(c, "xena@shop.ae")
+	e.signupPassword(c, "xena@shop.ae")
 	other := e.browser()
 	token := e.csrf(other, "/login")
 	other.PostForm(e.base+"/login", url.Values{"csrf": {token}, "email": {"xena@shop.ae"}, "password": {"correct horse battery"}})
