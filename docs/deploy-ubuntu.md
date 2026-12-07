@@ -114,7 +114,7 @@ another sender address, add `-email-from "Renoxium <hello@renoxium.com>"` to `Ex
 
 Owners sign in with a 6-digit code sent to their WhatsApp number or email address; the first code for a new
 number or address creates the account. There is no password; a 6-digit PIN can be set on `/account`. Accounts
-made before sign-in codes keep their password under "Sign in with a password (older accounts)" on `/login`.
+made before sign-in codes keep their password under "Sign in with email and password" on `/login`.
 
 WhatsApp codes use the `login_code` template of [WhatsApp sign-in codes](#whatsapp-sign-in-codes-optional);
 without WhatsApp settings the page offers email only. Limits: 3 codes an hour and 10 a day per number or
@@ -289,6 +289,8 @@ To list Renoxium in ChatGPT's app directory, OpenAI asks for a domain check and 
 
 2. Create the reviewers' account: confirmed, a member by grant, with the store-uae example published
    as `reviewer-shop`. It prints a new password each time it runs; give the email and password to OpenAI.
+   Tell them: on the sign-in page, open **Sign in with email and password** at the bottom (codes go to our
+   inbox, not theirs).
 
    ```bash
    sudo /opt/renoxium/renoxium -data /var/lib/renoxium -apps-domain renoxium.app reviewer support@renoxium.com

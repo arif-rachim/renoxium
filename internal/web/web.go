@@ -1216,7 +1216,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 {{template "identfield" .PField}}
 <label for="pin">PIN</label><input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required>
 <button class="secondary">Sign in</button></form></details>
-<details style="margin-top:8px"{{if eq .Open "password"}} open{{end}}><summary class="muted">Sign in with a password (older accounts)</summary>
+<details style="margin-top:8px"{{if eq .Open "password"}} open{{end}}><summary class="muted">Sign in with email and password</summary>
 <form method="post" action="/login">{{with .PasswordError}}<p class="error">{{.}}</p>{{end}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
 <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required value="{{.Email}}">
 <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
