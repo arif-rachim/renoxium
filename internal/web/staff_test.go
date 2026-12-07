@@ -1,7 +1,6 @@
 package web_test
 
 import (
-	"net/http"
 	"net/url"
 	"strings"
 	"testing"
@@ -31,11 +30,11 @@ func TestStaffAccess(t *testing.T) {
 
 	// The invited person signs up; until the email is confirmed there is no access.
 	staff := e.browser()
-	e.signup(staff, "sara@shop.ae")
+	e.signupPassword(staff, "sara@shop.ae") // an older account, email not confirmed
 	if r, _ := staff.Get(e.base + "/apps/omar-shop"); r.StatusCode != 404 {
 		t.Fatalf("unconfirmed staff: %d", r.StatusCode)
 	}
-	http.Get(linkRE.FindString(e.mail.last(t, "sara@shop.ae", "verify_email").Text))
+	e.signIn(staff, "sara@shop.ae", "/") // a sign-in code confirms the email
 
 	get := func(path string) (int, string) {
 		r, _ := staff.Get(e.base + path)

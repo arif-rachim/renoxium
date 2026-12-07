@@ -103,7 +103,7 @@ func (s *Site) publishConfirm(w http.ResponseWriter, r *http.Request) {
 		render(w, http.StatusConflict, "error", map[string]any{"Signed": true, "Message": "Could not publish: " + err.Error()})
 		return
 	}
-	note := fmt.Sprintf("%s published version %d", u.Email, version)
+	note := fmt.Sprintf("%s published version %d", u.Label(), version)
 	if len(skip) > 0 {
 		sort.Strings(skip)
 		note += " without the starting rows of " + strings.Join(skip, ", ")
@@ -182,7 +182,7 @@ func (s *Site) member(w http.ResponseWriter, r *http.Request) (u accounts.User, 
 		http.Redirect(w, r, "/login?next="+url.QueryEscape(r.URL.RequestURI()), http.StatusSeeOther)
 		return u, app, false
 	}
-	if s.platform.CheckOwner(u.ID, app) == nil || (u.Verified && s.platform.IsStaff(app, u.Email)) {
+	if s.platform.CheckOwner(u.ID, app) == nil || (u.EmailConfirmed && s.platform.IsStaff(app, u.Email)) {
 		return u, app, true
 	}
 	render(w, http.StatusNotFound, "error", map[string]any{"Message": "There is no app called " + app + " in your account."})
@@ -320,7 +320,7 @@ func (s *Site) hookNotice(r *http.Request, app string) string {
 	if !ok {
 		return ""
 	}
-	return s.platform.AdminNotice(app, u.Email)
+	return s.platform.AdminNotice(app, u.Label())
 }
 
 func (s *Site) adminSave(w http.ResponseWriter, r *http.Request) {
@@ -398,7 +398,7 @@ func (s *Site) adminSave(w http.ResponseWriter, r *http.Request) {
 	if len(uploadErrs) > 0 {
 		err = uploadErrs
 	} else {
-		newID, err = s.platform.AdminSave(r.Context(), app, table, id, values, u.Email)
+		newID, err = s.platform.AdminSave(r.Context(), app, table, id, values, u.Label())
 	}
 	var ferr platform.FieldErrors
 	switch {
@@ -415,7 +415,7 @@ func (s *Site) adminSave(w http.ResponseWriter, r *http.Request) {
 	default:
 		for _, id := range dropFiles {
 			if s.platform.DeletePrivateFile(app, s.platform.AdminStageFor(r.Context(), app), id) == nil {
-				s.platform.Note(app, fmt.Sprintf("%s deleted uploaded file %s", u.Email, id))
+				s.platform.Note(app, fmt.Sprintf("%s deleted uploaded file %s", u.Label(), id))
 			}
 		}
 		next := fmt.Sprintf("/apps/%s/t/%s/%d?saved=1", app, table, newID)
@@ -474,7 +474,7 @@ func (s *Site) adminDelete(w http.ResponseWriter, r *http.Request) {
 		notFound(w, err)
 		return
 	}
-	if err := s.platform.AdminDelete(r.Context(), app, table, id, u.Email); err != nil {
+	if err := s.platform.AdminDelete(r.Context(), app, table, id, u.Label()); err != nil {
 		if errors.Is(err, platform.ErrNotFound) {
 			notFound(w, err)
 			return
@@ -503,7 +503,7 @@ func (s *Site) adminDeleteVisitor(w http.ResponseWriter, r *http.Request) {
 		notFound(w, err)
 		return
 	}
-	if err := s.platform.DeleteVisitor(r.Context(), app, id, u.Email); err != nil {
+	if err := s.platform.DeleteVisitor(r.Context(), app, id, u.Label()); err != nil {
 		notFound(w, err)
 		return
 	}

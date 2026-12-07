@@ -1,7 +1,6 @@
 package web_test
 
 import (
-	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"strings"
@@ -18,12 +17,11 @@ func TestOperatorPanel(t *testing.T) {
 	e.publishDef(merchant, "zara-shop", &appdef.App{Templates: map[string]string{"t": "shop"}, Routes: []appdef.Route{{Method: "GET", Path: "/", Template: "t"}}})
 
 	ops := e.browser()
-	e.signup(ops, "ops@renoxium.ae")
+	e.signupPassword(ops, "ops@renoxium.ae") // an older account, email not confirmed
 	if r, _ := ops.Get(e.base + "/operator"); r.StatusCode != 404 {
 		t.Fatalf("unconfirmed operator: %d", r.StatusCode)
 	}
-	link := linkRE.FindString(e.mail.last(t, "ops@renoxium.ae", "verify_email").Text)
-	http.Get(link)
+	e.signIn(ops, "ops@renoxium.ae", "/") // a sign-in code confirms the email
 	if r, _ := merchant.Get(e.base + "/operator"); r.StatusCode != 404 {
 		t.Fatalf("merchant: %d", r.StatusCode)
 	}

@@ -99,6 +99,9 @@ type Config struct {
 	// OwnerEmail returns an app owner's verified email address, used as the
 	// reply-to address of visitor emails. ok is false when there is none.
 	OwnerEmail func(ownerID string) (address string, ok bool)
+	// OwnerConfirmed reports whether an owner's account is confirmed (by
+	// email or WhatsApp), which publishing needs. Nil: OwnerEmail decides.
+	OwnerConfirmed func(ownerID string) bool
 	// Daily caps messages that cost money or sender reputation. Each send
 	// is also limited per visitor address and per recipient. Zero fields
 	// take the defaults in DefaultDaily.
@@ -361,6 +364,10 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		return nil, err
 	}
 	if err := pl.ensureAbuseTable(); err != nil {
+		db.Close()
+		return nil, err
+	}
+	if err := pl.ensureWhatsAppInbox(); err != nil {
 		db.Close()
 		return nil, err
 	}

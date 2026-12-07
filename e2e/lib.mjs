@@ -72,26 +72,53 @@ const rand = () => 1 + Math.floor(Math.random() * 250);
 // clientIP makes a server-to-server call count as a new agent's address.
 export const clientIP = () => ({ 'X-E2E-Client-IP': `10.${rand()}.${rand()}.${rand()}` });
 
-// signUp creates an owner account in the browser and, unless told not to,
-// confirms the email through the link in the confirmation message.
-export async function signUp(page, address, { confirm = true, password = PASSWORD } = {}) {
-  const t = Date.now();
-  await page.goto('/signup');
-  await page.fill('#email', address);
-  await page.fill('#password', password);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Your apps' })).toBeVisible();
-  if (confirm) {
-    const m = await waitEmail(address, /confirm/i, { after: t });
-    await page.goto(linkIn(m, RENOXIUM + '/verify'));
-    await expect(page.locator('body')).toContainText(/confirmed/i);
+// fillIdent types an email address or WhatsApp number into a sign-in field
+// (prefix i: sign-in, p: PIN, l: account). A Gulf number is entered as a
+// person does: the country picked from the searchable list, then the number
+// with its leading 0.
+export async function fillIdent(page, prefix, address) {
+  if (address.includes('@')) {
+    if (await page.locator(`label[for="${prefix}-em"]`).count()) await page.click(`label[for="${prefix}-em"]`);
+    await page.fill(`#${prefix}-email`, address);
+    return;
   }
+  await page.click(`label[for="${prefix}-wa"]`);
+  const n = address.replace(/[\s-]/g, '');
+  const cc = ['971', '966', '965', '973', '974', '968'].find((c) => n.startsWith('+' + c));
+  if (!cc) {
+    await page.fill(`#${prefix}-phone`, address);
+    return;
+  }
+  const box = page.locator(`#${prefix}-phone`).locator('xpath=..');
+  await box.locator('.ccbtn').click();
+  await box.getByRole('searchbox').fill(cc);
+  await box.getByRole('searchbox').press('Enter');
+  await expect(box.locator('.ccbtn')).toContainText('+' + cc);
+  await page.fill(`#${prefix}-phone`, '0' + n.slice(cc.length + 1));
 }
-export async function signIn(page, address, { password = PASSWORD, next } = {}) {
+
+// signIn asks for a sign-in code for an email address or WhatsApp number,
+// reads it from the fake Resend or the fake WhatsApp, and types it. The
+// first code for an address creates its account.
+export async function signIn(page, address, { next } = {}) {
+  const t = Date.now();
   await page.goto('/login' + (next ? '?next=' + encodeURIComponent(next) : ''));
-  await page.fill('#email', address);
-  await page.fill('#password', password);
+  await fillIdent(page, 'i', address);
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await expect(page.getByRole('heading', { name: 'Enter your code' })).toBeVisible();
+  await page.fill('#code', await signInCode(address, t));
   await page.getByRole('button', { name: 'Sign in' }).click();
+}
+export async function signInCode(address, after) {
+  if (address.includes('@')) {
+    return (await waitEmail(address, /Your Renoxium code/, { after })).subject.match(/(\d{6})/)[1];
+  }
+  return (await waitWhatsApp(address.replace(/[\s-]/g, ''), { after, template: 'login_code' })).params[0];
+}
+// signUp creates an owner account: a sign-in code for a new address.
+export async function signUp(page, address) {
+  await signIn(page, address);
+  await expect(page.getByRole('heading', { name: 'Your apps' })).toBeVisible();
 }
 export async function signOut(page) {
   await page.goto('/');

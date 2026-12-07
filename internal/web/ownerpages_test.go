@@ -81,7 +81,6 @@ func TestPaymentsListShowsWhatEachPaidFor(t *testing.T) {
 	owner.PostForm(e.base+"/apps/lina-shop/staff", map[string][]string{"csrf": {e.csrf(owner, "/apps/lina-shop/staff")}, "email": {"omar@shop.ae"}})
 	staff := e.browser()
 	e.signup(staff, "omar@shop.ae")
-	http.Get(linkRE.FindString(e.mail.last(t, "omar@shop.ae", "verify_email").Text))
 	if r, _ := staff.Get(e.base + "/apps/lina-shop/payments"); r.StatusCode != 404 {
 		t.Fatalf("staff payments page: %d", r.StatusCode)
 	}
@@ -92,7 +91,7 @@ func TestPaymentsListShowsWhatEachPaidFor(t *testing.T) {
 func TestDeleteNeverPublishedAppWithoutPassword(t *testing.T) {
 	e := newEnv(t)
 	owner := e.browser()
-	e.signup(owner, "lina@shop.ae")
+	e.signupPassword(owner, "lina@shop.ae")
 	def := &appdef.App{Templates: map[string]string{"t": "x"}, Routes: []appdef.Route{{Method: "GET", Path: "/", Template: "t"}}}
 	e.applyDef(owner, "lina-test", def)
 	e.publishDef(owner, "lina-live", def)

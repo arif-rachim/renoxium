@@ -1,7 +1,7 @@
 // Deleting an owner account: confirmation, a work app subscription cancelled at Stripe
 // first, the apps gone, the name free again.
 import { test, expect } from '@playwright/test';
-import { person, ownerWithStore, signUp, email, connectAgent, builder, fake, choosePlan, PASSWORD } from '../lib.mjs';
+import { person, ownerWithStore, signUp, email, connectAgent, builder, fake, choosePlan } from '../lib.mjs';
 
 test('delete an account with a paid work app', async ({ browser }) => {
   const shop = await ownerWithStore(browser);
@@ -13,18 +13,14 @@ test('delete an account with a paid work app', async ({ browser }) => {
   await expect(page.locator('body')).toContainText('This deletes your account and 1 app(s)');
   await expect(page.locator('body')).toContainText('Your work app subscriptions are cancelled at once');
 
+  // No password: typing the account's address confirms.
+  await expect(page.locator('#dpassword')).toHaveCount(0);
   await page.fill('#confirm', 'someone@else.test');
-  await page.fill('#dpassword', PASSWORD);
   await page.getByRole('button', { name: 'Delete my account' }).click();
-  await expect(page.locator('.error')).toHaveText('Type your email address exactly to confirm.');
-  await page.fill('#confirm', shop.email);
-  await page.fill('#dpassword', 'not my password');
-  await page.getByRole('button', { name: 'Delete my account' }).click();
-  await expect(page.locator('.error')).toHaveText('Your password is not right.');
+  await expect(page.locator('.error')).toHaveText(`Type ${shop.email} exactly to confirm.`);
   expect((await fake.get('/stripe/subscriptions')).find((s) => s.id === sub.id).status).toBe('active');
 
   await page.fill('#confirm', shop.email.toUpperCase());
-  await page.fill('#dpassword', PASSWORD);
   await page.getByRole('button', { name: 'Delete my account' }).click();
   await expect(page.locator('body')).toContainText('Your account and 1 app(s) were deleted');
 

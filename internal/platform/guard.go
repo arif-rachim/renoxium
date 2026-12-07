@@ -228,6 +228,18 @@ func (p *Platform) previewLocked(w http.ResponseWriter, app, why, page string) {
 		Link: link, LinkText: "Open the preview from your account"})
 }
 
+// ownerConfirmed reports whether owner's account is confirmed.
+func (p *Platform) ownerConfirmed(owner string) bool {
+	if p.cfg.OwnerConfirmed != nil {
+		return p.cfg.OwnerConfirmed(owner)
+	}
+	if p.cfg.OwnerEmail == nil {
+		return true
+	}
+	_, ok := p.cfg.OwnerEmail(owner)
+	return ok
+}
+
 // ownerVerified reports whether an app's owner has confirmed their email.
 // Without an OwnerEmail lookup (tests, development) every owner counts as
 // verified.
@@ -239,7 +251,7 @@ func (p *Platform) ownerVerified(app string) error {
 	if err := p.db.QueryRow(`SELECT owner FROM apps WHERE name = ?`, app).Scan(&owner); err != nil {
 		return err
 	}
-	if _, ok := p.cfg.OwnerEmail(owner); !ok {
+	if !p.ownerConfirmed(owner) {
 		return errors.New("confirm your Renoxium email address before publishing: open the link we emailed you, or send it again from your dashboard at " + p.cfg.SiteURL)
 	}
 	return nil

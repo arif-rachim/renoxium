@@ -2,8 +2,8 @@
 // and every builder MCP tool, then publishing, a second version and roll-back.
 import { test, expect } from '@playwright/test';
 import { RENOXIUM, appURL } from '../env.mjs';
-import { person, signUp, email, unique, registerClient, pkce, authorizeURL, consent, exchange, connectAgent, builder,
-  confirmPublish, storeExample, REDIRECT } from '../lib.mjs';
+import { person, signUp, fillIdent, email, unique, registerClient, pkce, authorizeURL, consent, exchange, connectAgent, builder,
+  confirmPublish, storeExample, REDIRECT, signInCode } from '../lib.mjs';
 
 test('OAuth: registration rules, consent and its refusal, PKCE, refresh tokens', async ({ browser }) => {
   // Redirects must be https, or http on loopback only.
@@ -17,10 +17,12 @@ test('OAuth: registration rules, consent and its refusal, PKCE, refresh tokens',
   const { verifier, challenge } = pkce();
   await page.goto(authorizeURL(reg.body.client_id, challenge));
   await expect(page).toHaveURL(/\/login\?next=%2Foauth%2Fauthorize/);
-  await page.getByRole('link', { name: 'Create an account' }).click();
-  await page.fill('#email', address);
-  await page.fill('#password', 'correct horse battery staple');
-  await page.getByRole('button', { name: 'Create account' }).click();
+  // The first code for a new address creates the account and returns to consent.
+  const t = Date.now();
+  await fillIdent(page, 'i', address);
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await page.fill('#code', await signInCode(address, t));
+  await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('heading', { name: 'Connect E2E agent to your Renoxium account' })).toBeVisible();
   await expect(page.locator('.acct')).toContainText(address); // the Renoxium account being connected
   await expect(page.locator('body')).toContainText('127.0.0.1');

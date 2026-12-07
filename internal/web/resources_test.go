@@ -16,7 +16,6 @@ func TestOperatorResources(t *testing.T) {
 	e.site.Operators = []string{"ops@renoxium.ae"}
 	merchant := e.browser()
 	e.signup(merchant, "zara@shop.ae")
-	http.Get(linkRE.FindString(e.mail.last(t, "zara@shop.ae", "verify_email").Text))
 	e.publishDef(merchant, "zara-shop", &appdef.App{
 		Scripts:   map[string]string{"busy": `function handle(req) { const end = Date.now() + 30; while (Date.now() < end) {} return {text: "x".repeat(2000)} }`},
 		Templates: map[string]string{"t": "shop"},
@@ -30,7 +29,6 @@ func TestOperatorResources(t *testing.T) {
 	}
 	ops := e.browser()
 	e.signup(ops, "ops@renoxium.ae")
-	http.Get(linkRE.FindString(e.mail.last(t, "ops@renoxium.ae", "verify_email").Text))
 
 	// Only the operator: everyone else gets 404, forms too.
 	csrfMerchant := e.csrf(merchant, "/")

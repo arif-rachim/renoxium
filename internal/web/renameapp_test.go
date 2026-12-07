@@ -11,7 +11,7 @@ import (
 func TestRenameAndDeleteNeedTheOwner(t *testing.T) {
 	e := newEnv(t)
 	c := e.browser()
-	e.signup(c, "lina@read.ae")
+	e.signupPassword(c, "lina@read.ae")
 	s := e.mcpSession(e.connect(c, e.registerClient()).AccessToken)
 	if _, errText := call(t, s, "create_app", map[string]any{"app": "little-reader", "from_example": "catalog"}); errText != "" {
 		t.Fatal(errText)

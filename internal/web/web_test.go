@@ -17,6 +17,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -38,6 +39,7 @@ type env struct {
 	base   string
 	p      *platform.Platform
 	dir    string
+	wa     *waCodes
 }
 
 func newEnv(t *testing.T) *env { return newEnvPlans(t, false) }
@@ -74,9 +76,11 @@ func newEnvPlans(t *testing.T, plans bool, opts ...func(*platform.Config)) *env 
 	mb.wait = ws.WaitBackground
 	ws.StripeWebhookSecret = "whsec_test"
 	ws.AbuseEmail = "abuse@renoxium.test"
+	wa := &waCodes{}
+	ws.SignIn.WhatsApp = wa
 	site = ws
 	t.Cleanup(func() { srv.Close(); p.Close(); acc.Close() })
-	return &env{t: t, server: srv, base: srv.URL, p: p, mail: mb, site: ws, acc: acc, dir: dir}
+	return &env{t: t, server: srv, base: srv.URL, p: p, mail: mb, site: ws, acc: acc, dir: dir, wa: wa}
 }
 
 // browser is a cookie-keeping client that does not follow redirects.
@@ -107,16 +111,80 @@ func (e *env) csrf(c *http.Client, path string) string {
 	return m[1]
 }
 
+// signup creates and signs in an account for email with a sign-in code,
+// as a new person does. The account is confirmed.
 func (e *env) signup(c *http.Client, email string) {
 	e.t.Helper()
-	token := e.csrf(c, "/signup")
-	r, err := c.PostForm(e.base+"/signup", url.Values{"csrf": {token}, "email": {email}, "password": {"correct horse battery"}})
+	if r := e.signIn(c, email, "/"); r.StatusCode != http.StatusSeeOther {
+		e.t.Fatalf("signup: %d %s", r.StatusCode, read(e.t, r))
+	}
+}
+
+var codeMailRE = regexp.MustCompile(`code is ([0-9]{6})`)
+
+// signIn asks for a code for ident (an email, or a number when the env has
+// a WhatsApp sender) and types it, returning the last answer.
+func (e *env) signIn(c *http.Client, ident, next string) *http.Response {
+	e.t.Helper()
+	token := e.csrf(c, "/login")
+	r, err := c.PostForm(e.base+"/login/code", url.Values{"csrf": {token}, "ident": {ident}, "next": {next}})
 	if err != nil {
 		e.t.Fatal(err)
 	}
-	if r.StatusCode != http.StatusSeeOther {
-		e.t.Fatalf("signup: %d %s", r.StatusCode, read(e.t, r))
+	if page := read(e.t, r); r.StatusCode != 200 {
+		e.t.Fatalf("send code to %s: %d %s", ident, r.StatusCode, page)
 	}
+	code := ""
+	if strings.Contains(ident, "@") {
+		code = codeMailRE.FindStringSubmatch(e.mail.last(e.t, strings.ToLower(ident), "sign_in_code").Text)[1]
+	} else {
+		code = e.wa.last(e.t)
+	}
+	r, err = c.PostForm(e.base+"/login/code/check", url.Values{"csrf": {token}, "ident": {ident}, "code": {code}, "next": {next}})
+	if err != nil {
+		e.t.Fatal(err)
+	}
+	return r
+}
+
+// signupPassword makes an account the way it was made before sign-in
+// codes: email and password, email not confirmed yet.
+func (e *env) signupPassword(c *http.Client, email string) {
+	e.t.Helper()
+	if _, err := e.acc.CreateUser(email, "correct horse battery"); err != nil {
+		e.t.Fatal(err)
+	}
+	token := e.csrf(c, "/login")
+	r, err := c.PostForm(e.base+"/login", url.Values{"csrf": {token}, "email": {email}, "password": {"correct horse battery"}})
+	if err != nil {
+		e.t.Fatal(err)
+	}
+	if read(e.t, r); r.StatusCode != http.StatusSeeOther {
+		e.t.Fatalf("password sign-in: %d", r.StatusCode)
+	}
+}
+
+// waCodes records the WhatsApp sign-in codes the site sends.
+type waCodes struct {
+	mu   sync.Mutex
+	sent [][2]string // phone, code
+}
+
+func (w *waCodes) SendCode(_ context.Context, phone, code string) error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.sent = append(w.sent, [2]string{phone, code})
+	return nil
+}
+
+func (w *waCodes) last(t *testing.T) string {
+	t.Helper()
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if len(w.sent) == 0 {
+		t.Fatal("no WhatsApp code sent")
+	}
+	return w.sent[len(w.sent)-1][1]
 }
 
 func (e *env) registerClient() string {
@@ -684,8 +752,8 @@ func TestConsentWarnsAboutImpersonatingAgents(t *testing.T) {
 func TestSiteRefusesCrossSiteForms(t *testing.T) {
 	e := newEnv(t)
 	c := e.browser()
-	token := e.csrf(c, "/signup")
-	req, _ := http.NewRequest("POST", e.base+"/signup", strings.NewReader(url.Values{"csrf": {token}, "email": {"x@example.com"}, "password": {"correct horse battery"}}.Encode()))
+	token := e.csrf(c, "/login")
+	req, _ := http.NewRequest("POST", e.base+"/login/code", strings.NewReader(url.Values{"csrf": {token}, "ident": {"x@example.com"}}.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("Origin", "https://evil.example")
 	if r, err := c.Do(req); err != nil || r.StatusCode != 403 {
@@ -756,7 +824,7 @@ func (e *env) accounts() *accounts.Store { return e.acc }
 
 func TestLoginReturnsToPage(t *testing.T) {
 	e := newEnv(t)
-	e.signup(e.browser(), "nadia@shop.ae")
+	e.signupPassword(e.browser(), "nadia@shop.ae")
 	for next, want := range map[string]string{
 		"/account": "/account", "/billing": "/billing", "/operator": "/operator", "/billing?done=1": "/billing?done=1",
 		"/apps/x/payments": "/apps/x/payments", "//evil.example/account": "/", "https://evil.example/": "/",
@@ -812,31 +880,22 @@ type sickMonitor struct{}
 func (sickMonitor) Healthy() error         { return errors.New("disk almost full: 1.2% free") }
 func (sickMonitor) Status() monitor.Status { return monitor.Status{} }
 
-// Sign-up on the site has to say when an address is taken; after a few
-// such answers it stops for that visitor address, whatever they try, so
-// the form is no way to test a list of addresses.
-func TestSignupDoesNotListAccounts(t *testing.T) {
+// Asking for a code answers the same for an address with an account and
+// one without, so the form is no way to test a list of addresses.
+func TestSignInDoesNotListAccounts(t *testing.T) {
 	e := newEnv(t)
 	e.signup(e.browser(), "known@example.com")
-	try := func(addr string) int {
+	try := func(addr string) (int, string) {
 		c := e.browser()
-		token := e.csrf(c, "/signup")
-		r, err := c.PostForm(e.base+"/signup", url.Values{"csrf": {token}, "email": {addr}, "password": {"correct horse battery"}})
+		r, err := c.PostForm(e.base+"/login/code", url.Values{"csrf": {e.csrf(c, "/login")}, "ident": {addr}})
 		if err != nil {
 			t.Fatal(err)
 		}
-		read(t, r)
-		return r.StatusCode
+		return r.StatusCode, strings.ReplaceAll(read(t, r), addr, "ADDR")
 	}
-	for i := 0; i < 5; i++ {
-		if c := try("known@example.com"); c != 400 {
-			t.Fatalf("taken address, try %d: %d", i, c)
-		}
-	}
-	if c := try("known@example.com"); c != 429 {
-		t.Fatalf("sixth try with a taken address: %d", c)
-	}
-	if c := try("free@example.com"); c != 429 {
-		t.Fatalf("a free address after the limit told it apart from a taken one: %d", c)
+	known, kpage := try("known@example.com")
+	free, fpage := try("free@example.com")
+	if known != 200 || free != 200 || csrfRE.ReplaceAllString(kpage, "") != csrfRE.ReplaceAllString(fpage, "") {
+		t.Fatalf("answers differ: %d %d", known, free)
 	}
 }

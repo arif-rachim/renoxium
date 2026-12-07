@@ -8,17 +8,10 @@ import { person, ownerWithStore, signUp, signIn, email, waitEmail, PASSWORD } fr
 test('operator panel', async ({ browser }) => {
   const shop = await ownerWithStore(browser);
 
-  // Not for owners, and not for an unconfirmed operator address.
+  // Not for owners. The operator signs in with a code, which confirms the address.
   expect((await shop.page.request.get('/operator')).status()).toBe(404);
   const op = await person(browser);
-  await signUp(op.page, OPERATOR, { confirm: false }).catch(async () => signIn(op.page, OPERATOR));
-  const confirmed = !(await op.page.locator('body').innerText()).includes('Confirm your email');
-  if (!confirmed) {
-    expect((await op.page.request.get('/operator')).status()).toBe(404);
-    const { waitEmail, linkIn } = await import('../lib.mjs');
-    const { RENOXIUM } = await import('../env.mjs');
-    await op.page.goto(linkIn(await waitEmail(OPERATOR, /confirm/i), RENOXIUM + '/verify'));
-  }
+  await signIn(op.page, OPERATOR);
   const page = op.page;
   await page.goto('/operator');
   await expect(page.getByRole('heading', { name: 'Platform', exact: true })).toBeVisible();

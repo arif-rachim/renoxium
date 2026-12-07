@@ -274,7 +274,7 @@ func (h *scriptHost) httpFetch(ctx context.Context, arg any) (any, error) {
 		}
 	}
 	if p.cfg.OwnerEmail != nil {
-		if _, confirmed := p.cfg.OwnerEmail(owner); !confirmed && !p.allowDurable("fetch-unconfirmed:"+owner, fetchUnconfirmedPerDay, 24*time.Hour) {
+		if confirmed := p.ownerConfirmed(owner); !confirmed && !p.allowDurable("fetch-unconfirmed:"+owner, fetchUnconfirmedPerDay, 24*time.Hour) {
 			return nil, fetchError("confirm your Renoxium email address to make more than %d external calls a day", fetchUnconfirmedPerDay)
 		}
 	}

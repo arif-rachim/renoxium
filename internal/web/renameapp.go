@@ -27,7 +27,7 @@ func (s *Site) renderRenameApp(w http.ResponseWriter, r *http.Request, app, to s
 	u, _ := s.currentUser(r)
 	info, _ := s.platform.Info(app)
 	data := map[string]any{"Shell": s.shell(r, u, app, "Rename app", "/apps/"+app+"/rename", false), "App": app, "Info": info,
-		"To": to, "CSRF": s.csrfToken(w, r), "Error": errText, "Domain": s.platform.AppsDomain(), "Email": u.Email,
+		"To": to, "CSRF": s.csrfToken(w, r), "Error": errText, "Domain": s.platform.AppsDomain(), "Email": u.Email, "HasPassword": u.HasPassword,
 		"RedirectDays": int(platform.RenameRedirect.Hours() / 24)}
 	if to != "" && errText == "" {
 		if err := s.platform.CheckNewName(app, to); err != nil {
@@ -60,7 +60,7 @@ func (s *Site) renameApp(w http.ResponseWriter, r *http.Request) {
 		s.renderRenameApp(w, r, app, to, http.StatusTooManyRequests, "Too many attempts. Try again later.")
 		return
 	}
-	if _, err := s.accounts.Authenticate(u.Email, r.PostFormValue("password")); err != nil {
+	if !s.passwordOK(u, r) {
 		s.renderRenameApp(w, r, app, to, http.StatusUnauthorized, "Your password is not right.")
 		return
 	}

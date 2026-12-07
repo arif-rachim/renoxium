@@ -52,11 +52,27 @@ var (
 	ErrInvalidGrant   = errors.New("invalid_grant")
 )
 
-// User is a Renoxium account.
+// User is a Renoxium account. It has an email address, a WhatsApp number,
+// or both.
 type User struct {
-	ID       string
-	Email    string
+	ID    string
+	Email string // empty when the account signs in only with WhatsApp
+	Phone string // E.164; empty when no WhatsApp number is linked
+	// Verified is true once the account proved an email address or a
+	// number (a sign-in code, or the emailed link of older accounts).
 	Verified bool
+	// EmailConfirmed is true when Email was proved; emails go only there.
+	EmailConfirmed bool
+	HasPassword    bool
+	HasPIN         bool
+}
+
+// Label names the account for people: its email, else its number.
+func (u User) Label() string {
+	if u.Email != "" {
+		return u.Email
+	}
+	return u.Phone
 }
 
 // Client is an OAuth client registered dynamically by an agent platform.
@@ -89,7 +105,7 @@ func Open(path string) (*Store, error) {
 	}
 	db.SetMaxOpenConns(1)
 	for _, stmt := range []string{
-		`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, created_at TEXT NOT NULL)`,
+		usersSchema,
 		`CREATE TABLE IF NOT EXISTS sessions (hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), expires_at INTEGER NOT NULL)`,
 		`CREATE TABLE IF NOT EXISTS clients (id TEXT PRIMARY KEY, name TEXT NOT NULL, redirect_uris TEXT NOT NULL, created_at TEXT NOT NULL)`,
 		`CREATE TABLE IF NOT EXISTS codes (hash TEXT PRIMARY KEY, client_id TEXT NOT NULL, user_id TEXT NOT NULL, redirect_uri TEXT NOT NULL,
@@ -127,6 +143,10 @@ func Open(path string) (*Store, error) {
 		db.Close()
 		return nil, err
 	}
+	if err := s.migratePasswordless(); err != nil {
+		db.Close()
+		return nil, err
+	}
 	return s, nil
 }
 
@@ -140,6 +160,7 @@ func (s *Store) Cleanup() {
 		`DELETE FROM email_tokens WHERE expires_at < ? OR used = 1`,
 		`DELETE FROM tokens WHERE refresh_expires_at < ?`,
 		`DELETE FROM used_refresh WHERE expires_at < ?`,
+		`DELETE FROM sign_in_codes WHERE expires_at < ? - 2*86400`, // kept for the daily limits
 	} {
 		s.db.Exec(stmt, now)
 	}
@@ -217,7 +238,8 @@ func (s *Store) Authenticate(email, pw string) (User, error) {
 func (s *Store) User(id string) (User, error) {
 	u := User{ID: id}
 	var verified sql.NullString
-	err := s.db.QueryRow(`SELECT email, verified_at FROM users WHERE id = ?`, id).Scan(&u.Email, &verified)
+	err := s.db.QueryRow(`SELECT coalesce(email, ''), coalesce(phone, ''), verified_at, email_confirmed, password_hash != '', pin_hash != ''
+		FROM users WHERE id = ?`, id).Scan(&u.Email, &u.Phone, &verified, &u.EmailConfirmed, &u.HasPassword, &u.HasPIN)
 	if errors.Is(err, sql.ErrNoRows) {
 		return User{}, ErrNotFound
 	}
@@ -308,7 +330,7 @@ func (s *Store) VerifyEmail(token string) (User, error) {
 	if err != nil {
 		return User{}, err
 	}
-	if _, err := tx.Exec(`UPDATE users SET verified_at = coalesce(verified_at, ?) WHERE id = ?`, s.now().UTC().Format(time.RFC3339), id); err != nil {
+	if _, err := tx.Exec(`UPDATE users SET verified_at = coalesce(verified_at, ?), email_confirmed = 1 WHERE id = ?`, s.now().UTC().Format(time.RFC3339), id); err != nil {
 		return User{}, err
 	}
 	if err := tx.Commit(); err != nil {
@@ -334,7 +356,7 @@ func (s *Store) ResetPassword(token, pw string) (User, error) {
 		return User{}, err
 	}
 	for _, stmt := range []string{
-		`UPDATE users SET password_hash = ?, verified_at = coalesce(verified_at, ?) WHERE id = ?`,
+		`UPDATE users SET password_hash = ?, verified_at = coalesce(verified_at, ?), email_confirmed = 1 WHERE id = ?`,
 		`DELETE FROM sessions WHERE user_id = ?`,
 		`DELETE FROM tokens WHERE user_id = ?`,
 	} {

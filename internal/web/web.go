@@ -50,9 +50,7 @@ type Site struct {
 	// apiLimiter caps, per account, pages that call Stripe or Cloudflare with
 	// the platform's keys, so one account cannot use up their rate limits.
 	apiLimiter *limiter
-	// takenLimiter counts "this email already has an account" answers per address.
-	takenLimiter *limiter
-	bg           sync.WaitGroup // emails sent after the request was answered
+	bg         sync.WaitGroup // emails sent after the request was answered
 	// accountLimiter caps sign-in attempts for one account from everywhere.
 	accountLimiter *limiter
 
@@ -91,6 +89,16 @@ type Site struct {
 	growth  growthCache // operator funnel figures (growth.go)
 	resFees resFees     // card fees per app for /operator/resources (resources.go)
 
+	// SignIn configures passwordless sign-in with WhatsApp or email codes.
+	SignIn SignIn
+	// pinLimiter caps PIN guesses per account identifier.
+	pinLimiter *limiter
+
+	// WhatsApp receives messages sent to Renoxium's own WhatsApp number.
+	WhatsApp WhatsAppInbox
+	// waForwardLimiter caps operator emails per WhatsApp sender.
+	waForwardLimiter *limiter
+
 	// StripeWebhookSecret verifies events posted to /stripe/webhook.
 	StripeWebhookSecret string
 
@@ -111,16 +119,16 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 		host = h
 	}
 	s := &Site{base: base, host: strings.ToLower(host), secure: strings.HasPrefix(base, "https://"), accounts: acc, platform: p,
-		mux: http.NewServeMux(), limiter: newLimiter(10, 15*time.Minute), accountLimiter: newLimiter(100, time.Hour), takenLimiter: newLimiter(5, time.Hour), apiLimiter: newLimiter(30, 10*time.Minute), Mailer: email.Log{}, mailLimiter: newLimiter(3, time.Hour)}
+		mux: http.NewServeMux(), limiter: newLimiter(10, 15*time.Minute), accountLimiter: newLimiter(100, time.Hour), apiLimiter: newLimiter(30, 10*time.Minute), Mailer: email.Log{}, mailLimiter: newLimiter(3, time.Hour), waForwardLimiter: newLimiter(whatsappForwardsPerHour, time.Hour), pinLimiter: newLimiter(5, time.Hour)}
 	s.mcp = mcpserver.Handler(mcpserver.New(p, mcpserver.Options{ConfirmPublish: s.publishLink, ConfirmRename: s.renameLink, ConfirmDelete: s.deleteLink}), s.verify, base+"/.well-known/oauth-protected-resource/mcp")
 
 	s.mux.HandleFunc("GET /{$}", s.home)
 	s.mux.HandleFunc("GET /errors", s.errorsPage)
 	s.mux.HandleFunc("GET /signup", s.signupForm)
-	s.mux.HandleFunc("POST /signup", s.signup)
 	s.mux.HandleFunc("GET /login", s.loginForm)
 	s.mux.HandleFunc("POST /login", s.login)
 	s.mux.HandleFunc("POST /logout", s.logout)
+	s.registerSignIn()
 	s.mux.HandleFunc("GET /oauth/authorize", s.authorize)
 	s.mux.HandleFunc("POST /oauth/authorize", s.approve)
 	s.mux.HandleFunc("POST /oauth/token", cors(s.token))
@@ -142,6 +150,7 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 	s.registerAcademy()
 	s.registerAccount()
 	s.registerOperator()
+	s.registerWhatsApp()
 	s.registerResources()
 	s.registerLanding()
 	s.registerStaff()
@@ -170,7 +179,7 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 	// The running commit tells an attacker which fixes are deployed, so only
 	// the operator sees it: signed in, or asking on the server itself.
 	s.mux.HandleFunc("GET /version", func(w http.ResponseWriter, r *http.Request) {
-		if u, ok := s.currentUser(r); !s.onServer(r) && !(ok && u.Verified && s.isOperator(u.Email)) {
+		if u, ok := s.currentUser(r); !s.onServer(r) && !(ok && u.EmailConfirmed && s.isOperator(u.Email)) {
 			http.NotFound(w, r)
 			return
 		}
@@ -390,7 +399,7 @@ func (s *Site) home(w http.ResponseWriter, r *http.Request) {
 	}
 	plan := planName(s.accounts.Plan(u.ID))
 	var shared []platform.AppInfo
-	if u.Verified {
+	if u.EmailConfirmed {
 		shared, _ = s.platform.StaffApps(u.Email)
 	}
 	var cards, sharedCards []appCard
@@ -449,43 +458,21 @@ var dashboardFilters = map[string]dashboardFilter{
 	"errors":    {label: "apps with recent errors, most first", match: func(c appCard) bool { return c.Errors > 0 }, order: func(c appCard) int { return c.Errors }},
 }
 
+// signupForm sends people to sign-in: the first code creates the account.
 func (s *Site) signupForm(w http.ResponseWriter, r *http.Request) {
-	render(w, http.StatusOK, "signup", map[string]any{"CSRF": s.csrfToken(w, r), "Next": safeNext(r.URL.Query().Get("next"))})
-}
-
-func (s *Site) signup(w http.ResponseWriter, r *http.Request) {
-	next := safeNext(r.PostFormValue("next"))
-	if !s.checkCSRF(r) {
-		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
-		return
+	target := "/login"
+	if next := r.URL.Query().Get("next"); next != "" {
+		target += "?next=" + url.QueryEscape(safeNext(next))
 	}
-	if !s.limiter.allow("signup:" + s.clientIP(r)) {
-		http.Error(w, "too many attempts; try again later", http.StatusTooManyRequests)
-		return
-	}
-	// See platform.signup: a few "this email already has an account"
-	// answers stop sign-up from that address for an hour.
-	dupKey := "signup-taken:" + s.clientIP(r)
-	if s.takenLimiter.count(dupKey) >= s.takenLimiter.max {
-		http.Error(w, "too many attempts; try again in an hour", http.StatusTooManyRequests)
-		return
-	}
-	u, err := s.accounts.CreateUser(r.PostFormValue("email"), r.PostFormValue("password"))
-	if errors.Is(err, accounts.ErrEmailTaken) {
-		s.takenLimiter.allow(dupKey)
-	}
-	if err != nil {
-		render(w, http.StatusBadRequest, "signup", map[string]any{"CSRF": s.csrfToken(w, r), "Next": next, "Error": err.Error(), "Email": r.PostFormValue("email")})
-		return
-	}
-	s.sendVerification(r.Context(), u)
-	s.startSession(w, r, u, next)
+	http.Redirect(w, r, target, http.StatusSeeOther)
 }
 
 func (s *Site) loginForm(w http.ResponseWriter, r *http.Request) {
-	render(w, http.StatusOK, "login", map[string]any{"CSRF": s.csrfToken(w, r), "Next": safeNext(r.URL.Query().Get("next"))})
+	s.renderLogin(w, r, http.StatusOK, safeNext(r.URL.Query().Get("next")), nil)
 }
 
+// login signs in with an email and password: accounts made before sign-in
+// codes, and the admin of a self-hosted server.
 func (s *Site) login(w http.ResponseWriter, r *http.Request) {
 	next := safeNext(r.PostFormValue("next"))
 	if !s.checkCSRF(r) {
@@ -503,7 +490,7 @@ func (s *Site) login(w http.ResponseWriter, r *http.Request) {
 	}
 	u, err := s.accounts.Authenticate(r.PostFormValue("email"), r.PostFormValue("password"))
 	if err != nil {
-		render(w, http.StatusUnauthorized, "login", map[string]any{"CSRF": s.csrfToken(w, r), "Next": next, "Error": "Wrong email or password.", "Email": r.PostFormValue("email")})
+		s.renderLogin(w, r, http.StatusUnauthorized, next, map[string]any{"PasswordError": "Wrong email or password.", "Email": r.PostFormValue("email"), "Open": "password"})
 		return
 	}
 	s.startSession(w, r, u, next)
@@ -902,6 +889,21 @@ h1{font-size:24px;line-height:1.25;margin:0 0 14px;font-weight:600;letter-spacin
 p{margin:0 0 12px}.muted{color:var(--muted);font-size:14px}ul{padding-inline-start:20px}
 label{display:block;font-size:14px;font-weight:500;margin:14px 0 6px}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}
+.idtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--bg);margin:14px 0 2px}
+.idtabs input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.idtabs label{margin:0;text-align:center;padding:9px 10px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:500}
+.idtabs input:checked+label{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgb(0 0 0 / .12)}
+.idtabs input:focus-visible+label{outline:2px solid var(--accent);outline-offset:1px}
+.idf:has(input[value=email]:checked) .idwa,.idf:has(input[value=whatsapp]:checked) .idem{display:none}
+.idf .phone{position:relative;display:flex;gap:8px}.idf .phone input[type=tel]{flex:1;min-width:0}
+.idf select.cc{width:auto;max-width:45%}
+.idf .phone .ccbtn{flex:none;width:auto;margin:0;min-height:0;gap:6px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font-weight:500}
+.ccbtn::after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-inline-start:2px}
+.ccpop{position:absolute;z-index:30;top:calc(100% + 6px);inset-inline:0;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0 / .16);padding:8px}
+.ccpop input{margin:0 0 6px}.ccpop ul{list-style:none;margin:0;padding:0;max-height:260px;overflow-y:auto}
+.ccpop li{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;cursor:pointer}.ccpop li.on,.ccpop li:hover{background:var(--accent-soft)}
+.ccpop .nm{flex:1;min-width:0}.ccpop li[hidden]{display:none}.ccpop .cd{color:var(--muted);font-variant-numeric:tabular-nums}
+h3.sub{font-size:15px;margin:16px 0 0;font-weight:600}
 textarea{min-height:96px}textarea.json{font-family:ui-monospace,monospace;font-size:14px}
 button,.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:18px;padding:10px 18px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:500;cursor:pointer;text-decoration:none;line-height:1.3}
 button.secondary,.button.secondary{background:transparent;color:var(--fg);border-color:var(--line)}button.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
@@ -1163,19 +1165,76 @@ body.menu-open .sidenav .signout button{width:100%;margin-top:24px;padding:12px}
 {{else}}<p class="draft">Preview version {{.PreviewVersion}} is ready to check. Publish it when you are happy and it goes live at {{.Host}}.</p>{{end}}
 <div class="acts"><a class="button" href="/apps/{{.App}}">Manage</a>{{if .LiveVersion}}<a href="{{.LiveURL}}/">Open site</a>{{end}}<a href="/apps/{{.App}}/preview">Preview</a></div></div></article>{{end}}
 
-{{define "signup"}}{{template "auth" "Create account"}}<form class="card" method="post" action="/signup"><h1>Create your account</h1>
-{{with .Error}}<p class="error">{{.}}</p>{{end}}
-<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
-<label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required value="{{.Email}}">
-<label for="password">Password (at least 10 characters)</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required>
-<button>Create account</button><p class="muted" style="margin-top:16px">Already have an account? <a href="/login?next={{.Next}}">Sign in</a></p></form>{{template "authbottom"}}{{end}}
+{{define "turnstile"}}{{if .Turnstile}}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<div class="cf-turnstile" data-sitekey="{{.Turnstile}}" style="margin:12px 0 4px"></div>{{end}}{{end}}
 
-{{define "login"}}{{template "auth" "Sign in"}}<form class="card" method="post" action="/login"><h1>Sign in to Renoxium</h1>
+{{define "identfield"}}<div class="idf">{{if .WhatsApp}}<div class="idtabs" role="radiogroup" aria-label="Send the code by">
+<input type="radio" name="method" value="whatsapp" id="{{.ID}}-wa"{{if ne .Method "email"}} checked{{end}}><label for="{{.ID}}-wa">WhatsApp</label>
+<input type="radio" name="method" value="email" id="{{.ID}}-em"{{if eq .Method "email"}} checked{{end}}><label for="{{.ID}}-em">Email</label></div>
+<div class="idwa"><label for="{{.ID}}-phone">WhatsApp number</label><div class="phone">
+<select class="cc" name="country" id="{{.ID}}-country" aria-label="Country">{{range .Countries}}<option value="{{.ISO}}" data-flag="{{.Flag}}" data-code="+{{.Code}}" data-name="{{.Name}}"{{if eq .ISO $.Country}} selected{{end}}>{{.Flag}} {{.Name}} (+{{.Code}})</option>{{end}}</select>
+<input id="{{.ID}}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" value="{{.Phone}}" placeholder="50 123 4567"></div>
+<p class="help muted">Without the 0 at the start.{{if .Limited}} Number from another country? Use your email.{{end}}</p></div>
+<div class="idem"><label for="{{.ID}}-email">Email</label><input id="{{.ID}}-email" name="email" type="email" autocomplete="email" value="{{.Email}}" placeholder="you@example.com"></div>
+{{else}}<input type="hidden" name="method" value="email"><label for="{{.ID}}-email">Email</label><input id="{{.ID}}-email" name="email" type="email" autocomplete="email" required value="{{.Email}}" placeholder="you@example.com">{{end}}</div>
+<script>(function(){if(window.ccPicker)return;window.ccPicker=1;
+function norm(t){return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ+]/g,"")}
+function enhance(sel){if(sel.dataset.done)return;sel.dataset.done=1;var box=sel.parentNode,id=sel.id+"-list";
+var btn=document.createElement("button");btn.type="button";btn.className="ccbtn";btn.setAttribute("aria-haspopup","listbox");btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-controls",id);
+var pop=document.createElement("div");pop.className="ccpop";pop.hidden=true;
+var q=document.createElement("input");q.type="search";q.placeholder="Search country or code";q.setAttribute("aria-label","Search country or code");q.autocomplete="off";
+var ul=document.createElement("ul");ul.id=id;ul.setAttribute("role","listbox");ul.setAttribute("aria-label","Country");pop.append(q,ul);
+var items=[].map.call(sel.options,function(o,i){var li=document.createElement("li");li.setAttribute("role","option");li.dataset.i=i;
+li.innerHTML='<span class="fl"></span><span class="nm"></span><span class="cd"></span>';li.children[0].textContent=o.dataset.flag;li.children[1].textContent=o.dataset.name;li.children[2].textContent=o.dataset.code;
+li.dataset.k=norm(o.dataset.name+" "+o.dataset.code+" "+o.value);ul.append(li);return li});
+var active=-1;
+function show(){var o=sel.options[sel.selectedIndex];btn.innerHTML='<span class="fl"></span><span class="cd"></span>';btn.children[0].textContent=o.dataset.flag;btn.children[1].textContent=o.dataset.code;btn.setAttribute("aria-label","Country: "+o.dataset.name+" "+o.dataset.code)}
+function visible(){return items.filter(function(li){return !li.hidden})}
+function mark(li){items.forEach(function(x){x.classList.remove("on");x.setAttribute("aria-selected","false")});if(!li)return;li.classList.add("on");li.setAttribute("aria-selected","true");li.scrollIntoView({block:"nearest"})}
+function filter(){var t=norm(q.value.trim());items.forEach(function(li){li.hidden=t!==""&&li.dataset.k.indexOf(t)<0});var v=visible();mark(v[0]);active=0}
+function open(){pop.hidden=false;btn.setAttribute("aria-expanded","true");q.value="";filter();mark(items[sel.selectedIndex]);active=visible().indexOf(items[sel.selectedIndex]);q.focus()}
+function close(f){pop.hidden=true;btn.setAttribute("aria-expanded","false");if(f)btn.focus()}
+function pick(li){sel.selectedIndex=+li.dataset.i;show();close();var ph=box.querySelector('input[type=tel]');if(ph)ph.focus()}
+btn.addEventListener("click",function(){pop.hidden?open():close(true)});
+q.addEventListener("input",filter);
+q.addEventListener("keydown",function(e){var v=visible();if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();active=Math.max(0,Math.min(v.length-1,active+(e.key==="ArrowDown"?1:-1)));mark(v[active])}
+else if(e.key==="Enter"){e.preventDefault();if(v[active])pick(v[active])}else if(e.key==="Escape"){e.preventDefault();close(true)}});
+ul.addEventListener("click",function(e){var li=e.target.closest("li");if(li)pick(li)});
+document.addEventListener("click",function(e){if(!pop.hidden&&!box.contains(e.target))close()});
+sel.hidden=true;box.insertBefore(btn,sel);box.append(pop);show()}
+function all(){document.querySelectorAll("select.cc").forEach(enhance)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",all);else all()})()</script>{{end}}
+
+{{define "login"}}{{template "auth" "Sign in"}}<div class="card"><h1>Sign in or create an account</h1>
+<p class="muted" style="margin-top:0">We send you a 6-digit code. No password needed; a new number or address gets an account straight away.</p>
+<form method="post" action="/login/code">{{with .Error}}<p class="error">{{.}}</p>{{end}}
+<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
+{{template "identfield" .Field}}
+{{template "turnstile" .}}<button>Send code</button></form>
+<details style="margin-top:18px"{{if eq .Open "pin"}} open{{end}}><summary class="muted">Sign in with your PIN</summary>
+<form method="post" action="/login/pin">{{with .PINError}}<p class="error">{{.}}</p>{{end}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
+{{template "identfield" .PField}}
+<label for="pin">PIN</label><input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required>
+<button class="secondary">Sign in</button></form></details>
+<details style="margin-top:8px"{{if eq .Open "password"}} open{{end}}><summary class="muted">Sign in with email and password</summary>
+<form method="post" action="/login">{{with .PasswordError}}<p class="error">{{.}}</p>{{end}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
+<label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required value="{{.Email}}">
+<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+<button class="secondary">Sign in</button></form></details></div>{{template "authbottom"}}{{end}}
+
+{{define "login_code"}}{{template "auth" "Enter your code"}}<form class="card" method="post" action="/login/code/check"><h1>Enter your code</h1>
+<p class="muted" style="margin-top:0">We sent a 6-digit code {{if eq .Kind "whatsapp"}}on WhatsApp to{{else}}by email to{{end}} <strong>{{.Ident}}</strong>. It works for 10 minutes.</p>
 {{with .Error}}<p class="error">{{.}}</p>{{end}}
+<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}"><input type="hidden" name="ident" value="{{.Ident}}">
+<label for="code">Code</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus value="{{.Code}}" style="font-size:22px;letter-spacing:4px">
+<button>Sign in</button><p class="muted" style="margin-top:16px">No code? <a href="/login?next={{.Next}}">Send a new one</a> or use {{if eq .Kind "whatsapp"}}your email{{else}}your WhatsApp number{{end}} instead.</p></form>{{template "authbottom"}}{{end}}
+
+{{define "login_password"}}{{template "auth" "Sign in"}}<form class="card" method="post" action="/login"><h1>Sign in</h1>
+{{with .PasswordError}}<p class="error">{{.}}</p>{{end}}
 <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
 <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required value="{{.Email}}">
 <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required>
-<button>Sign in</button><p class="muted" style="margin-top:16px"><a href="/forgot">Forgot your password?</a></p><p class="muted">New here? <a href="/signup?next={{.Next}}">Create an account</a></p></form>{{template "authbottom"}}{{end}}
+<button>Sign in</button><p class="muted" style="margin-top:16px"><a href="/forgot">Forgot your password?</a></p></form>{{template "authbottom"}}{{end}}
 
 {{define "consent"}}{{template "authsigned" "Connect an AI assistant"}}<form class="card consent" method="post" action="/oauth/authorize">
 <style>
@@ -1195,7 +1254,7 @@ body.menu-open .sidenav .signout button{width:100%;margin-top:24px;padding:12px}
 <h1>Connect {{.Client}} to your Renoxium account</h1>
 <p class="lead">{{.Client}} is the AI assistant you are adding Renoxium to. Once connected, it builds and changes your apps for you, as this account:</p>
 {{with .Warning}}<p class="warn" role="alert"><strong>Warning:</strong> {{.}}</p>{{end}}
-<div class="acct"><span class="av" aria-hidden="true">{{slice .User.Email 0 1}}</span><div class="who"><strong>{{.User.Email}}</strong>
+<div class="acct"><span class="av" aria-hidden="true">{{slice .User.Label 0 1}}</span><div class="who"><strong>{{.User.Label}}</strong>
 <span class="meta">Renoxium account · {{.Plan}} plan · {{.Apps}} app{{if ne .Apps 1}}s{{end}}</span>
 <a class="switch" href="{{.Switch}}">Not you? Switch account</a></div></div>
 <h2>{{.Client}} will be able to</h2>
@@ -1268,6 +1327,8 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{define "operator"}}{{template "owntop" .}}{{template "owncss"}}<style>
 .optable td{white-space:nowrap}.optable form.inline input{width:150px}.optable .em{max-width:280px;overflow:hidden;text-overflow:ellipsis}
 .alerts{margin:0 0 16px}.alerts li{margin:4px 0}
+.wa{list-style:none;padding:0;margin:8px 0}.wa li{margin:6px 0;padding:8px 10px;border-radius:10px;max-width:640px;white-space:pre-wrap;overflow-wrap:anywhere}
+.wa li.in{background:var(--soft,#f2f4f7)}.wa li.out{background:#e7f6ec;margin-inline-start:auto}
 </style>
 <div class="pagehead"><div><h1>Platform</h1><p class="sub">Accounts, apps and abuse reports across Renoxium.</p></div></div>{{template "tabs" .Tabs}}
 {{if eq .Tab "overview"}}{{with .Health}}{{range .Problems}}<p class="flash bad error">{{.}}</p>{{end}}{{end}}
@@ -1290,6 +1351,16 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <select name="plan" aria-label="Plan"><option value="free">no grant</option><option value="member">member by agreement</option></select><button class="secondary">Set</button></form></td></tr>{{end}}
 </tbody></table></div></section>
 
+{{else if eq .Tab "whatsapp"}}{{with .Flash}}<p class="flash">{{.}}</p>{{end}}
+{{if not .Webhook}}<p class="flash bad error">Incoming messages are off: set WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN, then add {{.WebhookURL}} as the callback URL in the Meta app (field: messages).</p>{{end}}
+<section class="panel col fill"><div class="ph"><h2>WhatsApp messages</h2><span class="muted">Sent to Renoxium's own number. Each person gets one automatic answer a day; a free answer is allowed for 24 hours after their last message.</span></div><div class="grow" data-long>
+{{range .Threads}}<div class="report{{if not .Open}} done{{end}}" id="wa-{{.Anchor}}"><p><strong>{{with .Name}}{{.}} · {{end}}{{.Phone}}</strong>{{if .Open}} <span class="pill">{{.Open}} new</span>{{end}}</p>
+<ul class="wa">{{range .Messages}}<li class="{{if .Outgoing}}out{{else}}in{{end}}"><span class="muted">{{.At.Format "2 Jan 15:04"}}{{if .Outgoing}} · {{if .AutoReply}}automatic answer{{else}}answer{{end}}{{end}}</span><br>{{.Text}}</li>{{end}}</ul>
+{{if and $.CanSend .CanAnswer}}<form method="post" action="/operator/whatsapp/reply"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="phone" value="{{.Phone}}">
+<textarea name="text" rows="2" maxlength="4000" aria-label="Answer to {{.Phone}}" required></textarea><button>Send on WhatsApp</button> <span class="muted">possible until {{.Closes}}</span></form>
+{{else}}<p class="muted">{{if $.CanSend}}More than 24 hours since their last message: answer another way.{{else}}WhatsApp sending is not configured.{{end}}</p>{{end}}
+{{if .Open}}<form method="post" action="/operator/whatsapp/handled"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="phone" value="{{.Phone}}"><button class="secondary" style="margin-top:0">Mark handled</button></form>{{end}}</div>
+{{else}}<p class="muted">No WhatsApp messages yet.</p>{{end}}</div></section>
 {{else}}<form method="get" class="toolbar"><div class="search" style="display:flex;gap:6px;flex:1 1 300px;min-width:260px;max-width:460px"><input name="q" value="{{.Q}}" placeholder="{{.SearchHint}}" aria-label="Search" style="margin:0"><button class="secondary" style="margin:0">Search</button></div>{{if .Q}}<a href="{{.Here}}">Clear</a>{{end}}</form>
 <section class="panel col fill"><div class="ph"><h2>Apps</h2></div><div class="scroll grow" data-long><table class="optable"><thead><tr><th>App</th><th>Owner</th><th>Live</th><th>Stripe</th><th></th></tr></thead><tbody>
 {{range .Apps}}<tr><td><a href="{{.LiveURL}}" target="_blank" rel="noopener">{{.Name}}</a>{{with .Suspended}} <span class="error">suspended: {{.}}</span>{{end}}</td><td class="em">{{.OwnerEmail}}</td>
@@ -1304,13 +1375,29 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{define "account"}}{{template "owntop" .}}{{template "owncss"}}
 <div class="pagehead"><div><h1>Account settings</h1><p class="sub">Sign-in, your data and your account.</p></div></div>
 <div class="settings-grid bento fill">
-<section class="panel bcell"><div class="ph"><h2>Profile</h2></div><dl class="kv"><dt>Email</dt><dd>{{.User.Email}} {{if .User.Verified}}<span class="pill live">confirmed</span>{{else}}<span class="pill wait">not confirmed</span>{{end}}</dd>
-<dt>Plan</dt><dd>{{.PlanName}}{{if not .Shell.SingleApp}} · <a href="/billing">Plan and billing</a>{{end}}</dd><dt>Apps</dt><dd>{{len .Apps}}</dd></dl></section>
-<form class="panel bcell" method="post" action="/account/password"><div class="ph"><h2>Change password</h2></div>
+<section class="panel bcell" id="signin"><div class="ph"><h2>Sign-in</h2></div>
+{{with .Linked}}<p class="flash ok">{{.}} is added. You can sign in with it now.</p>{{end}}{{with .LinkError}}<p class="flash bad error">{{.}}</p>{{end}}
+<dl class="kv"><dt>Email</dt><dd>{{if .User.Email}}{{.User.Email}} {{if .User.EmailConfirmed}}<span class="pill live">confirmed</span>{{else}}<span class="pill wait">not confirmed</span>{{end}}{{else}}<span class="muted">none yet: needed for receipts, payouts and email notices</span>{{end}}</dd>
+<dt>WhatsApp</dt><dd>{{if .User.Phone}}{{.User.Phone}} <span class="pill live">confirmed</span>{{else}}<span class="muted">none yet</span>{{end}}</dd>
+<dt>Plan</dt><dd>{{.PlanName}}{{if not .Shell.SingleApp}} · <a href="/billing">Plan and billing</a>{{end}}</dd><dt>Apps</dt><dd>{{len .Apps}}</dd></dl>
+{{if not .Shell.SingleApp}}{{if .LinkPending}}<form method="post" action="/account/link/check"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="ident" value="{{.LinkPending}}">
+<label for="lcode">Code sent {{if eq .LinkKind "whatsapp"}}on WhatsApp{{else}}by email{{end}} to {{.LinkPending}}</label><input id="lcode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus>
+<button>Confirm</button></form>
+{{else}}<form method="post" action="/account/link"><input type="hidden" name="csrf" value="{{.CSRF}}">
+<h3 class="sub">{{if and .User.Email .User.Phone}}Change your email or WhatsApp number{{else if .User.Phone}}Add an email address{{else}}Add a WhatsApp number{{end}}</h3>
+{{template "identfield" .LinkField}}<button class="secondary">Send code</button>
+<p class="fine">We send a code to confirm it. Then you can sign in with either.</p></form>{{end}}{{end}}</section>
+{{if not .Shell.SingleApp}}<form class="panel bcell" method="post" action="/account/pin" id="pin"><div class="ph"><h2>PIN</h2></div>
+{{with .PINSaved}}<p class="flash ok">{{.}}</p>{{end}}{{with .PINError}}<p class="flash bad error">{{.}}</p>{{end}}
+<p class="muted">{{if .User.HasPIN}}Your PIN is set. On the sign-in page, choose "Sign in with your PIN" to skip the code.{{else}}Optional: a 6-digit PIN lets you sign in without waiting for a code.{{end}}</p>
+<input type="hidden" name="csrf" value="{{.CSRF}}"><label for="npin">{{if .User.HasPIN}}New PIN{{else}}PIN{{end}}</label><input id="npin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password">
+<label for="npin2">The same PIN again</label><input id="npin2" name="pin2" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password">
+<button name="action" value="set">{{if .User.HasPIN}}Change PIN{{else}}Set PIN{{end}}</button>{{if .User.HasPIN}} <button class="secondary" name="action" value="remove" formnovalidate>Remove PIN</button>{{end}}</form>{{end}}
+{{if .User.HasPassword}}<form class="panel bcell" method="post" action="/account/password"><div class="ph"><h2>Change password</h2></div>
 {{if .Changed}}<p class="flash ok">Password changed. Other devices and connected agents were signed out.</p>{{end}}{{with .PasswordError}}<p class="flash bad error">{{.}}</p>{{end}}
 <input type="hidden" name="csrf" value="{{.CSRF}}"><label for="current">Current password</label><input id="current" name="current" type="password" autocomplete="current-password" required>
 <label for="password">New password (at least 10 characters)</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required>
-<button>Change password</button><p class="fine">Connected agents (ChatGPT, Claude) will need to connect again.</p></form>
+<button>Change password</button><p class="fine">Connected agents (ChatGPT, Claude) will need to connect again.</p></form>{{end}}
 <section class="panel bcell" id="assistants"><div class="ph"><h2>Connected AI assistants</h2></div>
 {{with .Disconnected}}<p class="flash ok">{{.}} was disconnected. It can no longer reach your account.</p>{{end}}
 {{if .Connections}}<ul class="plain conns">{{range .Connections}}<li><div><strong>{{.Name}}</strong><span class="muted"> · {{.Host}}</span>
@@ -1322,8 +1409,8 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <a class="button secondary" href="/account/export" style="margin-top:4px">Download export</a></section>
 <form class="panel danger-zone bcell" method="post" action="/account/delete"><div class="ph"><h2>Delete account</h2></div>
 <p>This deletes your account and {{len .Apps}} app(s) with all their data, for good. Export first if you want a copy.{{if .WorkApps}} Your work app subscriptions are cancelled at once, without a refund for the rest of the period.{{end}}</p>{{with .DeleteError}}<p class="flash bad error">{{.}}</p>{{end}}
-<input type="hidden" name="csrf" value="{{.CSRF}}"><label for="confirm">Type your email address to confirm</label><input id="confirm" name="confirm" autocomplete="off" required>
-<label for="dpassword">Password</label><input id="dpassword" name="password" type="password" autocomplete="current-password" required>
+<input type="hidden" name="csrf" value="{{.CSRF}}"><label for="confirm">Type {{if .User.Email}}your email address{{else}}your WhatsApp number{{end}} ({{.User.Label}}) to confirm</label><input id="confirm" name="confirm" autocomplete="off" required>
+{{if .User.HasPassword}}<label for="dpassword">Password</label><input id="dpassword" name="password" type="password" autocomplete="current-password" required>{{end}}
 <button class="danger">Delete my account</button></form></div>{{template "appbottom"}}{{end}}
 
 {{define "billing"}}{{template "owntop" .}}{{template "owncss"}}
@@ -1470,7 +1557,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <button class="danger" id="delete-btn" onclick="return confirm('Delete {{.App}} for good?')">Delete {{.App}} for good</button>
 {{else}}<input type="hidden" name="csrf" value="{{.CSRF}}"><label for="confirm">To confirm, type the app's name: <strong>{{.App}}</strong></label>
 <input id="confirm" name="confirm" autocomplete="off" autocapitalize="off" spellcheck="false" required pattern="{{.App}}" data-name="{{.App}}">
-<input type="text" name="username" value="{{.Email}}" autocomplete="username" hidden><label for="dpassword">Your Renoxium password</label><input id="dpassword" name="password" type="password" autocomplete="current-password" required>
+{{if .HasPassword}}<input type="text" name="username" value="{{.Email}}" autocomplete="username" hidden><label for="dpassword">Your Renoxium password</label><input id="dpassword" name="password" type="password" autocomplete="current-password" required>{{end}}
 <button class="danger" id="delete-btn" disabled>Delete {{.App}} for good</button>
 <script>(function(){var i=document.getElementById("confirm"),b=document.getElementById("delete-btn");function f(){b.disabled=i.value.trim()!==i.dataset.name}i.addEventListener("input",f);f()})()</script>{{end}}</form>
 </div>{{template "appbottom"}}{{end}}
@@ -1483,7 +1570,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <label for="to">New name</label><input id="to" name="to" value="{{.To}}" autocomplete="off" autocapitalize="off" spellcheck="false" required pattern="[a-z][a-z0-9-]{1,38}[a-z0-9]">
 <p class="help muted">3-40 lowercase letters, digits and hyphens. The address becomes <strong>{{if .To}}{{.To}}{{else}}new-name{{end}}.{{.Domain}}</strong>.</p>
 {{with .Error}}<p class="error">{{.}}</p>{{end}}
-<input type="text" name="username" value="{{.Email}}" autocomplete="username" hidden><label for="rpassword">Your Renoxium password</label><input id="rpassword" name="password" type="password" autocomplete="current-password" required>
+{{if .HasPassword}}<input type="text" name="username" value="{{.Email}}" autocomplete="username" hidden><label for="rpassword">Your Renoxium password</label><input id="rpassword" name="password" type="password" autocomplete="current-password" required>{{end}}
 <button>Rename {{.App}}{{if .Ready}} to {{.To}}{{end}}</button></form>
 <section class="panel bcell"><div class="ph"><h2>What changes</h2></div><ul class="howto">
 <li>The old addresses send visitors to the same page on the new ones for {{.RedirectDays}} days, and nobody else can take the old name in that time.</li>

@@ -20,7 +20,6 @@ func TestOperatorGrowth(t *testing.T) {
 	// One owner goes all the way to a first customer order on live.
 	merchant := e.browser()
 	e.signup(merchant, "zara@shop.ae")
-	http.Get(linkRE.FindString(e.mail.last(t, "zara@shop.ae", "verify_email").Text))
 	e.publishDef(merchant, "zara-shop", &appdef.App{
 		Scripts:   map[string]string{"order": `function handle(req) { notify.owner({subject: 'New order #1', text: 'x'}); return {text: 'ok'} }`},
 		Templates: map[string]string{"t": "shop"},
@@ -40,7 +39,6 @@ func TestOperatorGrowth(t *testing.T) {
 
 	ops := e.browser()
 	e.signup(ops, "ops@renoxium.ae")
-	http.Get(linkRE.FindString(e.mail.last(t, "ops@renoxium.ae", "verify_email").Text))
 
 	// Only the operator sees any of it.
 	for _, c := range []*http.Client{merchant, e.browser()} {

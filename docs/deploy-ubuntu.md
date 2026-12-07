@@ -95,7 +95,7 @@ sudo cp ~/renoxium.service /etc/systemd/system/renoxium.service && sudo systemct
 
 ### Email (Resend)
 
-Renoxium sends account emails (email confirmation and password reset) through Resend. In the Resend
+Renoxium sends account emails (sign-in codes, and confirmation links for older accounts) through Resend. In the Resend
 dashboard, verify the domain of the sender address first (by default `no-reply@renoxium.com`, so the
 `renoxium.com` domain). Then store the API key on the VPS, readable only by root:
 
@@ -109,6 +109,36 @@ sudo systemctl restart renoxium
 
 Without a key Renoxium still runs, but it writes emails to its log instead of sending them. To use
 another sender address, add `-email-from "Renoxium <hello@renoxium.com>"` to `ExecStart`.
+
+### Sign-in to renoxium.com: codes and Turnstile
+
+Owners sign in with a 6-digit code sent to their WhatsApp number or email address; the first code for a new
+number or address creates the account. There is no password; a 6-digit PIN can be set on `/account`. Accounts
+made before sign-in codes keep their password under "Sign in with email and password" on `/login`.
+
+WhatsApp codes use the `login_code` template of [WhatsApp sign-in codes](#whatsapp-sign-in-codes-optional);
+without WhatsApp settings the page offers email only. Limits: 3 codes an hour and 10 a day per number or
+address, 10 code requests per 15 minutes per network address, 5 guesses per code, 5 PIN tries an hour.
+
+Optional settings in `/etc/renoxium/env`:
+
+```
+# Countries WhatsApp codes may go to (calling codes); default GCC: 971,966,965,973,974,968. "*" for all.
+WHATSAPP_SIGNIN_COUNTRIES=971,966,965,973,974,968
+# Site-wide WhatsApp sign-in codes per 24 hours (default 200); after that the page asks for email.
+WHATSAPP_SIGNIN_PER_DAY=200
+```
+
+**Cloudflare Turnstile** (recommended) stops bots from sending codes. In the Cloudflare dashboard, open
+**Turnstile → Add widget**, hostname `renoxium.com` (and `www.renoxium.com`), mode **Managed**. Add the keys
+and restart:
+
+```
+TURNSTILE_SITE_KEY=0x4AAAAAAA...
+TURNSTILE_SECRET=0x4AAAAAAA...
+```
+
+Without both keys there is no check. Set both or neither: a secret without a site key refuses every code.
 
 ### Card payments with Stripe (optional)
 
@@ -259,6 +289,8 @@ To list Renoxium in ChatGPT's app directory, OpenAI asks for a domain check and 
 
 2. Create the reviewers' account: confirmed, a member by grant, with the store-uae example published
    as `reviewer-shop`. It prints a new password each time it runs; give the email and password to OpenAI.
+   Tell them: on the sign-in page, open **Sign in with email and password** at the bottom (codes go to our
+   inbox, not theirs).
 
    ```bash
    sudo /opt/renoxium/renoxium -data /var/lib/renoxium -apps-domain renoxium.app reviewer support@renoxium.com
@@ -271,7 +303,8 @@ The connector address is `https://www.renoxium.com/mcp`; the support page is `ht
 `https://www.renoxium.com/operator` shows totals (accounts per plan, monthly subscription revenue, apps,
 WhatsApp codes) and abuse reports; its tabs list accounts with a plan grant (`/operator/accounts`) and apps with
 suspend and bring back (`/operator/apps`). Resources and Growth are in the same side menu.
-Only confirmed accounts whose email is listed in `RENOXIUM_OPERATORS` can open it; everyone else gets 404.
+Only accounts whose confirmed email is listed in `RENOXIUM_OPERATORS` can open it; everyone else gets 404.
+An operator who signs in with WhatsApp adds that email on `/account` first.
 
 ```bash
 echo 'RENOXIUM_OPERATORS=you@renoxium.com' | sudo tee -a /etc/renoxium/env >/dev/null && sudo systemctl restart renoxium
@@ -411,6 +444,28 @@ approved **Utility** template:
 
 Each notice, and each confirmation code, counts towards the account's monthly WhatsApp messages
 (the same quota as sign-in codes), with at most 100 notices per app per day.
+
+#### Incoming WhatsApp messages (optional)
+
+People who write to the sending number get one automatic answer a day, the abuse address (`-abuse-email`)
+gets an email (at most 5 an hour per number), and the operator reads and answers them at `/operator/whatsapp`.
+A free answer is possible for 24 hours after the person's last message; after that WhatsApp only allows templates.
+
+1. In developers.facebook.com, open the Meta app, then **App settings → Basic** and copy the **App secret**.
+2. Choose a random verify token, e.g. `openssl rand -hex 16`.
+3. Add both to `/etc/renoxium/env` and restart Renoxium:
+
+   ```
+   WHATSAPP_APP_SECRET=...
+   WHATSAPP_VERIFY_TOKEN=...
+   # optional, replaces the default automatic answer
+   # WHATSAPP_AUTO_REPLY=Hello, this is Renoxium. ...
+   ```
+
+4. In the Meta app, **WhatsApp → Configuration → Webhook**: callback URL `https://renoxium.com/whatsapp/webhook`,
+   the same verify token, **Verify and save**. Then subscribe to the **messages** field.
+5. Send a message to the number from a phone: the automatic answer arrives and the message shows in
+   `/operator/whatsapp`.
 
 Check that the server is up. This must print `ok`:
 

@@ -18,7 +18,7 @@ import (
 func TestDeleteApp(t *testing.T) {
 	e := newEnv(t)
 	c := e.browser()
-	e.signup(c, "dina@shop.ae")
+	e.signupPassword(c, "dina@shop.ae")
 	def := &appdef.App{
 		Tables:    []appdef.Table{{Name: "products", Columns: []appdef.Column{{Name: "name", Type: "text"}}}},
 		Seed:      map[string][]map[string]any{"products": {{"name": "Oud"}}},

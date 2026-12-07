@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -203,7 +204,11 @@ func main() {
 	cfg.WorkSeats = cfg.Stripe != nil && os.Getenv("STRIPE_PRICE_WORK_SEAT") != "" // extra staff of work apps can be paid for
 	cfg.OwnerEmail = func(id string) (string, bool) {
 		u, err := acc.User(id)
-		return u.Email, err == nil && u.Verified
+		return u.Email, err == nil && u.Email != "" && u.EmailConfirmed
+	}
+	cfg.OwnerConfirmed = func(id string) bool {
+		u, err := acc.User(id)
+		return err == nil && u.Verified
 	}
 	p, err := platform.New(cfg, pool)
 	if err != nil {
@@ -225,6 +230,23 @@ func main() {
 	site.Mailer = mailer
 	site.Version = buildVersion()
 	site.StripeWebhookSecret = os.Getenv("STRIPE_WEBHOOK_SECRET")
+	site.WhatsApp = web.WhatsAppInbox{VerifyToken: os.Getenv("WHATSAPP_VERIFY_TOKEN"), AppSecret: os.Getenv("WHATSAPP_APP_SECRET"),
+		AutoReply: os.Getenv("WHATSAPP_AUTO_REPLY")}
+	if wa := whatsappFromEnv(); wa != nil {
+		site.WhatsApp.Replier, site.WhatsApp.PhoneNumberID = wa, wa.PhoneNumberID
+		site.SignIn.WhatsApp = wa
+	}
+	site.SignIn.Countries = web.GulfCountries
+	if c := strings.TrimSpace(os.Getenv("WHATSAPP_SIGNIN_COUNTRIES")); c == "*" {
+		site.SignIn.Countries = nil
+	} else if c != "" {
+		site.SignIn.Countries = strings.Split(strings.ReplaceAll(c, " ", ""), ",")
+	}
+	site.SignIn.WhatsAppPerDay, _ = strconv.Atoi(os.Getenv("WHATSAPP_SIGNIN_PER_DAY"))
+	site.SignIn.TurnstileSiteKey, site.SignIn.TurnstileSecret = os.Getenv("TURNSTILE_SITE_KEY"), os.Getenv("TURNSTILE_SECRET")
+	slog.Info("Renoxium sign-in codes", "whatsapp", site.SignIn.WhatsApp != nil, "countries", site.SignIn.Countries,
+		"turnstile", site.SignIn.TurnstileSecret != "" && site.SignIn.TurnstileSiteKey != "")
+	slog.Info("WhatsApp incoming messages", "on", site.WhatsApp.AppSecret != "" && site.WhatsApp.VerifyToken != "")
 	site.Legal = web.Legal{Company: os.Getenv("RENOXIUM_LEGAL_NAME"), Address: os.Getenv("RENOXIUM_LEGAL_ADDRESS"),
 		Email: os.Getenv("RENOXIUM_LEGAL_EMAIL"), Reviewed: os.Getenv("RENOXIUM_LEGAL_REVIEWED") == "1",
 		WhatsApp: os.Getenv("RENOXIUM_WHATSAPP")}
