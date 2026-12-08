@@ -81,6 +81,15 @@ func TestLandingAndLegalPages(t *testing.T) {
 		t.Fatalf("privacy: %d", r.StatusCode)
 	}
 	e.site.Legal = web.Legal{Company: "Renoxium (FZC)", Email: "legal@renoxium.test", Reviewed: true}
+	// Data deletion: the steps on /account, the email to write to, and a link from the privacy policy.
+	r, _ = http.Get(e.base + "/data-deletion")
+	if p := read(t, r); r.StatusCode != 200 || !strings.Contains(p, "Delete account") || !strings.Contains(p, `href="/account"`) || !strings.Contains(p, "mailto:legal@renoxium.test") {
+		t.Fatalf("data deletion: %d %s", r.StatusCode, p)
+	}
+	r, _ = http.Get(e.base + "/privacy")
+	if p := read(t, r); !strings.Contains(p, `href="/data-deletion"`) {
+		t.Fatal("the privacy policy does not link to data deletion")
+	}
 	r, _ = http.Get(e.base + "/terms")
 	if p := read(t, r); strings.Contains(p, "Draft.") || !strings.Contains(p, "Renoxium (FZC)") || !strings.Contains(p, "mailto:legal@renoxium.test") {
 		t.Fatalf("reviewed terms: %s", p)
