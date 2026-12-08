@@ -462,7 +462,8 @@ A free answer is possible for 24 hours after the person's last message; after th
    # WHATSAPP_AUTO_REPLY=Hello, this is Renoxium. ...
    ```
 
-4. In the Meta app, **WhatsApp → Configuration → Webhook**: callback URL `https://renoxium.com/whatsapp/webhook`,
+4. In the Meta app, **WhatsApp → Configuration → Webhook**: callback URL `https://www.renoxium.com/whatsapp/webhook`
+   (with `www`: the apex answers 301, and Meta's check should not depend on a redirect),
    the same verify token, **Verify and save**. Then subscribe to the **messages** field.
 5. Send a message to the number from a phone: the automatic answer arrives and the message shows in
    `/operator/whatsapp`.
