@@ -29,6 +29,7 @@ type Notifier interface {
 type CloudAPI struct {
 	Token         string // system user access token
 	PhoneNumberID string // the sending number's ID in WhatsApp Manager
+	WABAID        string // the WhatsApp Business Account ID, for the management calls
 	Template      string // name of the approved authentication template
 	Language      string // template language code exactly as created in WhatsApp Manager, default "en"
 	// NoticeTemplate is an approved Utility template for owner notices,

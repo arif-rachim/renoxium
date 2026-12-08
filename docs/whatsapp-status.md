@@ -32,6 +32,12 @@ The token belongs to a system user and does not expire. Never print it or copy i
 
 ## Not done yet
 
+- **Account page for Meta App Review** (`/operator/whatsapp/account`, for the whatsapp_business_management
+  permission): built, but needs `WHATSAPP_WABA_ID` (and optionally `WHATSAPP_APP_ID`) in `/etc/renoxium/env`, a
+  token with whatsapp_business_management, and one visit plus one test template (`order_update`, `en`) from
+  production, so that the four calls (phone numbers, templates list, template create, subscribed apps) are on
+  Meta's record. Setup: [deploy-ubuntu.md](deploy-ubuntu.md#whatsapp-account-page-optional).
+
 - **Publishing the Meta app.** It is Unpublished; App Review asks for a User data deletion URL
   (`https://www.renoxium.com/data-deletion`).
 - **The footer number.**

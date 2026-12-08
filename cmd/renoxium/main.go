@@ -234,6 +234,7 @@ func main() {
 		AutoReply: os.Getenv("WHATSAPP_AUTO_REPLY")}
 	if wa := whatsappFromEnv(); wa != nil {
 		site.WhatsApp.Replier, site.WhatsApp.PhoneNumberID = wa, wa.PhoneNumberID
+		site.WhatsApp.Account, site.WhatsApp.AppID = wa, os.Getenv("WHATSAPP_APP_ID")
 		site.SignIn.WhatsApp = wa
 	}
 	site.SignIn.Countries = web.GulfCountries

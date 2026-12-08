@@ -1361,6 +1361,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 
 {{else if eq .Tab "whatsapp"}}{{with .Flash}}<p class="flash">{{.}}</p>{{end}}
 {{if not .Webhook}}<p class="flash bad error">Incoming messages are off: set WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN, then add {{.WebhookURL}} as the callback URL in the Meta app (field: messages).</p>{{end}}
+<p><a class="button secondary" href="/operator/whatsapp/account" style="margin-top:0">Numbers, templates and webhook</a></p>
 <section class="panel col fill"><div class="ph"><h2>WhatsApp messages</h2><span class="muted">Sent to Renoxium's own number. Each person gets one automatic answer a day; a free answer is allowed for 24 hours after their last message.</span></div><div class="grow" data-long>
 {{range .Threads}}<div class="report{{if not .Open}} done{{end}}" id="wa-{{.Anchor}}"><p><strong>{{with .Name}}{{.}} · {{end}}{{.Phone}}</strong>{{if .Open}} <span class="pill">{{.Open}} new</span>{{end}}</p>
 <ul class="wa">{{range .Messages}}<li class="{{if .Outgoing}}out{{else}}in{{end}}"><span class="muted">{{.At.Format "2 Jan 15:04"}}{{if .Outgoing}} · {{if .AutoReply}}automatic answer{{else}}answer{{end}}{{end}}</span><br>{{.Text}}</li>{{end}}</ul>
@@ -1369,6 +1370,33 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{else}}<p class="muted">{{if $.CanSend}}More than 24 hours since their last message: answer another way.{{else}}WhatsApp sending is not configured.{{end}}</p>{{end}}
 {{if .Open}}<form method="post" action="/operator/whatsapp/handled"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="phone" value="{{.Phone}}"><button class="secondary" style="margin-top:0">Mark handled</button></form>{{end}}</div>
 {{else}}<p class="muted">No WhatsApp messages yet.</p>{{end}}</div></section>
+{{else if eq .Tab "whatsapp-account"}}<p><a href="/operator/whatsapp">&larr; WhatsApp messages</a></p>
+{{with .Flash}}<p class="flash ok">{{.}}</p>{{end}}
+{{if .Off}}<p class="flash bad error">The WhatsApp Business Account is not configured: set WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_OTP_TEMPLATE and WHATSAPP_WABA_ID. The token needs the whatsapp_business_management permission.</p>{{else}}
+<section class="panel" id="numbers" style="margin-bottom:16px"><div class="ph"><h2>Phone numbers</h2><span class="muted">GET /{WABA_ID}/phone_numbers</span></div>
+{{with .NumbersError}}<p class="flash bad error">Meta answered with an error: {{.}}</p>{{else}}<div class="scroll"><table class="optable"><thead><tr><th>Number</th><th>Verified name</th><th>Quality</th><th>Messaging limit</th><th>Status</th></tr></thead><tbody>
+{{range .Numbers}}<tr><td>{{.DisplayPhoneNumber}}</td><td>{{.VerifiedName}}</td><td>{{template "wastate" .QualityRating}}</td><td>{{with .MessagingLimitTier}}{{.}}{{else}}<span class="muted">none</span>{{end}}</td><td>{{template "wastate" .Status}}</td></tr>
+{{else}}<tr><td colspan="5" class="muted">The account has no phone numbers.</td></tr>{{end}}</tbody></table></div>{{end}}</section>
+<section class="panel" id="webhook" style="margin-bottom:16px"><div class="ph"><h2>Webhook</h2><span class="muted">GET /{WABA_ID}/subscribed_apps</span></div>
+{{with .AppsError}}<p class="flash bad error">Meta answered with an error: {{.}}</p>{{else}}
+{{if .AppID}}{{if .Ours}}<p class="flash ok">Our Meta app ({{.AppID}}) is subscribed: messages to our number reach the webhook.</p>{{else}}<p class="flash bad error">Our Meta app ({{.AppID}}) is not subscribed to this account: incoming messages do not reach the webhook.</p>{{end}}
+{{else}}<p class="muted">{{if .Apps}}{{len .Apps}} app(s) subscribed.{{else}}No app is subscribed: incoming messages do not reach any webhook.{{end}} Set WHATSAPP_APP_ID to check that ours is one of them.</p>{{end}}
+{{if .Apps}}<table class="optable"><thead><tr><th>App</th><th>ID</th><th></th></tr></thead><tbody>{{range .Apps}}<tr><td>{{.Name}}</td><td class="muted">{{.ID}}</td><td>{{if .Ours}}<span class="pill live">ours</span>{{end}}</td></tr>{{end}}</tbody></table>{{end}}{{end}}</section>
+<section class="panel" id="templates"><div class="ph"><h2>Message templates</h2><span class="muted">GET /{WABA_ID}/message_templates</span></div>
+{{with .Error}}<p class="flash bad error">{{.}}</p>{{end}}
+{{with .TemplatesError}}<p class="flash bad error">Meta answered with an error: {{.}}</p>{{else}}<div class="scroll"><table class="optable"><thead><tr><th>Name</th><th>Language</th><th>Category</th><th>Status</th></tr></thead><tbody>
+{{range .Templates}}<tr{{if eq .Name $.Created}} style="background:var(--sun-soft)"{{end}}><td>{{.Name}}</td><td>{{.Language}}</td><td>{{.Category}}</td><td>{{template "wastate" .Status}}{{with .RejectedReason}}{{if ne . "NONE"}} <span class="muted">{{.}}</span>{{end}}{{end}}</td></tr>
+{{else}}<tr><td colspan="4" class="muted">The account has no message templates.</td></tr>{{end}}</tbody></table></div>{{end}}
+<details{{if or .Error .Name}} open{{end}} style="margin-top:14px"><summary class="button secondary" style="display:inline-block">Create template</summary>
+<form method="post" action="/operator/whatsapp/templates" style="max-width:560px;margin-top:10px"><input type="hidden" name="csrf" value="{{.CSRF}}">
+<label for="tname">Name</label><input id="tname" name="name" value="{{.Name}}" pattern="[a-z0-9_]+" maxlength="512" placeholder="order_update" required>
+<p class="fine">Lowercase letters, digits and underscores.</p>
+<label for="tlang">Language</label><select id="tlang" name="language">{{range .Languages}}<option value="{{.Code}}"{{if eq .Code $.Language}} selected{{end}}>{{.Name}} ({{.Code}})</option>{{end}}</select>
+<label for="tcat">Category</label><select id="tcat" name="category" disabled><option>UTILITY</option></select>
+<label for="tbody">Body text</label><textarea id="tbody" name="body" rows="4" maxlength="1024" required placeholder="Your order {{"{{"}}1{{"}}"}} is on its way.">{{.Body}}</textarea>
+<label for="texamples">Example values, one per line, for {{"{{"}}1{{"}}"}}, {{"{{"}}2{{"}}"}}...</label><textarea id="texamples" name="examples" rows="2">{{.Examples}}</textarea>
+<button>Submit to Meta</button><p class="fine">POST /{WABA_ID}/message_templates. Meta reviews it; the status shows in the list above.</p></form></details></section>
+{{end}}
 {{else}}<form method="get" class="toolbar"><div class="search" style="display:flex;gap:6px;flex:1 1 300px;min-width:260px;max-width:460px"><input name="q" value="{{.Q}}" placeholder="{{.SearchHint}}" aria-label="Search" style="margin:0"><button class="secondary" style="margin:0">Search</button></div>{{if .Q}}<a href="{{.Here}}">Clear</a>{{end}}</form>
 <section class="panel col fill"><div class="ph"><h2>Apps</h2></div><div class="scroll grow" data-long><table class="optable"><thead><tr><th>App</th><th>Owner</th><th>Live</th><th>Stripe</th><th></th></tr></thead><tbody>
 {{range .Apps}}<tr><td><a href="{{.LiveURL}}" target="_blank" rel="noopener">{{.Name}}</a>{{with .Suspended}} <span class="error">suspended: {{.}}</span>{{end}}</td><td class="em">{{.OwnerEmail}}</td>
@@ -1377,6 +1405,8 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{if .Suspended}}<button class="secondary" name="action" value="unsuspend">Bring back</button>{{else}}<input name="reason" placeholder="Reason" aria-label="Reason"><button class="danger" name="action" value="suspend" style="margin:0">Suspend</button>{{end}}</form></td></tr>{{end}}
 </tbody></table></div></section>
 {{end}}{{template "appbottom"}}{{end}}
+
+{{define "wastate"}}{{if or (eq . "APPROVED") (eq . "GREEN") (eq . "CONNECTED")}}<span class="pill live">{{.}}</span>{{else if or (eq . "PENDING") (eq . "YELLOW") (eq . "IN_APPEAL")}}<span class="pill wait">{{.}}</span>{{else if or (eq . "REJECTED") (eq . "RED") (eq . "DISABLED") (eq . "PAUSED") (eq . "FLAGGED")}}<span class="pill error">{{.}}</span>{{else}}<span class="pill">{{with .}}{{.}}{{else}}unknown{{end}}</span>{{end}}{{end}}
 
 {{define "operator_growth"}}{{template "owntop" .}}{{template "owncss"}}{{with .Growth}}{{template "growth" .}}{{else}}<div class="card fill"><h1>Growth</h1><p class="error">The growth figures could not be read; see the server log.</p></div>{{end}}{{template "appbottom"}}{{end}}
 

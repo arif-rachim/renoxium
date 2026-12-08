@@ -471,6 +471,27 @@ A free answer is possible for 24 hours after the person's last message; after th
 5. Send a message to the number from a phone: the automatic answer arrives and the message shows in
    `/operator/whatsapp`.
 
+#### WhatsApp account page (optional)
+
+`/operator/whatsapp/account` (operators only, linked from `/operator/whatsapp`) lists the account's phone numbers
+with their quality rating and messaging limit, its message templates with their review status, and the apps
+subscribed to its webhook. It can also submit a new **Utility** template (English or Arabic) for Meta's review.
+It uses the same system user token as the messages, which needs the **whatsapp_business_management** permission
+as well as **whatsapp_business_messaging**. Every call is logged as `whatsapp management call`.
+
+1. In WhatsApp Manager, copy the **WhatsApp Business Account ID** (not the phone number ID).
+2. In developers.facebook.com, copy the Meta app's **App ID** (App settings → Basic).
+3. Add both to `/etc/renoxium/env` and restart Renoxium:
+
+   ```
+   WHATSAPP_WABA_ID=...
+   # optional: tells the page whether our app is the one subscribed to the webhook
+   WHATSAPP_APP_ID=...
+   ```
+
+4. Open `/operator/whatsapp/account`. If a section shows error 200 or 10, generate the token again with
+   whatsapp_business_management and replace `WHATSAPP_TOKEN`.
+
 Check that the server is up. This must print `ok`:
 
 ```bash
