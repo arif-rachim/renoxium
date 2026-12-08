@@ -170,6 +170,9 @@ type waThread struct {
 	Open      int  // messages not yet handled
 	CanAnswer bool // within the 24-hour window
 	Closes    string
+	Preview   string // the last message, shortened, for the list
+	LastOut   bool   // the last message is ours
+	When      string // when the last message came, for the list
 }
 
 func (s *Site) operatorWhatsApp(w http.ResponseWriter, r *http.Request) {
@@ -188,7 +191,8 @@ func (s *Site) operatorWhatsApp(w http.ResponseWriter, r *http.Request) {
 	for _, m := range msgs { // newest first
 		t := byPhone[m.Phone]
 		if t == nil {
-			t = &waThread{Phone: m.Phone, Anchor: strings.TrimPrefix(m.Phone, "+"), Last: m.At}
+			t = &waThread{Phone: m.Phone, Anchor: strings.TrimPrefix(m.Phone, "+"), Last: m.At, LastOut: m.Outgoing,
+				Preview: shorten(strings.Join(strings.Fields(m.Text), " "), 90), When: whenText(m.At, now)}
 			byPhone[m.Phone] = t
 			threads = append(threads, t)
 		}
@@ -208,9 +212,20 @@ func (s *Site) operatorWhatsApp(w http.ResponseWriter, r *http.Request) {
 	}
 	// Threads waiting for an answer first, then the latest.
 	sort.SliceStable(threads, func(i, j int) bool { return threads[i].Open > 0 && threads[j].Open == 0 })
+	// The conversation shown: the one asked for, else the first in the list.
+	pick := r.URL.Query().Get("t")
+	var selected *waThread
+	for _, t := range threads {
+		if t.Anchor == pick {
+			selected = t
+		}
+	}
+	if selected == nil && len(threads) > 0 {
+		selected = threads[0]
+	}
 	csrf := s.csrfToken(w, r)
 	render(w, http.StatusOK, "operator", map[string]any{"Tab": "whatsapp", "Tabs": operatorTabs("whatsapp"), "CSRF": csrf,
-		"Threads": threads, "CanSend": s.WhatsApp.Replier != nil, "Webhook": s.WhatsApp.AppSecret != "",
+		"Threads": threads, "Selected": selected, "Picked": pick != "" && selected != nil && selected.Anchor == pick, "CanSend": s.WhatsApp.Replier != nil, "Webhook": s.WhatsApp.AppSecret != "",
 		"WebhookURL": s.base + "/whatsapp/webhook", "Flash": r.URL.Query().Get("flash"),
 		"Shell": s.ownerShell(op, "Platform", "/operator", csrf)})
 }
@@ -226,7 +241,7 @@ func (s *Site) operatorWhatsAppReply(w http.ResponseWriter, r *http.Request) {
 	}
 	phone, text := r.PostFormValue("phone"), strings.TrimSpace(r.PostFormValue("text"))
 	back := func(flash string) {
-		http.Redirect(w, r, "/operator/whatsapp?flash="+url.QueryEscape(flash)+"#wa-"+strings.TrimPrefix(phone, "+"), http.StatusSeeOther)
+		http.Redirect(w, r, "/operator/whatsapp?t="+url.QueryEscape(strings.TrimPrefix(phone, "+"))+"&flash="+url.QueryEscape(flash), http.StatusSeeOther)
 	}
 	switch {
 	case s.WhatsApp.Replier == nil:
@@ -264,9 +279,27 @@ func (s *Site) operatorWhatsAppHandled(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
 		return
 	}
-	if err := s.platform.HandleWhatsAppThread(r.PostFormValue("phone")); err != nil {
+	phone := r.PostFormValue("phone")
+	if err := s.platform.HandleWhatsAppThread(phone); err != nil {
 		http.NotFound(w, r)
 		return
 	}
-	http.Redirect(w, r, "/operator/whatsapp", http.StatusSeeOther)
+	http.Redirect(w, r, "/operator/whatsapp?t="+url.QueryEscape(strings.TrimPrefix(phone, "+")), http.StatusSeeOther)
+}
+
+// shorten cuts text to n characters, with an ellipsis.
+func shorten(text string, n int) string {
+	if r := []rune(text); len(r) > n {
+		return string(r[:n-1]) + "…"
+	}
+	return text
+}
+
+// whenText is a message time for the list: the clock today, else the date.
+func whenText(at, now time.Time) string {
+	at, now = at.UTC(), now.UTC()
+	if at.YearDay() == now.YearDay() && at.Year() == now.Year() {
+		return at.Format("15:04")
+	}
+	return at.Format("2 Jan")
 }
