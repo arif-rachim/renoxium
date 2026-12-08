@@ -95,7 +95,8 @@ func TestWhatsAppWebhook(t *testing.T) {
 	e.signup(ops, "ops@renoxium.ae")
 	r, _ = ops.Get(e.base + "/operator/whatsapp")
 	page := read(t, r)
-	for _, want := range []string{"Fatima · &#43;971501234567", "Hi, my code did not come", "Hello?", "2 new", "automatic answer", "Send on WhatsApp"} {
+	for _, want := range []string{"Fatima · &#43;971501234567", "Hi, my code did not come", "Hello?", "2 new", "automatic answer", "Send on WhatsApp",
+		`href="/operator/whatsapp" aria-current="page">WhatsApp <span class="navbadge" aria-label="2 new">2</span>`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("inbox lacks %q", want)
 		}
@@ -110,7 +111,7 @@ func TestWhatsAppWebhook(t *testing.T) {
 		t.Fatalf("answer: %q", rep.sent)
 	}
 	r, _ = ops.Get(e.base + "/operator/whatsapp")
-	if page := read(t, r); strings.Contains(page, " new</span>") || !strings.Contains(page, "Sorry! Try again now.") {
+	if page := read(t, r); strings.Contains(page, " new</span>") || strings.Contains(page, "navbadge\"") || !strings.Contains(page, "Sorry! Try again now.") {
 		t.Error("answered thread still open, or answer not shown")
 	}
 	// No free answer to someone who never wrote (or wrote more than 24 hours ago).

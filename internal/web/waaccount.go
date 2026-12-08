@@ -44,7 +44,7 @@ func (s *Site) operatorWhatsAppAccount(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	data := map[string]any{"Tab": "whatsapp-account", "Tabs": operatorTabs("whatsapp"), "Languages": templateLanguages}
+	data := map[string]any{"Tab": "whatsapp-account", "Languages": templateLanguages}
 	q := r.URL.Query()
 	for _, k := range []string{"flash", "error", "created", "name", "language", "body", "examples"} {
 		data[strings.ToUpper(k[:1])+k[1:]] = q.Get(k)
@@ -82,7 +82,7 @@ func (s *Site) operatorWhatsAppAccount(w http.ResponseWriter, r *http.Request) {
 			"numbers", len(numbers), "templates", len(templates), "subscribed_apps", len(apps))
 	}
 	csrf := s.csrfToken(w, r)
-	data["CSRF"], data["Shell"] = csrf, s.ownerShell(op, "Platform", "/operator", csrf)
+	data["CSRF"], data["Shell"] = csrf, s.ownerShell(op, "WhatsApp account", "/operator/whatsapp", csrf)
 	render(w, http.StatusOK, "operator", data)
 }
 

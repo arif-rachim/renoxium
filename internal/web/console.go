@@ -23,6 +23,7 @@ import (
 type shellLink struct {
 	Label, Href string
 	Current     bool
+	Badge       int // a count shown next to the label, e.g. new messages; 0 shows nothing
 }
 
 // appShell is what every page of an app shows around its content.

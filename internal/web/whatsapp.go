@@ -224,10 +224,10 @@ func (s *Site) operatorWhatsApp(w http.ResponseWriter, r *http.Request) {
 		selected = threads[0]
 	}
 	csrf := s.csrfToken(w, r)
-	render(w, http.StatusOK, "operator", map[string]any{"Tab": "whatsapp", "Tabs": operatorTabs("whatsapp"), "CSRF": csrf,
+	render(w, http.StatusOK, "operator", map[string]any{"Tab": "whatsapp", "CSRF": csrf,
 		"Threads": threads, "Selected": selected, "Picked": pick != "" && selected != nil && selected.Anchor == pick, "CanSend": s.WhatsApp.Replier != nil, "Webhook": s.WhatsApp.AppSecret != "",
 		"WebhookURL": s.base + "/whatsapp/webhook", "Flash": r.URL.Query().Get("flash"),
-		"Shell": s.ownerShell(op, "Platform", "/operator", csrf)})
+		"Shell": s.ownerShell(op, "WhatsApp", "/operator/whatsapp", csrf)})
 }
 
 func (s *Site) operatorWhatsAppReply(w http.ResponseWriter, r *http.Request) {

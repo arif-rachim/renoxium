@@ -44,7 +44,10 @@ func (s *Site) ownerShell(u accounts.User, title, current, csrf string) ownerShe
 	}
 	if u.EmailConfirmed && s.isOperator(u.Email) {
 		sh.Operator = true
-		sh.Ops = []shellLink{link("Platform", "/operator"), link("Resources", "/operator/resources"), link("Growth", "/operator/growth")}
+		wa := link("WhatsApp", "/operator/whatsapp")
+		wa.Badge = s.platform.WhatsAppUnhandled()
+		sh.Ops = []shellLink{link("Overview", "/operator"), link("Accounts", "/operator/accounts"), link("Apps", "/operator/apps"), wa,
+			link("Resources", "/operator/resources"), link("Growth", "/operator/growth")}
 	}
 	return sh
 }
