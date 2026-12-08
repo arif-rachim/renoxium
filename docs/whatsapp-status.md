@@ -14,28 +14,30 @@ and people working on Renoxium do not have to find it again. The setup steps the
 | Business verification | verified |
 | Templates | `login_code` (Authentication, `en`) and `owner_notice` (Utility, `en`), both **APPROVED** |
 | Server settings | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_OTP_TEMPLATE=login_code`, `WHATSAPP_NOTICE_TEMPLATE=owner_notice`, `WHATSAPP_NOTICE_LANGUAGE=en` in `/etc/renoxium/env` |
-| Test | one `login_code` message sent on 7 Dec 2026 was accepted by Meta and received on the owner's phone |
+| Incoming messages | **on** since 7 Dec 2026: `WHATSAPP_APP_SECRET` and `WHATSAPP_VERIFY_TOKEN` set; webhook `https://www.renoxium.com/whatsapp/webhook` verified in the Meta app; field `messages` subscribed (Meta also subscribed the account, template and number-quality fields, which Renoxium acknowledges and ignores) |
+| Sign-in to renoxium.com | WhatsApp or email code; WhatsApp codes only to `WHATSAPP_SIGNIN_COUNTRIES=971,966,965,973,974,968,62` (GCC and Indonesia); Cloudflare Turnstile on (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`) |
+| Meta app | "Renoxium (FZC)", still **Unpublished (Development)**; webhooks from real numbers arrive anyway (tested 7 Dec) |
+| Test | one `login_code` message sent on 7 Dec 2026 was accepted by Meta and received on the owner's phone; a message from the owner's phone to the number got the automatic answer and was logged as `whatsapp message received` |
 
 What works in production:
 - **Sign in with WhatsApp** on live apps (visitors get a 6-digit code).
 - **Order notices to owners** on WhatsApp (`notify.owner`), for owners who confirmed their number under
   Notifications.
+- **Sign in to renoxium.com** with a WhatsApp code (countries above) or an email code.
+- **Incoming messages:** one automatic answer a day per number (`WHATSAPP_AUTO_REPLY` replaces the text), an
+  email to the abuse address, and the inbox at `/operator/whatsapp`, where the operator answers within 24 hours
+  of the person's last message.
 
 The token belongs to a system user and does not expire. Never print it or copy it into the repository.
 
 ## Not done yet
 
-- **Incoming messages: code ready, not switched on.**
-  - Renoxium now has a webhook at `/whatsapp/webhook`: it stores messages, sends one automatic answer a day per
-    number, emails the abuse address, and shows them in `/operator/whatsapp`, where the operator can answer
-    within 24 hours of the person's last message.
-  - To switch it on: set `WHATSAPP_APP_SECRET` and `WHATSAPP_VERIFY_TOKEN`, then set the callback URL and subscribe to
-    `messages` in the Meta app (steps in [deploy-ubuntu.md](deploy-ubuntu.md#incoming-whatsapp-messages-optional)).
-  - Until then Meta's health check says "Your app is not subscribed to the message webhook". This does not affect sign-in codes or notices.
+- **Publishing the Meta app.** It is Unpublished; App Review asks for a User data deletion URL
+  (`https://www.renoxium.com/data-deletion`).
 - **The footer number.**
   - `RENOXIUM_WHATSAPP` (shown in the footer of the public pages) is the same number as the Cloud API sender.
-  - A number registered on the Cloud API cannot be used in the WhatsApp app. Once incoming messages are on,
-    people who write to it get the automatic answer and an operator answers from `/operator/whatsapp`.
+  - A number registered on the Cloud API cannot be used in the WhatsApp app. People who write to it get the
+    automatic answer and an operator answers from `/operator/whatsapp`.
 
 ## History
 
@@ -53,6 +55,10 @@ The token belongs to a system user and does not expire. Never print it or copy i
 - **7 Dec 2026, about 12:00 UTC:**
   - The account status moved from ONBOARDING to **ACTIVE**, a few hours after the approval.
   - The app was subscribed to the account, the notice template was set, and the test message went through.
+- **7 Dec 2026, about 16:00 UTC:**
+  - PR #77 (passwordless sign-in, WhatsApp inbox) deployed; Turnstile keys, sign-in countries, app secret and
+    verify token added; webhook verified in the Meta app; a message from the owner's phone got the automatic answer.
+  - The callback URL must use `www.renoxium.com`: the apex answers 301, so the check should not depend on a redirect.
 
 ## Checking the state again
 
