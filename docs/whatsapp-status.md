@@ -16,7 +16,10 @@ and people working on Renoxium do not have to find it again. The setup steps the
 | Server settings | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_OTP_TEMPLATE=login_code`, `WHATSAPP_NOTICE_TEMPLATE=owner_notice`, `WHATSAPP_NOTICE_LANGUAGE=en` in `/etc/renoxium/env` |
 | Incoming messages | **on** since 7 Dec 2026: `WHATSAPP_APP_SECRET` and `WHATSAPP_VERIFY_TOKEN` set; webhook `https://www.renoxium.com/whatsapp/webhook` verified in the Meta app; field `messages` subscribed (Meta also subscribed the account, template and number-quality fields, which Renoxium acknowledges and ignores) |
 | Sign-in to renoxium.com | WhatsApp or email code; WhatsApp codes only to `WHATSAPP_SIGNIN_COUNTRIES=971,966,965,973,974,968,62` (GCC and Indonesia); Cloudflare Turnstile on (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`) |
-| Meta app | "Renoxium (FZC)", still **Unpublished (Development)**; webhooks from real numbers arrive anyway (tested 7 Dec) |
+| Meta app | "Renoxium (FZC)", App ID `1114432124284531`, **Published** (checked 8 Dec); webhook subscription on API v27.0 |
+| IDs | WhatsApp Business Account `2029948074375399`; phone number ID `1481658825023190` (not secrets) |
+| System user | `renoxium-whatsapp`, admin; Full access to the app and to the WhatsApp account. Which permissions the current token carries cannot be read in Business settings without generating a new token |
+| App Review | whatsapp_business_management and whatsapp_business_messaging: Standard access ("Ready for testing"); Advanced access **not submitted** (8 Dec) |
 | Test | one `login_code` message sent on 7 Dec 2026 was accepted by Meta and received on the owner's phone; a message from the owner's phone to the number got the automatic answer and was logged as `whatsapp message received` |
 
 What works in production:
@@ -32,8 +35,12 @@ The token belongs to a system user and does not expire. Never print it or copy i
 
 ## Not done yet
 
-- **Publishing the Meta app.** It is Unpublished; App Review asks for a User data deletion URL
-  (`https://www.renoxium.com/data-deletion`).
+- **Account page for Meta App Review** (`/operator/whatsapp/account`, for the whatsapp_business_management
+  permission): built, but needs `WHATSAPP_WABA_ID` (and optionally `WHATSAPP_APP_ID`) in `/etc/renoxium/env`, a
+  token with whatsapp_business_management, and one visit plus one test template (`order_update`, `en`) from
+  production, so that the four calls (phone numbers, templates list, template create, subscribed apps) are on
+  Meta's record. Setup: [deploy-ubuntu.md](deploy-ubuntu.md#whatsapp-account-page-optional).
+
 - **The footer number.**
   - `RENOXIUM_WHATSAPP` (shown in the footer of the public pages) is the same number as the Cloud API sender.
   - A number registered on the Cloud API cannot be used in the WhatsApp app. People who write to it get the

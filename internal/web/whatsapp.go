@@ -35,6 +35,11 @@ type WhatsAppInbox struct {
 	}
 	// AutoReply is the automatic answer; empty uses defaultAutoReply.
 	AutoReply string
+	// Account lists and changes the WhatsApp Business Account's numbers,
+	// templates and webhook subscription. Nil: the page says it is off.
+	Account WhatsAppAccount
+	// AppID is the Meta app's ID, to tell whether it is subscribed.
+	AppID string
 }
 
 func (s *Site) registerWhatsApp() {
@@ -43,6 +48,7 @@ func (s *Site) registerWhatsApp() {
 	s.mux.HandleFunc("GET /operator/whatsapp", s.operatorWhatsApp)
 	s.mux.HandleFunc("POST /operator/whatsapp/reply", s.operatorWhatsAppReply)
 	s.mux.HandleFunc("POST /operator/whatsapp/handled", s.operatorWhatsAppHandled)
+	s.registerWhatsAppAccount()
 }
 
 // whatsappForwardsPerHour caps the operator emails one number can cause.
