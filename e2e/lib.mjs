@@ -73,7 +73,7 @@ const rand = () => 1 + Math.floor(Math.random() * 250);
 export const clientIP = () => ({ 'X-E2E-Client-IP': `10.${rand()}.${rand()}.${rand()}` });
 
 // fillIdent types an email address or WhatsApp number into a sign-in field
-// (prefix i: sign-in, p: PIN, l: account). A Gulf number is entered as a
+// (prefix i: sign-in, l: account). A Gulf number is entered as a
 // person does: the country picked from the searchable list, then the number
 // with its leading 0.
 export async function fillIdent(page, prefix, address) {
@@ -108,6 +108,17 @@ export async function signIn(page, address, { next } = {}) {
   await expect(page.getByRole('heading', { name: 'Enter your code' })).toBeVisible();
   await page.fill('#code', await signInCode(address, t));
   await page.getByRole('button', { name: 'Sign in' }).click();
+  await giveName(page);
+}
+// giveName answers the name step a new account's first sign-in leads to;
+// an account that has a name goes straight on and this does nothing.
+export async function giveName(page, first = 'Test', last = 'Owner') {
+  await page.waitForURL((u) => !u.pathname.startsWith('/login'));
+  if (new URL(page.url()).pathname !== '/account/name') return;
+  await page.fill('#first_name', first);
+  await page.fill('#last_name', last);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.waitForURL((u) => u.pathname !== '/account/name');
 }
 export async function signInCode(address, after) {
   if (address.includes('@')) {

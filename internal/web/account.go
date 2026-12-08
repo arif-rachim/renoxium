@@ -62,7 +62,12 @@ func (s *Site) accountPage(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/login?next=%2Faccount", http.StatusSeeOther)
 		return
 	}
-	s.renderAccount(w, r, u, http.StatusOK, map[string]any{"Changed": r.URL.Query().Get("changed") == "1"})
+	extra := map[string]any{"Changed": r.URL.Query().Get("changed") == "1", "MergedHere": r.URL.Query().Get("merged") == "1"}
+	if c := r.URL.Query().Get("change"); c == "email" || c == "whatsapp" {
+		extra["Change"] = c
+		extra["LinkField"] = s.identField("l", nil, c)
+	}
+	s.renderAccount(w, r, u, http.StatusOK, extra)
 }
 
 func (s *Site) renderAccount(w http.ResponseWriter, r *http.Request, u accounts.User, status int, extra map[string]any) {
@@ -76,7 +81,7 @@ func (s *Site) renderAccount(w http.ResponseWriter, r *http.Request, u accounts.
 		}
 	}
 	data := map[string]any{"User": u, "CSRF": csrf, "Apps": apps, "Billing": b, "PlanName": planName(b.Plan), "Connections": s.connections(u.ID), "WorkApps": workApps,
-		"Shell": s.ownerShell(u, "Account", "/account", csrf), "LinkField": s.identField("l", nil, linkMethod(u))}
+		"Shell": s.ownerShell(u, "Account", "/account", csrf), "LinkField": s.identField("l", nil, linkMethod(u)), "Change": ""}
 	for k, v := range extra {
 		data[k] = v
 	}
@@ -140,7 +145,7 @@ func (s *Site) exportAccount(w http.ResponseWriter, r *http.Request) {
 	if f, err := zw.Create("account.json"); err == nil {
 		enc := json.NewEncoder(f)
 		enc.SetIndent("", " ")
-		enc.Encode(map[string]any{"email": u.Email, "email_confirmed": u.EmailConfirmed, "whatsapp": u.Phone, "pin_set": u.HasPIN, "plan": b.Plan, "exported_at": time.Now().UTC(), "apps": len(apps)})
+		enc.Encode(map[string]any{"first_name": u.FirstName, "last_name": u.LastName, "email": u.Email, "email_confirmed": u.EmailConfirmed, "whatsapp": u.Phone, "plan": b.Plan, "exported_at": time.Now().UTC(), "apps": len(apps)})
 	}
 	for _, a := range apps {
 		if err := s.platform.ExportApp(r.Context(), a.App, zw); err != nil {

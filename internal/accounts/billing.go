@@ -237,6 +237,14 @@ func (s *Store) DeleteUser(userID string) error {
 		return err
 	}
 	defer tx.Rollback()
+	if err := s.deleteUser(tx, userID); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// deleteUser removes the account and what hangs off it inside tx.
+func (s *Store) deleteUser(tx *sql.Tx, userID string) error {
 	for _, q := range []string{
 		`DELETE FROM sessions WHERE user_id = ?`, `DELETE FROM tokens WHERE user_id = ?`, `DELETE FROM codes WHERE user_id = ?`, `DELETE FROM grants WHERE user_id = ?`,
 		`DELETE FROM email_tokens WHERE user_id = ?`, `DELETE FROM billing WHERE user_id = ?`, `DELETE FROM users WHERE id = ?`,
@@ -247,10 +255,7 @@ func (s *Store) DeleteUser(userID string) error {
 	}
 	// The account's paid periods stay, closed: they hold no personal data
 	// and a deleted paying account is churn.
-	if err := s.endPaid(tx, userID); err != nil {
-		return err
-	}
-	return tx.Commit()
+	return s.endPaid(tx, userID)
 }
 
 // UserRow is one account as the Renoxium operator sees it.
