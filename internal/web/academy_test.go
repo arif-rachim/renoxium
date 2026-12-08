@@ -56,7 +56,7 @@ func TestAcademySignedIn(t *testing.T) {
 	r, _ = c.Get(e.base + "/academy")
 	page := read(t, r)
 	if r.StatusCode != 200 || !strings.Contains(page, `class="sidenav"`) || !strings.Contains(page, "omar@shop.ae") ||
-		strings.Count(page, `class="ac-card"`) != 21 || strings.Contains(page, "Create account") {
+		strings.Count(page, `class="ac-card"`) != 21 || strings.Contains(page, "Start free") {
 		t.Fatalf("signed-in academy: %d %s", r.StatusCode, page)
 	}
 	r, _ = c.Get(e.base + "/academy/rename-and-delete")

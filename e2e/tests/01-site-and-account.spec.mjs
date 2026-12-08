@@ -1,5 +1,5 @@
 // The Renoxium site: public pages, owner sign-up, email confirmation,
-// sign-in with email and WhatsApp codes, PIN, sign-out, data export, abuse reports.
+// sign-in with email and WhatsApp codes, sign-out, data export, abuse reports.
 import fs from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { RENOXIUM } from '../env.mjs';
@@ -58,11 +58,19 @@ test('sign-up with an email code: checks its input, creates a confirmed account'
   await expect(page.locator('.error')).toContainText('wrong or has expired');
   await page.fill('#code', code);
   await page.getByRole('button', { name: 'Sign in' }).click();
+  // A new account gives its name once, then lands on its apps.
+  await expect(page.getByRole('heading', { name: 'What is your name?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click(); // the first name is required
+  await expect(page).toHaveURL(/\/account\/name/);
+  await page.fill('#first_name', 'Sara');
+  await page.fill('#last_name', 'Haddad');
+  await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('heading', { name: 'Your apps' })).toBeVisible();
+  await expect(page.locator('.sidenav .who')).toContainText('Sara Haddad');
   await expect(page.locator('body')).not.toContainText('Confirm your email');
 });
 
-test('sign-up with WhatsApp, then add an email and a PIN', async ({ browser }) => {
+test('sign-up with WhatsApp, then add an email and sign in with it', async ({ browser }) => {
   const { page } = await person(browser);
   const phone = '+97150' + String(Date.now()).slice(-7);
   await signUp(page, phone.slice(0, 4) + ' ' + phone.slice(4)); // typed with a space
@@ -77,20 +85,33 @@ test('sign-up with WhatsApp, then add an email and a PIN', async ({ browser }) =
   await page.getByRole('button', { name: 'Confirm' }).click();
   await expect(page.locator('body')).toContainText(`${address} is added`);
 
-  await page.fill('#npin', '482913');
-  await page.fill('#npin2', '482913');
-  await page.getByRole('button', { name: 'Set PIN' }).click();
-  await expect(page.locator('body')).toContainText('PIN saved');
-
-  // The PIN signs in with either the number or the address, without a code.
+  // The address now signs in to the same account, with a code.
   const other = await person(browser);
-  await other.page.goto('/login?next=%2Faccount');
-  await other.page.getByText('Sign in with your PIN').click();
-  await fillIdent(other.page, 'p', address);
-  await other.page.fill('#pin', '482913');
-  await other.page.locator('form[action="/login/pin"]').getByRole('button', { name: 'Sign in' }).click();
+  await signIn(other.page, address, { next: '/account' });
   await expect(other.page).toHaveURL(RENOXIUM + '/account');
   await expect(other.page.locator('#signin')).toContainText(phone);
+});
+
+test('a new WhatsApp account adds the email of an older account: they merge', async ({ browser }) => {
+  const older = await person(browser);
+  const address = email('merge');
+  await signUp(older.page, address);
+  await older.ctx.close();
+
+  const { page } = await person(browser);
+  const phone = '+97155' + String(Date.now()).slice(-7);
+  await signUp(page, phone);
+  await page.goto('/account');
+  const t = Date.now();
+  await fillIdent(page, 'l', address);
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await expect(page.locator('#link')).toContainText(`${address} already has a Renoxium account`);
+  await page.getByRole('button', { name: 'Send code to merge' }).click();
+  await page.fill('#lcode', await signInCode(address, t));
+  await page.getByRole('button', { name: 'Merge accounts' }).click();
+  await expect(page.locator('body')).toContainText('Your accounts are merged');
+  await expect(page.locator('#signin')).toContainText(address);
+  await expect(page.locator('#signin')).toContainText(phone);
 });
 
 test('sign-in: return to the page asked for, outside addresses ignored, sign-out', async ({ browser }) => {

@@ -2,7 +2,7 @@
 // and every builder MCP tool, then publishing, a second version and roll-back.
 import { test, expect } from '@playwright/test';
 import { RENOXIUM, appURL } from '../env.mjs';
-import { person, signUp, fillIdent, email, unique, registerClient, pkce, authorizeURL, consent, exchange, connectAgent, builder,
+import { person, signUp, fillIdent, giveName, email, unique, registerClient, pkce, authorizeURL, consent, exchange, connectAgent, builder,
   confirmPublish, storeExample, REDIRECT, signInCode } from '../lib.mjs';
 
 test('OAuth: registration rules, consent and its refusal, PKCE, refresh tokens', async ({ browser }) => {
@@ -23,6 +23,7 @@ test('OAuth: registration rules, consent and its refusal, PKCE, refresh tokens',
   await page.getByRole('button', { name: 'Send code' }).click();
   await page.fill('#code', await signInCode(address, t));
   await page.getByRole('button', { name: 'Sign in' }).click();
+  await giveName(page); // a new account gives its name first, then goes on to consent
   await expect(page.getByRole('heading', { name: 'Connect E2E agent to your Renoxium account' })).toBeVisible();
   await expect(page.locator('.acct')).toContainText(address); // the Renoxium account being connected
   await expect(page.locator('body')).toContainText('127.0.0.1');

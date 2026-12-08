@@ -64,7 +64,14 @@ type User struct {
 	// EmailConfirmed is true when Email was proved; emails go only there.
 	EmailConfirmed bool
 	HasPassword    bool
-	HasPIN         bool
+	// FirstName and LastName are asked for after the first sign-in;
+	// empty until then (LastName may stay empty).
+	FirstName, LastName string
+}
+
+// Name is the person's full name, or "" when they have not given it.
+func (u User) Name() string {
+	return strings.TrimSpace(u.FirstName + " " + u.LastName)
 }
 
 // Label names the account for people: its email, else its number.
@@ -144,6 +151,10 @@ func Open(path string) (*Store, error) {
 		return nil, err
 	}
 	if err := s.migratePasswordless(); err != nil {
+		db.Close()
+		return nil, err
+	}
+	if err := s.ensureNames(); err != nil {
 		db.Close()
 		return nil, err
 	}
@@ -231,15 +242,15 @@ func (s *Store) Authenticate(email, pw string) (User, error) {
 	if !password.Check(encoded, pw) {
 		return User{}, ErrBadCredentials
 	}
-	return u, nil
+	return s.User(u.ID)
 }
 
 // User looks up an account by ID.
 func (s *Store) User(id string) (User, error) {
 	u := User{ID: id}
 	var verified sql.NullString
-	err := s.db.QueryRow(`SELECT coalesce(email, ''), coalesce(phone, ''), verified_at, email_confirmed, password_hash != '', pin_hash != ''
-		FROM users WHERE id = ?`, id).Scan(&u.Email, &u.Phone, &verified, &u.EmailConfirmed, &u.HasPassword, &u.HasPIN)
+	err := s.db.QueryRow(`SELECT coalesce(email, ''), coalesce(phone, ''), verified_at, email_confirmed, password_hash != '', first_name, last_name
+		FROM users WHERE id = ?`, id).Scan(&u.Email, &u.Phone, &verified, &u.EmailConfirmed, &u.HasPassword, &u.FirstName, &u.LastName)
 	if errors.Is(err, sql.ErrNoRows) {
 		return User{}, ErrNotFound
 	}

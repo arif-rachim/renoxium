@@ -144,6 +144,24 @@ func (e *env) signIn(c *http.Client, ident, next string) *http.Response {
 	if err != nil {
 		e.t.Fatal(err)
 	}
+	return e.giveName(c, r)
+}
+
+// giveName answers the name step a first sign-in leads to, as a person
+// does, and returns where it goes next. Other answers come back as they are.
+func (e *env) giveName(c *http.Client, r *http.Response) *http.Response {
+	e.t.Helper()
+	loc := r.Header.Get("Location")
+	if r.StatusCode != http.StatusSeeOther || !strings.HasPrefix(loc, "/account/name?") {
+		return r
+	}
+	read(e.t, r)
+	u, _ := url.Parse(loc)
+	r, err := c.PostForm(e.base+"/account/name", url.Values{"csrf": {e.csrf(c, loc)}, "first_name": {"Test"}, "last_name": {"Owner"},
+		"next": {u.Query().Get("next")}})
+	if err != nil {
+		e.t.Fatal(err)
+	}
 	return r
 }
 
@@ -159,7 +177,7 @@ func (e *env) signupPassword(c *http.Client, email string) {
 	if err != nil {
 		e.t.Fatal(err)
 	}
-	if read(e.t, r); r.StatusCode != http.StatusSeeOther {
+	if r = e.giveName(c, r); read(e.t, r) != "" && r.StatusCode != http.StatusSeeOther {
 		e.t.Fatalf("password sign-in: %d", r.StatusCode)
 	}
 }
@@ -312,7 +330,7 @@ func (e *env) confirmPublish(c *http.Client, pub map[string]any) {
 		e.t.Fatalf("confirm publish: %d %s", r.StatusCode, body)
 	}
 	// The owner just published: the page shows them signed in.
-	if strings.Contains(body, "Create account") || !strings.Contains(body, "Your apps") {
+	if strings.Contains(body, "Start free") || !strings.Contains(body, "Your apps") {
 		e.t.Fatalf("published page looks signed out: %s", body)
 	}
 }

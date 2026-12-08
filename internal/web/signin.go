@@ -46,16 +46,15 @@ func (s *Site) registerSignIn() {
 	s.mux.HandleFunc("POST /login/code", s.sendSignInCode)
 	s.mux.HandleFunc("GET /login/code", s.signInCodeForm)
 	s.mux.HandleFunc("POST /login/code/check", s.checkSignInCode)
-	s.mux.HandleFunc("POST /login/pin", s.pinSignIn)
 	s.mux.HandleFunc("POST /account/link", s.sendLinkCode)
 	s.mux.HandleFunc("POST /account/link/check", s.checkLinkCode)
-	s.mux.HandleFunc("POST /account/pin", s.setPIN)
+	s.registerName()
 }
 
 // loginData fills the sign-in page.
 func (s *Site) loginData(w http.ResponseWriter, r *http.Request, next string) map[string]any {
 	return map[string]any{"CSRF": s.csrfToken(w, r), "Next": next, "Turnstile": s.SignIn.TurnstileSiteKey,
-		"WhatsApp": s.SignIn.WhatsApp != nil, "Open": "", "Field": s.identField("i", nil, "whatsapp"), "PField": s.identField("p", nil, "whatsapp")}
+		"WhatsApp": s.SignIn.WhatsApp != nil, "Open": "", "Field": s.identField("i", nil, "whatsapp")}
 }
 
 func (s *Site) renderLogin(w http.ResponseWriter, r *http.Request, status int, next string, extra map[string]any) {
@@ -275,34 +274,6 @@ func (s *Site) checkSignInCode(w http.ResponseWriter, r *http.Request) {
 	s.startSession(w, r, u, next)
 }
 
-// pinSignIn signs in with a number or address and the account's PIN.
-func (s *Site) pinSignIn(w http.ResponseWriter, r *http.Request) {
-	next := safeNext(r.PostFormValue("next"))
-	if !s.checkCSRF(r) {
-		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
-		return
-	}
-	ident, kind, err := accounts.Identify(s.formIdent(r))
-	fail := func(status int, msg string) {
-		s.renderLogin(w, r, status, next, map[string]any{"PINError": msg, "PField": s.identField("p", r, "whatsapp"), "Open": "pin"})
-	}
-	if err != nil {
-		fail(http.StatusBadRequest, "Enter your WhatsApp number or email address.")
-		return
-	}
-	// A PIN has a million values: few tries per account from anywhere.
-	if !s.limiter.allow("pin:"+s.clientIP(r)) || !s.pinLimiter.allow(ident) {
-		fail(http.StatusTooManyRequests, "Too many tries. Sign in with a code instead, or wait an hour.")
-		return
-	}
-	u, err := s.accounts.AuthenticatePIN(ident, kind, r.PostFormValue("pin"))
-	if err != nil {
-		fail(http.StatusUnauthorized, "Wrong number, address or PIN. You can always sign in with a code instead.")
-		return
-	}
-	s.startSession(w, r, u, next)
-}
-
 // sendLinkCode sends a code to a number or address the signed-in account
 // wants to add.
 func (s *Site) sendLinkCode(w http.ResponseWriter, r *http.Request) {
@@ -321,19 +292,34 @@ func (s *Site) sendLinkCode(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/account", http.StatusSeeOther)
 		return
 	}
+	purpose, merging := accounts.LinkPurpose(u.ID), false
 	if s.accounts.IdentTaken(ident, kind, u.ID) {
-		s.renderAccount(w, r, u, http.StatusConflict, map[string]any{"LinkError": ident + " belongs to another Renoxium account. Sign in with it to use that account.", "LinkField": field})
-		return
+		other, err := s.accounts.UserByIdent(ident, kind)
+		if err != nil {
+			serverError(w, err)
+			return
+		}
+		offer, ok, why := s.mergePlan(u, other, ident, kind)
+		if !ok {
+			s.renderAccount(w, r, u, http.StatusConflict, map[string]any{"LinkError": why, "LinkField": field})
+			return
+		}
+		if r.PostFormValue("merge") != "1" {
+			// Explain first; the code is sent once they choose to merge.
+			s.renderAccount(w, r, u, http.StatusOK, map[string]any{"MergeOffer": offer})
+			return
+		}
+		purpose, merging = accounts.MergePurpose(u.ID), true
 	}
 	if !s.limiter.allow("link:" + u.ID) {
 		s.renderAccount(w, r, u, http.StatusTooManyRequests, map[string]any{"LinkError": "Too many codes. Try again in 15 minutes.", "LinkField": field})
 		return
 	}
-	if why := s.issueAndSend(r, ident, kind, accounts.LinkPurpose(u.ID), ""); why != "" {
+	if why := s.issueAndSend(r, ident, kind, purpose, ""); why != "" {
 		s.renderAccount(w, r, u, http.StatusBadRequest, map[string]any{"LinkError": why, "LinkField": field})
 		return
 	}
-	s.renderAccount(w, r, u, http.StatusOK, map[string]any{"LinkPending": ident, "LinkKind": kind})
+	s.renderAccount(w, r, u, http.StatusOK, map[string]any{"LinkPending": ident, "LinkKind": kind, "Merging": merging})
 }
 
 func (s *Site) checkLinkCode(w http.ResponseWriter, r *http.Request) {
@@ -351,6 +337,10 @@ func (s *Site) checkLinkCode(w http.ResponseWriter, r *http.Request) {
 		s.renderAccount(w, r, u, http.StatusTooManyRequests, map[string]any{"LinkError": "Too many tries. Ask for a new code later."})
 		return
 	}
+	if r.PostFormValue("merge") == "1" {
+		s.checkMergeCode(w, r, u, ident, kind)
+		return
+	}
 	nu, err := s.accounts.LinkWithCode(u.ID, ident, kind, r.PostFormValue("code"))
 	switch {
 	case errors.Is(err, accounts.ErrBadCode):
@@ -360,37 +350,22 @@ func (s *Site) checkLinkCode(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		serverError(w, err)
 	default:
-		slog.Info("sign-in identifier linked", "user", u.ID, "kind", kind)
-		s.renderAccount(w, r, nu, http.StatusOK, map[string]any{"Linked": ident})
-	}
-}
-
-func (s *Site) setPIN(w http.ResponseWriter, r *http.Request) {
-	u, ok := s.currentUser(r)
-	if !ok || !s.checkCSRF(r) {
-		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
-		return
-	}
-	pin := ""
-	if r.PostFormValue("action") != "remove" {
-		pin = strings.TrimSpace(r.PostFormValue("pin"))
-		if !accounts.ValidPIN(pin) {
-			s.renderAccount(w, r, u, http.StatusBadRequest, map[string]any{"PINError": "A PIN is 6 digits."})
-			return
+		old := u.Phone
+		if kind == accounts.KindEmail {
+			old = u.Email
 		}
-		if pin != strings.TrimSpace(r.PostFormValue("pin2")) {
-			s.renderAccount(w, r, u, http.StatusBadRequest, map[string]any{"PINError": "The two PINs are not the same."})
-			return
+		slog.Info("sign-in identifier linked", "user", u.ID, "kind", kind, "replaced", old != "")
+		if old != "" && u.EmailConfirmed {
+			// Tell the address the account had, so a change nobody asked for
+			// (a session left open somewhere) does not go unnoticed.
+			what := "email address"
+			if kind == accounts.KindWhatsApp {
+				what = "WhatsApp number"
+			}
+			s.send(r.Context(), email.Message{To: u.Email, Tag: "sign_in_changed", Subject: "Your Renoxium " + what + " was changed",
+				Text: "The " + what + " you sign in to Renoxium with was changed from " + old + " to " + ident + ".\n\n" +
+					"If you did this, there is nothing to do. If you did not, reply to this email or write to us at " + s.base + "/support straight away.\n"})
 		}
+		s.renderAccount(w, r, nu, http.StatusOK, map[string]any{"Linked": ident, "Replaced": old})
 	}
-	if err := s.accounts.SetPIN(u.ID, pin); err != nil {
-		serverError(w, err)
-		return
-	}
-	nu, _ := s.accounts.User(u.ID)
-	msg := "PIN saved. You can now sign in with it."
-	if pin == "" {
-		msg = "PIN removed."
-	}
-	s.renderAccount(w, r, nu, http.StatusOK, map[string]any{"PINSaved": msg})
 }

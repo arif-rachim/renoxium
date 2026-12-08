@@ -11,7 +11,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/arif-rachim/renoxium/internal/password"
 	"github.com/arif-rachim/renoxium/internal/whatsapp"
 )
 
@@ -19,8 +18,7 @@ import (
 // address, receives a 6-digit code and types it back. The first correct code
 // for an unknown number or address creates the account; sending a code
 // creates nothing. A signed-in account can link the other kind of
-// identifier with a code too, and set a PIN for signing in without a
-// message.
+// identifier with a code too.
 
 // Kinds of sign-in identifier.
 const (
@@ -32,7 +30,6 @@ const (
 const (
 	SignInCodeTTL      = 10 * time.Minute
 	SignInCodeAttempts = 5 // wrong guesses before a code stops working
-	PINLength          = 6
 )
 
 var (
@@ -40,13 +37,14 @@ var (
 	ErrTooManyCodes  = errors.New("too many codes were sent; wait a while and try again, or use the other sign-in option")
 	ErrIdentTaken    = errors.New("this belongs to another Renoxium account; sign in with it there instead")
 	ErrBadIdentifier = errors.New("enter a WhatsApp number with its country code, such as +971 50 123 4567, or an email address")
-	ErrNoPIN         = errors.New("wrong PIN")
 )
 
 // usersSchema is the users table since passwordless sign-in: email and
 // phone are both optional and unique, and a password is optional.
+// Databases that ran the short-lived PIN sign-in keep an unused pin_hash
+// column; nothing reads it.
 const usersSchema = `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE, phone TEXT UNIQUE,
-	password_hash TEXT NOT NULL DEFAULT '', pin_hash TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, verified_at TEXT,
+	password_hash TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, verified_at TEXT,
 	agent_connected_at TEXT, email_confirmed INTEGER NOT NULL DEFAULT 0)`
 
 const signInCodesSchema = `CREATE TABLE IF NOT EXISTS sign_in_codes (id INTEGER PRIMARY KEY, ident TEXT NOT NULL, kind TEXT NOT NULL,
@@ -293,46 +291,6 @@ func (s *Store) UserByIdent(ident, kind string) (User, error) {
 	var id string
 	if err := s.db.QueryRow(`SELECT id FROM users WHERE `+identColumn(kind)+` = ?`, ident).Scan(&id); err != nil {
 		return User{}, ErrNotFound
-	}
-	return s.User(id)
-}
-
-// ValidPIN reports whether pin is PINLength digits.
-func ValidPIN(pin string) bool {
-	if len(pin) != PINLength {
-		return false
-	}
-	for _, c := range pin {
-		if c < '0' || c > '9' {
-			return false
-		}
-	}
-	return true
-}
-
-// SetPIN sets or, with an empty pin, removes the account's PIN.
-func (s *Store) SetPIN(userID, pin string) error {
-	encoded := ""
-	if pin != "" {
-		if !ValidPIN(pin) {
-			return fmt.Errorf("a PIN is %d digits", PINLength)
-		}
-		encoded = password.Hash(pin)
-	}
-	_, err := s.db.Exec(`UPDATE users SET pin_hash = ? WHERE id = ?`, encoded, userID)
-	return err
-}
-
-// AuthenticatePIN checks the PIN of the account with ident.
-func (s *Store) AuthenticatePIN(ident, kind, pin string) (User, error) {
-	var id, encoded string
-	err := s.db.QueryRow(`SELECT id, pin_hash FROM users WHERE `+identColumn(kind)+` = ?`, ident).Scan(&id, &encoded)
-	if err != nil || encoded == "" {
-		password.CheckMissing(pin)
-		return User{}, ErrNoPIN
-	}
-	if !password.Check(encoded, pin) {
-		return User{}, ErrNoPIN
 	}
 	return s.User(id)
 }

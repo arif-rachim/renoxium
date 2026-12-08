@@ -91,8 +91,6 @@ type Site struct {
 
 	// SignIn configures passwordless sign-in with WhatsApp or email codes.
 	SignIn SignIn
-	// pinLimiter caps PIN guesses per account identifier.
-	pinLimiter *limiter
 
 	// WhatsApp receives messages sent to Renoxium's own WhatsApp number.
 	WhatsApp WhatsAppInbox
@@ -119,7 +117,7 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 		host = h
 	}
 	s := &Site{base: base, host: strings.ToLower(host), secure: strings.HasPrefix(base, "https://"), accounts: acc, platform: p,
-		mux: http.NewServeMux(), limiter: newLimiter(10, 15*time.Minute), accountLimiter: newLimiter(100, time.Hour), apiLimiter: newLimiter(30, 10*time.Minute), Mailer: email.Log{}, mailLimiter: newLimiter(3, time.Hour), waForwardLimiter: newLimiter(whatsappForwardsPerHour, time.Hour), pinLimiter: newLimiter(5, time.Hour)}
+		mux: http.NewServeMux(), limiter: newLimiter(10, 15*time.Minute), accountLimiter: newLimiter(100, time.Hour), apiLimiter: newLimiter(30, 10*time.Minute), Mailer: email.Log{}, mailLimiter: newLimiter(3, time.Hour), waForwardLimiter: newLimiter(whatsappForwardsPerHour, time.Hour)}
 	s.mcp = mcpserver.Handler(mcpserver.New(p, mcpserver.Options{ConfirmPublish: s.publishLink, ConfirmRename: s.renameLink, ConfirmDelete: s.deleteLink}), s.verify, base+"/.well-known/oauth-protected-resource/mcp")
 
 	s.mux.HandleFunc("GET /{$}", s.home)
@@ -392,6 +390,10 @@ func (s *Site) home(w http.ResponseWriter, r *http.Request) {
 		renderLanding(w, s.landingData(false))
 		return
 	}
+	if s.needsName(u) {
+		http.Redirect(w, r, nameURL("/"), http.StatusSeeOther)
+		return
+	}
 	apps, err := s.platform.Apps(u.ID)
 	if err != nil {
 		http.Error(w, "could not load your apps", http.StatusInternalServerError)
@@ -503,6 +505,9 @@ func (s *Site) startSession(w http.ResponseWriter, r *http.Request, u accounts.U
 		return
 	}
 	s.setCookie(w, sessionCookie, secret, accounts.SessionTTL)
+	if s.needsName(u) {
+		next = nameURL(next)
+	}
 	http.Redirect(w, r, next, http.StatusSeeOther)
 }
 
@@ -824,9 +829,9 @@ func (l *limiter) allow(key string) bool {
 // --- templates ---
 
 var pages = template.Must(template.New("").Parse(brandDefines + `
-{{define "top"}}{{template "head" .}}<body>{{template "pubnav"}}<main>{{end}}
-{{define "wide"}}{{template "head" .}}<body>{{template "pubnav"}}<main class="wide">{{end}}
-{{define "auth"}}{{template "head" .}}<body class="auth">{{template "pubnav"}}<div class="authwrap"><main>{{end}}
+{{define "top"}}{{template "head" .}}<body>{{template "pubnav" false}}<main>{{end}}
+{{define "wide"}}{{template "head" .}}<body>{{template "pubnav" false}}<main class="wide">{{end}}
+{{define "auth"}}{{template "head" .}}<body class="auth">{{template "pubnav" true}}<div class="authwrap"><main>{{end}}
 {{define "authbottom"}}</main><aside class="authside" aria-label="About Renoxium"><h2>Orders, bookings and payments in one place.</h2>
 <p class="ar" lang="ar" dir="rtl">الطلبات والحجوزات والمدفوعات في مكان واحد</p>
 <p>Describe your business to ChatGPT or Claude. Renoxium builds the website, you check the preview, and nothing goes live until you publish.</p>
@@ -856,7 +861,7 @@ var cur=row.querySelector("[aria-current]");if(!cur)return;var r=row.getBounding
 row.scrollLeft+=c.left-r.left-(r.width-c.width)/2})});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.body.classList.contains("menu-open")){document.body.classList.remove("menu-open");var b=document.querySelector(".menubtn");if(b){b.setAttribute("aria-expanded","false");b.focus()}}})</script>{{end}}
 {{define "authsigned"}}{{template "head" .}}<body class="auth"><header class="bar-top"><div class="in"><a class="logo" href="/" aria-label="Renoxium home">{{template "brandlogo"}}</a><nav aria-label="Main"><a href="/support">Support</a></nav></div></header><div class="authwrap"><main>{{end}}
-{{define "pubnav"}}<header class="bar-top"><div class="in"><a class="logo" href="/" aria-label="Renoxium home">{{template "brandlogo"}}</a><nav aria-label="Main"><a href="/templates">Templates</a><a class="wide" href="/#pricing">Pricing</a><a class="wide" href="/connect">Connect</a><a href="/login">Sign in</a><a class="button sm" href="/signup">Create account</a></nav></div></header>{{end}}
+{{/* pubnav is the public header; true leaves out the sign-in links (on the sign-in pages themselves). */}}{{define "pubnav"}}<header class="bar-top"><div class="in"><a class="logo" href="/" aria-label="Renoxium home">{{template "brandlogo"}}</a><nav aria-label="Main"><a href="/templates">Templates</a><a class="wide" href="/#pricing">Pricing</a><a class="wide" href="/connect">Connect</a>{{if not .}}<a href="/login">Sign in</a><a class="button sm" href="/signup">Start free</a>{{end}}</nav></div></header>{{end}}
 {{define "head"}}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.}} · Renoxium</title>{{template "icons"}}{{template "fonts"}}<style>
 :root{color-scheme:light dark;--series:#2b4a85;--brand:#13203a;--fg:#13203a;--muted:#4b5870;--bg:#eef1f5;--card:#fff;--line:#d6dce5;--accent:#13203a;--accent-ink:#fff;--accent-soft:#e6ebf3;--gold:#b8892e;--sun:#b8892e;--sun-soft:#f5ecd9;--live:#1e8a50;--bad:#b3261e;--radius:12px}
@@ -1211,11 +1216,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
 {{template "identfield" .Field}}
 {{template "turnstile" .}}<button>Send code</button></form>
-<details style="margin-top:18px"{{if eq .Open "pin"}} open{{end}}><summary class="muted">Sign in with your PIN</summary>
-<form method="post" action="/login/pin">{{with .PINError}}<p class="error">{{.}}</p>{{end}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
-{{template "identfield" .PField}}
-<label for="pin">PIN</label><input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" required>
-<button class="secondary">Sign in</button></form></details>
 <details style="margin-top:8px"{{if eq .Open "password"}} open{{end}}><summary class="muted">Sign in with email and password</summary>
 <form method="post" action="/login">{{with .PasswordError}}<p class="error">{{.}}</p>{{end}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
 <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required value="{{.Email}}">
@@ -1228,6 +1228,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}"><input type="hidden" name="ident" value="{{.Ident}}">
 <label for="code">Code</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus value="{{.Code}}" style="font-size:22px;letter-spacing:4px">
 <button>Sign in</button><p class="muted" style="margin-top:16px">No code? <a href="/login?next={{.Next}}">Send a new one</a> or use {{if eq .Kind "whatsapp"}}your email{{else}}your WhatsApp number{{end}} instead.</p></form>{{template "authbottom"}}{{end}}
+
+{{define "name"}}{{template "authsigned" "Your name"}}<form class="card" method="post" action="/account/name"><h1>{{if .New}}What is your name?{{else}}Your name{{end}}</h1>
+<p class="muted" style="margin-top:0">{{if .New}}You are signed in as <strong>{{.Label}}</strong>. One last step: tell us your name, so we know how to greet you.{{else}}As it appears on your account and in messages from Renoxium.{{end}}</p>
+{{with .Error}}<p class="error">{{.}}</p>{{end}}
+<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
+<label for="first_name">First name</label><input id="first_name" name="first_name" autocomplete="given-name" maxlength="50" required autofocus value="{{.First}}">
+<label for="last_name">Last name <span class="muted">(if you have one)</span></label><input id="last_name" name="last_name" autocomplete="family-name" maxlength="50" value="{{.Last}}">
+<button>{{if .New}}Continue{{else}}Save{{end}}</button>{{if not .New}}<p class="muted" style="margin-top:16px"><a href="{{.Next}}">Cancel</a></p>{{end}}</form>{{template "authbottom"}}{{end}}
 
 {{define "login_password"}}{{template "auth" "Sign in"}}<form class="card" method="post" action="/login"><h1>Sign in</h1>
 {{with .PasswordError}}<p class="error">{{.}}</p>{{end}}
@@ -1376,23 +1384,25 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <div class="pagehead"><div><h1>Account settings</h1><p class="sub">Sign-in, your data and your account.</p></div></div>
 <div class="settings-grid bento fill">
 <section class="panel bcell" id="signin"><div class="ph"><h2>Sign-in</h2></div>
-{{with .Linked}}<p class="flash ok">{{.}} is added. You can sign in with it now.</p>{{end}}{{with .LinkError}}<p class="flash bad error">{{.}}</p>{{end}}
-<dl class="kv"><dt>Email</dt><dd>{{if .User.Email}}{{.User.Email}} {{if .User.EmailConfirmed}}<span class="pill live">confirmed</span>{{else}}<span class="pill wait">not confirmed</span>{{end}}{{else}}<span class="muted">none yet: needed for receipts, payouts and email notices</span>{{end}}</dd>
-<dt>WhatsApp</dt><dd>{{if .User.Phone}}{{.User.Phone}} <span class="pill live">confirmed</span>{{else}}<span class="muted">none yet</span>{{end}}</dd>
+{{with .Linked}}<p class="flash ok">{{.}} is {{if $.Replaced}}now yours instead of {{$.Replaced}}, which no longer signs in{{else}}added. You can sign in with it now{{end}}.</p>{{end}}{{with .LinkError}}<p class="flash bad error">{{.}}</p>{{end}}
+{{with .Merged}}<p class="flash ok">The account of {{.}} is merged into this one. Both now sign in here.</p>{{end}}{{if .MergedHere}}<p class="flash ok">Your accounts are merged: this is the account you sign in to now, with either of them.</p>{{end}}
+<dl class="kv">{{if not .Shell.SingleApp}}<dt>Name</dt><dd>{{with .User.Name}}{{.}}{{else}}<span class="muted">not given yet</span>{{end}} · <a href="/account/name?next=%2Faccount">{{if .User.FirstName}}Change{{else}}Add{{end}}</a></dd>{{end}}
+<dt>Email</dt><dd>{{if .User.Email}}{{.User.Email}} {{if .User.EmailConfirmed}}<span class="pill live">confirmed</span>{{else}}<span class="pill wait">not confirmed</span>{{end}}{{if not .Shell.SingleApp}} · <a href="/account?change=email#link">Change</a>{{end}}{{else}}<span class="muted">none yet: needed for receipts, payouts and email notices</span>{{end}}</dd>
+<dt>WhatsApp</dt><dd>{{if .User.Phone}}{{.User.Phone}} <span class="pill live">confirmed</span>{{if not .Shell.SingleApp}} · <a href="/account?change=whatsapp#link">Change</a>{{end}}{{else}}<span class="muted">none yet</span>{{end}}</dd>
 <dt>Plan</dt><dd>{{.PlanName}}{{if not .Shell.SingleApp}} · <a href="/billing">Plan and billing</a>{{end}}</dd><dt>Apps</dt><dd>{{len .Apps}}</dd></dl>
-{{if not .Shell.SingleApp}}{{if .LinkPending}}<form method="post" action="/account/link/check"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="ident" value="{{.LinkPending}}">
-<label for="lcode">Code sent {{if eq .LinkKind "whatsapp"}}on WhatsApp{{else}}by email{{end}} to {{.LinkPending}}</label><input id="lcode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus>
-<button>Confirm</button></form>
-{{else}}<form method="post" action="/account/link"><input type="hidden" name="csrf" value="{{.CSRF}}">
-<h3 class="sub">{{if and .User.Email .User.Phone}}Change your email or WhatsApp number{{else if .User.Phone}}Add an email address{{else}}Add a WhatsApp number{{end}}</h3>
+{{if not .Shell.SingleApp}}{{with .MergeOffer}}<form method="post" action="/account/link" id="link" class="merge"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="ident" value="{{.Ident}}"><input type="hidden" name="merge" value="1">
+<h3 class="sub">{{.Ident}} already has a Renoxium account</h3>
+{{if .KeepCurrent}}<p>That account is empty: no apps, no plan. You can merge it into this one: {{.Ident}} then signs in here, and the empty account is deleted.</p>
+{{else}}<p>That account{{if .OtherApps}} has {{.OtherApps}} app{{if ne .OtherApps 1}}s{{end}}{{else}} is the older one{{end}}. You can merge this account into it: your {{if eq .Kind "email"}}WhatsApp number{{else}}email{{end}}{{if and $.User.Name (not .OtherNamed)}} and name{{end}} move there, you are signed in to it, and this account, which has no apps, is deleted.</p>{{end}}
+<p class="fine">We send a code to {{.Ident}} to make sure it is yours. Connected AI assistants of the deleted account have to connect again.</p>
+<button>Send code to merge</button> <a class="button secondary" href="/account" style="margin-inline-start:8px">Cancel</a></form>
+{{else}}{{if .LinkPending}}<form method="post" action="/account/link/check" id="link"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="ident" value="{{.LinkPending}}">{{if .Merging}}<input type="hidden" name="merge" value="1">{{end}}
+<label for="lcode">{{if .Merging}}Code to merge, sent{{else}}Code sent{{end}} {{if eq .LinkKind "whatsapp"}}on WhatsApp{{else}}by email{{end}} to {{.LinkPending}}</label><input id="lcode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus>
+<button>{{if .Merging}}Merge accounts{{else}}Confirm{{end}}</button></form>
+{{else}}<form method="post" action="/account/link" id="link"><input type="hidden" name="csrf" value="{{.CSRF}}">
+<h3 class="sub">{{if eq .Change "email"}}{{if .User.Email}}Change your email{{else}}Add an email address{{end}}{{else if eq .Change "whatsapp"}}{{if .User.Phone}}Change your WhatsApp number{{else}}Add a WhatsApp number{{end}}{{else if and .User.Email .User.Phone}}Change your email or WhatsApp number{{else if .User.Phone}}Add an email address{{else}}Add a WhatsApp number{{end}}</h3>
 {{template "identfield" .LinkField}}<button class="secondary">Send code</button>
-<p class="fine">We send a code to confirm it. Then you can sign in with either.</p></form>{{end}}{{end}}</section>
-{{if not .Shell.SingleApp}}<form class="panel bcell" method="post" action="/account/pin" id="pin"><div class="ph"><h2>PIN</h2></div>
-{{with .PINSaved}}<p class="flash ok">{{.}}</p>{{end}}{{with .PINError}}<p class="flash bad error">{{.}}</p>{{end}}
-<p class="muted">{{if .User.HasPIN}}Your PIN is set. On the sign-in page, choose "Sign in with your PIN" to skip the code.{{else}}Optional: a 6-digit PIN lets you sign in without waiting for a code.{{end}}</p>
-<input type="hidden" name="csrf" value="{{.CSRF}}"><label for="npin">{{if .User.HasPIN}}New PIN{{else}}PIN{{end}}</label><input id="npin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password">
-<label for="npin2">The same PIN again</label><input id="npin2" name="pin2" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password">
-<button name="action" value="set">{{if .User.HasPIN}}Change PIN{{else}}Set PIN{{end}}</button>{{if .User.HasPIN}} <button class="secondary" name="action" value="remove" formnovalidate>Remove PIN</button>{{end}}</form>{{end}}
+<p class="fine">We send a code to confirm it. A new one replaces the old one{{if .User.EmailConfirmed}}, and we tell your current email{{end}}.</p></form>{{end}}{{end}}{{end}}</section>
 {{if .User.HasPassword}}<form class="panel bcell" method="post" action="/account/password"><div class="ph"><h2>Change password</h2></div>
 {{if .Changed}}<p class="flash ok">Password changed. Other devices and connected agents were signed out.</p>{{end}}{{with .PasswordError}}<p class="flash bad error">{{.}}</p>{{end}}
 <input type="hidden" name="csrf" value="{{.CSRF}}"><label for="current">Current password</label><input id="current" name="current" type="password" autocomplete="current-password" required>

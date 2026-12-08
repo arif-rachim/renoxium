@@ -3,6 +3,7 @@ package web
 import (
 	"html/template"
 	"strconv"
+	"unicode"
 
 	"github.com/arif-rachim/renoxium/internal/accounts"
 	"github.com/arif-rachim/renoxium/internal/platform"
@@ -13,6 +14,7 @@ import (
 // as an app's admin panel, with the account instead of the app.
 type ownerShell struct {
 	Title, Email, Plan, PlanName, CSRF string
+	Name, Initial                      string // the person's name, and the letter in the avatar
 	Verified, Operator, SingleApp      bool
 	Main, Account, Ops                 []shellLink
 }
@@ -31,7 +33,7 @@ func (s *Site) ownerShell(u accounts.User, title, current, csrf string) ownerShe
 	link := func(label, href string) shellLink {
 		return shellLink{Label: label, Href: href, Current: href == current}
 	}
-	sh := ownerShell{Title: title, Email: u.Label(), Plan: plan, PlanName: planName(plan), CSRF: csrf, Verified: u.Verified,
+	sh := ownerShell{Title: title, Email: u.Label(), Name: u.Name(), Initial: avatarInitial(u), Plan: plan, PlanName: planName(plan), CSRF: csrf, Verified: u.Verified,
 		Main:    []shellLink{link("Your apps", "/"), link("Templates", "/templates"), link("Academy", "/academy")},
 		Account: []shellLink{link("Plan and billing", "/billing"), link("Account settings", "/account"), link("Connect and help", "/connect")}}
 	if s.SingleApp != "" { // a self-hosted server: one app, no Renoxium service pages
@@ -135,12 +137,12 @@ var billingNotices = map[string]string{
 
 const ownerTemplates = `
 {{define "owntop"}}{{template "head" .Shell.Title}}<body class="app own">{{if .Shell.SingleApp}}{{template "nav" "single"}}{{else}}{{template "nav"}}{{end}}<div class="shell">{{template "ownnav" .Shell}}<main class="appmain">{{end}}
-{{define "ownnav"}}<aside class="sidenav" id="sidemenu" aria-label="Account"><div class="who"><span class="avatar" aria-hidden="true">{{slice .Email 0 1}}</span><div class="id"><strong>{{.Email}}</strong>{{if .SingleApp}}<span class="pill plan-{{.Plan}}">{{.PlanName}} plan</span>{{else}}<a class="pill plan-{{.Plan}}" href="/billing">{{.PlanName}} plan</a>{{end}}</div></div>
+{{define "ownnav"}}<aside class="sidenav" id="sidemenu" aria-label="Account"><div class="who"><span class="avatar" aria-hidden="true">{{.Initial}}</span><div class="id"><strong>{{or .Name .Email}}</strong>{{if .Name}}<span class="sub">{{.Email}}</span>{{end}}{{if .SingleApp}}<span class="pill plan-{{.Plan}}">{{.PlanName}} plan</span>{{else}}<a class="pill plan-{{.Plan}}" href="/billing">{{.PlanName}} plan</a>{{end}}</div></div>
 <nav><h3>Workspace</h3>{{template "navlist" .Main}}<h3>Account</h3>{{template "navlist" .Account}}{{with .Ops}}<h3>Operator</h3>{{template "navlist" .}}{{end}}</nav>
 <form class="signout" method="post" action="/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="secondary">Sign out</button></form></aside>{{end}}
 {{define "owncss"}}<style>
 body.own .sidenav .who{display:flex;gap:10px;align-items:center}body.own .sidenav .who .id{min-width:0}
-body.own .sidenav .who strong{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.own .sidenav .who strong{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.own .sidenav .who .sub{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .avatar{flex:none;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--fg);color:var(--bg);font-weight:600;text-transform:uppercase}
 .pill.plan-member{background:var(--sun-soft);border-color:transparent}.pill.plan-member::before{background:var(--sun)}a.pill{text-decoration:none}
 .signout button{width:100%;margin-top:22px;font-size:14px;padding:8px 12px}
@@ -173,4 +175,17 @@ body.own .sidenav .who strong{font-size:14px;font-weight:500;overflow:hidden;tex
 
 func init() {
 	template.Must(pages.Parse(ownerTemplates))
+}
+
+// avatarInitial is the first letter of the person's name, else of their
+// email; a WhatsApp-only account without a name shows a person outline.
+func avatarInitial(u accounts.User) string {
+	for _, s := range []string{u.FirstName, u.Email} {
+		for _, r := range s {
+			if unicode.IsLetter(r) || unicode.IsDigit(r) {
+				return string(unicode.ToUpper(r))
+			}
+		}
+	}
+	return "👤"
 }
