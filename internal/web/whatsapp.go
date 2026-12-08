@@ -3,6 +3,7 @@ package web
 import (
 	"context"
 	"crypto/subtle"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -48,7 +49,19 @@ func (s *Site) registerWhatsApp() {
 	s.mux.HandleFunc("GET /operator/whatsapp", s.operatorWhatsApp)
 	s.mux.HandleFunc("POST /operator/whatsapp/reply", s.operatorWhatsAppReply)
 	s.mux.HandleFunc("POST /operator/whatsapp/handled", s.operatorWhatsAppHandled)
+	s.mux.HandleFunc("GET /operator/whatsapp/count", s.operatorWhatsAppCount)
 	s.registerWhatsAppAccount()
+}
+
+// operatorWhatsAppCount answers the side menu, which asks every minute how
+// many incoming messages wait for an answer.
+func (s *Site) operatorWhatsAppCount(w http.ResponseWriter, r *http.Request) {
+	if _, ok := s.operator(w, r); !ok {
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	fmt.Fprintf(w, `{"unhandled":%d}`, s.platform.WhatsAppUnhandled())
 }
 
 // whatsappForwardsPerHour caps the operator emails one number can cause.
