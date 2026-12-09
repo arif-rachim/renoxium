@@ -67,4 +67,17 @@ func TestLogMCPLogsEveryRequest(t *testing.T) {
 	if !strings.Contains(buf.String(), "rpc=large") || !strings.Contains(buf.String(), "token=false") {
 		t.Errorf("large body log: %s", buf.String())
 	}
+
+	// A request that succeeds is logged only when it comes from OpenAI.
+	ok := logMCP(func(w http.ResponseWriter, r *http.Request) { io.ReadAll(r.Body) })
+	list := `{"jsonrpc":"2.0","id":9,"method":"tools/list"}`
+	for agent, logged := range map[string]bool{"Claude-User": false, "openai-mcp/1.0.0": true} {
+		buf.Reset()
+		req := httptest.NewRequest("POST", "/mcp", strings.NewReader(list))
+		req.Header.Set("User-Agent", agent)
+		ok(httptest.NewRecorder(), req)
+		if strings.Contains(buf.String(), "mcp request") != logged {
+			t.Errorf("%s: logged %v, want %v: %s", agent, !logged, logged, buf.String())
+		}
+	}
 }
