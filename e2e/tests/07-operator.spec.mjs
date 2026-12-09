@@ -19,9 +19,10 @@ test('operator panel', async ({ browser }) => {
     await expect(page.locator('.kpi').getByText(tile, { exact: true })).toBeVisible();
   }
 
-  // Accounts and Apps are tabs of the same section; searching the owner's email finds the account and its app.
-  const search = async (tab) => {
-    await page.locator('.tabs').getByRole('link', { name: tab, exact: true }).click();
+  // Accounts and Apps are operator items of the side menu; searching the owner's email finds the account and its app.
+  const search = async (item) => {
+    await page.locator('.sidenav').getByRole('link', { name: item, exact: true }).click();
+    await expect(page.locator('h1')).toHaveText(item);
     await page.fill('input[name=q]', shop.email);
     await page.getByRole('button', { name: 'Search' }).click();
   };
