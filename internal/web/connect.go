@@ -119,7 +119,7 @@ func (s *Site) mcpEndpoint(w http.ResponseWriter, r *http.Request) {
 	isMCP := r.Method != http.MethodGet || r.Header.Get("Authorization") != "" ||
 		strings.Contains(r.Header.Get("Accept"), "text/event-stream")
 	if isMCP {
-		cors(s.mcp.ServeHTTP)(w, r)
+		cors(logMCP(s.mcp.ServeHTTP))(w, r)
 		return
 	}
 	w.Header().Set("WWW-Authenticate", `Bearer resource_metadata="`+s.base+`/.well-known/oauth-protected-resource/mcp"`)
