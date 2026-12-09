@@ -845,7 +845,7 @@ fit();addEventListener("resize",fit);addEventListener("load",fit);if(document.fo
 {{define "sidenav"}}<aside class="sidenav" id="sidemenu" aria-label="{{.App}}">{{if .Demo}}<a class="back" href="/templates">← Templates</a>{{else if not .SingleApp}}<a class="back" href="/">← Your apps</a>{{end}}<div class="who"><strong>{{.App}}</strong>{{with .StatusText}}<span class="pill {{$.Status}}">{{.}}</span>{{end}}{{with .SiteURL}}<a class="site" href="{{.}}/">Open site</a>{{end}}</div>
 <nav>{{template "navlist" .Main}}{{with .Data}}<h3>Data{{if $.PreviewData}} <span class="pill plain">preview</span>{{end}}</h3>{{template "navlist" .}}{{end}}{{if .CanPreviewData}}<p class="datastage">{{if .PreviewData}}<a href="/apps/{{.App}}/data-stage?back={{.Here}}">Back to live data</a>{{else}}<a href="/apps/{{.App}}/data-stage?stage=preview&amp;back={{.Here}}">Edit preview data</a>{{end}}</p>{{end}}{{with .Business}}<h3>Business</h3>{{template "navlist" .}}{{end}}{{with .Settings}}<h3>Settings</h3>{{template "navlist" .}}{{end}}</nav></aside>{{end}}
 {{define "tabs"}}<nav class="tabs" aria-label="Sections">{{range .}}<a href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{.Label}}</a>{{end}}</nav>{{end}}
-{{define "navlist"}}<ul>{{range .}}<li><a href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{.Label}}</a></li>{{end}}</ul>{{end}}
+{{define "navlist"}}<ul>{{range .}}<li><a href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{.Label}}{{if .Badge}} <span class="navbadge" aria-label="{{.Badge}} new">{{.Badge}}</span>{{end}}</a></li>{{end}}</ul>{{end}}
 {{define "pager"}}{{if .Total}}<nav class="pager" aria-label="Pages"><span class="muted">{{.From}}–{{.To}} of {{.Of}}</span>{{if gt .Pages 1}}<span class="pages">{{if .Prev}}<a href="{{.Prev}}" rel="prev" aria-label="Previous page">‹</a>{{end}}{{range .Links}}{{if .Ellip}}<span>…</span>{{else}}<a href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{.Label}}</a>{{end}}{{end}}{{if .Next}}<a href="{{.Next}}" rel="next" aria-label="Next page">›</a>{{end}}</span>{{end}}</nav>{{end}}{{end}}
 {{define "chart"}}<div class="chart">{{if .Bars}}<span class="top" aria-hidden="true">{{.Max}}</span><div class="plot" role="img" aria-label="{{.Title}}, total {{.Total}}">{{range .Bars}}<span class="b{{if .Today}} today{{end}}" tabindex="0"><i style="height:{{.Height}}%"></i><span class="tip">{{.Tip}}</span></span>{{end}}</div>
 <div class="ticks" aria-hidden="true">{{range .Ticks}}<span>{{.}}</span>{{end}}</div>
@@ -950,7 +950,8 @@ code{font-size:13.5px;background:var(--bg);border:1px solid var(--line);border-r
 .sidenav .who a.site{display:inline-block;margin-top:8px;font-size:14px}
 .sidenav h3{font-size:12px;font-weight:500;color:var(--muted);margin:18px 0 6px;letter-spacing:.02em}
 .sidenav ul{list-style:none;margin:0;padding:0}.sidenav li a{display:block;padding:7px 10px;border-radius:8px;color:var(--fg);text-decoration:none;font-size:15px;border-inline-start:3px solid transparent}
-.sidenav li a:hover{background:var(--accent-soft)}.sidenav li a[aria-current]{background:var(--card);border-inline-start-color:var(--gold);font-weight:500;box-shadow:0 1px 2px rgb(19 32 58 / .06)}
+.sidenav li a:hover{background:var(--accent-soft)}
+.navbadge{display:inline-block;min-width:20px;margin-inline-start:6px;padding:0 6px;border-radius:999px;background:var(--live);color:#fff;font-size:12px;font-weight:600;line-height:20px;text-align:center;vertical-align:1px}.sidenav li a[aria-current]{background:var(--card);border-inline-start-color:var(--gold);font-weight:500;box-shadow:0 1px 2px rgb(19 32 58 / .06)}
 @media(max-width:999px){.sidenav{padding-top:16px}.sidenav .who{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 10px}.sidenav .who .pill{margin:0}.sidenav .who a.site{margin:0}
 .sidenav nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.sidenav h3{display:none}.sidenav ul{display:contents}
 .sidenav li a{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card);font-size:14px}.sidenav li a[aria-current]{border-color:var(--fg);background:var(--fg);color:var(--bg)}
@@ -1335,10 +1336,24 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{define "operator"}}{{template "owntop" .}}{{template "owncss"}}<style>
 .optable td{white-space:nowrap}.optable form.inline input{width:150px}.optable .em{max-width:280px;overflow:hidden;text-overflow:ellipsis}
 .alerts{margin:0 0 16px}.alerts li{margin:4px 0}
-.wa{list-style:none;padding:0;margin:8px 0}.wa li{margin:6px 0;padding:8px 10px;border-radius:10px;max-width:640px;white-space:pre-wrap;overflow-wrap:anywhere}
-.wa li.in{background:var(--soft,#f2f4f7)}.wa li.out{background:#e7f6ec;margin-inline-start:auto}
+.watop{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.wabox{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:0;overflow:hidden;font-size:14px;line-height:1.45}
+.wahead{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);min-height:58px}.wahead h2{margin:0;font-size:16px}.wahead form{margin-inline-start:auto}.wahead button{margin:0}
+.walist{display:flex;flex-direction:column;min-height:0;border-inline-end:1px solid var(--line)}.walist .wahead{flex-direction:column;align-items:flex-start;gap:0;justify-content:center}
+.walist ul{list-style:none;margin:0;padding:0;overflow:auto;flex:1 1 0;scrollbar-width:thin}.walist li a{display:block;padding:10px 16px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.walist li a:hover{background:var(--bg)}.walist li a[aria-current]{background:var(--sun-soft)}
+.walist .r1,.walist .r2{display:flex;gap:8px;justify-content:space-between;align-items:center}.walist .r1 .muted{font-size:12px;flex:none}
+.walist .snip{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.walist .pill{font-size:11px;padding:1px 8px;flex:none}
+.wachat{display:flex;flex-direction:column;min-height:0;min-width:0}.waback{display:none;text-decoration:none;font-size:18px}
+.wa{list-style:none;margin:0;padding:12px 16px;overflow:auto;flex:1 1 0;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin}
+.wa li{padding:6px 10px;border-radius:10px;max-width:min(680px,75%);white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;background:var(--bg)}
+.wa li.out{align-self:flex-end;background:#e7f6ec}.wa .meta{display:block;font-size:11.5px;color:var(--muted)}
+.wacompose{display:flex;gap:8px;align-items:flex-end;padding:10px 16px;border-top:1px solid var(--line);margin:0}
+.wacompose textarea{flex:1;margin:0;min-height:44px;max-height:30vh;resize:vertical;font-size:14px}.wacompose button{margin:0;white-space:nowrap}
+.walist .ph1{display:block;font-size:12px;color:var(--muted)}.wahead button{white-space:nowrap}
+@media (max-width:800px){.wabox{grid-template-columns:1fr;flex:none;height:calc(100dvh - 140px);min-height:420px}.wacompose{flex-direction:column;align-items:stretch}.wahead{flex-wrap:wrap}.wabox.picked .walist,.wabox:not(.picked) .wachat{display:none}.walist{border:0}.waback{display:inline}}
 </style>
-<div class="pagehead"><div><h1>Platform</h1><p class="sub">Accounts, apps and abuse reports across Renoxium.</p></div></div>{{template "tabs" .Tabs}}
+<div class="pagehead"><div>{{if eq .Tab "overview"}}<h1>Platform</h1><p class="sub">Accounts, apps and abuse reports across Renoxium.</p>{{else if eq .Tab "accounts"}}<h1>Accounts</h1><p class="sub">Every Renoxium account and its plan.</p>{{else if eq .Tab "apps"}}<h1>Apps</h1><p class="sub">Every app on Renoxium: live versions, payments and suspensions.</p>{{else if eq .Tab "whatsapp-account"}}<h1>WhatsApp account</h1><p class="sub">Numbers, message templates and webhook of Renoxium's WhatsApp Business Account.</p>{{else}}<h1>WhatsApp</h1><p class="sub">Messages people send to Renoxium's own number.</p>{{end}}</div></div>
 {{if eq .Tab "overview"}}{{with .Health}}{{range .Problems}}<p class="flash bad error">{{.}}</p>{{end}}{{end}}
 <div class="kpis">
 <div class="kpi"><div class="l">Accounts</div><div class="v">{{.Accounts}}</div><div class="n">Free {{index .PerPlan "free"}} · Members {{index .PerPlan "member"}} ({{.Granted}} granted)</div></div>
@@ -1359,18 +1374,24 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <select name="plan" aria-label="Plan"><option value="free">no grant</option><option value="member">member by agreement</option></select><button class="secondary">Set</button></form></td></tr>{{end}}
 </tbody></table></div></section>
 
-{{else if eq .Tab "whatsapp"}}{{with .Flash}}<p class="flash">{{.}}</p>{{end}}
-{{if not .Webhook}}<p class="flash bad error">Incoming messages are off: set WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN, then add {{.WebhookURL}} as the callback URL in the Meta app (field: messages).</p>{{end}}
-<p><a class="button secondary" href="/operator/whatsapp/account" style="margin-top:0">Numbers, templates and webhook</a></p>
-<section class="panel col fill"><div class="ph"><h2>WhatsApp messages</h2><span class="muted">Sent to Renoxium's own number. Each person gets one automatic answer a day; a free answer is allowed for 24 hours after their last message.</span></div><div class="grow" data-long>
-{{range .Threads}}<div class="report{{if not .Open}} done{{end}}" id="wa-{{.Anchor}}"><p><strong>{{with .Name}}{{.}} · {{end}}{{.Phone}}</strong>{{if .Open}} <span class="pill">{{.Open}} new</span>{{end}}</p>
-<ul class="wa">{{range .Messages}}<li class="{{if .Outgoing}}out{{else}}in{{end}}"><span class="muted">{{.At.Format "2 Jan 15:04"}}{{if .Outgoing}} · {{if .AutoReply}}automatic answer{{else}}answer{{end}}{{end}}</span><br>{{.Text}}</li>{{end}}</ul>
-{{if and $.CanSend .CanAnswer}}<form method="post" action="/operator/whatsapp/reply"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="phone" value="{{.Phone}}">
-<textarea name="text" rows="2" maxlength="4000" aria-label="Answer to {{.Phone}}" required></textarea><button>Send on WhatsApp</button> <span class="muted">possible until {{.Closes}}</span></form>
-{{else}}<p class="muted">{{if $.CanSend}}More than 24 hours since their last message: answer another way.{{else}}WhatsApp sending is not configured.{{end}}</p>{{end}}
-{{if .Open}}<form method="post" action="/operator/whatsapp/handled"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="phone" value="{{.Phone}}"><button class="secondary" style="margin-top:0">Mark handled</button></form>{{end}}</div>
-{{else}}<p class="muted">No WhatsApp messages yet.</p>{{end}}</div></section>
-{{else if eq .Tab "whatsapp-account"}}<p><a href="/operator/whatsapp">&larr; WhatsApp messages</a></p>
+{{else if eq .Tab "whatsapp"}}<div class="watop">{{with .Flash}}<p class="flash" style="margin:0">{{.}}</p>{{end}}{{if not .Webhook}}<p class="flash bad error" style="margin:0">Incoming messages are off: set WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN, then add {{.WebhookURL}} as the callback URL in the Meta app (field: messages).</p>{{end}}
+<a class="button secondary" href="/operator/whatsapp/account" style="margin:0 0 0 auto">Numbers, templates and webhook</a></div>
+<section class="panel fill wabox{{if .Picked}} picked{{end}}" data-long><div class="walist"><div class="wahead"><h2>WhatsApp messages</h2><span class="muted">To Renoxium's own number</span></div>
+<ul>{{range .Threads}}<li><a href="/operator/whatsapp?t={{.Anchor}}"{{if and $.Selected (eq .Phone $.Selected.Phone)}} aria-current="true"{{end}}>
+<span class="r1"><strong>{{with .Name}}{{.}}{{else}}{{.Phone}}{{end}}</strong><span class="muted">{{.When}}</span></span>{{if .Name}}<span class="ph1">{{.Phone}}</span>{{end}}
+<span class="r2"><span class="snip">{{if .LastOut}}You: {{end}}{{.Preview}}</span>{{if .Open}}<span class="pill">{{.Open}} new</span>{{end}}</span></a></li>
+{{else}}<li class="muted" style="padding:14px">No WhatsApp messages yet.</li>{{end}}</ul></div>
+<div class="wachat">{{with .Selected}}<div class="wahead"><a class="waback" href="/operator/whatsapp">&larr;</a><div><strong>{{with .Name}}{{.}} · {{end}}{{.Phone}}</strong>
+<div class="muted">{{if .CanAnswer}}Free answer possible until {{.Closes}}{{else}}More than 24 hours since their last message: WhatsApp allows no free answer{{end}}</div></div>
+{{if .Open}}<form method="post" action="/operator/whatsapp/handled"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="phone" value="{{.Phone}}"><button class="secondary">Mark handled</button></form>{{end}}</div>
+<ul class="wa" id="wamsgs">{{range .Messages}}<li class="{{if .Outgoing}}out{{else}}in{{end}}"><span class="meta">{{.At.Format "2 Jan 15:04"}}{{if .Outgoing}} · {{if .AutoReply}}automatic answer{{else}}answer{{end}}{{end}}</span>{{.Text}}</li>{{end}}</ul>
+{{if and $.CanSend .CanAnswer}}<form class="wacompose" method="post" action="/operator/whatsapp/reply"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="phone" value="{{.Phone}}">
+<textarea name="text" rows="2" maxlength="4000" aria-label="Answer to {{.Phone}}" placeholder="Write an answer… (Ctrl+Enter sends)" required autofocus></textarea><button>Send on WhatsApp</button></form>
+{{else}}<p class="wacompose muted">{{if $.CanSend}}Answer them another way: WhatsApp only allows templates after 24 hours.{{else}}WhatsApp sending is not configured.{{end}}</p>{{end}}
+{{else}}<p class="muted" style="margin:auto">Choose a conversation.</p>{{end}}</div></section>
+<script>(function(){var m=document.getElementById("wamsgs");if(m)m.scrollTop=m.scrollHeight;var f=document.querySelector(".wacompose textarea");
+if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();f.form.requestSubmit()}})})()</script>
+{{else if eq .Tab "whatsapp-account"}}<p data-scrollpage><a href="/operator/whatsapp">&larr; WhatsApp messages</a></p>
 {{with .Flash}}<p class="flash ok">{{.}}</p>{{end}}
 {{if .Off}}<p class="flash bad error">The WhatsApp Business Account is not configured: set WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_OTP_TEMPLATE and WHATSAPP_WABA_ID. The token needs the whatsapp_business_management permission.</p>{{else}}
 <section class="panel" id="numbers" style="margin-bottom:16px"><div class="ph"><h2>Phone numbers</h2><span class="muted">GET /{WABA_ID}/phone_numbers</span></div>

@@ -44,7 +44,10 @@ func (s *Site) ownerShell(u accounts.User, title, current, csrf string) ownerShe
 	}
 	if u.EmailConfirmed && s.isOperator(u.Email) {
 		sh.Operator = true
-		sh.Ops = []shellLink{link("Platform", "/operator"), link("Resources", "/operator/resources"), link("Growth", "/operator/growth")}
+		wa := link("WhatsApp", "/operator/whatsapp")
+		wa.Badge = s.platform.WhatsAppUnhandled()
+		sh.Ops = []shellLink{link("Overview", "/operator"), link("Accounts", "/operator/accounts"), link("Apps", "/operator/apps"), wa,
+			link("Resources", "/operator/resources"), link("Growth", "/operator/growth")}
 	}
 	return sh
 }
@@ -139,7 +142,11 @@ const ownerTemplates = `
 {{define "owntop"}}{{template "head" .Shell.Title}}<body class="app own">{{if .Shell.SingleApp}}{{template "nav" "single"}}{{else}}{{template "nav"}}{{end}}<div class="shell">{{template "ownnav" .Shell}}<main class="appmain">{{end}}
 {{define "ownnav"}}<aside class="sidenav" id="sidemenu" aria-label="Account"><div class="who"><span class="avatar" aria-hidden="true">{{.Initial}}</span><div class="id"><strong>{{or .Name .Email}}</strong>{{if .Name}}<span class="sub">{{.Email}}</span>{{end}}{{if .SingleApp}}<span class="pill plan-{{.Plan}}">{{.PlanName}} plan</span>{{else}}<a class="pill plan-{{.Plan}}" href="/billing">{{.PlanName}} plan</a>{{end}}</div></div>
 <nav><h3>Workspace</h3>{{template "navlist" .Main}}<h3>Account</h3>{{template "navlist" .Account}}{{with .Ops}}<h3>Operator</h3>{{template "navlist" .}}{{end}}</nav>
-<form class="signout" method="post" action="/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="secondary">Sign out</button></form></aside>{{end}}
+<form class="signout" method="post" action="/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="secondary">Sign out</button></form></aside>
+{{if .Operator}}<script>(function(){var a=document.querySelector('.sidenav a[href="/operator/whatsapp"]');if(!a)return;
+function show(n){var b=a.querySelector(".navbadge");if(!n){if(b)b.remove();return}if(!b){b=document.createElement("span");b.className="navbadge";a.append(b)}b.textContent=n;b.setAttribute("aria-label",n+" new")}
+function check(){if(document.hidden)return;fetch("/operator/whatsapp/count",{credentials:"same-origin",cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d)show(d.unhandled)}).catch(function(){})}
+setInterval(check,60000);document.addEventListener("visibilitychange",check)})()</script>{{end}}{{end}}
 {{define "owncss"}}<style>
 body.own .sidenav .who{display:flex;gap:10px;align-items:center}body.own .sidenav .who .id{min-width:0}
 body.own .sidenav .who strong{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.own .sidenav .who .sub{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

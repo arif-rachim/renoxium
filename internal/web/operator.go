@@ -55,14 +55,6 @@ type operatorApp struct {
 	LiveURL    string
 }
 
-// operatorTabs are the parts of the operator's Platform section.
-func operatorTabs(tab string) []shellLink {
-	return []shellLink{{Label: "Overview", Href: "/operator", Current: tab == "overview"},
-		{Label: "Accounts", Href: "/operator/accounts", Current: tab == "accounts"},
-		{Label: "Apps", Href: "/operator/apps", Current: tab == "apps"},
-		{Label: "WhatsApp", Href: "/operator/whatsapp", Current: tab == "whatsapp"}}
-}
-
 func (s *Site) operatorPage(tab string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) { s.operatorView(w, r, tab) }
 }
@@ -111,11 +103,12 @@ func (s *Site) operatorView(w http.ResponseWriter, r *http.Request, tab string) 
 		health = s.Monitor.Status()
 	}
 	csrf := s.csrfToken(w, r)
+	here := map[string]string{"overview": "/operator", "accounts": "/operator/accounts", "apps": "/operator/apps"}[tab]
 	render(w, http.StatusOK, "operator", map[string]any{"Q": q, "Health": health, "CSRF": csrf, "Accounts": total, "PerPlan": perPlan,
 		"Granted": granted, "WorkApps": workApps, "MRR": mrr, "Stats": stats, "Users": users, "Apps": apps, "Reports": reports, "OpenReports": open,
-		"Tab": tab, "Tabs": operatorTabs(tab), "Here": map[string]string{"overview": "/operator", "accounts": "/operator/accounts", "apps": "/operator/apps"}[tab],
+		"Tab": tab, "Here": here,
 		"SearchHint": map[string]string{"accounts": "Search by email", "apps": "Search by app name or owner's email"}[tab],
-		"Shell":      s.ownerShell(op, "Platform", "/operator", csrf)})
+		"Shell":      s.ownerShell(op, map[string]string{"overview": "Platform", "accounts": "Accounts", "apps": "Apps"}[tab], here, csrf)})
 }
 
 func (s *Site) operatorPlan(w http.ResponseWriter, r *http.Request) {
