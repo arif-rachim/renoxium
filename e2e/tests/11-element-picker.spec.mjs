@@ -52,7 +52,8 @@ async function openPreview(page, path = '/products/1') {
 }
 const launcher = (page) => page.getByRole('button', { name: 'Pick an element' });
 const selectedId = (page) => page.evaluate(() => window.__rxPicker.selected && (window.__rxPicker.selected.id || window.__rxPicker.selected.tagName));
-const useIt = (page) => page.getByRole('button', { name: /^(Use this element|Try again)$/ });
+const linkOf = (page) => page.evaluate(() => window.__rxPicker.link);
+const codeOf = async (page) => { let l = ''; await expect.poll(async () => (l = await linkOf(page))).toMatch(/\/pick\/[A-Z0-9]+$/); return l.split('/pick/')[1]; };
 
 test('pick a button inside a modal on a phone, and the assistant finds its source', async () => {
   const page = await owner.ctx.newPage();
@@ -73,22 +74,21 @@ test('pick a button inside a modal on a phone, and the assistant finds its sourc
   await expect(page.locator('#rv')).toHaveJSProperty('open', true);
 
   // Parent is the dialog; its first child is the heading; tapping the button selects it again.
-  await page.getByRole('button', { name: '↑ Parent' }).tap();
+  await page.getByRole('button', { name: 'Select the bigger area' }).tap();
   await expect.poll(() => selectedId(page)).toBe('rv');
-  await page.getByRole('button', { name: '↓ Child' }).tap();
+  await page.getByRole('button', { name: 'Select a smaller part' }).tap();
   await expect.poll(() => selectedId(page)).toBe('H2');
   await page.locator('#send').tap();
   await expect.poll(() => selectedId(page)).toBe('send');
 
-  await useIt(page).tap();
-  await expect(page.locator('.code')).toContainText(/Code [A-Z0-9]+/);
-  await page.locator('textarea.note').fill('make it green');
-  await page.getByRole('button', { name: 'Copy' }).tap();
-  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+  const code = await codeOf(page);
+  await page.locator('input.note').fill('make it green');
+  await page.getByRole('button', { name: 'Copy to paste anywhere' }).tap();
+  await expect(page.locator('.st')).toHaveText('Copied. Paste it in ChatGPT or Claude.');
   const clip = await page.evaluate(() => navigator.clipboard.readText());
   expect(clip).toContain('make it green');
-  const code = clip.match(/\/pick\/([A-Z0-9]+)/i)[1];
-  await expect(page.locator('.code')).toContainText(code);
+  expect(clip).toContain('/pick/' + code);
+  expect(clip).toContain('Button "Send review"');
 
   // The assistant reads the pick back. The note is saved by a second request.
   let pick;
@@ -112,9 +112,8 @@ test('pick a button inside a modal on a phone, and the assistant finds its sourc
   await page.evaluate(() => document.getElementById('rv').close());
   await page.getByRole('heading', { name: 'Blue Mug' }).tap();
   await expect.poll(() => selectedId(page)).toBe('H1');
-  await useIt(page).tap();
-  await expect(page.locator('textarea.note')).toBeVisible(); // the saved sheet, not the code of the first pick
-  const code2 = (await page.locator('.code').innerText()).replace('Code ', '').trim();
+  await expect.poll(() => linkOf(page)).not.toContain(code); // the new pick, not the first one
+  const code2 = await codeOf(page);
   const named = await agent.call('get_pick', { code: code2 });
   expect(named.text_in_template).toBe(false);
   expect(named.data_rows).toContainEqual({ table: 'products', column: 'name', row: 1 });
@@ -132,7 +131,7 @@ test('pick a button inside a modal on a phone, and the assistant finds its sourc
   await page.close();
 });
 
-// intoSheet opens the preview, switches to Pick mode and picks the heading.
+// pickHeading opens the preview, switches to Pick mode and picks the heading.
 async function pickHeading(page) {
   await openPreview(page);
   await launcher(page).tap();
@@ -140,33 +139,38 @@ async function pickHeading(page) {
   await expect.poll(() => selectedId(page)).toBe('H1');
 }
 
-test('closing the share sheet is not an error', async () => {
+test('ChatGPT and Claude open with the message filled in, and it is copied too', async () => {
   const page = await owner.ctx.newPage();
-  await page.addInitScript(() => {
-    window.__shares = 0;
-    navigator.share = () => { window.__shares++; return Promise.reject(new DOMException('', 'AbortError')); };
-  });
   await pickHeading(page);
-  await useIt(page).tap();
-  await expect(page.locator('.code')).toContainText(/Code [A-Z0-9]+/);
-  await page.getByRole('button', { name: 'Share' }).tap();
-  await expect.poll(() => page.evaluate(() => window.__shares)).toBe(1);
-  await expect(page.locator('.msg')).toBeHidden();
-  await expect(page.locator('textarea.manual')).toBeHidden();
+  const code = await codeOf(page);
+  await page.locator('input.note').fill('bigger title');
+  for (const [name, start] of [['ChatGPT', 'https://chatgpt.com/?q='], ['Claude', 'https://claude.ai/new?q=']]) {
+    await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; }; });
+    await page.getByRole('button', { name, exact: true }).tap();
+    const [url] = await page.evaluate(() => window.__opened);
+    expect(url.startsWith(start)).toBe(true);
+    const msg = decodeURIComponent(url.slice(start.length));
+    expect(msg).toContain('/pick/' + code);
+    expect(msg).toContain('What to change: bigger title');
+    await expect(page.locator('.st')).toContainText('Opening ' + name);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(msg);
+  }
   await page.close();
 });
 
 test('a failed save says so and Try again works', async () => {
   const page = await owner.ctx.newPage();
-  await pickHeading(page);
+  await openPreview(page);
   await page.route('**/_rx/pick', (r) => r.fulfill({ status: 500 }));
-  await useIt(page).tap();
-  await expect(page.locator('.msg')).toHaveText('Could not save (HTTP 500).');
-  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+  await launcher(page).tap();
+  await page.getByRole('heading', { name: 'Blue Mug' }).tap();
+  await expect(page.locator('.st')).toContainText('Could not save (HTTP 500).');
+  await expect(page.getByRole('button', { name: 'ChatGPT', exact: true })).toBeDisabled();
   await page.unroute('**/_rx/pick');
   await page.getByRole('button', { name: 'Try again' }).tap();
-  await expect(page.locator('.code')).toContainText(/Code [A-Z0-9]+/);
-  await expect(page.locator('.msg')).toBeHidden();
+  await codeOf(page);
+  await expect(page.getByRole('button', { name: 'ChatGPT', exact: true })).toBeEnabled();
+  await expect(page.locator('.st')).toHaveText('');
   await page.close();
 });
 
