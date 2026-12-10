@@ -1,6 +1,7 @@
 // The element picker on a phone: an owner opens the preview from the dashboard,
-// reaches a modal by tapping, picks a button inside it, and its short code is
-// copied at once. The assistant reads the code with get_pick.
+// reaches a modal by tapping, picks a button inside it, steps to a bigger and
+// smaller part, and "Select element" copies its short code and closes the
+// picker. The assistant reads the code with get_pick.
 import { test, expect } from '@playwright/test';
 import { RENOXIUM } from '../env.mjs';
 import { person, signUp, email, unique, connectAgent, builder } from '../lib.mjs';
@@ -51,13 +52,22 @@ async function openPreview(page, path = '/products/1') {
   await expect(page.locator('#rx-picker')).toBeAttached();
 }
 const launcher = (page) => page.getByRole('button', { name: 'Pick an element' });
-// pick taps el in Pick mode and returns the copied code once the picker is back in browse mode.
-async function pick(page, el) {
+const selectedId = (page) => page.evaluate(() => window.__rxPicker.selected && (window.__rxPicker.selected.id || window.__rxPicker.selected.tagName));
+
+// pick taps el in Pick mode, then "Select element", and returns the copied code
+// once the picker is back in browse mode. between runs while the card is open.
+async function pick(page, el, between) {
   await launcher(page).tap();
   await expect.poll(() => page.evaluate(() => window.__rxPicker.mode)).toBe('pick');
-  const saved = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/_rx/pick'));
   await el.tap();
+  const card = page.getByRole('dialog', { name: 'Picked element' });
+  await expect(card).toBeVisible();
+  expect(await page.evaluate(() => window.__rxPicker.mode)).toBe('pick'); // a tap alone copies nothing
+  if (between) await between();
+  const saved = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/_rx/pick'));
+  await card.getByRole('button', { name: 'Select element' }).tap();
   expect((await saved).status()).toBe(200);
+  await expect(card).toBeHidden();
   await expect(page.locator('#rx-picker .toast')).toContainText('Copied');
   await expect.poll(() => page.evaluate(() => window.__rxPicker.mode)).toBe('browse');
   const code = await page.evaluate(() => navigator.clipboard.readText());
@@ -66,7 +76,7 @@ async function pick(page, el) {
   return code;
 }
 
-test('pick a button inside a modal on a phone: its code is copied and the picker closes', async () => {
+test('pick a button inside a modal on a phone, step bigger and smaller, then Select copies its code and closes', async () => {
   const page = await owner.ctx.newPage();
   await openPreview(page);
   await expect(page.getByRole('heading', { name: 'Blue Mug' })).toBeVisible();
@@ -78,7 +88,17 @@ test('pick a button inside a modal on a phone: its code is copied and the picker
 
   // The launcher follows the modal; a tap in Pick mode picks without pressing the button.
   await expect(page.locator('#rv #rx-picker')).toBeAttached();
-  const code = await pick(page, page.locator('#send'));
+  const code = await pick(page, page.locator('#send'), async () => {
+    await expect.poll(() => selectedId(page)).toBe('send');
+    await expect(page.locator('#rx-picker .ttl')).toHaveText('Button "Send review"');
+    // Bigger is the dialog; smaller is its first child, the heading; tapping the button selects it again.
+    await page.getByRole('button', { name: 'Select the bigger area' }).tap();
+    await expect.poll(() => selectedId(page)).toBe('rv');
+    await page.getByRole('button', { name: 'Select a smaller part' }).tap();
+    await expect.poll(() => selectedId(page)).toBe('H2');
+    await page.locator('#send').tap();
+    await expect.poll(() => selectedId(page)).toBe('send');
+  });
   await expect(page.locator('#rv')).toHaveJSProperty('open', true);
 
   // The assistant finds the element from the code alone.
