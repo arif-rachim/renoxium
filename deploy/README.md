@@ -98,9 +98,10 @@ sudo cloudflared service install
 
 ## Automatic deploys from CI
 
-`.github/workflows/ci.yml` runs `gofmt`, `go vet`, the Go tests and the
-end-to-end suite on every push and pull request. On `main`, when they pass, it
-builds the linux/amd64 binary and publishes it as the pre-release
+`.github/workflows/ci.yml` checks on every push and pull request only that the
+code compiles (`gofmt`, `go vet`, `go build`). The Go tests and the end-to-end
+suite run only when started by hand (Actions, CI, Run workflow). On `main`,
+when the compile check passes, it builds the linux/amd64 binary and publishes it as the pre-release
 `build-<first 12 characters of the commit>`, with a SHA-256 checksum and the
 signed build provenance as `renoxium-linux-amd64.sigstore.json`. The 30 newest
 builds are kept. The workflow's actions are pinned to commit SHAs.
@@ -118,8 +119,9 @@ On the server, `renoxium-deploy.timer` runs `deploy.sh` (installed as
 4. backs up, installs the binary and restarts;
 5. rolls back if `/healthz` does not answer within 30 s.
 
-Nothing is compiled or tested on the server. A commit whose tests fail never
-gets a binary, so it is never deployed. A binary that fails a check or the
+Nothing is compiled or tested on the server. A commit that does not compile
+never gets a binary, so it is never deployed. The tests do not gate a deploy:
+run them by hand before merging a risky change. A binary that fails a check or the
 health check is not retried: the next commit is.
 
 **The service unit is not installed automatically.** The script runs as root,
@@ -156,7 +158,7 @@ Three settings only the repository's admin can make:
   reviewer, and allow only the `main` branch. Every build the server would
   install then waits for your approval in the Actions tab.
 - **Settings, Branches**: protect `main` (require a pull request and the
-  `Go tests` and `End-to-end` checks), so a stolen token or a careless agent
+  `Compile` check), so a stolen token or a careless agent
   cannot push straight to production.
 - **Settings, General, Releases**: turn on immutable releases, so a published
   build cannot be replaced.
