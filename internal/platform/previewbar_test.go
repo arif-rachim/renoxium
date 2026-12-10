@@ -116,7 +116,7 @@ func TestMarkedPageFallsBackWhenTooLarge(t *testing.T) {
 	}
 }
 
-const pickerTag = `<script src="/_rx/picker.js" defer></script>`
+const pickerTag = `<script src="/_rx/picker.js?v=`
 
 func TestPickerScriptInjectedOnlyForOwnerPreview(t *testing.T) {
 	p := newPlatform(t)
@@ -176,7 +176,7 @@ func TestPickerScriptServed(t *testing.T) {
 		t.Fatal(err)
 	}
 	r := pickGet(p, "psapp--preview.renoxium.test", "/_rx/picker.js", false)
-	if r.status != 200 || r.header.Get("Content-Type") != "text/javascript; charset=utf-8" || r.header.Get("Cache-Control") != "no-cache" || !strings.Contains(r.body, "rx-picker") {
+	if r.status != 200 || r.header.Get("Content-Type") != "text/javascript; charset=utf-8" || r.header.Get("Cache-Control") != "no-store" || !strings.Contains(r.body, "rx-picker") {
 		t.Fatalf("preview: %d %v", r.status, r.header)
 	}
 	if l := pickGet(p, "psapp.renoxium.test", "/_rx/picker.js", false); strings.Contains(l.body, "rx-picker") {
