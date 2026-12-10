@@ -153,12 +153,12 @@ func TestGetPickExpired(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	old := time.Now().UTC().Add(-31 * 24 * time.Hour).Format("2006-01-02T15:04:05.000000Z")
+	old := time.Now().UTC().Add(-61 * time.Minute).Format("2006-01-02T15:04:05.000000Z")
 	if _, err := db.Exec(`UPDATE picks SET created_at = ? WHERE code = ?`, old, code); err != nil {
 		t.Fatal(err)
 	}
 	_, errText := w.call(t, "get_pick", map[string]any{"code": code})
-	if errText != "This pick is older than 30 days and was deleted. Pick the element again." {
+	if errText != "This pick is older than 1 hour and was deleted. Pick the element again." {
 		t.Fatalf("expired: %q", errText)
 	}
 }
@@ -167,7 +167,7 @@ func TestGetRecentPicksEmptyHint(t *testing.T) {
 	w := newPickWorld(t)
 	got, errText := w.call(t, "get_recent_picks", map[string]any{"app": "mine"})
 	picks, ok := got["picks"].([]any)
-	if errText != "" || !ok || len(picks) != 0 || !strings.HasPrefix(got["hint"].(string), "No element picked on this app in the last 24 hours.") {
+	if errText != "" || !ok || len(picks) != 0 || !strings.HasPrefix(got["hint"].(string), "No element picked on this app in the last hour.") {
 		t.Fatalf("empty: %q %v", errText, got)
 	}
 	w.savePick(t, "mine")

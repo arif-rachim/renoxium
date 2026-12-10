@@ -47,8 +47,8 @@ How to work:
 4. Changing an app: read the reference once and the definition in parts (get_app_outline, get_app_parts); change it
    with edit_app or patch_app. Data the owner wants live (services, staff, prices, photos) goes in seed rows, not
    change_preview_row. Photos come only from the owner (upload_file), not from the web.
-   Pasted code with data-rx="<template>:<line>:<column>" is at that place: edit it there; text not
-   in the template is from seed rows. A renoxium.com/pick/ link: get_pick.
+   A pasted 8-character pick code (M4ZU5MPZ) or renoxium.com/pick/ link: get_pick, then edit
+   the template at its line and column; text not in it is from seed rows.
    Renoxium has no public docs on the web: the reference is get_example's. Its reference_parts realtime,
    uploads, emails and data-types (form bodies: req.form, req.body) cover those features.
 5. Changes reach only the private preview: show the user its preview_url. Test as a visitor would (submit_form with
@@ -139,10 +139,9 @@ Pages and links (details of templates):
 - Number inputs: step and min must fit together (min="1" step="1000" rejects 1050000); use step="any" or min="0" for free amounts.
 - Years and ids are shown as they are, never through a thousands formatter (2028, not 2,028). A value that does not exist yet
   is shown as such ("no sales yet"), not as a made-up sentinel such as 999 days.
-- Picked elements (owner): on the preview the owner taps 🎯 Pick, taps an element and copies its code. The element keeps
-  data-rx="<template>:<line>:<column>" (1-based, the column of its "<"; data-rx-inside when the page's script drew it):
-  read that template with get_app_parts and change the element there. Text not in the template comes from seed rows.
-  A renoxium.com/pick/CODE link (older picker) is read with get_pick.
+- Picked elements (owner): on the preview the owner taps 🎯 Pick and taps an element; its 8-character code is copied and
+  kept 1 hour. get_pick gives the template, line and column (1-based, of its "<"), the page and the rows it shows; change
+  the element there with get_app_parts. Text not in the template comes from seed rows. Expired: ask to pick again.
 
 Dates and times in scripts:
 - Stored values: created_at is UTC text "YYYY-MM-DD HH:MM:SS"; new Date().toISOString() gives "2026-12-04T23:47:51.511Z"; a datetime column
@@ -1111,7 +1110,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		Code string `json:"code" jsonschema:"the pick's code, or the link the owner pasted (https://renoxium.com/pick/CODE)"`
 	}
 	addTool(s, &mcp.Tool{Name: "get_pick", Title: toolAnnotations["get_pick"].Title, Annotations: toolAnnotations["get_pick"],
-		Description: "Read an element the owner picked on their preview (they paste a link https://renoxium.com/pick/CODE, or the bare code): page, route, template and line with a source excerpt, the exact start tag to use as old_text in edit_app, data rows the text comes from (change those with seed rows, not the template), the screen state it was in and how to reach it, and the owner's note. Reads only."},
+		Description: "Read an element the owner picked on their preview (they paste its 8-character code, e.g. M4ZU5MPZ, or a link https://renoxium.com/pick/CODE; kept 1 hour): page, route, template, line and column with a source excerpt, the exact start tag to use as old_text in edit_app, data rows the text comes from (change those with seed rows, not the template), the screen state it was in and how to reach it, and the owner's note. Reads only."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in pickIn) (*mcp.CallToolResult, platform.PickResolved, error) {
 			pk, err := p.GetPick(pickCode(in.Code))
 			if errors.Is(err, platform.ErrPickExpired) {
@@ -1161,7 +1160,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 				out.Picks = append(out.Picks, r)
 			}
 			if len(out.Picks) == 0 {
-				out.Hint = "No element picked on this app in the last 24 hours. Ask the owner to tap 🎯 on the preview and pick it."
+				out.Hint = "No element picked on this app in the last hour. Ask the owner to tap 🎯 on the preview and pick it."
 			}
 			return nil, out, nil
 		})
@@ -1171,13 +1170,13 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 
 // recentPicks is get_recent_picks' answer.
 type recentPicks struct {
-	Picks []platform.PickResolved `json:"picks" jsonschema:"the picks of the last 24 hours, newest first"`
+	Picks []platform.PickResolved `json:"picks" jsonschema:"the picks of the last hour, newest first"`
 	Hint  string                  `json:"hint,omitempty"`
 }
 
 var (
 	errNoPick      = errors.New("No pick with this code in your Renoxium account. Check that the assistant is connected to the same Renoxium account as the browser you picked in.")
-	errPickExpired = errors.New("This pick is older than 30 days and was deleted. Pick the element again.")
+	errPickExpired = errors.New("This pick is older than 1 hour and was deleted. Pick the element again.")
 )
 
 // pickCode takes the code from what the owner pasted: a link such as

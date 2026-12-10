@@ -302,10 +302,10 @@ func TestPickPage(t *testing.T) {
 
 	// An old pick is gone.
 	old := save("/old")
-	if err := e.p.AgePick(old.Code, 31*24*time.Hour); err != nil {
+	if err := e.p.AgePick(old.Code, 61*time.Minute); err != nil {
 		t.Fatal(err)
 	}
-	if code, page, _ := get(alice, "/pick/"+old.Code); code != 410 || !strings.Contains(page, "older than 30 days") {
+	if code, page, _ := get(alice, "/pick/"+old.Code); code != 410 || !strings.Contains(page, "older than 1 hour") {
 		t.Fatalf("expired: %d %s", code, page)
 	}
 }

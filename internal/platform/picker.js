@@ -1,10 +1,10 @@
 /* Renoxium element picker, served on the owner's preview pages only.
  *
- * Browse mode leaves the page alone (taps open pages, modals, drawers).
- * Pick mode turns a one-finger tap into a selection with a highlight and
- * parent/child navigation, while scrolling and pinch zoom keep working. A small card then copies the
- * element's code, marked with its place in the template, for the owner to
- * paste in ChatGPT or Claude.
+ * Browse mode leaves the page alone (taps open pages, modals, drawers) and
+ * keeps a short trail of what was tapped. In Pick mode a one-finger tap on
+ * an element copies a short pick code (e.g. M4ZU5MPZ) and closes the
+ * picker; the owner pastes the code in ChatGPT or Claude, whose Renoxium
+ * tools read the pick (get_pick). Scrolling and pinch zoom keep working.
  *
  * Everything lives in one IIFE, and a failure here must never break the page,
  * so the whole body is wrapped in try/catch. */
@@ -13,6 +13,8 @@
     "use strict";
     if (window.__rxPicker || window !== window.top) return; // once, and never inside a frame
 
+    var TRAIL_KEY = "rx_pick_trail";
+    var TRAIL_MAX = 5;
     var TAP_MOVE = 10; // px a finger may drift and still be a tap
     var TAP_TIME = 500; // ms a tap may last
     var BLUE = "#2563eb";
@@ -33,49 +35,27 @@
     root.innerHTML =
       "<style>" +
       "*{box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}" +
-      "button,input{font:inherit;color:inherit;margin:0}" +
-      "button{cursor:pointer}" +
+      "button{font:inherit;color:inherit;margin:0;cursor:pointer}" +
       ".launcher{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));" +
       "height:44px;padding:0 16px;border-radius:999px;border:0;background:#13203a;color:#fff;font-size:14px;font-weight:600;" +
       "box-shadow:0 2px 10px rgba(0,0,0,.3)}" +
       ".launcher.on{background:" + BLUE + "}" +
+      "@media (min-width:700px){.launcher{height:40px;font-size:13px}}" +
       ".banner{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100vw - 24px);" +
       "padding:8px 14px;border-radius:999px;background:#13203a;color:#fff;font-size:13px;text-align:center;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}" +
       ".box{position:fixed;border:2px solid " + BLUE + ";border-radius:4px;background:rgba(37,99,235,.08);pointer-events:none}" +
-      // The card: a small panel. On a phone it spans the width above the
-      // launcher (or at the top when the element is low on the screen); on a
-      // wider screen it is a 340px card in the corner.
-      ".card{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));max-height:60vh;overflow:auto;" +
-      "padding:12px;border-radius:14px;background:#fff;color:#13203a;border:1px solid #e2e8f0;box-shadow:0 8px 30px rgba(15,23,42,.25)}" +
-      ".card.top{bottom:auto;top:calc(10px + env(safe-area-inset-top))}" +
-      "@media (min-width:700px){.card{left:auto;right:16px;width:340px}.note{font-size:14px;height:36px}.launcher{height:40px;font-size:13px}}" +
-      ".head{display:flex;align-items:center;gap:6px}" +
-      ".ttl{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-      ".ib{flex:none;width:32px;height:32px;padding:0;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;color:#334155;font-size:15px;line-height:30px}" +
-      ".ib:disabled{opacity:.35}" +
-      ".sub{margin:2px 0 10px;font-size:12px;color:#64748b;word-break:break-all}" +
-      ".copy{display:block;width:100%;height:44px;border:0;border-radius:10px;background:" + BLUE + ";color:#fff;font-weight:600}" +
-      ".st{margin-top:8px;font-size:12px;color:#475569}" +
-      ".st.err{color:#b91c1c}" +
-      ".manual{display:block;width:100%;margin-top:8px;padding:8px;border:1px solid #cbd5e1;border-radius:10px;font:12px/1.4 ui-monospace,monospace;color:#13203a;resize:none}" +
+      ".toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);" +
+      "padding:10px 16px;border-radius:12px;background:#13203a;color:#fff;font-size:14px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}" +
+      ".toast.err{background:#991b1b}" +
+      ".toast b{font-family:ui-monospace,monospace;letter-spacing:.05em;-webkit-user-select:all;user-select:all}" +
       "[hidden]{display:none!important}" +
       "</style>" +
       '<div class="banner" hidden></div>' +
       '<div class="box" hidden></div>' +
-      '<div class="card" role="dialog" aria-label="Picked element" hidden>' +
-      '<div class="head"><span class="ttl"></span>' +
-      '<button type="button" class="ib" data-a="parent" aria-label="Select the bigger area" title="Select the bigger area">↑</button>' +
-      '<button type="button" class="ib" data-a="child" aria-label="Select a smaller part" title="Select a smaller part">↓</button>' +
-      '<button type="button" class="ib" data-s="close" aria-label="Close" title="Close">✕</button></div>' +
-      '<div class="sub"></div>' +
-      '<button type="button" class="copy" data-s="copy">Copy</button>' +
-      '<div class="st" role="status">Paste it in ChatGPT or Claude and say what to change.</div>' +
-      '<textarea class="manual" rows="6" readonly aria-label="The text to copy" hidden></textarea>' +
-      '</div>' +
+      '<div class="toast" role="status" hidden></div>' +
       '<button type="button" class="launcher" aria-label="Pick an element">🎯 Pick</button>';
     var $ = function (s) { return root.querySelector(s); };
-    var launcher = $(".launcher"), banner = $(".banner"), box = $(".box");
-    var panel = $(".card");
+    var launcher = $(".launcher"), banner = $(".banner"), box = $(".box"), toast = $(".toast");
 
     // Keep taps on the picker away from the page's own handlers (a modal
     // that closes on an outside click would otherwise close).
@@ -114,6 +94,20 @@
     }
     function trim(s, n) { return String(s || "").replace(/\s+/g, " ").trim().slice(0, n); }
     function realTarget(el) { return el && el.nodeType === 1 && el !== host ? (el === document.documentElement ? document.body : el) : null; }
+
+    // ---- Browse mode: remember where the owner went ------------------------
+    function onBrowseClick(e) {
+      if (inPicker(e)) return;
+      try {
+        var t = e.target, trail = JSON.parse(sessionStorage.getItem(TRAIL_KEY) || "[]");
+        trail.push({
+          url: location.pathname + location.search + location.hash,
+          src: srcOf(t),
+          text: trim(t && t.innerText, 60)
+        });
+        sessionStorage.setItem(TRAIL_KEY, JSON.stringify(trail.slice(-TRAIL_MAX)));
+      } catch (err) { /* storage full or blocked: the trail is optional */ }
+    }
 
     // ---- Pick mode: a one-finger tap selects, everything else is left alone
     var down = null; // the pointer that may become a tap
@@ -200,7 +194,6 @@
       if (!selected || !selected.isConnected) {
         if (selected) { selected = null; }
         box.hidden = true;
-        panel.hidden = true;
         banner.hidden = mode !== "pick";
         return;
       }
@@ -210,107 +203,129 @@
       box.style.top = r.top + "px";
       box.style.width = Math.max(r.width, 2) + "px";
       box.style.height = Math.max(r.height, 2) + "px";
-      panel.hidden = false;
-      // Dock away from the element: top when it sits in the lower half.
-      panel.className = r.top + r.height / 2 > innerHeight * 0.5 ? "card top" : "card";
-      $('[data-a="parent"]').disabled = !parentOf();
-      $('[data-a="child"]').disabled = !childOf();
       banner.hidden = true;
     }
 
-    function parentOf() {
-      var p = selected && selected.parentElement;
-      return p && selected !== document.body && p !== document.documentElement ? p : null;
+    // ---- picking: copy a short code, save the pick, close ----------------
+    // The code is made here so it can be copied inside the tap itself:
+    // iPhone Safari refuses the clipboard after waiting for a request. The
+    // pick is then saved under that code.
+    var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    var toastTimer = 0;
+    var lastCode = "";
+    function newCode() {
+      var b = new Uint8Array(8), out = "";
+      crypto.getRandomValues(b);
+      for (var i = 0; i < b.length; i++) out += CODE_CHARS[b[i] % CODE_CHARS.length];
+      return out;
     }
-    function childOf() { return selected && selected.firstElementChild; }
-    // ---- the card: copy a reference to the element's source ----------------
-    // Nothing is saved and no link is made: the copied code carries its own
-    // place in the template, which the Renoxium tools can read.
-    var ttl = $(".ttl"), sub = $(".sub"), st = $(".st"), manual = $(".manual");
-    var HINT = "Paste it in ChatGPT or Claude and say what to change.";
-    var stTimer = 0;
-
-    // A name a person recognises: "Button "Explore subjects"", "Image", "Section".
-    var KINDS = { a: "Link", button: "Button", img: "Image", h1: "Heading", h2: "Heading", h3: "Heading", h4: "Heading",
-      p: "Text", span: "Text", li: "List item", ul: "List", ol: "List", nav: "Menu", header: "Header", footer: "Footer",
-      section: "Section", form: "Form", input: "Field", select: "Field", textarea: "Field", label: "Label", table: "Table",
-      dialog: "Dialog", video: "Video", iframe: "Embed", svg: "Icon", main: "Page content", article: "Card" };
-    function labelOf(el) {
-      var kind = KINDS[el.tagName.toLowerCase()] || "Block";
-      var t = trim(el.getAttribute("aria-label") || el.getAttribute("alt") || el.innerText, 40);
-      return t ? kind + ' "' + t + '"' : kind;
+    function showToast(html, err, ms) {
+      clearTimeout(toastTimer);
+      toast.innerHTML = html;
+      toast.className = err ? "toast err" : "toast";
+      toast.hidden = false;
+      toastTimer = setTimeout(function () { toast.hidden = true; }, ms || 4000);
     }
 
-    // "home:12:34" → "template "home", line 12, column 34".
-    function place(src) {
-      var m = /^(.*?):(\d+)(?::(\d+))?$/.exec(src || "");
-      if (!m) return "";
-      return 'template "' + m[1] + '", line ' + m[2] + (m[3] ? ", column " + m[3] : "");
+    function nodeOf(n) {
+      var label = n.getAttribute("aria-label") || n.getAttribute("alt") || trim(n.innerText, 80);
+      return { src: n.getAttribute("data-rx") || "", tag: n.tagName.toLowerCase(), label: label };
     }
-
-    // The text that is copied: the element's own code, as the page has it.
-    // Only the element itself keeps its data-rx="<template>:<line>:<column>"
-    // mark, which tells the assistant where that code is in the template.
-    var MAX_CODE = 3000;
-    function reference(el) {
-      var c = el.cloneNode(true);
-      c.querySelectorAll("[data-rx]").forEach(function (n) { n.removeAttribute("data-rx"); });
-      if (!c.hasAttribute("data-rx")) {
-        var near = el.parentElement && el.parentElement.closest("[data-rx]");
-        // Drawn by the page's script: point at the template element around it.
-        if (near) c.setAttribute("data-rx-inside", near.getAttribute("data-rx"));
+    function overlayOf(el) {
+      for (var n = el.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+        var hit = false;
+        try {
+          hit = n.matches("dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]");
+          if (!hit) { try { hit = n.matches(":popover-open"); } catch (e) { /* old browser */ } }
+          if (!hit) { var pos = getComputedStyle(n).position; hit = pos === "fixed" || pos === "sticky"; }
+        } catch (e) { hit = false; }
+        if (!hit) continue;
+        var o = nodeOf(n);
+        var h = n.querySelector("h1,h2,h3");
+        o.label = n.getAttribute("aria-label") || (h && trim(h.innerText, 80)) || trim(n.innerText, 80);
+        return o;
       }
-      var code = c.outerHTML;
-      if (code.length > MAX_CODE) {
-        // A large block: its start tag, its text and its end tag are enough to find it.
-        var open = code.slice(0, code.indexOf(">") + 1);
-        code = open + "\n  " + trim(el.innerText, 300) + " …\n</" + el.tagName.toLowerCase() + ">";
+      return null;
+    }
+    function buildPick(el) {
+      var own = el.getAttribute("data-rx") || "";
+      var near = own ? null : el.parentElement && el.parentElement.closest("[data-rx]");
+      var r = el.getBoundingClientRect();
+      var path = [];
+      for (var n = el.parentElement; n && path.length < 6; n = n.parentElement) path.push(nodeOf(n));
+      var details = [];
+      for (var d = el.parentElement; d && details.length < 5; d = d.parentElement) {
+        if (d.tagName === "DETAILS" && d.open) {
+          var sm = d.querySelector(":scope > summary");
+          var dn = nodeOf(d);
+          dn.label = sm ? trim(sm.innerText, 80) : dn.label;
+          details.push(dn);
+        }
       }
-      return code;
+      var expanded = [];
+      document.querySelectorAll('[aria-expanded="true"]').forEach(function (n) {
+        if (expanded.length < 5 && !host.contains(n)) expanded.push(nodeOf(n));
+      });
+      var trail = [];
+      try { trail = JSON.parse(sessionStorage.getItem(TRAIL_KEY) || "[]"); } catch (e) { /* no trail */ }
+      var state = { details: details, expanded: expanded, scroll_y: Math.round(window.scrollY) };
+      var ov = overlayOf(el);
+      if (ov) state.overlay = ov;
+      return {
+        url: location.pathname + location.search + location.hash,
+        viewport: [innerWidth, innerHeight, window.devicePixelRatio || 1],
+        element: {
+          src: own,
+          nearest_src: near ? near.getAttribute("data-rx") : "",
+          tag: el.tagName.toLowerCase(),
+          text: String(el.innerText || "").trim().slice(0, 200),
+          html: el.outerHTML.replace(/ data-rx="[^"]*"/g, "").slice(0, 2000),
+          path: path,
+          rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]
+        },
+        state: state,
+        trail: trail,
+        note: ""
+      };
     }
 
-    function showManual(t) {
-      status("Could not copy automatically: press and hold the text below to copy it.", true);
-      manual.value = t;
-      manual.hidden = false;
-      manual.focus();
-      manual.select();
+    function pickAndCopy(el) {
+      var code = newCode(), copied = false;
+      lastCode = code;
+      try {
+        var p = navigator.clipboard && navigator.clipboard.writeText(code);
+        copied = !!p;
+        if (p) p.then(null, function () { copyFailed(code); });
+      } catch (e) { copied = false; }
+      var body = buildPick(el);
+      body.code = code;
+      // Show which element it was for a moment, then close the picker.
+      setTimeout(function () { setMode("browse"); }, 600);
+      if (copied) showToast("Copied <b>" + code + "</b>. Paste it in ChatGPT or Claude and say what to change.", false, 6000);
+      else copyFailed(code);
+      fetch("/_rx/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (res) {
+          if (res.status === 429) return saveFailed("Too many picks in a minute. Wait a moment and pick again.");
+          if (res.status === 403) return saveFailed("This preview session expired. Open the preview again from your Renoxium dashboard.");
+          if (!res.ok) return saveFailed("The pick was not saved (HTTP " + res.status + "). Pick again.");
+          return res.json().then(function (j) {
+            if (j && j.code && j.code !== code) {
+              lastCode = j.code;
+              showToast("Use the code <b>" + j.code + "</b> instead: copy it from here.", true, 15000);
+            }
+            try { sessionStorage.removeItem(TRAIL_KEY); } catch (e) { /* storage blocked */ }
+          });
+        })
+        .catch(function () { saveFailed("No connection: the pick was not saved. Pick again."); });
     }
-    function status(t, err) {
-      clearTimeout(stTimer);
-      st.className = err ? "st err" : "st";
-      st.textContent = t;
+    function copyFailed(code) {
+      showToast("Copy this code: <b>" + code + "</b>", false, 15000);
     }
-    onSelect.push(function (el) {
-      status(HINT);
-      manual.hidden = true;
-      if (!el) return;
-      ttl.textContent = labelOf(el);
-      var s = el.getAttribute("data-rx");
-      sub.textContent = s ? place(s).replace(/^t/, "T") : "Drawn by the page's script";
-    });
-
-    var lastCopy = "";
-    function onCopy() {
-      if (!selected) return;
-      var t = reference(selected), p;
-      lastCopy = t;
-      // In the tap itself: iPhone Safari refuses the clipboard after a wait.
-      try { p = navigator.clipboard && navigator.clipboard.writeText(t); } catch (e) { p = null; }
-      if (!p) { showManual(t); return; }
-      p.then(function () {
-        manual.hidden = true;
-        status("Copied. Now paste it in ChatGPT or Claude and say what to change.");
-        stTimer = setTimeout(function () { status(HINT); }, 5000);
-      }, function () { showManual(t); });
+    function saveFailed(t) {
+      lastCode = "";
+      showToast(t, true, 8000);
     }
-    panel.addEventListener("click", function (e) {
-      var t = e.target, a = t && t.getAttribute && (t.getAttribute("data-s") || t.getAttribute("data-a"));
-      if (a === "copy") onCopy();
-      else if (a === "close") select(null);
-      else if (a === "parent") { var p = parentOf(); if (p) select(p); }
-      else if (a === "child") { var c = childOf(); if (c) select(c); }
-    });
+    onSelect.push(function (el) { if (el && mode === "pick") pickAndCopy(el); });
 
     // ---- mode switching (never reloads or navigates) -----------------------
     var saved = null; // the page's own user-select values, restored on leaving
@@ -320,6 +335,7 @@
       if (next === mode) return;
       var root_ = document.documentElement;
       if (next === "pick") {
+        window.removeEventListener("click", onBrowseClick, { capture: true });
         saved = [root_.style.getPropertyValue("-webkit-user-select"), root_.style.getPropertyValue("user-select"), root_.style.getPropertyValue("-webkit-touch-callout")];
         root_.style.setProperty("-webkit-user-select", "none");
         root_.style.setProperty("user-select", "none");
@@ -346,15 +362,18 @@
         launcher.className = "launcher";
         mode = next;
         select(null);
+        window.addEventListener("click", onBrowseClick, { capture: true, passive: true });
         onMode.slice().forEach(function (fn) { try { fn(mode); } catch (e) { console.error("rx-picker", e); } });
         return;
       }
       mode = next;
+      window.removeEventListener("click", onBrowseClick, { capture: true });
       onMode.slice().forEach(function (fn) { try { fn(mode); } catch (e) { console.error("rx-picker", e); } });
     }
     launcher.addEventListener("click", function () { setMode(mode === "pick" ? "browse" : "pick"); });
 
     // ---- start ---------------------------------------------------------------
+    window.addEventListener("click", onBrowseClick, { capture: true, passive: true });
     window.addEventListener("scroll", draw, true);
     window.addEventListener("resize", draw);
     if (window.visualViewport) {
@@ -378,7 +397,7 @@
       value: Object.freeze(Object.defineProperties({}, {
         mode: { get: function () { return mode; }, enumerable: true },
         selected: { get: function () { return selected; }, enumerable: true },
-        copied: { get: function () { return lastCopy; }, enumerable: true }
+        code: { get: function () { return lastCode; }, enumerable: true }
       }))
     });
   } catch (e) {

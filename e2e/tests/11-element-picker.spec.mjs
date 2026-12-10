@@ -1,6 +1,6 @@
 // The element picker on a phone: an owner opens the preview from the dashboard,
-// reaches a modal by tapping, picks a button inside it and copies its code,
-// marked with the template, line and column it comes from.
+// reaches a modal by tapping, picks a button inside it, and its short code is
+// copied at once. The assistant reads the code with get_pick.
 import { test, expect } from '@playwright/test';
 import { RENOXIUM } from '../env.mjs';
 import { person, signUp, email, unique, connectAgent, builder } from '../lib.mjs';
@@ -51,19 +51,23 @@ async function openPreview(page, path = '/products/1') {
   await expect(page.locator('#rx-picker')).toBeAttached();
 }
 const launcher = (page) => page.getByRole('button', { name: 'Pick an element' });
-const selectedId = (page) => page.evaluate(() => window.__rxPicker.selected && (window.__rxPicker.selected.id || window.__rxPicker.selected.tagName));
-async function copy(page) {
-  await page.getByRole('button', { name: 'Copy', exact: true }).tap();
-  await expect(page.locator('.st')).toContainText('Copied');
-  return page.evaluate(() => navigator.clipboard.readText());
+// pick taps el in Pick mode and returns the copied code once the picker is back in browse mode.
+async function pick(page, el) {
+  await launcher(page).tap();
+  await expect.poll(() => page.evaluate(() => window.__rxPicker.mode)).toBe('pick');
+  const saved = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/_rx/pick'));
+  await el.tap();
+  expect((await saved).status()).toBe(200);
+  await expect(page.locator('#rx-picker .toast')).toContainText('Copied');
+  await expect.poll(() => page.evaluate(() => window.__rxPicker.mode)).toBe('browse');
+  const code = await page.evaluate(() => navigator.clipboard.readText());
+  expect(code).toMatch(/^[A-Z2-9]{8}$/);
+  expect(await page.evaluate(() => window.__rxPicker.code)).toBe(code);
+  return code;
 }
-// at returns the template source from a 1-based line and column.
-const at = (src, line, col) => [...src.split('\n')[line - 1]].slice(col - 1).join('');
 
-test('pick a button inside a modal on a phone and copy its code', async () => {
+test('pick a button inside a modal on a phone: its code is copied and the picker closes', async () => {
   const page = await owner.ctx.newPage();
-  const saves = [];
-  page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/_rx/pick')) saves.push(r.url()); });
   await openPreview(page);
   await expect(page.getByRole('heading', { name: 'Blue Mug' })).toBeVisible();
 
@@ -72,41 +76,33 @@ test('pick a button inside a modal on a phone and copy its code', async () => {
   await page.getByRole('button', { name: 'Reviews' }).tap();
   await expect(page.locator('#rv')).toHaveJSProperty('open', true);
 
-  // The launcher follows the modal; Pick mode selects without pressing the button.
+  // The launcher follows the modal; a tap in Pick mode picks without pressing the button.
   await expect(page.locator('#rv #rx-picker')).toBeAttached();
-  await launcher(page).tap();
-  await expect.poll(() => page.evaluate(() => window.__rxPicker.mode)).toBe('pick');
-  await page.locator('#send').tap();
-  await expect.poll(() => selectedId(page)).toBe('send');
+  const code = await pick(page, page.locator('#send'));
   await expect(page.locator('#rv')).toHaveJSProperty('open', true);
 
-  // Bigger is the dialog; smaller is its first child, the heading; tapping the button selects it again.
-  await page.getByRole('button', { name: 'Select the bigger area' }).tap();
-  await expect.poll(() => selectedId(page)).toBe('rv');
-  await page.getByRole('button', { name: 'Select a smaller part' }).tap();
-  await expect.poll(() => selectedId(page)).toBe('H2');
-  await page.locator('#send').tap();
-  await expect.poll(() => selectedId(page)).toBe('send');
-  await expect(page.locator('.ttl')).toHaveText('Button "Send review"');
-
-  // The copied text is the element's code, marked with its place in the template.
-  const clip = await copy(page);
-  expect(clip).toBe(`<button data-rx="product:${SEND_LINE}:1" id="send">Send review</button>`);
-
-  // The mark is where the assistant finds the element.
-  const parts = await agent.call('get_app_parts', { app, paths: ['templates.product'] });
-  const template = parts.parts['templates.product'];
-  expect(at(template, SEND_LINE, 1).startsWith('<button id="send">')).toBe(true);
+  // The assistant finds the element from the code alone.
+  const got = await agent.call('get_pick', { code });
+  expect(got.template).toBe('product');
+  expect(got.line).toBe(SEND_LINE);
+  expect(got.column).toBe(1);
+  expect(got.start_tag).toBe('<button id="send">');
+  expect(got.route).toBe('/products/:id');
+  expect(JSON.stringify(got.state.overlay)).toContain('Write a review');
+  expect(JSON.stringify(got.trail)).toContain('Reviews');
 
   // Text from a data row: the heading inside {{range}} is on line 4, after the action.
   await page.evaluate(() => document.getElementById('rv').close());
-  await page.getByRole('heading', { name: 'Blue Mug' }).tap();
-  await expect.poll(() => selectedId(page)).toBe('H1');
-  const clip2 = await copy(page);
-  expect(clip2).toBe('<h1 data-rx="product:4:20">Blue Mug</h1>');
-  expect(at(template, 4, 20).startsWith('<h1>')).toBe(true);
+  const code2 = await pick(page, page.getByRole('heading', { name: 'Blue Mug' }));
+  expect(code2).not.toBe(code);
+  const got2 = await agent.call('get_pick', { code: code2 });
+  expect([got2.line, got2.column]).toEqual([4, 20]);
+  expect(got2.text_in_template).toBe(false);
+  expect(JSON.stringify(got2.data_rows)).toContain('products');
 
-  expect(saves).toEqual([]); // nothing is saved: the code is the reference
+  // The code's page shows the pick to its owner.
+  await page.goto(`${RENOXIUM}/pick/${code}`);
+  await expect(page.locator('body')).toContainText('product');
   await page.close();
 });
 
