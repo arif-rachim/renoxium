@@ -143,7 +143,7 @@ func (s *Site) pickPage(w http.ResponseWriter, r *http.Request) {
 	}
 	pk, err := s.platform.GetPick(strings.TrimSuffix(r.PathValue("code"), "/"))
 	if errors.Is(err, platform.ErrPickExpired) {
-		render(w, http.StatusGone, "error", map[string]any{"Signed": true, "Message": "This pick is older than 30 days and was deleted. Pick the element again on the preview."})
+		render(w, http.StatusGone, "error", map[string]any{"Signed": true, "Message": "This pick is older than 1 hour and was deleted. Pick the element again on the preview."})
 		return
 	}
 	isOwner := err == nil && s.isOwnerOf(u, pk.App)

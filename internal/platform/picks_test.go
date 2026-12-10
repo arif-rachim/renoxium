@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -88,7 +89,7 @@ func TestSavePickSetsRouteAndCode(t *testing.T) {
 	if _, err := p.GetPick("ZZZZZZZZ"); !errors.Is(err, platform.ErrPickNotFound) {
 		t.Fatalf("missing: %v", err)
 	}
-	platform.AgePickForTest(t, p, got.Code, 31*24*time.Hour)
+	platform.AgePickForTest(t, p, got.Code, 61*time.Minute)
 	if _, err := p.GetPick(got.Code); !errors.Is(err, platform.ErrPickExpired) {
 		t.Fatalf("expired: %v", err)
 	}
@@ -186,7 +187,7 @@ func TestRecentPicksNewestFirst(t *testing.T) {
 		codes = append(codes, pk.Code)
 	}
 	old, _ := platform.SavePickForTest(t, p, "pk-recent", platform.Pick{URL: "/old"})
-	platform.AgePickForTest(t, p, old.Code, 25*time.Hour)
+	platform.AgePickForTest(t, p, old.Code, 61*time.Minute)
 	got, err := p.RecentPicks("pk-recent", 10)
 	if err != nil || len(got) != 3 || got[0].Code != codes[2] || got[2].Code != codes[0] {
 		t.Fatalf("recent: %v %+v", err, got)
@@ -257,10 +258,10 @@ func TestPicksCappedDeletedAndRenamed(t *testing.T) {
 	if _, err := p.GetPick(first.Code); !errors.Is(err, platform.ErrPickNotFound) {
 		t.Fatalf("oldest kept: %v", err)
 	}
-	// A pick of any app older than 30 days goes with the next save.
+	// A pick of any app older than 1 hour goes with the next save.
 	pickShop(t, p, "pk-other")
 	stale, _ := platform.SavePickForTest(t, p, "pk-other", platform.Pick{URL: "/"})
-	platform.AgePickForTest(t, p, stale.Code, 31*24*time.Hour)
+	platform.AgePickForTest(t, p, stale.Code, 61*time.Minute)
 	platform.SavePickForTest(t, p, "pk-cap", platform.Pick{URL: "/"})
 	if n := platform.PickCountForTest(t, p, "pk-other"); n != 0 {
 		t.Fatalf("stale pick of another app kept: %d", n)
@@ -357,6 +358,15 @@ func TestResolvePickTemplateLine(t *testing.T) {
 	}
 	if !got.TextInTemplate || len(got.DataRows) != 0 {
 		t.Fatalf("text: %+v", got)
+	}
+	// Marks now carry a column too: the template and line read the same.
+	withCol, err := platform.SavePickForTest(t, p, "rp-line", platform.Pick{URL: "/",
+		Element: platform.PickElement{Src: "home:7:3", Tag: "button", Text: "Buy now"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := p.ResolvePick(context.Background(), withCol); err != nil || got.Template != "home" || got.Line != 7 {
+		t.Fatalf("with a column: %v %+v", err, got)
 	}
 	// An element drawn by browser JavaScript points at its nearest marked ancestor.
 	js, _ := platform.SavePickForTest(t, p, "rp-line", platform.Pick{URL: "/",
@@ -500,5 +510,65 @@ func TestResolvePickUsedBy(t *testing.T) {
 	got, err := p.ResolvePick(context.Background(), pk)
 	if err != nil || len(got.UsedBy) != 2 || got.UsedBy[0] != "/" || got.UsedBy[1] != "/about" {
 		t.Fatalf("used by: %v %+v", err, got.UsedBy)
+	}
+}
+
+// Assistants often write a whole template on one line: the column picks the
+// right element there, and the excerpt is cut around it.
+func TestResolvePickColumnOnOneLine(t *testing.T) {
+	p := newPlatform(t)
+	if _, err := p.CreateApp("usr_test", "rp-col"); err != nil {
+		t.Fatal(err)
+	}
+	filler := strings.Repeat("<i>x</i>", 200)
+	home := `<!doctype html><html><body>` + filler + `<button class="a">One</button>` + filler + `<button class="b">Two</button>` + filler + `</body></html>`
+	def := &appdef.App{Templates: map[string]string{"home": home}, Routes: []appdef.Route{{Method: "GET", Path: "/", Template: "home"}}}
+	if res, err := p.ApplyChange(context.Background(), "rp-col", def); err != nil || !res.OK {
+		t.Fatalf("apply: %v %+v", err, res)
+	}
+	col := strings.Index(home, `<button class="b">`) + 1 // the source is ASCII: bytes are characters
+	pk, err := platform.SavePickForTest(t, p, "rp-col", platform.Pick{URL: "/",
+		Element: platform.PickElement{Src: "home:1:" + strconv.Itoa(col), Tag: "button", Text: "Two"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := p.ResolvePick(context.Background(), pk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Line != 1 || got.Column != col || got.StartTag != `<button class="b">` {
+		t.Fatalf("line %d column %d start tag %q", got.Line, got.Column, got.StartTag)
+	}
+	if len(got.Excerpt) > 700 || !strings.Contains(got.Excerpt, `<button class="b">Two`) || !strings.Contains(got.Excerpt, "…") {
+		t.Fatalf("excerpt (%d bytes): %s", len(got.Excerpt), got.Excerpt)
+	}
+}
+
+// The picker makes the code, to copy it in the owner's tap: it is kept when
+// it has the right form and is free, and replaced otherwise.
+func TestSavePickKeepsThePickersCode(t *testing.T) {
+	p := newPlatform(t)
+	pickShop(t, p, "pk-code")
+	save := func(code string) string {
+		t.Helper()
+		got, err := platform.SavePickForTest(t, p, "pk-code", platform.Pick{Code: code, URL: "/", Element: platform.PickElement{Tag: "p"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got.Code
+	}
+	if got := save("m4zu5mpz"); got != "M4ZU5MPZ" {
+		t.Fatalf("picker's code: got %q", got)
+	}
+	if got := save("M4ZU5MPZ"); got == "M4ZU5MPZ" || len(got) != 8 {
+		t.Fatalf("taken code reused: %q", got)
+	}
+	for _, bad := range []string{"SHORT", "M4ZU5MP0", "M4ZU5MPZ1", "M4ZU-MPZ"} {
+		if got := save(bad); got == strings.ToUpper(bad) || len(got) != 8 {
+			t.Fatalf("%q kept as %q", bad, got)
+		}
+	}
+	if _, err := p.GetPick("M4ZU5MPZ"); err != nil {
+		t.Fatal(err)
 	}
 }

@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/arif-rachim/renoxium/internal/appdef"
 )
@@ -88,9 +89,9 @@ var (
 const (
 	// PickKeep is how long a pick can be read; older ones are removed when
 	// the next pick is saved.
-	PickKeep = 30 * 24 * time.Hour
+	PickKeep = time.Hour
 	// PickRecent is how far back RecentPicks looks.
-	PickRecent = 24 * time.Hour
+	PickRecent = time.Hour
 	// PickNoteWindow is how long after saving the owner's note can still be added.
 	PickNoteWindow = time.Hour
 	// MaxPicksPerApp is how many picks an app keeps.
@@ -257,8 +258,19 @@ func (p *Platform) SavePick(st *stage, in Pick) (Pick, error) {
 	}
 	created := time.Now().UTC()
 	out.CreatedAt = created
+	// The picker makes the code itself, to copy it in the owner's tap before
+	// the pick is saved; a code in another form, or one that is taken, is
+	// replaced and the answer tells the picker which one counts.
+	wanted := strings.ToUpper(strings.TrimSpace(in.Code))
+	if !validPickCode(wanted) {
+		wanted = ""
+	}
 	for attempt := 0; ; attempt++ {
-		out.Code = newPickCode()
+		if attempt == 0 && wanted != "" {
+			out.Code = wanted
+		} else {
+			out.Code = newPickCode()
+		}
 		out.Link = p.cfg.SiteURL + "/pick/" + out.Code
 		data, err := json.Marshal(out)
 		if err != nil {
@@ -276,6 +288,19 @@ func (p *Platform) SavePick(st *stage, in Pick) (Pick, error) {
 	}
 	p.prunePicks(st.app)
 	return out, nil
+}
+
+// validPickCode reports whether code is 8 characters of the pick alphabet.
+func validPickCode(code string) bool {
+	if len(code) != 8 {
+		return false
+	}
+	for i := 0; i < len(code); i++ {
+		if !strings.ContainsRune(pickAlphabet, rune(code[i])) {
+			return false
+		}
+	}
+	return true
 }
 
 // newPickCode is 8 characters that are easy to read aloud and type.
@@ -319,7 +344,7 @@ func (p *Platform) SavePickFor(app string, in Pick) (Pick, error) {
 }
 
 // AgePick makes a pick look d older than it is. It lets other packages'
-// tests reach the expiry without waiting 30 days.
+// tests reach the expiry without waiting an hour.
 func (p *Platform) AgePick(code string, d time.Duration) error {
 	var created string
 	if err := p.db.QueryRow(`SELECT created_at FROM picks WHERE code = ?`, code).Scan(&created); err != nil {
@@ -366,7 +391,7 @@ func (p *Platform) GetPick(code string) (Pick, error) {
 	return scanPick(app, created, data)
 }
 
-// RecentPicks lists the picks of app from the last 24 hours, newest first.
+// RecentPicks lists the picks of app from the last hour, newest first.
 func (p *Platform) RecentPicks(app string, limit int) ([]Pick, error) {
 	limit = min(max(limit, 1), 10)
 	rows, err := p.db.Query(`SELECT app, created_at, data FROM picks WHERE app = ? AND created_at >= ?
@@ -497,8 +522,9 @@ func (p *Platform) servePick(w http.ResponseWriter, r *http.Request, st *stage, 
 // change it: where it is in the preview's source and where its text lives.
 type PickResolved struct {
 	Pick
-	Template       string        `json:"template,omitempty"`                                                                                                                                                                                         // name from element.src (or nearest_src)
-	Line           int           `json:"line,omitempty"`                                                                                                                                                                                             // line of the start tag in the current preview source
+	Template       string        `json:"template,omitempty"` // name from element.src (or nearest_src)
+	Line           int           `json:"line,omitempty"`     // line of the start tag in the current preview source
+	Column         int           `json:"column,omitempty" jsonschema:"1-based character column of the start tag on that line; templates written on one line need it"`
 	Excerpt        string        `json:"excerpt,omitempty"`                                                                                                                                                                                          // current preview source, lines line-3..line+8, each prefixed "N: "
 	StartTag       string        `json:"start_tag,omitempty"`                                                                                                                                                                                        // exact source text of the start tag at that line, usable as old_text
 	StartTagUses   int           `json:"start_tag_uses,omitempty"`                                                                                                                                                                                   // how often StartTag occurs in the template
@@ -528,24 +554,46 @@ const (
 	pickDataTimeout  = 2 * time.Second
 )
 
-// splitSrc reads "<name>:<line>", splitting at the last colon.
-func splitSrc(src string) (string, int) {
+// splitSrc reads "<name>:<line>:<column>" (or "<name>:<line>", the form of
+// marks before they had a column; the column is then 0).
+func splitSrc(src string) (name string, line, col int) {
 	i := strings.LastIndex(src, ":")
 	if i <= 0 {
-		return "", 0
+		return "", 0, 0
 	}
 	n, err := strconv.Atoi(src[i+1:])
 	if err != nil || n < 1 {
-		return "", 0
+		return "", 0, 0
 	}
-	return src[:i], n
+	if j := strings.LastIndex(src[:i], ":"); j > 0 {
+		if l, err := strconv.Atoi(src[j+1 : i]); err == nil && l >= 1 {
+			return src[:j], l, n
+		}
+	}
+	return src[:i], n, 0
+}
+
+// colOffset is the byte offset in line of its 1-based character column.
+func colOffset(line string, col int) int {
+	for i := range line {
+		if col <= 1 {
+			return i
+		}
+		col--
+	}
+	return len(line)
+}
+
+// colOf is the 1-based character column that byte offset i of src is at.
+func colOf(src string, i int) int {
+	return utf8.RuneCountInString(src[strings.LastIndexByte(src[:i], '\n')+1:i]) + 1
 }
 
 // startTagAt returns the source text of the first start tag that begins on
-// the given line (1-based). Quoted values and actions may hold a ">", and
+// the given line (1-based), at or after the given column (0: anywhere). Quoted values and actions may hold a ">", and
 // the tag may span lines. tag is the lower-case name to look for; when it is
 // empty any tag counts.
-func startTagAt(src string, line int, tag string) string {
+func startTagAt(src string, line, col int, tag string) string {
 	lines := strings.Split(src, "\n")
 	if line < 1 || line > len(lines) {
 		return ""
@@ -556,7 +604,11 @@ func startTagAt(src string, line int, tag string) string {
 	}
 	text := src[offset:]
 	first := lines[line-1]
-	for i := 0; i < len(first); i++ {
+	from := 0
+	if col > 0 {
+		from = colOffset(first, col)
+	}
+	for i := from; i < len(first); i++ {
 		if first[i] != '<' || i+1 >= len(first) || !isTagLetter(first[i+1]) {
 			continue
 		}
@@ -592,16 +644,47 @@ func startTagAt(src string, line int, tag string) string {
 func isTagLetter(c byte) bool { return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' }
 
 // pickExcerpt shows lines line-3..line+8 of src, each prefixed "N: ".
-func pickExcerpt(src string, line int) string {
+func pickExcerpt(src string, line, col int) string {
 	lines := strings.Split(src, "\n")
 	var b strings.Builder
 	for n := max(line-3, 1); n <= min(line+8, len(lines)); n++ {
 		if b.Len() > 0 {
 			b.WriteByte('\n')
 		}
-		b.WriteString(strconv.Itoa(n) + ": " + strings.TrimRight(lines[n-1], "\r"))
+		b.WriteString(strconv.Itoa(n) + ": " + cutAround(strings.TrimRight(lines[n-1], "\r"), n == line, col))
 	}
 	return b.String()
+}
+
+// pickLineMax is where a long source line is cut in an excerpt: assistants
+// often write a whole template on one line.
+const pickLineMax = 600
+
+// cutAround shortens a long line: the picked line around its column, other
+// lines from their start.
+func cutAround(l string, picked bool, col int) string {
+	if len(l) <= pickLineMax {
+		return l
+	}
+	from := 0
+	if picked && col > 0 {
+		from = max(colOffset(l, col)-pickLineMax/4, 0)
+		for from > 0 && !utf8.RuneStart(l[from]) {
+			from--
+		}
+	}
+	to := min(from+pickLineMax, len(l))
+	for to < len(l) && !utf8.RuneStart(l[to]) {
+		to++
+	}
+	out := l[from:to]
+	if from > 0 {
+		out = "…" + out
+	}
+	if to < len(l) {
+		out += "…"
+	}
+	return out
 }
 
 // lineOf is the 1-based line that byte offset i of src is on.
@@ -640,14 +723,14 @@ func (p *Platform) ResolvePick(ctx context.Context, pk Pick) (PickResolved, erro
 			}
 		}
 	}
-	name, line := splitSrc(src)
+	name, line, col := splitSrc(src)
 	text := strings.TrimSpace(pk.Element.Text)
 	if name == "" {
 		// Nothing points into a template, but the text may still be data.
 		out.DataRows = p.pickDataRows(ctx, pk.App, def, text, "")
 		return out, nil
 	}
-	out.Template, out.Line = name, line
+	out.Template, out.Line, out.Column = name, line, col
 	source, ok := def.Templates[name]
 	if !ok {
 		out.TemplateGone = true
@@ -655,12 +738,12 @@ func (p *Platform) ResolvePick(ctx context.Context, pk Pick) (PickResolved, erro
 		return out, nil
 	}
 	if out.Changed {
-		out.moveLine(p, pk, name, line, tag, source)
+		out.moveLine(p, pk, name, line, col, tag, source)
 	}
 	out.TextInTemplate = text != "" && strings.Contains(source, text)
-	out.Excerpt = pickExcerpt(source, out.Line)
+	out.Excerpt = pickExcerpt(source, out.Line, out.Column)
 	if !out.NotFound {
-		out.StartTag = startTagAt(source, out.Line, tag)
+		out.StartTag = startTagAt(source, out.Line, out.Column, tag)
 		if out.StartTag != "" {
 			out.StartTagUses = strings.Count(source, out.StartTag)
 		}
@@ -674,19 +757,23 @@ func (p *Platform) ResolvePick(ctx context.Context, pk Pick) (PickResolved, erro
 
 // moveLine finds where the start tag that was picked on an older version is
 // now. It must be found exactly once, or the pick is not trusted.
-func (r *PickResolved) moveLine(p *Platform, pk Pick, name string, line int, tag, source string) {
+func (r *PickResolved) moveLine(p *Platform, pk Pick, name string, line, col int, tag, source string) {
 	old, _, err := p.Definition(pk.App, pk.Version)
 	if err != nil {
 		r.NotFound = true
 		return
 	}
-	oldTag := startTagAt(old.Templates[name], line, tag)
+	oldTag := startTagAt(old.Templates[name], line, col, tag)
 	if oldTag == "" || strings.Count(source, oldTag) != 1 {
 		r.NotFound = true
 		return
 	}
-	if now := lineOf(source, strings.Index(source, oldTag)); now != line {
+	at := strings.Index(source, oldTag)
+	if now := lineOf(source, at); now != line {
 		r.Line, r.MovedFrom = now, line
+	}
+	if col > 0 {
+		r.Column = colOf(source, at)
 	}
 }
 

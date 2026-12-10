@@ -1,11 +1,10 @@
 /* Renoxium element picker, served on the owner's preview pages only.
  *
  * Browse mode leaves the page alone (taps open pages, modals, drawers) and
- * keeps a short trail of what was tapped. Pick mode turns a one-finger tap
- * into a selection with a highlight and parent/child navigation, while
- * scrolling and pinch zoom keep working. A small card then saves the pick
- * with the screen state it was taken in and opens ChatGPT or Claude with a
- * ready message (also copied, to paste where the app does not fill it in).
+ * keeps a short trail of what was tapped. In Pick mode a one-finger tap on
+ * an element copies a short pick code (e.g. M4ZU5MPZ) and closes the
+ * picker; the owner pastes the code in ChatGPT or Claude, whose Renoxium
+ * tools read the pick (get_pick). Scrolling and pinch zoom keep working.
  *
  * Everything lives in one IIFE, and a failure here must never break the page,
  * so the whole body is wrapped in try/catch. */
@@ -36,59 +35,27 @@
     root.innerHTML =
       "<style>" +
       "*{box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}" +
-      "button,input{font:inherit;color:inherit;margin:0}" +
-      "button{cursor:pointer}" +
+      "button{font:inherit;color:inherit;margin:0;cursor:pointer}" +
       ".launcher{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));" +
       "height:44px;padding:0 16px;border-radius:999px;border:0;background:#13203a;color:#fff;font-size:14px;font-weight:600;" +
       "box-shadow:0 2px 10px rgba(0,0,0,.3)}" +
       ".launcher.on{background:" + BLUE + "}" +
+      "@media (min-width:700px){.launcher{height:40px;font-size:13px}}" +
       ".banner{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:calc(100vw - 24px);" +
       "padding:8px 14px;border-radius:999px;background:#13203a;color:#fff;font-size:13px;text-align:center;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}" +
       ".box{position:fixed;border:2px solid " + BLUE + ";border-radius:4px;background:rgba(37,99,235,.08);pointer-events:none}" +
-      // The card: a small panel. On a phone it spans the width above the
-      // launcher (or at the top when the element is low on the screen); on a
-      // wider screen it is a 340px card in the corner.
-      ".card{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));max-height:60vh;overflow:auto;" +
-      "padding:12px;border-radius:14px;background:#fff;color:#13203a;border:1px solid #e2e8f0;box-shadow:0 8px 30px rgba(15,23,42,.25)}" +
-      ".card.top{bottom:auto;top:calc(10px + env(safe-area-inset-top))}" +
-      "@media (min-width:700px){.card{left:auto;right:16px;width:340px}.note{font-size:14px;height:36px}.launcher{height:40px;font-size:13px}}" +
-      ".head{display:flex;align-items:center;gap:6px}" +
-      ".ttl{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-      ".ib{flex:none;width:32px;height:32px;padding:0;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;color:#334155;font-size:15px;line-height:30px}" +
-      ".ib:disabled{opacity:.35}" +
-      ".sub{margin:2px 0 10px;font-size:12px;color:#64748b}" +
-      ".note{display:block;width:100%;height:40px;padding:0 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#13203a;font-size:16px}" +
-      ".note:focus{outline:2px solid " + BLUE + ";border-color:transparent}" +
-      ".lbl{margin:10px 0 6px;font-size:12px;color:#64748b}" +
-      ".go{display:flex;gap:8px}" +
-      ".go button{flex:1;height:44px;border:0;border-radius:10px;background:" + BLUE + ";color:#fff;font-weight:600}" +
-      ".go button.claude{background:#c15f3c}" +
-      ".go button:disabled{opacity:.5;cursor:default}" +
-      ".copy{display:block;width:100%;margin-top:8px;height:36px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155}" +
-      ".copy:disabled{opacity:.5;cursor:default}" +
-      ".st{margin-top:8px;font-size:12px;color:#475569}" +
-      ".st.err{color:#b91c1c}" +
-      ".st button{border:0;background:none;padding:0;color:" + BLUE + ";text-decoration:underline}" +
+      ".toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);" +
+      "padding:10px 16px;border-radius:12px;background:#13203a;color:#fff;font-size:14px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}" +
+      ".toast.err{background:#991b1b}" +
+      ".toast b{font-family:ui-monospace,monospace;letter-spacing:.05em;-webkit-user-select:all;user-select:all}" +
       "[hidden]{display:none!important}" +
       "</style>" +
       '<div class="banner" hidden></div>' +
       '<div class="box" hidden></div>' +
-      '<div class="card" role="dialog" aria-label="Picked element" hidden>' +
-      '<div class="head"><span class="ttl"></span>' +
-      '<button type="button" class="ib" data-a="parent" aria-label="Select the bigger area" title="Select the bigger area">↑</button>' +
-      '<button type="button" class="ib" data-a="child" aria-label="Select a smaller part" title="Select a smaller part">↓</button>' +
-      '<button type="button" class="ib" data-s="close" aria-label="Close" title="Close">✕</button></div>' +
-      '<div class="sub"></div>' +
-      '<input class="note" maxlength="500" placeholder="What should change? (optional)" aria-label="What should change? (optional)">' +
-      '<div class="lbl">Ask your assistant to change it:</div>' +
-      '<div class="go"><button type="button" data-s="chatgpt">ChatGPT</button><button type="button" class="claude" data-s="claude">Claude</button></div>' +
-      '<button type="button" class="copy" data-s="copy">Copy to paste anywhere</button>' +
-      '<div class="st" role="status"></div>' +
-      '</div>' +
+      '<div class="toast" role="status" hidden></div>' +
       '<button type="button" class="launcher" aria-label="Pick an element">🎯 Pick</button>';
     var $ = function (s) { return root.querySelector(s); };
-    var launcher = $(".launcher"), banner = $(".banner"), box = $(".box");
-    var panel = $(".card");
+    var launcher = $(".launcher"), banner = $(".banner"), box = $(".box"), toast = $(".toast");
 
     // Keep taps on the picker away from the page's own handlers (a modal
     // that closes on an outside click would otherwise close).
@@ -227,7 +194,6 @@
       if (!selected || !selected.isConnected) {
         if (selected) { selected = null; }
         box.hidden = true;
-        panel.hidden = true;
         banner.hidden = mode !== "pick";
         return;
       }
@@ -237,32 +203,29 @@
       box.style.top = r.top + "px";
       box.style.width = Math.max(r.width, 2) + "px";
       box.style.height = Math.max(r.height, 2) + "px";
-      panel.hidden = false;
-      // Dock away from the element: top when it sits in the lower half.
-      panel.className = r.top + r.height / 2 > innerHeight * 0.5 ? "card top" : "card";
-      $('[data-a="parent"]').disabled = !parentOf();
-      $('[data-a="child"]').disabled = !childOf();
       banner.hidden = true;
     }
 
-    function parentOf() {
-      var p = selected && selected.parentElement;
-      return p && selected !== document.body && p !== document.documentElement ? p : null;
+    // ---- picking: copy a short code, save the pick, close ----------------
+    // The code is made here so it can be copied inside the tap itself:
+    // iPhone Safari refuses the clipboard after waiting for a request. The
+    // pick is then saved under that code.
+    var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    var toastTimer = 0;
+    var lastCode = "";
+    function newCode() {
+      var b = new Uint8Array(8), out = "";
+      crypto.getRandomValues(b);
+      for (var i = 0; i < b.length; i++) out += CODE_CHARS[b[i] % CODE_CHARS.length];
+      return out;
     }
-    function childOf() { return selected && selected.firstElementChild; }
-    // ---- the card: save the pick, then hand it to ChatGPT or Claude -------
-    // The pick is saved as soon as an element is chosen, so the buttons can
-    // copy and open the assistant in the same tap: iPhone Safari refuses the
-    // clipboard and new windows after waiting for a request.
-    var ttl = $(".ttl"), sub = $(".sub"), st = $(".st"), noteEl = $(".note");
-    var goBtns = [$('[data-s="chatgpt"]'), $('[data-s="claude"]'), $(".copy")];
-    var saving = false;
-    var result = null; // {code, link, label, url} once the pick is saved
-    var saveTimer = 0, stTimer = 0;
-    var ASSISTANTS = {
-      chatgpt: { name: "ChatGPT", url: "https://chatgpt.com/?q=" },
-      claude: { name: "Claude", url: "https://claude.ai/new?q=" }
-    };
+    function showToast(html, err, ms) {
+      clearTimeout(toastTimer);
+      toast.innerHTML = html;
+      toast.className = err ? "toast err" : "toast";
+      toast.hidden = false;
+      toastTimer = setTimeout(function () { toast.hidden = true; }, ms || 4000);
+    }
 
     function nodeOf(n) {
       var label = n.getAttribute("aria-label") || n.getAttribute("alt") || trim(n.innerText, 80);
@@ -326,138 +289,43 @@
       };
     }
 
-    // A name a person recognises: "Button "Explore subjects"", "Image", "Section".
-    var KINDS = { a: "Link", button: "Button", img: "Image", h1: "Heading", h2: "Heading", h3: "Heading", h4: "Heading",
-      p: "Text", span: "Text", li: "List item", ul: "List", ol: "List", nav: "Menu", header: "Header", footer: "Footer",
-      section: "Section", form: "Form", input: "Field", select: "Field", textarea: "Field", label: "Label", table: "Table",
-      dialog: "Dialog", video: "Video", iframe: "Embed", svg: "Icon", main: "Page content", article: "Card" };
-    function labelOf(el) {
-      var tagName = el.tagName.toLowerCase();
-      var kind = KINDS[tagName] || "Block";
-      var t = el.getAttribute("aria-label") || el.getAttribute("alt") || el.innerText;
-      t = trim(t, 40);
-      return t ? kind + ' "' + t + '"' : kind;
-    }
-
-    function status(t, err, retry) {
-      clearTimeout(stTimer);
-      st.className = err ? "st err" : "st";
-      st.textContent = t || "";
-      if (retry) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.textContent = "Try again";
-        b.addEventListener("click", function () { save(); });
-        st.appendChild(document.createTextNode(" "));
-        st.appendChild(b);
-      }
-    }
-    function ready(on) { goBtns.forEach(function (b) { b.disabled = !on; }); }
-
-    function save() {
-      if (saving || !selected) return;
-      var el = selected;
-      saving = true;
-      ready(false);
-      status("Preparing…");
+    function pickAndCopy(el) {
+      var code = newCode(), copied = false;
+      lastCode = code;
+      try {
+        var p = navigator.clipboard && navigator.clipboard.writeText(code);
+        copied = !!p;
+        if (p) p.then(null, function () { copyFailed(code); });
+      } catch (e) { copied = false; }
       var body = buildPick(el);
+      body.code = code;
+      // Show which element it was for a moment, then close the picker.
+      setTimeout(function () { setMode("browse"); }, 600);
+      if (copied) showToast("Copied <b>" + code + "</b>. Paste it in ChatGPT or Claude and say what to change.", false, 6000);
+      else copyFailed(code);
       fetch("/_rx/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
         .then(function (res) {
-          if (el !== selected) return null; // the owner moved on while it saved
-          saving = false;
-          if (res.status === 429) return status("Too many picks in a minute. Wait a moment.", true, true);
-          if (res.status === 403) return status("This preview session expired. Open the preview again from your Renoxium dashboard.", true);
-          if (!res.ok) return status("Could not save (HTTP " + res.status + ").", true, true);
+          if (res.status === 429) return saveFailed("Too many picks in a minute. Wait a moment and pick again.");
+          if (res.status === 403) return saveFailed("This preview session expired. Open the preview again from your Renoxium dashboard.");
+          if (!res.ok) return saveFailed("The pick was not saved (HTTP " + res.status + "). Pick again.");
           return res.json().then(function (j) {
-            if (el !== selected) return;
-            if (!j || !j.code || !j.link) return status("Could not save (HTTP " + res.status + ").", true, true);
-            result = { code: j.code, link: j.link, label: labelOf(el), url: body.url };
+            if (j && j.code && j.code !== code) {
+              lastCode = j.code;
+              showToast("Use the code <b>" + j.code + "</b> instead: copy it from here.", true, 15000);
+            }
             try { sessionStorage.removeItem(TRAIL_KEY); } catch (e) { /* storage blocked */ }
-            ready(true);
-            status("");
           });
         })
-        .catch(function () {
-          if (el !== selected) return;
-          saving = false;
-          status("No connection.", true, true);
-        });
+        .catch(function () { saveFailed("No connection: the pick was not saved. Pick again."); });
     }
-
-    var lastSel = null;
-    onSelect.push(function (el) {
-      if (el && el === lastSel) return;
-      lastSel = el;
-      clearTimeout(saveTimer);
-      saving = false;
-      result = null;
-      ready(false);
-      status("");
-      if (!el) return;
-      ttl.textContent = labelOf(el);
-      var s = el.getAttribute("data-rx");
-      sub.textContent = s ? "From the page's template " + s.replace(/:(\d+)$/, ", line $1") : "Drawn by the page's script";
-      // Wait a moment: the owner may step to a bigger or smaller part first.
-      status("Preparing…");
-      saveTimer = setTimeout(save, 300);
-    });
-
-    // The message for the assistant. The link is what its Renoxium tools read
-    // (get_pick); the rest lets a person read it too.
-    function message() {
-      var note = noteEl.value.trim();
-      return "Please change this part of my Renoxium app (read it with the Renoxium get_pick tool):\n" +
-        result.label + " on the page " + result.url + "\n" + result.link + "\n\n" +
-        "What to change: " + (note || "");
+    function copyFailed(code) {
+      showToast("Copy this code: <b>" + code + "</b>", false, 15000);
     }
-    function sendNote() {
-      var note = noteEl.value.trim();
-      if (!note || !result) return;
-      try {
-        fetch("/_rx/pick/note", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: result.code, note: note }) })
-          .catch(function () { /* the note is already in the message */ });
-      } catch (e) { /* ignored for the same reason */ }
+    function saveFailed(t) {
+      lastCode = "";
+      showToast(t, true, 8000);
     }
-    function copyText(t, done) {
-      var p;
-      try { p = navigator.clipboard && navigator.clipboard.writeText(t); } catch (e) { p = null; }
-      if (!p) { if (done) done(false); return; }
-      p.then(function () { if (done) done(true); }, function () { if (done) done(false); });
-    }
-    function openIn(key) {
-      if (!result) return;
-      var a = ASSISTANTS[key], t = message();
-      // Copy first: when the assistant's app does not fill in the message,
-      // the owner pastes it.
-      copyText(t);
-      sendNote();
-      window.open(a.url + encodeURIComponent(t), "_blank", "noopener");
-      status("Opening " + a.name + "… The message is also copied: if the box is empty, paste it.");
-    }
-    function onCopy() {
-      if (!result) return;
-      var t = message();
-      sendNote();
-      copyText(t, function (ok) {
-        if (ok) {
-          status("Copied. Paste it in ChatGPT or Claude.");
-          stTimer = setTimeout(function () { status(""); }, 4000);
-        } else {
-          status("Could not copy here: open ChatGPT or Claude with the buttons above.", true);
-        }
-      });
-    }
-    panel.addEventListener("click", function (e) {
-      var t = e.target, a = t && t.getAttribute && (t.getAttribute("data-s") || t.getAttribute("data-a"));
-      if (a === "chatgpt" || a === "claude") openIn(a);
-      else if (a === "copy") onCopy();
-      else if (a === "close") select(null);
-      else if (a === "parent") { var p = parentOf(); if (p) select(p); }
-      else if (a === "child") { var c = childOf(); if (c) select(c); }
-    });
-    noteEl.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && result) { e.preventDefault(); onCopy(); }
-    });
+    onSelect.push(function (el) { if (el && mode === "pick") pickAndCopy(el); });
 
     // ---- mode switching (never reloads or navigates) -----------------------
     var saved = null; // the page's own user-select values, restored on leaving
@@ -529,7 +397,7 @@
       value: Object.freeze(Object.defineProperties({}, {
         mode: { get: function () { return mode; }, enumerable: true },
         selected: { get: function () { return selected; }, enumerable: true },
-        link: { get: function () { return result ? result.link : ""; }, enumerable: true }
+        code: { get: function () { return lastCode; }, enumerable: true }
       }))
     });
   } catch (e) {
