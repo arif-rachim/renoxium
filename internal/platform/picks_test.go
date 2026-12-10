@@ -309,3 +309,196 @@ func TestPickNoteUpdate(t *testing.T) {
 		t.Fatalf("old: %d", c)
 	}
 }
+
+// resolveShop is a shop whose home page has a button on line 7, a heading
+// with a seeded product name, and a partial two routes include.
+func resolveShop(t *testing.T, p *platform.Platform, name string) *appdef.App {
+	t.Helper()
+	if _, err := p.CreateApp("usr_test", name); err != nil {
+		t.Fatal(err)
+	}
+	home := "<!doctype html>\n<html>\n<body>\n<h1>Shop</h1>\n{{template \"card\" .}}\n<p>Welcome</p>\n<button class=\"buy\" data-id=\"1\">Buy now</button>\n<p>Bye</p>\n</body>\n</html>"
+	def := &appdef.App{
+		Tables:    []appdef.Table{{Name: "products", Columns: []appdef.Column{{Name: "title", Type: "text"}, {Name: "price", Type: "integer"}}}},
+		Seed:      map[string][]map[string]any{"products": {{"title": "Blue Kettle", "price": 10}, {"title": "Red Mug", "price": 5}}},
+		Templates: map[string]string{"home": home, "card": "<div>card</div>", "about": "<p>About us</p>{{template \"card\" .}}"},
+		Routes: []appdef.Route{
+			{Method: "GET", Path: "/", Template: "home"},
+			{Method: "GET", Path: "/about", Template: "about"},
+		},
+	}
+	if res, err := p.ApplyChange(context.Background(), name, def); err != nil || !res.OK {
+		t.Fatalf("apply: %v %+v", err, res)
+	}
+	return def
+}
+
+func TestResolvePickTemplateLine(t *testing.T) {
+	p := newPlatform(t)
+	resolveShop(t, p, "rp-line")
+	pk, err := platform.SavePickForTest(t, p, "rp-line", platform.Pick{URL: "/",
+		Element: platform.PickElement{Src: "home:7", Tag: "button", Text: "Buy now"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := p.ResolvePick(context.Background(), pk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Template != "home" || got.Line != 7 || got.Changed || got.NotFound {
+		t.Fatalf("resolved: %+v", got)
+	}
+	if got.StartTag != `<button class="buy" data-id="1">` || got.StartTagUses != 1 {
+		t.Fatalf("start tag %q uses %d", got.StartTag, got.StartTagUses)
+	}
+	lines := strings.Split(got.Excerpt, "\n")
+	if len(lines) != 7 || !strings.HasPrefix(lines[0], "4: ") || !strings.HasPrefix(lines[len(lines)-1], "10: ") || !strings.Contains(got.Excerpt, "7: <button") {
+		t.Fatalf("excerpt:\n%s", got.Excerpt)
+	}
+	if !got.TextInTemplate || len(got.DataRows) != 0 {
+		t.Fatalf("text: %+v", got)
+	}
+	// An element drawn by browser JavaScript points at its nearest marked ancestor.
+	js, _ := platform.SavePickForTest(t, p, "rp-line", platform.Pick{URL: "/",
+		Element: platform.PickElement{NearestSrc: "home:4", Tag: "li", Path: []platform.PickNode{{Src: "home:4", Tag: "h1"}}}})
+	got, err = p.ResolvePick(context.Background(), js)
+	if err != nil || !got.FromBrowser || got.Template != "home" || got.StartTag != "<h1>" {
+		t.Fatalf("from browser: %v %+v", err, got)
+	}
+}
+
+func TestResolvePickDataRows(t *testing.T) {
+	p := newPlatform(t)
+	resolveShop(t, p, "rp-data")
+	pk, _ := platform.SavePickForTest(t, p, "rp-data", platform.Pick{URL: "/",
+		Element: platform.PickElement{Src: "home:4", Tag: "h1", Text: "Blue Kettle"}})
+	got, err := p.ResolvePick(context.Background(), pk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.TextInTemplate || len(got.DataRows) != 1 || got.DataRows[0] != (platform.PickDataRow{Table: "products", Column: "title", Row: 1}) {
+		t.Fatalf("data rows: %+v", got)
+	}
+	short, _ := platform.SavePickForTest(t, p, "rp-data", platform.Pick{URL: "/", Element: platform.PickElement{Src: "home:4", Tag: "h1", Text: "Re"}})
+	if got, _ := p.ResolvePick(context.Background(), short); len(got.DataRows) != 0 {
+		t.Fatalf("a 2-letter text was searched: %+v", got.DataRows)
+	}
+}
+
+func TestResolvePickDataRowsTimeout(t *testing.T) {
+	p := newPlatform(t)
+	if _, err := p.CreateApp("usr_test", "rp-big"); err != nil {
+		t.Fatal(err)
+	}
+	var rows []map[string]any
+	for i := 0; i < 20001; i++ {
+		rows = append(rows, map[string]any{"title": "Needle"})
+	}
+	def := &appdef.App{
+		Tables:    []appdef.Table{{Name: "logs", Columns: []appdef.Column{{Name: "title", Type: "text"}}}, {Name: "items", Columns: []appdef.Column{{Name: "title", Type: "text"}}}},
+		Seed:      map[string][]map[string]any{"logs": rows, "items": {{"title": "Needle"}}},
+		Templates: map[string]string{"home": "<p>hi</p>"},
+		Routes:    []appdef.Route{{Method: "GET", Path: "/", Template: "home"}},
+	}
+	if res, err := p.ApplyChange(context.Background(), "rp-big", def); err != nil || !res.OK {
+		t.Fatalf("apply: %v %+v", err, res)
+	}
+	pk, _ := platform.SavePickForTest(t, p, "rp-big", platform.Pick{URL: "/", Element: platform.PickElement{Src: "home:1", Tag: "p", Text: "Needle"}})
+	got, err := p.ResolvePick(context.Background(), pk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The table over 20000 rows is skipped; the small one is read.
+	if len(got.DataRows) != 1 || got.DataRows[0].Table != "items" {
+		t.Fatalf("data rows: %+v", got.DataRows)
+	}
+}
+
+func TestResolvePickChangedAndHowToReach(t *testing.T) {
+	p := newPlatform(t)
+	pickShop(t, p, "rp-reach")
+	pk, _ := platform.SavePickForTest(t, p, "rp-reach", platform.Pick{
+		URL:     "/products/12",
+		Trail:   []platform.PickStep{{URL: "/", Text: "Shop"}, {URL: "/products/12", Text: "Reviews"}},
+		State:   platform.PickState{Overlay: &platform.PickNode{Tag: "dialog", Label: "Write a review"}},
+		Element: platform.PickElement{Tag: "p"},
+	})
+	got, err := p.ResolvePick(context.Background(), pk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"Open /.", `tap "Shop"`, `tap "Reviews"`, `"Write a review"`} {
+		if !strings.Contains(got.HowToReach, want) {
+			t.Errorf("how to reach lacks %q: %s", want, got.HowToReach)
+		}
+	}
+	if got.Changed || got.TextInTemplate {
+		t.Fatalf("resolved: %+v", got)
+	}
+	visitor, _ := platform.SavePickForTest(t, p, "rp-reach", platform.Pick{URL: "/account", Element: platform.PickElement{Tag: "p"}})
+	got, _ = p.ResolvePick(context.Background(), visitor)
+	if !strings.HasPrefix(got.HowToReach, "Sign in as a test visitor (create_test_visitor), then ") {
+		t.Fatalf("visitor: %s", got.HowToReach)
+	}
+	token, _ := platform.SavePickForTest(t, p, "rp-reach", platform.Pick{URL: "/orders/abc123", Element: platform.PickElement{Tag: "p"}})
+	got, _ = p.ResolvePick(context.Background(), token)
+	if !strings.Contains(got.HowToReach, "The page address held a private token; open the matching page of a test row instead.") || strings.Contains(got.HowToReach, "abc123") {
+		t.Fatalf("token: %s", got.HowToReach)
+	}
+	// A new version makes the pick's version differ from the preview's.
+	def, _, _ := p.Definition("rp-reach", 0)
+	def.Templates["home"] += "<!-- x -->"
+	if res, err := p.ApplyChange(context.Background(), "rp-reach", def); err != nil || !res.OK {
+		t.Fatalf("apply: %v %+v", err, res)
+	}
+	got, _ = p.ResolvePick(context.Background(), pk)
+	if !got.Changed {
+		t.Fatalf("not changed: %+v", got)
+	}
+}
+
+func TestResolvePickMovedNotFoundGone(t *testing.T) {
+	p := newPlatform(t)
+	def := resolveShop(t, p, "rp-move")
+	pk, _ := platform.SavePickForTest(t, p, "rp-move", platform.Pick{URL: "/",
+		Element: platform.PickElement{Src: "home:7", Tag: "button", Text: "Buy now"}})
+	apply := func(home string, drop bool) {
+		t.Helper()
+		next := *def
+		next.Templates = map[string]string{"card": def.Templates["card"], "about": def.Templates["about"]}
+		if !drop {
+			next.Templates["home"] = home
+		} else {
+			next.Routes = []appdef.Route{{Method: "GET", Path: "/about", Template: "about"}}
+		}
+		if res, err := p.ApplyChange(context.Background(), "rp-move", &next); err != nil || !res.OK {
+			t.Fatalf("apply: %v %+v", err, res)
+		}
+	}
+	home := def.Templates["home"]
+	apply("<!-- a -->\n<!-- b -->\n"+home, false)
+	got, err := p.ResolvePick(context.Background(), pk)
+	if err != nil || !got.Changed || got.Line != 9 || got.MovedFrom != 7 || got.NotFound || !strings.Contains(got.StartTag, "<button") {
+		t.Fatalf("moved: %v %+v", err, got)
+	}
+	apply(strings.Replace(home, `<button class="buy" data-id="1">Buy now</button>`, "", 1), false)
+	got, _ = p.ResolvePick(context.Background(), pk)
+	if !got.NotFound || got.StartTag != "" || got.Excerpt == "" || got.MovedFrom != 0 {
+		t.Fatalf("not found: %+v", got)
+	}
+	apply("", true)
+	got, _ = p.ResolvePick(context.Background(), pk)
+	if !got.TemplateGone || got.Excerpt != "" {
+		t.Fatalf("gone: %+v", got)
+	}
+}
+
+func TestResolvePickUsedBy(t *testing.T) {
+	p := newPlatform(t)
+	resolveShop(t, p, "rp-used")
+	pk, _ := platform.SavePickForTest(t, p, "rp-used", platform.Pick{URL: "/", Element: platform.PickElement{Src: "card:1", Tag: "div", Text: "card"}})
+	got, err := p.ResolvePick(context.Background(), pk)
+	if err != nil || len(got.UsedBy) != 2 || got.UsedBy[0] != "/" || got.UsedBy[1] != "/about" {
+		t.Fatalf("used by: %v %+v", err, got.UsedBy)
+	}
+}

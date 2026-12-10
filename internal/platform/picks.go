@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"context"
 	"crypto/rand"
 	"database/sql"
 	"encoding/json"
@@ -11,8 +12,11 @@ import (
 	"net/url"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
+
+	"github.com/arif-rachim/renoxium/internal/appdef"
 )
 
 // Picks: what the owner tapped on the preview, saved with a short code so
@@ -459,4 +463,320 @@ func (p *Platform) servePick(w http.ResponseWriter, r *http.Request, st *stage, 
 		return
 	}
 	json.NewEncoder(w).Encode(map[string]string{"code": saved.Code, "link": saved.Link})
+}
+
+// PickResolved is a pick together with what the building agent needs to
+// change it: where it is in the preview's source and where its text lives.
+type PickResolved struct {
+	Pick
+	Template       string        `json:"template,omitempty"`                                                                                                                                                                                         // name from element.src (or nearest_src)
+	Line           int           `json:"line,omitempty"`                                                                                                                                                                                             // line of the start tag in the current preview source
+	Excerpt        string        `json:"excerpt,omitempty"`                                                                                                                                                                                          // current preview source, lines line-3..line+8, each prefixed "N: "
+	StartTag       string        `json:"start_tag,omitempty"`                                                                                                                                                                                        // exact source text of the start tag at that line, usable as old_text
+	StartTagUses   int           `json:"start_tag_uses,omitempty"`                                                                                                                                                                                   // how often StartTag occurs in the template
+	FromBrowser    bool          `json:"from_browser,omitempty"`                                                                                                                                                                                     // element had no src: drawn by browser JavaScript
+	DataRows       []PickDataRow `json:"data_rows,omitempty" jsonschema:"rows whose text column holds the picked text; change those rows (seed rows), not the template. Empty with text_in_template false: ask the owner where the text comes from"` // where the element's text is stored
+	Changed        bool          `json:"changed,omitempty"`                                                                                                                                                                                          // preview version differs from the pick's
+	TemplateGone   bool          `json:"template_gone,omitempty" jsonschema:"the template no longer exists in the preview; ask the owner to pick the element again"`                                                                                 // the template no longer exists in the current preview
+	MovedFrom      int           `json:"moved_from,omitempty" jsonschema:"the start tag was picked at this line and is at line now"`                                                                                                                 // the start tag was found at Line now; it was picked at MovedFrom
+	NotFound       bool          `json:"not_found,omitempty" jsonschema:"the picked tag is gone from the template (or was changed); ask the owner to pick the element again"`                                                                        // the start tag is no longer in the template: ask the owner to pick again
+	TextInTemplate bool          `json:"text_in_template" jsonschema:"false means the text comes from data (see data_rows), not from the template"`                                                                                                  // the element's text is written in the template source
+	UsedBy         []string      `json:"used_by,omitempty" jsonschema:"routes whose pages use this template; a change shows on all of them"`                                                                                                         // route paths whose pages use this template (directly or via {{template}}), at most 10
+	HowToReach     string        `json:"how_to_reach"`                                                                                                                                                                                               // plain steps: open URL, taps of the trail, overlay
+}
+
+// PickDataRow names a row whose text column holds the picked text.
+type PickDataRow struct {
+	Table  string `json:"table"`
+	Column string `json:"column"`
+	Row    int64  `json:"row"`
+}
+
+const (
+	pickTagMax       = 400
+	pickMaxDataRows  = 10
+	pickMaxTableRows = 20000
+	pickMaxTextCols  = 30
+	pickDataTimeout  = 2 * time.Second
+)
+
+// splitSrc reads "<name>:<line>", splitting at the last colon.
+func splitSrc(src string) (string, int) {
+	i := strings.LastIndex(src, ":")
+	if i <= 0 {
+		return "", 0
+	}
+	n, err := strconv.Atoi(src[i+1:])
+	if err != nil || n < 1 {
+		return "", 0
+	}
+	return src[:i], n
+}
+
+// startTagAt returns the source text of the first start tag that begins on
+// the given line (1-based). Quoted values and actions may hold a ">", and
+// the tag may span lines. tag is the lower-case name to look for; when it is
+// empty any tag counts.
+func startTagAt(src string, line int, tag string) string {
+	lines := strings.Split(src, "\n")
+	if line < 1 || line > len(lines) {
+		return ""
+	}
+	offset := 0
+	for _, l := range lines[:line-1] {
+		offset += len(l) + 1
+	}
+	text := src[offset:]
+	first := lines[line-1]
+	for i := 0; i < len(first); i++ {
+		if first[i] != '<' || i+1 >= len(first) || !isTagLetter(first[i+1]) {
+			continue
+		}
+		j := i + 1
+		for j < len(text) && (isTagLetter(text[j]) || text[j] >= '0' && text[j] <= '9' || text[j] == '-') {
+			j++
+		}
+		if tag != "" && !strings.EqualFold(text[i+1:j], tag) {
+			continue
+		}
+		if j < len(text) && !strings.ContainsRune(" \t\r\n/>", rune(text[j])) {
+			continue
+		}
+		var quote byte
+		for k := j; k < len(text) && k-i < pickTagMax; k++ {
+			c := text[k]
+			switch {
+			case quote != 0:
+				if c == quote {
+					quote = 0
+				}
+			case c == '"' || c == '\'':
+				quote = c
+			case c == '>':
+				return text[i : k+1]
+			}
+		}
+		return text[i:min(len(text), i+pickTagMax)]
+	}
+	return ""
+}
+
+func isTagLetter(c byte) bool { return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' }
+
+// pickExcerpt shows lines line-3..line+8 of src, each prefixed "N: ".
+func pickExcerpt(src string, line int) string {
+	lines := strings.Split(src, "\n")
+	var b strings.Builder
+	for n := max(line-3, 1); n <= min(line+8, len(lines)); n++ {
+		if b.Len() > 0 {
+			b.WriteByte('\n')
+		}
+		b.WriteString(strconv.Itoa(n) + ": " + strings.TrimRight(lines[n-1], "\r"))
+	}
+	return b.String()
+}
+
+// lineOf is the 1-based line that byte offset i of src is on.
+func lineOf(src string, i int) int { return 1 + strings.Count(src[:i], "\n") }
+
+// ResolvePick adds to a pick what the agent needs to change it, read from
+// the app's current preview. It never fails because a pick is out of date:
+// it says so in the result instead.
+func (p *Platform) ResolvePick(ctx context.Context, pk Pick) (PickResolved, error) {
+	out := PickResolved{Pick: pk}
+	info, err := p.Info(pk.App)
+	if err != nil {
+		return out, err
+	}
+	var def *appdef.App
+	if info.PreviewVersion != 0 {
+		if def, _, err = p.Definition(pk.App, info.PreviewVersion); err != nil {
+			return out, err
+		}
+	} else {
+		def = &appdef.App{}
+	}
+	out.Changed = pk.Version != info.PreviewVersion
+	out.HowToReach = pickHowToReach(pk)
+
+	src := pk.Element.Src
+	tag := strings.ToLower(pk.Element.Tag)
+	if src == "" {
+		out.FromBrowser = true
+		src = pk.Element.NearestSrc
+		tag = ""
+		for _, n := range pk.Element.Path {
+			if n.Src == src {
+				tag = strings.ToLower(n.Tag)
+				break
+			}
+		}
+	}
+	name, line := splitSrc(src)
+	text := strings.TrimSpace(pk.Element.Text)
+	if name == "" {
+		// Nothing points into a template, but the text may still be data.
+		out.DataRows = p.pickDataRows(ctx, pk.App, def, text, "")
+		return out, nil
+	}
+	out.Template, out.Line = name, line
+	source, ok := def.Templates[name]
+	if !ok {
+		out.TemplateGone = true
+		out.UsedBy = pickUsedBy(def, name)
+		return out, nil
+	}
+	if out.Changed {
+		out.moveLine(p, pk, name, line, tag, source)
+	}
+	out.TextInTemplate = text != "" && strings.Contains(source, text)
+	out.Excerpt = pickExcerpt(source, out.Line)
+	if !out.NotFound {
+		out.StartTag = startTagAt(source, out.Line, tag)
+		if out.StartTag != "" {
+			out.StartTagUses = strings.Count(source, out.StartTag)
+		}
+	}
+	out.UsedBy = pickUsedBy(def, name)
+	if !out.TextInTemplate {
+		out.DataRows = p.pickDataRows(ctx, pk.App, def, text, source)
+	}
+	return out, nil
+}
+
+// moveLine finds where the start tag that was picked on an older version is
+// now. It must be found exactly once, or the pick is not trusted.
+func (r *PickResolved) moveLine(p *Platform, pk Pick, name string, line int, tag, source string) {
+	old, _, err := p.Definition(pk.App, pk.Version)
+	if err != nil {
+		r.NotFound = true
+		return
+	}
+	oldTag := startTagAt(old.Templates[name], line, tag)
+	if oldTag == "" || strings.Count(source, oldTag) != 1 {
+		r.NotFound = true
+		return
+	}
+	if now := lineOf(source, strings.Index(source, oldTag)); now != line {
+		r.Line, r.MovedFrom = now, line
+	}
+}
+
+// pickUsedBy lists the routes whose page is the template or includes it.
+func pickUsedBy(def *appdef.App, name string) []string {
+	var includes []string
+	for t, src := range def.Templates {
+		if t != name && (strings.Contains(src, `{{template "`+name+`"`) || strings.Contains(src, `{{ template "`+name+`"`)) {
+			includes = append(includes, t)
+		}
+	}
+	var out []string
+	for _, r := range def.Routes {
+		if r.Template == "" || r.Method != "GET" && r.Method != "" {
+			continue
+		}
+		if (r.Template == name || slices.Contains(includes, r.Template)) && !slices.Contains(out, r.Path) {
+			out = append(out, r.Path)
+		}
+	}
+	slices.Sort(out)
+	if len(out) > 10 {
+		out = out[:10]
+	}
+	return out
+}
+
+// pickDataRows looks for the rows whose text column holds the picked text.
+// It reads the preview's database only, skips big tables, and stops at its
+// time limit, returning what it has found.
+func (p *Platform) pickDataRows(ctx context.Context, app string, def *appdef.App, text, source string) []PickDataRow {
+	if n := len([]rune(text)); n < 3 || n > 200 {
+		return nil
+	}
+	st, err := p.loadStage(app, Preview)
+	if err != nil || st == nil {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(ctx, pickDataTimeout)
+	defer cancel()
+	var out []PickDataRow
+	cols := 0
+	for _, t := range def.Tables {
+		var textCols []string
+		for _, c := range t.Columns {
+			if c.Type == "text" {
+				textCols = append(textCols, c.Name)
+			}
+		}
+		if len(textCols) == 0 || cols+len(textCols) > pickMaxTextCols {
+			continue
+		}
+		count, err := st.db.QueryReadOnly(ctx, `SELECT count(*) AS n FROM `+quote(t.Name), nil)
+		if err != nil {
+			if ctx.Err() != nil {
+				return out
+			}
+			continue
+		}
+		if len(count) == 1 {
+			if n, _ := count[0]["n"].(int64); n > pickMaxTableRows {
+				continue
+			}
+		}
+		for _, col := range textCols {
+			cols++
+			rows, err := st.db.QueryReadOnly(ctx, `SELECT id FROM `+quote(t.Name)+` WHERE `+quote(col)+` = ? LIMIT 5`, []any{text})
+			if err != nil {
+				if ctx.Err() != nil {
+					return out
+				}
+				continue
+			}
+			for _, r := range rows {
+				if id, ok := r["id"].(int64); ok && len(out) < pickMaxDataRows {
+					out = append(out, PickDataRow{Table: t.Name, Column: col, Row: id})
+				}
+			}
+		}
+	}
+	return out
+}
+
+// pickHowToReach says in plain steps how to see the picked element again.
+func pickHowToReach(pk Pick) string {
+	var b strings.Builder
+	if pk.NeedsVisitor {
+		b.WriteString("Sign in as a test visitor (create_test_visitor), then ")
+	}
+	if pk.Redacted {
+		b.WriteString("The page address held a private token; open the matching page of a test row instead.")
+	} else {
+		start := pk.URL
+		if len(pk.Trail) > 0 {
+			start = pk.Trail[0].URL
+		}
+		if pk.NeedsVisitor {
+			b.WriteString("open " + start + ".")
+		} else {
+			b.WriteString("Open " + start + ".")
+		}
+	}
+	last := pk.URL
+	for _, s := range pk.Trail {
+		if s.Text != "" {
+			b.WriteString(` Then tap "` + s.Text + `" (` + s.URL + `).`)
+		}
+		last = s.URL
+	}
+	if len(pk.Trail) > 0 && last != pk.URL && !pk.Redacted {
+		b.WriteString(" That leads to " + pk.URL + ".")
+	}
+	if o := pk.State.Overlay; o != nil {
+		what := o.Label
+		if what == "" {
+			what = o.Tag
+		}
+		b.WriteString(` The element is inside the dialog "` + what + `".`)
+	}
+	return b.String()
 }

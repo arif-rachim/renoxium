@@ -64,6 +64,7 @@ func TestWhatReviewersRead(t *testing.T) {
 
 	want := map[string]struct{ readOnly, destructive, openWorld bool }{
 		"list_apps": {true, false, false}, "get_app": {true, false, false}, "get_app_outline": {true, false, false}, "get_app_parts": {true, false, false}, "get_example": {true, false, false}, "get_logs": {true, false, false}, "get_sign_in_code": {true, false, false},
+		"get_pick": {true, false, false}, "get_recent_picks": {true, false, false},
 		"create_app": {false, false, false}, "apply_change": {false, false, false}, "patch_app": {false, false, false},
 		"upload_file": {false, false, true}, "publish": {false, false, false},
 		"view_page": {true, false, false}, "view_live_page": {true, false, false}, "submit_form": {false, true, false},
