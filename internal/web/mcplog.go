@@ -18,12 +18,13 @@ import (
 // "large" and passed on whole.
 const mcpPeekBytes = 64 << 10
 
-// logMCP writes one line per request to /mcp: the JSON-RPC method(s), the
-// tool for tools/call, the answer's status, the time taken, whether a token
-// was sent and the client's user agent. Tool calls are also logged by the
-// MCP server ("mcp tool"); this line also shows requests that never reach a
-// tool: initialize, tools/list, and tokens refused with 401. On 9 Dec 2026
-// OpenAI's directory scan failed and the log could not tell what it had sent.
+// logMCP writes a line for a request to /mcp that failed (status 400 or
+// more, such as a token refused with 401) or that came from OpenAI's
+// scanner: the JSON-RPC method(s), the tool for tools/call, the answer's
+// status, the time taken, whether a token was sent and the client's user
+// agent. Ordinary requests from assistants are not logged; tool calls are
+// logged by the MCP server anyway ("mcp tool"). On 9 Dec 2026 OpenAI's
+// directory scan failed and the log could not tell what it had sent.
 // Tokens, arguments and results are never logged.
 func logMCP(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -43,6 +44,9 @@ func logMCP(h http.HandlerFunc) http.HandlerFunc {
 		}
 		rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
 		h(rec, r)
+		if rec.status < 400 && !strings.Contains(strings.ToLower(r.UserAgent()), "openai") {
+			return
+		}
 		attrs := []any{"http", r.Method, "status", rec.status, "ms", time.Since(start).Milliseconds(),
 			"token", r.Header.Get("Authorization") != ""}
 		if len(methods) > 0 {
