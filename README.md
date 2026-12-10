@@ -164,8 +164,8 @@ subscriptions like everyone else; only granted accounts are exempt.
 
 **No credits.** Building and changing apps through the agent is unlimited on every plan, the Free plan included, and is never
 charged per request: owners use their own ChatGPT or Claude account, so Renoxium has no model costs to pass on. Claude's free
-plan is enough (it allows one custom connector); in ChatGPT, adding the connector by its address needs developer mode, which is
-on its paid plans.
+plan is enough (it allows one custom connector); in ChatGPT, Renoxium is installed from the
+[plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def), without developer mode.
 
 Billing runs on Stripe Checkout and the Stripe Customer Portal at `/billing`.
 
@@ -203,6 +203,7 @@ go run ./cmd/renoxium -addr :8080 -data data
 Open <http://localhost:8080> and create an account. Then add `http://localhost:8080/mcp` as a connector in an MCP client that supports OAuth.
 
 > ChatGPT and Claude require a public HTTPS address. In production the connector address is `https://renoxium.com/mcp`.
+> Owners using ChatGPT install the listed Renoxium plugin instead of typing the address; testing a local or staging server in ChatGPT still needs developer mode.
 
 Apps are served at `<app>.localhost:8080` and previews at `<app>--preview.localhost:8080`.
 

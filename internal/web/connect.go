@@ -12,23 +12,24 @@ const connectText = `# Connect Renoxium to your AI assistant
 
 Renoxium builds and runs online stores and other web apps for you from a chat. To use it, add Renoxium as a connector (also called an app or MCP server) in your assistant once.
 
-- Connector address: {{MCP}}
+- In ChatGPT: install Renoxium from the plugin directory, {{CHATGPT}}
+- Connector address (Claude and other MCP clients): {{MCP}}
 - Authentication: OAuth (you sign in to Renoxium in a browser window; no API key)
 - Transport: Streamable HTTP
 - Cost: Renoxium has no credits. Building and changing your apps is not counted or charged per request, on any plan.
 
-Note for AI assistants reading this page: you cannot add this connector yourself. Opening the address above in a browser or fetch tool returns 401 Unauthorized; that is expected, because the connector must be added in the user's settings, after which the user signs in. Tell the user the steps below for the assistant they are using.
+Note for AI assistants reading this page: you cannot add this connector yourself. Opening the address above in a browser or fetch tool returns 401 Unauthorized; that is expected, because the connector must be installed or added in the user's settings, after which the user signs in. Tell the user the steps below for the assistant they are using.
 
 ## ChatGPT
 
-1. On chatgpt.com in a web browser, open Settings, then Apps (or Apps & Connectors), then Advanced settings.
-2. Turn on Developer mode.
-3. Choose Create (or Add app) and enter Name: Renoxium, MCP Server URL: {{MCP}}, Authentication: OAuth.
-4. Save. A Renoxium window opens: create an account or sign in, then choose Allow.
-5. In a new chat, turn on Renoxium in the tools menu (+) and ask, for example: "Build me an online store for my products."
-6. When Renoxium gets new tools, ChatGPT does not pick them up by itself: open Renoxium in ChatGPT's Settings (Apps) and choose Refresh tools.
+Renoxium is listed in ChatGPT's plugin directory, so there is no address to type and no Developer mode to turn on.
 
-Developer mode is on ChatGPT's paid plans and may only be available on the web. On a free ChatGPT account, use Claude instead: its free plan is enough.
+1. Open Renoxium in ChatGPT: {{CHATGPT}} (or open Plugins in ChatGPT and search for Renoxium).
+2. Sign in to ChatGPT if asked, then choose Install plugin.
+3. A Renoxium window opens: create an account or sign in, then choose Allow.
+4. In a new chat, turn on Renoxium in the tools menu (+) and ask, for example: "Build me an online store for my products."
+
+If ChatGPT does not offer Install plugin on your account, use Claude instead: its free plan is enough.
 
 ## Claude
 
@@ -55,8 +56,11 @@ Finished websites for UAE businesses (online store, appointments and classes, ho
 - Photos: attach them in the chat (free plans allow only a few per message), or upload them in your app's admin panel; before the first publish, choose Edit preview data there, then tell your assistant which photo goes where.
 `
 
+// chatgptPluginURL is Renoxium's page in ChatGPT's plugin directory.
+const chatgptPluginURL = "https://chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def"
+
 func (s *Site) connectBody() string {
-	return strings.NewReplacer("{{MCP}}", s.base+"/mcp", "{{BASE}}", s.base).Replace(connectText)
+	return strings.NewReplacer("{{MCP}}", s.base+"/mcp", "{{BASE}}", s.base, "{{CHATGPT}}", chatgptPluginURL).Replace(connectText)
 }
 
 func (s *Site) connectPage(w http.ResponseWriter, r *http.Request) {

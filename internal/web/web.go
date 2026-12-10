@@ -1139,7 +1139,7 @@ body.menu-open .sidenav .signout button{width:100%;margin-top:24px;padding:12px}
 <p style="margin-top:16px"><a href="/templates">See the templates you can start from</a></p></div>{{end}}
 {{if .Shared}}<h2 style="margin:28px 0 12px;font-size:18px">Shared with you</h2><div class="apps">{{range .Shared}}{{template "app_card" .}}{{end}}</div>{{end}}
 </div><aside class="side"><section class="panel"><div class="ph"><h2>Build or change an app</h2></div>
-<ol class="steps"><li><div>Add Renoxium to your AI assistant once, with this address:<div class="copy"><input id="mcp" readonly value="{{.MCP}}" aria-label="Connector address" onfocus="this.select()"><button type="button" class="secondary" onclick="var i=document.getElementById('mcp');i.select();navigator.clipboard&&navigator.clipboard.writeText(i.value);this.textContent='Copied'">Copy</button></div></div></li>
+<ol class="steps"><li><div>Add Renoxium to your AI assistant once: in ChatGPT, install it from the plugin directory (<a href="/connect">steps</a>); in Claude, add this address:<div class="copy"><input id="mcp" readonly value="{{.MCP}}" aria-label="Connector address" onfocus="this.select()"><button type="button" class="secondary" onclick="var i=document.getElementById('mcp');i.select();navigator.clipboard&&navigator.clipboard.writeText(i.value);this.textContent='Copied'">Copy</button></div></div></li>
 <li><div>Ask for a new app or a change.</div></li><li><div>Check the preview, then publish.</div></li></ol>
 <p class="muted"><strong style="color:var(--fg)">No credits.</strong> Ask for changes as often as you like; nothing is counted per request.</p>
 <p class="muted"><a href="/connect">Step-by-step for ChatGPT and Claude</a></p></section>
