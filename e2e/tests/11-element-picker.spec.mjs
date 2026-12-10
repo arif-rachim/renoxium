@@ -1,7 +1,6 @@
 // The element picker on a phone: an owner opens the preview from the dashboard,
-// reaches a modal by tapping, picks a button inside it and copies a reference
-// to its source, which points the assistant at the right template, line and
-// column.
+// reaches a modal by tapping, picks a button inside it and copies its code,
+// marked with the template, line and column it comes from.
 import { test, expect } from '@playwright/test';
 import { RENOXIUM } from '../env.mjs';
 import { person, signUp, email, unique, connectAgent, builder } from '../lib.mjs';
@@ -61,7 +60,7 @@ async function copy(page) {
 // at returns the template source from a 1-based line and column.
 const at = (src, line, col) => [...src.split('\n')[line - 1]].slice(col - 1).join('');
 
-test('pick a button inside a modal on a phone and copy where its source is', async () => {
+test('pick a button inside a modal on a phone and copy its code', async () => {
   const page = await owner.ctx.newPage();
   const saves = [];
   page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/_rx/pick')) saves.push(r.url()); });
@@ -90,18 +89,11 @@ test('pick a button inside a modal on a phone and copy where its source is', asy
   await expect.poll(() => selectedId(page)).toBe('send');
   await expect(page.locator('.ttl')).toHaveText('Button "Send review"');
 
+  // The copied text is the element's code, marked with its place in the template.
   const clip = await copy(page);
-  expect(clip).toContain('Renoxium element to change');
-  expect(clip).toContain(`App: ${app} (preview)`);
-  expect(clip).toContain('Page: /products/1');
-  expect(clip).toContain(`Source: template "product", line ${SEND_LINE}, column 1`);
-  expect(clip).toContain('Element: <button id="send">');
-  expect(clip).toContain('Text: "Send review"');
-  expect(clip).toContain('Inside: Dialog "Write a review"');
-  expect(clip).toContain('Opened by tapping: "Reviews"');
-  expect(clip).not.toContain('/pick/');
+  expect(clip).toBe(`<button data-rx="product:${SEND_LINE}:1" id="send">Send review</button>`);
 
-  // The place in the copied text is where the assistant finds the element.
+  // The mark is where the assistant finds the element.
   const parts = await agent.call('get_app_parts', { app, paths: ['templates.product'] });
   const template = parts.parts['templates.product'];
   expect(at(template, SEND_LINE, 1).startsWith('<button id="send">')).toBe(true);
@@ -111,11 +103,10 @@ test('pick a button inside a modal on a phone and copy where its source is', asy
   await page.getByRole('heading', { name: 'Blue Mug' }).tap();
   await expect.poll(() => selectedId(page)).toBe('H1');
   const clip2 = await copy(page);
-  expect(clip2).toContain('Source: template "product", line 4, column 20');
-  expect(clip2).toContain('Text: "Blue Mug"');
+  expect(clip2).toBe('<h1 data-rx="product:4:20">Blue Mug</h1>');
   expect(at(template, 4, 20).startsWith('<h1>')).toBe(true);
 
-  expect(saves).toEqual([]); // nothing is saved: the text is the reference
+  expect(saves).toEqual([]); // nothing is saved: the code is the reference
   await page.close();
 });
 

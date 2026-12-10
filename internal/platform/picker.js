@@ -1,11 +1,10 @@
 /* Renoxium element picker, served on the owner's preview pages only.
  *
- * Browse mode leaves the page alone (taps open pages, modals, drawers) and
- * keeps a short trail of what was tapped. Pick mode turns a one-finger tap
- * into a selection with a highlight and parent/child navigation, while
- * scrolling and pinch zoom keep working. A small card then copies a
- * reference to the element's source (template, line, column, start tag and
- * the screen state it was in) for the owner to paste in ChatGPT or Claude.
+ * Browse mode leaves the page alone (taps open pages, modals, drawers).
+ * Pick mode turns a one-finger tap into a selection with a highlight and
+ * parent/child navigation, while scrolling and pinch zoom keep working. A small card then copies the
+ * element's code, marked with its place in the template, for the owner to
+ * paste in ChatGPT or Claude.
  *
  * Everything lives in one IIFE, and a failure here must never break the page,
  * so the whole body is wrapped in try/catch. */
@@ -14,8 +13,6 @@
     "use strict";
     if (window.__rxPicker || window !== window.top) return; // once, and never inside a frame
 
-    var TRAIL_KEY = "rx_pick_trail";
-    var TRAIL_MAX = 5;
     var TAP_MOVE = 10; // px a finger may drift and still be a tap
     var TAP_TIME = 500; // ms a tap may last
     var BLUE = "#2563eb";
@@ -117,20 +114,6 @@
     }
     function trim(s, n) { return String(s || "").replace(/\s+/g, " ").trim().slice(0, n); }
     function realTarget(el) { return el && el.nodeType === 1 && el !== host ? (el === document.documentElement ? document.body : el) : null; }
-
-    // ---- Browse mode: remember where the owner went ------------------------
-    function onBrowseClick(e) {
-      if (inPicker(e)) return;
-      try {
-        var t = e.target, trail = JSON.parse(sessionStorage.getItem(TRAIL_KEY) || "[]");
-        trail.push({
-          url: location.pathname + location.search + location.hash,
-          src: srcOf(t),
-          text: trim(t && t.innerText, 60)
-        });
-        sessionStorage.setItem(TRAIL_KEY, JSON.stringify(trail.slice(-TRAIL_MAX)));
-      } catch (err) { /* storage full or blocked: the trail is optional */ }
-    }
 
     // ---- Pick mode: a one-finger tap selects, everything else is left alone
     var down = null; // the pointer that may become a tap
@@ -241,34 +224,11 @@
     }
     function childOf() { return selected && selected.firstElementChild; }
     // ---- the card: copy a reference to the element's source ----------------
-    // Nothing is saved and no link is made: the copied text names the app,
-    // the page, the template with the line and column of the element's "<",
-    // and the element's own start tag and text, which is all an assistant
-    // needs to find it with the Renoxium tools (get_app_parts).
+    // Nothing is saved and no link is made: the copied code carries its own
+    // place in the template, which the Renoxium tools can read.
     var ttl = $(".ttl"), sub = $(".sub"), st = $(".st"), manual = $(".manual");
     var HINT = "Paste it in ChatGPT or Claude and say what to change.";
     var stTimer = 0;
-
-    function nodeOf(n) {
-      var label = n.getAttribute("aria-label") || n.getAttribute("alt") || trim(n.innerText, 80);
-      return { src: n.getAttribute("data-rx") || "", tag: n.tagName.toLowerCase(), label: label };
-    }
-    function overlayOf(el) {
-      for (var n = el.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
-        var hit = false;
-        try {
-          hit = n.matches("dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]");
-          if (!hit) { try { hit = n.matches(":popover-open"); } catch (e) { /* old browser */ } }
-          if (!hit) { var pos = getComputedStyle(n).position; hit = pos === "fixed" || pos === "sticky"; }
-        } catch (e) { hit = false; }
-        if (!hit) continue;
-        var o = nodeOf(n);
-        var h = n.querySelector("h1,h2,h3");
-        o.label = n.getAttribute("aria-label") || (h && trim(h.innerText, 80)) || trim(n.innerText, 80);
-        return o;
-      }
-      return null;
-    }
 
     // A name a person recognises: "Button "Explore subjects"", "Image", "Section".
     var KINDS = { a: "Link", button: "Button", img: "Image", h1: "Heading", h2: "Heading", h3: "Heading", h4: "Heading",
@@ -287,48 +247,26 @@
       if (!m) return "";
       return 'template "' + m[1] + '", line ' + m[2] + (m[3] ? ", column " + m[3] : "");
     }
-    // The element's start tag as the page has it, without the picker's mark:
-    // the same text as in the template unless an attribute came from data.
-    function startTag(el) {
-      var t = "<" + el.tagName.toLowerCase();
-      for (var i = 0; i < el.attributes.length; i++) {
-        var a = el.attributes[i];
-        if (a.name === "data-rx") continue;
-        var v = a.value.length > 80 ? a.value.slice(0, 80) + "…" : a.value;
-        t += " " + a.name + (a.value === "" ? "" : '="' + v.replace(/"/g, "&quot;") + '"');
-      }
-      t += ">";
-      return t.length > 300 ? t.slice(0, 300) + "…" : t;
-    }
-    function appName() {
-      var h = location.hostname, i = h.indexOf("--preview");
-      return i > 0 ? h.slice(0, i) : h.split(".")[0];
-    }
 
-    // The text that is copied. It is written for the assistant and still
-    // reads well for a person.
+    // The text that is copied: the element's own code, as the page has it.
+    // Only the element itself keeps its data-rx="<template>:<line>:<column>"
+    // mark, which tells the assistant where that code is in the template.
+    var MAX_CODE = 3000;
     function reference(el) {
-      var own = el.getAttribute("data-rx") || "";
-      var near = own ? null : el.parentElement && el.parentElement.closest("[data-rx]");
-      var lines = [
-        "Renoxium element to change",
-        "App: " + appName() + " (preview)",
-        "Page: " + location.pathname + location.search + location.hash
-      ];
-      if (own) lines.push("Source: " + place(own));
-      else if (near) lines.push("Source: drawn by the page's script, inside the element at " + place(near.getAttribute("data-rx")));
-      else lines.push("Source: drawn by the page's script");
-      lines.push("Element: " + startTag(el));
-      var text = trim(el.innerText, 160);
-      if (text) lines.push('Text: "' + text + '"');
-      var ov = overlayOf(el);
-      if (ov) lines.push("Inside: " + (KINDS[ov.tag] || ov.tag) + (ov.label ? ' "' + trim(ov.label, 60) + '"' : "") +
-        (ov.src ? " (" + place(ov.src) + ")" : ""));
-      var trail = [];
-      try { trail = JSON.parse(sessionStorage.getItem(TRAIL_KEY) || "[]"); } catch (e) { /* no trail */ }
-      var taps = trail.filter(function (s) { return s && s.text; }).map(function (s) { return '"' + trim(s.text, 40) + '"'; });
-      if (ov && taps.length) lines.push("Opened by tapping: " + taps.slice(-3).join(", then "));
-      return lines.join("\n");
+      var c = el.cloneNode(true);
+      c.querySelectorAll("[data-rx]").forEach(function (n) { n.removeAttribute("data-rx"); });
+      if (!c.hasAttribute("data-rx")) {
+        var near = el.parentElement && el.parentElement.closest("[data-rx]");
+        // Drawn by the page's script: point at the template element around it.
+        if (near) c.setAttribute("data-rx-inside", near.getAttribute("data-rx"));
+      }
+      var code = c.outerHTML;
+      if (code.length > MAX_CODE) {
+        // A large block: its start tag, its text and its end tag are enough to find it.
+        var open = code.slice(0, code.indexOf(">") + 1);
+        code = open + "\n  " + trim(el.innerText, 300) + " …\n</" + el.tagName.toLowerCase() + ">";
+      }
+      return code;
     }
 
     function showManual(t) {
@@ -382,7 +320,6 @@
       if (next === mode) return;
       var root_ = document.documentElement;
       if (next === "pick") {
-        window.removeEventListener("click", onBrowseClick, { capture: true });
         saved = [root_.style.getPropertyValue("-webkit-user-select"), root_.style.getPropertyValue("user-select"), root_.style.getPropertyValue("-webkit-touch-callout")];
         root_.style.setProperty("-webkit-user-select", "none");
         root_.style.setProperty("user-select", "none");
@@ -409,18 +346,15 @@
         launcher.className = "launcher";
         mode = next;
         select(null);
-        window.addEventListener("click", onBrowseClick, { capture: true, passive: true });
         onMode.slice().forEach(function (fn) { try { fn(mode); } catch (e) { console.error("rx-picker", e); } });
         return;
       }
       mode = next;
-      window.removeEventListener("click", onBrowseClick, { capture: true });
       onMode.slice().forEach(function (fn) { try { fn(mode); } catch (e) { console.error("rx-picker", e); } });
     }
     launcher.addEventListener("click", function () { setMode(mode === "pick" ? "browse" : "pick"); });
 
     // ---- start ---------------------------------------------------------------
-    window.addEventListener("click", onBrowseClick, { capture: true, passive: true });
     window.addEventListener("scroll", draw, true);
     window.addEventListener("resize", draw);
     if (window.visualViewport) {

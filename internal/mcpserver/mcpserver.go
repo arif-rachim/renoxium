@@ -47,8 +47,8 @@ How to work:
 4. Changing an app: read the reference once and the definition in parts (get_app_outline, get_app_parts); change it
    with edit_app or patch_app. Data the owner wants live (services, staff, prices, photos) goes in seed rows, not
    change_preview_row. Photos come only from the owner (upload_file), not from the web.
-   A pasted "Renoxium element to change" gives template, line and column: edit it there; text
-   not in the template is from seed rows. A renoxium.com/pick/ link: get_pick.
+   Pasted code with data-rx="<template>:<line>:<column>" is at that place: edit it there; text not
+   in the template is from seed rows. A renoxium.com/pick/ link: get_pick.
    Renoxium has no public docs on the web: the reference is get_example's. Its reference_parts realtime,
    uploads, emails and data-types (form bodies: req.form, req.body) cover those features.
 5. Changes reach only the private preview: show the user its preview_url. Test as a visitor would (submit_form with
@@ -139,10 +139,10 @@ Pages and links (details of templates):
 - Number inputs: step and min must fit together (min="1" step="1000" rejects 1050000); use step="any" or min="0" for free amounts.
 - Years and ids are shown as they are, never through a thousands formatter (2028, not 2,028). A value that does not exist yet
   is shown as such ("no sales yet"), not as a made-up sentinel such as 999 days.
-- Picked elements (owner): on the preview the owner taps 🎯 Pick, taps an element and copies a "Renoxium element to change"
-  text: app, page, template with line and column (1-based, the column of the element's "<"), the element's start tag
-  and text, and the dialog it was in. Read that template with get_app_parts and change the element at that place; text
-  that is not in the template comes from seed rows. A renoxium.com/pick/CODE link (older picker) is read with get_pick.
+- Picked elements (owner): on the preview the owner taps 🎯 Pick, taps an element and copies its code. The element keeps
+  data-rx="<template>:<line>:<column>" (1-based, the column of its "<"; data-rx-inside when the page's script drew it):
+  read that template with get_app_parts and change the element there. Text not in the template comes from seed rows.
+  A renoxium.com/pick/CODE link (older picker) is read with get_pick.
 
 Dates and times in scripts:
 - Stored values: created_at is UTC text "YYYY-MM-DD HH:MM:SS"; new Date().toISOString() gives "2026-12-04T23:47:51.511Z"; a datetime column
