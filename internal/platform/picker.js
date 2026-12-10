@@ -1,10 +1,12 @@
 /* Renoxium element picker, served on the owner's preview pages only.
  *
  * Browse mode leaves the page alone (taps open pages, modals, drawers) and
- * keeps a short trail of what was tapped. In Pick mode a one-finger tap on
- * an element copies a short pick code (e.g. M4ZU5MPZ) and closes the
- * picker; the owner pastes the code in ChatGPT or Claude, whose Renoxium
- * tools read the pick (get_pick). Scrolling and pinch zoom keep working.
+ * keeps a short trail of what was tapped. In Pick mode a one-finger tap
+ * selects an element and shows a small card: ↑ and ↓ step to a bigger or
+ * smaller part, and "Select element" copies a short pick code (e.g.
+ * M4ZU5MPZ) and closes the picker. The owner pastes the code in ChatGPT or
+ * Claude, whose Renoxium tools read the pick (get_pick). Scrolling and
+ * pinch zoom keep working.
  *
  * Everything lives in one IIFE, and a failure here must never break the page,
  * so the whole body is wrapped in try/catch. */
@@ -48,14 +50,34 @@
       "padding:10px 16px;border-radius:12px;background:#13203a;color:#fff;font-size:14px;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3)}" +
       ".toast.err{background:#991b1b}" +
       ".toast b{font-family:ui-monospace,monospace;letter-spacing:.05em;-webkit-user-select:all;user-select:all}" +
+      // The card: small. On a phone it spans the width above the launcher (or
+      // sits at the top when the element is low on the screen); on a wider
+      // screen it is a 300px card in the corner.
+      ".card{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));" +
+      "padding:10px;border-radius:14px;background:#fff;color:#13203a;border:1px solid #e2e8f0;box-shadow:0 8px 30px rgba(15,23,42,.25)}" +
+      ".card.top{bottom:auto;top:calc(10px + env(safe-area-inset-top))}" +
+      "@media (min-width:700px){.card{left:auto;right:16px;width:300px}}" +
+      ".head{display:flex;align-items:center;gap:6px}" +
+      ".ttl{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      ".ib{flex:none;width:32px;height:32px;padding:0;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;color:#334155;font-size:15px;line-height:30px}" +
+      ".ib:disabled{opacity:.35;cursor:default}" +
+      ".sel{display:block;width:100%;margin-top:10px;height:42px;border:0;border-radius:10px;background:" + BLUE + ";color:#fff;font-weight:600}" +
       "[hidden]{display:none!important}" +
       "</style>" +
       '<div class="banner" hidden></div>' +
       '<div class="box" hidden></div>' +
+      '<div class="card" role="dialog" aria-label="Picked element" hidden>' +
+      '<div class="head"><span class="ttl"></span>' +
+      '<button type="button" class="ib" data-a="parent" aria-label="Select the bigger area" title="Select the bigger area">↑</button>' +
+      '<button type="button" class="ib" data-a="child" aria-label="Select a smaller part" title="Select a smaller part">↓</button>' +
+      '<button type="button" class="ib" data-a="close" aria-label="Close" title="Close">✕</button></div>' +
+      '<button type="button" class="sel">Select element</button>' +
+      '</div>' +
       '<div class="toast" role="status" hidden></div>' +
       '<button type="button" class="launcher" aria-label="Pick an element">🎯 Pick</button>';
     var $ = function (s) { return root.querySelector(s); };
     var launcher = $(".launcher"), banner = $(".banner"), box = $(".box"), toast = $(".toast");
+    var panel = $(".card"), ttl = $(".ttl");
 
     // Keep taps on the picker away from the page's own handlers (a modal
     // that closes on an outside click would otherwise close).
@@ -194,6 +216,7 @@
       if (!selected || !selected.isConnected) {
         if (selected) { selected = null; }
         box.hidden = true;
+        panel.hidden = true;
         banner.hidden = mode !== "pick";
         return;
       }
@@ -203,10 +226,30 @@
       box.style.top = r.top + "px";
       box.style.width = Math.max(r.width, 2) + "px";
       box.style.height = Math.max(r.height, 2) + "px";
+      panel.hidden = false;
+      // Dock away from the element: top when it sits in the lower half.
+      panel.className = r.top + r.height / 2 > innerHeight * 0.5 ? "card top" : "card";
+      $('[data-a="parent"]').disabled = !parentOf();
+      $('[data-a="child"]').disabled = !childOf();
       banner.hidden = true;
     }
+    function parentOf() {
+      var p = selected && selected.parentElement;
+      return p && selected !== document.body && p !== document.documentElement ? p : null;
+    }
+    function childOf() { return selected && selected.firstElementChild; }
 
-    // ---- picking: copy a short code, save the pick, close ----------------
+    var KINDS = { a: "Link", button: "Button", img: "Image", h1: "Heading", h2: "Heading", h3: "Heading", h4: "Heading",
+      p: "Text", span: "Text", li: "List item", ul: "List", ol: "List", nav: "Menu", header: "Header", footer: "Footer",
+      section: "Section", form: "Form", input: "Field", select: "Field", textarea: "Field", label: "Label", table: "Table",
+      dialog: "Dialog", video: "Video", iframe: "Embed", svg: "Icon", main: "Page content", article: "Card" };
+    function labelOf(el) {
+      var kind = KINDS[el.tagName.toLowerCase()] || "Block";
+      var t = trim(el.getAttribute("aria-label") || el.getAttribute("alt") || el.innerText, 40);
+      return t ? kind + ' "' + t + '"' : kind;
+    }
+
+    // ---- "Select element": copy a short code, save the pick, close -------
     // The code is made here so it can be copied inside the tap itself:
     // iPhone Safari refuses the clipboard after waiting for a request. The
     // pick is then saved under that code.
@@ -299,8 +342,7 @@
       } catch (e) { copied = false; }
       var body = buildPick(el);
       body.code = code;
-      // Show which element it was for a moment, then close the picker.
-      setTimeout(function () { setMode("browse"); }, 600);
+      setMode("browse");
       if (copied) showToast("Copied <b>" + code + "</b>. Paste it in ChatGPT or Claude and say what to change.", false, 6000);
       else copyFailed(code);
       fetch("/_rx/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
@@ -325,7 +367,16 @@
       lastCode = "";
       showToast(t, true, 8000);
     }
-    onSelect.push(function (el) { if (el && mode === "pick") pickAndCopy(el); });
+    onSelect.push(function (el) { if (el) ttl.textContent = labelOf(el); });
+    panel.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("button");
+      if (!b || b.disabled) return;
+      var a = b.getAttribute("data-a");
+      if (a === "parent") select(parentOf());
+      else if (a === "child") select(childOf());
+      else if (a === "close") select(null);
+      else if (b.classList.contains("sel") && selected) pickAndCopy(selected);
+    });
 
     // ---- mode switching (never reloads or navigates) -----------------------
     var saved = null; // the page's own user-select values, restored on leaving
