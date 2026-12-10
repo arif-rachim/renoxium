@@ -658,7 +658,7 @@ func TestMCPEndpointExplainsHowToConnect(t *testing.T) {
 	body := read(t, r)
 	if r.StatusCode != 401 || !strings.Contains(r.Header.Get("WWW-Authenticate"), "resource_metadata=") ||
 		!strings.Contains(body, e.base+"/connect") || !strings.Contains(body, "you cannot add this connector yourself") ||
-		!strings.Contains(body, "Connector address (Claude and other MCP clients): "+e.base+"/mcp") ||
+		!strings.Contains(body, "Connector address (other MCP clients, or a custom connector): "+e.base+"/mcp") ||
 		!strings.Contains(body, "chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def") {
 		t.Fatalf("GET /mcp: %d %s", r.StatusCode, body)
 	}

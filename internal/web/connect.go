@@ -13,7 +13,8 @@ const connectText = `# Connect Renoxium to your AI assistant
 Renoxium builds and runs online stores and other web apps for you from a chat. To use it, add Renoxium as a connector (also called an app or MCP server) in your assistant once.
 
 - In ChatGPT: install Renoxium from the plugin directory, {{CHATGPT}}
-- Connector address (Claude and other MCP clients): {{MCP}}
+- In Claude: install Renoxium from the plugin directory, {{CLAUDE}}
+- Connector address (other MCP clients, or a custom connector): {{MCP}}
 - Authentication: OAuth (you sign in to Renoxium in a browser window; no API key)
 - Transport: Streamable HTTP
 - Cost: Renoxium has no credits. Building and changing your apps is not counted or charged per request, on any plan.
@@ -33,12 +34,14 @@ If ChatGPT does not offer Install plugin on your account, use Claude instead: it
 
 ## Claude
 
-1. On claude.ai, open Settings, then Connectors.
-2. Choose Add custom connector and enter Name: Renoxium, URL: {{MCP}}.
-3. Choose Connect, sign in to Renoxium, then choose Allow.
+Renoxium is listed in Claude's plugin directory.
+
+1. Sign in on claude.ai and open Renoxium in Claude: {{CLAUDE}} (or open Plugins in Claude and search for Renoxium).
+2. Install the plugin. On a Claude Team or Enterprise plan the button says Request, and your workspace admin approves it.
+3. Connect Renoxium, sign in to Renoxium, then choose Allow.
 4. In a chat, make sure Renoxium is turned on in the tools menu and ask for your app.
 
-This works on Claude's free plan, which allows one custom connector.
+You can also add Renoxium by its address: in Settings, then Connectors, choose Add custom connector and enter Name: Renoxium, URL: {{MCP}}. This works on Claude's free plan, which allows one custom connector.
 
 ## Other MCP clients
 
@@ -59,8 +62,11 @@ Finished websites for UAE businesses (online store, appointments and classes, ho
 // chatgptPluginURL is Renoxium's page in ChatGPT's plugin directory.
 const chatgptPluginURL = "https://chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def"
 
+// claudePluginURL is Renoxium's page in Claude's plugin directory.
+const claudePluginURL = "https://claude.ai/plugins/id/plugin_01BvP1wSoYfn9pXnfV3svSzf"
+
 func (s *Site) connectBody() string {
-	return strings.NewReplacer("{{MCP}}", s.base+"/mcp", "{{BASE}}", s.base, "{{CHATGPT}}", chatgptPluginURL).Replace(connectText)
+	return strings.NewReplacer("{{MCP}}", s.base+"/mcp", "{{BASE}}", s.base, "{{CHATGPT}}", chatgptPluginURL, "{{CLAUDE}}", claudePluginURL).Replace(connectText)
 }
 
 func (s *Site) connectPage(w http.ResponseWriter, r *http.Request) {

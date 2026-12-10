@@ -67,9 +67,9 @@ sudo cloudflared service install
 
 - `https://renoxium.com/healthz` prints `ok`.
 - `https://renoxium.com/.well-known/oauth-authorization-server` returns JSON with `"issuer":"https://renoxium.com"`.
-- Create an account at `https://renoxium.com`, then install the Renoxium plugin from ChatGPT's
-  [plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def), or add
-  `https://renoxium.com/mcp` as a custom connector in Claude (its free plan allows one).
+- Create an account at `https://renoxium.com`, then install the Renoxium plugin from the plugin directory of
+  [ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def) or
+  [Claude](https://claude.ai/plugins/id/plugin_01BvP1wSoYfn9pXnfV3svSzf) (or add `https://renoxium.com/mcp` as a custom connector in Claude).
 
 ## Notes
 

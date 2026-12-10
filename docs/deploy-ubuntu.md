@@ -633,9 +633,9 @@ Then try the whole flow:
 
 1. Open `https://renoxium.com` and create an account.
 2. In ChatGPT, install Renoxium from its
-   [plugin directory page](https://chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def); in Claude
-   (the free plan allows one custom connector), add a custom connector with the address
-   `https://renoxium.com/mcp`. The agent opens the Renoxium sign-in and consent screens.
+   [plugin directory page](https://chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def); in Claude,
+   install it from its [plugin directory page](https://claude.ai/plugins/id/plugin_01BvP1wSoYfn9pXnfV3svSzf) (or add a custom connector with the address
+   `https://renoxium.com/mcp`). The agent opens the Renoxium sign-in and consent screens.
 3. Ask the agent: "Build an online perfume store with three products, then publish it."
 4. Open the store at `https://STORE-NAME.renoxium.app` and manage its data at
    `https://renoxium.com/apps/STORE-NAME`.
