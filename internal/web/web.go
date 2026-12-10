@@ -1139,7 +1139,7 @@ body.menu-open .sidenav .signout button{width:100%;margin-top:24px;padding:12px}
 <p style="margin-top:16px"><a href="/templates">See the templates you can start from</a></p></div>{{end}}
 {{if .Shared}}<h2 style="margin:28px 0 12px;font-size:18px">Shared with you</h2><div class="apps">{{range .Shared}}{{template "app_card" .}}{{end}}</div>{{end}}
 </div><aside class="side"><section class="panel"><div class="ph"><h2>Build or change an app</h2></div>
-<ol class="steps"><li><div>Add Renoxium to your AI assistant once, with this address:<div class="copy"><input id="mcp" readonly value="{{.MCP}}" aria-label="Connector address" onfocus="this.select()"><button type="button" class="secondary" onclick="var i=document.getElementById('mcp');i.select();navigator.clipboard&&navigator.clipboard.writeText(i.value);this.textContent='Copied'">Copy</button></div></div></li>
+<ol class="steps"><li><div>Add Renoxium to your AI assistant once: install it from the plugin directory in ChatGPT or Claude (<a href="/connect">steps</a>), or add this address as a custom connector:<div class="copy"><input id="mcp" readonly value="{{.MCP}}" aria-label="Connector address" onfocus="this.select()"><button type="button" class="secondary" onclick="var i=document.getElementById('mcp');i.select();navigator.clipboard&&navigator.clipboard.writeText(i.value);this.textContent='Copied'">Copy</button></div></div></li>
 <li><div>Ask for a new app or a change.</div></li><li><div>Check the preview, then publish.</div></li></ol>
 <p class="muted"><strong style="color:var(--fg)">No credits.</strong> Ask for changes as often as you like; nothing is counted per request.</p>
 <p class="muted"><a href="/connect">Step-by-step for ChatGPT and Claude</a></p></section>
@@ -1751,7 +1751,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <button>Create my app</button></form>
 <section class="panel"><div class="ph"><h2>What happens next</h2></div><ol class="next">
 <li><div><strong>Your copy is made</strong><span>With your business name; its address on Renoxium is made from the name. The template's sample texts, prices and photos stay until you change them.</span></div></li>
-<li><div><strong>Connect ChatGPT or Claude</strong><span>Once, from the <a href="/connect">connect page</a>. Claude's free plan is enough.</span></div></li>
+<li><div><strong>Connect ChatGPT or Claude</strong><span>Once, from the plugin directory; see the <a href="/connect">connect page</a>. Claude's free plan is enough.</span></div></li>
 <li><div><strong>Tell it what to change, in your own words</strong><span>For example:</span><ul class="change"><li>your products or services</li><li>prices</li><li>photos and logo</li><li>opening hours</li><li>address and WhatsApp</li><li>delivery fee</li><li>colours</li><li>Arabic texts</li></ul><span>No credits: change it as often as you like.</span></div></li>
 <li><div><strong>Check the preview, then publish</strong><span>Your site goes live at your address only when you press Publish.</span></div></li></ol></section>
 </div></div>
