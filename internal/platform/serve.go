@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	_ "embed"
 	"encoding/hex"
 	"encoding/json"
@@ -106,7 +107,7 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 	if r.URL.Path == "/_rx/picker.js" && r.Method == http.MethodGet && stageName == Preview && !demo {
 		h := w.Header()
 		h.Set("Content-Type", "text/javascript; charset=utf-8")
-		h.Set("Cache-Control", "no-cache")
+		h.Set("Cache-Control", "no-store")
 		h.Set("X-Content-Type-Options", "nosniff")
 		w.Write(pickerJS)
 		return true
@@ -458,7 +459,13 @@ func (p *Platform) pickerOn(st *stage, r *http.Request) bool {
 var pickerJS []byte
 
 // pickerTag loads the picker. It is deferred so it never delays the page.
-const pickerTag = `<script src="/_rx/picker.js" defer></script>`
+// The address carries a hash of the script, so a browser or Cloudflare that
+// kept an older picker loads the new one after a deploy: on 10 Dec 2026 a
+// phone's in-app browser kept showing the replaced picker for hours.
+var pickerTag = func() string {
+	sum := sha256.Sum256(pickerJS)
+	return `<script src="/_rx/picker.js?v=` + hex.EncodeToString(sum[:6]) + `" defer></script>`
+}()
 
 // withPickerScript adds the picker script right after <head> of an HTML
 // page. It runs on the final page, so the app's own pages and its error
