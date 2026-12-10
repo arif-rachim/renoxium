@@ -90,3 +90,21 @@ func TestFixStyleSlots(t *testing.T) {
 		t.Fatalf("inside style: %q %q", fixed, problems)
 	}
 }
+
+func TestAnnotateSource(t *testing.T) {
+	for _, c := range []struct{ name, src, want string }{
+		{"home", "<div class=\"a\">\n  <p>{{.X}}</p>\n</div>", "<div data-rx=\"home:1\" class=\"a\">\n  <p data-rx=\"home:2\">{{.X}}</p>\n</div>"},
+		{"t", `<a href="{{.U}}">`, `<a data-rx="t:1" href="{{.U}}">`},
+		{"t", `{{if lt .A 3}}<b>x</b>{{end}}`, `{{if lt .A 3}}<b data-rx="t:1">x</b>{{end}}`},
+		{"t", `<script>if (a<b) x()</script><i>y</i>`, `<script>if (a<b) x()</script><i data-rx="t:1">y</i>`},
+		{"t", `<!-- <div> -->`, `<!-- <div> -->`},
+		{"t", `<html><head><meta charset="utf-8"></head><body>`, `<html><head><meta charset="utf-8"></head><body data-rx="t:1">`},
+		{"t", `<div data-rx="x:9">`, `<div data-rx="x:9">`},
+		{"t", "<style>\na<b{}\n</style>\n<p>", "<style>\na<b{}\n</style>\n<p data-rx=\"t:4\">"},
+		{"a\"b", `<br/>`, `<br data-rx="a&#34;b:1"/>`},
+	} {
+		if got := AnnotateSource(c.name, c.src); got != c.want {
+			t.Errorf("%q:\n got %q\nwant %q", c.src, got, c.want)
+		}
+	}
+}

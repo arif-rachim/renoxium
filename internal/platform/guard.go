@@ -182,6 +182,14 @@ func (p *Platform) previewCookie(app string) *http.Cookie {
 		HttpOnly: true, Secure: p.cfg.PublicScheme == "https", SameSite: http.SameSiteLaxMode, MaxAge: int(previewCookieTTL.Seconds())}
 }
 
+// pickCookie tells the preview that the owner's browser wants template
+// sources marked on the page (see markSource). It lives as long as the
+// preview cookie.
+func (p *Platform) pickCookie() *http.Cookie {
+	return &http.Cookie{Name: p.cookieName("rx_pick"), Value: "1", Path: "/",
+		HttpOnly: true, Secure: p.cfg.PublicScheme == "https", SameSite: http.SameSiteLaxMode, MaxAge: int(previewCookieTTL.Seconds())}
+}
+
 // guardPreview lets only the owner's browser (holding a preview cookie)
 // see a preview: it runs unfinished code on a copy of live data, visitor
 // accounts included. It has answered the request when it returns false.
@@ -196,6 +204,7 @@ func (p *Platform) guardPreview(w http.ResponseWriter, r *http.Request, app stri
 		}
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		http.SetCookie(w, p.previewCookie(app))
+		http.SetCookie(w, p.pickCookie())
 		next := previewNext(r.URL.Query().Get("next"))
 		if strings.HasPrefix(next, previewPath) {
 			next = "/"
@@ -210,6 +219,7 @@ func (p *Platform) guardPreview(w http.ResponseWriter, r *http.Request, app stri
 	// access over in the link (see serveAuthApp).
 	if p.validPreviewToken(app, r.URL.Query().Get("pv")) {
 		http.SetCookie(w, p.previewCookie(app))
+		http.SetCookie(w, p.pickCookie())
 		return true
 	}
 	p.previewLocked(w, app, "This preview is private.", r.URL.RequestURI())

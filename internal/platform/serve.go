@@ -95,6 +95,13 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 		p.serveID(w, r, st)
 		return true
 	}
+	if r.URL.Path == "/_rx/pick/on" && r.Method == http.MethodGet && stageName == Preview && !demo {
+		// Lets the picker turn marking on when no preview link set the cookie
+		// (development) or the cookie ran out.
+		http.SetCookie(w, p.pickCookie())
+		http.Redirect(w, r, localPath(r.URL.Query().Get("next")), http.StatusSeeOther)
+		return true
+	}
 	if r.URL.Path == "/_rx/log" {
 		p.browserLog(w, r, st)
 		return true
@@ -247,7 +254,7 @@ func (p *Platform) dispatch(st *stage, r *http.Request, rid string) result {
 	}
 	if route.Template != "" {
 		data := map[string]any{"params": params, "query": query, "user": user.Map()}
-		return checkMissingKeys(r.Context(), p.render(st, http.StatusOK, route.Template, data, rid), route.Template, data)
+		return checkMissingKeys(r.Context(), p.render(st, http.StatusOK, route.Template, data, rid, p.markSource(st, r)), route.Template, data)
 	}
 
 	req := sandbox.Request{User: user, Origin: p.URL(st.app, st.name), Method: r.Method, Path: r.URL.Path, Params: params, Query: query, Form: map[string]string{}, FormAll: map[string][]string{}}
@@ -313,7 +320,7 @@ func (p *Platform) dispatch(st *stage, r *http.Request, rid string) result {
 	}
 	switch {
 	case resp.Template != "":
-		return checkMissingKeys(r.Context(), p.render(st, status, resp.Template, resp.Data, rid), resp.Template, resp.Data)
+		return checkMissingKeys(r.Context(), p.render(st, status, resp.Template, resp.Data, rid, p.markSource(st, r)), resp.Template, resp.Data)
 	case resp.HasJSON:
 		body, err := json.Marshal(resp.JSON)
 		if err != nil {
@@ -418,16 +425,53 @@ func failure(status int, msg string) result {
 		body: []byte("Something went wrong. The error has been logged."), errMsg: msg}
 }
 
+// pickerOn reports whether the owner's browser asked, with the rx_pick
+// cookie, to pick elements on this preview page. The MCP test tools and
+// everything but a plain page GET never get the picker.
+func (p *Platform) pickerOn(st *stage, r *http.Request) bool {
+	if st.name != Preview || p.IsDemo(st.app) || r.Method != http.MethodGet || r.Context().Value(toolRequestKey{}) != nil {
+		return false
+	}
+	c, err := r.Cookie(p.cookieName("rx_pick"))
+	return err == nil && c.Value == "1"
+}
+
+// markSource reports whether this request is answered from the marked
+// templates: the picker is on and marking could be prepared.
+func (p *Platform) markSource(st *stage, r *http.Request) bool {
+	return p.pickerOn(st, r) && st.srcTmpl != nil
+}
+
 // render executes a template. Full HTML documents get the browser telemetry
 // snippet so client-side errors reach the app log with this request's ID.
-func (p *Platform) render(st *stage, status int, name string, data any, rid string) result {
+//
+// With src set, the page comes from the marked templates of the owner's
+// preview. If that fails for any reason (the marks make the page larger, so
+// it may pass maxPage) the plain templates run instead, so a marked preview
+// never behaves differently from live.
+func (p *Platform) render(st *stage, status int, name string, data any, rid string, src bool) result {
 	t := st.tmpl.Lookup(name)
 	if t == nil {
 		return failure(http.StatusInternalServerError, fmt.Sprintf("template %q is not defined", name))
 	}
 	buf := &limitedWriter{max: maxPage}
-	if err := t.Execute(buf, data); err != nil {
-		return failure(http.StatusInternalServerError, "template "+name+": "+err.Error())
+	if src {
+		var err error
+		if m := st.srcTmpl.Lookup(name); m == nil {
+			err = fmt.Errorf("template %q is not defined", name)
+		} else {
+			err = m.Execute(buf, data)
+		}
+		if err != nil {
+			p.event(st, "server", "warn", rid, "page shown without picker marks: "+err.Error())
+			buf = &limitedWriter{max: maxPage}
+		}
+		src = err == nil
+	}
+	if !src {
+		if err := t.Execute(buf, data); err != nil {
+			return failure(http.StatusInternalServerError, "template "+name+": "+err.Error())
+		}
 	}
 	page, injected := injectTelemetry(buf.buf, rid)
 	if injected {
