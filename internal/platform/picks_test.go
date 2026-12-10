@@ -358,6 +358,15 @@ func TestResolvePickTemplateLine(t *testing.T) {
 	if !got.TextInTemplate || len(got.DataRows) != 0 {
 		t.Fatalf("text: %+v", got)
 	}
+	// Marks now carry a column too: the template and line read the same.
+	withCol, err := platform.SavePickForTest(t, p, "rp-line", platform.Pick{URL: "/",
+		Element: platform.PickElement{Src: "home:7:3", Tag: "button", Text: "Buy now"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := p.ResolvePick(context.Background(), withCol); err != nil || got.Template != "home" || got.Line != 7 {
+		t.Fatalf("with a column: %v %+v", err, got)
+	}
 	// An element drawn by browser JavaScript points at its nearest marked ancestor.
 	js, _ := platform.SavePickForTest(t, p, "rp-line", platform.Pick{URL: "/",
 		Element: platform.PickElement{NearestSrc: "home:4", Tag: "li", Path: []platform.PickNode{{Src: "home:4", Tag: "h1"}}}})

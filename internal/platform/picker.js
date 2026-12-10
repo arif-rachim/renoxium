@@ -3,9 +3,9 @@
  * Browse mode leaves the page alone (taps open pages, modals, drawers) and
  * keeps a short trail of what was tapped. Pick mode turns a one-finger tap
  * into a selection with a highlight and parent/child navigation, while
- * scrolling and pinch zoom keep working. A small card then saves the pick
- * with the screen state it was taken in and opens ChatGPT or Claude with a
- * ready message (also copied, to paste where the app does not fill it in).
+ * scrolling and pinch zoom keep working. A small card then copies a
+ * reference to the element's source (template, line, column, start tag and
+ * the screen state it was in) for the owner to paste in ChatGPT or Claude.
  *
  * Everything lives in one IIFE, and a failure here must never break the page,
  * so the whole body is wrapped in try/catch. */
@@ -56,19 +56,11 @@
       ".ttl{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
       ".ib{flex:none;width:32px;height:32px;padding:0;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;color:#334155;font-size:15px;line-height:30px}" +
       ".ib:disabled{opacity:.35}" +
-      ".sub{margin:2px 0 10px;font-size:12px;color:#64748b}" +
-      ".note{display:block;width:100%;height:40px;padding:0 10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#13203a;font-size:16px}" +
-      ".note:focus{outline:2px solid " + BLUE + ";border-color:transparent}" +
-      ".lbl{margin:10px 0 6px;font-size:12px;color:#64748b}" +
-      ".go{display:flex;gap:8px}" +
-      ".go button{flex:1;height:44px;border:0;border-radius:10px;background:" + BLUE + ";color:#fff;font-weight:600}" +
-      ".go button.claude{background:#c15f3c}" +
-      ".go button:disabled{opacity:.5;cursor:default}" +
-      ".copy{display:block;width:100%;margin-top:8px;height:36px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155}" +
-      ".copy:disabled{opacity:.5;cursor:default}" +
+      ".sub{margin:2px 0 10px;font-size:12px;color:#64748b;word-break:break-all}" +
+      ".copy{display:block;width:100%;height:44px;border:0;border-radius:10px;background:" + BLUE + ";color:#fff;font-weight:600}" +
       ".st{margin-top:8px;font-size:12px;color:#475569}" +
       ".st.err{color:#b91c1c}" +
-      ".st button{border:0;background:none;padding:0;color:" + BLUE + ";text-decoration:underline}" +
+      ".manual{display:block;width:100%;margin-top:8px;padding:8px;border:1px solid #cbd5e1;border-radius:10px;font:12px/1.4 ui-monospace,monospace;color:#13203a;resize:none}" +
       "[hidden]{display:none!important}" +
       "</style>" +
       '<div class="banner" hidden></div>' +
@@ -79,11 +71,9 @@
       '<button type="button" class="ib" data-a="child" aria-label="Select a smaller part" title="Select a smaller part">↓</button>' +
       '<button type="button" class="ib" data-s="close" aria-label="Close" title="Close">✕</button></div>' +
       '<div class="sub"></div>' +
-      '<input class="note" maxlength="500" placeholder="What should change? (optional)" aria-label="What should change? (optional)">' +
-      '<div class="lbl">Ask your assistant to change it:</div>' +
-      '<div class="go"><button type="button" data-s="chatgpt">ChatGPT</button><button type="button" class="claude" data-s="claude">Claude</button></div>' +
-      '<button type="button" class="copy" data-s="copy">Copy to paste anywhere</button>' +
-      '<div class="st" role="status"></div>' +
+      '<button type="button" class="copy" data-s="copy">Copy</button>' +
+      '<div class="st" role="status">Paste it in ChatGPT or Claude and say what to change.</div>' +
+      '<textarea class="manual" rows="6" readonly aria-label="The text to copy" hidden></textarea>' +
       '</div>' +
       '<button type="button" class="launcher" aria-label="Pick an element">🎯 Pick</button>';
     var $ = function (s) { return root.querySelector(s); };
@@ -250,19 +240,14 @@
       return p && selected !== document.body && p !== document.documentElement ? p : null;
     }
     function childOf() { return selected && selected.firstElementChild; }
-    // ---- the card: save the pick, then hand it to ChatGPT or Claude -------
-    // The pick is saved as soon as an element is chosen, so the buttons can
-    // copy and open the assistant in the same tap: iPhone Safari refuses the
-    // clipboard and new windows after waiting for a request.
-    var ttl = $(".ttl"), sub = $(".sub"), st = $(".st"), noteEl = $(".note");
-    var goBtns = [$('[data-s="chatgpt"]'), $('[data-s="claude"]'), $(".copy")];
-    var saving = false;
-    var result = null; // {code, link, label, url} once the pick is saved
-    var saveTimer = 0, stTimer = 0;
-    var ASSISTANTS = {
-      chatgpt: { name: "ChatGPT", url: "https://chatgpt.com/?q=" },
-      claude: { name: "Claude", url: "https://claude.ai/new?q=" }
-    };
+    // ---- the card: copy a reference to the element's source ----------------
+    // Nothing is saved and no link is made: the copied text names the app,
+    // the page, the template with the line and column of the element's "<",
+    // and the element's own start tag and text, which is all an assistant
+    // needs to find it with the Renoxium tools (get_app_parts).
+    var ttl = $(".ttl"), sub = $(".sub"), st = $(".st"), manual = $(".manual");
+    var HINT = "Paste it in ChatGPT or Claude and say what to change.";
+    var stTimer = 0;
 
     function nodeOf(n) {
       var label = n.getAttribute("aria-label") || n.getAttribute("alt") || trim(n.innerText, 80);
@@ -284,47 +269,6 @@
       }
       return null;
     }
-    function buildPick(el) {
-      var own = el.getAttribute("data-rx") || "";
-      var near = own ? null : el.parentElement && el.parentElement.closest("[data-rx]");
-      var r = el.getBoundingClientRect();
-      var path = [];
-      for (var n = el.parentElement; n && path.length < 6; n = n.parentElement) path.push(nodeOf(n));
-      var details = [];
-      for (var d = el.parentElement; d && details.length < 5; d = d.parentElement) {
-        if (d.tagName === "DETAILS" && d.open) {
-          var sm = d.querySelector(":scope > summary");
-          var dn = nodeOf(d);
-          dn.label = sm ? trim(sm.innerText, 80) : dn.label;
-          details.push(dn);
-        }
-      }
-      var expanded = [];
-      document.querySelectorAll('[aria-expanded="true"]').forEach(function (n) {
-        if (expanded.length < 5 && !host.contains(n)) expanded.push(nodeOf(n));
-      });
-      var trail = [];
-      try { trail = JSON.parse(sessionStorage.getItem(TRAIL_KEY) || "[]"); } catch (e) { /* no trail */ }
-      var state = { details: details, expanded: expanded, scroll_y: Math.round(window.scrollY) };
-      var ov = overlayOf(el);
-      if (ov) state.overlay = ov;
-      return {
-        url: location.pathname + location.search + location.hash,
-        viewport: [innerWidth, innerHeight, window.devicePixelRatio || 1],
-        element: {
-          src: own,
-          nearest_src: near ? near.getAttribute("data-rx") : "",
-          tag: el.tagName.toLowerCase(),
-          text: String(el.innerText || "").trim().slice(0, 200),
-          html: el.outerHTML.replace(/ data-rx="[^"]*"/g, "").slice(0, 2000),
-          path: path,
-          rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]
-        },
-        state: state,
-        trail: trail,
-        note: ""
-      };
-    }
 
     // A name a person recognises: "Button "Explore subjects"", "Image", "Section".
     var KINDS = { a: "Link", button: "Button", img: "Image", h1: "Heading", h2: "Heading", h3: "Heading", h4: "Heading",
@@ -332,131 +276,102 @@
       section: "Section", form: "Form", input: "Field", select: "Field", textarea: "Field", label: "Label", table: "Table",
       dialog: "Dialog", video: "Video", iframe: "Embed", svg: "Icon", main: "Page content", article: "Card" };
     function labelOf(el) {
-      var tagName = el.tagName.toLowerCase();
-      var kind = KINDS[tagName] || "Block";
-      var t = el.getAttribute("aria-label") || el.getAttribute("alt") || el.innerText;
-      t = trim(t, 40);
+      var kind = KINDS[el.tagName.toLowerCase()] || "Block";
+      var t = trim(el.getAttribute("aria-label") || el.getAttribute("alt") || el.innerText, 40);
       return t ? kind + ' "' + t + '"' : kind;
     }
 
-    function status(t, err, retry) {
+    // "home:12:34" → "template "home", line 12, column 34".
+    function place(src) {
+      var m = /^(.*?):(\d+)(?::(\d+))?$/.exec(src || "");
+      if (!m) return "";
+      return 'template "' + m[1] + '", line ' + m[2] + (m[3] ? ", column " + m[3] : "");
+    }
+    // The element's start tag as the page has it, without the picker's mark:
+    // the same text as in the template unless an attribute came from data.
+    function startTag(el) {
+      var t = "<" + el.tagName.toLowerCase();
+      for (var i = 0; i < el.attributes.length; i++) {
+        var a = el.attributes[i];
+        if (a.name === "data-rx") continue;
+        var v = a.value.length > 80 ? a.value.slice(0, 80) + "…" : a.value;
+        t += " " + a.name + (a.value === "" ? "" : '="' + v.replace(/"/g, "&quot;") + '"');
+      }
+      t += ">";
+      return t.length > 300 ? t.slice(0, 300) + "…" : t;
+    }
+    function appName() {
+      var h = location.hostname, i = h.indexOf("--preview");
+      return i > 0 ? h.slice(0, i) : h.split(".")[0];
+    }
+
+    // The text that is copied. It is written for the assistant and still
+    // reads well for a person.
+    function reference(el) {
+      var own = el.getAttribute("data-rx") || "";
+      var near = own ? null : el.parentElement && el.parentElement.closest("[data-rx]");
+      var lines = [
+        "Renoxium element to change",
+        "App: " + appName() + " (preview)",
+        "Page: " + location.pathname + location.search + location.hash
+      ];
+      if (own) lines.push("Source: " + place(own));
+      else if (near) lines.push("Source: drawn by the page's script, inside the element at " + place(near.getAttribute("data-rx")));
+      else lines.push("Source: drawn by the page's script");
+      lines.push("Element: " + startTag(el));
+      var text = trim(el.innerText, 160);
+      if (text) lines.push('Text: "' + text + '"');
+      var ov = overlayOf(el);
+      if (ov) lines.push("Inside: " + (KINDS[ov.tag] || ov.tag) + (ov.label ? ' "' + trim(ov.label, 60) + '"' : "") +
+        (ov.src ? " (" + place(ov.src) + ")" : ""));
+      var trail = [];
+      try { trail = JSON.parse(sessionStorage.getItem(TRAIL_KEY) || "[]"); } catch (e) { /* no trail */ }
+      var taps = trail.filter(function (s) { return s && s.text; }).map(function (s) { return '"' + trim(s.text, 40) + '"'; });
+      if (ov && taps.length) lines.push("Opened by tapping: " + taps.slice(-3).join(", then "));
+      return lines.join("\n");
+    }
+
+    function showManual(t) {
+      status("Could not copy automatically: press and hold the text below to copy it.", true);
+      manual.value = t;
+      manual.hidden = false;
+      manual.focus();
+      manual.select();
+    }
+    function status(t, err) {
       clearTimeout(stTimer);
       st.className = err ? "st err" : "st";
-      st.textContent = t || "";
-      if (retry) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.textContent = "Try again";
-        b.addEventListener("click", function () { save(); });
-        st.appendChild(document.createTextNode(" "));
-        st.appendChild(b);
-      }
+      st.textContent = t;
     }
-    function ready(on) { goBtns.forEach(function (b) { b.disabled = !on; }); }
-
-    function save() {
-      if (saving || !selected) return;
-      var el = selected;
-      saving = true;
-      ready(false);
-      status("Preparing…");
-      var body = buildPick(el);
-      fetch("/_rx/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-        .then(function (res) {
-          if (el !== selected) return null; // the owner moved on while it saved
-          saving = false;
-          if (res.status === 429) return status("Too many picks in a minute. Wait a moment.", true, true);
-          if (res.status === 403) return status("This preview session expired. Open the preview again from your Renoxium dashboard.", true);
-          if (!res.ok) return status("Could not save (HTTP " + res.status + ").", true, true);
-          return res.json().then(function (j) {
-            if (el !== selected) return;
-            if (!j || !j.code || !j.link) return status("Could not save (HTTP " + res.status + ").", true, true);
-            result = { code: j.code, link: j.link, label: labelOf(el), url: body.url };
-            try { sessionStorage.removeItem(TRAIL_KEY); } catch (e) { /* storage blocked */ }
-            ready(true);
-            status("");
-          });
-        })
-        .catch(function () {
-          if (el !== selected) return;
-          saving = false;
-          status("No connection.", true, true);
-        });
-    }
-
-    var lastSel = null;
     onSelect.push(function (el) {
-      if (el && el === lastSel) return;
-      lastSel = el;
-      clearTimeout(saveTimer);
-      saving = false;
-      result = null;
-      ready(false);
-      status("");
+      status(HINT);
+      manual.hidden = true;
       if (!el) return;
       ttl.textContent = labelOf(el);
       var s = el.getAttribute("data-rx");
-      sub.textContent = s ? "From the page's template " + s.replace(/:(\d+)$/, ", line $1") : "Drawn by the page's script";
-      // Wait a moment: the owner may step to a bigger or smaller part first.
-      status("Preparing…");
-      saveTimer = setTimeout(save, 300);
+      sub.textContent = s ? place(s).replace(/^t/, "T") : "Drawn by the page's script";
     });
 
-    // The message for the assistant. The link is what its Renoxium tools read
-    // (get_pick); the rest lets a person read it too.
-    function message() {
-      var note = noteEl.value.trim();
-      return "Please change this part of my Renoxium app (read it with the Renoxium get_pick tool):\n" +
-        result.label + " on the page " + result.url + "\n" + result.link + "\n\n" +
-        "What to change: " + (note || "");
-    }
-    function sendNote() {
-      var note = noteEl.value.trim();
-      if (!note || !result) return;
-      try {
-        fetch("/_rx/pick/note", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: result.code, note: note }) })
-          .catch(function () { /* the note is already in the message */ });
-      } catch (e) { /* ignored for the same reason */ }
-    }
-    function copyText(t, done) {
-      var p;
-      try { p = navigator.clipboard && navigator.clipboard.writeText(t); } catch (e) { p = null; }
-      if (!p) { if (done) done(false); return; }
-      p.then(function () { if (done) done(true); }, function () { if (done) done(false); });
-    }
-    function openIn(key) {
-      if (!result) return;
-      var a = ASSISTANTS[key], t = message();
-      // Copy first: when the assistant's app does not fill in the message,
-      // the owner pastes it.
-      copyText(t);
-      sendNote();
-      window.open(a.url + encodeURIComponent(t), "_blank", "noopener");
-      status("Opening " + a.name + "… The message is also copied: if the box is empty, paste it.");
-    }
+    var lastCopy = "";
     function onCopy() {
-      if (!result) return;
-      var t = message();
-      sendNote();
-      copyText(t, function (ok) {
-        if (ok) {
-          status("Copied. Paste it in ChatGPT or Claude.");
-          stTimer = setTimeout(function () { status(""); }, 4000);
-        } else {
-          status("Could not copy here: open ChatGPT or Claude with the buttons above.", true);
-        }
-      });
+      if (!selected) return;
+      var t = reference(selected), p;
+      lastCopy = t;
+      // In the tap itself: iPhone Safari refuses the clipboard after a wait.
+      try { p = navigator.clipboard && navigator.clipboard.writeText(t); } catch (e) { p = null; }
+      if (!p) { showManual(t); return; }
+      p.then(function () {
+        manual.hidden = true;
+        status("Copied. Now paste it in ChatGPT or Claude and say what to change.");
+        stTimer = setTimeout(function () { status(HINT); }, 5000);
+      }, function () { showManual(t); });
     }
     panel.addEventListener("click", function (e) {
       var t = e.target, a = t && t.getAttribute && (t.getAttribute("data-s") || t.getAttribute("data-a"));
-      if (a === "chatgpt" || a === "claude") openIn(a);
-      else if (a === "copy") onCopy();
+      if (a === "copy") onCopy();
       else if (a === "close") select(null);
       else if (a === "parent") { var p = parentOf(); if (p) select(p); }
       else if (a === "child") { var c = childOf(); if (c) select(c); }
-    });
-    noteEl.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && result) { e.preventDefault(); onCopy(); }
     });
 
     // ---- mode switching (never reloads or navigates) -----------------------
@@ -529,7 +444,7 @@
       value: Object.freeze(Object.defineProperties({}, {
         mode: { get: function () { return mode; }, enumerable: true },
         selected: { get: function () { return selected; }, enumerable: true },
-        link: { get: function () { return result ? result.link : ""; }, enumerable: true }
+        copied: { get: function () { return lastCopy; }, enumerable: true }
       }))
     });
   } catch (e) {

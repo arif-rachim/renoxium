@@ -93,15 +93,16 @@ func TestFixStyleSlots(t *testing.T) {
 
 func TestAnnotateSource(t *testing.T) {
 	for _, c := range []struct{ name, src, want string }{
-		{"home", "<div class=\"a\">\n  <p>{{.X}}</p>\n</div>", "<div data-rx=\"home:1\" class=\"a\">\n  <p data-rx=\"home:2\">{{.X}}</p>\n</div>"},
-		{"t", `<a href="{{.U}}">`, `<a data-rx="t:1" href="{{.U}}">`},
-		{"t", `{{if lt .A 3}}<b>x</b>{{end}}`, `{{if lt .A 3}}<b data-rx="t:1">x</b>{{end}}`},
-		{"t", `<script>if (a<b) x()</script><i>y</i>`, `<script>if (a<b) x()</script><i data-rx="t:1">y</i>`},
+		{"home", "<div class=\"a\">\n  <p>{{.X}}</p>\n</div>", "<div data-rx=\"home:1:1\" class=\"a\">\n  <p data-rx=\"home:2:3\">{{.X}}</p>\n</div>"},
+		{"t", `<a href="{{.U}}">`, `<a data-rx="t:1:1" href="{{.U}}">`},
+		{"t", `{{if lt .A 3}}<b>x</b>{{end}}`, `{{if lt .A 3}}<b data-rx="t:1:15">x</b>{{end}}`},
+		{"t", `<script>if (a<b) x()</script><i>y</i>`, `<script>if (a<b) x()</script><i data-rx="t:1:30">y</i>`},
 		{"t", `<!-- <div> -->`, `<!-- <div> -->`},
-		{"t", `<html><head><meta charset="utf-8"></head><body>`, `<html><head><meta charset="utf-8"></head><body data-rx="t:1">`},
+		{"t", `<html><head><meta charset="utf-8"></head><body>`, `<html><head><meta charset="utf-8"></head><body data-rx="t:1:42">`},
 		{"t", `<div data-rx="x:9">`, `<div data-rx="x:9">`},
-		{"t", "<style>\na<b{}\n</style>\n<p>", "<style>\na<b{}\n</style>\n<p data-rx=\"t:4\">"},
-		{"a\"b", `<br/>`, `<br data-rx="a&#34;b:1"/>`},
+		{"t", "<style>\na<b{}\n</style>\n<p>", "<style>\na<b{}\n</style>\n<p data-rx=\"t:4:1\">"},
+		{"t", "<p>é</p><i>", `<p data-rx="t:1:1">é</p><i data-rx="t:1:9">`}, // the column counts characters
+		{"a\"b", `<br/>`, `<br data-rx="a&#34;b:1:1"/>`},
 	} {
 		if got := AnnotateSource(c.name, c.src); got != c.want {
 			t.Errorf("%q:\n got %q\nwant %q", c.src, got, c.want)

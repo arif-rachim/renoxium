@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // MaxSize is the largest accepted definition, in bytes of JSON.
@@ -576,7 +577,8 @@ func (a *App) ParseTemplates() (*template.Template, error) {
 }
 
 // ParseTemplatesWithSource is ParseTemplates for the owner's preview: every
-// element carries a data-rx="<template>:<line>" attribute (see AnnotateSource).
+// element carries a data-rx="<template>:<line>:<column>" attribute (see
+// AnnotateSource).
 func (a *App) ParseTemplatesWithSource() (*template.Template, error) {
 	root := template.New("").Funcs(Funcs)
 	names := make([]string, 0, len(a.Templates))
@@ -603,9 +605,11 @@ var noMarkTags = map[string]bool{"html": true, "head": true, "meta": true, "link
 // rawTextTags hold text, not markup, so a "<" inside them is not a tag.
 var rawTextTags = map[string]bool{"script": true, "style": true, "textarea": true, "title": true}
 
-// AnnotateSource copies a template source and adds data-rx="<name>:<line>"
-// to every HTML start tag, so a picked element points to its template and
-// line. Template actions, comments and the text of script, style, textarea
+// AnnotateSource copies a template source and adds
+// data-rx="<name>:<line>:<column>" to every HTML start tag, so a picked
+// element points to its template and the place of its "<" there (both
+// 1-based, the column in characters). The column matters because assistants
+// often write a whole template on one line. Template actions, comments and the text of script, style, textarea
 // and title elements are left alone. It works on the text, not on a parsed
 // page, so a tag it cannot read safely (a name made by an action, say) is
 // left without a mark.
@@ -614,6 +618,14 @@ func AnnotateSource(name, src string) string {
 	out.Grow(len(src) + len(src)/4)
 	attr := ` data-rx="` + html.EscapeString(name) + `:`
 	line := 1
+	lineStart, seen := 0, 0 // where the line of src[seen] starts
+	col := func(at int) int {
+		if k := strings.LastIndexByte(src[seen:at], '\n'); k >= 0 {
+			lineStart = seen + k + 1
+		}
+		seen = at
+		return utf8.RuneCountInString(src[lineStart:at]) + 1
+	}
 	last := 0 // src[last:] is not yet copied
 	i := 0
 	// skipTo moves past the first end after from (or to the end of src) and
@@ -650,7 +662,7 @@ func AnnotateSource(name, src string) string {
 			end, hasMark, lines := scanTag(src, j)
 			if !noMarkTags[tag] && !hasMark {
 				out.WriteString(src[last:j])
-				out.WriteString(attr + strconv.Itoa(line) + `"`)
+				out.WriteString(attr + strconv.Itoa(line) + ":" + strconv.Itoa(col(i)) + `"`)
 				last = j
 			}
 			line += lines

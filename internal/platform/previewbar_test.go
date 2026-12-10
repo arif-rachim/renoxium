@@ -60,7 +60,7 @@ func TestPreviewMarksSourceForOwner(t *testing.T) {
 		t.Fatal(err)
 	}
 	const preview, live = "pick--preview.renoxium.test", "pick.renoxium.test"
-	if r := pickGet(p, preview, "/", true); r.status != 200 || !strings.Contains(r.body, `<p data-rx="home:1">`) {
+	if r := pickGet(p, preview, "/", true); r.status != 200 || !strings.Contains(r.body, `<p data-rx="home:1:41">`) {
 		t.Fatalf("owner preview: %d %s", r.status, r.body)
 	}
 	if r := pickGet(p, preview, "/", false); r.status != 200 || strings.Contains(r.body, "data-rx") {

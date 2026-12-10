@@ -528,7 +528,8 @@ const (
 	pickDataTimeout  = 2 * time.Second
 )
 
-// splitSrc reads "<name>:<line>", splitting at the last colon.
+// splitSrc reads "<name>:<line>:<column>" (or "<name>:<line>", the form of
+// picks saved before marks had a column) and returns the name and line.
 func splitSrc(src string) (string, int) {
 	i := strings.LastIndex(src, ":")
 	if i <= 0 {
@@ -537,6 +538,11 @@ func splitSrc(src string) (string, int) {
 	n, err := strconv.Atoi(src[i+1:])
 	if err != nil || n < 1 {
 		return "", 0
+	}
+	if j := strings.LastIndex(src[:i], ":"); j > 0 {
+		if line, err := strconv.Atoi(src[j+1 : i]); err == nil && line >= 1 {
+			return src[:j], line
+		}
 	}
 	return src[:i], n
 }
