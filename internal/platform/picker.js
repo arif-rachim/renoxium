@@ -3,8 +3,8 @@
  * Browse mode leaves the page alone (taps open pages, modals, drawers) and
  * keeps a short trail of what was tapped. Pick mode turns a one-finger tap
  * into a selection with a highlight and parent/child navigation, while
- * scrolling and pinch zoom keep working. Saving a pick comes later: the
- * place for it is marked "SHEET" below.
+ * scrolling and pinch zoom keep working. A sheet then saves the pick with
+ * the screen state it was taken in and hands the link over by Share or Copy.
  *
  * Everything lives in one IIFE, and a failure here must never break the page,
  * so the whole body is wrapped in try/catch. */
@@ -45,8 +45,23 @@
       ".tag{position:absolute;left:-2px;bottom:100%;margin-bottom:2px;max-width:70vw;padding:2px 6px;border-radius:4px;background:" + BLUE + ";" +
       "color:#fff;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
       ".tag.in{bottom:auto;top:0;margin:0}" +
-      ".bar{position:fixed;left:12px;right:calc(80px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));" +
-      "padding:8px;border-radius:14px;background:#13203a;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35)}" +
+      // One panel holds the sheet and the nav bar. It docks on the side of the
+      // screen away from the selected element, so it never covers it.
+      ".panel{position:fixed;left:12px;right:calc(80px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));" +
+      "max-height:45vh;overflow:auto;padding:8px;border-radius:14px;background:#13203a;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35)}" +
+      ".panel.top{bottom:auto;top:calc(8px + env(safe-area-inset-top))}" +
+      ".bar{margin-top:8px}" +
+      ".head{display:flex;align-items:center;gap:8px}" +
+      ".head b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      ".x{flex:none;width:44px;min-height:44px;border:0;border-radius:10px;background:#2b3a5a}" +
+      ".txt{margin:2px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}" +
+      ".act{display:flex;gap:6px;margin-top:8px}" +
+      ".act button{flex:1;min-height:44px;border:0;border-radius:10px;background:#2b3a5a}" +
+      ".act button.pri{background:" + BLUE + "}" +
+      ".act button:disabled{opacity:.6}" +
+      ".msg{margin-top:8px;color:#fecaca}" +
+      ".code{margin-top:8px;font-family:ui-monospace,monospace;opacity:.8}" +
+      "textarea{display:block;width:100%;margin-top:8px;padding:8px;border:1px solid #3b4b6b;border-radius:10px;background:#0c1626;color:#fff;font:16px/1.3 system-ui,sans-serif;resize:vertical}" +
       ".crumbs{display:flex;gap:4px;overflow-x:auto;margin-bottom:6px}" +
       ".crumbs button{flex:none;min-height:32px;padding:0 8px;border:1px solid #3b4b6b;border-radius:8px;background:transparent;font-size:12px}" +
       ".crumbs button.cur{background:" + BLUE + ";border-color:" + BLUE + "}" +
@@ -57,16 +72,29 @@
       "</style>" +
       '<div class="banner" hidden></div>' +
       '<div class="box" hidden><div class="tag"></div></div>' +
-      '<div class="bar" hidden>' +
+      '<div class="panel" hidden>' +
+      '<div class="sheet">' +
+      '<div class="head"><b class="ttl"></b><button type="button" class="x" data-s="close" aria-label="Close">✕</button></div>' +
+      '<div class="txt"></div>' +
+      '<div class="msg" role="alert" hidden></div>' +
+      '<div class="act s-use"><button type="button" class="pri" data-s="use">Use this element</button></div>' +
+      '<div class="s-done" hidden>' +
+      '<textarea class="note" maxlength="500" rows="2" placeholder="What should change? (optional)" aria-label="What should change? (optional)"></textarea>' +
+      '<div class="act"><button type="button" class="pri" data-s="share">Share</button><button type="button" data-s="copy">Copy</button></div>' +
+      '<textarea class="manual" rows="3" readonly hidden></textarea>' +
+      '<div class="hint" hidden>Press and hold to copy</div>' +
+      '<div class="code"></div>' +
+      '<div class="act"><button type="button" data-s="again">Pick another</button></div>' +
+      '</div></div>' +
+      '<div class="bar">' +
       '<div class="crumbs"></div>' +
       '<div class="nav"><button type="button" data-a="parent">↑ Parent</button>' +
       '<button type="button" data-a="child">↓ Child</button>' +
-      '<button type="button" data-a="next">Next here</button></div></div>' +
-      // SHEET: issue #93 adds the note/save sheet here, next to the bar.
+      '<button type="button" data-a="next">Next here</button></div></div></div>' +
       '<button type="button" class="launcher" aria-label="Pick an element">🎯</button>';
     var $ = function (s) { return root.querySelector(s); };
     var launcher = $(".launcher"), banner = $(".banner"), box = $(".box"), tag = $(".tag");
-    var bar = $(".bar"), crumbs = $(".crumbs");
+    var panel = $(".panel"), crumbs = $(".crumbs");
 
     // Keep taps on the picker away from the page's own handlers (a modal
     // that closes on an outside click would otherwise close).
@@ -205,7 +233,8 @@
       if (!selected || !selected.isConnected) {
         if (selected) { selected = null; }
         box.hidden = true;
-        bar.hidden = true;
+        panel.hidden = true;
+        banner.hidden = mode !== "pick";
         return;
       }
       var r = selected.getBoundingClientRect();
@@ -216,7 +245,10 @@
       box.style.height = Math.max(r.height, 2) + "px";
       tag.textContent = selected.tagName.toLowerCase() + " · " + (srcOf(selected) || "browser");
       tag.className = r.top < 24 ? "tag in" : "tag";
-      bar.hidden = false;
+      panel.hidden = false;
+      // Dock away from the element: top when it sits in the lower half.
+      panel.className = r.top + r.height / 2 > innerHeight * 0.5 ? "panel top" : "panel";
+      banner.hidden = true;
     }
 
     function chain(el) {
@@ -259,11 +291,205 @@
       var i = s.indexOf(selected);
       select(s[(i + 1) % s.length]);
     }
-    bar.addEventListener("click", function (e) {
+    $(".bar").addEventListener("click", function (e) {
       var a = e.target && e.target.getAttribute && e.target.getAttribute("data-a");
       if (a === "parent") { var p = parentOf(); if (p) select(p); }
       else if (a === "child") { var c = childOf(); if (c) select(c); }
       else if (a === "next") nextHere();
+    });
+
+    // ---- the sheet: save the pick, then share or copy it -------------------
+    var sheet = $(".sheet"), ttl = $(".ttl"), txt = $(".txt"), msg = $(".msg");
+    var sUse = $(".s-use"), sDone = $(".s-done"), useBtn = $('[data-s="use"]');
+    var noteEl = $(".note"), manual = $(".manual"), hint = $(".hint"), codeEl = $(".code");
+    var shareBtn = $('[data-s="share"]'), copyBtn = $('[data-s="copy"]');
+    var saving = false;
+    var result = null; // {code, link, tag, text, url} once the pick is saved
+    var copiedTimer = 0;
+    if (!navigator.share) shareBtn.hidden = true;
+
+    function nodeOf(n) {
+      var label = n.getAttribute("aria-label") || n.getAttribute("alt") || trim(n.innerText, 80);
+      return { src: n.getAttribute("data-rx") || "", tag: n.tagName.toLowerCase(), label: label };
+    }
+    function overlayOf(el) {
+      for (var n = el.parentElement; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+        var hit = false;
+        try {
+          hit = n.matches("dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true]");
+          if (!hit) { try { hit = n.matches(":popover-open"); } catch (e) { /* old browser */ } }
+          if (!hit) { var pos = getComputedStyle(n).position; hit = pos === "fixed" || pos === "sticky"; }
+        } catch (e) { hit = false; }
+        if (!hit) continue;
+        var o = nodeOf(n);
+        var h = n.querySelector("h1,h2,h3");
+        o.label = n.getAttribute("aria-label") || (h && trim(h.innerText, 80)) || trim(n.innerText, 80);
+        return o;
+      }
+      return null;
+    }
+    function buildPick(el) {
+      var own = el.getAttribute("data-rx") || "";
+      var near = own ? null : el.parentElement && el.parentElement.closest("[data-rx]");
+      var r = el.getBoundingClientRect();
+      var path = [];
+      for (var n = el.parentElement; n && path.length < 6; n = n.parentElement) path.push(nodeOf(n));
+      var details = [];
+      for (var d = el.parentElement; d && details.length < 5; d = d.parentElement) {
+        if (d.tagName === "DETAILS" && d.open) {
+          var sm = d.querySelector(":scope > summary");
+          var dn = nodeOf(d);
+          dn.label = sm ? trim(sm.innerText, 80) : dn.label;
+          details.push(dn);
+        }
+      }
+      var expanded = [];
+      document.querySelectorAll('[aria-expanded="true"]').forEach(function (n) {
+        if (expanded.length < 5 && !host.contains(n)) expanded.push(nodeOf(n));
+      });
+      var trail = [];
+      try { trail = JSON.parse(sessionStorage.getItem(TRAIL_KEY) || "[]"); } catch (e) { /* no trail */ }
+      var state = { details: details, expanded: expanded, scroll_y: Math.round(window.scrollY) };
+      var ov = overlayOf(el);
+      if (ov) state.overlay = ov;
+      return {
+        url: location.pathname + location.search + location.hash,
+        viewport: [innerWidth, innerHeight, window.devicePixelRatio || 1],
+        element: {
+          src: own,
+          nearest_src: near ? near.getAttribute("data-rx") : "",
+          tag: el.tagName.toLowerCase(),
+          text: String(el.innerText || "").trim().slice(0, 200),
+          html: el.outerHTML.replace(/ data-rx="[^"]*"/g, "").slice(0, 2000),
+          path: path,
+          rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]
+        },
+        state: state,
+        trail: trail,
+        note: ""
+      };
+    }
+
+    function showMsg(t) { msg.textContent = t || ""; msg.hidden = !t; }
+    function resetSheet() {
+      saving = false;
+      result = null;
+      clearTimeout(copiedTimer);
+      showMsg("");
+      sUse.hidden = false;
+      sDone.hidden = true;
+      useBtn.disabled = false;
+      useBtn.textContent = "Use this element";
+      noteEl.value = "";
+      manual.hidden = true;
+      hint.hidden = true;
+      copyBtn.textContent = "Copy";
+      if (selected) {
+        var s = selected.getAttribute("data-rx");
+        ttl.textContent = selected.tagName.toLowerCase() + " · " + (s || "drawn in the browser");
+        txt.textContent = trim(selected.innerText, 120);
+      }
+    }
+    var lastSel = null;
+    onSelect.push(function (el) {
+      // The same element chosen again (a crumb) keeps what was saved.
+      if (el && el === lastSel) return;
+      lastSel = el;
+      resetSheet();
+    });
+
+    function saveFailed(t, retry) {
+      saving = false;
+      useBtn.disabled = false;
+      useBtn.textContent = retry ? "Try again" : "Use this element";
+      showMsg(t);
+    }
+    function usePick() {
+      if (saving || !selected) return;
+      var el = selected;
+      saving = true;
+      useBtn.disabled = true;
+      useBtn.textContent = "Saving…";
+      showMsg("");
+      var body = buildPick(el);
+      fetch("/_rx/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (res) {
+          if (el !== selected) return null; // the owner moved on while it saved
+          if (res.status === 429) return saveFailed("Too many picks in a minute. Wait a moment.");
+          if (res.status === 403) return saveFailed("This preview session expired. Open the preview again from your Renoxium dashboard.");
+          if (!res.ok) return saveFailed("Could not save (HTTP " + res.status + ").", true);
+          return res.json().then(function (j) {
+            if (!j || !j.code || !j.link) return saveFailed("Could not save (HTTP " + res.status + ").", true);
+            result = { code: j.code, link: j.link, tag: body.element.tag, text: body.element.text, url: body.url };
+            try { sessionStorage.removeItem(TRAIL_KEY); } catch (e) { /* storage blocked */ }
+            saving = false;
+            sUse.hidden = true;
+            sDone.hidden = false;
+            codeEl.textContent = "Code " + j.code;
+          });
+        })
+        .catch(function () {
+          if (el === selected) saveFailed("No connection. Try again.");
+        });
+    }
+
+    // The text for Share and Copy. Both buttons build it and call the browser
+    // API in the same tap, because iPhone Safari refuses them after an await.
+    function shareText() {
+      var t = "Change this element in my Renoxium app: " + result.tag + ' "' + trim(result.text, 60) + '" on ' + result.url + "\n" + result.link;
+      var note = noteEl.value.trim();
+      return note ? t + "\nNote: " + note : t;
+    }
+    function sendNote() {
+      var note = noteEl.value.trim();
+      if (!note || !result) return;
+      try {
+        fetch("/_rx/pick/note", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: result.code, note: note }) })
+          .catch(function () { /* the note is already in the shared text */ });
+      } catch (e) { /* ignored for the same reason */ }
+    }
+    function showManual(t) {
+      manual.value = t;
+      manual.hidden = false;
+      hint.hidden = false;
+      manual.focus();
+      manual.select();
+    }
+    function copyText(t) {
+      var p;
+      try { p = navigator.clipboard && navigator.clipboard.writeText(t); } catch (e) { p = null; }
+      if (!p) { showManual(t); return; }
+      p.then(function () {
+        manual.hidden = true;
+        hint.hidden = true;
+        copyBtn.textContent = "Copied";
+        clearTimeout(copiedTimer);
+        copiedTimer = setTimeout(function () { copyBtn.textContent = "Copy"; }, 2000);
+      }, function () { showManual(t); });
+    }
+    function onShare() {
+      if (!result) return;
+      var t = shareText(), p;
+      try { p = navigator.share({ text: t }); } catch (e) { p = Promise.reject(e); }
+      sendNote();
+      p.then(function () {}, function (err) {
+        if (err && err.name === "AbortError") return; // closed the share sheet: not an error
+        copyText(t);
+      });
+    }
+    function onCopy() {
+      if (!result) return;
+      var t = shareText();
+      copyText(t);
+      sendNote();
+    }
+    sheet.addEventListener("click", function (e) {
+      var a = e.target && e.target.getAttribute && e.target.getAttribute("data-s");
+      if (a === "use") usePick();
+      else if (a === "share") onShare();
+      else if (a === "copy") onCopy();
+      else if (a === "close") select(null);
+      else if (a === "again") { lastSel = null; select(null); }
     });
 
     // ---- mode switching (never reloads or navigates) -----------------------
