@@ -1526,6 +1526,24 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <label for="v-{{.Name}}">{{if .Set}}Replace the key{{else}}Key{{end}}</label><input id="v-{{.Name}}" name="value" type="password" autocomplete="off" required{{if eq .Prefix "Basic"}} placeholder="user:password"{{end}}><button>Save</button></form>
 {{if .Set}}<form method="post" style="margin-top:8px"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action" value="delete-secret"><input type="hidden" name="name" value="{{.Name}}"><button class="danger">Remove key</button></form>{{end}}</div>{{end}}{{else}}<p class="muted">This app needs no keys.</p>{{end}}</section></div>{{template "appbottom"}}{{end}}
 
+{{define "pick"}}{{template "apptop" .}}<meta name="robots" content="noindex">
+{{with .Pick}}<div class="pagehead"><div><h1>Pick {{.Code}}</h1><p class="sub">What was picked on the preview of {{.App}}, version {{.Version}}.</p></div>
+{{if $.Open}}<div class="acts"><a class="button" href="{{$.Open}}">Open on preview</a></div>{{end}}</div>
+{{if not $.IsOwner}}<p class="note">Only the app owner's AI assistant can read picks. Send this link to the owner.</p>{{end}}
+{{if .NeedsVisitor}}<p class="note">This page needs a signed-in visitor on the preview.</p>{{end}}
+<section class="panel"><dl>
+<dt>App</dt><dd>{{.App}}</dd>
+<dt>Page</dt><dd>{{.URL}}</dd>
+{{if .Route}}<dt>Route</dt><dd>{{.Route}}</dd>{{end}}
+<dt>Element</dt><dd>&lt;{{.Element.Tag}}&gt;{{if .Element.Text}} {{.Element.Text}}{{end}}</dd>
+<dt>Source</dt><dd>{{if .Element.Src}}{{.Element.Src}}{{else}}drawn in the browser{{end}}</dd>
+{{with .State.Overlay}}<dt>Inside</dt><dd>&lt;{{.Tag}}&gt;{{if .Label}} {{.Label}}{{end}}</dd>{{end}}
+{{if .Trail}}<dt>Trail</dt><dd><ol>{{range .Trail}}<li>{{.URL}}{{if .Text}}: {{.Text}}{{end}}</li>{{end}}</ol></dd>{{end}}
+{{if .Note}}<dt>Note</dt><dd>{{.Note}}</dd>{{end}}
+<dt>Picked</dt><dd>{{.CreatedAt.Format "2 Jan 2006, 15:04 MST"}}</dd>
+</dl></section>
+<p class="muted">Paste this link in ChatGPT or Claude and say what to change; Renoxium's tools read it with get_pick.</p>{{end}}
+{{template "appbottom"}}{{end}}
 {{define "admin_alerts"}}{{template "apptop" .}}
 <div class="pagehead"><div><h1>Notifications</h1><p class="sub">Where Renoxium tells you about new orders, bookings and problems on your site.</p></div></div>
 {{with .Error}}<p class="flash bad error">{{.}}</p>{{end}}

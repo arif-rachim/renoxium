@@ -16,7 +16,7 @@ func TestPreviewToolAnnotations(t *testing.T) {
 		"upload_as_visitor": {false, false, false}, "clear_test_rows": {false, true, false}, "try_scheduled_jobs": {false, false, false},
 		"change_preview_row": {false, true, false},
 		"apply_change":       {false, false, false}, "patch_app": {false, false, false}, "edit_app": {false, false, false},
-		"get_sign_in_code": {true, false, false},
+		"get_sign_in_code": {true, false, false}, "get_pick": {true, false, false}, "get_recent_picks": {true, false, false},
 	}
 	seen := 0
 	for _, tool := range listTools(t) {

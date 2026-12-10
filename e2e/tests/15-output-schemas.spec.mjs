@@ -78,6 +78,9 @@ test('structured results match the declared output schemas', async ({ browser })
   const apply = unique('sc');
   await call('create_app', { app: apply });
   await call('apply_change', { app: apply, definition: { routes: [{ method: 'GET', path: '/', template: 'home' }], templates: { home: '<p>hi</p>' } } });
+  // No pick yet: an empty list, and an unknown code (11-element-picker checks a real pick's result).
+  await call('get_recent_picks', { app: apply });
+  await call('get_pick', { code: 'ZZZZZZZZ' });
 
   expect(failures).toEqual([]);
   // Every tool with an output schema was called at least once.

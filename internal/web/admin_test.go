@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/arif-rachim/renoxium/internal/appdef"
 	"github.com/arif-rachim/renoxium/internal/applog"
@@ -227,5 +228,84 @@ func TestOverviewOffersPublish(t *testing.T) {
 	r, _ = c.Get(e.base + "/apps/uma-shop/publish?version=1")
 	if page := read(t, r); r.StatusCode != 200 || !strings.Contains(page, "Publish version 1?") {
 		t.Fatalf("confirm page: %d", r.StatusCode)
+	}
+}
+
+func TestPickPage(t *testing.T) {
+	e := newEnv(t)
+	alice := e.browser()
+	e.signupPassword(alice, "alice@shop.ae")
+	e.publishShop(alice, "al-noor")
+	get := func(c *http.Client, path string) (int, string, http.Header) {
+		t.Helper()
+		r, err := c.Get(e.base + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r.StatusCode, read(t, r), r.Header
+	}
+	save := func(u string) platform.Pick {
+		t.Helper()
+		pk, err := e.p.SavePickFor("al-noor", platform.Pick{URL: u, Note: "make it wider", Element: platform.PickElement{Src: "product:1", Tag: "h2", Text: "Royal Oud"},
+			Trail: []platform.PickStep{{URL: "/", Text: "Shop"}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return pk
+	}
+	pk := save("/?x=1")
+
+	// The owner sees every field and can open it on the preview.
+	code, page, h := get(alice, "/pick/"+pk.Code)
+	if code != 200 || !strings.Contains(page, "Royal Oud") || !strings.Contains(page, "make it wider") || !strings.Contains(page, "product:1") ||
+		!strings.Contains(page, "get_pick") || !strings.Contains(page, `href="/apps/al-noor/preview/?x=1"`) || !strings.Contains(page, `content="noindex"`) ||
+		strings.Contains(page, "Only the app owner's") || h.Get("Referrer-Policy") != "no-referrer" {
+		t.Fatalf("owner: %d %s", code, page)
+	}
+	if code, _, _ := get(alice, "/pick/"+strings.ToLower(pk.Code)); code != 200 {
+		t.Fatalf("lower case: %d", code)
+	}
+	if code, _, _ := get(alice, "/pick/"+pk.Code+"/"); code != 200 {
+		t.Fatalf("trailing slash: %d", code)
+	}
+
+	// Signed out goes to sign in; another user and a missing code look alike.
+	r, err := e.browser().Get(e.base + "/pick/" + pk.Code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	read(t, r)
+	if r.StatusCode != http.StatusSeeOther || r.Header.Get("Location") != "/login?next=%2Fpick%2F"+pk.Code {
+		t.Fatalf("signed out: %d %s", r.StatusCode, r.Header.Get("Location"))
+	}
+	bob := e.browser()
+	e.signup(bob, "bob@other.ae")
+	for _, c := range []string{pk.Code, "ZZZZZZZZ"} {
+		if code, page, _ := get(bob, "/pick/"+c); code != 404 || !strings.Contains(page, "This pick does not exist or is not yours.") || strings.Contains(page, "Royal Oud") {
+			t.Fatalf("other user %s: %d %s", c, code, page)
+		}
+	}
+
+	// Staff with a confirmed email see it, with the line that says who reads picks.
+	if err := e.p.AddStaff("al-noor", "bob@other.ae", "alice@shop.ae"); err != nil {
+		t.Fatal(err)
+	}
+	if code, page, _ := get(bob, "/pick/"+pk.Code); code != 200 || !strings.Contains(page, "Only the app owner's AI assistant can read picks.") || !strings.Contains(page, "Royal Oud") {
+		t.Fatalf("staff: %d %s", code, page)
+	}
+
+	// A redacted pick keeps ":token" and has no way to open it.
+	red := save("/?token=secret")
+	if code, page, _ := get(alice, "/pick/"+red.Code); code != 200 || !red.Redacted || !strings.Contains(page, ":token") || strings.Contains(page, "secret") || strings.Contains(page, "Open on preview") {
+		t.Fatalf("redacted: %d %v %s", code, red.Redacted, page)
+	}
+
+	// An old pick is gone.
+	old := save("/old")
+	if err := e.p.AgePick(old.Code, 31*24*time.Hour); err != nil {
+		t.Fatal(err)
+	}
+	if code, page, _ := get(alice, "/pick/"+old.Code); code != 410 || !strings.Contains(page, "older than 30 days") {
+		t.Fatalf("expired: %d %s", code, page)
 	}
 }

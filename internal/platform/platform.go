@@ -187,6 +187,10 @@ type stage struct {
 	version int
 	def     *appdef.App
 	tmpl    *template.Template
+	// srcTmpl is tmpl with a data-rx source mark on every element. Only the
+	// preview of an app has it, and only the owner's browser is served from
+	// it (see markSource).
+	srcTmpl *template.Template
 	db      *tenantdb.DB
 	admin   *sql.DB // platform access to rx_ tables; never given to scripts
 }
@@ -388,6 +392,9 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		return nil, err
 	}
 	if err := pl.initPreviewEdits(); err != nil {
+		return nil, err
+	}
+	if err := pl.initPicks(); err != nil {
 		return nil, err
 	}
 	if err := pl.initTestRows(); err != nil {
@@ -1026,6 +1033,12 @@ func (p *Platform) loadStage(app, stageName string) (*stage, error) {
 		return nil, err
 	}
 	st := &stage{app: app, name: stageName, version: version, def: def, tmpl: tmpl, db: db, admin: admin}
+	if stageName == Preview && !p.IsDemo(app) {
+		// A failure leaves the preview working, only without marks.
+		if src, err := def.ParseTemplatesWithSource(); err == nil {
+			st.srcTmpl = src
+		}
+	}
 	p.stages[key] = st
 	return st, nil
 }

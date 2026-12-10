@@ -17,7 +17,7 @@ func TestBuilderToolsAreAnnotated(t *testing.T) {
 	if err != nil || len(res.Tools) < 10 {
 		t.Fatalf("tools: %v %d", err, len(res.Tools))
 	}
-	readOnly := map[string]bool{"list_apps": true, "get_app": true, "get_app_outline": true, "get_app_parts": true, "get_example": true, "get_logs": true, "get_sign_in_code": true, "view_live_page": true,
+	readOnly := map[string]bool{"list_apps": true, "get_app": true, "get_app_outline": true, "get_app_parts": true, "get_example": true, "get_logs": true, "get_sign_in_code": true, "get_pick": true, "get_recent_picks": true, "view_live_page": true,
 		"view_page": true, "screenshot_preview": true}
 	for _, tool := range res.Tools {
 		a := tool.Annotations

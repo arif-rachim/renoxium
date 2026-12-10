@@ -5,9 +5,11 @@ package appdef
 import (
 	"encoding/json"
 	"fmt"
+	"html"
 	"html/template"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -571,6 +573,141 @@ func (a *App) ParseTemplates() (*template.Template, error) {
 		}
 	}
 	return root, nil
+}
+
+// ParseTemplatesWithSource is ParseTemplates for the owner's preview: every
+// element carries a data-rx="<template>:<line>" attribute (see AnnotateSource).
+func (a *App) ParseTemplatesWithSource() (*template.Template, error) {
+	root := template.New("").Funcs(Funcs)
+	names := make([]string, 0, len(a.Templates))
+	for n := range a.Templates {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	for _, n := range names {
+		if n == "" {
+			return nil, fmt.Errorf("a template has an empty name")
+		}
+		if _, err := root.New(n).Parse(AnnotateSource(n, a.Templates[n])); err != nil {
+			return nil, fmt.Errorf("%q: %v", n, err)
+		}
+	}
+	return root, nil
+}
+
+// noMarkTags are elements that never show on the page or cannot carry an
+// attribute the picker could use.
+var noMarkTags = map[string]bool{"html": true, "head": true, "meta": true, "link": true, "base": true,
+	"script": true, "style": true, "title": true, "noscript": true, "template": true}
+
+// rawTextTags hold text, not markup, so a "<" inside them is not a tag.
+var rawTextTags = map[string]bool{"script": true, "style": true, "textarea": true, "title": true}
+
+// AnnotateSource copies a template source and adds data-rx="<name>:<line>"
+// to every HTML start tag, so a picked element points to its template and
+// line. Template actions, comments and the text of script, style, textarea
+// and title elements are left alone. It works on the text, not on a parsed
+// page, so a tag it cannot read safely (a name made by an action, say) is
+// left without a mark.
+func AnnotateSource(name, src string) string {
+	var out strings.Builder
+	out.Grow(len(src) + len(src)/4)
+	attr := ` data-rx="` + html.EscapeString(name) + `:`
+	line := 1
+	last := 0 // src[last:] is not yet copied
+	i := 0
+	// skipTo moves past the first end after from (or to the end of src) and
+	// counts the lines it passes.
+	skipTo := func(from int, end string) int {
+		j := strings.Index(src[from:], end)
+		if j < 0 {
+			j = len(src)
+		} else {
+			j += from + len(end)
+		}
+		line += strings.Count(src[from:j], "\n")
+		return j
+	}
+	for i < len(src) {
+		switch {
+		case src[i] == '\n':
+			line++
+			i++
+		case strings.HasPrefix(src[i:], "{{"):
+			i = skipTo(i+2, "}}")
+		case strings.HasPrefix(src[i:], "<!--"):
+			i = skipTo(i+4, "-->")
+		case src[i] == '<' && i+1 < len(src) && isLetter(src[i+1]):
+			j := i + 1
+			for j < len(src) && (isLetter(src[j]) || src[j] >= '0' && src[j] <= '9' || src[j] == '-') {
+				j++
+			}
+			tag := strings.ToLower(src[i+1 : j])
+			if j < len(src) && src[j] != ' ' && src[j] != '\t' && src[j] != '\n' && src[j] != '\r' && src[j] != '>' && src[j] != '/' {
+				i = j // a name continued by an action or odd text
+				continue
+			}
+			end, hasMark, lines := scanTag(src, j)
+			if !noMarkTags[tag] && !hasMark {
+				out.WriteString(src[last:j])
+				out.WriteString(attr + strconv.Itoa(line) + `"`)
+				last = j
+			}
+			line += lines
+			i = end
+			if rawTextTags[tag] && !strings.HasSuffix(src[:end], "/>") {
+				closing := "</" + tag
+				k := strings.Index(strings.ToLower(src[end:]), closing)
+				if k < 0 {
+					k = len(src) - end
+				}
+				line += strings.Count(src[end:end+k], "\n")
+				i = end + k
+			}
+		default:
+			i++
+		}
+	}
+	out.WriteString(src[last:])
+	return out.String()
+}
+
+func isLetter(c byte) bool { return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' }
+
+// scanTag reads a start tag from just after its name. It returns where the
+// tag ends, whether it already has a data-rx attribute, and how many line
+// breaks it spans. Quoted values and actions may hold a ">".
+func scanTag(src string, from int) (end int, hasMark bool, lines int) {
+	i := from
+	for i < len(src) {
+		switch c := src[i]; {
+		case strings.HasPrefix(src[i:], "{{"):
+			j := strings.Index(src[i+2:], "}}")
+			if j < 0 {
+				return len(src), hasMark, lines + strings.Count(src[from:], "\n")
+			}
+			lines += strings.Count(src[i:i+2+j+2], "\n")
+			i += 2 + j + 2
+		case c == '"' || c == '\'':
+			j := strings.IndexByte(src[i+1:], c)
+			if j < 0 {
+				return len(src), hasMark, lines + strings.Count(src[i:], "\n")
+			}
+			lines += strings.Count(src[i:i+1+j+1], "\n")
+			i += 1 + j + 1
+		case c == '>':
+			return i + 1, hasMark, lines
+		default:
+			if c == '\n' {
+				lines++
+			}
+			if (c == ' ' || c == '\t' || c == '\n' || c == '\r') && len(src)-i > 8 && strings.EqualFold(src[i+1:i+8], "data-rx") {
+				hasMark = true
+			}
+			i++
+		}
+	}
+	return len(src), hasMark, lines
 }
 
 // Match finds the route for a method and path and returns its path parameters.

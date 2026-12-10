@@ -31,6 +31,8 @@ func (s *Site) registerAdmin() {
 	s.mux.HandleFunc("POST /apps/{app}/t/{table}/{id}/delete", s.adminDelete)
 	s.mux.HandleFunc("GET /apps/{app}/visitors", s.adminVisitors)
 	s.mux.HandleFunc("POST /apps/{app}/visitors/{id}/delete", s.adminDeleteVisitor)
+	s.mux.HandleFunc("GET /pick/{code}", s.pickPage)
+	s.mux.HandleFunc("GET /pick/{code}/", s.pickPage)
 	s.mux.HandleFunc("GET /apps/{app}/preview", s.adminPreview)
 	s.mux.HandleFunc("GET /apps/{app}/data-stage", s.adminDataStage)
 	s.mux.HandleFunc("GET /apps/{app}/preview/{page...}", s.adminPreview)
@@ -127,6 +129,34 @@ func (s *Site) adminPreview(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		http.Redirect(w, r, s.platform.PreviewLinkTo(app, next), http.StatusSeeOther)
 	}
+}
+
+// pickPage shows a pick to the owner or staff of its app. A missing pick and
+// somebody else's pick answer the same, so a code tells nothing about which
+// picks exist.
+func (s *Site) pickPage(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Referrer-Policy", "no-referrer")
+	u, signedIn := s.currentUser(r)
+	if !signedIn {
+		http.Redirect(w, r, "/login?next="+url.QueryEscape(r.URL.RequestURI()), http.StatusSeeOther)
+		return
+	}
+	pk, err := s.platform.GetPick(strings.TrimSuffix(r.PathValue("code"), "/"))
+	if errors.Is(err, platform.ErrPickExpired) {
+		render(w, http.StatusGone, "error", map[string]any{"Signed": true, "Message": "This pick is older than 30 days and was deleted. Pick the element again on the preview."})
+		return
+	}
+	isOwner := err == nil && s.isOwnerOf(u, pk.App)
+	if err != nil || !(isOwner || (u.EmailConfirmed && s.platform.IsStaff(pk.App, u.Email))) {
+		render(w, http.StatusNotFound, "error", map[string]any{"Signed": true, "Message": "This pick does not exist or is not yours."})
+		return
+	}
+	data := map[string]any{"Shell": s.shell(r, u, pk.App, "Pick", "/pick/"+pk.Code, false), "Pick": pk, "IsOwner": isOwner}
+	// A redacted address has ":token" where a secret was, so it cannot be opened.
+	if !pk.Redacted {
+		data["Open"] = "/apps/" + pk.App + "/preview" + pk.URL
+	}
+	render(w, http.StatusOK, "pick", data)
 }
 
 // previewDataCookie marks, for one app's pages, that the admin panel shows
