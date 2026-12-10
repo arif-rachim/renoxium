@@ -233,10 +233,21 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 {{template "nav" "home"}}
 <main id="main">
 <section class="hero" aria-labelledby="hero-h"><div class="wrap">
-<div class="sign"><h1 id="hero-h" class="en">Your online business, end to end, from one chat.</h1><span class="rule" aria-hidden="true"></span><p class="ar" lang="ar" dir="rtl">عملك على الإنترنت، من البداية إلى النهاية، بمحادثة واحدة.</p></div>
-<p class="how-it">Tell ChatGPT or Claude what you sell. Renoxium builds your website, takes orders and payments, and sends you a WhatsApp message for each one.</p>
-<p class="paidfirst"><strong>You get paid first. Then we do.</strong> No monthly fee for a shop: {{.Fee}}% of card payments only. No credits.</p>
+<div class="sign"><h1 id="hero-h" class="en">Stop losing orders in WhatsApp chats.</h1><span class="rule" aria-hidden="true"></span><p class="ar" lang="ar" dir="rtl">لا تخسر طلباتك بين محادثات واتساب.</p></div>
+<p class="how-it">For shops and service businesses in the UAE. Your own website takes orders, bookings and card payments, and Renoxium sends you a WhatsApp alert for every new order. You build it by telling ChatGPT or Claude what you sell.</p>
+<p class="paidfirst"><strong>You get paid first. Then we do.</strong> No monthly fee for a shop: {{.Fee}}% of card payments only. Change your site as often as you like, free.</p>
 <div class="cta"><a class="btn" href="/signup">Create your account</a><a class="btn line" href="/templates">Try a demo</a></div>
+<ul class="local" aria-label="Made for the UAE"><li>Prices in AED</li><li>VAT invoices</li><li lang="ar" dir="rtl">العربية</li><li>Cash on delivery</li><li>Your own .ae address</li><li>WhatsApp alerts</li></ul>
+</div></section>
+
+<section class="block story" aria-labelledby="story-h"><div class="wrap">
+<div data-r><h2 id="story-h">From lost chats to paid orders</h2><p class="sub">An example shop. Mariam is not a real customer.</p></div>
+<ol class="moments">
+<li data-r><span class="when">Before</span><p>Mariam bakes cakes in Sharjah. Orders come in on WhatsApp, and on busy weekends some get lost between chats.</p></li>
+<li data-r><span class="when">The turn</span><p>She tells ChatGPT what she sells and her prices. That evening she checks a private copy on her phone and presses Publish.</p></li>
+<li data-r><span class="when">After</span><p>Customers order and pay by card on her website, not in her chats. For each new order, Renoxium sends her a WhatsApp alert. Renoxium takes its {{.Fee}}% only after she is paid.</p></li>
+</ol>
+<p class="trust" data-r>Card payments go straight to your account · Nothing goes live until you press Publish · Run by {{.Legal.Company}} in Sharjah, UAE</p>
 </div></section>
 
 <section class="block" aria-labelledby="does-h"><div class="wrap">
@@ -375,7 +386,7 @@ background:radial-gradient(closest-side,color-mix(in srgb,var(--gold) 15%,transp
 .trade .go{margin:28px 0 0;display:flex;gap:10px 24px;flex-wrap:wrap}
 .tabbed .trade:not([hidden]){animation:tabin .35s cubic-bezier(.2,.7,.2,1)}
 @keyframes tabin{from{opacity:0;transform:translateY(8px)}}
-.paidfirst{margin:-8px 0 28px;padding:14px 18px;border-inline-start:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 9%,transparent);border-radius:4px 10px 10px 4px;color:var(--slate);font-size:17px;line-height:1.55;max-width:44em}[dir=rtl] .paidfirst{border-radius:10px 4px 4px 10px}.paidfirst strong{display:block;color:var(--ink);font-size:clamp(20px,2vw,24px);font-weight:600;letter-spacing:-.01em;margin-bottom:2px}
+.paidfirst{margin:-8px 0 28px;padding:14px 18px;border-inline-start:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 9%,transparent);border-radius:4px 10px 10px 4px;color:var(--slate);font-size:17px;line-height:1.55;max-width:44em}[dir=rtl] .paidfirst{border-radius:10px 4px 4px 10px}.local{list-style:none;padding:0;margin:24px 0 0;display:flex;flex-wrap:wrap;gap:8px}.local li{padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:15px;color:var(--ink);background:var(--paper)}.moments{list-style:none;padding:0;margin:32px 0 0;display:grid;gap:14px}@media(min-width:760px){.moments{grid-template-columns:repeat(3,1fr)}}.moments li{padding:20px;border-radius:14px;background:var(--mist)}.moments .when{display:block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}[dir=rtl] .moments .when{letter-spacing:0}.moments p{margin:0;font-size:17px;line-height:1.55;color:var(--ink)}.story .trust{margin:24px 0 0;color:var(--slate);font-size:15px}.paidfirst strong{display:block;color:var(--ink);font-size:clamp(20px,2vw,24px);font-weight:600;letter-spacing:-.01em;margin-bottom:2px}
 .workapp{padding:clamp(48px,6vw,72px) 0}.workapp .sub{font-size:17px}
 .wk{display:grid;gap:40px;margin-top:40px;align-items:start}@media(min-width:960px){.wk{grid-template-columns:minmax(0,420px) 1fr;gap:72px}}
 .queue{margin:0;background:var(--mist);border-radius:12px;padding:20px;display:grid;gap:8px;font-size:15px;min-width:0}
@@ -595,10 +606,21 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 
 {{define "landing-ar"}}{{template "arhead" .}}<main id="main">
 <section class="hero" aria-labelledby="hero-h"><div class="wrap">
-<div class="sign"><h1 id="hero-h" class="ar">عملك على الإنترنت، من البداية إلى النهاية، بمحادثة واحدة.</h1><span class="rule" aria-hidden="true"></span><p class="en" lang="en" dir="ltr">Your online business, end to end, from one chat.</p></div>
-<p class="how-it">أخبر ChatGPT أو Claude بما تبيعه. يبني Renoxium موقعك، ويستقبل الطلبات والمدفوعات، ويرسل لك رسالة واتساب عن كل طلب.</p>
-<p class="paidfirst"><strong>يدفع لك عميلك أولاً، ثم تدفع لنا.</strong> لا رسوم شهرية على المتجر: {{.Fee}}% من مدفوعات البطاقة فقط. بلا أرصدة.</p>
+<div class="sign"><h1 id="hero-h" class="ar">لا تخسر طلباتك بين محادثات واتساب.</h1><span class="rule" aria-hidden="true"></span><p class="en" lang="en" dir="ltr">Stop losing orders in WhatsApp chats.</p></div>
+<p class="how-it">للمتاجر وأنشطة الخدمات في الإمارات. موقعك الخاص يستقبل الطلبات والحجوزات ومدفوعات البطاقة، ويرسل لك Renoxium تنبيهاً على واتساب عن كل طلب جديد. وتبنيه بأن تخبر ChatGPT أو Claude بما تبيعه.</p>
+<p class="paidfirst"><strong>يدفع لك عميلك أولاً، ثم تدفع لنا.</strong> لا رسوم شهرية على المتجر: {{.Fee}}% من مدفوعات البطاقة فقط. عدّل موقعك كلما شئت، مجاناً.</p>
 <div class="cta"><a class="btn" href="/signup">أنشئ حسابك</a><a class="btn line" href="/templates">جرّب نسخة تجريبية</a></div>
+<ul class="local" aria-label="مصمم للإمارات"><li>الأسعار بالدرهم</li><li>فواتير ضريبية</li><li lang="en" dir="ltr">English</li><li>الدفع عند الاستلام</li><li>عنوانك الخاص <bdi dir="ltr">.ae</bdi></li><li>تنبيهات واتساب</li></ul>
+</div></section>
+
+<section class="block story" aria-labelledby="story-h"><div class="wrap">
+<div data-r><h2 id="story-h">من محادثات ضائعة إلى طلبات مدفوعة</h2><p class="sub">متجر للتوضيح فقط، ومريم ليست عميلة حقيقية.</p></div>
+<ol class="moments">
+<li data-r><span class="when">قبل</span><p>تخبز مريم الكعك في الشارقة. تصلها الطلبات على واتساب، وفي عطلات نهاية الأسبوع المزدحمة يضيع بعضها بين المحادثات.</p></li>
+<li data-r><span class="when">نقطة التحول</span><p>تخبر ChatGPT بما تبيعه وبأسعارها. وفي المساء نفسه تراجع نسخة خاصة على هاتفها وتضغط «نشر».</p></li>
+<li data-r><span class="when">بعد</span><p>يطلب العملاء ويدفعون بالبطاقة على موقعها، لا في المحادثات. ومع كل طلب جديد يرسل لها Renoxium تنبيهاً على واتساب. ولا يأخذ Renoxium نسبته {{.Fee}}% إلا بعد أن تقبض.</p></li>
+</ol>
+<p class="trust" data-r>مدفوعات البطاقة تصل إلى حسابك مباشرة · لا يُنشر شيء قبل أن تضغط «نشر» · تديره {{.Legal.Company}} في الشارقة، الإمارات</p>
 </div></section>
 
 <section class="block" aria-labelledby="does-h"><div class="wrap">
