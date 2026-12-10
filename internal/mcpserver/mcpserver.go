@@ -139,6 +139,9 @@ Pages and links (details of templates):
 - Number inputs: step and min must fit together (min="1" step="1000" rejects 1050000); use step="any" or min="0" for free amounts.
 - Years and ids are shown as they are, never through a thousands formatter (2028, not 2,028). A value that does not exist yet
   is shown as such ("no sales yet"), not as a made-up sentinel such as 999 days.
+- Picked elements (owner): on their phone the owner opens the preview from the dashboard, taps 🎯, taps the element and shares
+  a renoxium.com/pick/CODE link. When they paste one, call get_pick before anything else: it gives the template, line, exact
+  start tag (use it as old_text in edit_app), data_rows when the text comes from data, the screen state and the owner's note.
 
 Dates and times in scripts:
 - Stored values: created_at is UTC text "YYYY-MM-DD HH:MM:SS"; new Date().toISOString() gives "2026-12-04T23:47:51.511Z"; a datetime column
