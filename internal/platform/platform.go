@@ -394,6 +394,9 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 	if err := pl.initPreviewEdits(); err != nil {
 		return nil, err
 	}
+	if err := pl.initPicks(); err != nil {
+		return nil, err
+	}
 	if err := pl.initTestRows(); err != nil {
 		return nil, err
 	}

@@ -102,6 +102,10 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 		http.Redirect(w, r, localPath(r.URL.Query().Get("next")), http.StatusSeeOther)
 		return true
 	}
+	if (r.URL.Path == "/_rx/pick" || r.URL.Path == "/_rx/pick/note") && stageName == Preview && !demo {
+		p.servePick(w, r, st, r.URL.Path == "/_rx/pick/note")
+		return true
+	}
 	if r.URL.Path == "/_rx/log" {
 		p.browserLog(w, r, st)
 		return true
