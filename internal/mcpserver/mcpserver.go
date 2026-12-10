@@ -46,15 +46,15 @@ How to work:
    reference (get_example reference_only), using the built-in visitor accounts, payments and emails.
 4. Changing an app: read the reference once and the definition in parts (get_app_outline, get_app_parts); change it
    with edit_app or patch_app. Data the owner wants live (services, staff, prices, photos) goes in seed rows, not
-   change_preview_row. Photos come only from the owner (upload_file).
-   When the user pastes a renoxium.com/pick/ link or says they picked an element, call get_pick (or get_recent_picks)
-   first. If text_in_template is false, the text is data: change data_rows (seed rows), not the template.
+   change_preview_row. Photos come only from the owner (upload_file), not from the web.
+   On a renoxium.com/pick/ link or a picked element, call get_pick (or get_recent_picks) first; with
+   text_in_template false, change data_rows (seed rows), not templates.
    Renoxium has no public docs on the web: the reference is get_example's. Its reference_parts realtime,
    uploads, emails and data-types (form bodies: req.form, req.body) cover those features.
 5. Changes reach only the private preview: show the user its preview_url. Test as a visitor would (submit_form with
    from_page, try_page, screenshot_preview); read get_logs when something is wrong. A page works only when
    warnings, page_checks, script errors, blocked_hosts, owner_actions and payments agree.
-   Before handing the preview back, call clear_test_rows.
+   Before handing the preview back, call clear_test_rows (unless asked to keep test rows).
    A change keeps the preview's rows (test rows too) unless the schema drops them: preview_data and
    preview_tables say what was kept, reset or dropped.
    A preview sign-in code the owner or a tester asks for, in any chat, is in get_sign_in_code {app, phone_or_email}.
