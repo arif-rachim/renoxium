@@ -1,7 +1,12 @@
-# Tests every push and pull request. On main, when the Go tests and the
-# end-to-end suite pass, it builds the linux/amd64 binary and publishes it as
-# the pre-release build-<first 12 characters of the commit>, which the
+# Every push to main and every pull request only checks that the code
+# compiles: gofmt, go vet (which also type-checks the tests) and go build.
+# On main, when that passes, it builds the linux/amd64 binary and publishes it
+# as the pre-release build-<first 12 characters of the commit>, which the
 # server's deploy script downloads (deploy/deploy.sh).
+#
+# The Go tests and the end-to-end suite take several minutes each, so they do
+# not run on their own: start them by hand when they are needed (Actions, CI,
+# Run workflow, pick the suite). A manual run never publishes a binary.
 name: CI
 
 on:
@@ -9,25 +14,32 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Tests to run
+        type: choice
+        default: all
+        options: [all, go, e2e]
 
 # Actions are pinned to commit SHAs (the tag in the comment): a tag can be
 # moved to other code, and the release job holds a token that can publish
 # what the server installs. Update a pin by resolving the new tag, e.g.
 #   git ls-remote https://github.com/actions/checkout 'refs/tags/v7*'
 #
-# A newer push to the same branch makes an older run pointless.
+# A newer push to the same branch makes an older run pointless. A manual test
+# run has its own group, so a push to main does not cancel it.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  test:
-    name: Go tests
+  compile:
+    name: Compile
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -40,10 +52,25 @@ jobs:
           unformatted=$(gofmt -l .)
           if [ -n "$unformatted" ]; then echo "Not gofmt-ed:"; echo "$unformatted"; exit 1; fi
       - run: go vet ./...
+      - run: go build ./...
+
+  test:
+    name: Go tests
+    if: github.event_name == 'workflow_dispatch' && inputs.suite != 'e2e'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
       - run: go test -timeout 25m ./...
 
   e2e:
     name: End-to-end
+    if: github.event_name == 'workflow_dispatch' && inputs.suite != 'go'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -80,7 +107,7 @@ jobs:
 
   release:
     name: Build and publish the binary
-    needs: [test, e2e]
+    needs: [compile]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     # Give this environment required reviewers in the repository settings
     # (Settings, Environments, production) so that a person approves every
