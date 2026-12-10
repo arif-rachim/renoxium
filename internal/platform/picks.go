@@ -305,6 +305,34 @@ func (p *Platform) prunePicks(app string) {
 		(SELECT code FROM picks WHERE app = ? ORDER BY created_at DESC, rowid DESC LIMIT ?)`, app, app, MaxPicksPerApp)
 }
 
+// SavePickFor saves a pick on the preview of app, as the picker's request
+// does. It lets other packages' tests make picks.
+func (p *Platform) SavePickFor(app string, in Pick) (Pick, error) {
+	st, err := p.loadStage(app, Preview)
+	if err != nil {
+		return Pick{}, err
+	}
+	if st == nil {
+		return Pick{}, ErrPickNotFound
+	}
+	return p.SavePick(st, in)
+}
+
+// AgePick makes a pick look d older than it is. It lets other packages'
+// tests reach the expiry without waiting 30 days.
+func (p *Platform) AgePick(code string, d time.Duration) error {
+	var created string
+	if err := p.db.QueryRow(`SELECT created_at FROM picks WHERE code = ?`, code).Scan(&created); err != nil {
+		return err
+	}
+	at, err := time.Parse(pickTime, created)
+	if err != nil {
+		return err
+	}
+	_, err = p.db.Exec(`UPDATE picks SET created_at = ? WHERE code = ?`, at.Add(-d).Format(pickTime), code)
+	return err
+}
+
 // scanPick turns a stored row back into a Pick. The columns are the truth
 // for app (a rename moves them) and time.
 func scanPick(app, created, data string) (Pick, error) {
