@@ -115,3 +115,71 @@ func TestMarkedPageFallsBackWhenTooLarge(t *testing.T) {
 		t.Fatalf("logs: %+v", logs)
 	}
 }
+
+const pickerTag = `<script src="/_rx/picker.js" defer></script>`
+
+func TestPickerScriptInjectedOnlyForOwnerPreview(t *testing.T) {
+	p := newPlatform(t)
+	if _, err := p.CreateApp("usr_test", "pkapp"); err != nil {
+		t.Fatal(err)
+	}
+	app := pickApp("<!doctype html><html><head></head><body><p>hi</p></body></html>")
+	if res, err := p.ApplyChange(context.Background(), "pkapp", app); err != nil || !res.OK {
+		t.Fatalf("apply: %v %+v", err, res)
+	}
+	if _, err := p.Publish("pkapp", 0); err != nil {
+		t.Fatal(err)
+	}
+	const preview, live = "pkapp--preview.renoxium.test", "pkapp.renoxium.test"
+	if r := pickGet(p, preview, "/", true); r.status != 200 || !strings.Contains(r.body, "<head>"+pickerTag) {
+		t.Fatalf("owner preview: %d %s", r.status, r.body)
+	}
+	if r := pickGet(p, preview, "/", false); strings.Contains(r.body, "picker.js") {
+		t.Fatalf("preview without the cookie: %s", r.body)
+	}
+	if r := pickGet(p, live, "/", true); strings.Contains(r.body, "picker.js") {
+		t.Fatalf("live: %s", r.body)
+	}
+	res, err := p.TestRequest(context.Background(), "pkapp", platform.TestRequestInput{Path: "/"})
+	if err != nil || strings.Contains(res.Body, "picker.js") {
+		t.Fatalf("view_page: %v %+v", err, res)
+	}
+	// A page that could not be marked still gets the launcher.
+	big := pickApp(`<!doctype html><html><head></head><body>{{range .n}}<i></i>{{end}}</body></html>`)
+	big.Scripts = map[string]string{"pg": `function handle(req) { var n = []; for (var i = 0; i < 580000; i++) n.push(i); return {template: "home", data: {n: n}} }`}
+	big.Routes = []appdef.Route{{Method: "GET", Path: "/", Script: "pg"}}
+	if _, err := p.CreateApp("usr_test", "pkbigapp"); err != nil {
+		t.Fatal(err)
+	}
+	if res, err := p.ApplyChange(context.Background(), "pkbigapp", big); err != nil || !res.OK {
+		t.Fatalf("apply: %v %+v", err, res)
+	}
+	if _, err := p.Publish("pkbigapp", 0); err != nil {
+		t.Fatal(err)
+	}
+	r := pickGet(p, "pkbigapp--preview.renoxium.test", "/", true)
+	if r.status != 200 || strings.Contains(r.body, "data-rx") || !strings.Contains(r.body, pickerTag) {
+		t.Fatalf("unmarked page: %d, marks %v, script %v", r.status, strings.Contains(r.body, "data-rx"), strings.Contains(r.body, pickerTag))
+	}
+}
+
+func TestPickerScriptServed(t *testing.T) {
+	p := newPlatform(t)
+	if _, err := p.CreateApp("usr_test", "psapp"); err != nil {
+		t.Fatal(err)
+	}
+	app := pickApp("<!doctype html><html><head></head><body></body></html>")
+	if res, err := p.ApplyChange(context.Background(), "psapp", app); err != nil || !res.OK {
+		t.Fatalf("apply: %v %+v", err, res)
+	}
+	if _, err := p.Publish("psapp", 0); err != nil {
+		t.Fatal(err)
+	}
+	r := pickGet(p, "psapp--preview.renoxium.test", "/_rx/picker.js", false)
+	if r.status != 200 || r.header.Get("Content-Type") != "text/javascript; charset=utf-8" || r.header.Get("Cache-Control") != "no-cache" || !strings.Contains(r.body, "rx-picker") {
+		t.Fatalf("preview: %d %v", r.status, r.header)
+	}
+	if l := pickGet(p, "psapp.renoxium.test", "/_rx/picker.js", false); strings.Contains(l.body, "rx-picker") {
+		t.Fatalf("live served the picker: %d", l.status)
+	}
+}

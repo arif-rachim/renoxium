@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
+	_ "embed"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -102,6 +103,14 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 		http.Redirect(w, r, localPath(r.URL.Query().Get("next")), http.StatusSeeOther)
 		return true
 	}
+	if r.URL.Path == "/_rx/picker.js" && r.Method == http.MethodGet && stageName == Preview && !demo {
+		h := w.Header()
+		h.Set("Content-Type", "text/javascript; charset=utf-8")
+		h.Set("Cache-Control", "no-cache")
+		h.Set("X-Content-Type-Options", "nosniff")
+		w.Write(pickerJS)
+		return true
+	}
 	if (r.URL.Path == "/_rx/pick" || r.URL.Path == "/_rx/pick/note") && stageName == Preview && !demo {
 		p.servePick(w, r, st, r.URL.Path == "/_rx/pick/note")
 		return true
@@ -175,6 +184,9 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 	out := browserPage(r, handled, "/")
 	if stageName == Preview && !demo {
 		out = p.withVisitorBar(st, r, out)
+		if p.pickerOn(st, r) {
+			out = withPickerScript(out)
+		}
 	}
 	if track {
 		p.recordOwnerRows(r.Context(), st, before)
@@ -438,6 +450,33 @@ func (p *Platform) pickerOn(st *stage, r *http.Request) bool {
 	}
 	c, err := r.Cookie(p.cookieName("rx_pick"))
 	return err == nil && c.Value == "1"
+}
+
+// pickerJS is the owner's element picker, served at /_rx/picker.js.
+//
+//go:embed picker.js
+var pickerJS []byte
+
+// pickerTag loads the picker. It is deferred so it never delays the page.
+const pickerTag = `<script src="/_rx/picker.js" defer></script>`
+
+// withPickerScript adds the picker script right after <head> of an HTML
+// page. It runs on the final page, so the app's own pages and its error
+// pages made from templates get the launcher too; a page without <head>
+// (a fragment or a platform page) is left alone.
+func withPickerScript(out result) result {
+	if !strings.HasPrefix(out.contentType, "text/html") {
+		return out
+	}
+	at := bytes.Index(bytes.ToLower(out.body), []byte("<head>"))
+	if at < 0 {
+		return out
+	}
+	at += len("<head>")
+	body := make([]byte, 0, len(out.body)+len(pickerTag))
+	body = append(append(append(body, out.body[:at]...), pickerTag...), out.body[at:]...)
+	out.body = body
+	return out
 }
 
 // markSource reports whether this request is answered from the marked
