@@ -1,6 +1,10 @@
 package mcpserver
 
-import "testing"
+import (
+	"os"
+	"strings"
+	"testing"
+)
 
 // The public tool reference (/connect/tools) is built from Docs. A tool
 // added without a class or a side-effects line breaks it, so this test
@@ -39,6 +43,36 @@ func TestIsMuseClient(t *testing.T) {
 	} {
 		if got := IsMuseClient(c.name, c.uris); got != c.want {
 			t.Errorf("%q %v: %v", c.name, c.uris, got)
+		}
+	}
+}
+
+// docs/muse-connector-submission.md lists every tool offered to Muse with
+// its class; a tool added, removed or reclassified must be reflected there.
+func TestMuseSubmissionListsEveryTool(t *testing.T) {
+	b, err := os.ReadFile("../../docs/muse-connector-submission.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := string(b)
+	docs, err := Docs()
+	if err != nil {
+		t.Fatal(err)
+	}
+	hidden := map[string]bool{}
+	for _, n := range HiddenFromMuse {
+		hidden[n] = true
+	}
+	for _, d := range docs {
+		row := "| `" + d.Name + "` | " + string(d.Class) + " |"
+		if hidden[d.Name] {
+			if strings.Contains(doc, "| `"+d.Name+"` |") {
+				t.Errorf("%s is not offered to Muse but is in the submission's tool table", d.Name)
+			}
+			continue
+		}
+		if !strings.Contains(doc, row) {
+			t.Errorf("submission lacks the row %q", row)
 		}
 	}
 }
