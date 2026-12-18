@@ -1,11 +1,13 @@
 package web_test
 
 import (
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
 	"testing"
 
+	"github.com/arif-rachim/renoxium/internal/platform"
 	"github.com/arif-rachim/renoxium/internal/web"
 )
 
@@ -93,6 +95,12 @@ func TestLandingAndLegalPages(t *testing.T) {
 	r, _ = http.Get(e.base + "/terms")
 	if p := read(t, r); strings.Contains(p, "Draft.") || !strings.Contains(p, "Renoxium (FZC)") || !strings.Contains(p, "mailto:legal@renoxium.test") {
 		t.Fatalf("reviewed terms: %s", p)
+	}
+	// The fee figure comes from the platform, so a legal page without it
+	// would read "takes % of each card payment".
+	r, _ = http.Get(e.base + "/terms")
+	if p := read(t, r); !strings.Contains(p, fmt.Sprintf("Renoxium takes %d%% of each card payment as its platform fee", platform.FreePlanFeePercent)) || !strings.Contains(p, "Stripe charges its own payment processing fees") || strings.Contains(p, " % ") {
+		t.Fatalf("terms payments: %s", p)
 	}
 	// The home page in Arabic: right to left, the same sections, Arabic demos, and a way back to English.
 	r, _ = http.Get(e.base + "/ar")
