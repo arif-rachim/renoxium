@@ -18,18 +18,27 @@ import (
 )
 
 // reviewerCommand prepares an account for a directory's reviewers (ChatGPT,
-// Claude): confirmed, a member by grant so every tool works, with a new
-// password printed once, and a published example store to try the read
-// tools on. Running it again gives a new password and keeps the rest.
+// Claude, Muse): confirmed, a member by grant so every tool works, signing
+// in with an email and password (no codes, links or MFA), with a new
+// password printed once. It has a shop (store-uae) and a work app
+// (clinic-queue-uae), each live and with a newer version on its preview, so
+// every tool has something to act on. Running it again gives a new
+// password, which disconnects the assistants signed in to the account, and
+// adds whichever of the two apps is missing.
 func reviewerCommand(dataDir, appsDomain string, args []string) int {
-	if len(args) < 1 || len(args) > 2 {
-		fmt.Fprintln(os.Stderr, "usage: renoxium -data DIR -apps-domain DOMAIN reviewer EMAIL [APP]\n"+
-			"  creates or resets a reviewer account (member by grant, confirmed) and, unless it has apps, publishes the store-uae example as APP (default reviewer-shop)")
+	if len(args) < 1 || len(args) > 3 {
+		fmt.Fprintln(os.Stderr, "usage: renoxium -data DIR -apps-domain DOMAIN reviewer EMAIL [SHOP_APP [WORK_APP]]\n"+
+			"  creates or resets a reviewer account (member by grant, confirmed, password sign-in) and adds what is missing of:\n"+
+			"  the store-uae example as SHOP_APP (default reviewer-shop) and clinic-queue-uae as WORK_APP (default reviewer-clinic),\n"+
+			"  each published, with a newer version on its preview")
 		return 2
 	}
-	email, app := strings.ToLower(strings.TrimSpace(args[0])), "reviewer-shop"
-	if len(args) == 2 {
-		app = args[1]
+	email, shop, work := strings.ToLower(strings.TrimSpace(args[0])), "reviewer-shop", "reviewer-clinic"
+	if len(args) >= 2 {
+		shop = args[1]
+	}
+	if len(args) == 3 {
+		work = args[2]
 	}
 	acc, err := accounts.Open(filepath.Join(dataDir, "accounts.db"))
 	if err != nil {
@@ -82,22 +91,32 @@ func reviewerCommand(dataDir, appsDomain string, args []string) int {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
-	if len(apps) == 0 {
-		if err := publishExample(p, u.ID, app, "store-uae"); err != nil {
-			fmt.Fprintln(os.Stderr, "example store:", err)
+	has := map[string]bool{}
+	for _, a := range apps {
+		has[a.App] = true
+	}
+	for _, want := range []struct{ app, example, kind string }{{shop, "store-uae", platform.KindShop}, {work, "clinic-queue-uae", platform.KindWork}} {
+		if has[want.app] {
+			continue
+		}
+		if err := publishExample(p, u.ID, want.app, want.example, want.kind); err != nil {
+			fmt.Fprintf(os.Stderr, "%s (%s): %v\n", want.app, want.example, err)
 			return 1
 		}
-		apps, _ = p.Apps(u.ID)
 	}
-	fmt.Printf("Reviewer account ready (member by grant, email confirmed)\n  email:    %s\n  password: %s\n", u.Email, password)
+	apps, _ = p.Apps(u.ID)
+	fmt.Printf("Reviewer account ready (member by grant, email confirmed, password sign-in)\n  email:    %s\n  password: %s\n", u.Email, password)
 	for _, a := range apps {
-		fmt.Printf("  app:      %s  live %s\n", a.App, a.LiveURL)
+		fmt.Printf("  app:      %s  live v%d %s  preview v%d\n", a.App, a.LiveVersion, a.LiveURL, a.PreviewVersion)
 	}
-	fmt.Println("The password is shown only now; run the command again for a new one.")
+	fmt.Println("The password is shown only now; run the command again for a new one (that disconnects the assistants signed in to it).")
 	return 0
 }
 
-func publishExample(p *platform.Platform, owner, app, example string) error {
+// publishExample creates app from an example, publishes it as a shop or a
+// work app, and applies the example again so the preview is one version
+// ahead of the live site, as it is while an owner works on a change.
+func publishExample(p *platform.Platform, owner, app, example, kind string) error {
 	ex, ok := examples.Get(example)
 	if !ok {
 		return fmt.Errorf("no example %q", example)
@@ -116,7 +135,16 @@ func publishExample(p *platform.Platform, owner, app, example string) error {
 	if !res.OK {
 		return errors.New(strings.Join(res.Problems, "; "))
 	}
-	_, err = p.Publish(app, 0)
+	if err := p.SetAppKind(app, kind); err != nil {
+		return err
+	}
+	if _, err := p.Publish(app, 0); err != nil {
+		return err
+	}
+	res, err = p.ApplyChange(context.Background(), app, def)
+	if err == nil && !res.OK {
+		err = errors.New(strings.Join(res.Problems, "; "))
+	}
 	return err
 }
 
