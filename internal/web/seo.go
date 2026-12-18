@@ -73,7 +73,7 @@ func (s *Site) llmsFull() string {
 	for _, p := range publicPages {
 		b.WriteString("- " + s.base + p + "\n")
 	}
-	return b.String() + "\n" + s.connectBody()
+	return b.String() + "\n" + s.connectPlain()
 }
 
 const siteDescription = "Renoxium builds and hosts websites for UAE small businesses from a chat with ChatGPT or Claude: online stores, bookings, rentals, quotes and listings, with card payments, cash on delivery, English and Arabic."

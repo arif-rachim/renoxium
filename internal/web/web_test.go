@@ -669,9 +669,23 @@ func TestMCPEndpointExplainsHowToConnect(t *testing.T) {
 	}
 	for _, path := range []string{"/connect", "/llms.txt"} {
 		r, _ = http.Get(e.base + path)
-		if body := read(t, r); r.StatusCode != 200 || !strings.Contains(body, e.base+"/mcp") || !strings.Contains(body, "Install plugin") {
+		if body := read(t, r); r.StatusCode != 200 || !strings.Contains(body, e.base+"/mcp") || !strings.Contains(body, "choose Connect") ||
+			!strings.Contains(body, "claude mcp add --transport http --scope user renoxium "+e.base+"/mcp") ||
+			strings.Contains(body, "connect-chatgpt-plugin.webp") != (path == "/connect") || strings.Contains(body, "![") {
 			t.Fatalf("%s: %d", path, r.StatusCode)
 		}
+	}
+	// The screenshots on the connect page are served, and a step list split by a screenshot keeps counting.
+	r, _ = http.Get(e.base + "/connect")
+	if body := read(t, r); !strings.Contains(body, `<ol start="2">`) {
+		t.Fatalf("connect page: a step list after a screenshot restarts at 1")
+	}
+	for _, name := range []string{"connect-chatgpt-search.webp", "connect-chatgpt-plugin.webp", "connect-chatgpt-chat.webp", "connect-claude-code.webp"} {
+		r, _ = http.Get(e.base + "/static/img/" + name)
+		if r.StatusCode != 200 || r.Header.Get("Content-Type") != "image/webp" {
+			t.Fatalf("%s: %d", name, r.StatusCode)
+		}
+		r.Body.Close()
 	}
 }
 

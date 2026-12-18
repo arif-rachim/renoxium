@@ -25,12 +25,20 @@ Note for AI assistants reading this page: you cannot add this connector yourself
 
 Renoxium is listed in ChatGPT's plugin directory, so there is no address to type and no Developer mode to turn on.
 
-1. Open Renoxium in ChatGPT: {{CHATGPT}} (or open Plugins in ChatGPT and search for Renoxium).
-2. Sign in to ChatGPT if asked, then choose Install plugin.
-3. A Renoxium window opens: create an account or sign in, then choose Allow.
-4. In a new chat, turn on Renoxium in the tools menu (+) and ask, for example: "Build me an online store for my products."
+1. Open Renoxium in ChatGPT: {{CHATGPT}} (or open Plugins in ChatGPT's sidebar, search for Renoxium and choose the one by Renoxium).
 
-If ChatGPT does not offer Install plugin on your account, use Claude instead: its free plan is enough.
+![ChatGPT Plugins page with Renoxium found by search](connect-chatgpt-search.webp)
+
+2. On Renoxium's page choose Connect. Once Renoxium is connected, the same place shows Settings and Try in chat.
+
+![Renoxium's page in ChatGPT: the button is Connect before you connect, then Settings and Try in chat](connect-chatgpt-plugin.webp)
+
+3. A Renoxium window opens: create an account or sign in, then choose Allow.
+4. Choose Try in chat, or in a new chat pick Renoxium in the tools menu (+), and ask, for example: "Build me an online store for my products."
+
+![A new ChatGPT chat with Renoxium picked in the message box](connect-chatgpt-chat.webp)
+
+If ChatGPT does not offer Connect on your account, use Claude instead: its free plan is enough.
 
 ## Claude
 
@@ -42,6 +50,16 @@ Renoxium is listed in Claude's plugin directory.
 4. In a chat, make sure Renoxium is turned on in the tools menu and ask for your app.
 
 You can also add Renoxium by its address: in Settings, then Connectors, choose Add custom connector and enter Name: Renoxium, URL: {{MCP}}. This works on Claude's free plan, which allows one custom connector.
+
+## Claude Code
+
+1. In a terminal, run: claude mcp add --transport http --scope user renoxium {{MCP}}
+2. Check it with claude mcp list: Renoxium shows "Needs authentication" until you sign in.
+
+![Terminal: adding Renoxium to Claude Code, then claude mcp list shows it needs authentication](connect-claude-code.webp)
+
+3. Start claude, type /mcp, choose renoxium, then Authenticate. A browser window opens: sign in to Renoxium and choose Allow.
+4. Ask Claude Code for your app, for example: "Use Renoxium to build a booking site for my salon."
 
 ## Other MCP clients
 
@@ -69,6 +87,18 @@ func (s *Site) connectBody() string {
 	return strings.NewReplacer("{{MCP}}", s.base+"/mcp", "{{BASE}}", s.base, "{{CHATGPT}}", chatgptPluginURL, "{{CLAUDE}}", claudePluginURL).Replace(connectText)
 }
 
+// connectPlain is the connect text without its screenshots, for readers of
+// plain text: llms.txt and a browser visit to /mcp.
+func (s *Site) connectPlain() string {
+	var keep []string
+	for _, para := range strings.Split(s.connectBody(), "\n\n") {
+		if !strings.HasPrefix(para, "![") {
+			keep = append(keep, para)
+		}
+	}
+	return strings.Join(keep, "\n\n")
+}
+
 func (s *Site) connectPage(w http.ResponseWriter, r *http.Request) {
 	data := map[string]any{"Blocks": markdownBlocks(s.connectBody())}
 	// Signed in, the page sits in the console like the other account pages.
@@ -80,9 +110,11 @@ func (s *Site) connectPage(w http.ResponseWriter, r *http.Request) {
 
 // block is one rendered piece of the small markdown subset used above.
 type block struct {
-	Kind  string // h1, h2, p, ol, ul
-	Text  string
+	Kind  string // h1, h2, p, ol, ul, img
+	Text  string // for img, the alt text
+	Src   string // for img, the screenshot's URL
 	Items []string
+	Start int // for ol, the number of its first item
 }
 
 // markdownBlocks parses headings, paragraphs and simple lists. Text stays
@@ -96,6 +128,10 @@ func markdownBlocks(md string) []block {
 			out = append(out, block{Kind: "h2", Text: strings.TrimPrefix(para, "## ")})
 		case strings.HasPrefix(para, "# "):
 			out = append(out, block{Kind: "h1", Text: strings.TrimPrefix(para, "# ")})
+		case strings.HasPrefix(para, "![") && strings.HasSuffix(para, ")"):
+			// A screenshot: ![alt](file in static/img).
+			alt, file, _ := strings.Cut(strings.TrimSuffix(strings.TrimPrefix(para, "!["), ")"), "](")
+			out = append(out, block{Kind: "img", Text: alt, Src: staticURL(file)})
 		case strings.HasPrefix(para, "- "):
 			b := block{Kind: "ul"}
 			for _, l := range lines {
@@ -103,7 +139,7 @@ func markdownBlocks(md string) []block {
 			}
 			out = append(out, b)
 		case len(para) > 2 && para[0] >= '1' && para[0] <= '9' && para[1] == '.':
-			b := block{Kind: "ol"}
+			b := block{Kind: "ol", Start: int(para[0] - '0')}
 			for _, l := range lines {
 				if _, item, ok := strings.Cut(l, ". "); ok {
 					b.Items = append(b.Items, item)
@@ -119,7 +155,7 @@ func markdownBlocks(md string) []block {
 
 func (s *Site) llmsTxt(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	w.Write([]byte(s.connectBody()))
+	w.Write([]byte(s.connectPlain()))
 }
 
 // mcpEndpoint answers a plain browser or fetch-tool visit to /mcp with
@@ -137,5 +173,5 @@ func (s *Site) mcpEndpoint(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusUnauthorized)
 	w.Write([]byte("401 Unauthorized: this is the Renoxium MCP endpoint. It is not a web page and cannot be\n" +
 		"connected from a chat message. Add it as a connector in your assistant's settings.\n" +
-		"Instructions: " + s.base + "/connect\n\n" + s.connectBody()))
+		"Instructions: " + s.base + "/connect\n\n" + s.connectPlain()))
 }
