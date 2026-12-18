@@ -148,7 +148,7 @@ they return publishes, renames or deletes once the owner confirms. Muse asks for
 **Who receives it**
 - The assistant the owner connected (Muse) receives what the tools return, at the owner's request.
 - Subprocessors (from the privacy policy): Stripe (payments, subscriptions), Meta (WhatsApp sign-in codes and
-  notices), Resend (email), Cloudflare (network and security), hosting provider **[VERIFY: name it]**.
+  notices), Resend (email), Cloudflare (network and security), hosting provider Contabo (servers in Germany).
 - Renoxium does not sell personal data and does not use it for advertising.
 
 **How long it is kept**
@@ -201,7 +201,7 @@ the sizes it asks for from the SVGs.
 
 1. Rate limit: decided, 300 tool calls per account every 10 minutes (in the code, per server process).
 2. Cloudflare: is any rate-limiting rule set on `/mcp` at the edge? Check the Cloudflare dashboard.
-3. Hosting provider's name for the subprocessor list (privacy policy says "our hosting provider").
+3. Hosting provider: Contabo (servers in Germany). Closed; the privacy policy still says "our hosting provider" without the name.
 4. Encryption at rest of the server disk and of off-site backups, and how long off-site copies are kept.
 5. Minimum age in the Terms (Muse forbids services directed at people under 18).
 6. Category from the form's list; logo sizes and formats from the form.

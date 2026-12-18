@@ -266,6 +266,7 @@ func main() {
 	}
 	site.AbuseEmail = *abuseEmail
 	site.OpenAIAppsChallenge = strings.TrimSpace(os.Getenv("OPENAI_APPS_CHALLENGE"))
+	site.MuseChallenge = strings.TrimSpace(os.Getenv("MUSE_CHALLENGE"))
 
 	handler := seo.Compress(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !p.ServeApp(w, r) {
