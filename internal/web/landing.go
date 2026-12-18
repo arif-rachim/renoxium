@@ -1,6 +1,7 @@
 package web
 
 import (
+	"crypto/subtle"
 	"github.com/arif-rachim/renoxium/internal/platform"
 	"html/template"
 	"io"
@@ -76,6 +77,17 @@ func (s *Site) registerLanding() {
 		}
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		io.WriteString(w, s.OpenAIAppsChallenge)
+	})
+	// Muse fetches the token it issued, without cookies or redirects, and
+	// expects only "muse-challenge=<token>" as plain text.
+	s.mux.HandleFunc("GET /.well-known/muse-challenge/{token}", func(w http.ResponseWriter, r *http.Request) {
+		token := r.PathValue("token")
+		if s.MuseChallenge == "" || subtle.ConstantTimeCompare([]byte(token), []byte(s.MuseChallenge)) != 1 {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		io.WriteString(w, "muse-challenge="+s.MuseChallenge+"\n")
 	})
 }
 

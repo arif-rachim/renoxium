@@ -186,6 +186,21 @@ func TestSupportAndOpenAIChallenge(t *testing.T) {
 	if p := read(t, r); r.StatusCode != 200 || p != "tok_abc123" || !strings.HasPrefix(r.Header.Get("Content-Type"), "text/plain") {
 		t.Fatalf("challenge: %d %q %s", r.StatusCode, p, r.Header.Get("Content-Type"))
 	}
+	// Muse: only its own token, as "muse-challenge=<token>" in plain text.
+	const muse = "7abd4ba9f9e76c40d57b924450f4b4f80a471eee1c7bb2aef62aeeaa17be4879"
+	r, _ = http.Get(e.base + "/.well-known/muse-challenge/" + muse)
+	if read(t, r); r.StatusCode != 404 {
+		t.Fatalf("muse challenge without MUSE_CHALLENGE: %d", r.StatusCode)
+	}
+	e.site.MuseChallenge = muse
+	r, _ = http.Get(e.base + "/.well-known/muse-challenge/" + muse)
+	if p := read(t, r); r.StatusCode != 200 || strings.TrimSpace(p) != "muse-challenge="+muse || !strings.HasPrefix(r.Header.Get("Content-Type"), "text/plain") || len(r.Request.URL.String()) != len(e.base+"/.well-known/muse-challenge/"+muse) {
+		t.Fatalf("muse challenge: %d %q %s", r.StatusCode, p, r.Header.Get("Content-Type"))
+	}
+	r, _ = http.Get(e.base + "/.well-known/muse-challenge/0bd4ba9f9e76c40d57b924450f4b4f80a471eee1c7bb2aef62aeeaa17be4879")
+	if read(t, r); r.StatusCode != 404 {
+		t.Fatalf("muse challenge with another token: %d", r.StatusCode)
+	}
 	e.site.Legal = web.Legal{Email: "help@renoxium.test"}
 	r, _ = http.Get(e.base + "/support")
 	p := read(t, r)

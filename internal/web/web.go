@@ -75,6 +75,9 @@ type Site struct {
 	// OpenAIAppsChallenge is the token OpenAI gives to verify the domain of
 	// a ChatGPT app; /.well-known/openai-apps-challenge answers it. Empty: 404.
 	OpenAIAppsChallenge string
+	// MuseChallenge is the token Muse gives to verify the host of the MCP
+	// connector; /.well-known/muse-challenge/{token} answers it. Empty: 404.
+	MuseChallenge string
 
 	// SingleApp, when set, is the one app this server runs for its owner on
 	// their own server (renoxium -self-hosted): the site is only that app's

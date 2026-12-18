@@ -301,6 +301,20 @@ To list Renoxium in ChatGPT's app directory, OpenAI asks for a domain check and 
 
 The connector address is `https://www.renoxium.com/mcp`; the support page is `https://www.renoxium.com/support`.
 
+### Muse connector directory
+
+Muse verifies that we control the host of `https://www.renoxium.com/mcp` by fetching
+`https://www.renoxium.com/.well-known/muse-challenge/<token>` and expecting the plain-text line
+`muse-challenge=<token>` (HTTP 200, no sign-in, no redirect). Copy the token from the Muse Connector Platform
+form, then:
+
+```bash
+echo 'MUSE_CHALLENGE=the-token' | sudo tee -a /etc/renoxium/env >/dev/null && sudo systemctl restart renoxium
+curl -i https://www.renoxium.com/.well-known/muse-challenge/the-token
+```
+
+Any other token, or none set, answers 404. The token is only in `/etc/renoxium/env`, never in the code.
+
 #### Reviewer account for Muse
 
 Muse asks for a dedicated test account that signs in without SMS or email codes, magic links or MFA, and stays
