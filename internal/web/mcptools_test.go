@@ -86,7 +86,7 @@ func TestToolReferencePage(t *testing.T) {
 	}
 	for _, want := range []string{e.base + "/mcp", "Streamable HTTP", "PKCE", "<code>apps</code>", "Access token 12 hours", "refresh token 60 days",
 		"Sensitive write", "confirm_url", "Not offered to Muse", "Renoxium takes 2% of each card payment", "A free account may have 3 apps", "up to 50",
-		`href="/privacy"`, `href="/terms"`, "mailto:developer@renoxium.com", "Renoxium FZC", "10 screenshots per app per minute", "25 MB"} {
+		`href="/privacy"`, `href="/terms"`, "mailto:developer@renoxium.com", "Renoxium FZC", "10 screenshots per app per minute", "at most 300 per account every 10 minutes", "25 MB"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("/connect/tools lacks %q", want)
 		}

@@ -36,7 +36,7 @@ func (s *Site) connectToolsPage(w http.ResponseWriter, r *http.Request) {
 		"AccessHours": int(accounts.AccessTokenTTL / time.Hour), "RefreshDays": int(accounts.RefreshTokenTTL / (24 * time.Hour)),
 		"Fee": platform.FreePlanFeePercent, "FreeApps": platform.AppsPerPlan[accounts.PlanFree], "MemberApps": platform.MaxAppsPerOwner,
 		"ImageMB": files.MaxUpload >> 20, "ModelMB": files.MaxSize >> 20, "ShotsPerMin": platform.ScreenshotsPerAppPerMinute,
-		"PickMinutes": int(platform.PickKeep / time.Minute),
+		"PickMinutes": int(platform.PickKeep / time.Minute), "CallsPerWindow": mcpserver.CallsPerWindow, "CallMinutes": int(mcpserver.CallWindow / time.Minute),
 	})
 }
 
@@ -86,6 +86,7 @@ var _ = template.Must(pages.Parse(`
 
 <h2 id="limits">Limits and errors</h2>
 <ul>
+<li>Tool calls: at most {{.CallsPerWindow}} per account every {{.CallMinutes}} minutes. A call over the limit changes nothing and is refused with a message that says when to try again.</li>
 <li><code>upload_file</code>: images (JPEG, PNG, GIF, WebP, AVIF) up to {{.ImageMB}} MB, 3D models (.glb) up to {{.ModelMB}} MB.</li>
 <li><code>screenshot_preview</code>: {{.ShotsPerMin}} screenshots per app per minute (several viewports fit in one call).</li>
 <li>Element picks (<code>get_pick</code>, <code>get_recent_picks</code>) are kept {{.PickMinutes}} minutes.</li>
