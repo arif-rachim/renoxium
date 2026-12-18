@@ -65,7 +65,7 @@ Arabic). Not directed at people under 18 **[VERIFY: age requirement in Terms]**.
 | Scopes | `apps` (only scope). No read-only scope today. |
 | Token lifetimes | Access token 12 hours; refresh token 60 days, rotated on use; reuse of a rotated refresh token after a 2-minute grace revokes the connection |
 | Revocation | Account → Connected assistants (`https://www.renoxium.com/account#assistants`) → Disconnect: deletes the assistant's tokens, grants and codes at once |
-| Rate limits | **[VERIFY: owner decision pending: 300 tool calls per 10 minutes per account, or none]**. Per feature: `screenshot_preview` 10 per app per minute; `upload_file` images up to 25 MB, 3D models up to 10 MB; element picks kept 1 hour; sign-in and login attempts are rate-limited per IP and per account |
+| Rate limits | 300 tool calls per account every 10 minutes; a call over the limit changes nothing and returns a plain-language error saying when to try again. Edge (Cloudflare) rules: **[VERIFY]**. Per feature: `screenshot_preview` 10 per app per minute; `upload_file` images up to 25 MB, 3D models up to 10 MB; element picks kept 1 hour; sign-in and login attempts are rate-limited per IP and per account |
 | Errors | MCP tool errors with a plain-language message (what went wrong, what to do). No numeric error codes. |
 | Tools offered to Muse | 26 (11 Read, 12 Write, 3 Sensitive write). `get_sign_in_code` is not offered to Muse. |
 
@@ -199,7 +199,7 @@ the sizes it asks for from the SVGs.
 
 ## 9. Open items for the owner ([VERIFY] and decisions)
 
-1. Rate limit: add 300 tool calls per 10 minutes per account, or state none (decision pending).
+1. Rate limit: decided, 300 tool calls per account every 10 minutes (in the code, per server process).
 2. Cloudflare: is any rate-limiting rule set on `/mcp` at the edge? Check the Cloudflare dashboard.
 3. Hosting provider's name for the subprocessor list (privacy policy says "our hosting provider").
 4. Encryption at rest of the server disk and of off-site backups, and how long off-site copies are kept.
