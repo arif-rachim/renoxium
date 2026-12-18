@@ -301,6 +301,29 @@ To list Renoxium in ChatGPT's app directory, OpenAI asks for a domain check and 
 
 The connector address is `https://www.renoxium.com/mcp`; the support page is `https://www.renoxium.com/support`.
 
+#### Reviewer account for Muse
+
+Muse asks for a dedicated test account that signs in without SMS or email codes, magic links or MFA, and stays
+available through review and while the connector is listed. Use a separate address from the OpenAI one, so
+resetting one never disconnects the other reviewers:
+
+```bash
+sudo /opt/renoxium/renoxium -data /var/lib/renoxium -apps-domain renoxium.app reviewer muse-review@renoxium.com
+```
+
+- The account is confirmed, a member by grant (every tool works, work apps need no subscription, no platform fee),
+  and has `reviewer-shop` (store-uae, a shop) and `reviewer-clinic` (clinic-queue-uae, a work app), each live
+  at version 1 with version 2 on its preview.
+- The password is printed once. Put it only in the Muse submission form's test account field; never in the
+  repository, an issue, a chat or an email.
+- To reset: run the command again. It prints a new password and adds whichever app is missing. A new password
+  signs the account out everywhere and disconnects Muse from it, so tell Muse the new password in the portal.
+  To start the sample apps over, delete them in the dashboard first, then run the command.
+- Reviewers sign in with **Sign in with email and password** at the bottom of the sign-in page.
+- Testing payments: on the preview, checkout is simulated (no card, no charge) and emails and WhatsApp messages are
+  logged, not sent; `get_logs` shows them. The live sample apps have no Stripe account, so a live order is cash on
+  delivery only.
+
 ### Operator panel
 
 `https://www.renoxium.com/operator` shows totals (accounts per plan, monthly subscription revenue, apps,
