@@ -1433,6 +1433,13 @@ func addTool[In, Out any](s *mcp.Server, t *mcp.Tool, h mcp.ToolHandlerFor[In, O
 		// showed "Creating Test Visitor Account" for minutes, and nothing
 		// told whether the tool or the chat was slow.
 		start := time.Now()
+		if user, err := userOf(req); err == nil {
+			if ok, wait := calls.allow(user, start); !ok {
+				slog.Info("mcp tool", "tool", name, "limited", true)
+				var zero Out
+				return nil, zero, callLimitError(wait)
+			}
+		}
 		res, out, err := h(ctx, req, in)
 		slog.Info("mcp tool", "tool", name, "ms", time.Since(start).Milliseconds(), "failed", err != nil)
 		return res, out, err

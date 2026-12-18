@@ -91,6 +91,8 @@ func TestLandingAndLegalPages(t *testing.T) {
 	r, _ = http.Get(e.base + "/privacy")
 	if p := read(t, r); !strings.Contains(p, `href="/data-deletion"`) {
 		t.Fatal("the privacy policy does not link to data deletion")
+	} else if !strings.Contains(p, "AI assistants you connect") || !strings.Contains(p, "new-order alerts") || !strings.Contains(p, "most recent 5,000 entries") {
+		t.Error("the privacy policy does not say what connected assistants receive, what WhatsApp is used for, or how long logs are kept")
 	}
 	r, _ = http.Get(e.base + "/terms")
 	if p := read(t, r); strings.Contains(p, "Draft.") || !strings.Contains(p, "Renoxium (FZC)") || !strings.Contains(p, "mailto:legal@renoxium.test") {
