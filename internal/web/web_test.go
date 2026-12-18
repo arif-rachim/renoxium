@@ -207,8 +207,13 @@ func (w *waCodes) last(t *testing.T) string {
 
 func (e *env) registerClient() string {
 	e.t.Helper()
+	return e.registerNamedClient("Test Agent")
+}
+
+func (e *env) registerNamedClient(name string) string {
+	e.t.Helper()
 	r, err := http.Post(e.base+"/oauth/register", "application/json",
-		strings.NewReader(`{"client_name":"Test Agent","redirect_uris":["`+redirectURI+`"],"token_endpoint_auth_method":"none"}`))
+		strings.NewReader(`{"client_name":"`+name+`","redirect_uris":["`+redirectURI+`"],"token_endpoint_auth_method":"none"}`))
 	if err != nil {
 		e.t.Fatal(err)
 	}
@@ -261,7 +266,7 @@ func (e *env) approve(c *http.Client, clientID string) (code, verifier string) {
 	authz := e.authorizeURL(clientID, challenge)
 	r, _ := c.Get(e.base + authz)
 	page := read(e.t, r)
-	if r.StatusCode != 200 || !strings.Contains(page, "Connect Test Agent to your Renoxium account") || !strings.Contains(page, "localhost:9999") {
+	if r.StatusCode != 200 || !strings.Contains(page, "to your Renoxium account") || !strings.Contains(page, "localhost:9999") {
 		e.t.Fatalf("consent page: %d %s", r.StatusCode, page)
 	}
 	form := url.Values{"decision": {"allow"}, "csrf": {csrfRE.FindStringSubmatch(page)[1]}}

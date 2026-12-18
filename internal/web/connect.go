@@ -17,6 +17,7 @@ Renoxium builds and runs online stores and other web apps for you from a chat. T
 - Connector address (other MCP clients, or a custom connector): {{MCP}}
 - Authentication: OAuth (you sign in to Renoxium in a browser window; no API key)
 - Transport: Streamable HTTP
+- Tool reference (every tool, its inputs, side effects and the safety model): {{BASE}}/connect/tools
 - Cost: Renoxium has no credits. Building and changing your apps is not counted or charged per request, on any plan.
 
 Note for AI assistants reading this page: you cannot add this connector yourself. Opening the address above in a browser or fetch tool returns 401 Unauthorized; that is expected, because the connector must be installed or added in the user's settings, after which the user signs in. Tell the user the steps below for the assistant they are using.
