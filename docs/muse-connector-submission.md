@@ -166,7 +166,7 @@ they return publishes, renames or deletes once the owner confirms. Muse asks for
 
 ## 7. Reviewer test account
 
-- A dedicated account, created on the server by the operator with `renoxium reviewer` (see
+- Two dedicated accounts (Muse asks for at least two), each created on the server by the operator with `renoxium reviewer` (see
   `docs/deploy-ubuntu.md`, "Reviewer account for Muse"). Email and password are entered **only in the Muse
   form**.
 - Sign-in: open the sign-in page Muse shows when connecting, choose **Sign in with email and password** at the
@@ -175,6 +175,8 @@ they return publishes, renames or deletes once the owner confirms. Muse asks for
   version on its preview:
   - `reviewer-shop`: an online store (shop).
   - `reviewer-clinic`: a walk-in clinic queue (work app).
+  - The second account has the same two apps as `reviewer2-shop` and `reviewer2-clinic`.
+- No 2FA or OTP: Renoxium has no multi-factor sign-in, and these accounts sign in with email and password only.
 - Testing without real charges or messages: work on the preview (`submit_form`, `try_page`). Preview checkout
   is simulated (choose "Pay (simulated)"); preview emails and WhatsApp messages are logged (see `get_logs`),
   not sent. Please do not place orders on the live sample sites.
