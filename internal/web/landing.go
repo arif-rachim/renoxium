@@ -83,7 +83,7 @@ func (s *Site) landingData(ar bool) map[string]any {
 	cards := s.galleryCards()
 	// The pricing example: what a shop's fee costs on AED 10,000 of card
 	// sales, and the card sales above which AED 99 a month is cheaper.
-	const fee, pro = 2, 99
+	const fee, pro = platform.FreePlanFeePercent, 99
 	calendar := screens["admin-calendar"]
 	if ar {
 		calendar = screensAR["admin-calendar"]
@@ -125,7 +125,7 @@ func (s *Site) legalOrDefaults() Legal {
 func (s *Site) legalPage(name string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		landingPages.ExecuteTemplate(w, name, map[string]any{"Legal": s.legalOrDefaults(), "Base": s.base})
+		landingPages.ExecuteTemplate(w, name, map[string]any{"Legal": s.legalOrDefaults(), "Base": s.base, "Fee": platform.FreePlanFeePercent})
 	}
 }
 
@@ -855,7 +855,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <h2>The service</h2><p>Renoxium lets you build web apps, such as online stores, through AI assistants you use with your own accounts (for example ChatGPT or Claude), and hosts them. AI assistants can make mistakes: check every change in the preview before you publish it.</p>
 <h2>Your account</h2><p>Keep your password safe and your email address current. You are responsible for what is done with your account and the agents you connect to it.</p>
 <h2>Your store</h2><p>You are the seller in your store. You are responsible for your products, prices, descriptions, taxes and VAT, deliveries, refunds and customer service, and for following the laws that apply to your business, including consumer and data protection law.</p>
-<h2>Payments</h2><p>Card payments go to your own Stripe account and are subject to Stripe's terms and fees. For a shop, Renoxium takes {{.Fee}}% of each card payment as a platform fee; a work app pays its monthly subscription instead. Renoxium does not hold shoppers' money.</p>
+<h2>Payments</h2><p>Card payments go to your own Stripe account. Stripe charges its own payment processing fees on each payment. On top of Stripe's fees, for a shop, Renoxium takes {{.Fee}}% of each card payment as its platform fee; a work app pays its monthly subscription instead. Renoxium does not hold shoppers' money.</p>
 <h2>Plans and billing</h2><p>A free account may have 3 apps. Saving a card with Renoxium makes the account a member, which may have up to 50; saving a card charges nothing by itself. Work app subscriptions are billed monthly in advance through Stripe and renew until you cancel. You can cancel at any time; a subscription stays active until the end of the paid month, and a work app whose subscription has ended is paused until it is renewed. Prices may change with 30 days' notice.</p>
 <h2>Acceptable use</h2><p>Do not use Renoxium for illegal goods or services, fraud, phishing, malware, content that infringes others' rights, or to send spam. We may suspend a store or account that breaks these rules or that is reported and found to be harmful, and we will tell you why.</p>
 <h2>Availability and liability</h2><p>We work to keep the service running and your data safe, but the service is provided as it is, without a guarantee that it will always be available or error-free. To the extent the law allows, Renoxium is not liable for indirect losses or lost profits, and its total liability is limited to the fees you paid in the three months before the claim.</p>
