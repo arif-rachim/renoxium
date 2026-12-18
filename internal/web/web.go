@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/auth"
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/modelcontextprotocol/go-sdk/oauthex"
 
 	"github.com/arif-rachim/renoxium/internal/accounts"
@@ -118,7 +119,15 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 	}
 	s := &Site{base: base, host: strings.ToLower(host), secure: strings.HasPrefix(base, "https://"), accounts: acc, platform: p,
 		mux: http.NewServeMux(), limiter: newLimiter(10, 15*time.Minute), accountLimiter: newLimiter(100, time.Hour), apiLimiter: newLimiter(30, 10*time.Minute), Mailer: email.Log{}, mailLimiter: newLimiter(3, time.Hour), waForwardLimiter: newLimiter(whatsappForwardsPerHour, time.Hour)}
-	s.mcp = mcpserver.Handler(mcpserver.New(p, mcpserver.Options{ConfirmPublish: s.publishLink, ConfirmRename: s.renameLink, ConfirmDelete: s.deleteLink}), s.verify, base+"/.well-known/oauth-protected-resource/mcp")
+	mcpOpts := mcpserver.Options{ConfirmPublish: s.publishLink, ConfirmRename: s.renameLink, ConfirmDelete: s.deleteLink}
+	full, forMuse := mcpserver.New(p, mcpOpts), mcpserver.New(p, mcpOpts)
+	forMuse.RemoveTools(mcpserver.HiddenFromMuse...)
+	s.mcp = mcpserver.HandlerFor(func(r *http.Request) *mcp.Server {
+		if ti := auth.TokenInfoFromContext(r.Context()); ti != nil && ti.Extra["muse"] == true {
+			return forMuse
+		}
+		return full
+	}, s.verify, base+"/.well-known/oauth-protected-resource/mcp")
 
 	s.mux.HandleFunc("GET /{$}", s.home)
 	s.mux.HandleFunc("GET /errors", s.errorsPage)
@@ -140,6 +149,7 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 	s.mux.Handle("GET /.well-known/oauth-protected-resource/mcp", prm)
 	s.mux.HandleFunc("/mcp", s.mcpEndpoint)
 	s.mux.HandleFunc("GET /connect", s.connectPage)
+	s.mux.HandleFunc("GET /connect/tools", s.connectToolsPage)
 	s.mux.HandleFunc("GET /llms.txt", s.llmsTxt)
 	s.registerAdmin()
 	s.registerEmailFlows()
@@ -290,7 +300,11 @@ func (s *Site) verify(ctx context.Context, token string, _ *http.Request) (*auth
 	if err != nil {
 		return nil, auth.ErrInvalidToken
 	}
-	return &auth.TokenInfo{UserID: user, Expiration: expires, Scopes: []string{scope}}, nil
+	info := &auth.TokenInfo{UserID: user, Expiration: expires, Scopes: []string{scope}}
+	if name, uris, err := s.accounts.TokenClient(token); err == nil && mcpserver.IsMuseClient(name, uris) {
+		info.Extra = map[string]any{"muse": true}
+	}
+	return info, nil
 }
 
 // --- sessions and CSRF ---

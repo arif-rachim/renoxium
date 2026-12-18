@@ -1334,7 +1334,13 @@ func owns(p *platform.Platform, req *mcp.CallToolRequest, app string) error {
 // access token accepted by verify; unauthenticated requests get a 401 that
 // points the agent at resourceMetadataURL to start the OAuth flow.
 func Handler(s *mcp.Server, verify auth.TokenVerifier, resourceMetadataURL string) http.Handler {
-	h := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return s }, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true,
+	return HandlerFor(func(*http.Request) *mcp.Server { return s }, verify, resourceMetadataURL)
+}
+
+// HandlerFor is Handler with the server chosen per request, after the
+// token check: the request's auth.TokenInfo says which client is calling.
+func HandlerFor(pick func(*http.Request) *mcp.Server, verify auth.TokenVerifier, resourceMetadataURL string) http.Handler {
+	h := mcp.NewStreamableHTTPHandler(pick, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true,
 		// Room for a 10 MB image sent to upload_file as base64. The token
 		// check runs before the body is read.
 		MaxRequestBodyBytes: 16 << 20,

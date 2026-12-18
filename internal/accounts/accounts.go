@@ -595,6 +595,19 @@ func (s *Store) issue(tx *sql.Tx, clientID, userID, scope string) (Tokens, error
 	return t, err
 }
 
+// TokenClient returns the registered name and redirect addresses of the
+// client a live access token was issued to.
+func (s *Store) TokenClient(token string) (name string, redirectURIs []string, err error) {
+	var uris string
+	err = s.db.QueryRow(`SELECT c.name, c.redirect_uris FROM tokens t JOIN clients c ON c.id = t.client_id
+		WHERE t.access_hash = ? AND t.access_expires_at >= ?`, hash(token), s.now().Unix()).Scan(&name, &uris)
+	if err != nil {
+		return "", nil, ErrNotFound
+	}
+	json.Unmarshal([]byte(uris), &redirectURIs)
+	return name, redirectURIs, nil
+}
+
 // AccessToken returns the user and expiry of a live access token.
 func (s *Store) AccessToken(token string) (userID string, expires time.Time, err error) {
 	var exp int64

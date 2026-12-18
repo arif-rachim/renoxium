@@ -114,8 +114,12 @@ const (
 	// budget of its own.
 	browserStartTimeout = 60 * time.Second
 	shotsAtOnce         = 2 // browsers running at the same time on the server
-	shotsPerAppPerMin   = 10
+	shotsPerAppPerMin   = ScreenshotsPerAppPerMinute
 )
+
+// ScreenshotsPerAppPerMinute is how many screenshots one app may take a
+// minute (screenshot_preview).
+const ScreenshotsPerAppPerMinute = 10
 
 var errNoBrowser = errors.New("screenshots are not set up on this server (no Chromium); use view_page to read the page")
 
