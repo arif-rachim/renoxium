@@ -203,15 +203,16 @@ func (s *Site) waSignInReply(ctx context.Context, phone, text string) {
 }
 
 var _ = template.Must(pages.Parse(`
+{{define "waglyph"}}<svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true" focusable="false" style="vertical-align:-4px;margin-right:8px"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.3.6 4.5 1.8 6.5L3 29l6.9-1.8c1.9 1 4 1.6 6.1 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.1 1.1-4-.3-.4c-1.1-1.7-1.6-3.6-1.6-5.6C5.3 10 10.1 5.3 16 5.3S26.7 10 26.7 15.8 21.9 26.4 16 26.4zm5.9-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>{{end}}
 {{define "login_whatsapp"}}{{template "auth" "Continue with WhatsApp"}}<div class="card wasign">
-{{if .Ready}}<h1>WhatsApp received</h1><p class="muted" style="margin-top:0">Your message arrived. Tap below to finish signing in.</p>
+{{if .Ready}}<h1>WhatsApp received</h1><p class="muted" style="margin-top:0">Your message arrived.</p>
 {{else}}<h1>Send the message on WhatsApp</h1>
-<p class="muted" style="margin-top:0">Tap the button: WhatsApp opens with a message to Renoxium (<bdi dir="ltr">{{.Number}}</bdi>) already written. Send it, then come back here. This page signs you in by itself.</p>
-<p><a class="button wabtn" id="waopen" href="{{.Link}}" rel="noopener">Open WhatsApp</a></p>
-<p class="muted">The message holds the code <strong dir="ltr">{{.Code}}</strong>. It works once, for 5 minutes. Never send it for someone else: whoever has this page open would be signed in to your account.</p>
-<p class="muted" id="wastate" role="status" aria-live="polite">Waiting for your message…</p>{{end}}
+<p class="muted" style="margin-top:0">WhatsApp opens with the message already written to Renoxium (<bdi dir="ltr">{{.Number}}</bdi>). Just send it.</p>
+<p><a class="button wabtn" id="waopen" href="{{.Link}}" rel="noopener">{{template "waglyph"}}Open WhatsApp</a></p>
+<p id="wastate" role="status" aria-live="polite">Waiting for your message. This page signs you in by itself.</p>
+<p class="muted" style="font-size:13px">Code <strong dir="ltr">{{.Code}}</strong>, works once for 5 minutes. Never send it for someone else.</p>{{end}}
 <form method="post" action="/login/whatsapp/finish" id="wafinish"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
-<button{{if not .Ready}} class="secondary"{{end}}>{{if .Ready}}Finish signing in{{else}}I sent it{{end}}</button></form>
+{{if .Ready}}<button>Finish signing in</button>{{else}}<noscript><button class="secondary">I sent it</button></noscript>{{end}}</form>
 <p class="muted" style="margin-top:16px"><a href="/login?next={{.Next}}">Use a code instead</a></p></div>
 <style>.wasign .wabtn{background:#25d366;border-color:#25d366;color:#fff}</style>
 {{if not .Ready}}<script>(function(){var f=document.getElementById("wafinish"),s=document.getElementById("wastate"),done=false,busy=false;
