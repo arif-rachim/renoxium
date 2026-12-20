@@ -233,3 +233,24 @@ func TestConnectPageSaysHowPastChatLimits(t *testing.T) {
 		}
 	}
 }
+
+// The home page says Renoxium is a WhatsApp Tech Provider in plain text only (no Meta
+// badge or logo), and marks the WhatsApp agent as coming soon, in English and Arabic.
+func TestLandingWhatsAppTechProvider(t *testing.T) {
+	e := newEnv(t)
+	for path, wants := range map[string][]string{
+		"/":   {"is a Tech Provider for the WhatsApp Business Platform, with its business verified by Meta.", `id="whatsapp-agent"`, `<p class="soon">Coming soon</p>`, "It is not available yet", "Not a real customer."},
+		"/ar": {"مزوّد تقني (Tech Provider) لمنصة WhatsApp Business", `id="whatsapp-agent"`, `<p class="soon">قريباً</p>`, "الميزة غير متاحة بعد", "وليس عميلاً حقيقياً"},
+	} {
+		r, _ := http.Get(e.base + path)
+		page := read(t, r)
+		for _, want := range wants {
+			if !strings.Contains(page, want) {
+				t.Errorf("%s lacks %q", path, want)
+			}
+		}
+		if strings.Contains(page, "Meta Business Partner") {
+			t.Errorf("%s claims the Meta Business Partner badge, which a Tech Provider may not use", path)
+		}
+	}
+}
