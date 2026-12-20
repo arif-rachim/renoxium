@@ -43,9 +43,19 @@ type agentEnv struct {
 	acc   platform.WAAccount
 	db    *sql.DB
 	rep   *fakeReplier
+	// tenant owns number 123; owner is their signed-in browser, when the
+	// tenant is a real account (newOwnerEnv).
+	tenant string
+	owner  *http.Client
 }
 
 func newAgentEnv(t *testing.T, debounce time.Duration) *agentEnv {
+	return newAgentEnvFor(t, debounce, nil)
+}
+
+// newAgentEnvFor is newAgentEnv where setup, when given, signs up the
+// account that owns number 123 and returns its ID and browser.
+func newAgentEnvFor(t *testing.T, debounce time.Duration, setup func(e *env) (string, *http.Client)) *agentEnv {
 	t.Helper()
 	old := platform.WhatsAppReplyDebounce
 	platform.WhatsAppReplyDebounce = debounce
@@ -66,17 +76,22 @@ func newAgentEnv(t *testing.T, debounce time.Duration) *agentEnv {
 	agent := &llm.Stub{Replies: []llm.Response{{Text: "Yes, we deliver in Dubai.", StopReason: "end_turn"}}}
 	e := newEnvPlans(t, false, func(c *platform.Config) {
 		c.WhatsAppBaseURL, c.Agent, c.WhatsAppAgentTenant = srv.URL, agent, "tenant-zero"
+		c.WhatsAppSignInNumberID = "123"
 	})
 	rep := &fakeReplier{}
 	e.site.WhatsApp = web.WhatsAppInbox{VerifyToken: "verify-me", AppSecret: "app-secret", PhoneNumberID: "123", Replier: rep}
-	if err := e.p.UpsertWhatsAppAccount(platform.WAAccount{TenantID: "tenant-zero", WABAID: "waba", PhoneNumberID: "123"}, "tok-agent"); err != nil {
+	tenant, owner := "tenant-zero", (*http.Client)(nil)
+	if setup != nil {
+		tenant, owner = setup(e)
+	}
+	if err := e.p.UpsertWhatsAppAccount(platform.WAAccount{TenantID: tenant, WABAID: "waba", PhoneNumberID: "123", DisplayNumber: "+971 50 000 0123"}, "tok-agent"); err != nil {
 		t.Fatal(err)
 	}
 	acc, _, _ := e.p.WhatsAppAccountByNumber("123")
-	if err := e.p.SetWhatsAppAgentEnabled("tenant-zero", acc.ID, true); err != nil {
+	if err := e.p.SetWhatsAppAgentEnabled(tenant, acc.ID, true); err != nil {
 		t.Fatal(err)
 	}
-	if err := e.p.SaveAgentProfile(platform.AgentProfile{TenantID: "tenant-zero", BusinessName: "Renoxium FZC", Fallback: "A person will reply."}); err != nil {
+	if err := e.p.SaveAgentProfile(platform.AgentProfile{TenantID: tenant, BusinessName: "Renoxium FZC", Fallback: "A person will reply."}); err != nil {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -88,7 +103,7 @@ func newAgentEnv(t *testing.T, debounce time.Duration) *agentEnv {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { db.Close() })
-	return &agentEnv{env: e, t: t, meta: meta, agent: agent, acc: acc, db: db, rep: rep}
+	return &agentEnv{env: e, t: t, meta: meta, agent: agent, acc: acc, db: db, rep: rep, tenant: tenant, owner: owner}
 }
 
 func (a *agentEnv) count(query string) int {
@@ -273,5 +288,28 @@ func TestWhatsAppLegacyWithoutAgent(t *testing.T) {
 	e.site.WaitBackground()
 	if r.StatusCode != 200 || rep.count() != 1 || !strings.Contains(rep.sent[0], "Hello, this is Renoxium") {
 		t.Fatalf("legacy answer: %d %q", r.StatusCode, rep.sent)
+	}
+}
+
+// Meta flags the agent number: health flagged, agent paused, no model call.
+func TestWhatsAppQualityWebhook(t *testing.T) {
+	a := newAgentEnv(t, 0)
+	q := `{"object":"whatsapp_business_account","entry":[{"id":"waba","time":1766000000,"changes":[{"field":"phone_number_quality_update",
+"value":{"display_phone_number":"971500000123","event":"FLAGGED","current_limit":"TIER_250"}}]}]}`
+	if code := a.post(q, "app-secret"); code != 200 {
+		t.Fatalf("quality: %d", code)
+	}
+	if a.count(`SELECT count(*) FROM wa_accounts WHERE health = 'flagged' AND agent_enabled = 0`) != 1 {
+		t.Fatal("number not flagged and paused")
+	}
+	a.post(waPayload("wamid.q1", "971501234567", "Hi", time.Now()), "app-secret")
+	a.idle()
+	if len(a.agent.Calls()) != 0 {
+		t.Fatal("model called on a flagged number")
+	}
+	// Unknown fields are still acknowledged.
+	other := `{"object":"whatsapp_business_account","entry":[{"id":"waba","changes":[{"field":"message_template_status_update","value":{"event":"APPROVED"}}]}]}`
+	if code := a.post(other, "app-secret"); code != 200 {
+		t.Fatalf("other field: %d", code)
 	}
 }

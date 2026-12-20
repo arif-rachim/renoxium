@@ -65,21 +65,54 @@ type StatusError struct {
 	Details string
 }
 
-// Event is what one webhook request carries.
-type Event struct {
-	Messages []Incoming
-	Statuses []Status
+// QualityUpdate is a phone_number_quality_update change: Meta changed a
+// number's messaging limit or flagged its quality.
+type QualityUpdate struct {
+	WABAID       string // entry ID
+	DisplayPhone string // digits, as Meta sends them
+	Event        string // e.g. FLAGGED, DOWNGRADE, UPGRADE, THROUGHPUT_UPGRADE, ONBOARDING
+	Limit        string // the current limit, e.g. TIER_250
 }
 
-// ParseWebhook reads a webhook body. Changes other than "messages" (such
-// as template status updates) are ignored.
+// AccountUpdate is an account_update change for a WhatsApp Business Account.
+type AccountUpdate struct {
+	WABAID string
+	Event  string // e.g. ACCOUNT_RESTRICTION, ACCOUNT_VIOLATION, DISABLED_UPDATE
+	Reason string // restriction types, violation type or ban state, as text
+}
+
+// Event is what one webhook request carries.
+type Event struct {
+	Messages       []Incoming
+	Statuses       []Status
+	Quality        []QualityUpdate
+	AccountUpdates []AccountUpdate
+}
+
+// ParseWebhook reads a webhook body: messages, delivery statuses, number
+// quality updates and account updates. Other changes (such as template
+// status updates) are ignored.
 func ParseWebhook(payload []byte) (Event, error) {
 	var body struct {
 		Object string `json:"object"`
 		Entry  []struct {
+			ID      string `json:"id"`
 			Changes []struct {
 				Field string `json:"field"`
 				Value struct {
+					DisplayPhone    string `json:"display_phone_number"`
+					Event           string `json:"event"`
+					CurrentLimit    string `json:"current_limit"`
+					MaxDaily        string `json:"max_daily_conversations_per_business"`
+					RestrictionInfo []struct {
+						Type string `json:"restriction_type"`
+					} `json:"restriction_info"`
+					ViolationInfo struct {
+						Type string `json:"violation_type"`
+					} `json:"violation_info"`
+					BanInfo struct {
+						State string `json:"waba_ban_state"`
+					} `json:"ban_info"`
 					Metadata struct {
 						PhoneNumberID string `json:"phone_number_id"`
 					} `json:"metadata"`
@@ -132,10 +165,31 @@ func ParseWebhook(payload []byte) (Event, error) {
 	var ev Event
 	for _, e := range body.Entry {
 		for _, c := range e.Changes {
-			if c.Field != "messages" {
+			v := c.Value
+			switch c.Field {
+			case "messages":
+			case "phone_number_quality_update":
+				limit := v.MaxDaily
+				if limit == "" {
+					limit = v.CurrentLimit
+				}
+				ev.Quality = append(ev.Quality, QualityUpdate{WABAID: e.ID, DisplayPhone: v.DisplayPhone, Event: v.Event, Limit: limit})
+				continue
+			case "account_update":
+				var reasons []string
+				for _, r := range v.RestrictionInfo {
+					reasons = append(reasons, r.Type)
+				}
+				for _, r := range []string{v.ViolationInfo.Type, v.BanInfo.State} {
+					if r != "" {
+						reasons = append(reasons, r)
+					}
+				}
+				ev.AccountUpdates = append(ev.AccountUpdates, AccountUpdate{WABAID: e.ID, Event: v.Event, Reason: strings.Join(reasons, ", ")})
+				continue
+			default:
 				continue
 			}
-			v := c.Value
 			names := map[string]string{}
 			for _, ct := range v.Contacts {
 				names[ct.WaID] = ct.Profile.Name

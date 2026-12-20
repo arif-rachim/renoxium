@@ -141,13 +141,19 @@ func (p *Platform) RunWhatsAppJobs(ctx context.Context, workers int, poll time.D
 	defer running.Wait()
 	t := time.NewTicker(poll)
 	defer t.Stop()
-	var cleaned time.Time
+	var cleaned, pruned time.Time
 	for {
 		now := time.Now()
 		if now.Sub(cleaned) >= time.Hour {
 			cleaned = now
 			if _, err := p.db.Exec(`DELETE FROM wa_jobs WHERE status = 'done' AND created_at < ?`, now.Add(-whatsAppDoneKept).Unix()); err != nil {
 				slog.Error("whatsapp jobs: clean up", "err", err)
+			}
+		}
+		if now.Sub(pruned) >= 24*time.Hour {
+			pruned = now
+			if _, err := p.pruneWhatsAppMessages(now); err != nil {
+				slog.Error("whatsapp messages: retention", "err", err)
 			}
 		}
 		// Jobs whose worker died (a crash or restart) go back in line.

@@ -3,6 +3,7 @@ package platform
 import (
 	"database/sql"
 	"errors"
+	"strings"
 	"time"
 )
 
@@ -20,6 +21,9 @@ type WAAccount struct {
 	PhoneNumberID string
 	DisplayNumber string
 	AgentEnabled  bool
+	Health        string // ok, flagged, restricted or broken (wahealth.go)
+	HealthReason  string
+	HealthAt      time.Time
 }
 
 func (p *Platform) ensureWhatsAppAccounts() error {
@@ -27,7 +31,17 @@ func (p *Platform) ensureWhatsAppAccounts() error {
 		phone_number_id TEXT NOT NULL UNIQUE, display_number TEXT NOT NULL DEFAULT '', token BLOB NOT NULL,
 		agent_enabled INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
 		CREATE INDEX IF NOT EXISTS wa_accounts_tenant ON wa_accounts (tenant_id)`)
-	return err
+	if err != nil {
+		return err
+	}
+	for _, alter := range []string{`ALTER TABLE wa_accounts ADD COLUMN health TEXT NOT NULL DEFAULT 'ok'`,
+		`ALTER TABLE wa_accounts ADD COLUMN health_reason TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE wa_accounts ADD COLUMN health_at INTEGER NOT NULL DEFAULT 0`} {
+		if _, err := p.db.Exec(alter); err != nil && !strings.Contains(err.Error(), "duplicate column") {
+			return err
+		}
+	}
+	return nil
 }
 
 // waTokenScope is the seal scope of WhatsApp access tokens; the phone number
@@ -61,11 +75,15 @@ func (p *Platform) UpsertWhatsAppAccount(a WAAccount, token string) error {
 	return err
 }
 
-const waAccountColumns = `id, tenant_id, waba_id, phone_number_id, display_number, agent_enabled`
+const waAccountColumns = `id, tenant_id, waba_id, phone_number_id, display_number, agent_enabled, health, health_reason, health_at`
 
 func scanWAAccount(row interface{ Scan(...any) error }) (WAAccount, error) {
 	var a WAAccount
-	err := row.Scan(&a.ID, &a.TenantID, &a.WABAID, &a.PhoneNumberID, &a.DisplayNumber, &a.AgentEnabled)
+	var at int64
+	err := row.Scan(&a.ID, &a.TenantID, &a.WABAID, &a.PhoneNumberID, &a.DisplayNumber, &a.AgentEnabled, &a.Health, &a.HealthReason, &at)
+	if at > 0 {
+		a.HealthAt = time.Unix(at, 0).UTC()
+	}
 	return a, err
 }
 

@@ -19,11 +19,12 @@ Set `WA_AGENT_MODEL=claude-opus-5-5` for harder questions at a higher price. Tok
    account); the message and its `reply` job are stored in one transaction, deduplicated by Meta's message ID.
 2. The job waits 3 seconds, so several quick messages get one answer. Jobs of one conversation run one at a time, in
    order.
-3. The job stops when the conversation is with a person (`mode = 'human'`) or when a newer customer message exists
+3. The job stops when the conversation is with a person (`mode = 'human'`; after `WA_HUMAN_IDLE`, default 12 hours,
+   without owner activity it goes back to the agent) or when a newer customer message exists
    (its own job answers both). Reactions get no answer; audio, stickers and photos without a caption get "Sorry, I can
    only read text messages for now." at most once a day.
-4. With the agent off, no model, or no profile, the customer gets the daily automatic answer and, for Renoxium's own
-   number, the operator gets an email.
+4. With the agent off, no model, or no profile: on Renoxium's own number the customer gets the daily automatic answer
+   and the operator an email; on other numbers the message is only stored.
 5. Otherwise the model (Claude Haiku 5.5 by default, `WA_AGENT_MODEL`, called through the Anthropic API with
    `ANTHROPIC_API_KEY` via `internal/llm`) gets fixed platform rules, the tenant's profile and knowledge,
    and the last 20 messages of this conversation only. Its one tool is `handover_to_human`, which puts the
@@ -34,6 +35,13 @@ Set `WA_AGENT_MODEL=claude-opus-5-5` for harder questions at a higher price. Tok
 7. When the model fails (after retries within a 75-second budget), declines, or loops, the customer gets the tenant's
    fallback text, at most once every 6 hours per conversation, and the conversation is flagged for the owner. After 5
    model failures in a row the model is paused for 2 minutes.
+
+8. Every send, by the agent or the owner, checks the 24-hour window first: more than 24 hours after the customer's
+   last message nothing goes to Meta and the message is stored as `blocked` (Meta's error 131047 is treated the same).
+
+The owner works at `/account/whatsapp`: the list shows "Needs you" for flagged conversations (opening one clears it);
+"Take over" puts a conversation in human mode and cancels the agent's waiting replies; an owner's answer does the same
+and is sent with author `owner`. A conversation that newly needs its owner sends one email an hour at most.
 
 Every reply leaves a row in `wa_agent_runs`: model, tokens, tools, latency and outcome (`reply`, `handover`,
 `fallback`, `step_limit`, `capped`, `superseded`).

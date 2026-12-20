@@ -53,8 +53,14 @@ func (p *Platform) ensureWhatsAppConversations() error {
 		return err
 	}
 	// send_key makes a send idempotent: a retried job finds its own row (wasend.go).
-	if _, err := p.db.Exec(`ALTER TABLE wa_messages ADD COLUMN send_key TEXT`); err != nil && !strings.Contains(err.Error(), "duplicate column") {
-		return err
+	// blocked and opted_out stop the agent for one contact (waowner.go).
+	for _, alter := range []string{`ALTER TABLE wa_messages ADD COLUMN send_key TEXT`,
+		`ALTER TABLE wa_contacts ADD COLUMN blocked INTEGER NOT NULL DEFAULT 0`,
+		`ALTER TABLE wa_contacts ADD COLUMN opted_out INTEGER NOT NULL DEFAULT 0`,
+		`ALTER TABLE wa_contacts ADD COLUMN paused_until INTEGER NOT NULL DEFAULT 0`} {
+		if _, err := p.db.Exec(alter); err != nil && !strings.Contains(err.Error(), "duplicate column") {
+			return err
+		}
 	}
 	_, err = p.db.Exec(`CREATE UNIQUE INDEX IF NOT EXISTS wa_messages_send_key ON wa_messages (send_key)`)
 	return err
@@ -184,10 +190,17 @@ func (p *Platform) UpdateMessageStatus(waMessageID, status, errText string) erro
 		return err
 	}
 	// A reply that did not reach the customer needs the business's team.
-	_, err = p.db.Exec(`UPDATE wa_conversations SET needs_owner = 1 WHERE id = (SELECT conversation_id FROM wa_messages
-		WHERE wa_message_id = ? AND direction = 'out' AND author IN ('agent', 'owner'))
-		AND tenant_id = (SELECT tenant_id FROM wa_messages WHERE wa_message_id = ?)`, waMessageID, waMessageID)
-	return err
+	var tenantID string
+	var conversationID int64
+	err = p.db.QueryRow(`SELECT tenant_id, conversation_id FROM wa_messages WHERE wa_message_id = ? AND direction = 'out' AND author IN ('agent', 'owner')`,
+		waMessageID).Scan(&tenantID, &conversationID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	return p.flagForOwner(tenantID, conversationID, reasonUndeliver)
 }
 
 // ConversationMessages returns a tenant's conversation's last limit

@@ -1,0 +1,1 @@
+{"object":"whatsapp_business_account","entry":[{"id":"{{waba}}","time":{{now}},"changes":[{"field":"account_update","value":{"event":"ACCOUNT_RESTRICTION","restriction_info":[{"restriction_type":"RESTRICTED_BIZ_INITIATED_MESSAGING","expiration":1767225600}]}}]}]}
