@@ -282,7 +282,7 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <div class="cta"><a class="btn" href="/signup">Create your account</a><a class="btn line" href="/templates">Try a demo</a></div>
 {{with .Legal.AgentLink}}<p class="agentchat"><a href="{{.}}" rel="noopener">Chat with our agent on WhatsApp</a><small>Answered by an AI agent. A person can take over at any time.</small></p>{{end}}
 <p class="listed">Available in <a href="https://chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def" rel="noopener">ChatGPT</a> and <a href="https://claude.ai/plugins/id/plugin_01BvP1wSoYfn9pXnfV3svSzf" rel="noopener">Claude</a>: listed in both plugin directories.</p>
-<p class="listed tp">{{.Legal.Company}} is a Tech Provider for the WhatsApp Business Platform, with its business verified by Meta.</p>
+<p class="tp-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><strong>Tech Provider for the WhatsApp Business Platform</strong><span>{{.Legal.Company}} · business verified by Meta · <a href="#whatsapp-agent">what this means</a></span></span></p>
 <ul class="local" aria-label="Made for the UAE"><li>Prices in AED</li><li>VAT invoices</li><li lang="ar" dir="rtl">العربية</li><li>Cash on delivery</li><li>Your own .ae address</li><li>WhatsApp alerts</li></ul>
 </div></section>
 
@@ -293,7 +293,7 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <li data-r><span class="when">The turn</span><p>She tells ChatGPT what she sells and her prices. That evening she checks a private copy on her phone and presses Publish.</p></li>
 <li data-r><span class="when">After</span><p>Customers order and pay by card on her website, not in her chats. For each new order, Renoxium sends her a WhatsApp alert. Renoxium takes its {{.Fee}}% only after she is paid.</p></li>
 </ol>
-<p class="trust" data-r>Card payments go straight to your account · Nothing goes live until you press Publish · Run by {{.Legal.Company}} in Sharjah, UAE</p>
+<p class="trust" data-r>Card payments go straight to your account · Nothing goes live until you press Publish · Tech Provider for the WhatsApp Business Platform · Run by {{.Legal.Company}} in Sharjah, UAE</p>
 </div></section>
 
 <section class="block" aria-labelledby="does-h"><div class="wrap">
@@ -373,7 +373,9 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 @keyframes wafab-tip{0%{opacity:0;transform:translate(0,-50%) scale(.9)}6%,90%{opacity:1;transform:translate(0,-50%) scale(1)}100%{opacity:0;transform:translate(0,-50%) scale(.9)}}
 @media(prefers-reduced-motion:reduce){.wafab{transition:none}.wafab:hover,.wafab:focus-visible{transform:none}.wafab::before,.wafab::after,.wafab svg{animation:none}.wafab::before,.wafab::after{opacity:0}.wafab-tip{animation:none;opacity:0}}
 @media print{.wafab{display:none}}
-.listed.tp{margin-top:-6px}
+.tp-mark{display:inline-flex;gap:14px;align-items:center;margin:6px 0 22px;padding:14px 20px 14px 16px;border:1px solid var(--gold);border-radius:14px;background:color-mix(in srgb,var(--gold) 10%,var(--paper));max-width:100%}
+.tp-mark svg{flex:none;width:34px;height:34px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tp-mark>span{display:grid;gap:3px}.tp-mark strong{font-size:clamp(17px,2.2vw,20px);line-height:1.3;color:var(--ink)}.tp-mark>span>span{font-size:15px;color:var(--slate)}.tp-mark a{color:inherit}
 .agentchat{margin:16px 0 0;font-size:16px}.agentchat a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}.agentchat small{display:block;margin-top:4px;font-size:14px;color:var(--slate)}
 .soon{display:inline-block;margin:0 0 14px;font-size:13px;line-height:1;padding:6px 10px;border-radius:99px;border:1px solid var(--gold);color:var(--ink);background:color-mix(in srgb,var(--gold) 12%,transparent)}
 .wa-side{display:grid;gap:20px;min-width:0}.wa-side .chat{max-width:none}
@@ -697,7 +699,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <div class="cta"><a class="btn" href="/signup">أنشئ حسابك</a><a class="btn line" href="/templates">جرّب نسخة تجريبية</a></div>
 {{with .Legal.AgentLinkAR}}<p class="agentchat"><a href="{{.}}" rel="noopener">تحدث مع وكيلنا على واتساب</a><small>يرد عليك وكيل ذكاء اصطناعي، ويمكن لشخص أن يتولى المحادثة في أي وقت.</small></p>{{end}}
 <p class="listed">متوفر في <a href="https://chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def" rel="noopener">ChatGPT</a> و<a href="https://claude.ai/plugins/id/plugin_01BvP1wSoYfn9pXnfV3svSzf" rel="noopener">Claude</a>: مُدرج في دليل الإضافات لدى كليهما.</p>
-<p class="listed tp"><bdi>{{.Legal.Company}}</bdi> مزوّد تقني (Tech Provider) لمنصة WhatsApp Business، ونشاطها التجاري موثّق من Meta.</p>
+<p class="tp-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><strong>مزوّد تقني (Tech Provider) لمنصة WhatsApp Business</strong><span><bdi>{{.Legal.Company}}</bdi> · نشاط تجاري موثّق من Meta · <a href="#whatsapp-agent">ماذا يعني ذلك</a></span></span></p>
 <ul class="local" aria-label="مصمم للإمارات"><li>الأسعار بالدرهم</li><li>فواتير ضريبية</li><li lang="en" dir="ltr">English</li><li>الدفع عند الاستلام</li><li>عنوانك الخاص <bdi dir="ltr">.ae</bdi></li><li>تنبيهات واتساب</li></ul>
 </div></section>
 
@@ -708,7 +710,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <li data-r><span class="when">نقطة التحول</span><p>تخبر ChatGPT بما تبيعه وبأسعارها. وفي المساء نفسه تراجع نسخة خاصة على هاتفها وتضغط «نشر».</p></li>
 <li data-r><span class="when">بعد</span><p>يطلب العملاء ويدفعون بالبطاقة على موقعها، لا في المحادثات. ومع كل طلب جديد يرسل لها Renoxium تنبيهاً على واتساب. ولا يأخذ Renoxium نسبته {{.Fee}}% إلا بعد أن تقبض.</p></li>
 </ol>
-<p class="trust" data-r>مدفوعات البطاقة تصل إلى حسابك مباشرة · لا يُنشر شيء قبل أن تضغط «نشر» · تديره {{.Legal.Company}} في الشارقة، الإمارات</p>
+<p class="trust" data-r>مدفوعات البطاقة تصل إلى حسابك مباشرة · لا يُنشر شيء قبل أن تضغط «نشر» · مزوّد تقني لمنصة WhatsApp Business · تديره {{.Legal.Company}} في الشارقة، الإمارات</p>
 </div></section>
 
 <section class="block" aria-labelledby="does-h"><div class="wrap">
