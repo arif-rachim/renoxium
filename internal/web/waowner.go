@@ -1,0 +1,591 @@
+package web
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"html/template"
+	"log/slog"
+	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"github.com/arif-rachim/renoxium/internal/accounts"
+	"github.com/arif-rachim/renoxium/internal/platform"
+	"github.com/arif-rachim/renoxium/internal/whatsapp"
+)
+
+// The owner's WhatsApp pages: the conversations of the account's connected
+// numbers, taking one over from the agent and answering it, and the agent's
+// profile, knowledge and on/off switch. Every query passes the signed-in
+// account as the tenant, so another account's conversation answers 404.
+
+const (
+	waWindowClosedText = "The 24-hour window has closed. WhatsApp only allows template messages now, which Renoxium does not send yet."
+	waKnowledgeLimit   = "Knowledge is limited to 30,000 characters. Shorten or delete an entry."
+	waAgentOffText     = "The agent is off. Messages are saved here and nothing is sent."
+	waAgentOffAutoText = "The agent is off. Messages are saved here and customers get the daily automatic answer."
+	waKnowledgeWarning = "Customers can see anything you write here. Do not put private notes, passwords or codes in it."
+)
+
+func (s *Site) registerOwnerWhatsApp() {
+	s.mux.HandleFunc("GET /account/whatsapp", s.ownerWhatsApp)
+	s.mux.HandleFunc("GET /account/whatsapp/{id}", s.ownerWhatsApp)
+	s.mux.HandleFunc("POST /account/whatsapp/{id}/mode", s.ownerWhatsAppMode)
+	s.mux.HandleFunc("POST /account/whatsapp/{id}/reply", s.ownerWhatsAppReply)
+	s.mux.HandleFunc("POST /account/whatsapp/{id}/block", s.ownerWhatsAppBlock)
+	s.mux.HandleFunc("POST /account/whatsapp/{id}/delete", s.ownerWhatsAppDeleteContact)
+	s.mux.HandleFunc("GET /account/whatsapp/agent", s.ownerWhatsAppAgent)
+	s.mux.HandleFunc("POST /account/whatsapp/agent/profile", s.ownerWhatsAppProfile)
+	s.mux.HandleFunc("POST /account/whatsapp/agent/knowledge", s.ownerWhatsAppKnowledge)
+	s.mux.HandleFunc("POST /account/whatsapp/agent/knowledge/{id}/delete", s.ownerWhatsAppKnowledgeDelete)
+	s.mux.HandleFunc("POST /account/whatsapp/agent/enabled", s.ownerWhatsAppEnabled)
+}
+
+// waOwner is the signed-in account of a WhatsApp page. Not signed in: to
+// the sign-in page; no connected number: 404.
+func (s *Site) waOwner(w http.ResponseWriter, r *http.Request) (accounts.User, bool) {
+	u, ok := s.currentUser(r)
+	if !ok {
+		if r.Method == http.MethodGet {
+			http.Redirect(w, r, "/login?next="+url.QueryEscape(r.URL.Path), http.StatusSeeOther)
+		} else {
+			http.Error(w, "sign in again", http.StatusForbidden)
+		}
+		return u, false
+	}
+	if !s.platform.TenantHasWhatsApp(u.ID) {
+		http.NotFound(w, r)
+		return u, false
+	}
+	if r.Method == http.MethodPost && !s.checkCSRF(r) {
+		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
+		return u, false
+	}
+	return u, true
+}
+
+// waRow is one conversation in the owner's list.
+type waRow struct {
+	ID            int64
+	Name, Number  string
+	Mode          string
+	NeedsOwner    bool
+	Preview, When string
+	LastOut       bool
+	CanAnswer     bool
+	Closes        string
+	ModeLabel     string
+	ModeAgent     bool
+	DisplayName   string
+	Blocked       bool
+	OptedOut      bool
+}
+
+// waLine is one message in the owner's thread view.
+type waLine struct {
+	Out          bool
+	Author, Meta string
+	Text         string
+	Status       string
+	Bad          bool
+}
+
+func waRowOf(c platform.WAConversationRow, now time.Time) waRow {
+	row := waRow{ID: c.ID, Name: c.Name, Number: c.Number, Mode: c.Mode, NeedsOwner: c.NeedsOwner, Preview: c.LastText,
+		LastOut: c.LastAuthor == "agent" || c.LastAuthor == "owner", ModeAgent: c.Mode != "human", DisplayName: c.Name,
+		Blocked: c.Blocked, OptedOut: c.OptedOut}
+	if row.DisplayName == "" {
+		row.DisplayName = c.Number
+	}
+	row.ModeLabel = map[bool]string{true: "Agent", false: "You"}[row.ModeAgent]
+	if !c.LastAt.IsZero() && c.LastAt.Unix() > 0 {
+		row.When = whenText(c.LastAt, now)
+	}
+	if !c.LastInboundAt.IsZero() && now.Sub(c.LastInboundAt) < whatsapp.ReplyWindow {
+		row.CanAnswer = true
+		row.Closes = c.LastInboundAt.Add(whatsapp.ReplyWindow).In(dubai).Format("2 Jan 15:04") + " (Dubai time)"
+	}
+	return row
+}
+
+// dubai is the time zone the owner pages show times in.
+var dubai = func() *time.Location {
+	if l, err := time.LoadLocation("Asia/Dubai"); err == nil {
+		return l
+	}
+	return time.FixedZone("GST", 4*3600)
+}()
+
+var waAuthorLabel = map[string]string{"customer": "Customer", "agent": "Agent", "owner": "You"}
+
+func (s *Site) ownerWhatsApp(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.waOwner(w, r)
+	if !ok {
+		return
+	}
+	var selectedID int64
+	if v := r.PathValue("id"); v != "" {
+		id, err := strconv.ParseInt(v, 10, 64)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		selectedID = id
+	}
+	list, err := s.platform.Conversations(u.ID, 300)
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	now := time.Now()
+	data := map[string]any{"Flash": r.URL.Query().Get("flash")}
+	var rows []waRow
+	for _, c := range list {
+		rows = append(rows, waRowOf(c, now))
+	}
+	if selectedID != 0 {
+		c, err := s.platform.Conversation(u.ID, selectedID)
+		if errors.Is(err, sql.ErrNoRows) {
+			http.NotFound(w, r)
+			return
+		}
+		if err != nil {
+			serverError(w, err)
+			return
+		}
+		if c.NeedsOwner {
+			if err := s.platform.MarkConversationSeen(u.ID, selectedID); err != nil {
+				slog.Error("whatsapp conversation seen", "err", err)
+			}
+			c.NeedsOwner = false
+			for i := range rows {
+				if rows[i].ID == selectedID {
+					rows[i].NeedsOwner = false
+				}
+			}
+		}
+		msgs, err := s.platform.ConversationMessages(u.ID, selectedID, 200)
+		if err != nil {
+			serverError(w, err)
+			return
+		}
+		var lines []waLine
+		for _, m := range msgs {
+			l := waLine{Out: m.Direction == "out", Author: waAuthorLabel[m.Author], Text: m.Body}
+			if l.Author == "" {
+				l.Author = m.Author
+			}
+			if m.Body == "" && m.Kind != "text" {
+				l.Text = "(" + m.Kind + ")"
+			}
+			l.Meta = m.At.In(dubai).Format("2 Jan 15:04")
+			if l.Out {
+				l.Status = m.Status
+				l.Bad = m.Status == "failed" || m.Status == "blocked"
+			}
+			lines = append(lines, l)
+		}
+		sel := waRowOf(c, now)
+		data["Selected"] = sel
+		data["Messages"] = lines
+		data["Blocked"] = r.URL.Query().Get("blocked") == "1"
+	}
+	data["Rows"] = rows
+	accs, _ := s.platform.WhatsAppAccounts(u.ID)
+	agentOn := false
+	for _, a := range accs {
+		agentOn = agentOn || a.AgentEnabled
+	}
+	data["AgentOn"] = agentOn
+	data["WindowClosedText"] = waWindowClosedText
+	s.renderOwnerWA(w, r, u, "ownerwa", "WhatsApp", data)
+}
+
+func (s *Site) renderOwnerWA(w http.ResponseWriter, r *http.Request, u accounts.User, name, title string, data map[string]any) {
+	csrf := s.csrfToken(w, r)
+	data["CSRF"] = csrf
+	data["AgentOffText"] = waAgentOffText
+	if s.platform.WhatsAppAgentOffAnswers(u.ID) {
+		data["AgentOffText"] = waAgentOffAutoText
+	}
+	data["Shell"] = s.ownerShell(u, title, "/account/whatsapp", csrf)
+	render(w, http.StatusOK, name, data)
+}
+
+// waConversationID reads the {id} of a conversation POST of this account;
+// 404 when it is not theirs.
+func (s *Site) waConversationID(w http.ResponseWriter, r *http.Request, u accounts.User) (int64, bool) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err == nil {
+		_, err = s.platform.Conversation(u.ID, id)
+	}
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) || id == 0 {
+			http.NotFound(w, r)
+		} else {
+			serverError(w, err)
+		}
+		return 0, false
+	}
+	return id, true
+}
+
+func (s *Site) ownerWhatsAppMode(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.waOwner(w, r)
+	if !ok {
+		return
+	}
+	id, ok := s.waConversationID(w, r, u)
+	if !ok {
+		return
+	}
+	mode := r.PostFormValue("mode")
+	if err := s.platform.SetConversationMode(u.ID, id, mode); err != nil {
+		http.Error(w, "unknown mode", http.StatusBadRequest)
+		return
+	}
+	slog.Info("whatsapp conversation mode", "tenant", u.ID, "conversation", id, "mode", mode)
+	flash := "The agent answers this conversation again."
+	if mode == "human" {
+		flash = "You took over: the agent will not answer this conversation until you give it back."
+	}
+	http.Redirect(w, r, "/account/whatsapp/"+strconv.FormatInt(id, 10)+"?flash="+url.QueryEscape(flash), http.StatusSeeOther)
+}
+
+func (s *Site) ownerWhatsAppReply(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.waOwner(w, r)
+	if !ok {
+		return
+	}
+	id, ok := s.waConversationID(w, r, u)
+	if !ok {
+		return
+	}
+	back := "/account/whatsapp/" + strconv.FormatInt(id, 10)
+	text := strings.TrimSpace(r.PostFormValue("text"))
+	switch {
+	case text == "":
+		http.Redirect(w, r, back+"?flash="+url.QueryEscape("Write an answer first."), http.StatusSeeOther)
+		return
+	case utf8.RuneCountInString(text) > whatsapp.TextMax:
+		http.Redirect(w, r, back+"?flash="+url.QueryEscape("The answer is too long (4,096 characters at most)."), http.StatusSeeOther)
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+	defer cancel()
+	err := s.platform.OwnerReply(ctx, u.ID, id, text)
+	switch {
+	case errors.Is(err, platform.ErrWindowClosed):
+		http.Redirect(w, r, back+"?blocked=1", http.StatusSeeOther)
+	case err != nil:
+		slog.Error("whatsapp owner reply", "tenant", u.ID, "conversation", id, "err", err)
+		http.Redirect(w, r, back+"?flash="+url.QueryEscape("WhatsApp did not take the answer. It is saved in the conversation; try again in a minute."), http.StatusSeeOther)
+	default:
+		http.Redirect(w, r, back, http.StatusSeeOther)
+	}
+}
+
+func (s *Site) ownerWhatsAppBlock(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.waOwner(w, r)
+	if !ok {
+		return
+	}
+	id, ok := s.waConversationID(w, r, u)
+	if !ok {
+		return
+	}
+	blocked := r.PostFormValue("blocked") == "1"
+	if err := s.platform.SetContactBlocked(u.ID, id, blocked); err != nil {
+		serverError(w, err)
+		return
+	}
+	slog.Info("whatsapp contact blocked", "tenant", u.ID, "conversation", id, "blocked", blocked)
+	flash := "Unblocked: the agent answers this customer again."
+	if blocked {
+		flash = "Blocked: this customer's messages are saved here and never answered."
+	}
+	http.Redirect(w, r, "/account/whatsapp/"+strconv.FormatInt(id, 10)+"?flash="+url.QueryEscape(flash), http.StatusSeeOther)
+}
+
+// ownerWhatsAppDeleteContact deletes a customer's messages when they ask.
+func (s *Site) ownerWhatsAppDeleteContact(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.waOwner(w, r)
+	if !ok {
+		return
+	}
+	id, ok := s.waConversationID(w, r, u)
+	if !ok {
+		return
+	}
+	if r.PostFormValue("confirm") != "1" {
+		http.Redirect(w, r, "/account/whatsapp/"+strconv.FormatInt(id, 10)+"?flash="+url.QueryEscape("Tick the box to confirm the deletion."), http.StatusSeeOther)
+		return
+	}
+	if err := s.platform.DeleteWhatsAppContact(u.ID, id); err != nil {
+		serverError(w, err)
+		return
+	}
+	slog.Info("whatsapp contact deleted", "tenant", u.ID, "conversation", id)
+	http.Redirect(w, r, "/account/whatsapp?flash="+url.QueryEscape("The customer's messages were deleted."), http.StatusSeeOther)
+}
+
+// --- the agent's settings ---
+
+type waKnowledgeRow struct {
+	ID           int64
+	Title, Body  string
+	Chars        int
+	EditingError bool
+}
+
+func (s *Site) ownerWhatsAppAgent(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.waOwner(w, r)
+	if !ok {
+		return
+	}
+	s.renderAgentPage(w, r, u, map[string]any{"Flash": r.URL.Query().Get("flash")})
+}
+
+// renderAgentPage shows the agent's settings; extra carries form errors and
+// the text the owner typed.
+func (s *Site) renderAgentPage(w http.ResponseWriter, r *http.Request, u accounts.User, extra map[string]any) {
+	profile, err := s.platform.AgentProfile(u.ID)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		serverError(w, err)
+		return
+	}
+	if p, ok := extra["Profile"].(platform.AgentProfile); ok {
+		profile = p
+	}
+	entries, err := s.platform.Knowledge(u.ID)
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	used := 0
+	var rows []waKnowledgeRow
+	for _, e := range entries {
+		n := len(e.Title) + len(e.Body)
+		used += n
+		rows = append(rows, waKnowledgeRow{ID: e.ID, Title: e.Title, Body: e.Body, Chars: n})
+	}
+	accs, err := s.platform.WhatsAppAccounts(u.ID)
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	data := map[string]any{"Profile": profile, "Knowledge": rows, "Used": thousands(used), "Max": thousands(platform.KnowledgeMaxBytes),
+		"Accounts": accs, "Warning": waKnowledgeWarning}
+	for k, v := range extra {
+		if k != "Profile" {
+			data[k] = v
+		}
+	}
+	s.renderOwnerWA(w, r, u, "ownerwaagent", "WhatsApp agent", data)
+}
+
+func (s *Site) ownerWhatsAppProfile(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.waOwner(w, r)
+	if !ok {
+		return
+	}
+	p := platform.AgentProfile{TenantID: u.ID, BusinessName: strings.TrimSpace(r.PostFormValue("business_name")),
+		Tone: strings.TrimSpace(r.PostFormValue("tone")), Rules: strings.TrimSpace(r.PostFormValue("rules")),
+		Languages: strings.TrimSpace(r.PostFormValue("languages")), Fallback: strings.TrimSpace(r.PostFormValue("fallback"))}
+	var problem string
+	switch {
+	case p.BusinessName == "":
+		problem = "Write the business name."
+	case p.Fallback == "":
+		problem = "Write the fallback message: customers get it when the agent cannot answer."
+	case len(p.BusinessName) > 200 || len(p.Tone) > 500 || len(p.Languages) > 200 || len(p.Rules) > 5000 || len(p.Fallback) > 1000:
+		problem = "One of the fields is too long."
+	}
+	if problem == "" {
+		if err := s.platform.SaveAgentProfile(p); err != nil {
+			problem = "The profile was not saved: " + err.Error()
+		}
+	}
+	if problem != "" {
+		s.renderAgentPage(w, r, u, map[string]any{"Profile": p, "ProfileError": problem})
+		return
+	}
+	http.Redirect(w, r, "/account/whatsapp/agent?flash="+url.QueryEscape("Profile saved. The agent uses it from the next message."), http.StatusSeeOther)
+}
+
+func (s *Site) ownerWhatsAppKnowledge(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.waOwner(w, r)
+	if !ok {
+		return
+	}
+	e := platform.KnowledgeEntry{Title: strings.TrimSpace(r.PostFormValue("title")), Body: strings.TrimSpace(r.PostFormValue("body"))}
+	if v := r.PostFormValue("id"); v != "" {
+		id, err := strconv.ParseInt(v, 10, 64)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		e.ID = id
+	}
+	keep := map[string]any{"KnowledgeID": e.ID, "KnowledgeTitle": e.Title, "KnowledgeBody": e.Body}
+	if e.Title == "" || e.Body == "" {
+		keep["KnowledgeError"] = "Write a title and the text of the entry."
+		s.renderAgentPage(w, r, u, keep)
+		return
+	}
+	_, err := s.platform.SaveKnowledge(u.ID, e)
+	switch {
+	case errors.Is(err, platform.ErrKnowledgeTooLarge):
+		keep["KnowledgeError"] = waKnowledgeLimit
+		s.renderAgentPage(w, r, u, keep)
+		return
+	case errors.Is(err, sql.ErrNoRows):
+		http.NotFound(w, r)
+		return
+	case err != nil:
+		serverError(w, err)
+		return
+	}
+	http.Redirect(w, r, "/account/whatsapp/agent?flash="+url.QueryEscape("Knowledge saved.")+"#knowledge", http.StatusSeeOther)
+}
+
+func (s *Site) ownerWhatsAppKnowledgeDelete(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.waOwner(w, r)
+	if !ok {
+		return
+	}
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	if err := s.platform.DeleteKnowledge(u.ID, id); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		serverError(w, err)
+		return
+	}
+	http.Redirect(w, r, "/account/whatsapp/agent?flash="+url.QueryEscape("Entry deleted.")+"#knowledge", http.StatusSeeOther)
+}
+
+func (s *Site) ownerWhatsAppEnabled(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.waOwner(w, r)
+	if !ok {
+		return
+	}
+	id, err := strconv.ParseInt(r.PostFormValue("account_id"), 10, 64)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	on := r.PostFormValue("on") == "1"
+	if err := s.platform.SetWhatsAppAgentEnabled(u.ID, id, on); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			http.NotFound(w, r)
+			return
+		}
+		serverError(w, err)
+		return
+	}
+	slog.Info("whatsapp agent switched", "tenant", u.ID, "account", id, "on", on)
+	flash := "The agent is on: it answers new messages."
+	if !on {
+		flash = waAgentOffText
+		if s.platform.WhatsAppAgentOffAnswers(u.ID) {
+			flash = waAgentOffAutoText
+		}
+	}
+	http.Redirect(w, r, "/account/whatsapp/agent?flash="+url.QueryEscape(flash), http.StatusSeeOther)
+}
+
+const ownerWhatsAppTemplates = `
+{{define "wacss"}}<style>` + waCSS + `</style>{{end}}
+{{define "ownerwa"}}{{template "owntop" .}}{{template "owncss"}}{{template "wacss"}}<style>
+.wa li.bad{background:color-mix(in srgb,var(--bad) 12%,var(--bg))}.wa .st{font-size:11px;margin-inline-start:6px}
+.walist .pill.need{background:var(--sun-soft);border-color:transparent}.wahead .modes{display:flex;gap:8px;align-items:center;margin-inline-start:auto}.wahead .modes+form{margin-inline-start:0}
+.wadelete{padding:6px 16px 12px;font-size:13px;color:var(--muted)}.wadelete summary{cursor:pointer}.wadelete label{display:flex;gap:8px;align-items:flex-start;margin:8px 0}.wadelete input{width:auto;margin:2px 0 0}.wadelete button{margin:0}
+</style>
+<div class="pagehead"><div><h1>WhatsApp</h1><p class="sub">Conversations on your WhatsApp number{{if .AgentOn}}, answered by your agent until you take over{{end}}.</p></div>
+<a class="button secondary" href="/account/whatsapp/agent" style="margin:0">Agent settings</a></div>
+{{with .Flash}}<p class="flash">{{.}}</p>{{end}}{{if not .AgentOn}}<p class="flash bad">{{.AgentOffText}} <a href="/account/whatsapp/agent">Switch it on</a></p>{{end}}
+<section class="panel fill wabox{{if .Selected}} picked{{end}}" data-long><div class="walist"><div class="wahead"><h2>Conversations</h2></div>
+<ul>{{range .Rows}}<li><a href="/account/whatsapp/{{.ID}}"{{if and $.Selected (eq .ID $.Selected.ID)}} aria-current="true"{{end}}>
+<span class="r1"><strong>{{.DisplayName}}</strong><span class="muted">{{.When}}</span></span>{{if .Name}}<span class="ph1">{{.Number}}</span>{{end}}
+<span class="r2"><span class="snip">{{if .LastOut}}Reply: {{end}}{{.Preview}}</span>{{if .NeedsOwner}}<span class="pill need">Needs you</span>{{end}}<span class="pill">{{.ModeLabel}}</span></span></a></li>
+{{else}}<li class="muted" style="padding:14px">No WhatsApp messages yet.</li>{{end}}</ul></div>
+<div class="wachat">{{with .Selected}}<div class="wahead"><a class="waback" href="/account/whatsapp">&larr;</a><div><strong>{{with .Name}}{{.}} · {{end}}{{.Number}}</strong>
+<div class="muted">{{if .CanAnswer}}You can answer until {{.Closes}}{{else}}More than 24 hours since their last message: WhatsApp allows no free answer{{end}}</div>
+{{if .Blocked}}<span class="pill error">Blocked</span>{{end}}{{if .OptedOut}}<span class="pill">Asked the assistant to stop: only you can answer</span>{{end}}</div>
+<form method="post" action="/account/whatsapp/{{.ID}}/block"><input type="hidden" name="csrf" value="{{$.CSRF}}">{{if .Blocked}}<input type="hidden" name="blocked" value="0"><button class="secondary">Unblock</button>{{else}}<input type="hidden" name="blocked" value="1"><button class="secondary">Block</button>{{end}}</form>
+<form class="modes" method="post" action="/account/whatsapp/{{.ID}}/mode"><input type="hidden" name="csrf" value="{{$.CSRF}}">{{if .ModeAgent}}<span class="muted">The agent answers</span><input type="hidden" name="mode" value="human"><button class="secondary">Take over</button>{{else}}<span class="muted">You answer</span><input type="hidden" name="mode" value="agent"><button class="secondary">Let the agent answer</button>{{end}}</form></div>
+<ul class="wa" id="wamsgs">{{range $.Messages}}<li class="{{if .Out}}out{{else}}in{{end}}{{if .Bad}} bad{{end}}"><span class="meta">{{.Meta}} · {{.Author}}{{with .Status}}<span class="st">{{.}}</span>{{end}}</span>{{.Text}}</li>{{end}}</ul>
+{{if $.Blocked}}<p class="flash bad" style="margin:8px 16px">{{$.WindowClosedText}}</p>{{end}}
+{{if .CanAnswer}}<form class="wacompose" method="post" action="/account/whatsapp/{{.ID}}/reply"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+<textarea name="text" rows="2" maxlength="4096" aria-label="Answer to {{.Number}}" placeholder="Write an answer… Sending it takes over from the agent. (Ctrl+Enter sends)" required></textarea><button>Send on WhatsApp</button></form>
+{{else}}<p class="wacompose muted">{{$.WindowClosedText}}</p>{{end}}
+<details class="wadelete"><summary>Delete this contact's messages</summary><form method="post" action="/account/whatsapp/{{.ID}}/delete"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+<label><input type="checkbox" name="confirm" value="1" required> Delete {{.DisplayName}} and all their messages for good, for example because they asked you to.</label><button class="danger">Delete for good</button></form></details>
+{{else}}<p class="muted" style="margin:auto">Choose a conversation.</p>{{end}}</div></section>
+<script>(function(){var m=document.getElementById("wamsgs");if(m)m.scrollTop=m.scrollHeight;var f=document.querySelector(".wacompose textarea");
+if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();f.form.requestSubmit()}})})()</script>
+{{template "appbottom"}}{{end}}
+{{define "ownerwaagent"}}{{template "owntop" .}}{{template "owncss"}}<style>
+.kentry{border-top:1px solid var(--line);padding:12px 0}.kentry:first-of-type{border-top:0}.kentry summary{cursor:pointer}.kentry pre{white-space:pre-wrap;font:inherit;margin:6px 0}
+.switch{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}.switch:first-of-type{border-top:0}.switch form{margin:0}.switch button{margin:0}
+</style>
+<div class="pagehead"><div><p data-scrollpage><a href="/account/whatsapp">&larr; Conversations</a></p><h1>WhatsApp agent</h1><p class="sub">What your agent knows and how it answers.</p></div></div>
+{{with .Flash}}<p class="flash ok">{{.}}</p>{{end}}
+<div class="settings-grid">
+<section class="panel"><div class="ph"><h2>Numbers</h2></div>
+{{range .Accounts}}<div class="switch"><div><strong>{{with .DisplayNumber}}{{.}}{{else}}Number {{.PhoneNumberID}}{{end}}</strong><div class="muted">{{if .AgentEnabled}}The agent answers new messages.{{else}}{{$.AgentOffText}}{{end}}</div>
+{{if and (ne .Health "ok") (ne .Health "")}}<p class="flash bad" style="margin:6px 0 0">Meta warned about this number: {{.Health}} ({{.HealthReason}}, {{.HealthAt.Format "2 Jan 15:04"}} UTC). The agent does not answer until Renoxium FZC clears it; write to developer@renoxium.com.</p>{{end}}</div>
+<form method="post" action="/account/whatsapp/agent/enabled"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{.ID}}">
+{{if .AgentEnabled}}<input type="hidden" name="on" value="0"><button class="secondary">Switch off</button>{{else}}<input type="hidden" name="on" value="1"><button>Switch on</button>{{end}}</form></div>{{end}}</section>
+<form class="panel" method="post" action="/account/whatsapp/agent/profile"><div class="ph"><h2>Profile</h2></div><input type="hidden" name="csrf" value="{{.CSRF}}">
+{{with .ProfileError}}<p class="flash bad">{{.}}</p>{{end}}
+<label for="bn">Business name</label><input id="bn" name="business_name" value="{{.Profile.BusinessName}}" maxlength="200" required>
+<label for="tone">Tone</label><input id="tone" name="tone" value="{{.Profile.Tone}}" maxlength="500" placeholder="friendly, short, plain">
+<label for="langs">Languages</label><input id="langs" name="languages" value="{{.Profile.Languages}}" maxlength="200" placeholder="English, Arabic">
+<label for="rules">Rules</label><textarea id="rules" name="rules" rows="4" maxlength="5000" placeholder="For example: never promise a delivery time.">{{.Profile.Rules}}</textarea>
+<label for="fb">Fallback message</label><textarea id="fb" name="fallback" rows="2" maxlength="1000" required placeholder="Sent when the agent cannot answer.">{{.Profile.Fallback}}</textarea>
+<button>Save profile</button></form>
+</div>
+<section class="panel" id="knowledge" style="margin-top:16px"><div class="ph"><h2>Knowledge</h2><span class="muted">{{.Used}} of {{.Max}} characters used</span></div>
+<p class="flash bad">{{.Warning}}</p>
+{{range .Knowledge}}<details class="kentry"><summary><strong>{{.Title}}</strong> <span class="muted">{{.Chars}} characters</span></summary><pre>{{.Body}}</pre>
+<form method="post" action="/account/whatsapp/agent/knowledge"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="id" value="{{.ID}}">
+<label>Title</label><input name="title" value="{{.Title}}" maxlength="200" required><label>Text</label><textarea name="body" rows="6" required>{{.Body}}</textarea><button class="secondary">Save entry</button></form>
+<form method="post" action="/account/whatsapp/agent/knowledge/{{.ID}}/delete"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="danger" style="margin-top:8px">Delete entry</button></form></details>
+{{else}}<p class="muted">No knowledge yet. Add what customers ask about: prices, opening hours, delivery.</p>{{end}}
+<form method="post" action="/account/whatsapp/agent/knowledge" style="margin-top:16px"><h3>{{if .KnowledgeID}}Edit entry{{else}}Add an entry{{end}}</h3><input type="hidden" name="csrf" value="{{.CSRF}}">{{with .KnowledgeID}}<input type="hidden" name="id" value="{{.}}">{{end}}
+{{with .KnowledgeError}}<p class="flash bad">{{.}}</p>{{end}}
+<label for="kt">Title</label><input id="kt" name="title" value="{{.KnowledgeTitle}}" maxlength="200" required placeholder="Delivery">
+<label for="kb">Text</label><textarea id="kb" name="body" rows="6" required placeholder="Delivery is free over AED 100.">{{.KnowledgeBody}}</textarea>
+<button>Save entry</button></form></section>
+{{template "appbottom"}}{{end}}`
+
+// waCSS styles the WhatsApp conversation pages (owner and operator).
+const waCSS = `
+.watop{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.wabox{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:0;overflow:hidden;font-size:14px;line-height:1.45}
+.wahead{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);min-height:58px}.wahead h2{margin:0;font-size:16px}.wahead form{margin-inline-start:auto}.wahead button{margin:0}
+.walist{display:flex;flex-direction:column;min-height:0;border-inline-end:1px solid var(--line)}.walist .wahead{flex-direction:column;align-items:flex-start;gap:0;justify-content:center}
+.walist ul{list-style:none;margin:0;padding:0;overflow:auto;flex:1 1 0;scrollbar-width:thin}.walist li a{display:block;padding:10px 16px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.walist li a:hover{background:var(--bg)}.walist li a[aria-current]{background:var(--sun-soft)}
+.walist .r1,.walist .r2{display:flex;gap:8px;justify-content:space-between;align-items:center}.walist .r1 .muted{font-size:12px;flex:none}
+.walist .snip{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.walist .pill{font-size:11px;padding:1px 8px;flex:none}
+.wachat{display:flex;flex-direction:column;min-height:0;min-width:0}.waback{display:none;text-decoration:none;font-size:18px}
+.wa{list-style:none;margin:0;padding:12px 16px;overflow:auto;flex:1 1 0;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin}
+.wa li{padding:6px 10px;border-radius:10px;max-width:min(680px,75%);white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;background:var(--bg)}
+.wa li.out{align-self:flex-end;background:#e7f6ec}.wa .meta{display:block;font-size:11.5px;color:var(--muted)}
+.wacompose{display:flex;gap:8px;align-items:flex-end;padding:10px 16px;border-top:1px solid var(--line);margin:0}
+.wacompose textarea{flex:1;margin:0;min-height:44px;max-height:30vh;resize:vertical;font-size:14px}.wacompose button{margin:0;white-space:nowrap}
+.walist .ph1{display:block;font-size:12px;color:var(--muted)}.wahead button{white-space:nowrap}
+@media (max-width:800px){.wabox{grid-template-columns:1fr;flex:none;height:calc(100dvh - 140px);min-height:420px}.wacompose{flex-direction:column;align-items:stretch}.wahead{flex-wrap:wrap}.wabox.picked .walist,.wabox:not(.picked) .wachat{display:none}.walist{border:0}.waback{display:inline}}
+`
+
+func init() {
+	template.Must(pages.Parse(ownerWhatsAppTemplates))
+}

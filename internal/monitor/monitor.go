@@ -35,8 +35,18 @@ var (
 	ContentionMinWait = 10 * time.Second
 	ContentionMinutes = 3
 	MemKillSpike      = 5
-	ownerEvery        = 24 * time.Hour
-	operatorEvery     = 6 * time.Hour
+	// WhatsApp agent alerts, over the last WhatsAppWindow.
+	WhatsAppWindow            = 15 * time.Minute
+	WhatsAppFailedSends       = 5
+	WhatsAppLLMMinRuns        = 10
+	WhatsAppLLMFallbackShare  = 0.20
+	WhatsAppDeadJobs          = 1
+	WhatsAppOldestPending     = 5 * time.Minute
+	WhatsAppWebhookErrors     = 3
+	WhatsAppSignatureFailures = 10
+	WhatsAppCostShare         = 0.80
+	ownerEvery                = 24 * time.Hour
+	operatorEvery             = 6 * time.Hour
 )
 
 // Monitor checks the server every Interval.
@@ -188,12 +198,63 @@ func (m *Monitor) Check(ctx context.Context) {
 	}
 	m.ownerAlerts(errs)
 	problems = append(problems, m.resourceAlerts()...)
+	problems = append(problems, m.whatsAppAlerts()...)
 
 	m.mu.Lock()
 	s.Alerts = m.status.Alerts
 	s.Problems = problems
 	m.status = s
 	m.mu.Unlock()
+}
+
+// whatsAppAlerts tells the operator when the WhatsApp agent's sends, model,
+// jobs or webhook start failing, or its spending nears the daily cap.
+func (m *Monitor) whatsAppAlerts() []string {
+	h := m.Platform.WhatsAppHealth(time.Now().Add(-WhatsAppWindow))
+	win := fmt.Sprintf("%d minutes", int(WhatsAppWindow.Minutes()))
+	inbox := "\n\nWhatsApp inbox: " + m.SiteURL + "/operator/whatsapp"
+	var out []string
+	alert := func(kind, subject, text string) {
+		out = append(out, subject)
+		m.operatorAlert(kind, subject, text+inbox)
+	}
+	if h.FailedSends >= WhatsAppFailedSends {
+		alert("whatsapp_send", fmt.Sprintf("%d WhatsApp messages not delivered in %s", h.FailedSends, win),
+			"Meta refused or could not deliver these messages. Look at wa_messages WHERE status = 'failed' for the error, and at the number's quality in WhatsApp Manager.")
+	}
+	if h.AgentRuns >= WhatsAppLLMMinRuns && float64(h.Fallbacks) > WhatsAppLLMFallbackShare*float64(h.AgentRuns) {
+		alert("whatsapp_llm", fmt.Sprintf("The WhatsApp agent fell back on %d of %d replies in %s", h.Fallbacks, h.AgentRuns, win),
+			"The model is failing or declining. Check ANTHROPIC_API_KEY, WA_AGENT_MODEL and the errors in wa_agent_runs.")
+	}
+	if h.DeadJobs >= WhatsAppDeadJobs {
+		alert("whatsapp_jobs", fmt.Sprintf("%d WhatsApp jobs gave up in %s", h.DeadJobs, win), "See wa_jobs WHERE status = 'dead' and its last_error.")
+	} else if h.OldestPending > WhatsAppOldestPending {
+		alert("whatsapp_jobs", fmt.Sprintf("WhatsApp jobs are waiting: the oldest for %s", h.OldestPending.Round(time.Minute)),
+			"The job loop may be stuck. Check the server log for whatsapp job lines and restart the service if nothing moves.")
+	}
+	if h.WebhookErrors >= WhatsAppWebhookErrors || h.SignatureFailures >= WhatsAppSignatureFailures {
+		alert("whatsapp_webhook", fmt.Sprintf("WhatsApp webhook trouble in %s: %d storage errors, %d bad signatures, %d unreadable", win, h.WebhookErrors, h.SignatureFailures, h.Unreadable),
+			"Storage errors mean messages wait for Meta to retry them. Many bad signatures mean WHATSAPP_APP_SECRET does not match the Meta app, or someone is probing the webhook.")
+	}
+	if accs, err := m.Platform.WhatsAppAccounts(""); err == nil {
+		for _, a := range accs {
+			if a.Health == platform.HealthOK || a.Health == "" {
+				continue
+			}
+			number := a.DisplayNumber
+			if number == "" {
+				number = a.PhoneNumberID
+			}
+			alert("whatsapp_health:"+a.PhoneNumberID+":"+a.Health+":"+a.HealthReason, fmt.Sprintf("WhatsApp number %s is %s", number, a.Health),
+				fmt.Sprintf("Reason: %s (since %s UTC). The agent makes no model calls on this number until it is marked OK on the WhatsApp account page: %s/operator/whatsapp/account",
+					a.HealthReason, a.HealthAt.Format("2 Jan 15:04"), m.SiteURL))
+		}
+	}
+	if h.GlobalCap > 0 && float64(h.RunsToday) >= WhatsAppCostShare*float64(h.GlobalCap) {
+		alert("whatsapp_cost", fmt.Sprintf("WhatsApp agent: %d of %d replies today", h.RunsToday, h.GlobalCap),
+			"At the daily cap over all accounts (WA_AGENT_GLOBAL_DAILY_CAP) customers get the fallback text instead of answers.")
+	}
+	return out
 }
 
 // resourceAlerts names an app that makes the others wait for a script

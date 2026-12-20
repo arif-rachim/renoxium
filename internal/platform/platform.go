@@ -128,6 +128,13 @@ type Config struct {
 	// AgentDailyCap caps one tenant's agent replies a day (Dubai time);
 	// zero means DefaultAgentDailyCap.
 	AgentDailyCap int
+	// ContactPerHour and ContactPerDay cap the agent replies one customer
+	// can trigger (WA_CONTACT_PER_HOUR, WA_CONTACT_PER_DAY); zero means 20
+	// and 60. Past them messages are stored and nothing is sent.
+	ContactPerHour, ContactPerDay int
+	// AgentGlobalDailyCap caps agent replies a day over all tenants
+	// (WA_AGENT_GLOBAL_DAILY_CAP); zero means DefaultAgentGlobalDailyCap.
+	AgentGlobalDailyCap int
 	// WhatsAppAgentTenant is Renoxium's own account (tenant zero), whose
 	// operator is told about messages the agent does not answer.
 	WhatsAppAgentTenant string
@@ -135,6 +142,19 @@ type Config struct {
 	// agent's messages (WHATSAPP_API_BASE, or a test server). Empty:
 	// https://graph.facebook.com.
 	WhatsAppBaseURL string
+	// WhatsAppSignInNumberID is the phone number ID that sends sign-in codes
+	// (WHATSAPP_PHONE_NUMBER_ID). When Meta flags it, its agent is paused.
+	WhatsAppSignInNumberID string
+	// HumanIdle is how long a conversation the owner took over stays with
+	// them without owner activity before the agent answers again
+	// (WA_HUMAN_IDLE). Zero: DefaultHumanIdle.
+	HumanIdle time.Duration
+	// WhatsAppRetention is how long WhatsApp messages are kept
+	// (WA_RETENTION). Zero: DefaultWhatsAppRetention (12 months).
+	WhatsAppRetention time.Duration
+	// OwnerNotify tells a tenant (an account) that a WhatsApp conversation
+	// needs them, by email. Nil: nobody is told.
+	OwnerNotify func(ctx context.Context, tenantID, subject, text string)
 	// ChromiumSocket is the unix socket of the screenshot helper
 	// (renoxium shot-helper), which runs Chromium as a user of its own.
 	// When set, Chromium is never started in this process.
@@ -189,6 +209,7 @@ type Platform struct {
 
 	waQueue      waQueue          // WhatsApp agent job handlers (waqueue.go)
 	waBreaker    agentBreaker     // pauses model calls after failures (wareply.go)
+	waCount      waCounters       // recent webhook events for the monitor (wahealth.go)
 	waAgentOffMu sync.Mutex       // guards waAgentOff
 	waAgentOff   WhatsAppAgentOff // what a connected number does with its agent off
 

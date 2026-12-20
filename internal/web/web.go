@@ -162,6 +162,7 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 	s.registerAccount()
 	s.registerOperator()
 	s.registerWhatsApp()
+	s.registerOwnerWhatsApp()
 	s.registerResources()
 	s.registerLanding()
 	s.registerStaff()
@@ -365,6 +366,9 @@ func safeNext(next string) string {
 		if next == page || strings.HasPrefix(next, page+"?") {
 			return next
 		}
+	}
+	if strings.HasPrefix(next, "/account/whatsapp") {
+		return next
 	}
 	return "/"
 }
@@ -1353,23 +1357,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{define "operator"}}{{template "owntop" .}}{{template "owncss"}}<style>
 .optable td{white-space:nowrap}.optable form.inline input{width:150px}.optable .em{max-width:280px;overflow:hidden;text-overflow:ellipsis}
 .alerts{margin:0 0 16px}.alerts li{margin:4px 0}
-.watop{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
-.wabox{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);padding:0;overflow:hidden;font-size:14px;line-height:1.45}
-.wahead{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);min-height:58px}.wahead h2{margin:0;font-size:16px}.wahead form{margin-inline-start:auto}.wahead button{margin:0}
-.walist{display:flex;flex-direction:column;min-height:0;border-inline-end:1px solid var(--line)}.walist .wahead{flex-direction:column;align-items:flex-start;gap:0;justify-content:center}
-.walist ul{list-style:none;margin:0;padding:0;overflow:auto;flex:1 1 0;scrollbar-width:thin}.walist li a{display:block;padding:10px 16px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
-.walist li a:hover{background:var(--bg)}.walist li a[aria-current]{background:var(--sun-soft)}
-.walist .r1,.walist .r2{display:flex;gap:8px;justify-content:space-between;align-items:center}.walist .r1 .muted{font-size:12px;flex:none}
-.walist .snip{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.walist .pill{font-size:11px;padding:1px 8px;flex:none}
-.wachat{display:flex;flex-direction:column;min-height:0;min-width:0}.waback{display:none;text-decoration:none;font-size:18px}
-.wa{list-style:none;margin:0;padding:12px 16px;overflow:auto;flex:1 1 0;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin}
-.wa li{padding:6px 10px;border-radius:10px;max-width:min(680px,75%);white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;background:var(--bg)}
-.wa li.out{align-self:flex-end;background:#e7f6ec}.wa .meta{display:block;font-size:11.5px;color:var(--muted)}
-.wacompose{display:flex;gap:8px;align-items:flex-end;padding:10px 16px;border-top:1px solid var(--line);margin:0}
-.wacompose textarea{flex:1;margin:0;min-height:44px;max-height:30vh;resize:vertical;font-size:14px}.wacompose button{margin:0;white-space:nowrap}
-.walist .ph1{display:block;font-size:12px;color:var(--muted)}.wahead button{white-space:nowrap}
-@media (max-width:800px){.wabox{grid-template-columns:1fr;flex:none;height:calc(100dvh - 140px);min-height:420px}.wacompose{flex-direction:column;align-items:stretch}.wahead{flex-wrap:wrap}.wabox.picked .walist,.wabox:not(.picked) .wachat{display:none}.walist{border:0}.waback{display:inline}}
-</style>
+</style>{{template "wacss"}}
 <div class="pagehead"><div>{{if eq .Tab "overview"}}<h1>Platform</h1><p class="sub">Accounts, apps and abuse reports across Renoxium.</p>{{else if eq .Tab "accounts"}}<h1>Accounts</h1><p class="sub">Every Renoxium account and its plan.</p>{{else if eq .Tab "apps"}}<h1>Apps</h1><p class="sub">Every app on Renoxium: live versions, payments and suspensions.</p>{{else if eq .Tab "whatsapp-account"}}<h1>WhatsApp account</h1><p class="sub">Numbers, message templates and webhook of Renoxium's WhatsApp Business Account.</p>{{else}}<h1>WhatsApp</h1><p class="sub">Messages people send to Renoxium's own number.</p>{{end}}</div></div>
 {{if eq .Tab "overview"}}{{with .Health}}{{range .Problems}}<p class="flash bad error">{{.}}</p>{{end}}{{end}}
 <div class="kpis">
@@ -1410,6 +1398,12 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();f.form.requestSubmit()}})})()</script>
 {{else if eq .Tab "whatsapp-account"}}<p data-scrollpage><a href="/operator/whatsapp">&larr; WhatsApp messages</a></p>
 {{with .Flash}}<p class="flash ok">{{.}}</p>{{end}}
+{{with .AgentNumbers}}<section class="panel" id="agent-numbers" style="margin-bottom:16px"><div class="ph"><h2>Numbers connected to the agent</h2><span class="muted">health as Meta's warnings and send errors left it</span></div>
+<div class="scroll"><table class="optable"><thead><tr><th>Number</th><th>Account</th><th>Agent</th><th>Health</th><th></th></tr></thead><tbody>
+{{range .}}<tr><td>{{with .DisplayNumber}}{{.}}{{else}}{{.PhoneNumberID}}{{end}}</td><td class="muted">{{.TenantID}}</td><td>{{if .AgentEnabled}}on{{else}}off{{end}}</td>
+<td>{{if or (eq .Health "ok") (eq .Health "")}}<span class="pill live">ok</span>{{else}}<span class="pill error">{{.Health}}</span> <span class="muted">{{.HealthReason}} · {{.HealthAt.Format "2 Jan 15:04"}} UTC</span>{{end}}</td>
+<td>{{if and (ne .Health "ok") (ne .Health "")}}<form method="post" action="/operator/whatsapp/health" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="phone_number_id" value="{{.PhoneNumberID}}"><button class="secondary">Mark as OK</button></form>{{end}}</td></tr>{{end}}
+</tbody></table></div></section>{{end}}
 {{if .Off}}<p class="flash bad error">The WhatsApp Business Account is not configured: set WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_OTP_TEMPLATE and WHATSAPP_WABA_ID. The token needs the whatsapp_business_management permission.</p>{{else}}
 <section class="panel" id="numbers" style="margin-bottom:16px"><div class="ph"><h2>Phone numbers</h2><span class="muted">GET /{WABA_ID}/phone_numbers</span></div>
 {{with .NumbersError}}<p class="flash bad error">Meta answered with an error: {{.}}</p>{{else}}<div class="scroll"><table class="optable"><thead><tr><th>Number</th><th>Verified name</th><th>Quality</th><th>Messaging limit</th><th>Status</th></tr></thead><tbody>

@@ -117,17 +117,50 @@ func TestSendWhatsAppText(t *testing.T) {
 		t.Fatalf("rows after resend: %d, %+v", len(msgs), last())
 	}
 
-	// A closed 24-hour window is permanent: failed, not retried.
+	// Meta says the 24-hour window closed (131047): blocked, not retried.
 	meta.set("131047")
 	_, err = p.SendWhatsAppText(ctx, "u1", conv, "agent", "Again", "k4")
-	if !errors.Is(err, platform.ErrPermanent) || strings.Contains(err.Error(), "tok-123") {
+	if !errors.Is(err, platform.ErrWindowClosed) || !errors.Is(err, platform.ErrPermanent) || strings.Contains(err.Error(), "tok-123") {
 		t.Fatalf("permanent failure: %v", err)
 	}
-	if m := last(); m.Status != "failed" || m.WAMessageID != "" || m.Error == "" {
+	if m := last(); m.Status != "blocked" || m.WAMessageID != "" || m.Error == "" {
 		t.Fatalf("stored failure: %+v", m)
 	}
 	meta.set("")
 	if _, err := p.SendWhatsAppText(ctx, "u1", conv, "agent", "Again", "k4"); !errors.Is(err, platform.ErrPermanent) || len(meta.sent()) != 2 {
 		t.Fatalf("failed key sent again: %v", err)
+	}
+}
+
+// TestSendWhatsAppTextWindowClosed: 25 hours after the customer's last
+// message nothing reaches Meta; the message is stored as blocked.
+func TestSendWhatsAppTextWindowClosed(t *testing.T) {
+	meta := &fakeCloud{}
+	srv := meta.server(t)
+	p, err := platform.New(platform.Config{DataDir: t.TempDir(), AppsDomain: "renoxium.test", PublicScheme: "https", WhatsAppBaseURL: srv.URL}, sandbox.NewGoja())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(p.Close)
+	acc := waAccount(t, p, "u1", "111", "tok-123")
+	_, conv, _, err := p.RecordInbound(acc, whatsapp.Incoming{ID: "wamid.old", PhoneNumberID: "111", From: "+971500000001", Type: "text", Text: "hi",
+		Time: time.Now().Add(-25 * time.Hour)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = p.SendWhatsAppText(context.Background(), "u1", conv, "owner", "Late answer", "k1")
+	if !errors.Is(err, platform.ErrWindowClosed) {
+		t.Fatalf("err %v, want ErrWindowClosed", err)
+	}
+	if n := len(meta.sent()); n != 0 {
+		t.Fatalf("Meta got %d requests", n)
+	}
+	msgs, _ := p.ConversationMessages("u1", conv, 10)
+	if m := msgs[len(msgs)-1]; m.Status != "blocked" || m.Author != "owner" || m.Body != "Late answer" {
+		t.Fatalf("stored: %+v", m)
+	}
+	// The same key again stays blocked and unsent.
+	if _, err := p.SendWhatsAppText(context.Background(), "u1", conv, "owner", "Late answer", "k1"); !errors.Is(err, platform.ErrWindowClosed) || len(meta.sent()) != 0 {
+		t.Fatalf("retry: %v", err)
 	}
 }

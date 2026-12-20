@@ -148,8 +148,47 @@ func (p *Platform) whatsAppReply(ctx context.Context, j WhatsAppJob) error {
 	if err != nil {
 		return fmt.Errorf("reply job message %d: %w", in.MessageID, err)
 	}
+	var blocked, optedOut bool
+	if err := p.db.QueryRow(`SELECT blocked, opted_out FROM wa_contacts WHERE tenant_id = ? AND id = ?`, j.TenantID, conv.ContactID).
+		Scan(&blocked, &optedOut); err != nil {
+		return fmt.Errorf("reply job contact: %w", err)
+	}
+	if blocked {
+		return nil
+	}
+	if msg.Kind == "text" {
+		switch word := keyword(msg.Body); {
+		case optOutWords[word]:
+			if _, err := p.db.Exec(`UPDATE wa_contacts SET opted_out = 1 WHERE tenant_id = ? AND id = ?`, j.TenantID, conv.ContactID); err != nil {
+				return err
+			}
+			if optedOut {
+				return nil // told once already
+			}
+			return permanentOK(p.SendWhatsAppText(ctx, j.TenantID, j.ConversationID, "agent", whatsAppOptedOut, jobKey(j, "optout")))
+		case optInWords[word] && optedOut:
+			if _, err := p.db.Exec(`UPDATE wa_contacts SET opted_out = 0 WHERE tenant_id = ? AND id = ?`, j.TenantID, conv.ContactID); err != nil {
+				return err
+			}
+			optedOut = false
+		}
+	}
+	if optedOut {
+		return nil
+	}
 	kind := replyKind(msg)
-	if kind == "none" || conv.Mode == "human" {
+	if kind == "none" {
+		return nil
+	}
+	if conv.Mode, err = p.humanIdleReturn(j.TenantID, j.ConversationID); err != nil || conv.Mode == "human" {
+		return err
+	}
+	switch acc.Health {
+	case HealthOK, "":
+	case HealthFlagged:
+		return p.answerAgentOff(ctx, j, conv, msg)
+	default:
+		slog.Warn("whatsapp number not healthy: message stored, nothing sent", "tenant", j.TenantID, "health", acc.Health)
 		return nil
 	}
 	if !acc.AgentEnabled || p.cfg.Agent == nil {
@@ -218,11 +257,21 @@ func (p *Platform) resendJobRows(ctx context.Context, j WhatsAppJob) (done bool,
 	return true, permanentOK(0, err)
 }
 
-// answerAgentOff sends the automatic answer once a day per contact and,
-// for tenant zero, tells the operator.
+// WhatsAppAgentOffAnswers reports whether a tenant's customers get the
+// automatic answer while its agent is off. Only Renoxium's own number
+// (tenant zero) does; other tenants' messages are stored and nothing is sent.
+func (p *Platform) WhatsAppAgentOffAnswers(tenantID string) bool {
+	return tenantID != "" && tenantID == p.cfg.WhatsAppAgentTenant && p.agentOffHook().AutoReply != nil
+}
+
+// answerAgentOff, for tenant zero only, sends the automatic answer once a
+// day per contact and tells the operator. Other tenants: nothing is sent.
 func (p *Platform) answerAgentOff(ctx context.Context, j WhatsAppJob, conv waConversation, msg WAMessage) error {
+	if j.TenantID != p.cfg.WhatsAppAgentTenant {
+		return nil
+	}
 	h := p.agentOffHook()
-	if h.Notify != nil && j.TenantID == p.cfg.WhatsAppAgentTenant {
+	if h.Notify != nil {
 		var name string
 		p.db.QueryRow(`SELECT name FROM wa_contacts WHERE tenant_id = ? AND id = ?`, j.TenantID, conv.ContactID).Scan(&name)
 		h.Notify(ctx, conv.WAID, name, msg.Body)
@@ -263,7 +312,11 @@ func (t *agentTurn) record(outcome, errText string) {
 func (t *agentTurn) fallback(outcome, errText string) error {
 	t.record(outcome, errText)
 	j := t.job
-	if err := t.p.flagForOwner(j.TenantID, j.ConversationID); err != nil {
+	reason := reasonFallback
+	if outcome == "capped" {
+		reason = reasonCapped
+	}
+	if err := t.p.flagForOwner(j.TenantID, j.ConversationID, reason); err != nil {
 		slog.Error("flag whatsapp conversation", "err", err)
 	}
 	slog.Warn("whatsapp agent fell back", "tenant", j.TenantID, "conversation", j.ConversationID, "outcome", outcome, "err", errText)
@@ -284,6 +337,18 @@ func (p *Platform) runAgent(ctx context.Context, j WhatsAppJob, messageID int64,
 	t := &agentTurn{p: p, ctx: ctx, job: j, profile: profile, start: time.Now(),
 		run: AgentRun{TenantID: j.TenantID, ConversationID: j.ConversationID, Model: p.cfg.Agent.Name()}}
 
+	history, err := p.ConversationMessages(j.TenantID, j.ConversationID, AgentHistoryMax*2)
+	if err != nil {
+		return err
+	}
+	// One customer's limits and the loop detector: past them the message is
+	// stored and nothing is sent, not even the fallback (it would feed spam).
+	if reason, err := p.contactLimited(j, history); err != nil || reason != "" {
+		if reason != "" {
+			t.record("capped", reason)
+		}
+		return err
+	}
 	limit := p.cfg.AgentDailyCap
 	if limit <= 0 {
 		limit = DefaultAgentDailyCap
@@ -295,15 +360,16 @@ func (p *Platform) runAgent(ctx context.Context, j WhatsAppJob, messageID int64,
 	if runs >= limit {
 		return t.fallback("capped", fmt.Sprintf("daily cap of %d agent replies reached", limit))
 	}
+	if all, err := p.agentRunsTodayAll(); err != nil {
+		return err
+	} else if all >= p.agentGlobalCap() {
+		return t.fallback("capped", fmt.Sprintf("daily cap of %d agent replies over all accounts reached", p.agentGlobalCap()))
+	}
 	if p.waBreaker.open() {
 		return t.fallback("fallback", errBreakerOpen.Error())
 	}
 
 	knowledge, err := p.Knowledge(j.TenantID)
-	if err != nil {
-		return err
-	}
-	history, err := p.ConversationMessages(j.TenantID, j.ConversationID, AgentHistoryMax*2)
 	if err != nil {
 		return err
 	}
@@ -420,10 +486,13 @@ func (p *Platform) completeWithRetry(ctx context.Context, req llm.Request) (llm.
 func (p *Platform) runAgentTool(tenantID string, conversationID int64, call llm.ToolCall) llm.ToolResult {
 	switch call.Name {
 	case handoverTool.Name:
-		if _, err := p.db.Exec(`UPDATE wa_conversations SET mode = 'human', mode_changed_at = ?, needs_owner = 1 WHERE tenant_id = ? AND id = ?`,
+		if _, err := p.db.Exec(`UPDATE wa_conversations SET mode = 'human', mode_changed_at = ? WHERE tenant_id = ? AND id = ?`,
 			time.Now().Unix(), tenantID, conversationID); err != nil {
 			slog.Error("whatsapp handover", "err", err)
 			return llm.ToolResult{CallID: call.ID, Content: "handover failed", IsError: true}
+		}
+		if err := p.flagForOwner(tenantID, conversationID, reasonHandover); err != nil {
+			slog.Error("flag whatsapp conversation", "err", err)
 		}
 		reason, _ := call.Input["reason"].(string)
 		slog.Info("whatsapp conversation handed over", "tenant", tenantID, "conversation", conversationID, "reason", clipRunes(reason, 200))
@@ -431,12 +500,6 @@ func (p *Platform) runAgentTool(tenantID string, conversationID int64, call llm.
 	default:
 		return llm.ToolResult{CallID: call.ID, Content: "unknown tool", IsError: true}
 	}
-}
-
-// flagForOwner marks a conversation as waiting for the business's team.
-func (p *Platform) flagForOwner(tenantID string, conversationID int64) error {
-	_, err := p.db.Exec(`UPDATE wa_conversations SET needs_owner = 1 WHERE tenant_id = ? AND id = ?`, tenantID, conversationID)
-	return err
 }
 
 // splitReply cuts text into parts of at most max characters, at the last

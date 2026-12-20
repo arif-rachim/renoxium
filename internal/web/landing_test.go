@@ -254,3 +254,42 @@ func TestLandingWhatsAppTechProvider(t *testing.T) {
 		}
 	}
 }
+
+// The "chat with our agent" link appears only when the agent number is set.
+func TestLandingAgentWhatsApp(t *testing.T) {
+	e := newEnv(t)
+	get := func(path string) string {
+		r, _ := http.Get(e.base + path)
+		return read(t, r)
+	}
+	for _, path := range []string{"/", "/ar", "/support"} {
+		if strings.Contains(get(path), "wa.me/971500000000") {
+			t.Fatalf("%s shows the agent link without a number", path)
+		}
+	}
+	e.site.Legal.AgentWhatsApp = "971500000000"
+	for path, wants := range map[string][]string{
+		"/":        {`https://wa.me/971500000000?text=Hi%20Renoxium%2C%20I%27d%20like%20to%20know%20how%20it%20works`, "Chat with our agent on WhatsApp", "Answered by an AI agent. A person can take over at any time."},
+		"/ar":      {`https://wa.me/971500000000?text=`, "تحدث مع وكيلنا على واتساب", "يرد عليك وكيل ذكاء اصطناعي"},
+		"/support": {`https://wa.me/971500000000?text=Hi%20Renoxium`, "Answered by an AI agent."},
+	} {
+		page := get(path)
+		for _, want := range wants {
+			if !strings.Contains(page, want) {
+				t.Errorf("%s lacks %q", path, want)
+			}
+		}
+	}
+}
+
+// The privacy policy covers WhatsApp messages and the AI agent.
+func TestLandingPrivacyWhatsAppAgent(t *testing.T) {
+	e := newEnv(t)
+	r, _ := http.Get(e.base + "/privacy")
+	page := read(t, r)
+	for _, want := range []string{"WhatsApp messages and our AI agent", "Anthropic", "developer@renoxium.com", "12 months"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("/privacy lacks %q", want)
+		}
+	}
+}

@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/arif-rachim/renoxium/internal/platform"
 	"github.com/arif-rachim/renoxium/internal/whatsapp"
 )
 
@@ -31,6 +32,27 @@ var templateLanguages = []struct{ Code, Name string }{{"en", "English"}, {"ar", 
 func (s *Site) registerWhatsAppAccount() {
 	s.mux.HandleFunc("GET /operator/whatsapp/account", s.operatorWhatsAppAccount)
 	s.mux.HandleFunc("POST /operator/whatsapp/templates", s.operatorWhatsAppCreateTemplate)
+	s.mux.HandleFunc("POST /operator/whatsapp/health", s.operatorWhatsAppHealth)
+}
+
+// operatorWhatsAppHealth marks a number healthy again after the operator
+// solved what Meta warned about. The agent stays off until switched on.
+func (s *Site) operatorWhatsAppHealth(w http.ResponseWriter, r *http.Request) {
+	op, ok := s.operator(w, r)
+	if !ok {
+		return
+	}
+	if !s.checkCSRF(r) {
+		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
+		return
+	}
+	number := r.PostFormValue("phone_number_id")
+	if err := s.platform.SetWhatsAppAccountHealth(number, platform.HealthOK, ""); err != nil {
+		serverError(w, err)
+		return
+	}
+	slog.Info("operator marked whatsapp number ok", "operator", op.Email, "phone_number_id", number)
+	http.Redirect(w, r, "/operator/whatsapp/account?flash="+url.QueryEscape("Marked as OK. Switch the agent on again on the account's agent page if it was paused."), http.StatusSeeOther)
 }
 
 // waSubscribed is one app in the webhook section.
@@ -45,6 +67,9 @@ func (s *Site) operatorWhatsAppAccount(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	data := map[string]any{"Tab": "whatsapp-account", "Languages": templateLanguages}
+	if accs, err := s.platform.WhatsAppAccounts(""); err == nil {
+		data["AgentNumbers"] = accs
+	}
 	q := r.URL.Query()
 	for _, k := range []string{"flash", "error", "created", "name", "language", "body", "examples"} {
 		data[strings.ToUpper(k[:1])+k[1:]] = q.Get(k)

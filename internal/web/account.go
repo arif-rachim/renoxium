@@ -194,6 +194,10 @@ func (s *Site) deleteAccount(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if err := s.platform.DeleteWhatsAppTenant(u.ID); err != nil {
+		serverError(w, err)
+		return
+	}
 	if err := s.accounts.DeleteUser(u.ID); err != nil {
 		serverError(w, err)
 		return
