@@ -259,6 +259,7 @@ func main() {
 	}
 	cfg.OwnerNotify = whatsAppOwnerNotify(acc.User, mailer)
 	cfg.WhatsAppSignInNumberID = strings.TrimSpace(os.Getenv("WHATSAPP_PHONE_NUMBER_ID"))
+	cfg.WhatsAppOnboarding = whatsAppOnboardingFromEnv()
 	p, err := platform.New(cfg, pool)
 	if err != nil {
 		slog.Error("start platform", "err", err)
@@ -285,6 +286,9 @@ func main() {
 	site.StripeWebhookSecret = os.Getenv("STRIPE_WEBHOOK_SECRET")
 	site.WhatsApp = web.WhatsAppInbox{VerifyToken: os.Getenv("WHATSAPP_VERIFY_TOKEN"), AppSecret: os.Getenv("WHATSAPP_APP_SECRET"),
 		AutoReply: os.Getenv("WHATSAPP_AUTO_REPLY")}
+	if cfg.WhatsAppOnboarding != nil {
+		site.WhatsApp.SignupAppID, site.WhatsApp.SignupConfigID = cfg.WhatsAppOnboarding.AppID, strings.TrimSpace(os.Getenv("WHATSAPP_ES_CONFIG_ID"))
+	}
 	if wa := whatsappFromEnv(); wa != nil {
 		site.WhatsApp.Replier, site.WhatsApp.PhoneNumberID = wa, wa.PhoneNumberID
 		site.WhatsApp.Account, site.WhatsApp.AppID = wa, os.Getenv("WHATSAPP_APP_ID")

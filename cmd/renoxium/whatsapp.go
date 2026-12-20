@@ -151,3 +151,14 @@ func whatsAppOwnerNotify(user func(id string) (accounts.User, error), mailer ema
 		}
 	}
 }
+
+// whatsAppOnboardingFromEnv returns the Embedded Signup calls when the
+// app ID, app secret and signup configuration ID are all set; nil leaves
+// "Connect WhatsApp" off.
+func whatsAppOnboardingFromEnv() *whatsapp.Onboarding {
+	id, secret, config := strings.TrimSpace(os.Getenv("WHATSAPP_APP_ID")), os.Getenv("WHATSAPP_APP_SECRET"), strings.TrimSpace(os.Getenv("WHATSAPP_ES_CONFIG_ID"))
+	if id == "" || secret == "" || config == "" {
+		return nil
+	}
+	return &whatsapp.Onboarding{AppID: id, AppSecret: secret, BaseURL: os.Getenv("WHATSAPP_API_BASE"), Version: os.Getenv("WHATSAPP_SIGNUP_API_VERSION")}
+}

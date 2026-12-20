@@ -219,7 +219,7 @@ func (p *Platform) runWhatsAppJob(ctx context.Context, j WhatsAppJob) {
 	h := p.whatsAppHandler(j.Kind)
 	if h == nil {
 		slog.Error("whatsapp job of unknown kind", "kind", j.Kind, "id", j.ID)
-		p.db.Exec(`UPDATE wa_jobs SET status = 'dead', last_error = 'no handler for this kind' WHERE id = ?`, j.ID)
+		p.db.Exec(`UPDATE wa_jobs SET status = 'dead', last_error = 'no handler for this kind' WHERE tenant_id = ? AND id = ?`, j.TenantID, j.ID)
 		return
 	}
 	err := func() (err error) {
@@ -233,7 +233,7 @@ func (p *Platform) runWhatsAppJob(ctx context.Context, j WhatsAppJob) {
 		return h(jctx, j)
 	}()
 	if err == nil {
-		if _, err := p.db.Exec(`UPDATE wa_jobs SET status = 'done', locked_until = 0, last_error = '' WHERE id = ?`, j.ID); err != nil {
+		if _, err := p.db.Exec(`UPDATE wa_jobs SET status = 'done', locked_until = 0, last_error = '' WHERE tenant_id = ? AND id = ?`, j.TenantID, j.ID); err != nil {
 			slog.Error("whatsapp jobs: finish", "id", j.ID, "err", err)
 		}
 		return
@@ -244,8 +244,8 @@ func (p *Platform) runWhatsAppJob(ctx context.Context, j WhatsAppJob) {
 		status = "dead"
 	}
 	slog.Warn("whatsapp job failed", "kind", j.Kind, "id", j.ID, "attempt", attempts, "status", status, "err", err)
-	if _, dbErr := p.db.Exec(`UPDATE wa_jobs SET status = ?, attempts = ?, run_after = ?, locked_until = 0, last_error = ? WHERE id = ?`,
-		status, attempts, runAfter, clipBytes(err.Error(), 1000), j.ID); dbErr != nil {
+	if _, dbErr := p.db.Exec(`UPDATE wa_jobs SET status = ?, attempts = ?, run_after = ?, locked_until = 0, last_error = ? WHERE tenant_id = ? AND id = ?`,
+		status, attempts, runAfter, clipBytes(err.Error(), 1000), j.TenantID, j.ID); dbErr != nil {
 		slog.Error("whatsapp jobs: record failure", "id", j.ID, "err", dbErr)
 	}
 }

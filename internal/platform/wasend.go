@@ -94,22 +94,22 @@ func (p *Platform) sendParts(ctx context.Context, tenantID string, conversationI
 		}
 		wamid, sendErr := api.SendTextID(ctx, conv.WAID, r.body)
 		if sendErr == nil {
-			if _, err := p.db.Exec(`UPDATE wa_messages SET wa_message_id = ?, status = 'sent', error = '', at = ? WHERE id = ? AND status = 'pending'`,
-				wamid, time.Now().Unix(), r.id); err != nil {
+			if _, err := p.db.Exec(`UPDATE wa_messages SET wa_message_id = ?, status = 'sent', error = '', at = ? WHERE tenant_id = ? AND id = ? AND status = 'pending'`,
+				wamid, time.Now().Unix(), tenantID, r.id); err != nil {
 				return ids, err
 			}
 			continue
 		}
 		msg := strings.ReplaceAll(sendErr.Error(), token, "[token]")
 		if whatsapp.Retryable(sendErr) {
-			p.db.Exec(`UPDATE wa_messages SET error = ? WHERE id = ?`, clipBytes(msg, 1000), r.id)
+			p.db.Exec(`UPDATE wa_messages SET error = ? WHERE tenant_id = ? AND id = ?`, clipBytes(msg, 1000), tenantID, r.id)
 			return ids, errors.New(msg)
 		}
 		if isWindowError(sendErr) {
-			p.db.Exec(`UPDATE wa_messages SET status = 'blocked', error = ? WHERE id = ?`, clipBytes(msg, 1000), r.id)
+			p.db.Exec(`UPDATE wa_messages SET status = 'blocked', error = ? WHERE tenant_id = ? AND id = ?`, clipBytes(msg, 1000), tenantID, r.id)
 			return ids, fmt.Errorf("%w (%s)", ErrWindowClosed, msg)
 		}
-		p.db.Exec(`UPDATE wa_messages SET status = 'failed', error = ? WHERE id = ?`, clipBytes(msg, 1000), r.id)
+		p.db.Exec(`UPDATE wa_messages SET status = 'failed', error = ? WHERE tenant_id = ? AND id = ?`, clipBytes(msg, 1000), tenantID, r.id)
 		if reason, broken := isBrokenError(sendErr); broken {
 			if err := p.SetWhatsAppAccountHealth(acc.PhoneNumberID, HealthBroken, reason); err != nil {
 				slog.Error("whatsapp account health", "err", err)
@@ -153,7 +153,7 @@ func (p *Platform) prepareOutbound(tenantID string, conversationID int64, author
 			it.Key, tenantID, conversationID).Scan(&r.id, &status, &body, &errText)
 		switch {
 		case err == nil && status == "pending" && !open:
-			if _, err := tx.Exec(`UPDATE wa_messages SET status = 'blocked', error = ? WHERE id = ?`, closedText, r.id); err != nil {
+			if _, err := tx.Exec(`UPDATE wa_messages SET status = 'blocked', error = ? WHERE tenant_id = ? AND id = ?`, closedText, tenantID, r.id); err != nil {
 				return nil, err
 			}
 			r.err = ErrWindowClosed

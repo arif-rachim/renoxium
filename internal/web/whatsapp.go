@@ -41,6 +41,10 @@ type WhatsAppInbox struct {
 	Account WhatsAppAccount
 	// AppID is the Meta app's ID, to tell whether it is subscribed.
 	AppID string
+	// SignupAppID and SignupConfigID launch Embedded Signup, with which a
+	// merchant connects their own number (WHATSAPP_APP_ID and
+	// WHATSAPP_ES_CONFIG_ID). Empty: merchants cannot connect numbers.
+	SignupAppID, SignupConfigID string
 }
 
 func (s *Site) registerWhatsApp() {
@@ -139,6 +143,16 @@ func (s *Site) whatsappWebhook(w http.ResponseWriter, r *http.Request) {
 		}
 		if err := s.platform.UpdateMessageStatus(st.ID, st.Status, errText); err != nil {
 			slog.Error("store whatsapp status", "id", st.ID, "err", err)
+			s.platform.CountWebhookError()
+			http.Error(w, "try again", http.StatusInternalServerError)
+			return
+		}
+	}
+	// Messages the merchant sent from the WhatsApp Business app on a
+	// coexistence number: stored as theirs, the agent steps back.
+	for _, e := range ev.Echoes {
+		if _, err := s.platform.ApplyWhatsAppEcho(e); err != nil {
+			slog.Error("store whatsapp echo", "id", e.ID, "err", err)
 			s.platform.CountWebhookError()
 			http.Error(w, "try again", http.StatusInternalServerError)
 			return

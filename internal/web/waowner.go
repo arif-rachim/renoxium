@@ -43,10 +43,19 @@ func (s *Site) registerOwnerWhatsApp() {
 	s.mux.HandleFunc("POST /account/whatsapp/agent/knowledge", s.ownerWhatsAppKnowledge)
 	s.mux.HandleFunc("POST /account/whatsapp/agent/knowledge/{id}/delete", s.ownerWhatsAppKnowledgeDelete)
 	s.mux.HandleFunc("POST /account/whatsapp/agent/enabled", s.ownerWhatsAppEnabled)
+	s.mux.HandleFunc("GET /account/whatsapp/connect", s.ownerWhatsAppConnectPage)
+	s.mux.HandleFunc("POST /account/whatsapp/connect", s.ownerWhatsAppConnect)
+	s.mux.HandleFunc("POST /account/whatsapp/disconnect", s.ownerWhatsAppDisconnect)
+}
+
+// waSignupOn reports whether merchants can connect their own number.
+func (s *Site) waSignupOn() bool {
+	return s.platform.WhatsAppSignupOn() && s.WhatsApp.SignupAppID != "" && s.WhatsApp.SignupConfigID != ""
 }
 
 // waOwner is the signed-in account of a WhatsApp page. Not signed in: to
-// the sign-in page; no connected number: 404.
+// the sign-in page; no connected number, no kept conversations and no way
+// to connect one: 404.
 func (s *Site) waOwner(w http.ResponseWriter, r *http.Request) (accounts.User, bool) {
 	u, ok := s.currentUser(r)
 	if !ok {
@@ -57,7 +66,7 @@ func (s *Site) waOwner(w http.ResponseWriter, r *http.Request) (accounts.User, b
 		}
 		return u, false
 	}
-	if !s.platform.TenantHasWhatsApp(u.ID) {
+	if !s.waSignupOn() && !s.platform.TenantHasWhatsAppData(u.ID) {
 		http.NotFound(w, r)
 		return u, false
 	}
@@ -141,6 +150,15 @@ func (s *Site) ownerWhatsApp(w http.ResponseWriter, r *http.Request) {
 		serverError(w, err)
 		return
 	}
+	accs, err := s.platform.WhatsAppAccounts(u.ID)
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	if len(accs) == 0 && len(list) == 0 {
+		http.Redirect(w, r, "/account/whatsapp/connect", http.StatusSeeOther)
+		return
+	}
 	now := time.Now()
 	data := map[string]any{"Flash": r.URL.Query().Get("flash")}
 	var rows []waRow
@@ -195,7 +213,8 @@ func (s *Site) ownerWhatsApp(w http.ResponseWriter, r *http.Request) {
 		data["Blocked"] = r.URL.Query().Get("blocked") == "1"
 	}
 	data["Rows"] = rows
-	accs, _ := s.platform.WhatsAppAccounts(u.ID)
+	data["Disconnected"] = len(accs) == 0
+	data["SignupOn"] = s.waSignupOn()
 	agentOn := false
 	for _, a := range accs {
 		agentOn = agentOn || a.AgentEnabled
@@ -378,8 +397,12 @@ func (s *Site) renderAgentPage(w http.ResponseWriter, r *http.Request, u account
 		serverError(w, err)
 		return
 	}
+	own := map[int64]bool{}
+	for _, a := range accs {
+		own[a.ID] = s.platform.IsOwnWhatsAppNumber(a.PhoneNumberID)
+	}
 	data := map[string]any{"Profile": profile, "Knowledge": rows, "Used": thousands(used), "Max": thousands(platform.KnowledgeMaxBytes),
-		"Accounts": accs, "Warning": waKnowledgeWarning}
+		"Accounts": accs, "Warning": waKnowledgeWarning, "SignupOn": s.waSignupOn(), "Own": own}
 	for k, v := range extra {
 		if k != "Profile" {
 			data[k] = v
@@ -463,7 +486,10 @@ func (s *Site) ownerWhatsAppKnowledgeDelete(w http.ResponseWriter, r *http.Reque
 		http.NotFound(w, r)
 		return
 	}
-	if err := s.platform.DeleteKnowledge(u.ID, id); err != nil && !errors.Is(err, sql.ErrNoRows) {
+	if err := s.platform.DeleteKnowledge(u.ID, id); errors.Is(err, sql.ErrNoRows) {
+		http.NotFound(w, r) // another account's entry, or one already deleted
+		return
+	} else if err != nil {
 		serverError(w, err)
 		return
 	}
@@ -509,7 +535,7 @@ const ownerWhatsAppTemplates = `
 </style>
 <div class="pagehead"><div><h1>WhatsApp</h1><p class="sub">Conversations on your WhatsApp number{{if .AgentOn}}, answered by your agent until you take over{{end}}.</p></div>
 <a class="button secondary" href="/account/whatsapp/agent" style="margin:0">Agent settings</a></div>
-{{with .Flash}}<p class="flash">{{.}}</p>{{end}}{{if not .AgentOn}}<p class="flash bad">{{.AgentOffText}} <a href="/account/whatsapp/agent">Switch it on</a></p>{{end}}
+{{with .Flash}}<p class="flash">{{.}}</p>{{end}}{{if .Disconnected}}<p class="flash bad">No WhatsApp number is connected: these are the conversations you kept.{{if .SignupOn}} <a href="/account/whatsapp/connect">Connect a number</a>{{end}}</p>{{else if not .AgentOn}}<p class="flash bad">{{.AgentOffText}} <a href="/account/whatsapp/agent">Switch it on</a></p>{{end}}
 <section class="panel fill wabox{{if .Selected}} picked{{end}}" data-long><div class="walist"><div class="wahead"><h2>Conversations</h2></div>
 <ul>{{range .Rows}}<li><a href="/account/whatsapp/{{.ID}}"{{if and $.Selected (eq .ID $.Selected.ID)}} aria-current="true"{{end}}>
 <span class="r1"><strong>{{.DisplayName}}</strong><span class="muted">{{.When}}</span></span>{{if .Name}}<span class="ph1">{{.Number}}</span>{{end}}
@@ -522,7 +548,8 @@ const ownerWhatsAppTemplates = `
 <form class="modes" method="post" action="/account/whatsapp/{{.ID}}/mode"><input type="hidden" name="csrf" value="{{$.CSRF}}">{{if .ModeAgent}}<span class="muted">The agent answers</span><input type="hidden" name="mode" value="human"><button class="secondary">Take over</button>{{else}}<span class="muted">You answer</span><input type="hidden" name="mode" value="agent"><button class="secondary">Let the agent answer</button>{{end}}</form></div>
 <ul class="wa" id="wamsgs">{{range $.Messages}}<li class="{{if .Out}}out{{else}}in{{end}}{{if .Bad}} bad{{end}}"><span class="meta">{{.Meta}} · {{.Author}}{{with .Status}}<span class="st">{{.}}</span>{{end}}</span>{{.Text}}</li>{{end}}</ul>
 {{if $.Blocked}}<p class="flash bad" style="margin:8px 16px">{{$.WindowClosedText}}</p>{{end}}
-{{if .CanAnswer}}<form class="wacompose" method="post" action="/account/whatsapp/{{.ID}}/reply"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+{{if $.Disconnected}}<p class="wacompose muted">The number is disconnected: answer from WhatsApp itself.</p>
+{{else if .CanAnswer}}<form class="wacompose" method="post" action="/account/whatsapp/{{.ID}}/reply"><input type="hidden" name="csrf" value="{{$.CSRF}}">
 <textarea name="text" rows="2" maxlength="4096" aria-label="Answer to {{.Number}}" placeholder="Write an answer… Sending it takes over from the agent. (Ctrl+Enter sends)" required></textarea><button>Send on WhatsApp</button></form>
 {{else}}<p class="wacompose muted">{{$.WindowClosedText}}</p>{{end}}
 <details class="wadelete"><summary>Delete this contact's messages</summary><form method="post" action="/account/whatsapp/{{.ID}}/delete"><input type="hidden" name="csrf" value="{{$.CSRF}}">
@@ -533,6 +560,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{template "appbottom"}}{{end}}
 {{define "ownerwaagent"}}{{template "owntop" .}}{{template "owncss"}}<style>
 .kentry{border-top:1px solid var(--line);padding:12px 0}.kentry:first-of-type{border-top:0}.kentry summary{cursor:pointer}.kentry pre{white-space:pre-wrap;font:inherit;margin:6px 0}
+.disc{font-size:13px;color:var(--muted);padding:0 0 10px}.disc summary{cursor:pointer}.disc label{display:flex;gap:8px;align-items:flex-start;margin:8px 0}.disc input{width:auto;margin:2px 0 0}.disc button{margin:0}
 .switch{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}.switch:first-of-type{border-top:0}.switch form{margin:0}.switch button{margin:0}
 </style>
 <div class="pagehead"><div><p data-scrollpage><a href="/account/whatsapp">&larr; Conversations</a></p><h1>WhatsApp agent</h1><p class="sub">What your agent knows and how it answers.</p></div></div>
@@ -542,7 +570,10 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{range .Accounts}}<div class="switch"><div><strong>{{with .DisplayNumber}}{{.}}{{else}}Number {{.PhoneNumberID}}{{end}}</strong><div class="muted">{{if .AgentEnabled}}The agent answers new messages.{{else}}{{$.AgentOffText}}{{end}}</div>
 {{if and (ne .Health "ok") (ne .Health "")}}<p class="flash bad" style="margin:6px 0 0">Meta warned about this number: {{.Health}} ({{.HealthReason}}, {{.HealthAt.Format "2 Jan 15:04"}} UTC). The agent does not answer until Renoxium FZC clears it; write to developer@renoxium.com.</p>{{end}}</div>
 <form method="post" action="/account/whatsapp/agent/enabled"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{.ID}}">
-{{if .AgentEnabled}}<input type="hidden" name="on" value="0"><button class="secondary">Switch off</button>{{else}}<input type="hidden" name="on" value="1"><button>Switch on</button>{{end}}</form></div>{{end}}</section>
+{{if .AgentEnabled}}<input type="hidden" name="on" value="0"><button class="secondary">Switch off</button>{{else}}<input type="hidden" name="on" value="1"><button>Switch on</button>{{end}}</form></div>
+{{if $.SignupOn}}{{if not (index $.Own .ID)}}<details class="disc"><summary>Disconnect this number</summary><form method="post" action="/account/whatsapp/disconnect"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{.ID}}">
+<label><input type="checkbox" name="confirm" value="1" required> Disconnect {{with .DisplayNumber}}{{.}}{{else}}this number{{end}} from Renoxium. The agent stops answering on it; your conversations stay here.{{if .Coexistence}} The WhatsApp Business app keeps working.{{end}}</label><button class="danger">Disconnect</button></form></details>{{end}}{{end}}
+{{else}}<p class="muted">No number is connected.</p>{{end}}{{if .SignupOn}}<p><a href="/account/whatsapp/connect">Connect {{if .Accounts}}another{{else}}a{{end}} number</a></p>{{end}}</section>
 <form class="panel" method="post" action="/account/whatsapp/agent/profile"><div class="ph"><h2>Profile</h2></div><input type="hidden" name="csrf" value="{{.CSRF}}">
 {{with .ProfileError}}<p class="flash bad">{{.}}</p>{{end}}
 <label for="bn">Business name</label><input id="bn" name="business_name" value="{{.Profile.BusinessName}}" maxlength="200" required>

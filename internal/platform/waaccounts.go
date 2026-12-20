@@ -24,6 +24,7 @@ type WAAccount struct {
 	Health        string // ok, flagged, restricted or broken (wahealth.go)
 	HealthReason  string
 	HealthAt      time.Time
+	Coexistence   bool // the number stays in the WhatsApp Business app too
 }
 
 func (p *Platform) ensureWhatsAppAccounts() error {
@@ -36,7 +37,9 @@ func (p *Platform) ensureWhatsAppAccounts() error {
 	}
 	for _, alter := range []string{`ALTER TABLE wa_accounts ADD COLUMN health TEXT NOT NULL DEFAULT 'ok'`,
 		`ALTER TABLE wa_accounts ADD COLUMN health_reason TEXT NOT NULL DEFAULT ''`,
-		`ALTER TABLE wa_accounts ADD COLUMN health_at INTEGER NOT NULL DEFAULT 0`} {
+		`ALTER TABLE wa_accounts ADD COLUMN health_at INTEGER NOT NULL DEFAULT 0`,
+		`ALTER TABLE wa_accounts ADD COLUMN coexistence INTEGER NOT NULL DEFAULT 0`,
+		`ALTER TABLE wa_accounts ADD COLUMN pin BLOB`} {
 		if _, err := p.db.Exec(alter); err != nil && !strings.Contains(err.Error(), "duplicate column") {
 			return err
 		}
@@ -75,12 +78,12 @@ func (p *Platform) UpsertWhatsAppAccount(a WAAccount, token string) error {
 	return err
 }
 
-const waAccountColumns = `id, tenant_id, waba_id, phone_number_id, display_number, agent_enabled, health, health_reason, health_at`
+const waAccountColumns = `id, tenant_id, waba_id, phone_number_id, display_number, agent_enabled, health, health_reason, health_at, coexistence`
 
 func scanWAAccount(row interface{ Scan(...any) error }) (WAAccount, error) {
 	var a WAAccount
 	var at int64
-	err := row.Scan(&a.ID, &a.TenantID, &a.WABAID, &a.PhoneNumberID, &a.DisplayNumber, &a.AgentEnabled, &a.Health, &a.HealthReason, &at)
+	err := row.Scan(&a.ID, &a.TenantID, &a.WABAID, &a.PhoneNumberID, &a.DisplayNumber, &a.AgentEnabled, &a.Health, &a.HealthReason, &at, &a.Coexistence)
 	if at > 0 {
 		a.HealthAt = time.Unix(at, 0).UTC()
 	}
