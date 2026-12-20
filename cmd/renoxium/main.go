@@ -183,6 +183,7 @@ func main() {
 	} else {
 		slog.Warn("WhatsApp is not configured: sign-in with WhatsApp works on previews only (codes in the app log)")
 	}
+	cfg.WhatsAppBaseURL = os.Getenv("WHATSAPP_API_BASE")
 	if *appsDomain == "localhost" {
 		cfg.PublicScheme, cfg.PublicPort = "http", port
 	}
@@ -216,6 +217,10 @@ func main() {
 		os.Exit(1)
 	}
 	defer p.Close()
+	if err := seedWhatsAppAgent(p); err != nil {
+		slog.Error("whatsapp agent account", "err", err)
+		os.Exit(1)
+	}
 	site := web.New(*baseURL, acc, p)
 	if *selfHosted {
 		app, err := selfHostedApp(*dataDir, p)
@@ -283,6 +288,7 @@ func main() {
 	jobsEvery, _ := time.ParseDuration(os.Getenv("JOBS_CHECK_EVERY")) // default 30s
 	go p.RunJobs(context.Background(), jobsEvery)
 	go p.RunTraffic(context.Background(), time.Minute)
+	go p.RunWhatsAppJobs(context.Background(), platform.WhatsAppWorkers, platform.WhatsAppPoll)
 	go func() { // photos stored before uploads were shrunk; a one-off pass, a few a second at most
 		if n := p.FitStoredPhotos(context.Background(), 300*time.Millisecond); n > 0 {
 			slog.Info("stored photos made to fit", "files", n)

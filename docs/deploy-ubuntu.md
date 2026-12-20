@@ -515,6 +515,35 @@ A free answer is possible for 24 hours after the person's last message; after th
 5. Send a message to the number from a phone: the automatic answer arrives and the message shows in
    `/operator/whatsapp`.
 
+#### WhatsApp AI agent (in development)
+
+The WhatsApp agent answers customers on a connected number. Each connected number belongs to a Renoxium account
+(the tenant); Renoxium's own number is connected from the environment at start:
+
+```
+# the Renoxium account ID (users.id in accounts.db) that owns Renoxium's own number
+WHATSAPP_AGENT_TENANT=...
+# optional: the agent's phone number ID; default WHATSAPP_PHONE_NUMBER_ID
+# WHATSAPP_AGENT_PHONE_NUMBER_ID=...
+```
+
+Find the account ID with `sudo -u renoxium sqlite3 /var/lib/renoxium/accounts.db "SELECT id, email FROM users"`.
+Both need `WHATSAPP_TOKEN`; `WHATSAPP_WABA_ID` and `RENOXIUM_WHATSAPP` are stored with the number. The token is
+kept encrypted in `platform.db` (table `wa_accounts`) and the log shows `whatsapp agent account` with the tenant and
+phone number ID only.
+
+Once a number is connected, its incoming messages go to the agent's queue instead of the daily automatic answer and
+`/operator/whatsapp`. The agent starts switched off, so nothing is answered until it is switched on. Until the
+owner screen exists, switch it on from the server:
+
+```bash
+sudo -u renoxium sqlite3 /var/lib/renoxium/platform.db "UPDATE wa_accounts SET agent_enabled = 1"
+```
+
+For now the agent sends a fixed test reply ("Thanks, your message was received. (test reply)"). To stop the
+agent, remove `WHATSAPP_AGENT_TENANT`, delete the row (`DELETE FROM wa_accounts`) and restart: the number goes
+back to the daily automatic answer.
+
 #### WhatsApp account page (optional)
 
 `/operator/whatsapp/account` (operators only, linked from `/operator/whatsapp`) lists the account's phone numbers

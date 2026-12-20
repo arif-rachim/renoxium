@@ -121,6 +121,10 @@ type Config struct {
 	// development machines: the browser renders pages written by app
 	// owners, in a process that holds every app's data.
 	ChromiumNoSandbox bool
+	// WhatsAppBaseURL replaces Meta's Graph API address for the WhatsApp
+	// agent's messages (WHATSAPP_API_BASE, or a test server). Empty:
+	// https://graph.facebook.com.
+	WhatsAppBaseURL string
 	// ChromiumSocket is the unix socket of the screenshot helper
 	// (renoxium shot-helper), which runs Chromium as a user of its own.
 	// When set, Chromium is never started in this process.
@@ -172,6 +176,8 @@ type Platform struct {
 	demoURLs sync.Map      // "app/file" -> address of a demo photo already uploaded (demodata.go)
 
 	funnelSeen sync.Map // owner + "\x00" + kind -> first event already recorded (growth.go)
+
+	waQueue waQueue // WhatsApp agent job handlers (waqueue.go)
 
 	shots    chan struct{} // browsers running for screenshots (screenshot.go)
 	testJars sync.Map      // app + "\x00" + session -> *testJar, test_request cookie jars (testsession.go)
@@ -441,6 +447,13 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		db.Close()
 		return nil, err
 	}
+	for _, ensure := range []func() error{pl.ensureWhatsAppAccounts, pl.ensureWhatsAppConversations, pl.ensureWhatsAppJobs} {
+		if err := ensure(); err != nil {
+			db.Close()
+			return nil, err
+		}
+	}
+	pl.HandleWhatsAppJobs("reply", pl.whatsAppReply)
 	return pl, nil
 }
 

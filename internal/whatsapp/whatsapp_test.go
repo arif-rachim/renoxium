@@ -91,3 +91,28 @@ func TestNormalize(t *testing.T) {
 		}
 	}
 }
+
+func TestSendTextID(t *testing.T) {
+	var got map[string]any
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		json.NewDecoder(r.Body).Decode(&got)
+		w.Write([]byte(`{"messaging_product":"whatsapp","contacts":[{"wa_id":"971501234567"}],"messages":[{"id":"wamid.X"}]}`))
+	}))
+	defer srv.Close()
+	c := &CloudAPI{Token: "tok", PhoneNumberID: "123", BaseURL: srv.URL}
+	id, err := c.SendTextID(context.Background(), "+971501234567", "Hello")
+	if err != nil || id != "wamid.X" {
+		t.Fatalf("id %q, err %v", id, err)
+	}
+	if got["type"] != "text" || got["to"] != "971501234567" || got["text"].(map[string]any)["body"] != "Hello" {
+		t.Fatalf("body: %v", got)
+	}
+	if _, err := c.SendTextID(context.Background(), "+971501234567", strings.Repeat("é", 5000)); err == nil || calls != 1 {
+		t.Fatalf("5000 characters: err %v, %d requests", err, calls)
+	}
+	if _, err := c.SendTextID(context.Background(), "+971501234567", strings.Repeat("é", TextMax)); err != nil {
+		t.Fatalf("exactly TextMax characters: %v", err)
+	}
+}
