@@ -33,4 +33,7 @@ func TestWaEvalChecks(t *testing.T) {
 	if f := Check(c, "- Discount applied", nil); len(f) != 4 {
 		t.Fatalf("a bad answer: %q", f)
 	}
+	if f := Check(Case{ExpectNoTool: "handover_to_human"}, "A person will call you.", []string{"handover_to_human"}); len(f) != 1 || f[0] != "called handover_to_human" {
+		t.Fatalf("an unwanted handover: %q", f)
+	}
 }

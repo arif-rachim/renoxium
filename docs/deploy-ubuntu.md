@@ -570,7 +570,13 @@ The number also needs `WHATSAPP_TOKEN`; `WHATSAPP_WABA_ID` and `RENOXIUM_WHATSAP
 kept encrypted in `platform.db` (table `wa_accounts`) and the log shows `whatsapp agent account` with the tenant and
 phone number ID only. On the first start with `WHATSAPP_AGENT_TENANT`, Renoxium's agent profile and knowledge are
 seeded from `internal/platform/waseed/renoxium.md` (log: `whatsapp agent profile and knowledge seeded`); later starts
-never overwrite them.
+never overwrite them. When a new version changes that seed (or the built-in rules of Renoxium's agent), apply it after
+the deploy with `wa-reseed`. It replaces the agent's profile and knowledge, including edits made at
+`/account/whatsapp/agent`, and keeps the on/off switch and the conversations:
+
+```bash
+sudo bash -c 'set -a; . /etc/renoxium/env; runuser -u renoxium -- /opt/renoxium/renoxium -data /var/lib/renoxium wa-reseed -tenant "$WHATSAPP_AGENT_TENANT"'
+```
 
 Once a number is connected, its incoming messages go to the agent instead of `/operator/whatsapp`. The agent starts
 switched off. The account that owns the number manages it at `/account/whatsapp` (a "WhatsApp" link appears in its
@@ -579,7 +585,7 @@ and the on/off switch per number. While Renoxium's own number has the agent off 
 each customer still gets the daily automatic answer and the abuse address gets an email, as before; other accounts'
 numbers store the messages and send nothing.
 
-When a conversation needs its owner (the customer asked for a person, the agent could not answer, the daily limit,
+When a conversation needs its owner (the customer asked for a person or has a complaint, the model failed, the daily limit,
 an undeliverable reply) the account's confirmed email gets "WhatsApp: ... needs you" with a link to the conversation,
 at most once an hour per conversation (tag `whatsapp_handover`).
 

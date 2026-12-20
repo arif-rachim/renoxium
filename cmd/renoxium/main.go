@@ -63,6 +63,7 @@ func main() {
 			"       renoxium [flags] admin-password EMAIL    give the admin account a new password\n"+
 			"       renoxium wa-replay [-url URL] FIXTURE.json  post a signed WhatsApp webhook fixture to a server\n"+
 			"       renoxium [flags] wa-eval -tenant ID      run the WhatsApp agent's answer checks against the real model\n"+
+			"       renoxium [flags] wa-reseed -tenant ID    replace the WhatsApp agent's profile and knowledge with the built-in ones\n"+
 			"       renoxium licence-key                     make a key pair for signing exports' licences\n\nflags:\n")
 		flag.PrintDefaults()
 	}
@@ -92,6 +93,8 @@ func main() {
 			os.Exit(adminPasswordCommand(*dataDir, args[1:]))
 		case "wa-eval":
 			os.Exit(waEvalCommand(*dataDir, args[1:], os.Stdout, anthropicModel))
+		case "wa-reseed":
+			os.Exit(waReseedCommand(*dataDir, args[1:], os.Stdout))
 		case "licence-key":
 			os.Exit(licenceKeyCommand())
 		}

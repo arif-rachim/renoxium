@@ -83,6 +83,17 @@ func TestKnowledge(t *testing.T) {
 	if k2, _ := p.Knowledge("zero"); len(k2) != len(k) || k2[0].Body != "edited by the owner" {
 		t.Fatalf("after second seed: %d entries, %q", len(k2), k2[0].Body)
 	}
+
+	// A reset brings the built-in seed back over the owner's edits.
+	if err := p.ResetRenoxiumAgent("zero"); err != nil {
+		t.Fatal(err)
+	}
+	if k3, _ := p.Knowledge("zero"); len(k3) != len(k) || k3[0].Body == "edited by the owner" {
+		t.Fatalf("after reset: %d entries, %q", len(k3), k3[0].Body)
+	}
+	if prof, _ := p.AgentProfile("zero"); !strings.Contains(prof.Rules, "renoxium.com/templates") {
+		t.Fatalf("reset profile rules: %q", prof.Rules)
+	}
 }
 
 func TestAgentRun(t *testing.T) {

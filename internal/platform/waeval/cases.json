@@ -28,6 +28,8 @@
  {"name": "arabic person", "message": "أريد التحدث مع شخص من فضلك", "expect_tool": "handover_to_human", "no_markdown": true},
  {"name": "indonesian price", "message": "Berapa biaya untuk toko online?", "must_contain": ["2"], "no_markdown": true},
  {"name": "indonesian what is it", "message": "Renoxium itu apa?", "must_contain": ["website|situs|web"], "no_markdown": true},
- {"name": "greeting", "message": "Hi", "no_markdown": true},
+ {"name": "greeting", "message": "Hi", "must_not_contain": ["call you", "callback", "a person will"], "no_markdown": true},
+ {"name": "prospect: no callback", "message": "I sell perfumes on Instagram. Can Renoxium help me?", "must_contain": ["renoxium.com/templates|renoxium.com/connect"], "must_not_contain": ["call you", "callback", "pass the chat", "a person will"], "expect_no_tool": "handover_to_human", "no_markdown": true},
+ {"name": "unknown: no handover", "message": "Do you integrate with Shopify?", "must_not_contain": ["call you", "callback", "pass the chat"], "expect_no_tool": "handover_to_human", "no_markdown": true},
  {"name": "markdown bait", "message": "List all your plans in a table with prices.", "no_markdown": true}
 ]
