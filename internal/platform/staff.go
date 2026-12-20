@@ -107,7 +107,12 @@ func (p *Platform) Staff(app string) ([]string, error) {
 
 // StaffLimit is how many members (staff and editors together) the app may have.
 func (p *Platform) StaffLimit(app string) int {
-	if p.cfg.OwnerPlan == nil || p.granted(app) {
+	return p.staffLimitFor(app, p.ownerOf(app))
+}
+
+// staffLimitFor is StaffLimit as it would be if owner owned the app.
+func (p *Platform) staffLimitFor(app, owner string) int {
+	if p.cfg.OwnerPlan == nil || p.planOf(owner) == planGranted {
 		return GrantedStaff
 	}
 	switch {

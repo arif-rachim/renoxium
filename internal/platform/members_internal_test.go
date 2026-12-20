@@ -159,3 +159,80 @@ func TestSharedApps(t *testing.T) {
 		t.Fatalf("owner's shared: %+v", apps)
 	}
 }
+
+func TestMembersInviteExpiry(t *testing.T) {
+	p := newMembersPlatform(t, t.TempDir())
+	if _, err := p.CreateApp("usr_a", "omar-shop"); err != nil {
+		t.Fatal(err)
+	}
+	token, err := p.InviteEditor("omar-shop", "Sara@Shop.ae", "usr_a", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.db.Exec(`UPDATE app_members SET invite_expires = 1 WHERE email = 'sara@shop.ae'`)
+	if _, err := p.AcceptInvite(token, Caller{UserID: "usr_s", Email: "sara@shop.ae", EmailConfirmed: true}); !errors.Is(err, ErrInviteExpired) {
+		t.Fatalf("expired: %v", err)
+	}
+	// Inviting again renews the link.
+	token, _ = p.InviteEditor("omar-shop", "sara@shop.ae", "usr_a", true)
+	if _, err := p.AcceptInvite(token, Caller{UserID: "usr_s", Email: "sara@shop.ae"}); err == nil {
+		t.Fatal("unconfirmed email accepted")
+	}
+	if app, err := p.AcceptInvite(token, Caller{UserID: "usr_s", Email: "sara@shop.ae", EmailConfirmed: true}); err != nil || app != "omar-shop" {
+		t.Fatalf("accept: %v", err)
+	}
+	if role, may := p.RoleOf(Caller{UserID: "usr_s"}, "omar-shop"); role != RoleEditor || !may {
+		t.Fatalf("role: %s %v", role, may)
+	}
+}
+
+func TestTransferRules(t *testing.T) {
+	p := newMembersPlatform(t, t.TempDir())
+	if _, err := p.CreateApp("usr_a", "omar-shop"); err != nil {
+		t.Fatal(err)
+	}
+	addMember(t, p, "omar-shop", "sara@shop.ae", "usr_s", RoleEditor, MemberActive, false)
+	addMember(t, p, "omar-shop", "sam@shop.ae", "", RoleStaff, MemberActive, false)
+	if _, err := p.StartTransfer("omar-shop", "usr_a", "sam@shop.ae"); err == nil {
+		t.Fatal("transfer to staff")
+	}
+	p.db.Exec(`UPDATE apps SET plan_kind = 'work', work_status = 'active' WHERE name = 'omar-shop'`)
+	if _, err := p.StartTransfer("omar-shop", "usr_a", "sara@shop.ae"); err == nil || !strings.Contains(err.Error(), "End the plan first") {
+		t.Fatalf("paid work app: %v", err)
+	}
+	p.db.Exec(`UPDATE apps SET plan_kind = '', work_status = '' WHERE name = 'omar-shop'`)
+	token, err := p.StartTransfer("omar-shop", "usr_a", "sara@shop.ae")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.AcceptTransfer(token, Caller{UserID: "usr_x"}, "omar@shop.ae"); err == nil {
+		t.Fatal("someone else accepted")
+	}
+	p.ownerOf("omar-shop") // cached before the move
+	if app, err := p.AcceptTransfer(token, Caller{UserID: "usr_s"}, "omar@shop.ae"); err != nil || app != "omar-shop" {
+		t.Fatalf("accept: %v", err)
+	}
+	if p.CheckOwner("usr_s", "omar-shop") != nil || p.ownerOf("omar-shop") != "usr_s" {
+		t.Fatal("owner not changed")
+	}
+	if role, may := p.RoleOf(Caller{UserID: "usr_a"}, "omar-shop"); role != RoleEditor || !may {
+		t.Fatalf("old owner: %s %v", role, may)
+	}
+	if role, _ := p.RoleOf(Caller{UserID: "usr_s"}, "omar-shop"); role != RoleOwner {
+		t.Fatal("new owner kept an editor row over ownership")
+	}
+	if _, err := p.AcceptTransfer(token, Caller{UserID: "usr_s"}, ""); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("used offer: %v", err)
+	}
+}
+
+func TestActivityCleanup(t *testing.T) {
+	p := newMembersPlatform(t, t.TempDir())
+	p.RecordActivity("omar-shop", Caller{UserID: "usr_a"}, "omar@shop.ae", "web", "publish", "version 1")
+	p.db.Exec(`INSERT INTO app_audit (app, at, actor, actor_label, channel, action, detail) VALUES ('omar-shop', 1, 'usr_a', 'omar', 'web', 'old', '')`)
+	p.cleanAudit()
+	got, err := p.Activity("omar-shop", 10)
+	if err != nil || len(got) != 1 || got[0].Action != "publish" || got[0].ActorLabel != "omar@shop.ae" {
+		t.Fatalf("activity: %v %+v", err, got)
+	}
+}

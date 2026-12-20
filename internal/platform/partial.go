@@ -249,7 +249,13 @@ func (p *Platform) ApplyEdits(ctx context.Context, app string, base int, edits [
 		return EditResult{}, err
 	}
 	if base != n {
-		return EditResult{ApplyResult: ApplyResult{Problems: []string{fmt.Sprintf("base_version must be the newest version, %d (you sent %d): read what changed with get_app_outline (its last_change) and the changed parts with get_app_parts, and edit that", n, base)}}}, nil
+		by := ""
+		if label := p.versionAuthor(app, n); label != "" {
+			if a, ok := ActorOf(ctx); !ok || a.Label != label {
+				by = " (saved by " + label + ")"
+			}
+		}
+		return EditResult{ApplyResult: ApplyResult{Problems: []string{fmt.Sprintf("base_version must be the newest version, %d%s (you sent %d): read what changed with get_app_outline (its last_change) and the changed parts with get_app_parts, and edit that", n, by, base)}}}, nil
 	}
 	applied, problems := editDefinition(def, edits)
 	if len(problems) > 0 {

@@ -20,6 +20,7 @@ type appCard struct {
 	Visitors           int
 	Errors             int    // recent live errors
 	Cover              string // address of the picture of its home page, "" without one
+	Role               string // on a shared app: "Editor" or "Staff"
 }
 
 func appStatus(info platform.AppInfo) (status, text string) {

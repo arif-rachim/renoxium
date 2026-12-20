@@ -372,6 +372,13 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 			return nil, err
 		}
 	}
+	// Who saved each version (see Actor): their account and label.
+	for _, col := range []string{`author TEXT NOT NULL DEFAULT ''`, `author_label TEXT NOT NULL DEFAULT ''`} {
+		if _, err := db.Exec(`ALTER TABLE versions ADD COLUMN ` + col); err != nil && !strings.Contains(err.Error(), "duplicate column") {
+			db.Close()
+			return nil, err
+		}
+	}
 	// A non-empty reason takes the app offline (see Suspend).
 	if _, err := db.Exec(`ALTER TABLE apps ADD COLUMN suspended TEXT NOT NULL DEFAULT ''`); err != nil && !strings.Contains(err.Error(), "duplicate column") {
 		db.Close()
@@ -408,6 +415,14 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		return nil, err
 	}
 	if err := pl.ensureMembersTable(); err != nil {
+		db.Close()
+		return nil, err
+	}
+	if err := pl.ensureAuditTable(); err != nil {
+		db.Close()
+		return nil, err
+	}
+	if _, err := db.Exec(transferSchema); err != nil {
 		db.Close()
 		return nil, err
 	}
@@ -729,7 +744,9 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	if err := tx.QueryRow(`SELECT coalesce(max(n), 0) + 1 FROM versions WHERE app = ?`, name).Scan(&n); err != nil {
 		return ApplyResult{}, err
 	}
-	if _, err := tx.Exec(`INSERT INTO versions (app, n, definition, created_at) VALUES (?, ?, ?, ?)`, name, n, string(raw), now()); err != nil {
+	actor, hasActor := ActorOf(ctx)
+	if _, err := tx.Exec(`INSERT INTO versions (app, n, definition, created_at, author, author_label) VALUES (?, ?, ?, ?, ?, ?)`,
+		name, n, string(raw), now(), actor.UserID, actor.Label); err != nil {
 		return ApplyResult{}, err
 	}
 	if _, err := tx.Exec(`UPDATE apps SET preview_version = ? WHERE name = ?`, n, name); err != nil {
@@ -740,6 +757,9 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	}
 
 	p.db.Exec(`DELETE FROM versions WHERE app = ? AND n <= ? AND n != (SELECT live_version FROM apps WHERE name = ?)`, name, n-keepVersions, name)
+	if hasActor {
+		p.RecordActivity(name, Caller{UserID: actor.UserID}, actor.Label, actor.Channel, "version.saved", fmt.Sprintf("version %d", n))
+	}
 	res := ApplyResult{OK: true, Version: n, PreviewURL: p.previewURL(name), Migrations: migrations, Fixed: fixed,
 		Warnings: append(append(append(schemaKept, p.browserFetchWarnings(name, def)...), emptySeeds...), brandWarnings(name, def)...)}
 	st, err := p.loadStage(name, Preview)
