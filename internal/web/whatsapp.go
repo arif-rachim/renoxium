@@ -109,6 +109,7 @@ func (s *Site) whatsappWebhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !whatsapp.VerifySignature(payload, r.Header.Get("X-Hub-Signature-256"), s.WhatsApp.AppSecret) {
+		s.platform.CountWebhookSignatureFailure()
 		http.Error(w, "bad signature", http.StatusUnauthorized)
 		return
 	}
@@ -116,6 +117,7 @@ func (s *Site) whatsappWebhook(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		// Signed but not understood: acknowledge, or Meta retries it for days.
 		slog.Warn("whatsapp webhook not understood", "err", err)
+		s.platform.CountWebhookUnreadable()
 		w.WriteHeader(http.StatusOK)
 		return
 	}
@@ -137,8 +139,25 @@ func (s *Site) whatsappWebhook(w http.ResponseWriter, r *http.Request) {
 		}
 		if err := s.platform.UpdateMessageStatus(st.ID, st.Status, errText); err != nil {
 			slog.Error("store whatsapp status", "id", st.ID, "err", err)
+			s.platform.CountWebhookError()
 			http.Error(w, "try again", http.StatusInternalServerError)
 			return
+		}
+	}
+	// Meta's warnings about a number or the account: health, for the agent
+	// and the monitor. A failure here is logged, never retried by Meta.
+	for _, q := range ev.Quality {
+		slog.Warn("whatsapp number quality update", "display_phone", q.DisplayPhone, "event", q.Event, "limit", q.Limit)
+		s.platform.CountWhatsAppHealthEvent()
+		if _, err := s.platform.ApplyWhatsAppQuality(q); err != nil {
+			slog.Error("whatsapp quality update", "err", err)
+		}
+	}
+	for _, u := range ev.AccountUpdates {
+		slog.Warn("whatsapp account update", "waba", u.WABAID, "event", u.Event, "reason", u.Reason)
+		s.platform.CountWhatsAppHealthEvent()
+		if err := s.platform.ApplyWhatsAppAccountUpdate(u); err != nil {
+			slog.Error("whatsapp account update", "err", err)
 		}
 	}
 	var fresh []whatsapp.Incoming
@@ -147,6 +166,7 @@ func (s *Site) whatsappWebhook(w http.ResponseWriter, r *http.Request) {
 		acc, agent, err := s.platform.WhatsAppAccountByNumber(m.PhoneNumberID)
 		if err != nil {
 			slog.Error("find whatsapp account", "err", err)
+			s.platform.CountWebhookError()
 			http.Error(w, "try again", http.StatusInternalServerError)
 			return
 		}
@@ -154,6 +174,7 @@ func (s *Site) whatsappWebhook(w http.ResponseWriter, r *http.Request) {
 			_, conversationID, isNew, err := s.platform.RecordInboundAndEnqueue(acc, m, "reply")
 			if err != nil {
 				slog.Error("store whatsapp agent message", "err", err)
+				s.platform.CountWebhookError()
 				http.Error(w, "try again", http.StatusInternalServerError)
 				return
 			}
@@ -169,6 +190,7 @@ func (s *Site) whatsappWebhook(w http.ResponseWriter, r *http.Request) {
 		isNew, err := s.platform.RecordWhatsAppMessage(m)
 		if err != nil {
 			slog.Error("store whatsapp message", "err", err)
+			s.platform.CountWebhookError()
 			http.Error(w, "try again", http.StatusInternalServerError)
 			return
 		}

@@ -535,6 +535,16 @@ ANTHROPIC_API_KEY=...
 # WA_AGENT_MAX_TOKENS=1024
 # WA_AGENT_TIMEOUT=20s
 # WA_AGENT_DAILY_CAP=500
+# how long a conversation the owner took over stays with them without owner activity
+# WA_HUMAN_IDLE=12h
+# agent replies one customer can trigger, and all accounts together per day
+# WA_CONTACT_PER_HOUR=20
+# WA_CONTACT_PER_DAY=60
+# WA_AGENT_GLOBAL_DAILY_CAP=2000
+# how long WhatsApp messages are kept (12 months); older ones are deleted once a day
+# WA_RETENTION=8760h
+# the "Chat with our agent on WhatsApp" link on /, /ar and /support (digits with country code; empty: no link)
+RENOXIUM_AGENT_WHATSAPP=971507318075
 ```
 
 Find the account ID with `sudo -u renoxium sqlite3 /var/lib/renoxium/accounts.db "SELECT id, email FROM users"`.
@@ -545,17 +555,41 @@ seeded from `internal/platform/waseed/renoxium.md` (log: `whatsapp agent profile
 never overwrite them.
 
 Once a number is connected, its incoming messages go to the agent instead of `/operator/whatsapp`. The agent starts
-switched off; while it is off (or `ANTHROPIC_API_KEY` is missing) each customer still gets the daily automatic answer
-and the abuse address gets an email, as before. Until the owner screen exists, switch it on from the server:
+switched off. The account that owns the number manages it at `/account/whatsapp` (a "WhatsApp" link appears in its
+side menu): the conversations, "Take over" and its own answers, and under "Agent settings" the profile, the knowledge
+and the on/off switch per number. While Renoxium's own number has the agent off (or `ANTHROPIC_API_KEY` is missing)
+each customer still gets the daily automatic answer and the abuse address gets an email, as before; other accounts'
+numbers store the messages and send nothing.
 
-```bash
-sudo -u renoxium sqlite3 /var/lib/renoxium/platform.db "UPDATE wa_accounts SET agent_enabled = 1"
-```
+When a conversation needs its owner (the customer asked for a person, the agent could not answer, the daily limit,
+an undeliverable reply) the account's confirmed email gets "WhatsApp: ... needs you" with a link to the conversation,
+at most once an hour per conversation (tag `whatsapp_handover`).
+
+A customer who writes "stop" (or "berhenti", "توقف", ...) gets one confirmation and no more agent answers until they
+write "start"; the owner can block a contact and delete a contact's messages from the conversation page. A customer
+whose messages come back instantly or repeat the same text (another bot) is not answered for 24 hours and the
+conversation is flagged. Deleting a Renoxium account deletes all its WhatsApp data.
+
+The monitor emails the operators (at most every 6 hours per kind) when, over 15 minutes, 5 or more agent messages
+were not delivered (`whatsapp_send`), more than 20% of at least 10 agent replies fell back (`whatsapp_llm`), a job gave
+up or one has waited more than 5 minutes (`whatsapp_jobs`), the webhook had 3 storage errors or 10 bad signatures
+(`whatsapp_webhook`), or the agent used 80% of `WA_AGENT_GLOBAL_DAILY_CAP` today (`whatsapp_cost`). To check the
+model alert by hand: set `WA_AGENT_MODEL=invalid-model`, restart, send 10 messages from test phones, wait for the
+`whatsapp_llm` email, then restore the variable.
+
+Meta's warnings set a number's health (`wa_accounts.health`): a `phone_number_quality_update` with `FLAGGED` or
+`DOWNGRADE`, or an `account_update` restriction or violation, makes it `flagged`; a ban, deletion or offboarding
+makes it `restricted`; a send that Meta refuses with error 190, 10, 200, 131031 or 131042 makes it `broken`. A number
+that is not `ok` makes no model calls (flagged: the agent-off behaviour; restricted or broken: nothing is sent), the
+operators get a `whatsapp_health` alert and the owner an email. Flagging the number in `WHATSAPP_PHONE_NUMBER_ID`
+(which also sends sign-in codes) switches its agent off. Subscribe the Meta app to the `phone_number_quality_update`
+and `account_update` webhook fields. When solved, press "Mark as OK" on `/operator/whatsapp/account` and switch the
+agent on again.
 
 Each agent reply is audited in `wa_agent_runs` (model, tokens, latency, outcome). `WA_AGENT_DAILY_CAP` caps one
-account's agent replies per day (Dubai time); past it customers get the fallback text. To stop the agent, set
-`agent_enabled = 0`; to disconnect the number, remove `WHATSAPP_AGENT_TENANT`, delete the row
-(`DELETE FROM wa_accounts`) and restart: the number goes back to the operator inbox.
+account's agent replies per day (Dubai time); past it customers get the fallback text. To disconnect Renoxium's
+number, remove `WHATSAPP_AGENT_TENANT`, delete the row (`DELETE FROM wa_accounts`) and restart: the number goes back
+to the operator inbox.
 
 #### WhatsApp account page (optional)
 

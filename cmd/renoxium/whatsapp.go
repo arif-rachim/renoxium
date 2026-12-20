@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/arif-rachim/renoxium/internal/accounts"
+	"github.com/arif-rachim/renoxium/internal/email"
 	"github.com/arif-rachim/renoxium/internal/platform"
 	"github.com/arif-rachim/renoxium/internal/whatsapp"
 )
@@ -132,4 +134,20 @@ func buildVersion() string {
 		rev += "-modified"
 	}
 	return rev
+}
+
+// whatsAppOwnerNotify emails an account that one of its WhatsApp
+// conversations needs it. Accounts without a confirmed email get nothing.
+func whatsAppOwnerNotify(user func(id string) (accounts.User, error), mailer email.Sender) func(ctx context.Context, tenantID, subject, text string) {
+	return func(ctx context.Context, tenantID, subject, text string) {
+		u, err := user(tenantID)
+		if err != nil || u.Email == "" || !u.EmailConfirmed {
+			return
+		}
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 20*time.Second)
+		defer cancel()
+		if err := mailer.Send(ctx, email.Message{To: u.Email, Subject: subject, Text: text, Tag: "whatsapp_handover", FromName: "Renoxium"}); err != nil {
+			slog.Error("whatsapp owner email", "tenant", tenantID, "err", err)
+		}
+	}
 }

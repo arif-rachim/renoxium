@@ -1,0 +1,1 @@
+{"object":"whatsapp_business_account","entry":[{"id":"{{waba}}","time":{{now}},"changes":[{"field":"phone_number_quality_update","value":{"display_phone_number":"{{display}}","event":"FLAGGED","current_limit":"TIER_250","max_daily_conversations_per_business":"TIER_250"}}]}]}

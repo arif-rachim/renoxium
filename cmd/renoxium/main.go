@@ -197,13 +197,32 @@ func main() {
 	} else {
 		slog.Warn("ANTHROPIC_API_KEY is not set: the WhatsApp agent stores messages but does not answer")
 	}
-	if v := strings.TrimSpace(os.Getenv("WA_AGENT_DAILY_CAP")); v != "" {
-		n, err := strconv.Atoi(v)
-		if err != nil || n <= 0 {
-			slog.Error("WA_AGENT_DAILY_CAP must be a positive number", "value", v)
-			os.Exit(1)
+	for _, c := range []struct {
+		env string
+		to  *int
+	}{{"WA_AGENT_DAILY_CAP", &cfg.AgentDailyCap}, {"WA_AGENT_GLOBAL_DAILY_CAP", &cfg.AgentGlobalDailyCap},
+		{"WA_CONTACT_PER_HOUR", &cfg.ContactPerHour}, {"WA_CONTACT_PER_DAY", &cfg.ContactPerDay}} {
+		if v := strings.TrimSpace(os.Getenv(c.env)); v != "" {
+			n, err := strconv.Atoi(v)
+			if err != nil || n <= 0 {
+				slog.Error(c.env+" must be a positive number", "value", v)
+				os.Exit(1)
+			}
+			*c.to = n
 		}
-		cfg.AgentDailyCap = n
+	}
+	for _, d := range []struct {
+		env string
+		to  *time.Duration
+	}{{"WA_HUMAN_IDLE", &cfg.HumanIdle}, {"WA_RETENTION", &cfg.WhatsAppRetention}} {
+		if v := strings.TrimSpace(os.Getenv(d.env)); v != "" {
+			n, err := time.ParseDuration(v)
+			if err != nil || n <= 0 {
+				slog.Error(d.env+" must be a duration such as 12h", "value", v)
+				os.Exit(1)
+			}
+			*d.to = n
+		}
 	}
 	if *appsDomain == "localhost" {
 		cfg.PublicScheme, cfg.PublicPort = "http", port
@@ -232,6 +251,8 @@ func main() {
 		u, err := acc.User(id)
 		return err == nil && u.Verified
 	}
+	cfg.OwnerNotify = whatsAppOwnerNotify(acc.User, mailer)
+	cfg.WhatsAppSignInNumberID = strings.TrimSpace(os.Getenv("WHATSAPP_PHONE_NUMBER_ID"))
 	p, err := platform.New(cfg, pool)
 	if err != nil {
 		slog.Error("start platform", "err", err)
@@ -276,7 +297,7 @@ func main() {
 	slog.Info("WhatsApp incoming messages", "on", site.WhatsApp.AppSecret != "" && site.WhatsApp.VerifyToken != "")
 	site.Legal = web.Legal{Company: os.Getenv("RENOXIUM_LEGAL_NAME"), Address: os.Getenv("RENOXIUM_LEGAL_ADDRESS"),
 		Email: os.Getenv("RENOXIUM_LEGAL_EMAIL"), Reviewed: os.Getenv("RENOXIUM_LEGAL_REVIEWED") == "1",
-		WhatsApp: os.Getenv("RENOXIUM_WHATSAPP")}
+		WhatsApp: os.Getenv("RENOXIUM_WHATSAPP"), AgentWhatsApp: os.Getenv("RENOXIUM_AGENT_WHATSAPP")}
 	if social := strings.TrimSpace(os.Getenv("RENOXIUM_SOCIAL")); social != "" {
 		site.Legal.Social = strings.Split(social, ",")
 	}

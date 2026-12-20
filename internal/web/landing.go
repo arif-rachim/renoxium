@@ -20,6 +20,37 @@ type Legal struct {
 	Reviewed bool
 	WhatsApp string   // the company's WhatsApp number, e.g. +9715...; shown in the footer when set
 	Social   []string // the company's profile pages (LinkedIn, Instagram, ...); shown in the footer and as sameAs
+	// AgentWhatsApp is the number answered by Renoxium's AI agent, digits with
+	// the country code (RENOXIUM_AGENT_WHATSAPP). Empty: no "chat with our
+	// agent" button.
+	AgentWhatsApp string
+}
+
+// waText is a wa.me link's text parameter: spaces as %20, not +.
+func waText(text string) string { return strings.ReplaceAll(url.QueryEscape(text), "+", "%20") }
+
+// AgentLink opens a WhatsApp chat with Renoxium's agent, with a first
+// message typed in; "" when there is no agent number.
+func (l Legal) AgentLink() string {
+	return l.agentLink("Hi Renoxium, I'd like to know how it works")
+}
+
+// AgentLinkAR is AgentLink with the first message in Arabic.
+func (l Legal) AgentLinkAR() string {
+	return l.agentLink("مرحبا رينوكسيوم، أريد أن أعرف كيف يعمل")
+}
+
+func (l Legal) agentLink(text string) string {
+	var b strings.Builder
+	for _, r := range l.AgentWhatsApp {
+		if r >= '0' && r <= '9' {
+			b.WriteRune(r)
+		}
+	}
+	if b.Len() == 0 {
+		return ""
+	}
+	return "https://wa.me/" + b.String() + "?text=" + waText(text)
 }
 
 // WA is the WhatsApp number as digits, for a wa.me link.
@@ -249,6 +280,7 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <p class="how-it">For shops and service businesses in the UAE. Your own website takes orders, bookings and card payments, and Renoxium sends you a WhatsApp alert for every new order. You build it by telling ChatGPT or Claude what you sell.</p>
 <p class="paidfirst"><strong>You get paid first. Then we do.</strong> No monthly fee for a shop: {{.Fee}}% of card payments only. Change your site as often as you like, free.</p>
 <div class="cta"><a class="btn" href="/signup">Create your account</a><a class="btn line" href="/templates">Try a demo</a></div>
+{{with .Legal.AgentLink}}<p class="agentchat"><a href="{{.}}" rel="noopener">Chat with our agent on WhatsApp</a><small>Answered by an AI agent. A person can take over at any time.</small></p>{{end}}
 <p class="listed">Available in <a href="https://chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def" rel="noopener">ChatGPT</a> and <a href="https://claude.ai/plugins/id/plugin_01BvP1wSoYfn9pXnfV3svSzf" rel="noopener">Claude</a>: listed in both plugin directories.</p>
 <p class="listed tp">{{.Legal.Company}} is a Tech Provider for the WhatsApp Business Platform, with its business verified by Meta.</p>
 <ul class="local" aria-label="Made for the UAE"><li>Prices in AED</li><li>VAT invoices</li><li lang="ar" dir="rtl">العربية</li><li>Cash on delivery</li><li>Your own .ae address</li><li>WhatsApp alerts</li></ul>
@@ -326,6 +358,7 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 
 {{define "landing-css"}}<style>
 .listed.tp{margin-top:-6px}
+.agentchat{margin:16px 0 0;font-size:16px}.agentchat a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}.agentchat small{display:block;margin-top:4px;font-size:14px;color:var(--slate)}
 .soon{display:inline-block;margin:0 0 14px;font-size:13px;line-height:1;padding:6px 10px;border-radius:99px;border:1px solid var(--gold);color:var(--ink);background:color-mix(in srgb,var(--gold) 12%,transparent)}
 .wa-side{display:grid;gap:20px;min-width:0}.wa-side .chat{max-width:none}
 .tp-card p{margin:0}.tp-card .wa-cta{margin-top:16px}
@@ -646,6 +679,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <p class="how-it">للمتاجر وأنشطة الخدمات في الإمارات. موقعك الخاص يستقبل الطلبات والحجوزات ومدفوعات البطاقة، ويرسل لك Renoxium تنبيهاً على واتساب عن كل طلب جديد. وتبنيه بأن تخبر ChatGPT أو Claude بما تبيعه.</p>
 <p class="paidfirst"><strong>يدفع لك عميلك أولاً، ثم تدفع لنا.</strong> لا رسوم شهرية على المتجر: {{.Fee}}% من مدفوعات البطاقة فقط. عدّل موقعك كلما شئت، مجاناً.</p>
 <div class="cta"><a class="btn" href="/signup">أنشئ حسابك</a><a class="btn line" href="/templates">جرّب نسخة تجريبية</a></div>
+{{with .Legal.AgentLinkAR}}<p class="agentchat"><a href="{{.}}" rel="noopener">تحدث مع وكيلنا على واتساب</a><small>يرد عليك وكيل ذكاء اصطناعي، ويمكن لشخص أن يتولى المحادثة في أي وقت.</small></p>{{end}}
 <p class="listed">متوفر في <a href="https://chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def" rel="noopener">ChatGPT</a> و<a href="https://claude.ai/plugins/id/plugin_01BvP1wSoYfn9pXnfV3svSzf" rel="noopener">Claude</a>: مُدرج في دليل الإضافات لدى كليهما.</p>
 <p class="listed tp"><bdi>{{.Legal.Company}}</bdi> مزوّد تقني (Tech Provider) لمنصة WhatsApp Business، ونشاطها التجاري موثّق من Meta.</p>
 <ul class="local" aria-label="مصمم للإمارات"><li>الأسعار بالدرهم</li><li>فواتير ضريبية</li><li lang="en" dir="ltr">English</li><li>الدفع عند الاستلام</li><li>عنوانك الخاص <bdi dir="ltr">.ae</bdi></li><li>تنبيهات واتساب</li></ul>
@@ -869,8 +903,12 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <li>Payments: card payments are made on Stripe's pages. Renoxium never sees full card numbers; it receives the payment's status, amount and the buyer's name and email from Stripe.</li>
 <li>Technical data: request logs and error reports from stores, kept to run and secure the service and to help owners fix their stores.</li></ul>
 <h2>Why we use it</h2><p>To provide and secure the service, to send account and store emails (such as order confirmations and password resets), to process subscriptions for paid plans, and to meet legal obligations. We do not sell personal data and do not use it for advertising.</p>
-<h2>Who processes it for us</h2><p>Stripe (payments and subscriptions), Meta (WhatsApp sign-in codes and notices such as new-order alerts), Resend (email delivery), Cloudflare (network and security) and our hosting provider. Each processes data only to provide its service.</p>
+<h2>Who processes it for us</h2><p>Stripe (payments and subscriptions), Meta (WhatsApp sign-in codes and notices such as new-order alerts), Resend (email delivery), Cloudflare (network and security), Anthropic (the AI model that answers WhatsApp messages, see below) and our hosting provider. Each processes data only to provide its service.</p>
 <h2>AI assistants you connect</h2><p>When you connect an AI assistant (for example ChatGPT or Claude) to your Renoxium account, it uses Renoxium's tools for you. Renoxium sends the assistant what each tool returns, such as your apps' content and settings, their preview data and their logs, which can include details shoppers entered. The assistant's provider handles that data under its own privacy policy. Renoxium keeps the connection's access tokens and a record of which tools were called, without their contents, to run and secure the service. You can disconnect an assistant at any time under Connected assistants on the Account page; its access ends at once.</p>
+<h2>WhatsApp messages and our AI agent</h2><p>When you write to a Renoxium WhatsApp number, or to a business that connected its WhatsApp number to Renoxium, Renoxium receives your number, your WhatsApp profile name and your messages through Meta's WhatsApp Business Platform, and stores them to answer you and to show the conversation to the business.</p>
+<p>An AI agent may answer you. To do that, Renoxium sends your message, the recent messages of the same conversation and the business's own information (such as its prices and opening hours) to an AI model provider, Anthropic, which processes them to write the answer under its own terms. Renoxium does not use your messages for advertising. Photos, voice notes, documents and locations are not processed by the agent.</p>
+<p>A person from the business can read the conversation and take over from the agent at any time. Write "stop" and the agent will not message you again; a person can still answer you.</p>
+<p>Messages are kept while the business's account is active and for at most 12 months. To have them deleted, ask the business, or for Renoxium's own number write to <a href="mailto:developer@renoxium.com">developer@renoxium.com</a>.</p>
 <h2>Store owners are responsible for their stores</h2><p>For data collected by a store, the store owner decides what is collected and why, and Renoxium processes it on the owner's behalf. Shoppers should contact the store first about their orders and data.</p>
 <h2>How long we keep it</h2><p>As long as an account or store exists. A store's log keeps its most recent 5,000 entries. Store owners can delete stores and their account at any time; backups that contain deleted data are overwritten within 14 days.</p>
 <h2>Your choices and rights</h2><p>Store owners can download all data of their stores and delete their account from the Account page. Anyone can ask us to access, correct or delete their personal data{{with .Legal.Email}} by writing to <a href="mailto:{{.}}">{{.}}</a>{{end}}. How to delete your data is on <a href="/data-deletion">Data deletion</a>. Renoxium uses only the cookies needed to keep you signed in and to protect forms.</p>
@@ -892,6 +930,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 {{define "support"}}{{template "lhead" "Support | Renoxium"}}{{template "legaltop" .}}
 <h1>Support</h1><p class="meta">Help with your Renoxium account, your apps and the Renoxium connector in ChatGPT and Claude.</p>
 <h2>Contact us</h2><p>{{with .Legal.Email}}Write to <a href="mailto:{{.}}">{{.}}</a>{{else}}Sign in and write to us from your account{{end}} with your account email and, if it is about an app, its address. We answer within two working days (UAE time), in English or Arabic.</p>
+{{with .Legal.AgentLink}}<p><a href="{{.}}" rel="noopener">Chat with our agent on WhatsApp</a>. Answered by an AI agent. A person can take over at any time.</p>{{end}}
 <h2>Connect Renoxium to your AI assistant</h2><p>Install Renoxium from the plugin directory in ChatGPT or Claude, or add it as a custom connector with this address. Then sign in with your Renoxium account when asked:</p>
 <p><code>{{.MCP}}</code></p><p>Step-by-step instructions for each assistant are on <a href="/connect">Connect</a>.</p>
 <h2>Common questions</h2>

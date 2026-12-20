@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
 
@@ -104,8 +105,17 @@ func (p *Platform) sendParts(ctx context.Context, tenantID string, conversationI
 			p.db.Exec(`UPDATE wa_messages SET error = ? WHERE id = ?`, clipBytes(msg, 1000), r.id)
 			return ids, errors.New(msg)
 		}
+		if isWindowError(sendErr) {
+			p.db.Exec(`UPDATE wa_messages SET status = 'blocked', error = ? WHERE id = ?`, clipBytes(msg, 1000), r.id)
+			return ids, fmt.Errorf("%w (%s)", ErrWindowClosed, msg)
+		}
 		p.db.Exec(`UPDATE wa_messages SET status = 'failed', error = ? WHERE id = ?`, clipBytes(msg, 1000), r.id)
-		p.flagForOwner(tenantID, conversationID)
+		if reason, broken := isBrokenError(sendErr); broken {
+			if err := p.SetWhatsAppAccountHealth(acc.PhoneNumberID, HealthBroken, reason); err != nil {
+				slog.Error("whatsapp account health", "err", err)
+			}
+		}
+		p.flagForOwner(tenantID, conversationID, reasonUndeliver)
 		return ids, fmt.Errorf("%w: %s", ErrPermanent, msg)
 	}
 	return ids, nil
@@ -128,14 +138,29 @@ func (p *Platform) prepareOutbound(tenantID string, conversationID int64, author
 	defer tx.Rollback()
 	var out []preparedRow
 	checked := check == nil
+	// WhatsApp allows free-form messages only within 24 hours of the
+	// customer's last message; later ones are stored as blocked, unsent.
+	var lastInbound int64
+	if err := tx.QueryRow(`SELECT last_inbound_at FROM wa_conversations WHERE tenant_id = ? AND id = ?`, tenantID, conversationID).Scan(&lastInbound); err != nil {
+		return nil, err
+	}
+	open := windowOpen(lastInbound)
+	const closedText = "not sent: more than 24 hours since the customer's last message"
 	for _, it := range items {
 		var r preparedRow
 		var status, body, errText string
 		err := tx.QueryRow(`SELECT id, status, body, error FROM wa_messages WHERE send_key = ? AND tenant_id = ? AND conversation_id = ?`,
 			it.Key, tenantID, conversationID).Scan(&r.id, &status, &body, &errText)
 		switch {
+		case err == nil && status == "pending" && !open:
+			if _, err := tx.Exec(`UPDATE wa_messages SET status = 'blocked', error = ? WHERE id = ?`, closedText, r.id); err != nil {
+				return nil, err
+			}
+			r.err = ErrWindowClosed
 		case err == nil && status == "pending":
 			r.body = body // an earlier try did not finish: send the stored text
+		case err == nil && status == "blocked":
+			r.err = ErrWindowClosed
 		case err == nil && status == "failed":
 			r.err = fmt.Errorf("%w: %s", ErrPermanent, errText)
 		case err == nil:
@@ -153,13 +178,21 @@ func (p *Platform) prepareOutbound(tenantID string, conversationID int64, author
 				}
 				checked = true
 			}
-			res, err := tx.Exec(`INSERT INTO wa_messages (tenant_id, conversation_id, direction, kind, body, status, author, send_key, at)
-				VALUES (?, ?, 'out', 'text', ?, 'pending', ?, ?, ?)`, tenantID, conversationID, it.Text, author, it.Key, time.Now().Unix())
+			status, errText := "pending", ""
+			if !open {
+				status, errText = "blocked", closedText
+			}
+			res, err := tx.Exec(`INSERT INTO wa_messages (tenant_id, conversation_id, direction, kind, body, status, author, send_key, error, at)
+				VALUES (?, ?, 'out', 'text', ?, ?, ?, ?, ?, ?)`, tenantID, conversationID, it.Text, status, author, it.Key, errText, time.Now().Unix())
 			if err != nil {
 				return nil, err
 			}
 			r.id, _ = res.LastInsertId()
-			r.body = it.Text
+			if open {
+				r.body = it.Text
+			} else {
+				r.err = ErrWindowClosed
+			}
 		}
 		out = append(out, r)
 	}
