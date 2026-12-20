@@ -212,7 +212,8 @@ func (p *Platform) ApplyWhatsAppQuality(q whatsapp.QualityUpdate) (bool, error) 
 
 // ApplyWhatsAppAccountUpdate records an account update for every number
 // of that WhatsApp Business Account: restrictions and violations flag them;
-// a ban, deletion or offboarding restricts them.
+// a ban, deletion or offboarding restricts them; PARTNER_REMOVED (the
+// merchant disconnected Renoxium) removes them.
 func (p *Platform) ApplyWhatsAppAccountUpdate(u whatsapp.AccountUpdate) error {
 	var health string
 	switch u.Event {
@@ -225,6 +226,11 @@ func (p *Platform) ApplyWhatsAppAccountUpdate(u whatsapp.AccountUpdate) error {
 		health = HealthRestricted
 	case "ACCOUNT_DELETED", "ACCOUNT_OFFBOARDED":
 		health = HealthRestricted
+	case "PARTNER_REMOVED":
+		if u.WABAID == "" {
+			return nil
+		}
+		return p.applyPartnerRemoved(u.WABAID)
 	default:
 		return nil
 	}

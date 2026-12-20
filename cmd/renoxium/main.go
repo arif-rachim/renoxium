@@ -61,6 +61,8 @@ func main() {
 			"       renoxium [flags] apply DEFINITION.json   check a changed definition and make it live\n"+
 			"       renoxium [flags] rollback [VERSION]      make an earlier version live again\n"+
 			"       renoxium [flags] admin-password EMAIL    give the admin account a new password\n"+
+			"       renoxium wa-replay [-url URL] FIXTURE.json  post a signed WhatsApp webhook fixture to a server\n"+
+			"       renoxium [flags] wa-eval -tenant ID      run the WhatsApp agent's answer checks against the real model\n"+
 			"       renoxium licence-key                     make a key pair for signing exports' licences\n\nflags:\n")
 		flag.PrintDefaults()
 	}
@@ -69,6 +71,8 @@ func main() {
 		switch args[0] {
 		case "whatsapp-test":
 			os.Exit(whatsappTest(args[1:]))
+		case "wa-replay":
+			os.Exit(waReplayCommand(args[1:], os.Stdout))
 		case "shot-helper":
 			os.Exit(shotHelper(args[1:]))
 		case "version":
@@ -86,6 +90,8 @@ func main() {
 			os.Exit(rollbackCommand(*dataDir, *appsDomain, args[1:]))
 		case "admin-password":
 			os.Exit(adminPasswordCommand(*dataDir, args[1:]))
+		case "wa-eval":
+			os.Exit(waEvalCommand(*dataDir, args[1:], os.Stdout, anthropicModel))
 		case "licence-key":
 			os.Exit(licenceKeyCommand())
 		}
@@ -253,6 +259,7 @@ func main() {
 	}
 	cfg.OwnerNotify = whatsAppOwnerNotify(acc.User, mailer)
 	cfg.WhatsAppSignInNumberID = strings.TrimSpace(os.Getenv("WHATSAPP_PHONE_NUMBER_ID"))
+	cfg.WhatsAppOnboarding = whatsAppOnboardingFromEnv()
 	p, err := platform.New(cfg, pool)
 	if err != nil {
 		slog.Error("start platform", "err", err)
@@ -279,6 +286,9 @@ func main() {
 	site.StripeWebhookSecret = os.Getenv("STRIPE_WEBHOOK_SECRET")
 	site.WhatsApp = web.WhatsAppInbox{VerifyToken: os.Getenv("WHATSAPP_VERIFY_TOKEN"), AppSecret: os.Getenv("WHATSAPP_APP_SECRET"),
 		AutoReply: os.Getenv("WHATSAPP_AUTO_REPLY")}
+	if cfg.WhatsAppOnboarding != nil {
+		site.WhatsApp.SignupAppID, site.WhatsApp.SignupConfigID = cfg.WhatsAppOnboarding.AppID, strings.TrimSpace(os.Getenv("WHATSAPP_ES_CONFIG_ID"))
+	}
 	if wa := whatsappFromEnv(); wa != nil {
 		site.WhatsApp.Replier, site.WhatsApp.PhoneNumberID = wa, wa.PhoneNumberID
 		site.WhatsApp.Account, site.WhatsApp.AppID = wa, os.Getenv("WHATSAPP_APP_ID")

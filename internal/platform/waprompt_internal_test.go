@@ -20,7 +20,7 @@ func TestBuildAgentRequest(t *testing.T) {
 		}
 		history = append(history, WAMessage{TenantID: "u1", ConversationID: 7, Author: author, Body: fmt.Sprintf("m%d", i), Status: "sent", At: at})
 	}
-	req := buildAgentRequest(profile, knowledge, history)
+	req := buildAgentRequest(profile, knowledge, history, nil, "")
 	rules, prof := strings.Index(req.System, "Answer only from"), strings.Index(req.System, "<business_profile>")
 	k1, k2 := strings.Index(req.System, "### Opening hours\n9 to 6"), strings.Index(req.System, "### Delivery")
 	if rules < 0 || !(rules < prof && prof < k1 && k1 < k2) {
@@ -44,13 +44,13 @@ func TestBuildAgentRequest(t *testing.T) {
 		{Author: "customer", Body: "Hi"}, {Author: "customer", Body: "Are you open?"},
 		{Author: "agent", Body: "lost", Status: "failed"}, {Author: "agent", Body: "refused", Status: "blocked"},
 		{Author: "owner", Body: "Yes, until 6.", Status: "sent"},
-	})
+	}, nil, "")
 	if len(req.Messages) != 2 || req.Messages[0].Text != "Hi\nAre you open?" || req.Messages[1].Text != "[Reply from the business team] Yes, until 6." {
 		t.Fatalf("messages: %+v", req.Messages)
 	}
 
 	// Nothing identifies the tenant, the number or a token.
-	raw, _ := json.Marshal(buildAgentRequest(profile, knowledge, []WAMessage{{TenantID: "u1", Author: "customer", Body: "hello", WAMessageID: "wamid.123"}}))
+	raw, _ := json.Marshal(buildAgentRequest(profile, knowledge, []WAMessage{{TenantID: "u1", Author: "customer", Body: "hello", WAMessageID: "wamid.123"}}, nil, ""))
 	for _, secret := range []string{`"u1"`, "u1", "123", "wamid"} {
 		if strings.Contains(string(raw), secret) {
 			t.Fatalf("request contains %q: %s", secret, raw)

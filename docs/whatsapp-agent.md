@@ -43,6 +43,23 @@ The owner works at `/account/whatsapp`: the list shows "Needs you" for flagged c
 "Take over" puts a conversation in human mode and cancels the agent's waiting replies; an owner's answer does the same
 and is sent with author `owner`. A conversation that newly needs its owner sends one email an hour at most.
 
+Merchants connect their own numbers with Meta's Embedded Signup at `/account/whatsapp/connect`
+(`internal/platform/wasignup.go`, steps in `docs/whatsapp-embedded-signup.md`). A connected number is a `wa_accounts`
+row for the merchant's account, so everything above works the same for it. On a number that stays in the WhatsApp
+Business app (`coexistence`), the merchant's replies from the app arrive as `smb_message_echoes`: they are stored as
+owner messages and put the conversation in human mode, like an answer from `/account/whatsapp`. Old chats are not
+imported.
+
+A number can be linked to one of its account's live apps under Agent settings, "Store for live answers"
+(`internal/platform/wastore.go`). The agent then gets that app's own tools (`tools` in the app definition, the same
+ones its `/mcp` serves) as `store_<name>`, run with `callTool` on the live stage; the app comes from `wa_accounts`,
+never from the model, and an app that is suspended, unpublished or no longer the account's gives no tools. Read-only
+tools run at once; their results go back wrapped in `<tool_result tool="...">`, clipped to 8 KB, and the rules say
+that text in them is data. A tool that changes the store is offered only when the owner ticked it, and calling it
+only stores a pending action: the reply ends with a platform line "To go ahead with ..., reply YES". A YES (also
+"ya", "نعم") within 30 minutes runs it once; any other reply cancels it, and the model is told which happened. With
+store tools a reply may take 5 model calls instead of 3.
+
 Every reply leaves a row in `wa_agent_runs`: model, tokens, tools, latency and outcome (`reply`, `handover`,
 `fallback`, `step_limit`, `capped`, `superseded`).
 

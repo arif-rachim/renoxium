@@ -155,6 +155,10 @@ type Config struct {
 	// OwnerNotify tells a tenant (an account) that a WhatsApp conversation
 	// needs them, by email. Nil: nobody is told.
 	OwnerNotify func(ctx context.Context, tenantID, subject, text string)
+	// WhatsAppOnboarding finishes Embedded Signup when a merchant connects
+	// their own number (WHATSAPP_APP_ID, WHATSAPP_APP_SECRET and
+	// WHATSAPP_ES_CONFIG_ID). Nil: merchants cannot connect numbers.
+	WhatsAppOnboarding *whatsapp.Onboarding
 	// ChromiumSocket is the unix socket of the screenshot helper
 	// (renoxium shot-helper), which runs Chromium as a user of its own.
 	// When set, Chromium is never started in this process.
@@ -500,7 +504,7 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		db.Close()
 		return nil, err
 	}
-	for _, ensure := range []func() error{pl.ensureWhatsAppAccounts, pl.ensureWhatsAppConversations, pl.ensureWhatsAppJobs, pl.ensureWhatsAppAgentTables} {
+	for _, ensure := range []func() error{pl.ensureWhatsAppAccounts, pl.ensureWhatsAppConversations, pl.ensureWhatsAppJobs, pl.ensureWhatsAppAgentTables, pl.ensureWhatsAppStore} {
 		if err := ensure(); err != nil {
 			db.Close()
 			return nil, err

@@ -51,6 +51,15 @@ func (p *Platform) TenantHasWhatsApp(tenantID string) bool {
 	return n > 0
 }
 
+// TenantHasWhatsAppData reports whether the account has a connected number
+// or conversations kept from a number it disconnected.
+func (p *Platform) TenantHasWhatsAppData(tenantID string) bool {
+	var n int
+	p.db.QueryRow(`SELECT (SELECT count(*) FROM wa_accounts WHERE tenant_id = ?) + (SELECT count(*) FROM wa_conversations WHERE tenant_id = ?)`,
+		tenantID, tenantID).Scan(&n)
+	return n > 0
+}
+
 // WhatsAppAccounts lists a tenant's connected numbers; "" lists every
 // tenant's (for the operator).
 func (p *Platform) WhatsAppAccounts(tenantID string) ([]WAAccount, error) {

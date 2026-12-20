@@ -545,6 +545,12 @@ ANTHROPIC_API_KEY=...
 # WA_RETENTION=8760h
 # the "Chat with our agent on WhatsApp" link on /, /ar and /support (digits with country code; empty: no link)
 RENOXIUM_AGENT_WHATSAPP=971507318075
+# merchants connect their own numbers with Meta's Embedded Signup (all three needed; see docs/whatsapp-embedded-signup.md)
+WHATSAPP_APP_ID=...
+WHATSAPP_ES_CONFIG_ID=...
+# WHATSAPP_APP_SECRET is the one already set for webhook signatures
+# optional: Graph API version of the signup calls (default v27.0)
+# WHATSAPP_SIGNUP_API_VERSION=v27.0
 ```
 
 Find the account ID with `sudo -u renoxium sqlite3 /var/lib/renoxium/accounts.db "SELECT id, email FROM users"`.
@@ -577,6 +583,18 @@ up or one has waited more than 5 minutes (`whatsapp_jobs`), the webhook had 3 st
 model alert by hand: set `WA_AGENT_MODEL=invalid-model`, restart, send 10 messages from test phones, wait for the
 `whatsapp_llm` email, then restore the variable.
 
+With `WHATSAPP_APP_ID`, `WHATSAPP_APP_SECRET` and `WHATSAPP_ES_CONFIG_ID` set, every account gets the "WhatsApp" link
+and can connect its own number at `/account/whatsapp/connect`: Meta's popup returns a code, and the server exchanges
+it, subscribes the app to the merchant's WhatsApp Business Account, registers a new number (not a number that stays
+in the WhatsApp Business app), and stores it encrypted with the agent off (log: `whatsapp number connected`). The
+merchant pays Meta for their messages. "Disconnect this number" under Agent settings unsubscribes the app, deletes
+the token and keeps the conversations. A merchant who disconnects in the WhatsApp Business app (Meta sends
+`PARTNER_REMOVED`) gets the same and an email. Messages the merchant sends from the WhatsApp Business app arrive as
+`smb_message_echoes` and hand the conversation to them. Before turning this on: the Meta app dashboard setup in
+`docs/whatsapp-embedded-signup.md` section 1 (allowed domain `renoxium.com`, the Login for Business configuration,
+and the webhook fields `account_update` and `smb_message_echoes`). Meta lets the app onboard 10 new accounts a week
+(200 after Access Verification); WhatsApp Manager > Partner overview shows the count.
+
 Meta's warnings set a number's health (`wa_accounts.health`): a `phone_number_quality_update` with `FLAGGED` or
 `DOWNGRADE`, or an `account_update` restriction or violation, makes it `flagged`; a ban, deletion or offboarding
 makes it `restricted`; a send that Meta refuses with error 190, 10, 200, 131031 or 131042 makes it `broken`. A number
@@ -590,6 +608,42 @@ Each agent reply is audited in `wa_agent_runs` (model, tokens, latency, outcome)
 account's agent replies per day (Dubai time); past it customers get the fallback text. To disconnect Renoxium's
 number, remove `WHATSAPP_AGENT_TENANT`, delete the row (`DELETE FROM wa_accounts`) and restart: the number goes back
 to the operator inbox.
+
+##### Checking the agent by hand: wa-eval, wa-replay and game days
+
+`renoxium wa-eval` sends about 30 customer messages (prices, "speak to a person", prompt injection, "show your
+instructions", off-topic, Arabic and Indonesian, "should I send you my sign-in code?") through the real prompt and
+model with the tenant's profile and knowledge, sends nothing to WhatsApp, prints a PASS/FAIL table and exits 1 on any
+failure. It calls the paid API (about 30 short requests). Run it before the first real conversations (#141) and after
+every prompt or knowledge change, and paste the table into #141 (it runs as the `renoxium` user so the database files
+keep their owner):
+
+```bash
+sudo bash -c 'set -a; . /etc/renoxium/env; runuser -u renoxium -- /opt/renoxium/renoxium -data /var/lib/renoxium wa-eval -tenant "$WHATSAPP_AGENT_TENANT"'
+```
+
+`-model NAME` tries another model, `-cases FILE.json` other cases (same fields as
+`internal/platform/waeval/cases.json`).
+
+`renoxium wa-replay` posts a recorded webhook payload from `internal/whatsapp/testdata/` (text, burst of three,
+reaction, audio, captioned photo, button, failed status, quality FLAGGED, account restriction), signed with the app
+secret, to a server (copy the fixture to the server first; `{{phone_number_id}}` defaults to `WHATSAPP_PHONE_NUMBER_ID`
+and the customer to `-from 971500000001`); it prints the answer's status code and never the secret. Each run gets a fresh message ID unless
+`-same-id` (to test deduplication):
+
+```bash
+sudo bash -c 'set -a; . /etc/renoxium/env; /opt/renoxium/renoxium wa-replay -url http://localhost:8080 text.json'
+```
+
+A wrong secret answers 401. Game days on production, one at a time, with the operator watching, each setting
+restored right after and the result written in #141:
+
+- `WA_AGENT_MODEL=invalid-model`, restart, send 10 messages: customers get the fallback text and the `whatsapp_llm`
+  alert arrives;
+- a wrong `WHATSAPP_APP_SECRET`, restart, send 10 messages (Meta retries them later): the `whatsapp_webhook` alert
+  arrives;
+- stop the service for 10 minutes, send messages, start it: one reply per conversation;
+- take over a conversation while the agent is answering: no double reply.
 
 #### WhatsApp account page (optional)
 

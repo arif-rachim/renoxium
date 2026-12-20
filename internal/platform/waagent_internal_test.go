@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/arif-rachim/renoxium/internal/llm"
+	"github.com/arif-rachim/renoxium/internal/sandbox"
 	"github.com/arif-rachim/renoxium/internal/whatsapp"
 )
 
@@ -50,7 +51,7 @@ func newAgentTest(t *testing.T, model llm.Model, cfg func(*Config)) *agentTest {
 	if cfg != nil {
 		cfg(&c)
 	}
-	p, err := New(c, nil)
+	p, err := New(c, sandbox.NewGoja()) // scripts run for the store tools tests
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -423,5 +424,18 @@ func TestWhatsAppAccountNumberTaken(t *testing.T) {
 	}
 	if tok, _ := p.WhatsAppAccountToken("u1", "111"); tok != "t1" {
 		t.Fatalf("token changed: %q", tok)
+	}
+}
+
+// One overloaded answer, then a reply: the retry inside the run answers.
+func TestWhatsAppAgentRetryOnce(t *testing.T) {
+	stub := &llm.Stub{Errs: []error{&llm.APIError{Status: 529, Err: errors.New("overloaded")}},
+		Replies: []llm.Response{{Text: "Second try works.", StopReason: "end_turn"}}}
+	a := newAgentTest(t, stub, nil)
+	a.run()
+	a.write("hello")
+	a.idle()
+	if got := a.texts(); fmt.Sprint(got) != "[Second try works.]" || len(stub.Calls()) != 2 {
+		t.Fatalf("sent %q after %d calls", got, len(stub.Calls()))
 	}
 }

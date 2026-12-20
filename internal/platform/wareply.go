@@ -296,6 +296,7 @@ type agentTurn struct {
 	run        AgentRun
 	tools      []string
 	handedOver bool
+	confirm    string // the line asking the customer to confirm a store action
 }
 
 func (t *agentTurn) record(outcome, errText string) {
@@ -373,15 +374,31 @@ func (p *Platform) runAgent(ctx context.Context, j WhatsAppJob, messageID int64,
 	if err != nil {
 		return err
 	}
-	req := buildAgentRequest(profile, knowledge, history)
-	if n := len(req.Messages); n == 0 || req.Messages[n-1].Role != "user" {
+	if n := len(agentHistory(history)); n == 0 || agentHistory(history)[n-1].Role != "user" {
 		return nil // nothing from the customer left to answer
+	}
+	accountID, err := p.conversationAccount(j.TenantID, j.ConversationID)
+	if err != nil {
+		return err
+	}
+	store, storeTools := p.agentStoreTools(j.TenantID, accountID)
+	var lastCustomer string
+	for _, m := range history {
+		if m.Direction == "in" {
+			lastCustomer = m.Body
+		}
+	}
+	note := p.takePendingAction(ctx, j.TenantID, j.ConversationID, accountID, lastCustomer, t)
+	req := buildAgentRequest(profile, knowledge, history, storeTools, note)
+	maxSteps := AgentMaxSteps
+	if store != nil {
+		maxSteps = AgentMaxStepsStore
 	}
 
 	outcome, text := "reply", ""
 	for step := 0; ; step++ {
-		if step == AgentMaxSteps {
-			return t.fallback("step_limit", fmt.Sprintf("no final answer after %d model calls", AgentMaxSteps))
+		if step == maxSteps {
+			return t.fallback("step_limit", fmt.Sprintf("no final answer after %d model calls", maxSteps))
 		}
 		resp, err := p.completeWithRetry(ctx, req)
 		if err != nil {
@@ -402,7 +419,12 @@ func (p *Platform) runAgent(ctx context.Context, j WhatsAppJob, messageID int64,
 		var results []llm.ToolResult
 		for _, call := range resp.ToolCalls {
 			t.tools = append(t.tools, call.Name)
-			res := p.runAgentTool(j.TenantID, j.ConversationID, call)
+			var res llm.ToolResult
+			if store != nil && strings.HasPrefix(call.Name, storeToolPrefix) {
+				res = p.runStoreTool(ctx, store, j.TenantID, j.ConversationID, call, t)
+			} else {
+				res = p.runAgentTool(j.TenantID, j.ConversationID, call)
+			}
 			if call.Name == handoverTool.Name && !res.IsError {
 				outcome, t.handedOver = "handover", true
 			}
@@ -411,6 +433,9 @@ func (p *Platform) runAgent(ctx context.Context, j WhatsAppJob, messageID int64,
 		req.Messages = append(req.Messages, llm.Message{Role: "user", ToolResults: results})
 	}
 
+	if t.confirm != "" {
+		text += "\n\n" + t.confirm
+	}
 	var items []outItem
 	for i, part := range splitReply(text, whatsapp.TextMax) {
 		items = append(items, outItem{Key: jobKey(j, fmt.Sprint(i+1)), Text: part})
