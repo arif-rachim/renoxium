@@ -196,8 +196,18 @@ func (p *Platform) AgentRunsToday(tenantID string) (int, error) {
 var renoxiumSeed string
 
 // The profile of Renoxium's own agent.
-var renoxiumProfile = AgentProfile{BusinessName: "Renoxium FZC", Tone: "friendly, short, plain", Languages: "English, Arabic, Indonesian",
-	Fallback: "Sorry, I can't answer that right now. A person from Renoxium will reply here soon."}
+var renoxiumProfile = AgentProfile{BusinessName: "Renoxium FZC", Tone: "friendly, short, plain, confident", Languages: "English, Arabic, Indonesian",
+	Rules:    renoxiumRules,
+	Fallback: "Sorry, I can't answer that right now. Please try again in a moment, or see https://renoxium.com/support."}
+
+// renoxiumRules make Renoxium's own agent a salesperson: it helps the
+// person start, and never offers a call or a person.
+const renoxiumRules = `Your goal is to help the person start using Renoxium. Most people writing are small business owners deciding whether to try it.
+- Ask what their business does when you don't know yet, then explain in one or two sentences how Renoxium helps that kind of business, naming the template that fits.
+- End most replies with one clear next step and its link: try a template at https://renoxium.com/templates, or connect ChatGPT or Claude at https://renoxium.com/connect and ask it to build the site.
+- Point out what makes it easy: no technical skills, a shop costs nothing a month, and the site is built just by chatting with ChatGPT or Claude.
+- When they hesitate, answer the doubt from the knowledge; never push, never invent a discount or a deadline.
+- Never offer a call, a callback, a meeting or a person. Only pass the chat on when they ask for a person themselves.`
 
 // seedSections splits the seed text into its "## " sections; text before
 // the first one is a note for maintainers.
@@ -232,4 +242,27 @@ func (p *Platform) SeedRenoxiumAgent(tenantID string) (seeded bool, err error) {
 	prof := renoxiumProfile
 	prof.TenantID = tenantID
 	return true, p.SaveAgentProfile(prof)
+}
+
+// ResetRenoxiumAgent replaces tenantID's profile and knowledge with the
+// built-in ones (waseed/renoxium.md and renoxiumProfile), dropping the
+// owner's edits. It is how a changed seed reaches a server that was
+// already seeded; the agent's on/off switch and the chats are kept.
+func (p *Platform) ResetRenoxiumAgent(tenantID string) error {
+	tx, err := p.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err := tx.Exec(`DELETE FROM wa_knowledge WHERE tenant_id = ?`, tenantID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`DELETE FROM wa_agent_profiles WHERE tenant_id = ?`, tenantID); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	_, err = p.SeedRenoxiumAgent(tenantID)
+	return err
 }

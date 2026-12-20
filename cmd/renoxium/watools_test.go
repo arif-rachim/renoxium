@@ -75,3 +75,41 @@ func TestWaEval(t *testing.T) {
 		t.Fatalf("%d model calls; first system prompt lacks the knowledge", len(calls))
 	}
 }
+
+func TestWaReseed(t *testing.T) {
+	dir := t.TempDir()
+	p, err := platform.New(platform.Config{DataDir: dir}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := p.SaveAgentProfile(platform.AgentProfile{TenantID: "tenant-zero", BusinessName: "Old", Fallback: "A person will call you back."}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.SaveKnowledge("tenant-zero", platform.KnowledgeEntry{Title: "Old", Body: "We call you back."}); err != nil {
+		t.Fatal(err)
+	}
+	p.Close()
+	var out bytes.Buffer
+	if code := waReseedCommand(dir, nil, &out); code != 2 {
+		t.Fatalf("no tenant: %d %s", code, out.String())
+	}
+	out.Reset()
+	if code := waReseedCommand(dir, []string{"-tenant", "tenant-zero"}, &out); code != 0 || !strings.Contains(out.String(), "knowledge entries") {
+		t.Fatalf("reseed: %d %s", code, out.String())
+	}
+	p, err = platform.New(platform.Config{DataDir: dir}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	prof, err := p.AgentProfile("tenant-zero")
+	if err != nil || prof.BusinessName != "Renoxium FZC" || strings.Contains(prof.Fallback, "call") {
+		t.Fatalf("profile: %+v %v", prof, err)
+	}
+	k, _ := p.Knowledge("tenant-zero")
+	for _, e := range k {
+		if e.Title == "Old" {
+			t.Fatal("old knowledge kept")
+		}
+	}
+}

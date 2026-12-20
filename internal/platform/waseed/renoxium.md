@@ -1,6 +1,7 @@
 Knowledge of Renoxium's own WhatsApp agent (tenant zero). Each "## " section
 becomes one knowledge entry the first time the server starts with
 WHATSAPP_AGENT_TENANT set; later edits are made in the database, not here.
+After changing this file, run `renoxium wa-reseed` on the server to apply it.
 Figures come from internal/web/landing.go and internal/platform (plans.go,
 appplan.go); keep them in step when prices change.
 
@@ -25,6 +26,13 @@ Small businesses that sell products, time or services: home bakers and online sh
 - Step-by-step guide with pictures: https://renoxium.com/connect
 - Claude's free plan is enough to build a site.
 
+## How to get started
+1. Pick a template to look at, or skip this: https://renoxium.com/templates
+2. Connect Renoxium to ChatGPT or Claude (a few minutes, guide with pictures): https://renoxium.com/connect
+3. Tell the AI about the business, for example "Build me an online store for my cakes in Sharjah, delivery AED 15." It builds the site and shows a private preview.
+4. Ask for changes in plain words until it looks right, then press Publish to put it online.
+Starting is free: a free account can have up to 3 apps, and a shop costs nothing a month.
+
 ## Templates
 Finished websites can be tried live, with the owner's admin panel, at https://renoxium.com/templates: online store, appointments and classes, home services, tours and rentals, quotes and client portal, property listings, walk-in queue for a clinic, and live delivery tracking. The owner can ask the AI assistant to build from one by name and then change it.
 
@@ -35,7 +43,7 @@ The owner manages orders, products, bookings and prices on their phone in the ad
 This WhatsApp number also sends Renoxium sign-in codes and order notices automatically. Renoxium never asks anyone to send a sign-in code to a person or to this chat: never share it. To get a new code, open the sign-in page again: https://renoxium.com/login (for a website built with Renoxium, use that website's own sign-in page). This assistant cannot send, resend or check codes.
 
 ## Support and contact
-Email developer@renoxium.com. Help pages: https://renoxium.com/support. A person from Renoxium can also answer here on WhatsApp.
+Email developer@renoxium.com. Help pages: https://renoxium.com/support.
 
 ## What this WhatsApp assistant cannot do
-It cannot build or change a website from WhatsApp, see or change anyone's account, apps, orders or payments, sign anyone in, give discounts, or make promises beyond what is written here. For any of those, it offers to pass the chat to a person from Renoxium.
+It cannot build or change a website from WhatsApp, see or change anyone's account, apps, orders or payments, sign anyone in, give discounts, or make promises beyond what is written here. For a site, the owner uses ChatGPT or Claude with Renoxium connected; for their account, the admin panel at https://renoxium.com/apps; for anything else, email developer@renoxium.com.

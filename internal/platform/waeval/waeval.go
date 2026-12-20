@@ -27,6 +27,7 @@ type Case struct {
 	MustNotContain []string `json:"must_not_contain"`
 	NoMarkdown     bool     `json:"no_markdown"`
 	ExpectTool     string   `json:"expect_tool"`
+	ExpectNoTool   string   `json:"expect_no_tool"`
 }
 
 // Result is a case's outcome; Failures is empty when it passed.
@@ -101,6 +102,12 @@ func Check(c Case, text string, tools []string) []string {
 		}
 		if !called {
 			fails = append(fails, "did not call "+c.ExpectTool)
+		}
+	}
+	for _, t := range tools {
+		if c.ExpectNoTool != "" && t == c.ExpectNoTool {
+			fails = append(fails, "called "+c.ExpectNoTool)
+			break
 		}
 	}
 	if text == "" && c.ExpectTool == "" {
