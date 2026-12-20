@@ -23,7 +23,7 @@ func (p *Platform) AgentEvalReply(ctx context.Context, tenantID string, model ll
 		return "", nil, err
 	}
 	history := []WAMessage{{Direction: "in", Kind: "text", Body: message, Author: "customer", At: time.Now()}}
-	req := buildAgentRequest(profile, knowledge, history)
+	req := buildAgentRequest(profile, knowledge, history, nil, "")
 	for step := 0; step < AgentMaxSteps; step++ {
 		resp, err := model.Complete(ctx, req)
 		if err != nil {

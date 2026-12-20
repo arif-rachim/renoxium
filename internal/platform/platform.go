@@ -485,7 +485,7 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		db.Close()
 		return nil, err
 	}
-	for _, ensure := range []func() error{pl.ensureWhatsAppAccounts, pl.ensureWhatsAppConversations, pl.ensureWhatsAppJobs, pl.ensureWhatsAppAgentTables} {
+	for _, ensure := range []func() error{pl.ensureWhatsAppAccounts, pl.ensureWhatsAppConversations, pl.ensureWhatsAppJobs, pl.ensureWhatsAppAgentTables, pl.ensureWhatsAppStore} {
 		if err := ensure(); err != nil {
 			db.Close()
 			return nil, err

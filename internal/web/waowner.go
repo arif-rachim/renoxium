@@ -43,6 +43,8 @@ func (s *Site) registerOwnerWhatsApp() {
 	s.mux.HandleFunc("POST /account/whatsapp/agent/knowledge", s.ownerWhatsAppKnowledge)
 	s.mux.HandleFunc("POST /account/whatsapp/agent/knowledge/{id}/delete", s.ownerWhatsAppKnowledgeDelete)
 	s.mux.HandleFunc("POST /account/whatsapp/agent/enabled", s.ownerWhatsAppEnabled)
+	s.mux.HandleFunc("POST /account/whatsapp/agent/store", s.ownerWhatsAppStore)
+	s.mux.HandleFunc("POST /account/whatsapp/agent/actions", s.ownerWhatsAppStoreActions)
 	s.mux.HandleFunc("GET /account/whatsapp/connect", s.ownerWhatsAppConnectPage)
 	s.mux.HandleFunc("POST /account/whatsapp/connect", s.ownerWhatsAppConnect)
 	s.mux.HandleFunc("POST /account/whatsapp/disconnect", s.ownerWhatsAppDisconnect)
@@ -75,6 +77,12 @@ func (s *Site) waOwner(w http.ResponseWriter, r *http.Request) (accounts.User, b
 		return u, false
 	}
 	return u, true
+}
+
+// waStoreView is the linked store of one number on the agent page.
+type waStoreView struct {
+	App   string
+	Tools []platform.WAStoreTool
 }
 
 // waRow is one conversation in the owner's list.
@@ -398,11 +406,26 @@ func (s *Site) renderAgentPage(w http.ResponseWriter, r *http.Request, u account
 		return
 	}
 	own := map[int64]bool{}
+	stores := map[int64]waStoreView{}
 	for _, a := range accs {
 		own[a.ID] = s.platform.IsOwnWhatsAppNumber(a.PhoneNumberID)
+		tools, err := s.platform.WhatsAppStoreTools(u.ID, a.ID)
+		if err != nil {
+			slog.Warn("whatsapp store tools", "tenant", u.ID, "err", err)
+		}
+		stores[a.ID] = waStoreView{App: s.platform.WhatsAppStoreApp(u.ID, a.ID), Tools: tools}
+	}
+	var liveApps []string
+	if apps, err := s.platform.Apps(u.ID); err == nil {
+		for _, ap := range apps {
+			if ap.LiveVersion > 0 {
+				liveApps = append(liveApps, ap.App)
+			}
+		}
 	}
 	data := map[string]any{"Profile": profile, "Knowledge": rows, "Used": thousands(used), "Max": thousands(platform.KnowledgeMaxBytes),
-		"Accounts": accs, "Warning": waKnowledgeWarning, "SignupOn": s.waSignupOn(), "Own": own}
+		"Accounts": accs, "Warning": waKnowledgeWarning, "SignupOn": s.waSignupOn(), "Own": own,
+		"Stores": stores, "LiveApps": liveApps}
 	for k, v := range extra {
 		if k != "Profile" {
 			data[k] = v
@@ -560,6 +583,8 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{template "appbottom"}}{{end}}
 {{define "ownerwaagent"}}{{template "owntop" .}}{{template "owncss"}}<style>
 .kentry{border-top:1px solid var(--line);padding:12px 0}.kentry:first-of-type{border-top:0}.kentry summary{cursor:pointer}.kentry pre{white-space:pre-wrap;font:inherit;margin:6px 0}
+.store{border-top:1px dashed var(--line);padding:8px 0 10px}.store .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.store .row label{width:100%;margin:0}.store select{flex:1;margin:0}.store button{margin:0}
+.tools{list-style:none;padding:0;margin:8px 0}.tools li{padding:4px 0}.tools input{width:auto;margin:0 4px 0 0}
 .disc{font-size:13px;color:var(--muted);padding:0 0 10px}.disc summary{cursor:pointer}.disc label{display:flex;gap:8px;align-items:flex-start;margin:8px 0}.disc input{width:auto;margin:2px 0 0}.disc button{margin:0}
 .switch{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}.switch:first-of-type{border-top:0}.switch form{margin:0}.switch button{margin:0}
 </style>
@@ -567,10 +592,15 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{with .Flash}}<p class="flash ok">{{.}}</p>{{end}}
 <div class="settings-grid">
 <section class="panel"><div class="ph"><h2>Numbers</h2></div>
-{{range .Accounts}}<div class="switch"><div><strong>{{with .DisplayNumber}}{{.}}{{else}}Number {{.PhoneNumberID}}{{end}}</strong><div class="muted">{{if .AgentEnabled}}The agent answers new messages.{{else}}{{$.AgentOffText}}{{end}}</div>
+{{range $acc := .Accounts}}<div class="switch"><div><strong>{{with .DisplayNumber}}{{.}}{{else}}Number {{.PhoneNumberID}}{{end}}</strong><div class="muted">{{if .AgentEnabled}}The agent answers new messages.{{else}}{{$.AgentOffText}}{{end}}</div>
 {{if and (ne .Health "ok") (ne .Health "")}}<p class="flash bad" style="margin:6px 0 0">Meta warned about this number: {{.Health}} ({{.HealthReason}}, {{.HealthAt.Format "2 Jan 15:04"}} UTC). The agent does not answer until Renoxium FZC clears it; write to developer@renoxium.com.</p>{{end}}</div>
 <form method="post" action="/account/whatsapp/agent/enabled"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{.ID}}">
 {{if .AgentEnabled}}<input type="hidden" name="on" value="0"><button class="secondary">Switch off</button>{{else}}<input type="hidden" name="on" value="1"><button>Switch on</button>{{end}}</form></div>
+{{with index $.Stores $acc.ID}}<div class="store"><form class="row" method="post" action="/account/whatsapp/agent/store"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{$acc.ID}}">
+<label for="store{{$acc.ID}}">Store for live answers</label><select id="store{{$acc.ID}}" name="app"><option value="">None: answer from the knowledge only</option>{{range $.LiveApps}}<option value="{{.}}"{{if eq . (index $.Stores $acc.ID).App}} selected{{end}}>{{.}}</option>{{end}}</select><button class="secondary">Save</button></form>
+{{if .App}}{{if .Tools}}<form method="post" action="/account/whatsapp/agent/actions"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{$acc.ID}}"><ul class="tools">
+{{range .Tools}}<li>{{if .ReadOnly}}<strong>{{.Name}}</strong> <span class="pill">reads only</span> <span class="muted">the agent uses it to answer.</span>{{else}}<label><input type="checkbox" name="action" value="{{.Name}}"{{if .Allowed}} checked{{end}}> <strong>{{.Name}}</strong> <span class="pill">changes the store</span> <span class="muted">let the agent use it; the customer must reply YES first.</span></label>{{end}}<div class="muted">{{.Description}}</div></li>{{end}}</ul>
+<button class="secondary">Save allowed actions</button></form>{{else}}<p class="muted">{{.App}} has no tools for assistants, so the agent answers from the knowledge only.</p>{{end}}{{end}}</div>{{end}}
 {{if $.SignupOn}}{{if not (index $.Own .ID)}}<details class="disc"><summary>Disconnect this number</summary><form method="post" action="/account/whatsapp/disconnect"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{.ID}}">
 <label><input type="checkbox" name="confirm" value="1" required> Disconnect {{with .DisplayNumber}}{{.}}{{else}}this number{{end}} from Renoxium. The agent stops answering on it; your conversations stay here.{{if .Coexistence}} The WhatsApp Business app keeps working.{{end}}</label><button class="danger">Disconnect</button></form></details>{{end}}{{end}}
 {{else}}<p class="muted">No number is connected.</p>{{end}}{{if .SignupOn}}<p><a href="/account/whatsapp/connect">Connect {{if .Accounts}}another{{else}}a{{end}} number</a></p>{{end}}</section>

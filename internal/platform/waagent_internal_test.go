@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/arif-rachim/renoxium/internal/llm"
+	"github.com/arif-rachim/renoxium/internal/sandbox"
 	"github.com/arif-rachim/renoxium/internal/whatsapp"
 )
 
@@ -50,7 +51,7 @@ func newAgentTest(t *testing.T, model llm.Model, cfg func(*Config)) *agentTest {
 	if cfg != nil {
 		cfg(&c)
 	}
-	p, err := New(c, nil)
+	p, err := New(c, sandbox.NewGoja()) // scripts run for the store tools tests
 	if err != nil {
 		t.Fatal(err)
 	}

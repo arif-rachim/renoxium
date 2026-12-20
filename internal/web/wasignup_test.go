@@ -1,6 +1,7 @@
 package web_test
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -11,6 +12,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/arif-rachim/renoxium/internal/appdef"
 	"github.com/arif-rachim/renoxium/internal/platform"
 	"github.com/arif-rachim/renoxium/internal/whatsapp"
 )
@@ -169,3 +171,42 @@ func TestWhatsAppConnectOff(t *testing.T) {
 }
 
 func itoa(n int64) string { return strconv.FormatInt(n, 10) }
+
+// A number is linked to one of the account's live apps; another account's
+// app cannot be linked.
+func TestWhatsAppStoreSettings(t *testing.T) {
+	a := newOwnerEnv(t)
+	ctx := context.Background()
+	def := &appdef.App{
+		Scripts:   map[string]string{"s": `function handle(req) { return {json: []}; }`},
+		Templates: map[string]string{"t": "shop"},
+		Routes:    []appdef.Route{{Method: "GET", Path: "/", Template: "t"}},
+		Tools: []appdef.Tool{{Name: "search_products", Description: "Find products.", Script: "s", ReadOnly: true},
+			{Name: "create_order_draft", Description: "Make a draft order.", Script: "s"}},
+	}
+	for _, app := range []struct{ owner, name string }{{a.tenant, "myshop"}, {"someone-else", "theirshop"}} {
+		if _, err := a.p.CreateApp(app.owner, app.name); err != nil {
+			t.Fatal(err)
+		}
+		if res, err := a.p.ApplyChange(ctx, app.name, def); err != nil || !res.OK {
+			t.Fatal(err, res)
+		}
+		a.p.Publish(app.name, 0)
+	}
+	tok := a.csrf(a.owner, "/account/whatsapp/agent")
+	id := itoa(a.acc.ID)
+	if code, _, _ := a.form(a.owner, "/account/whatsapp/agent/store", url.Values{"csrf": {tok}, "account_id": {id}, "app": {"theirshop"}}); code != 404 {
+		t.Fatalf("another account's app: %d", code)
+	}
+	if code, _, _ := a.form(a.owner, "/account/whatsapp/agent/store", url.Values{"csrf": {tok}, "account_id": {id}, "app": {"myshop"}}); code != 303 {
+		t.Fatalf("link: %d", code)
+	}
+	if code, _, _ := a.form(a.owner, "/account/whatsapp/agent/actions", url.Values{"csrf": {tok}, "account_id": {id}, "action": {"create_order_draft"}}); code != 303 {
+		t.Fatalf("actions: %d", code)
+	}
+	_, body := a.get(a.owner, "/account/whatsapp/agent")
+	if !strings.Contains(body, `<option value="myshop" selected>`) || strings.Contains(body, "theirshop") ||
+		!strings.Contains(body, `value="create_order_draft" checked`) || !strings.Contains(body, "reads only") {
+		t.Fatalf("agent page: %s", body)
+	}
+}

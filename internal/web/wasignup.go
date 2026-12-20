@@ -169,3 +169,54 @@ btn.addEventListener("click",function(){
 func init() {
 	template.Must(pages.Parse(waSignupTemplates))
 }
+
+// ownerWhatsAppStore links a number to one of the account's live apps.
+func (s *Site) ownerWhatsAppStore(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.waOwner(w, r)
+	if !ok {
+		return
+	}
+	id, err := strconv.ParseInt(r.PostFormValue("account_id"), 10, 64)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	app := strings.TrimSpace(r.PostFormValue("app"))
+	flash := "The agent now answers from the knowledge only."
+	if app != "" {
+		flash = "The agent now uses " + app + "'s live store data. Check below which actions it may take."
+	}
+	switch err := s.platform.SetWhatsAppStore(u.ID, id, app); {
+	case errors.Is(err, sql.ErrNoRows), errors.Is(err, platform.ErrNotFound):
+		http.NotFound(w, r)
+		return
+	case errors.Is(err, platform.ErrNoLiveApp):
+		flash = "That app is not published yet. Publish it first."
+	case err != nil:
+		serverError(w, err)
+		return
+	}
+	http.Redirect(w, r, "/account/whatsapp/agent?flash="+url.QueryEscape(flash), http.StatusSeeOther)
+}
+
+// ownerWhatsAppStoreActions sets which store actions the agent may take.
+func (s *Site) ownerWhatsAppStoreActions(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.waOwner(w, r)
+	if !ok {
+		return
+	}
+	id, err := strconv.ParseInt(r.PostFormValue("account_id"), 10, 64)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	r.ParseForm()
+	if err := s.platform.SetWhatsAppStoreActions(u.ID, id, r.PostForm["action"]); errors.Is(err, sql.ErrNoRows) {
+		http.NotFound(w, r)
+		return
+	} else if err != nil {
+		serverError(w, err)
+		return
+	}
+	http.Redirect(w, r, "/account/whatsapp/agent?flash="+url.QueryEscape("Allowed actions saved."), http.StatusSeeOther)
+}
