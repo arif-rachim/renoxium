@@ -304,6 +304,11 @@ func main() {
 		site.SignIn.Countries = strings.Split(strings.ReplaceAll(c, " ", ""), ",")
 	}
 	site.SignIn.WhatsAppPerDay, _ = strconv.Atoi(os.Getenv("WHATSAPP_SIGNIN_PER_DAY"))
+	// "Continue with WhatsApp": people message this number to sign in.
+	site.SignIn.WhatsAppNumber = digitsOnly(os.Getenv("WHATSAPP_SIGNIN_NUMBER"))
+	if site.SignIn.WhatsAppNumber == "" {
+		site.SignIn.WhatsAppNumber = digitsOnly(os.Getenv("RENOXIUM_AGENT_WHATSAPP"))
+	}
 	site.SignIn.TurnstileSiteKey, site.SignIn.TurnstileSecret = os.Getenv("TURNSTILE_SITE_KEY"), os.Getenv("TURNSTILE_SECRET")
 	slog.Info("Renoxium sign-in codes", "whatsapp", site.SignIn.WhatsApp != nil, "countries", site.SignIn.Countries,
 		"turnstile", site.SignIn.TurnstileSecret != "" && site.SignIn.TurnstileSiteKey != "")
@@ -449,4 +454,15 @@ func adminCommand(dataDir string, args []string) int {
 	}
 	fmt.Printf("%sed %s\n", args[0], args[1])
 	return 0
+}
+
+// digitsOnly keeps the digits of a phone number: "+971 50 123" is "97150123".
+func digitsOnly(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		if r >= '0' && r <= '9' {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }

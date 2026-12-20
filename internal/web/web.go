@@ -141,6 +141,7 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 	s.mux.HandleFunc("POST /login", s.login)
 	s.mux.HandleFunc("POST /logout", s.logout)
 	s.registerSignIn()
+	s.registerWhatsAppSignIn()
 	s.mux.HandleFunc("GET /oauth/authorize", s.authorize)
 	s.mux.HandleFunc("POST /oauth/authorize", s.approve)
 	s.mux.HandleFunc("POST /oauth/token", cors(s.token))
@@ -1250,7 +1251,11 @@ function all(){document.querySelectorAll("select.cc").forEach(enhance)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",all);else all()})()</script>{{end}}
 
 {{define "login"}}{{template "auth" "Sign in"}}<div class="card"><h1>Sign in or create an account</h1>
-<p class="muted" style="margin-top:0">We send you a 6-digit code. No password needed; a new number or address gets an account straight away.</p>
+<p class="muted" style="margin-top:0">{{if .WASignIn}}Send us one WhatsApp message, or get a 6-digit code.{{else}}We send you a 6-digit code.{{end}} No password needed; a new number or address gets an account straight away.</p>
+{{if .WASignIn}}<form method="post" action="/login/whatsapp" class="wastart"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
+<button class="wabtn" style="width:100%;background:#25d366;border-color:#25d366;color:#fff">Continue with WhatsApp</button>
+<p class="muted" style="margin:6px 0 0;font-size:13px">One tap: send us a message on WhatsApp and you are in. No code to type.</p></form>
+<p class="muted" style="text-align:center;margin:14px 0 6px">or get a code</p>{{end}}
 <form method="post" action="/login/code">{{with .Error}}<p class="error">{{.}}</p>{{end}}
 <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="next" value="{{.Next}}">
 {{template "identfield" .Field}}

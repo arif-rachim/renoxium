@@ -34,6 +34,10 @@ type SignIn struct {
 	TurnstileSiteKey, TurnstileSecret string
 	// TurnstileURL is the siteverify endpoint; empty uses Cloudflare's.
 	TurnstileURL string
+	// WhatsAppNumber is Renoxium's number, digits with the country code,
+	// that people message to sign in ("Continue with WhatsApp"). It must be
+	// the number whose messages reach the webhook. Empty: no button.
+	WhatsAppNumber string
 }
 
 // DefaultWhatsAppPerDay is the site-wide daily cap on WhatsApp sign-in codes.
@@ -54,7 +58,7 @@ func (s *Site) registerSignIn() {
 // loginData fills the sign-in page.
 func (s *Site) loginData(w http.ResponseWriter, r *http.Request, next string) map[string]any {
 	return map[string]any{"CSRF": s.csrfToken(w, r), "Next": next, "Turnstile": s.SignIn.TurnstileSiteKey,
-		"WhatsApp": s.SignIn.WhatsApp != nil, "Open": "", "Field": s.identField("i", nil, "whatsapp")}
+		"WhatsApp": s.SignIn.WhatsApp != nil, "WASignIn": s.waSignInOn(), "Open": "", "Field": s.identField("i", nil, "whatsapp")}
 }
 
 func (s *Site) renderLogin(w http.ResponseWriter, r *http.Request, status int, next string, extra map[string]any) {

@@ -179,6 +179,11 @@ func (s *Site) whatsappWebhook(w http.ResponseWriter, r *http.Request) {
 	}
 	var fresh []whatsapp.Incoming
 	for _, m := range ev.Messages {
+		// Sign-in messages ("Continue with WhatsApp") are answered here and
+		// never stored as a conversation or shown to the agent.
+		if s.takeWhatsAppSignIn(r.Context(), m) {
+			continue
+		}
 		// Numbers connected to the agent go to their tenant's queue.
 		acc, agent, err := s.platform.WhatsAppAccountByNumber(m.PhoneNumberID)
 		if err != nil {

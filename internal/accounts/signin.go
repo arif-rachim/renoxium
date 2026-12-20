@@ -208,7 +208,6 @@ func identColumn(kind string) string {
 // account, creating it when there is none (created is then true). The code
 // proves the identifier, so the account counts as confirmed.
 func (s *Store) SignInWithCode(ident, kind, code string) (u User, created bool, err error) {
-	col := identColumn(kind)
 	tx, err := s.db.Begin()
 	if err != nil {
 		return User{}, false, err
@@ -221,32 +220,62 @@ func (s *Store) SignInWithCode(ident, kind, code string) (u User, created bool, 
 		}
 		return User{}, false, err
 	}
-	now := s.now().UTC().Format(time.RFC3339)
-	var id string
-	err = tx.QueryRow(`SELECT id FROM users WHERE `+col+` = ?`, ident).Scan(&id)
-	switch {
-	case errors.Is(err, sql.ErrNoRows):
-		id, created = randomToken("usr_")[:24], true
-		if _, err := tx.Exec(`INSERT INTO users (id, `+col+`, created_at, verified_at, email_confirmed) VALUES (?, ?, ?, ?, ?)`,
-			id, ident, now, now, kind == KindEmail); err != nil {
-			return User{}, false, err
-		}
-	case err != nil:
+	id, created, err := s.findOrCreate(tx, ident, kind)
+	if err != nil {
 		return User{}, false, err
-	default:
-		q := `UPDATE users SET verified_at = coalesce(verified_at, ?) WHERE id = ?`
-		if kind == KindEmail {
-			q = `UPDATE users SET verified_at = coalesce(verified_at, ?), email_confirmed = 1 WHERE id = ?`
-		}
-		if _, err := tx.Exec(q, now, id); err != nil {
-			return User{}, false, err
-		}
 	}
 	if err := tx.Commit(); err != nil {
 		return User{}, false, err
 	}
 	u, err = s.User(id)
 	return u, created, err
+}
+
+// SignInVerified returns the account of an identifier that was proved
+// another way (a WhatsApp message the person sent), creating it when there
+// is none.
+func (s *Store) SignInVerified(ident, kind string) (u User, created bool, err error) {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return User{}, false, err
+	}
+	defer tx.Rollback()
+	id, created, err := s.findOrCreate(tx, ident, kind)
+	if err != nil {
+		return User{}, false, err
+	}
+	if err := tx.Commit(); err != nil {
+		return User{}, false, err
+	}
+	u, err = s.User(id)
+	return u, created, err
+}
+
+// findOrCreate returns the account of a proved identifier, marking it
+// confirmed, or creates one.
+func (s *Store) findOrCreate(tx *sql.Tx, ident, kind string) (id string, created bool, err error) {
+	col := identColumn(kind)
+	now := s.now().UTC().Format(time.RFC3339)
+	err = tx.QueryRow(`SELECT id FROM users WHERE `+col+` = ?`, ident).Scan(&id)
+	switch {
+	case errors.Is(err, sql.ErrNoRows):
+		id, created = randomToken("usr_")[:24], true
+		if _, err := tx.Exec(`INSERT INTO users (id, `+col+`, created_at, verified_at, email_confirmed) VALUES (?, ?, ?, ?, ?)`,
+			id, ident, now, now, kind == KindEmail); err != nil {
+			return "", false, err
+		}
+	case err != nil:
+		return "", false, err
+	default:
+		q := `UPDATE users SET verified_at = coalesce(verified_at, ?) WHERE id = ?`
+		if kind == KindEmail {
+			q = `UPDATE users SET verified_at = coalesce(verified_at, ?), email_confirmed = 1 WHERE id = ?`
+		}
+		if _, err := tx.Exec(q, now, id); err != nil {
+			return "", false, err
+		}
+	}
+	return id, created, nil
 }
 
 // IdentTaken reports whether ident belongs to an account other than userID.
