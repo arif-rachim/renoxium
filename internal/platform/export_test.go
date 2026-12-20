@@ -176,3 +176,17 @@ func UseWhatsApp(p *Platform, owner string, n int) {
 
 // EmptySeedWarnings is emptySeedWarnings, for tests.
 func EmptySeedWarnings(def *appdef.App) []string { return emptySeedWarnings(def) }
+
+// WhatsAppLastInboundForTest reads a conversation's last_inbound_at.
+func (p *Platform) WhatsAppLastInboundForTest(tenantID string, conversationID int64) int64 {
+	var at int64
+	p.db.QueryRow(`SELECT last_inbound_at FROM wa_conversations WHERE tenant_id = ? AND id = ?`, tenantID, conversationID).Scan(&at)
+	return at
+}
+
+// WhatsAppContactsForTest counts every tenant's contacts.
+func (p *Platform) WhatsAppContactsForTest() int {
+	var n int
+	p.db.QueryRow(`SELECT count(*) FROM wa_contacts`).Scan(&n)
+	return n
+}

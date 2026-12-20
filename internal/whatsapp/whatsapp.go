@@ -84,7 +84,7 @@ func NoticeText(s string) string {
 }
 
 func (c *CloudAPI) send(ctx context.Context, phone, template, lang string, components []any) error {
-	return c.post(ctx, map[string]any{
+	_, err := c.post(ctx, map[string]any{
 		"messaging_product": "whatsapp",
 		"recipient_type":    "individual",
 		"to":                strings.TrimPrefix(phone, "+"),
@@ -95,6 +95,7 @@ func (c *CloudAPI) send(ctx context.Context, phone, template, lang string, compo
 			"components": components,
 		},
 	}, template, lang)
+	return err
 }
 
 // Error is an error answer from the WhatsApp Cloud API.

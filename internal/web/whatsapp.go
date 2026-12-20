@@ -112,15 +112,53 @@ func (s *Site) whatsappWebhook(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for _, st := range ev.Statuses {
+		var errText string
 		if st.Status == "failed" {
 			for _, e := range st.Errors {
 				slog.Warn("whatsapp message not delivered", "to", st.To, "id", st.ID, "code", e.Code, "title", e.Title, "details", e.Details)
 			}
+			if len(st.Errors) > 0 {
+				var parts []string
+				for _, t := range []string{st.Errors[0].Title, st.Errors[0].Details} {
+					if t = strings.TrimSpace(t); t != "" {
+						parts = append(parts, t)
+					}
+				}
+				errText = strings.Join(parts, ": ")
+			}
+		}
+		if err := s.platform.UpdateMessageStatus(st.ID, st.Status, errText); err != nil {
+			slog.Error("store whatsapp status", "id", st.ID, "err", err)
+			http.Error(w, "try again", http.StatusInternalServerError)
+			return
 		}
 	}
 	var fresh []whatsapp.Incoming
 	for _, m := range ev.Messages {
+		// Numbers connected to the agent go to their tenant's queue.
+		acc, agent, err := s.platform.WhatsAppAccountByNumber(m.PhoneNumberID)
+		if err != nil {
+			slog.Error("find whatsapp account", "err", err)
+			http.Error(w, "try again", http.StatusInternalServerError)
+			return
+		}
+		if agent {
+			msgID, conversationID, isNew, err := s.platform.RecordInbound(acc, m)
+			if err == nil && isNew {
+				err = s.platform.EnqueueWhatsAppJob(acc.TenantID, conversationID, "reply", map[string]int64{"message_id": msgID})
+			}
+			if err != nil {
+				slog.Error("store whatsapp agent message", "err", err)
+				http.Error(w, "try again", http.StatusInternalServerError)
+				return
+			}
+			if isNew {
+				slog.Info("whatsapp agent message received", "tenant", acc.TenantID, "conversation", conversationID, "type", m.Type)
+			}
+			continue
+		}
 		if s.WhatsApp.PhoneNumberID != "" && m.PhoneNumberID != s.WhatsApp.PhoneNumberID {
+			slog.Warn("whatsapp message for unknown number", "phone_number_id", m.PhoneNumberID)
 			continue
 		}
 		isNew, err := s.platform.RecordWhatsAppMessage(m)

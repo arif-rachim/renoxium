@@ -3,12 +3,38 @@ package main
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"os"
 	"runtime/debug"
+	"strings"
 	"time"
 
+	"github.com/arif-rachim/renoxium/internal/platform"
 	"github.com/arif-rachim/renoxium/internal/whatsapp"
 )
+
+// seedWhatsAppAgent connects Renoxium's own number to the WhatsApp agent as
+// tenant WHATSAPP_AGENT_TENANT (a Renoxium account ID). Nothing happens when
+// that variable or WHATSAPP_TOKEN is empty. The token is never logged.
+func seedWhatsAppAgent(p *platform.Platform) error {
+	tenant, token := strings.TrimSpace(os.Getenv("WHATSAPP_AGENT_TENANT")), os.Getenv("WHATSAPP_TOKEN")
+	if tenant == "" || token == "" {
+		return nil
+	}
+	number := strings.TrimSpace(os.Getenv("WHATSAPP_AGENT_PHONE_NUMBER_ID"))
+	if number == "" {
+		number = strings.TrimSpace(os.Getenv("WHATSAPP_PHONE_NUMBER_ID"))
+	}
+	if number == "" {
+		return fmt.Errorf("WHATSAPP_AGENT_TENANT is set but neither WHATSAPP_AGENT_PHONE_NUMBER_ID nor WHATSAPP_PHONE_NUMBER_ID is")
+	}
+	if err := p.UpsertWhatsAppAccount(platform.WAAccount{TenantID: tenant, WABAID: os.Getenv("WHATSAPP_WABA_ID"), PhoneNumberID: number,
+		DisplayNumber: os.Getenv("RENOXIUM_WHATSAPP")}, token); err != nil {
+		return err
+	}
+	slog.Info("whatsapp agent account", "tenant", tenant, "phone_number_id", number)
+	return nil
+}
 
 // whatsappFromEnv builds the WhatsApp sender from WHATSAPP_* variables, or
 // returns nil when the three required ones are not all set.
