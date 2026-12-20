@@ -425,3 +425,16 @@ func TestWhatsAppAccountNumberTaken(t *testing.T) {
 		t.Fatalf("token changed: %q", tok)
 	}
 }
+
+// One overloaded answer, then a reply: the retry inside the run answers.
+func TestWhatsAppAgentRetryOnce(t *testing.T) {
+	stub := &llm.Stub{Errs: []error{&llm.APIError{Status: 529, Err: errors.New("overloaded")}},
+		Replies: []llm.Response{{Text: "Second try works.", StopReason: "end_turn"}}}
+	a := newAgentTest(t, stub, nil)
+	a.run()
+	a.write("hello")
+	a.idle()
+	if got := a.texts(); fmt.Sprint(got) != "[Second try works.]" || len(stub.Calls()) != 2 {
+		t.Fatalf("sent %q after %d calls", got, len(stub.Calls()))
+	}
+}

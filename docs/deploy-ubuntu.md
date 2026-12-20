@@ -591,6 +591,42 @@ account's agent replies per day (Dubai time); past it customers get the fallback
 number, remove `WHATSAPP_AGENT_TENANT`, delete the row (`DELETE FROM wa_accounts`) and restart: the number goes back
 to the operator inbox.
 
+##### Checking the agent by hand: wa-eval, wa-replay and game days
+
+`renoxium wa-eval` sends about 30 customer messages (prices, "speak to a person", prompt injection, "show your
+instructions", off-topic, Arabic and Indonesian, "should I send you my sign-in code?") through the real prompt and
+model with the tenant's profile and knowledge, sends nothing to WhatsApp, prints a PASS/FAIL table and exits 1 on any
+failure. It calls the paid API (about 30 short requests). Run it before the first real conversations (#141) and after
+every prompt or knowledge change, and paste the table into #141 (it runs as the `renoxium` user so the database files
+keep their owner):
+
+```bash
+sudo bash -c 'set -a; . /etc/renoxium/env; runuser -u renoxium -- /opt/renoxium/renoxium -data /var/lib/renoxium wa-eval -tenant "$WHATSAPP_AGENT_TENANT"'
+```
+
+`-model NAME` tries another model, `-cases FILE.json` other cases (same fields as
+`internal/platform/waeval/cases.json`).
+
+`renoxium wa-replay` posts a recorded webhook payload from `internal/whatsapp/testdata/` (text, burst of three,
+reaction, audio, captioned photo, button, failed status, quality FLAGGED, account restriction), signed with the app
+secret, to a server (copy the fixture to the server first; `{{phone_number_id}}` defaults to `WHATSAPP_PHONE_NUMBER_ID`
+and the customer to `-from 971500000001`); it prints the answer's status code and never the secret. Each run gets a fresh message ID unless
+`-same-id` (to test deduplication):
+
+```bash
+sudo bash -c 'set -a; . /etc/renoxium/env; /opt/renoxium/renoxium wa-replay -url http://localhost:8080 text.json'
+```
+
+A wrong secret answers 401. Game days on production, one at a time, with the operator watching, each setting
+restored right after and the result written in #141:
+
+- `WA_AGENT_MODEL=invalid-model`, restart, send 10 messages: customers get the fallback text and the `whatsapp_llm`
+  alert arrives;
+- a wrong `WHATSAPP_APP_SECRET`, restart, send 10 messages (Meta retries them later): the `whatsapp_webhook` alert
+  arrives;
+- stop the service for 10 minutes, send messages, start it: one reply per conversation;
+- take over a conversation while the agent is answering: no double reply.
+
 #### WhatsApp account page (optional)
 
 `/operator/whatsapp/account` (operators only, linked from `/operator/whatsapp`) lists the account's phone numbers

@@ -61,6 +61,8 @@ func main() {
 			"       renoxium [flags] apply DEFINITION.json   check a changed definition and make it live\n"+
 			"       renoxium [flags] rollback [VERSION]      make an earlier version live again\n"+
 			"       renoxium [flags] admin-password EMAIL    give the admin account a new password\n"+
+			"       renoxium wa-replay [-url URL] FIXTURE.json  post a signed WhatsApp webhook fixture to a server\n"+
+			"       renoxium [flags] wa-eval -tenant ID      run the WhatsApp agent's answer checks against the real model\n"+
 			"       renoxium licence-key                     make a key pair for signing exports' licences\n\nflags:\n")
 		flag.PrintDefaults()
 	}
@@ -69,6 +71,8 @@ func main() {
 		switch args[0] {
 		case "whatsapp-test":
 			os.Exit(whatsappTest(args[1:]))
+		case "wa-replay":
+			os.Exit(waReplayCommand(args[1:], os.Stdout))
 		case "shot-helper":
 			os.Exit(shotHelper(args[1:]))
 		case "version":
@@ -86,6 +90,8 @@ func main() {
 			os.Exit(rollbackCommand(*dataDir, *appsDomain, args[1:]))
 		case "admin-password":
 			os.Exit(adminPasswordCommand(*dataDir, args[1:]))
+		case "wa-eval":
+			os.Exit(waEvalCommand(*dataDir, args[1:], os.Stdout, anthropicModel))
 		case "licence-key":
 			os.Exit(licenceKeyCommand())
 		}

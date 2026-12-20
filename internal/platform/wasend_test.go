@@ -14,6 +14,7 @@ import (
 	"github.com/arif-rachim/renoxium/internal/platform"
 	"github.com/arif-rachim/renoxium/internal/sandbox"
 	"github.com/arif-rachim/renoxium/internal/whatsapp"
+	"github.com/arif-rachim/renoxium/internal/whatsapp/watest"
 )
 
 // fakeCloud answers like Meta's messages endpoint; mode picks the answer.
@@ -162,5 +163,30 @@ func TestSendWhatsAppTextWindowClosed(t *testing.T) {
 	// The same key again stays blocked and unsent.
 	if _, err := p.SendWhatsAppText(context.Background(), "u1", conv, "owner", "Late answer", "k1"); !errors.Is(err, platform.ErrWindowClosed) || len(meta.sent()) != 0 {
 		t.Fatalf("retry: %v", err)
+	}
+}
+
+// With the shared fake Meta: a slow answer past the deadline leaves the row
+// pending, and the retry resends the stored text once.
+func TestSendWhatsAppTextSlowMeta(t *testing.T) {
+	meta := watest.NewFakeMeta(t)
+	meta.Then(watest.Answer{Sleep: 300 * time.Millisecond})
+	p, err := platform.New(platform.Config{DataDir: t.TempDir(), AppsDomain: "renoxium.test", PublicScheme: "https", WhatsAppBaseURL: meta.URL}, sandbox.NewGoja())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(p.Close)
+	acc := waAccount(t, p, "u1", "111", "tok-123")
+	_, conv, _, _ := p.RecordInbound(acc, whatsapp.Incoming{ID: "wamid.in", PhoneNumberID: "111", From: "+971500000001", Type: "text", Text: "hi", Time: time.Now()})
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	if _, err := p.SendWhatsAppText(ctx, "u1", conv, "agent", "Hello", "k1"); err == nil {
+		t.Fatal("no error after the deadline")
+	}
+	if _, err := p.SendWhatsAppText(context.Background(), "u1", conv, "agent", "other text", "k1"); err != nil {
+		t.Fatal(err)
+	}
+	if got := meta.Texts(); len(got) != 2 || got[1] != "Hello" {
+		t.Fatalf("sent %q", got)
 	}
 }
