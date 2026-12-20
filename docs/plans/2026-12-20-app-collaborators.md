@@ -1,6 +1,16 @@
 # App collaborators: editors, roles, audit log and ownership transfer
 
-Date: 2026-12-20. **Status:** plan only, nothing built yet.
+Date: 2026-12-20. **Status:** built (20 Dec 2026, issues #165-#173). Differences from the plan below:
+- `GET /apps/<app>/staff` still shows the page (emails and tests link to it) instead of redirecting to `/members`.
+- The version author reaches `ApplyChange` through the request context (`platform.WithActor`), set for every MCP
+  tool call, instead of a new parameter on each save function. Web edits of the definition do not exist, so only
+  assistants' saves carry an author.
+- The activity log is `platform.RecordActivity` / `platform.Activity` (the name `Audit` was already the operator
+  audit). Plan changes record only "made the app a shop"; a work-app subscription starts in Stripe's webhook and is
+  not recorded.
+- Private uploaded files (`/apps/<app>/files/<id>`) are open to editors (ActRead), not only the owner.
+- The staff overview, preview link and admin data pages keep their old rules: staff still open the preview.
+- Editors see sidebar links Notifications and Activity; the owner also sees Members and Transfer app.
 
 ## Goal
 

@@ -62,5 +62,7 @@ func (s *Site) connectionsAction(w http.ResponseWriter, r *http.Request) {
 		s.renderConnections(w, r, app, http.StatusBadRequest, err.Error())
 		return
 	}
+	// Never the secret's value.
+	s.platform.RecordActivity(app, callerOf(u), u.Label(), "web", "connection.changed", r.PostFormValue("action")+" "+r.PostFormValue("host")+r.PostFormValue("name"))
 	http.Redirect(w, r, "/apps/"+app+"/connections", http.StatusSeeOther)
 }

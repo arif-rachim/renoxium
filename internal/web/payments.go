@@ -123,6 +123,7 @@ func (s *Site) paymentAction(w http.ResponseWriter, r *http.Request) {
 		s.renderPayments(w, r, u, app, http.StatusBadRequest, "", moneyError(err))
 		return
 	}
+	s.platform.RecordActivity(app, callerOf(u), u.Label(), "web", "payment."+r.PathValue("action"), pm.Reference)
 	s.renderPayments(w, r, u, app, http.StatusOK, notice, "")
 }
 
@@ -144,6 +145,7 @@ func (s *Site) cancelSubscription(w http.ResponseWriter, r *http.Request) {
 		s.renderPayments(w, r, u, app, http.StatusBadRequest, "", moneyError(err))
 		return
 	}
+	s.platform.RecordActivity(app, callerOf(u), u.Label(), "web", "payment.cancel_subscription", sub.Reference)
 	notice := "The subscription for " + sub.Reference + " is cancelled."
 	if atEnd && sub.Status != "canceled" {
 		notice = "The subscription for " + sub.Reference + " ends on " + sub.CurrentPeriodEnd + " UTC; no further payments are taken."

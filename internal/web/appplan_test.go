@@ -176,7 +176,7 @@ func TestWorkAppSeats(t *testing.T) {
 	if p := page("/apps/huda-office/plan"); !strings.Contains(p, "AED 149 a month: AED 99 with 5 staff, plus 2 more at AED 25") {
 		t.Fatalf("plan page: %s", p)
 	}
-	if p := page("/apps/huda-office/staff"); !strings.Contains(p, "Adding a staff member adds AED 25 a month") {
+	if p := page("/apps/huda-office/staff"); !strings.Contains(p, "Adding a staff member or editor adds AED 25 a month") {
 		t.Fatalf("staff page past 5: %s", p)
 	}
 
@@ -199,7 +199,7 @@ func TestWorkAppSeats(t *testing.T) {
 
 	// When Stripe refuses, the staff member is not added.
 	fb.failSeats = true
-	if code, body := add(6); code != 503 || !strings.Contains(body, "Stripe could not add this staff member") {
+	if code, body := add(6); code != 503 || !strings.Contains(body, "Stripe could not add this staff member or editor") {
 		t.Fatalf("Stripe down: %d", code)
 	}
 	if staff, _ := e.p.Staff("huda-office"); len(staff) != 5 {

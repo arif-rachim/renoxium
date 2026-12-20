@@ -30,17 +30,26 @@ type shellLink struct {
 type appShell struct {
 	App, Title, Status, StatusText, SiteURL string
 	Demo, IsOwner                           bool
-	PreviewData                             bool   // the data pages show the preview's test data
-	CanPreviewData                          bool   // the app has a preview to switch its data pages to
-	Here                                    string // this page, to come back to after the data switch
-	SingleApp                               bool   // on the owner's own server: no list of apps to go back to
-	Throttle                                string // the operator's throttle notice, while it lasts
-	Main, Data, Business, Settings          []shellLink
+	// IsEditor: the user edits the app (not its owner). Builds: owner or
+	// editor. CanPublish: the user may make a version live.
+	IsEditor, Builds, CanPublish   bool
+	PreviewData                    bool   // the data pages show the preview's test data
+	CanPreviewData                 bool   // the app has a preview to switch its data pages to
+	Here                           string // this page, to come back to after the data switch
+	SingleApp                      bool   // on the owner's own server: no list of apps to go back to
+	Throttle                       string // the operator's throttle notice, while it lasts
+	Main, Data, Business, Settings []shellLink
 }
 
 // shell builds the navigation of an app; current is the href of this page.
 func (s *Site) shell(r *http.Request, u accounts.User, app, title, current string, demo bool) appShell {
 	sh := appShell{App: app, Title: title, Demo: demo, IsOwner: !demo && s.isOwnerOf(u, app), SingleApp: s.SingleApp != ""}
+	if !demo {
+		role, mayPublish := s.platform.RoleOf(callerOf(u), app)
+		sh.IsEditor = role == platform.RoleEditor
+		sh.Builds = sh.IsOwner || sh.IsEditor
+		sh.CanPublish = sh.Builds && mayPublish
+	}
 	sh.PreviewData = !demo && platform.PreviewData(r.Context())
 	sh.Here = r.URL.Path
 	if info, err := s.platform.Info(app); err == nil {
@@ -79,10 +88,12 @@ func (s *Site) shell(r *http.Request, u accounts.User, app, title, current strin
 	}
 	sh.Business = append(sh.Business, link("Customers", base+"/visitors"))
 	if sh.IsOwner && s.SingleApp != "" { // the domain, name and deletion are the server's own on the owner's server
-		sh.Settings = []shellLink{link("Notifications", base+"/notifications"), link("Staff", base+"/staff"), link("Connections", base+"/connections")}
+		sh.Settings = []shellLink{link("Notifications", base+"/notifications"), link("Members", base+"/members"), link("Activity", base+"/activity"), link("Connections", base+"/connections")}
 	} else if sh.IsOwner {
-		sh.Settings = []shellLink{link("Notifications", base+"/notifications"), link("Staff", base+"/staff"),
-			link("Domain", base+"/domain"), link("Connections", base+"/connections"), link("Rename app", base+"/rename"), link("Delete app", base+"/delete")}
+		sh.Settings = []shellLink{link("Notifications", base+"/notifications"), link("Members", base+"/members"), link("Activity", base+"/activity"),
+			link("Domain", base+"/domain"), link("Connections", base+"/connections"), link("Transfer app", base+"/transfer"), link("Rename app", base+"/rename"), link("Delete app", base+"/delete")}
+	} else if sh.IsEditor {
+		sh.Settings = []shellLink{link("Notifications", base+"/notifications"), link("Activity", base+"/activity")}
 	}
 	return sh
 }

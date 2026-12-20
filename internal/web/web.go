@@ -65,6 +65,8 @@ type Site struct {
 	Mailer email.Sender
 	// mailLimiter caps emails per address or user.
 	mailLimiter *limiter
+	// publishNotices caps the owner's "an editor published" emails per app.
+	publishNotices *limiter
 
 	// AbuseEmail receives abuse reports from /abuse. Empty only logs them.
 	AbuseEmail string
@@ -121,8 +123,8 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 		host = h
 	}
 	s := &Site{base: base, host: strings.ToLower(host), secure: strings.HasPrefix(base, "https://"), accounts: acc, platform: p,
-		mux: http.NewServeMux(), limiter: newLimiter(10, 15*time.Minute), accountLimiter: newLimiter(100, time.Hour), apiLimiter: newLimiter(30, 10*time.Minute), Mailer: email.Log{}, mailLimiter: newLimiter(3, time.Hour), waForwardLimiter: newLimiter(whatsappForwardsPerHour, time.Hour)}
-	mcpOpts := mcpserver.Options{ConfirmPublish: s.publishLink, ConfirmRename: s.renameLink, ConfirmDelete: s.deleteLink}
+		mux: http.NewServeMux(), limiter: newLimiter(10, 15*time.Minute), accountLimiter: newLimiter(100, time.Hour), apiLimiter: newLimiter(30, 10*time.Minute), Mailer: email.Log{}, mailLimiter: newLimiter(3, time.Hour), publishNotices: newLimiter(1, time.Hour), waForwardLimiter: newLimiter(whatsappForwardsPerHour, time.Hour)}
+	mcpOpts := mcpserver.Options{ConfirmPublish: s.publishLink, ConfirmRename: s.renameLink, ConfirmDelete: s.deleteLink, UserLabel: s.userLabel}
 	full, forMuse := mcpserver.New(p, mcpOpts), mcpserver.New(p, mcpOpts)
 	forMuse.RemoveTools(mcpserver.HiddenFromMuse...)
 	s.mcp = mcpserver.HandlerFor(func(r *http.Request) *mcp.Server {
@@ -166,6 +168,8 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 	s.registerResources()
 	s.registerLanding()
 	s.registerStaff()
+	s.registerActivity()
+	s.registerTransfer()
 	s.registerDomain()
 	s.registerDeleteApp()
 	s.registerAppPlan()
@@ -298,15 +302,26 @@ func cors(h http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
+// userLabel names an account for people, or returns its id.
+func (s *Site) userLabel(id string) string {
+	if u, err := s.accounts.User(id); err == nil && u.Label() != "" {
+		return u.Label()
+	}
+	return id
+}
+
 // verify checks an MCP access token.
 func (s *Site) verify(ctx context.Context, token string, _ *http.Request) (*auth.TokenInfo, error) {
 	user, expires, err := s.accounts.AccessToken(token)
 	if err != nil {
 		return nil, auth.ErrInvalidToken
 	}
-	info := &auth.TokenInfo{UserID: user, Expiration: expires, Scopes: []string{scope}}
-	if name, uris, err := s.accounts.TokenClient(token); err == nil && mcpserver.IsMuseClient(name, uris) {
-		info.Extra = map[string]any{"muse": true}
+	info := &auth.TokenInfo{UserID: user, Expiration: expires, Scopes: []string{scope}, Extra: map[string]any{"label": s.userLabel(user)}}
+	if name, uris, err := s.accounts.TokenClient(token); err == nil {
+		info.Extra["client"] = name
+		if mcpserver.IsMuseClient(name, uris) {
+			info.Extra["muse"] = true
+		}
 	}
 	return info, nil
 }
@@ -421,16 +436,18 @@ func (s *Site) home(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	plan := planName(s.accounts.Plan(u.ID))
-	var shared []platform.AppInfo
-	if u.EmailConfirmed {
-		shared, _ = s.platform.StaffApps(u.Email)
-	}
+	shared, roles, _ := s.platform.SharedApps(callerOf(u))
 	var cards, sharedCards []appCard
 	for _, a := range apps {
 		cards = append(cards, s.appCard(r.Context(), a))
 	}
-	for _, a := range shared {
-		sharedCards = append(sharedCards, s.appCard(r.Context(), a))
+	for i, a := range shared {
+		c := s.appCard(r.Context(), a)
+		c.Role = "Staff"
+		if roles[i] == platform.RoleEditor {
+			c.Role = "Editor"
+		}
+		sharedCards = append(sharedCards, c)
 	}
 	live, errs, customers, waiting, orders := 0, 0, 0, 0, 0
 	for _, c := range cards {
@@ -1183,7 +1200,7 @@ body.menu-open .sidenav .signout button{width:100%;margin-top:24px;padding:12px}
 {{template "plainerr" .Plain}}</li>{{end}}</ul></section>
 {{else}}<section class="panel"><h2>No errors</h2><p class="muted">Your live sites have no recent errors.</p></section>{{end}}{{template "appbottom"}}{{end}}
 
-{{define "app_card"}}<article class="appcard{{if .Errors}} has-errors{{else if eq .Status "wait"}} has-wait{{end}}"><a class="cover" href="/apps/{{.App}}" tabindex="-1" aria-hidden="true"><span>{{slice .App 0 1}}</span>{{with .Cover}}<img src="{{.}}" alt="" loading="lazy" onerror="this.remove()">{{end}}{{if .Errors}}<b class="cbadge bad">{{.Errors}} error{{if ne .Errors 1}}s{{end}}</b>{{else if eq .Status "wait"}}<b class="cbadge wait">To publish</b>{{end}}</a><div class="body"><div class="top"><div><h2><a href="/apps/{{.App}}">{{.App}}</a></h2>{{if .LiveVersion}}<p class="host">{{.Host}}</p>{{end}}</div>
+{{define "app_card"}}<article class="appcard{{if .Errors}} has-errors{{else if eq .Status "wait"}} has-wait{{end}}"><a class="cover" href="/apps/{{.App}}" tabindex="-1" aria-hidden="true"><span>{{slice .App 0 1}}</span>{{with .Cover}}<img src="{{.}}" alt="" loading="lazy" onerror="this.remove()">{{end}}{{if .Errors}}<b class="cbadge bad">{{.Errors}} error{{if ne .Errors 1}}s{{end}}</b>{{else if eq .Status "wait"}}<b class="cbadge wait">To publish</b>{{end}}</a><div class="body"><div class="top"><div><h2><a href="/apps/{{.App}}">{{.App}}</a></h2>{{with .Role}}<p class="host">{{.}}</p>{{end}}{{if .LiveVersion}}<p class="host">{{.Host}}</p>{{end}}</div>
 <span class="pill {{.Status}}">{{.StatusText}}</span></div>
 {{if .Errors}}<a class="alert bad" href="/apps/{{.App}}/status"><strong>{{.Errors}} recent error{{if ne .Errors 1}}s{{end}}</strong> on the live site. See them</a>{{end}}
 {{if eq .Status "wait"}}<a class="alert wait" href="/apps/{{.App}}/preview"><strong>Version {{.PreviewVersion}} is ready.</strong> Check it, then publish</a>{{end}}
@@ -1302,9 +1319,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 This is the owner's admin panel of a template demo, shown read-only. In your own app you add, change and delete here, on your phone or computer. The data is public and deleted every hour.</p>{{end}}
 
 {{define "admin_app"}}{{template "apptop" .}}
-<div class="pagehead"><div><h1>Overview</h1><p class="sub">{{if .Shell.Demo}}What the owner of this template sees every day.{{else if not .Shell.IsOwner}}You have staff access to this app.{{else}}How {{.Info.App}} is doing, in UAE time.{{end}}</p></div>
+<div class="pagehead"><div><h1>Overview</h1><p class="sub">{{if .Shell.Demo}}What the owner of this template sees every day.{{else if .Shell.IsEditor}}You are an editor of this app.{{else if not .Shell.IsOwner}}You have staff access to this app.{{else}}How {{.Info.App}} is doing, in UAE time.{{end}}</p></div>
 <div class="acts"><nav class="seg" aria-label="Period">{{range .Periods}}<a href="{{.Href}}"{{if .Current}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav>
-{{if and .Shell.IsOwner (gt .Info.PreviewVersion .Info.LiveVersion)}}<a class="button" href="/apps/{{.Info.App}}/publish?version={{.Info.PreviewVersion}}">Publish version {{.Info.PreviewVersion}}</a>{{end}}
+{{if and .Shell.CanPublish (gt .Info.PreviewVersion .Info.LiveVersion)}}<a class="button" href="/apps/{{.Info.App}}/publish?version={{.Info.PreviewVersion}}">Publish version {{.Info.PreviewVersion}}</a>{{end}}
 {{if not .Shell.Demo}}<a class="button secondary" href="/apps/{{.Info.App}}/preview">Open preview</a>{{end}}</div></div>
 {{if .Welcome}}<div class="welcome"><div><strong>{{.Info.App}} is ready on its private preview.</strong> It is the {{.Welcome}} template with your business name; its sample texts, prices and photos stay until you change them, and nothing is live yet.
 Next: connect your AI assistant and ask it to change the names, prices and photos to yours. Claude's free plan is enough, and there are no credits: change it as often as you like.</div>
@@ -1314,7 +1331,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{if eq .Tab "sales"}}<div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><section class="panel bcell"><div class="ph"><h2>Most viewed pages</h2><span class="muted">page views</span></div>{{if .Pages}}<ul class="bars">{{range .Pages}}<li><span class="nm">{{.Name}}</span><span class="ct">{{.Count}}</span><span class="tr"><i style="width:{{.Width}}%"></i></span></li>{{end}}</ul>{{else}}<p class="muted">No visits yet.</p>{{end}}</section><section class="panel bcell"><div class="ph"><h2>Where visitors come from</h2><span class="muted">page views</span></div>{{if .Sources}}<ul class="bars">{{range .Sources}}<li><span class="nm">{{.Name}}</span><span class="ct">{{.Count}}</span><span class="tr"><i style="width:{{.Width}}%"></i></span></li>{{end}}</ul><p class="muted" style="margin:12px 0 0">Add <code>?utm_source=instagram</code> to links you share to see each channel here.</p>{{else}}<p class="muted">No visits yet.</p>{{end}}</section>{{if .Shell.IsOwner}}<section class="panel bcell"><div class="ph"><h2>Latest payments</h2><a href="/apps/{{.Info.App}}/payments">All payments</a></div>{{if .Recent}}<div class="tablebox" style="border:0;max-height:none"><table class="rx"><thead><tr><th>Order</th><th>Status</th><th>Amount</th><th>Customer</th><th>Date</th></tr></thead><tbody>
 {{range .Recent}}<tr><td class="t" data-label="Order">{{.Reference}}</td><td data-label="Status"><span class="tag">{{.Status}}</span></td><td class="num" data-label="Amount"><span>{{printf "%.2f" .Amount}} <span class="cur">{{.Currency}}</span></span></td><td data-label="Customer">{{.CustomerEmail}}</td><td data-label="Date">{{.CreatedAt}}</td></tr>{{end}}</tbody></table></div>{{else}}<p class="muted" style="margin:0">No card payments yet. <a href="/apps/{{.Info.App}}/payments">Connect Stripe</a> to take cards; cash orders are in your tables.</p>{{end}}</section>{{end}}
 {{if not .Shell.IsOwner}}<section class="panel bcell"><p class="muted">Payments are shown to the owner.</p></section>{{end}}</div>
-{{else if eq .Tab "status"}}<div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))"><section class="panel bcell"><div class="ph"><h2>Recent errors</h2><span class="muted">ask your assistant to "check the Renoxium logs and fix the errors"</span></div>{{if .Problems}}<ul class="errs" style="list-style:none;padding:0;margin:0">{{range .Problems}}<li style="padding:10px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere"><span class="muted">{{if .LocalTime}}{{.LocalTime}}{{else}}{{.Time}}{{end}}</span>{{template "plainerr" .Plain}}</li>{{end}}</ul>{{else}}<p class="muted">No errors on your site.</p>{{end}}</section>{{if and .Shell.IsOwner .Jobs}}<section class="panel bcell"><div class="ph"><h2>Scheduled jobs</h2></div>{{if (index .Jobs 0).NotLive}}<p class="muted">Jobs run only on the live app: these start once the app is published.</p>{{end}}<table class="rx"><thead><tr><th>Job</th><th>Runs</th><th>Next run</th><th>Last run</th></tr></thead><tbody>
+{{else if eq .Tab "status"}}<div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))"><section class="panel bcell"><div class="ph"><h2>Recent errors</h2><span class="muted">ask your assistant to "check the Renoxium logs and fix the errors"</span></div>{{if .Problems}}<ul class="errs" style="list-style:none;padding:0;margin:0">{{range .Problems}}<li style="padding:10px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere"><span class="muted">{{if .LocalTime}}{{.LocalTime}}{{else}}{{.Time}}{{end}}</span>{{template "plainerr" .Plain}}</li>{{end}}</ul>{{else}}<p class="muted">No errors on your site.</p>{{end}}</section>{{if and .Shell.Builds .Jobs}}<section class="panel bcell"><div class="ph"><h2>Scheduled jobs</h2></div>{{if (index .Jobs 0).NotLive}}<p class="muted">Jobs run only on the live app: these start once the app is published.</p>{{end}}<table class="rx"><thead><tr><th>Job</th><th>Runs</th><th>Next run</th><th>Last run</th></tr></thead><tbody>
 {{range .Jobs}}<tr><td class="t" data-label="Job">{{.Name}}</td><td data-label="Runs">{{.Schedule}}</td><td data-label="Next run">{{if .NotLive}}after publishing{{else if .NextLocal}}{{.NextLocal}} <span class="muted">({{.Zone}})</span>{{else}}—{{end}}</td><td data-label="Last run" class="stack">{{if .Status}}<span class="when">{{.LastLocal}} <span class="muted">({{.Zone}})</span></span>{{if eq .Status "ok"}} <span class="ok">ok</span>{{with .Result}}<span class="jres muted">{{.}}</span>{{end}}{{else}}{{template "plainerr" .Plain}}{{end}}{{else}}not yet{{end}}</td></tr>{{end}}</tbody></table></section>{{end}}
 <section class="panel bcell"><div class="ph"><h2>Addresses</h2></div><dl class="addr" style="margin:0">{{with .Shell.SiteURL}}<dt class="muted" style="font-size:13px">Your site</dt><dd style="margin:0 0 10px;overflow-wrap:anywhere"><a href="{{.}}/">{{.}}</a></dd>{{end}}
 {{with .MCPURL}}<dt class="muted" style="font-size:13px">For customers' AI assistants</dt><dd style="margin:0"><input readonly value="{{.}}" aria-label="Address for AI assistants" onfocus="this.select()" style="font:13px ui-monospace,monospace;padding:8px 10px;margin-top:4px"></dd>{{end}}</dl>
@@ -1540,7 +1557,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{define "pick"}}{{template "apptop" .}}<meta name="robots" content="noindex">
 {{with .Pick}}<div class="pagehead"><div><h1>Pick {{.Code}}</h1><p class="sub">What was picked on the preview of {{.App}}, version {{.Version}}.</p></div>
 {{if $.Open}}<div class="acts"><a class="button" href="{{$.Open}}">Open on preview</a></div>{{end}}</div>
-{{if not $.IsOwner}}<p class="note">Only the app owner's AI assistant can read picks. Send this link to the owner.</p>{{end}}
+{{if not $.IsOwner}}<p class="note">Only the AI assistant of the app's owner or an editor can read picks. Send this link to the owner.</p>{{end}}
 {{if .NeedsVisitor}}<p class="note">This page needs a signed-in visitor on the preview.</p>{{end}}
 <section class="panel"><dl>
 <dt>App</dt><dd>{{.App}}</dd>
@@ -1668,19 +1685,49 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <li>Data, versions, files, staff, payments and your own domain stay as they are.</li>
 <li>You can rename an app once every 30 days.</li></ul></section></div>{{template "appbottom"}}{{end}}
 
-{{define "admin_staff"}}{{template "apptop" .}}
-<div class="pagehead"><div><h1>Staff</h1><p class="sub">Staff can edit your data (products, orders, discount codes), upload photos and see visitors. Only you can publish, connect Stripe, delete visitors and manage staff.</p></div></div>
-{{with .Error}}<p class="flash bad error">{{.}}</p>{{end}}
+{{define "admin_members"}}{{template "apptop" .}}
+<div class="pagehead"><div><h1>Members</h1><p class="sub">Staff edit your data (products, orders, discount codes), upload photos and see visitors. Editors also change and test the app, with their own AI assistant too, and publish it when you allow them. Only you connect Stripe, choose the plan, set the domain, manage members, rename or delete the app.</p></div></div>
+{{with .Error}}<p class="flash bad error">{{.}}</p>{{end}}{{with .Notice}}<p class="flash ok" role="status">{{.}}</p>{{end}}
 <div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
-<section class="panel bcell"><div class="ph"><h2>Staff members</h2><span class="muted">{{len .Staff}} of {{.Limit}} on your plan{{if eq .Limit 0}}. Staff come with a shop or a work app: see <a href="/apps/{{.App}}/plan">Plan</a>{{end}}.</span></div>
+<section class="panel bcell"><div class="ph"><h2>Members</h2><span class="muted">{{.Used}} of {{.Limit}} on your plan{{if eq .Limit 0}}. Staff and editors come with a shop or a work app: see <a href="/apps/{{.App}}/plan">Plan</a>{{end}}.</span></div>
 {{with .SeatNote}}<p class="muted">{{.}}</p>{{end}}
-{{if .Staff}}<ul class="plain">{{range .Staff}}<li><span>{{.}}</span><form method="post" action="/apps/{{$.App}}/staff/remove" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="email" value="{{.}}"><button class="secondary">Remove</button></form></li>{{end}}</ul>
-{{else}}<p>No staff yet.</p>{{end}}</section>
-<section class="panel bcell"><div class="ph"><h2>Add a staff member</h2></div>
-{{if lt (len .Staff) .Limit}}<form method="post" action="/apps/{{.App}}/staff"><input type="hidden" name="csrf" value="{{.CSRF}}"><label for="email">Email address</label>
-<input id="email" name="email" type="email" required><button>Add staff member</button></form>
-<p class="muted" style="margin-top:12px">They get an email. They sign in with a Renoxium account for this address and confirm the address first.</p>
-{{else if eq .Limit 0}}<p class="muted">Staff accounts come with a shop or a work app: choose one on the app's <a href="/apps/{{.App}}/plan">Plan page</a>.</p>{{else}}<p class="muted">Your plan's staff accounts are all in use. Remove one to add another.</p>{{end}}</section></div>{{template "appbottom"}}{{end}}
+{{if .Members}}<ul class="plain">{{range .Members}}<li><span>{{.Email}} <span class="muted">· {{if eq .Role "editor"}}Editor{{else}}Staff{{end}}{{if eq .Status "pending"}} · invited, not accepted yet{{end}}</span></span>
+{{if eq .Role "editor"}}<form method="post" action="/apps/{{$.App}}/members/publish" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="email" value="{{.Email}}">{{if .MayPublish}}<input type="hidden" name="may_publish" value="0"><button class="secondary">Stop publishing</button>{{else}}<input type="hidden" name="may_publish" value="1"><button class="secondary">Allow publishing</button>{{end}}</form>{{end}}
+<form method="post" action="/apps/{{$.App}}/members/remove" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="email" value="{{.Email}}"><button class="secondary">{{if eq .Status "pending"}}Cancel invitation{{else}}Remove{{end}}</button></form></li>{{end}}</ul>
+{{else}}<p>No staff or editors yet.</p>{{end}}</section>
+<section class="panel bcell"><div class="ph"><h2>Add someone</h2></div>
+{{if lt .Used .Limit}}<form method="post" action="/apps/{{.App}}/members"><input type="hidden" name="csrf" value="{{.CSRF}}"><label for="email">Email address</label>
+<input id="email" name="email" type="email" required>
+<fieldset class="plain"><legend>Role</legend><label><input type="radio" name="role" value="staff" checked> Staff: data only</label>
+<label><input type="radio" name="role" value="editor"> Editor: changes and tests the app, and sees all its data</label>
+<label><input type="checkbox" name="may_publish" value="1" checked> Editors may publish</label></fieldset>
+<button>Add</button></form>
+<p class="muted" style="margin-top:12px">Staff get an email and sign in with a Renoxium account for this address, confirmed first. Editors get an invitation link that works for 7 days; they accept it signed in with this address.</p>
+{{else if eq .Limit 0}}<p class="muted">Staff and editors come with a shop or a work app: choose one on the app's <a href="/apps/{{.App}}/plan">Plan page</a>.</p>{{else}}<p class="muted">Your plan's seats are all in use. Remove someone to add another.</p>{{end}}</section></div>{{template "appbottom"}}{{end}}
+
+{{define "admin_transfer"}}{{template "apptop" .}}
+<div class="pagehead"><div><h1>Transfer app</h1><p class="sub">Hand {{.App}} to one of its editors. They become the owner, with its payments, plan, domain and members; you stay on as an editor who may publish.</p></div></div>
+{{with .Error}}<p class="flash bad error">{{.}}</p>{{end}}{{with .Notice}}<p class="flash ok" role="status">{{.}}</p>{{end}}
+<div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+<section class="panel bcell"><div class="ph"><h2>Offer the app</h2></div>
+{{with .Pending}}<p>Offered to <strong>{{.ToEmail}}</strong>{{if .Expired}}, but the offer expired{{else}}, waiting for them to accept{{end}}.</p>
+<form method="post" action="/apps/{{$.App}}/transfer"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action" value="cancel"><button class="secondary">Cancel the offer</button></form>{{end}}
+{{if .Editors}}<form method="post" action="/apps/{{.App}}/transfer"><input type="hidden" name="csrf" value="{{.CSRF}}">
+<label for="to">New owner</label><select id="to" name="to">{{range .Editors}}<option>{{.}}</option>{{end}}</select>
+<label for="confirm">Type <strong>{{.App}}</strong> to confirm</label><input id="confirm" name="confirm" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+<button>Offer {{.App}}</button></form>
+{{else}}<p class="muted">Only an editor can take over an app. Invite them on the <a href="/apps/{{.App}}/members">Members</a> page first.</p>{{end}}</section>
+<section class="panel bcell"><div class="ph"><h2>Good to know</h2></div><ul class="howto">
+<li>A work app with an active plan cannot move, because its subscription is billed to you. End the plan first.</li>
+<li>Payments keep going to the Stripe account connected to the app until the new owner connects their own.</li>
+<li>A custom domain keeps working; its verification code on the Domain page changes.</li>
+<li>The offer works for 7 days.</li></ul></section></div>{{template "appbottom"}}{{end}}
+
+{{define "admin_activity"}}{{template "apptop" .}}
+<div class="pagehead"><div><h1>Activity</h1><p class="sub">Who changed, published and managed {{.App}}, newest first. Kept for a year.</p></div></div>
+<section class="panel bcell" data-long>{{if .Entries}}<div class="tablebox" style="border:0;max-height:none"><table class="rx"><thead><tr><th>When</th><th>Who</th><th>Where</th><th>What</th><th>Detail</th></tr></thead><tbody>
+{{range .Entries}}<tr><td>{{.Time}}</td><td>{{.ActorLabel}}</td><td>{{.Channel}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>{{end}}</tbody></table></div>
+{{else}}<p class="muted">Nothing yet.</p>{{end}}</section>{{template "appbottom"}}{{end}}
 
 {{define "admin_payments"}}{{template "apptop" .}}<div class="pagehead"><div><h1>Payments</h1><p class="sub">Card payments through your Stripe account.</p></div></div>
 <div class="bento fill" style="grid-template-columns:minmax(280px,1fr) minmax(0,2.4fr)">
@@ -1817,6 +1864,21 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 
 {{define "notice"}}{{if .Signed}}{{template "signedtop" .Title}}{{else}}{{template "top" .Title}}{{end}}<div class="card"><h1>{{.Title}}</h1><p>{{.Message}}</p>{{with .Link}}<p><a href="{{.}}">{{if $.LinkText}}{{$.LinkText}}{{else}}Continue{{end}}</a></p>{{end}}{{with .Back}}<p><a href="{{.}}">Back to the app</a></p>{{end}}</div>{{template "bottom"}}{{end}}
 {{define "signedtop"}}{{template "head" .}}<body><header class="bar-top"><div class="in"><a class="logo" href="/" aria-label="Renoxium: your apps">{{template "brandlogo"}}</a><nav aria-label="Site"><a href="/">Your apps</a><a href="/support">Support</a></nav></div></header><main>{{end}}
+
+{{define "invite"}}{{template "signedtop" "Invitation"}}<div class="card"><h1>Help build {{.Invite.App}}</h1>
+<p>{{.Inviter}} invited {{.Invite.Email}} to be an editor of <strong>{{.Invite.App}}</strong> on Renoxium.</p>
+<ul><li>Editors change and test the app, in the browser or with their own AI assistant connected to Renoxium.</li>
+<li>{{if .Invite.MayPublish}}You may publish new versions.{{else}}The owner publishes new versions.{{end}}</li>
+<li><strong>Editors can see and change all of this app's data.</strong></li>
+<li>Payments, the plan, the domain, members, renaming and deleting stay with the owner.</li></ul>
+{{with .Error}}<p class="error" role="alert">{{.}}</p>{{else}}<form method="post" action="/invite/{{.Token}}"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Accept and open {{.Invite.App}}</button></form>{{end}}</div>{{template "bottom"}}{{end}}
+
+{{define "transfer_offer"}}{{template "signedtop" "Take over an app"}}<div class="card"><h1>Take over {{.Transfer.App}}</h1>
+<p>{{.From}} offers you <strong>{{.Transfer.App}}</strong> on Renoxium. You would become its owner, with its payments, plan, domain and members, and {{.From}} would stay on as an editor who may publish.</p>
+<ul>{{if .HasPayments}}<li>Payments keep going to the Stripe account connected to this app until you connect your own.</li>{{end}}
+{{if .HasDomain}}<li>Your custom domain keeps working; its verification code changes on the Domain page.</li>{{end}}
+<li>The app counts toward your account's apps.</li></ul>
+{{with .Error}}<p class="error" role="alert">{{.}}</p>{{else}}<form method="post" action="/transfer/{{.Token}}"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Become the owner of {{.Transfer.App}}</button></form>{{end}}</div>{{template "bottom"}}{{end}}
 
 {{define "notfound"}}{{template "top" "Page not found"}}<div class="card"><h1>This page does not exist</h1><p>The address may be mistyped, or the page was moved.</p><p><a class="button" href="/">Go to Renoxium</a></p></div>{{template "bottom"}}{{end}}
 

@@ -73,6 +73,7 @@ func (s *Site) appPlanAction(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.platform.Note(app, u.Label()+" made the app a shop")
+		s.platform.RecordActivity(app, callerOf(u), u.Label(), "web", "plan.changed", "shop")
 		http.Redirect(w, r, "/apps/"+app+"/plan", http.StatusSeeOther)
 	case "subscribe":
 		if !s.Billing.workReady() {

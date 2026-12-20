@@ -426,23 +426,49 @@ type Options struct {
 	// themselves; without these the tools are not offered.
 	ConfirmRename func(app, newName string) string
 	ConfirmDelete func(app string) string
+	// UserLabel names an account for people (its email or number); list_apps
+	// uses it for the owner of an app the user edits.
+	UserLabel func(userID string) string
 }
 
 // New returns the MCP server with all builder tools registered.
 func New(p *platform.Platform, opts Options) *mcp.Server {
 	s := mcp.NewServer(&mcp.Implementation{Name: "renoxium", Version: "0.1.0"}, &mcp.ServerOptions{Instructions: instructions})
 
-	type listOut struct {
-		Apps []platform.AppInfo `json:"apps"`
+	type listedApp struct {
+		platform.AppInfo
+		Role       string `json:"role" jsonschema:"owner, or editor for an app someone else owns and the user may change"`
+		OwnerLabel string `json:"owner_label,omitempty" jsonschema:"for an app the user edits: who owns it"`
 	}
-	addTool(s, &mcp.Tool{Name: "list_apps", Title: toolAnnotations["list_apps"].Title, Annotations: toolAnnotations["list_apps"], Description: "List the apps the signed-in user owns, with their live and preview addresses and versions. Reads only."},
+	type listOut struct {
+		Apps []listedApp `json:"apps"`
+	}
+	addTool(s, &mcp.Tool{Name: "list_apps", Title: toolAnnotations["list_apps"].Title, Annotations: toolAnnotations["list_apps"], Description: "List the apps the signed-in user owns or edits, with their live and preview addresses, versions and the user's role on each (owner or editor). An app with role editor belongs to someone else: changes follow the same rules, publish works only if its owner allows it, and rename, delete, payments, plan and domain are the owner's. Reads only."},
 		func(ctx context.Context, req *mcp.CallToolRequest, _ struct{}) (*mcp.CallToolResult, listOut, error) {
 			user, err := userOf(req)
 			if err != nil {
 				return nil, listOut{}, err
 			}
 			apps, err := p.Apps(user)
-			return nil, listOut{Apps: apps}, err
+			if err != nil {
+				return nil, listOut{}, err
+			}
+			out := listOut{Apps: []listedApp{}}
+			for _, a := range apps {
+				out.Apps = append(out.Apps, listedApp{AppInfo: a, Role: platform.RoleOwner})
+			}
+			shared, roles, err := p.SharedApps(platform.Caller{UserID: user})
+			for i, a := range shared {
+				if roles[i] != platform.RoleEditor {
+					continue
+				}
+				l := listedApp{AppInfo: a, Role: platform.RoleEditor}
+				if opts.UserLabel != nil {
+					l.OwnerLabel = opts.UserLabel(p.OwnerOf(a.App))
+				}
+				out.Apps = append(out.Apps, l)
+			}
+			return nil, out, err
 		})
 
 	type appName struct {
@@ -1322,12 +1348,55 @@ func userOf(req *mcp.CallToolRequest) (string, error) {
 	return req.Extra.TokenInfo.UserID, nil
 }
 
+// toolAction is what each tool that names an app does to it; owns checks
+// the caller's role against it (platform.Can). A tool missing here is
+// treated as owner-only.
+var toolAction = map[string]platform.Action{
+	"get_app": platform.ActRead, "get_app_outline": platform.ActRead, "get_app_parts": platform.ActRead, "get_logs": platform.ActRead,
+	"get_pick": platform.ActRead, "get_recent_picks": platform.ActRead, "view_live_page": platform.ActRead,
+	"apply_change": platform.ActEdit, "edit_app": platform.ActEdit, "patch_app": platform.ActEdit, "upload_file": platform.ActEdit,
+	"view_page": platform.ActPreview, "submit_form": platform.ActPreview, "upload_as_visitor": platform.ActPreview, "create_test_visitor": platform.ActPreview,
+	"screenshot_preview": platform.ActPreview, "try_page": platform.ActPreview, "try_scheduled_jobs": platform.ActPreview,
+	"change_preview_row": platform.ActPreview, "clear_test_rows": platform.ActPreview, "get_sign_in_code": platform.ActPreview,
+	"publish":    platform.ActPublish,
+	"rename_app": platform.ActManage, "delete_app": platform.ActManage,
+}
+
+// owns returns nil when the signed-in user may use the called tool on app:
+// its owner always, an editor for the tools toolAction allows them. Apps
+// the user has no role on are not found, like apps that do not exist.
 func owns(p *platform.Platform, req *mcp.CallToolRequest, app string) error {
 	user, err := userOf(req)
 	if err != nil {
 		return err
 	}
-	return p.CheckOwner(user, app)
+	action := platform.ActManage
+	if req.Params != nil {
+		if a, ok := toolAction[req.Params.Name]; ok {
+			action = a
+		}
+	}
+	return p.Can(platform.Caller{UserID: user}, app, action)
+}
+
+// actorOf names the person behind a tool call for the app's activity log:
+// their account, its label and the assistant they use ("mcp:<client>"),
+// which the token check puts in the token's Extra.
+func actorOf(req *mcp.CallToolRequest) (platform.Actor, bool) {
+	user, err := userOf(req)
+	if err != nil {
+		return platform.Actor{}, false
+	}
+	a := platform.Actor{UserID: user, Label: user, Channel: "mcp"}
+	if extra := req.Extra.TokenInfo.Extra; extra != nil {
+		if l, ok := extra["label"].(string); ok && l != "" {
+			a.Label = l
+		}
+		if c, ok := extra["client"].(string); ok && c != "" {
+			a.Channel = "mcp:" + c
+		}
+	}
+	return a, true
 }
 
 // Handler serves MCP over streamable HTTP. Every request must carry an OAuth
@@ -1439,6 +1508,9 @@ func addTool[In, Out any](s *mcp.Server, t *mcp.Tool, h mcp.ToolHandlerFor[In, O
 				var zero Out
 				return nil, zero, callLimitError(wait)
 			}
+		}
+		if a, ok := actorOf(req); ok {
+			ctx = platform.WithActor(ctx, a)
 		}
 		res, out, err := h(ctx, req, in)
 		slog.Info("mcp tool", "tool", name, "ms", time.Since(start).Milliseconds(), "failed", err != nil)

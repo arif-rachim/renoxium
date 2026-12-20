@@ -54,5 +54,8 @@ func (s *Site) domainAction(w http.ResponseWriter, r *http.Request) {
 		s.renderDomain(w, r, app, http.StatusBadRequest, err.Error())
 		return
 	}
+	if a := r.PostFormValue("action"); a == "add" || a == "remove" {
+		s.platform.RecordActivity(app, callerOf(u), u.Label(), "web", "domain.changed", a+" "+r.PostFormValue("host"))
+	}
 	http.Redirect(w, r, "/apps/"+app+"/domain", http.StatusSeeOther)
 }
