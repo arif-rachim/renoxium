@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -202,20 +203,51 @@ func unixTime(s string) time.Time {
 // answer with free-form text; after it, only approved templates go out.
 const ReplyWindow = 24 * time.Hour
 
+// TextMax is the longest text body WhatsApp accepts, in characters.
+const TextMax = 4096
+
 // SendText sends a free-form text message. Meta delivers it only within
 // ReplyWindow of the recipient's last message to this number.
 func (c *CloudAPI) SendText(ctx context.Context, phone, text string) error {
-	return c.post(ctx, map[string]any{
+	_, err := c.SendTextID(ctx, phone, text)
+	if errors.Is(err, errNoMessageID) { // Meta took it
+		return nil
+	}
+	return err
+}
+
+var errNoMessageID = errors.New("send whatsapp message: answer has no message id")
+
+// SendTextID sends a free-form text message like SendText and returns the
+// message ID Meta gave it (wamid...), which delivery updates refer to.
+func (c *CloudAPI) SendTextID(ctx context.Context, phone, text string) (string, error) {
+	if n := len([]rune(text)); n > TextMax {
+		return "", fmt.Errorf("send whatsapp message: text is %d characters, WhatsApp allows %d", n, TextMax)
+	}
+	raw, err := c.post(ctx, map[string]any{
 		"messaging_product": "whatsapp",
 		"recipient_type":    "individual",
 		"to":                strings.TrimPrefix(phone, "+"),
 		"type":              "text",
 		"text":              map[string]any{"body": text, "preview_url": false},
 	}, "", "")
+	if err != nil {
+		return "", err
+	}
+	var answer struct {
+		Messages []struct {
+			ID string `json:"id"`
+		} `json:"messages"`
+	}
+	if err := json.Unmarshal(raw, &answer); err != nil || len(answer.Messages) == 0 || answer.Messages[0].ID == "" {
+		return "", errNoMessageID
+	}
+	return answer.Messages[0].ID, nil
 }
 
-// post sends one request to the number's messages endpoint.
-func (c *CloudAPI) post(ctx context.Context, body map[string]any, template, lang string) error {
+// post sends one request to the number's messages endpoint and returns
+// Meta's answer.
+func (c *CloudAPI) post(ctx context.Context, body map[string]any, template, lang string) ([]byte, error) {
 	version, base := c.Version, c.BaseURL
 	if version == "" {
 		version = "v23.0"
@@ -225,11 +257,11 @@ func (c *CloudAPI) post(ctx context.Context, body map[string]any, template, lang
 	}
 	raw, err := json.Marshal(body)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, fmt.Sprintf("%s/%s/%s/messages", base, version, c.PhoneNumberID), bytes.NewReader(raw))
 	if err != nil {
-		return err
+		return nil, err
 	}
 	req.Header.Set("Authorization", "Bearer "+c.Token)
 	req.Header.Set("Content-Type", "application/json")
@@ -239,12 +271,15 @@ func (c *CloudAPI) post(ctx context.Context, body map[string]any, template, lang
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return fmt.Errorf("send whatsapp message: %w", err)
+		return nil, fmt.Errorf("send whatsapp message: %w", err)
 	}
 	defer resp.Body.Close()
+	answer, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
 	if resp.StatusCode/100 != 2 {
-		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 8192))
-		return parseError(resp.StatusCode, raw, template, lang)
+		if len(answer) > 8192 {
+			answer = answer[:8192]
+		}
+		return nil, parseError(resp.StatusCode, answer, template, lang)
 	}
-	return nil
+	return answer, nil
 }
