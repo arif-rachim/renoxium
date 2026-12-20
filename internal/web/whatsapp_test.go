@@ -83,7 +83,7 @@ func TestWhatsAppWebhook(t *testing.T) {
 	// Meta delivers the same message again, then a second one: one automatic answer a day.
 	post(waPayload("wamid.1", "971501234567", "Hi, my code did not come", now), "app-secret")
 	post(waPayload("wamid.2", "971501234567", "Hello?", now.Add(time.Second)), "app-secret")
-	if rep.count() != 1 || !strings.HasPrefix(rep.sent[0], "+971501234567: Hello, this is Renoxium") {
+	if rep.count() != 1 || !strings.HasPrefix(rep.sent[0], "+971501234567: Hi, thanks for messaging Renoxium!") {
 		t.Fatalf("automatic answers: %q", rep.sent)
 	}
 	if m := e.mail.last(t, "abuse@renoxium.test", "whatsapp_message"); !strings.Contains(m.Text, "Hello?") || !strings.Contains(m.Subject, "Fatima") {

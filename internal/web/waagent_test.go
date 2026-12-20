@@ -262,7 +262,7 @@ func TestWhatsAppAgentOff(t *testing.T) {
 	a.post(waPayload("wamid.o2", "971501234567", "Anyone there?", time.Now()), "app-secret")
 	a.idle()
 	got := a.meta.texts()
-	if len(got) != 1 || !strings.HasPrefix(got[0], "Hello, this is Renoxium") || len(a.agent.Calls()) != 0 {
+	if len(got) != 1 || !strings.HasPrefix(got[0], "Hi, thanks for messaging Renoxium!") || len(a.agent.Calls()) != 0 {
 		t.Fatalf("agent off: sent %q, %d model calls", got, len(a.agent.Calls()))
 	}
 	if m := a.mail.last(t, "abuse@renoxium.test", "whatsapp_message"); !strings.Contains(m.Text, "Anyone there?") || !strings.Contains(m.Text, "agent is off") {
@@ -286,7 +286,7 @@ func TestWhatsAppLegacyWithoutAgent(t *testing.T) {
 	}
 	read(t, r)
 	e.site.WaitBackground()
-	if r.StatusCode != 200 || rep.count() != 1 || !strings.Contains(rep.sent[0], "Hello, this is Renoxium") {
+	if r.StatusCode != 200 || rep.count() != 1 || !strings.Contains(rep.sent[0], "Hi, thanks for messaging Renoxium!") {
 		t.Fatalf("legacy answer: %d %q", r.StatusCode, rep.sent)
 	}
 }
