@@ -407,6 +407,10 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		db.Close()
 		return nil, err
 	}
+	if err := pl.ensureMembersTable(); err != nil {
+		db.Close()
+		return nil, err
+	}
 	if err := pl.ensureAbuseTable(); err != nil {
 		db.Close()
 		return nil, err
