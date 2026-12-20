@@ -127,13 +127,13 @@ func (s *Site) landingData(ar bool) map[string]any {
 	// The pricing example: what a shop's fee costs on AED 10,000 of card
 	// sales, and the card sales above which AED 99 a month is cheaper.
 	const fee, pro = platform.FreePlanFeePercent, 99
-	calendar := screens["admin-calendar"]
+	calendar, hero := screens["admin-calendar"], screens["store-uae"]
 	if ar {
-		calendar = screensAR["admin-calendar"]
+		calendar, hero = screensAR["admin-calendar"], screensAR["store-uae"]
 	}
 	return map[string]any{"MCP": s.base + "/mcp", "Fee": fee, "FeeOn10k": 10000 * fee / 100, "FeeOn1k": 1000 * fee / 100, "WorkPrice": platform.WorkAppPriceAED, "WorkUsers": platform.WorkAppUsers, "SeatPrice": platform.WorkSeatPriceAED, "ShopStaff": platform.ShopStaff, "ProFrom": thousands(pro * 100 / fee),
 		"Legal": s.legalOrDefaults(), "Paths": s.sitePaths(cards, ar), "Trades": s.siteTrades(cards, ar),
-		"Calendar": calendar, "Base": s.base, "Rec": howRecordings}
+		"Calendar": calendar, "HeroShot": hero, "Base": s.base, "Rec": howRecordings}
 }
 
 // howRecordings are the screen recordings in "How it works": real course
@@ -277,13 +277,17 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <main id="main">
 <section class="hero" aria-labelledby="hero-h"><div class="wrap">
 <div class="sign"><h1 id="hero-h" class="en">Stop losing orders in WhatsApp chats.</h1><span class="rule" aria-hidden="true"></span><p class="ar" lang="ar" dir="rtl">لا تخسر طلباتك بين محادثات واتساب.</p></div>
+<div class="hero-grid"><div class="hero-copy">
 <p class="how-it">For shops and service businesses in the UAE. Your own website takes orders, bookings and card payments, and Renoxium sends you a WhatsApp alert for every new order. You build it by telling ChatGPT or Claude what you sell.</p>
 <p class="paidfirst"><strong>You get paid first. Then we do.</strong> No monthly fee for a shop: {{.Fee}}% of card payments only. Change your site as often as you like, free.</p>
 <div class="cta"><a class="btn" href="/signup">Create your account</a><a class="btn line" href="/templates">Try a demo</a></div>
-{{with .Legal.AgentLink}}<p class="agentchat"><a href="{{.}}" rel="noopener">Chat with our agent on WhatsApp</a><small>Answered by an AI agent. A person can take over at any time.</small></p>{{end}}
 <p class="listed">Available in <a href="https://chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def" rel="noopener">ChatGPT</a> and <a href="https://claude.ai/plugins/id/plugin_01BvP1wSoYfn9pXnfV3svSzf" rel="noopener">Claude</a>: listed in both plugin directories.</p>
-<p class="tp-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><strong>Tech Provider for the WhatsApp Business Platform</strong><span>{{.Legal.Company}} · business verified by Meta · <a href="#whatsapp-agent">what this means</a></span></span></p>
 <ul class="local" aria-label="Made for the UAE"><li>Prices in AED</li><li>VAT invoices</li><li lang="ar" dir="rtl">العربية</li><li>Cash on delivery</li><li>Your own .ae address</li><li>WhatsApp alerts</li></ul>
+</div>
+<figure class="phone-demo"><div class="phone"><img src="{{.HeroShot.Src}}" width="{{.HeroShot.W}}" height="{{.HeroShot.H}}" alt="{{.HeroShot.Alt}}" fetchpriority="high"></div>
+<div class="wa-alert"><span class="wa-ico">{{template "waicon"}}</span><div><p class="wa-top"><strong>Renoxium</strong><span>now</span></p><p>New order #1042</p><p>2 items · <b>AED 360</b> · paid by card</p></div></div>
+<figcaption>Example: a demo shop, and the WhatsApp alert its owner gets.</figcaption></figure>
+</div>
 </div></section>
 
 <section class="block story" aria-labelledby="story-h"><div class="wrap">
@@ -293,13 +297,8 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <li data-r><span class="when">The turn</span><p>She tells ChatGPT what she sells and her prices. That evening she checks a private copy on her phone and presses Publish.</p></li>
 <li data-r><span class="when">After</span><p>Customers order and pay by card on her website, not in her chats. For each new order, Renoxium sends her a WhatsApp alert. Renoxium takes its {{.Fee}}% only after she is paid.</p></li>
 </ol>
-<p class="trust" data-r>Card payments go straight to your account · Nothing goes live until you press Publish · Tech Provider for the WhatsApp Business Platform · Run by {{.Legal.Company}} in Sharjah, UAE</p>
-</div></section>
-
-<section class="block" aria-labelledby="does-h"><div class="wrap">
-<div data-r><h2 id="does-h">What Renoxium does for your business</h2></div>
-<ul class="does"><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg><div><h3>Website by chat</h3><p>Describe it. It is built and tested for you.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><div><h3>Your own address</h3><p>Online at www.yourshop.ae when you press Publish.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg><div><h3>Payments</h3><p>Card straight to your account, or cash on delivery.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><div><h3>Bookings</h3><p>Customers pick a time. It lands in your calendar.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg><div><h3>Quotes</h3><p>Clients ask, accept and pay a deposit online.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg><div><h3>Delivery tracking</h3><p>Customers follow the courier on a map.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><div><h3>WhatsApp alerts</h3><p>A message for every order and booking.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 7h4M10 11h4M10 15h2"/></svg><div><h3>Admin panel</h3><p>Orders, products and prices on your phone.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M9 4v2c0 5-3 9-5 10M7 10c1 3 4 5 7 6"/><path d="M14 20l4-9 4 9M15.5 17h5"/></svg><div><h3>Arabic, AED and VAT</h3><p>English and Arabic, dirham prices, tax invoices.</p></div></li></ul>
-<p class="more" data-r><a class="btn line" href="/features">See everything it does</a></p>
+<p class="tp-mark" data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><strong>Tech Provider for the WhatsApp Business Platform</strong><span>{{.Legal.Company}} · business verified by Meta · <a href="#whatsapp-agent">what this means</a></span></span></p>
+<p class="trust" data-r>Card payments go straight to your account · Nothing goes live until you press Publish · Run by {{.Legal.Company}} in Sharjah, UAE</p>
 </div></section>
 
 <section class="block band demos" aria-labelledby="demo-h"><div class="wrap">
@@ -309,6 +308,12 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <h3 id="{{.ID}}-h">{{.Title}}</h3><p>{{.Text}}</p>
 <ul>{{range .Demos}}<li><a href="{{.URL}}">{{.Label}}</a></li>{{end}}</ul></section>{{end}}</div>
 <p class="also"><a href="/templates">See every template</a> · <a href="/templates#delivery-tracking">Live delivery tracking demo</a></p>
+</div></section>
+
+<section class="block" aria-labelledby="does-h"><div class="wrap">
+<div data-r><h2 id="does-h">What Renoxium does for your business</h2></div>
+<ul class="does"><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg><div><h3>Website by chat</h3><p>Describe it. It is built and tested for you.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><div><h3>Your own address</h3><p>Online at www.yourshop.ae when you press Publish.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg><div><h3>Payments</h3><p>Card straight to your account, or cash on delivery.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><div><h3>Bookings</h3><p>Customers pick a time. It lands in your calendar.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg><div><h3>Quotes</h3><p>Clients ask, accept and pay a deposit online.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg><div><h3>Delivery tracking</h3><p>Customers follow the courier on a map.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><div><h3>WhatsApp alerts</h3><p>A message for every order and booking.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 7h4M10 11h4M10 15h2"/></svg><div><h3>Admin panel</h3><p>Orders, products and prices on your phone.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M9 4v2c0 5-3 9-5 10M7 10c1 3 4 5 7 6"/><path d="M14 20l4-9 4 9M15.5 17h5"/></svg><div><h3>Arabic, AED and VAT</h3><p>English and Arabic, dirham prices, tax invoices.</p></div></li></ul>
+<p class="more" data-r><a class="btn line" href="/features">See everything it does</a></p>
 </div></section>
 
 <section class="block" aria-labelledby="how-h"><div class="wrap split">
@@ -350,7 +355,8 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 
 <section class="block end" aria-labelledby="end-h"><div class="wrap" data-r>
 <h2 id="end-h">Try a demo before you sign up</h2><p class="sub">Order, book or ask for a quote, then see the owner's panel.</p>
-<div class="cta"><a class="btn" href="/templates">Try a demo</a><a class="btn line" href="/signup">Create your account</a></div></div></section>
+<div class="cta"><a class="btn" href="/templates">Try a demo</a><a class="btn line" href="/signup">Create your account</a></div>
+{{with .Legal.AgentLink}}<p class="agentchat"><a href="{{.}}" rel="noopener">Chat with our agent on WhatsApp</a><small>Answered by an AI agent. A person can take over at any time.</small></p>{{end}}</div></section>
 </main>
 {{with .Legal.AgentLink}}{{template "wafab" .}}{{end}}
 {{template "footer" .Legal}}
@@ -373,6 +379,7 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 @keyframes wafab-tip{0%{opacity:0;transform:translate(0,-50%) scale(.9)}6%,90%{opacity:1;transform:translate(0,-50%) scale(1)}100%{opacity:0;transform:translate(0,-50%) scale(.9)}}
 @media(prefers-reduced-motion:reduce){.wafab{transition:none}.wafab:hover,.wafab:focus-visible{transform:none}.wafab::before,.wafab::after,.wafab svg{animation:none}.wafab::before,.wafab::after{opacity:0}.wafab-tip{animation:none;opacity:0}}
 @media print{.wafab{display:none}}
+.hero-grid{display:grid;gap:40px}@media(min-width:960px){.hero-grid{grid-template-columns:minmax(0,1fr) minmax(260px,310px);column-gap:clamp(56px,7vw,112px);align-items:start;margin-top:8px}}@media(max-width:959px){.hero-copy{display:flex;flex-direction:column}.hero-copy .cta{order:1;margin-bottom:24px}.hero-copy .paidfirst{order:2;margin-top:0}.hero-copy .listed,.hero-copy .local{order:3}}.phone-demo{position:relative;margin:0 auto;width:min(100%,300px);padding-inline-start:28px}.phone{border:9px solid var(--ink);border-radius:38px;overflow:hidden;aspect-ratio:600/1010;background:var(--paper);box-shadow:0 30px 60px -24px color-mix(in srgb,var(--ink) 45%,transparent)}.phone img{display:block;width:100%;height:auto}.wa-alert{position:absolute;inset-inline-start:-36px;inset-inline-end:8px;bottom:20%;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--paper);border:1px solid var(--line);box-shadow:0 16px 36px -12px color-mix(in srgb,var(--ink) 40%,transparent);font-size:14px;line-height:1.4;color:var(--ink);animation:wa-in .6s cubic-bezier(.2,.8,.2,1) .7s both}.wa-alert p{margin:0}.wa-alert .wa-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--slate)}.wa-alert .wa-top strong{color:var(--ink)}.wa-alert b{font-weight:700}.wa-ico{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#25d366;color:#fff}.wa-ico svg{width:20px;height:20px}.phone-demo figcaption{margin-top:12px;font-size:13px;color:var(--slate);text-align:center}@keyframes wa-in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.wa-alert{animation:none}}.story .tp-mark{margin:28px 0 0}.end .agentchat{margin-top:20px}
 .tp-mark{display:inline-flex;gap:14px;align-items:center;margin:6px 0 22px;padding:14px 20px 14px 16px;border:1px solid var(--gold);border-radius:14px;background:color-mix(in srgb,var(--gold) 10%,var(--paper));max-width:100%}
 .tp-mark svg{flex:none;width:34px;height:34px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .tp-mark>span{display:grid;gap:3px}.tp-mark strong{font-size:clamp(17px,2.2vw,20px);line-height:1.3;color:var(--ink)}.tp-mark>span>span{font-size:15px;color:var(--slate)}.tp-mark a{color:inherit}
@@ -694,13 +701,17 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 {{define "landing-ar"}}{{template "arhead" .}}<main id="main">
 <section class="hero" aria-labelledby="hero-h"><div class="wrap">
 <div class="sign"><h1 id="hero-h" class="ar">لا تخسر طلباتك بين محادثات واتساب.</h1><span class="rule" aria-hidden="true"></span><p class="en" lang="en" dir="ltr">Stop losing orders in WhatsApp chats.</p></div>
+<div class="hero-grid"><div class="hero-copy">
 <p class="how-it">للمتاجر وأنشطة الخدمات في الإمارات. موقعك الخاص يستقبل الطلبات والحجوزات ومدفوعات البطاقة، ويرسل لك Renoxium تنبيهاً على واتساب عن كل طلب جديد. وتبنيه بأن تخبر ChatGPT أو Claude بما تبيعه.</p>
 <p class="paidfirst"><strong>يدفع لك عميلك أولاً، ثم تدفع لنا.</strong> لا رسوم شهرية على المتجر: {{.Fee}}% من مدفوعات البطاقة فقط. عدّل موقعك كلما شئت، مجاناً.</p>
 <div class="cta"><a class="btn" href="/signup">أنشئ حسابك</a><a class="btn line" href="/templates">جرّب نسخة تجريبية</a></div>
-{{with .Legal.AgentLinkAR}}<p class="agentchat"><a href="{{.}}" rel="noopener">تحدث مع وكيلنا على واتساب</a><small>يرد عليك وكيل ذكاء اصطناعي، ويمكن لشخص أن يتولى المحادثة في أي وقت.</small></p>{{end}}
 <p class="listed">متوفر في <a href="https://chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def" rel="noopener">ChatGPT</a> و<a href="https://claude.ai/plugins/id/plugin_01BvP1wSoYfn9pXnfV3svSzf" rel="noopener">Claude</a>: مُدرج في دليل الإضافات لدى كليهما.</p>
-<p class="tp-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><strong>مزوّد تقني (Tech Provider) لمنصة WhatsApp Business</strong><span><bdi>{{.Legal.Company}}</bdi> · نشاط تجاري موثّق من Meta · <a href="#whatsapp-agent">ماذا يعني ذلك</a></span></span></p>
 <ul class="local" aria-label="مصمم للإمارات"><li>الأسعار بالدرهم</li><li>فواتير ضريبية</li><li lang="en" dir="ltr">English</li><li>الدفع عند الاستلام</li><li>عنوانك الخاص <bdi dir="ltr">.ae</bdi></li><li>تنبيهات واتساب</li></ul>
+</div>
+<figure class="phone-demo"><div class="phone"><img src="{{.HeroShot.Src}}" width="{{.HeroShot.W}}" height="{{.HeroShot.H}}" alt="{{.HeroShot.Alt}}" fetchpriority="high"></div>
+<div class="wa-alert"><span class="wa-ico">{{template "waicon"}}</span><div><p class="wa-top"><strong>Renoxium</strong><span>الآن</span></p><p>طلب جديد رقم 1042</p><p>منتجان · <b>360 درهماً</b> · مدفوع بالبطاقة</p></div></div>
+<figcaption>مثال: متجر تجريبي وتنبيه واتساب الذي يصل إلى صاحبه.</figcaption></figure>
+</div>
 </div></section>
 
 <section class="block story" aria-labelledby="story-h"><div class="wrap">
@@ -710,13 +721,8 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <li data-r><span class="when">نقطة التحول</span><p>تخبر ChatGPT بما تبيعه وبأسعارها. وفي المساء نفسه تراجع نسخة خاصة على هاتفها وتضغط «نشر».</p></li>
 <li data-r><span class="when">بعد</span><p>يطلب العملاء ويدفعون بالبطاقة على موقعها، لا في المحادثات. ومع كل طلب جديد يرسل لها Renoxium تنبيهاً على واتساب. ولا يأخذ Renoxium نسبته {{.Fee}}% إلا بعد أن تقبض.</p></li>
 </ol>
-<p class="trust" data-r>مدفوعات البطاقة تصل إلى حسابك مباشرة · لا يُنشر شيء قبل أن تضغط «نشر» · مزوّد تقني لمنصة WhatsApp Business · تديره {{.Legal.Company}} في الشارقة، الإمارات</p>
-</div></section>
-
-<section class="block" aria-labelledby="does-h"><div class="wrap">
-<div data-r><h2 id="does-h">ما يقدمه Renoxium لنشاطك</h2></div>
-<ul class="does"><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg><div><h3>موقع بالمحادثة</h3><p>صِفه، فيُبنى ويُختبر لك.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><div><h3>عنوانك الخاص</h3><p>يظهر على <span dir="ltr">www.yourshop.ae</span> عندما تضغط «نشر».</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg><div><h3>المدفوعات</h3><p>بالبطاقة مباشرة إلى حسابك، أو نقداً عند الاستلام.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><div><h3>الحجوزات</h3><p>يختار العميل موعداً، فيظهر في تقويمك.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg><div><h3>عروض الأسعار</h3><p>يطلب العميل عرضاً ويقبله ويدفع عربوناً.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg><div><h3>تتبع التوصيل</h3><p>يتابع العميل المندوب على الخريطة.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><div><h3>تنبيهات واتساب</h3><p>رسالة عن كل طلب وحجز.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 7h4M10 11h4M10 15h2"/></svg><div><h3>لوحة التحكم</h3><p>الطلبات والمنتجات والأسعار على هاتفك.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M9 4v2c0 5-3 9-5 10M7 10c1 3 4 5 7 6"/><path d="M14 20l4-9 4 9M15.5 17h5"/></svg><div><h3>العربية والدرهم والضريبة</h3><p>بالعربية والإنجليزية، بالدرهم، مع فواتير ضريبية.</p></div></li></ul>
-<p class="more" data-r><a class="btn line" href="/ar/features">شاهد كل ما يقدمه</a></p>
+<p class="tp-mark" data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><strong>مزوّد تقني (Tech Provider) لمنصة WhatsApp Business</strong><span><bdi>{{.Legal.Company}}</bdi> · نشاط تجاري موثّق من Meta · <a href="#whatsapp-agent">ماذا يعني ذلك</a></span></span></p>
+<p class="trust" data-r>مدفوعات البطاقة تصل إلى حسابك مباشرة · لا يُنشر شيء قبل أن تضغط «نشر» · تديره {{.Legal.Company}} في الشارقة، الإمارات</p>
 </div></section>
 
 <section class="block band demos" aria-labelledby="demo-h"><div class="wrap">
@@ -726,6 +732,12 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <h3 id="{{.ID}}-h">{{.Title}}</h3><p>{{.Text}}</p>
 <ul>{{range .Demos}}<li><a href="{{.URL}}">{{.Label}}</a></li>{{end}}</ul></section>{{end}}</div>
 <p class="also"><a href="/templates">شاهد كل القوالب</a> · <a href="/templates#delivery-tracking">تجربة تتبع التوصيل المباشر</a></p>
+</div></section>
+
+<section class="block" aria-labelledby="does-h"><div class="wrap">
+<div data-r><h2 id="does-h">ما يقدمه Renoxium لنشاطك</h2></div>
+<ul class="does"><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg><div><h3>موقع بالمحادثة</h3><p>صِفه، فيُبنى ويُختبر لك.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><div><h3>عنوانك الخاص</h3><p>يظهر على <span dir="ltr">www.yourshop.ae</span> عندما تضغط «نشر».</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg><div><h3>المدفوعات</h3><p>بالبطاقة مباشرة إلى حسابك، أو نقداً عند الاستلام.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><div><h3>الحجوزات</h3><p>يختار العميل موعداً، فيظهر في تقويمك.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg><div><h3>عروض الأسعار</h3><p>يطلب العميل عرضاً ويقبله ويدفع عربوناً.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/></svg><div><h3>تتبع التوصيل</h3><p>يتابع العميل المندوب على الخريطة.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg><div><h3>تنبيهات واتساب</h3><p>رسالة عن كل طلب وحجز.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 7h4M10 11h4M10 15h2"/></svg><div><h3>لوحة التحكم</h3><p>الطلبات والمنتجات والأسعار على هاتفك.</p></div></li><li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M9 4v2c0 5-3 9-5 10M7 10c1 3 4 5 7 6"/><path d="M14 20l4-9 4 9M15.5 17h5"/></svg><div><h3>العربية والدرهم والضريبة</h3><p>بالعربية والإنجليزية، بالدرهم، مع فواتير ضريبية.</p></div></li></ul>
+<p class="more" data-r><a class="btn line" href="/ar/features">شاهد كل ما يقدمه</a></p>
 </div></section>
 
 <section class="block" aria-labelledby="how-h"><div class="wrap split">
@@ -768,6 +780,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <section class="block end" aria-labelledby="end-h"><div class="wrap" data-r>
 <h2 id="end-h">جرّب نسخة تجريبية قبل التسجيل</h2><p class="sub">اطلب أو احجز أو اطلب عرض سعر، ثم شاهد لوحة صاحب النشاط.</p>
 <div class="cta"><a class="btn" href="/templates">جرّب نسخة تجريبية</a><a class="btn line" href="/signup">أنشئ حسابك</a></div>
+{{with .Legal.AgentLinkAR}}<p class="agentchat"><a href="{{.}}" rel="noopener">تحدث مع وكيلنا على واتساب</a><small>يرد عليك وكيل ذكاء اصطناعي، ويمكن لشخص أن يتولى المحادثة في أي وقت.</small></p>{{end}}
 <p class="note">صفحات إنشاء الحساب والقوالب والربط ولوحة التحكم متاحة بالإنجليزية حالياً. أما المواقع التي تبنيها فتعمل بالعربية والإنجليزية.</p></div></section>
 </main>
 {{with .Legal.AgentLinkAR}}{{template "wafab-ar" .}}{{end}}
