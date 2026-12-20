@@ -33,6 +33,13 @@ func seedWhatsAppAgent(p *platform.Platform) error {
 		return err
 	}
 	slog.Info("whatsapp agent account", "tenant", tenant, "phone_number_id", number)
+	seeded, err := p.SeedRenoxiumAgent(tenant)
+	if err != nil {
+		return fmt.Errorf("seed the agent's profile: %w", err)
+	}
+	if seeded {
+		slog.Info("whatsapp agent profile and knowledge seeded", "tenant", tenant)
+	}
 	return nil
 }
 

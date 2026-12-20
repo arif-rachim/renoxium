@@ -81,9 +81,23 @@ func (p *Platform) ensureWhatsAppJobs() error {
 	return err
 }
 
+// WhatsAppReplyDebounce is how long a reply job waits after the customer's
+// message, so several quick messages get one answer.
+var WhatsAppReplyDebounce = 3 * time.Second
+
 // EnqueueWhatsAppJob adds a job for a tenant's conversation; payload is
 // stored as JSON.
 func (p *Platform) EnqueueWhatsAppJob(tenantID string, conversationID int64, kind string, payload any) error {
+	if err := enqueueWhatsAppJob(p.db, tenantID, conversationID, kind, payload, time.Now()); err != nil {
+		return err
+	}
+	p.waQueue.poke()
+	return nil
+}
+
+func enqueueWhatsAppJob(db interface {
+	Exec(string, ...any) (sql.Result, error)
+}, tenantID string, conversationID int64, kind string, payload any, runAfter time.Time) error {
 	if payload == nil {
 		payload = map[string]any{}
 	}
@@ -91,13 +105,9 @@ func (p *Platform) EnqueueWhatsAppJob(tenantID string, conversationID int64, kin
 	if err != nil {
 		return err
 	}
-	now := time.Now().Unix()
-	if _, err := p.db.Exec(`INSERT INTO wa_jobs (tenant_id, conversation_id, kind, payload, run_after, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
-		tenantID, conversationID, kind, string(raw), now, now); err != nil {
-		return err
-	}
-	p.waQueue.poke()
-	return nil
+	_, err = db.Exec(`INSERT INTO wa_jobs (tenant_id, conversation_id, kind, payload, run_after, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+		tenantID, conversationID, kind, string(raw), runAfter.Unix(), time.Now().Unix())
+	return err
 }
 
 // HandleWhatsAppJobs registers the handler of one job kind, replacing any
