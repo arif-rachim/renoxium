@@ -263,14 +263,14 @@ func TestLandingAgentWhatsApp(t *testing.T) {
 		return read(t, r)
 	}
 	for _, path := range []string{"/", "/ar", "/support"} {
-		if strings.Contains(get(path), "wa.me/971500000000") {
-			t.Fatalf("%s shows the agent link without a number", path)
+		if page := get(path); strings.Contains(page, "wa.me/971500000000") || strings.Contains(page, `class="wafab"`) {
+			t.Fatalf("%s shows the agent link or button without a number", path)
 		}
 	}
 	e.site.Legal.AgentWhatsApp = "971500000000"
 	for path, wants := range map[string][]string{
-		"/":        {`https://wa.me/971500000000?text=Hi%20Renoxium%2C%20I%27d%20like%20to%20know%20how%20it%20works`, "Chat with our agent on WhatsApp", "Answered by an AI agent. A person can take over at any time."},
-		"/ar":      {`https://wa.me/971500000000?text=`, "تحدث مع وكيلنا على واتساب", "يرد عليك وكيل ذكاء اصطناعي"},
+		"/":        {`https://wa.me/971500000000?text=Hi%20Renoxium%2C%20I%27d%20like%20to%20know%20how%20it%20works`, "Chat with our agent on WhatsApp", "Answered by an AI agent. A person can take over at any time.", `<a class="wafab" href="https://wa.me/971500000000?text=Hi%20Renoxium`, `aria-label="Chat with our agent on WhatsApp"`},
+		"/ar":      {`https://wa.me/971500000000?text=`, "تحدث مع وكيلنا على واتساب", "يرد عليك وكيل ذكاء اصطناعي", `<a class="wafab" href="https://wa.me/971500000000?text=`, `aria-label="تحدث مع وكيلنا على واتساب"`},
 		"/support": {`https://wa.me/971500000000?text=Hi%20Renoxium`, "Answered by an AI agent."},
 	} {
 		page := get(path)

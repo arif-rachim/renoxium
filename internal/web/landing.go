@@ -352,11 +352,20 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <h2 id="end-h">Try a demo before you sign up</h2><p class="sub">Order, book or ask for a quote, then see the owner's panel.</p>
 <div class="cta"><a class="btn" href="/templates">Try a demo</a><a class="btn line" href="/signup">Create your account</a></div></div></section>
 </main>
+{{with .Legal.AgentLink}}{{template "wafab" .}}{{end}}
 {{template "footer" .Legal}}
 {{template "landing-js"}}
 </body></html>{{end}}
 
+{{/* wafab (wafab-ar on /ar) is the round WhatsApp button that stays in the corner of the landing page and opens a chat with Renoxium's agent. */}}
+{{define "wafab"}}<a class="wafab" href="{{.}}" rel="noopener" aria-label="Chat with our agent on WhatsApp" title="Chat with our agent on WhatsApp">{{template "waicon"}}</a>{{end}}
+{{define "wafab-ar"}}<a class="wafab" href="{{.}}" rel="noopener" aria-label="تحدث مع وكيلنا على واتساب" title="تحدث مع وكيلنا على واتساب">{{template "waicon"}}</a>{{end}}
+{{define "waicon"}}<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.3.6 4.5 1.8 6.5L3 29l6.9-1.8c1.9 1 4 1.6 6.1 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.1 1.1-4-.3-.4c-1.1-1.7-1.6-3.6-1.6-5.6C5.3 10 10.1 5.3 16 5.3S26.7 10 26.7 15.8 21.9 26.4 16 26.4zm5.9-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>{{end}}
+
 {{define "landing-css"}}<style>
+.wafab{position:fixed;inset-inline-end:18px;bottom:18px;z-index:50;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .15s ease}.wafab:hover,.wafab:focus-visible{transform:scale(1.07)}.wafab:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.wafab{transition:none}.wafab:hover,.wafab:focus-visible{transform:none}}
+@media print{.wafab{display:none}}
 .listed.tp{margin-top:-6px}
 .agentchat{margin:16px 0 0;font-size:16px}.agentchat a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}.agentchat small{display:block;margin-top:4px;font-size:14px;color:var(--slate)}
 .soon{display:inline-block;margin:0 0 14px;font-size:13px;line-height:1;padding:6px 10px;border-radius:99px;border:1px solid var(--gold);color:var(--ink);background:color-mix(in srgb,var(--gold) 12%,transparent)}
@@ -752,6 +761,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <div class="cta"><a class="btn" href="/templates">جرّب نسخة تجريبية</a><a class="btn line" href="/signup">أنشئ حسابك</a></div>
 <p class="note">صفحات إنشاء الحساب والقوالب والربط ولوحة التحكم متاحة بالإنجليزية حالياً. أما المواقع التي تبنيها فتعمل بالعربية والإنجليزية.</p></div></section>
 </main>
+{{with .Legal.AgentLinkAR}}{{template "wafab-ar" .}}{{end}}
 {{template "arfoot" .}}
 </body></html>{{end}}
 
