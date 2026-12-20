@@ -290,7 +290,7 @@ func TestPickPage(t *testing.T) {
 	if err := e.p.AddStaff("al-noor", "bob@other.ae", "alice@shop.ae"); err != nil {
 		t.Fatal(err)
 	}
-	if code, page, _ := get(bob, "/pick/"+pk.Code); code != 200 || !strings.Contains(page, "Only the app owner's AI assistant can read picks.") || !strings.Contains(page, "Royal Oud") {
+	if code, page, _ := get(bob, "/pick/"+pk.Code); code != 200 || !strings.Contains(page, "Only the AI assistant of the app's owner or an editor can read picks.") || !strings.Contains(page, "Royal Oud") {
 		t.Fatalf("staff: %d %s", code, page)
 	}
 

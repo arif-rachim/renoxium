@@ -2,6 +2,8 @@ package web
 
 import (
 	"net/http"
+
+	"github.com/arif-rachim/renoxium/internal/platform"
 )
 
 func (s *Site) registerAlerts() {
@@ -18,14 +20,14 @@ func (s *Site) renderAlerts(w http.ResponseWriter, r *http.Request, app string, 
 }
 
 func (s *Site) alertsPage(w http.ResponseWriter, r *http.Request) {
-	if _, app, ok := s.owner(w, r); ok {
+	if _, app, ok := s.allowed(w, r, platform.ActNotifications); ok {
 		s.renderAlerts(w, r, app, http.StatusOK, "")
 	}
 }
 
 // alertsAction sends a confirmation code, confirms it, or turns notices off.
 func (s *Site) alertsAction(w http.ResponseWriter, r *http.Request) {
-	_, app, ok := s.owner(w, r)
+	_, app, ok := s.allowed(w, r, platform.ActNotifications)
 	if !ok {
 		return
 	}

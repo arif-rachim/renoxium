@@ -47,7 +47,7 @@ func (s *Site) publishLink(app string, version int) string {
 
 // publishForm asks the owner to confirm a publish their agent asked for.
 func (s *Site) publishForm(w http.ResponseWriter, r *http.Request) {
-	u, app, ok := s.owner(w, r)
+	u, app, ok := s.allowed(w, r, platform.ActPublish)
 	if !ok {
 		return
 	}
@@ -79,7 +79,7 @@ func (s *Site) publishForm(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Site) publishConfirm(w http.ResponseWriter, r *http.Request) {
-	u, app, ok := s.owner(w, r)
+	u, app, ok := s.allowed(w, r, platform.ActPublish)
 	if !ok {
 		return
 	}
@@ -111,6 +111,10 @@ func (s *Site) publishConfirm(w http.ResponseWriter, r *http.Request) {
 		note += " without the starting rows of " + strings.Join(skip, ", ")
 	}
 	s.platform.Note(app, note)
+	s.platform.RecordActivity(app, callerOf(u), u.Label(), "web", "publish", fmt.Sprintf("version %d", version))
+	if !s.isOwnerOf(u, app) {
+		s.editorPublished(r, app, u, version)
+	}
 	// Just published: the owner now looks at live data, not the preview's.
 	http.SetCookie(w, &http.Cookie{Name: previewDataCookie, Path: "/apps/" + app, MaxAge: -1, HttpOnly: true, Secure: s.secure, SameSite: http.SameSiteLaxMode})
 	render(w, http.StatusOK, "notice", map[string]any{"Signed": true, "Title": "Published", "Message": fmt.Sprintf("Version %d is live at %s.", res.LiveVersion, res.LiveURL),
@@ -146,8 +150,9 @@ func (s *Site) pickPage(w http.ResponseWriter, r *http.Request) {
 		render(w, http.StatusGone, "error", map[string]any{"Signed": true, "Message": "This pick is older than 1 hour and was deleted. Pick the element again on the preview."})
 		return
 	}
-	isOwner := err == nil && s.isOwnerOf(u, pk.App)
-	if err != nil || !(isOwner || (u.EmailConfirmed && s.platform.IsStaff(pk.App, u.Email))) {
+	// Owner and editors build the app, so their assistants can read the pick.
+	isOwner := err == nil && s.platform.Can(callerOf(u), pk.App, platform.ActRead) == nil
+	if err != nil || !(isOwner || s.platform.Can(callerOf(u), pk.App, platform.ActData) == nil) {
 		render(w, http.StatusNotFound, "error", map[string]any{"Signed": true, "Message": "This pick does not exist or is not yours."})
 		return
 	}
@@ -188,32 +193,37 @@ func (s *Site) adminDataStage(w http.ResponseWriter, r *http.Request) {
 // owner returns the signed-in user if they own the app in the path. It has
 // already answered the request when ok is false.
 func (s *Site) owner(w http.ResponseWriter, r *http.Request) (u accounts.User, app string, ok bool) {
-	app = r.PathValue("app")
-	u, signedIn := s.currentUser(r)
-	if !signedIn {
-		http.Redirect(w, r, "/login?next="+url.QueryEscape(r.URL.RequestURI()), http.StatusSeeOther)
-		return u, app, false
-	}
-	if s.platform.CheckOwner(u.ID, app) != nil {
-		render(w, http.StatusNotFound, "error", map[string]any{"Message": "There is no app called " + app + " in your account."})
-		return u, app, false
-	}
-	return u, app, true
+	return s.allowed(w, r, platform.ActManage)
 }
 
-// member returns the signed-in user if they own the app in the path or are
-// on its staff with a confirmed email (staff are matched by email, so an
-// unconfirmed address must not get access). It has already answered the
-// request when ok is false.
+// member returns the signed-in user if they own the app in the path, edit
+// it, or are on its staff with a confirmed email (staff are matched by
+// email, so an unconfirmed address must not get access). It has already
+// answered the request when ok is false.
 func (s *Site) member(w http.ResponseWriter, r *http.Request) (u accounts.User, app string, ok bool) {
+	return s.allowed(w, r, platform.ActData)
+}
+
+// allowed returns the signed-in user if they may do a on the app in the
+// path (platform.Can). Staff, and people with no role, get the same "no
+// such app" page as before roles existed; an editor asking for an
+// owner-only page is told why. It has already answered the request when ok
+// is false.
+func (s *Site) allowed(w http.ResponseWriter, r *http.Request, a platform.Action) (u accounts.User, app string, ok bool) {
 	app = r.PathValue("app")
 	u, signedIn := s.currentUser(r)
 	if !signedIn {
 		http.Redirect(w, r, "/login?next="+url.QueryEscape(r.URL.RequestURI()), http.StatusSeeOther)
 		return u, app, false
 	}
-	if s.platform.CheckOwner(u.ID, app) == nil || (u.EmailConfirmed && s.platform.IsStaff(app, u.Email)) {
+	c := callerOf(u)
+	err := s.platform.Can(c, app, a)
+	if err == nil {
 		return u, app, true
+	}
+	if role, _ := s.platform.RoleOf(c, app); errors.Is(err, platform.ErrForbidden) && role == platform.RoleEditor {
+		render(w, http.StatusForbidden, "error", map[string]any{"Signed": true, "Message": "You are an editor of " + app + ": " + err.Error() + "."})
+		return u, app, false
 	}
 	render(w, http.StatusNotFound, "error", map[string]any{"Message": "There is no app called " + app + " in your account."})
 	return u, app, false
@@ -464,7 +474,7 @@ func (s *Site) adminSave(w http.ResponseWriter, r *http.Request) {
 // and staff are matched by an email address the owner typed. Staff get 404,
 // as if the file did not exist.
 func (s *Site) adminPrivateFile(w http.ResponseWriter, r *http.Request) {
-	_, app, ok := s.owner(w, r)
+	_, app, ok := s.allowed(w, r, platform.ActRead)
 	if !ok {
 		return
 	}

@@ -170,10 +170,9 @@ func (p *Platform) SetWorkSeats(app string, seats int) error {
 }
 
 // WorkSeatsNeeded is how many extra staff members a work app with its
-// current staff must pay for.
+// current staff and editors must pay for.
 func (p *Platform) WorkSeatsNeeded(app string) int {
-	staff, _ := p.Staff(app)
-	return max(len(staff)-WorkAppUsers, 0)
+	return max(p.MemberCount(app)-WorkAppUsers, 0)
 }
 
 // AppOfWorkSubscription is the app a work app subscription pays for, or "".
