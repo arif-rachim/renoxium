@@ -158,6 +158,10 @@ func Open(path string) (*Store, error) {
 		db.Close()
 		return nil, err
 	}
+	if err := s.ensureWhatsAppSignIn(); err != nil {
+		db.Close()
+		return nil, err
+	}
 	return s, nil
 }
 
@@ -172,6 +176,7 @@ func (s *Store) Cleanup() {
 		`DELETE FROM tokens WHERE refresh_expires_at < ?`,
 		`DELETE FROM used_refresh WHERE expires_at < ?`,
 		`DELETE FROM sign_in_codes WHERE expires_at < ? - 2*86400`, // kept for the daily limits
+		`DELETE FROM wa_signins WHERE created_at < ? - 86400`,
 	} {
 		s.db.Exec(stmt, now)
 	}

@@ -132,6 +132,18 @@ WHATSAPP_SIGNIN_COUNTRIES=971,966,965,973,974,968
 WHATSAPP_SIGNIN_PER_DAY=200
 ```
 
+**Continue with WhatsApp.** `/login` also shows a button that opens WhatsApp with a message such as
+"Sign me in to Renoxium: RX-K7P2-XQ9M" to Renoxium's number. When the person sends it, the webhook confirms it and
+the waiting browser is signed in (the account is made on first use, as with a code). It costs no Authentication
+message and works for every country, so `WHATSAPP_SIGNIN_COUNTRIES` does not apply. The sender gets a free answer
+and can reply STOP within 10 minutes to sign that browser out. Sign-in messages are not stored in the inbox and
+never reach the agent. The button shows when the webhook works (`WHATSAPP_APP_SECRET`) and the number is set:
+
+```
+# Digits with the country code; default RENOXIUM_AGENT_WHATSAPP. Must be the number of WHATSAPP_PHONE_NUMBER_ID.
+WHATSAPP_SIGNIN_NUMBER=971507318075
+```
+
 **Cloudflare Turnstile** (recommended) stops bots from sending codes. In the Cloudflare dashboard, open
 **Turnstile → Add widget**, hostname `renoxium.com` (and `www.renoxium.com`), mode **Managed**. Add the keys
 and restart:
