@@ -27,17 +27,17 @@ one more message.
 
 | # | Gap | Effect if it happens | Where to fix |
 |---|---|---|---|
-| G1 | Storing the message and enqueuing its job are two steps. If the store succeeds and the enqueue fails, the webhook answers 500, Meta retries, the store now says "not new", and no job is ever created. | Customer never gets an answer, silently. | #124 (or #121/#122) |
-| G2 | Time budgets do not fit: model timeout 30 s × 3 tries (#130) × up to 3 steps (#129), but the job handler is cut at 90 s and its lock is 2 min (#122). | The handler is cancelled mid-run, the queue retries it from the start: double model cost and possibly two replies. | #122, #130 |
-| G3 | Sending is not idempotent. If Meta accepts the message but the answer times out, or the server restarts after the send but before the job is marked done, the job runs again and calls the model again. | Duplicate replies to the customer, double cost. | #123, #129 |
-| G4 | When the agent is off, or `ANTHROPIC_API_KEY` is missing, messages to the number are stored and nothing else happens. Today they get the daily automatic answer and the operator gets an email. | Regression: customers get silence and nobody is told. | #124, #129 |
-| G5 | Every non-text message gets "Sorry, I can only read text messages for now", including reactions, button replies and list replies. | A 👍 reaction gets a robotic answer; template buttons (later phases) break; voice notes get the same reply every time. | #124 |
+| G1 | Storing the message and enqueuing its job are two steps. If the store succeeds and the enqueue fails, the webhook answers 500, Meta retries, the store now says "not new", and no job is ever created. | Customer never gets an answer, silently. | #160 |
+| G2 | Time budgets do not fit: model timeout 30 s × 3 tries (#130) × up to 3 steps (#129), but the job handler is cut at 90 s and its lock is 2 min (#122). | The handler is cancelled mid-run, the queue retries it from the start: double model cost and possibly two replies. | #130 |
+| G3 | Sending is not idempotent. If Meta accepts the message but the answer times out, or the server restarts after the send but before the job is marked done, the job runs again and calls the model again. | Duplicate replies to the customer, double cost. | #160, #129 |
+| G4 | When the agent is off, or `ANTHROPIC_API_KEY` is missing, messages to the number are stored and nothing else happens. Today they get the daily automatic answer and the operator gets an email. | Regression: customers get silence and nobody is told. | #160, #129 |
+| G5 | Every non-text message gets "Sorry, I can only read text messages for now", including reactions, button replies and list replies. | A 👍 reaction gets a robotic answer; template buttons (later phases) break; voice notes get the same reply every time. | #160 |
 | G6 | Bot-to-bot loop: if the customer's number is itself an auto-responder, each side answers the other. The per-contact limit (#140, 20 per hour) slows it but lets it run all day. | Up to 480 model calls a day per looping contact, and the number looks spammy. | #140 |
 | G7 | Agent reply and owner reply can cross: the model takes several seconds, the owner takes over and replies in that time, then the agent's answer still goes out. | Customer gets two different answers. | #129, #134 |
-| G8 | A broken token (error 190, permission errors) or a restricted account is only seen when a send fails. The model is called first, every time. | Paying for model calls that can never be delivered; owner not told. | #123, #136, #140 |
-| G9 | Quality and account events (`phone_number_quality_update`, account restrictions) are acknowledged and ignored today (`ParseWebhook` skips every field except `messages`). | Nobody learns that the number is FLAGGED until sign-in codes fail. | new issue |
+| G8 | A broken token (error 190, permission errors) or a restricted account is only seen when a send fails. The model is called first, every time. | Paying for model calls that can never be delivered; owner not told. | #157 |
+| G9 | Quality and account events (`phone_number_quality_update`, account restrictions) are acknowledged and ignored today (`ParseWebhook` skips every field except `messages`). | Nobody learns that the number is FLAGGED until sign-in codes fail. | #157 |
 | G10 | Model failures send the fallback text on every message, not once. | During a model outage a customer who writes 5 times gets 5 identical apologies. | #130 |
-| G11 | The seeded knowledge (prices, plans) is copied from `landing.go` once and never updated (#127 never overwrites). | Agent quotes old prices after a pricing change. Prices are not final yet. | #127 |
+| G11 | The seeded knowledge (prices, plans) is copied from `landing.go` once and never updated (#127 never overwrites). | Agent quotes old prices after a pricing change. Prices are not final yet. | #127 || #127 |
 | G12 | Webhook signature failures and unreadable payloads are not counted in the health checks (#140 counts only storage errors). | A rotated app secret makes every delivery fail with 401, silently. | #140 |
 
 The rest of the scenarios are covered by the plan or are low risk; they are listed in section 3 for completeness.
@@ -289,28 +289,25 @@ CI only compiles (see the CI rules), so these run locally or by hand:
 
 ## 5. Proposed changes to the issues
 
-Edits to existing issues (no new scope, only tasks and tests added):
+Edits to existing issues (added on 20 December 2026 as a "Failure-mode additions" section in each issue):
 
 | Issue | Add |
 |---|---|
-| #121 / #124 | G1: insert message and job in one transaction. |
-| #122 | Panic recovery per job; oldest-pending-age metric; lock > handler timeout documented. |
-| #123 | Outbound row `pending` before the send; Meta error classes (retryable vs permanent). |
-| #124 | G5 per-kind handling (reactions silent, buttons as text, captions); G4 fallback to the automatic answer when the agent cannot run. |
+| #160 (new, Phase 1 follow-up) | Phase 1 (#120 to #124) merged in #156 before these edits, so its gaps moved here: G1 atomic store+enqueue, 3 s debounce, G3 idempotent send with Meta error classes, panic recovery, G5 per-kind handling, G4 automatic answer when the agent is off, `failed` status sets `needs_owner`, no silent tenant move. Confirmed present in the merged code. |
 | #127 | G11 pricing from code constants, or a test that compares; knowledge section on sign-in codes. |
 | #129 | Debounce 3 s; pre-send re-check of mode and newer messages (G7); re-run resends the stored answer (G3). |
 | #130 | One time budget per run (G2); fallback once per conversation per 6 h (G10); circuit breaker; no retry on 400. |
 | #134 | Take over drops unsent agent answers. |
 | #135 | "Customers can see anything you write here" line. |
 | #139 | Deletion of `wa_*` data with the account and per contact; retention period. |
-| #140 | Signature/parse failures in health (G12); per-contact daily cap; global daily cap; loop detector (G6). |
-| #120 | Refuse moving a number to another tenant. |
+| #140 | Signature/parse failures in health (G12); oldest-pending-job age alert; per-contact daily cap; global daily cap; loop detector (G6). |
 | #150 | Tool results wrapped as data. |
 
-New issues (to be created only after approval):
+New issues (created on 20 December 2026):
 
-1. **Meta account health: quality, restrictions, broken token** (G8, G9). Parse `phone_number_quality_update` and
+1. **#157 Meta account health: quality, restrictions, broken tokens** (G8, G9). Parse `phone_number_quality_update` and
    account events, store state, alert, auto-pause the agent on FLAGGED, mark the account broken on 190/permission
-   errors and skip the model. Phase 4 (before launch), because the number also sends sign-in codes.
-2. **Agent eval command and chaos kit** (section 4: replay tool, fake Meta modes, stub delays, eval set). Phase 2.
-3. **Block contact and opt-out words** (section 3.7). Phase 3.
+   errors and skip the model. Phase 4, required before #141, because the number also sends sign-in codes.
+2. **#158 Chaos kit and agent eval command** (section 4: replay tool, fake Meta modes, stub delays, eval set). Phase 2,
+   required before #141.
+3. **#159 Block a contact and honour opt-out words** (section 3.7). Phase 3.
