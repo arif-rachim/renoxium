@@ -39,10 +39,13 @@ func TestAgentBehaviourCovered(t *testing.T) {
 }
 
 func TestAgentBehaviourUncovered(t *testing.T) {
-	a, stub := behaviourTest(t, text("I don't know that, would you like a person to help?"), handoverCall(), text("A person will reply here."))
+	a, stub := behaviourTest(t, text("I don't know that. We are open from 9 to 6 if you want to drop by."), handoverCall(), text("A person will reply here."))
 	conv := a.write("can you print my logo on a cake?")
 	a.idle()
-	a.write("yes")
+	if mode, _ := a.conv(conv); mode == "human" {
+		t.Fatal("handed over without being asked")
+	}
+	a.write("can I talk to a person?")
 	a.idle()
 	if mode, flag := a.conv(conv); mode != "human" || flag != 1 {
 		t.Fatalf("mode %s, needs_owner %d", mode, flag)
@@ -122,5 +125,22 @@ func TestAgentBehaviourTenants(t *testing.T) {
 	}
 	if len(req.Messages) != 1 || req.Messages[0].Text != "how much are roses?" {
 		t.Fatalf("tenant B's history: %+v", req.Messages)
+	}
+}
+
+// The rules never tell the agent to offer a person by itself; handover
+// is for a customer who asks, or a complaint or problem with their own
+// order, payment or account.
+func TestAgentRulesNoOfferedHandover(t *testing.T) {
+	for _, txt := range []string{agentPlatformRules, handoverTool.Description, renoxiumProfile.Rules, renoxiumProfile.Fallback, renoxiumSeed} {
+		low := strings.ToLower(txt)
+		for _, bad := range []string{"offer to pass", "offers to pass", "will reply here soon", "can also answer here"} {
+			if strings.Contains(low, bad) {
+				t.Errorf("%q in %q", bad, txt[:min(len(txt), 80)])
+			}
+		}
+	}
+	if !strings.Contains(agentPlatformRules, "Do not offer a person") || !strings.Contains(renoxiumProfile.Rules, "renoxium.com/connect") {
+		t.Fatal("rules lost the no-offer line or the next step")
 	}
 }

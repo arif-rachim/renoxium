@@ -137,6 +137,39 @@ func waEvalCommand(dataDir string, args []string, out io.Writer, newModel func(m
 	return 0
 }
 
+// waReseedCommand replaces the agent's profile and knowledge with the
+// ones built into this version of renoxium. The server seeds them only
+// once, so this is how a changed seed reaches production.
+func waReseedCommand(dataDir string, args []string, out io.Writer) int {
+	fs := flag.NewFlagSet("wa-reseed", flag.ContinueOnError)
+	fs.SetOutput(out)
+	tenant := fs.String("tenant", os.Getenv("WHATSAPP_AGENT_TENANT"), "the account whose agent is reset")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	if *tenant == "" {
+		fmt.Fprintln(out, "usage: renoxium [-data DIR] wa-reseed -tenant ACCOUNT_ID")
+		return 2
+	}
+	p, err := platform.New(platform.Config{DataDir: dataDir}, nil)
+	if err != nil {
+		fmt.Fprintln(out, "open the data directory:", err)
+		return 1
+	}
+	defer p.Close()
+	if err := p.ResetRenoxiumAgent(*tenant); err != nil {
+		fmt.Fprintln(out, "reset the agent:", err)
+		return 1
+	}
+	k, err := p.Knowledge(*tenant)
+	if err != nil {
+		fmt.Fprintln(out, err)
+		return 1
+	}
+	fmt.Fprintf(out, "the agent of account %s now has the built-in profile and %d knowledge entries; earlier edits were replaced\n", *tenant, len(k))
+	return 0
+}
+
 // anthropicModel is the real model for wa-eval: the agent's settings from
 // the environment, with an optional other model name.
 func anthropicModel(model string) (llm.Model, error) {
