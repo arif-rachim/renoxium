@@ -12,8 +12,8 @@ func TestFindWhatsAppSignInCode(t *testing.T) {
 		"Sign me in to Renoxium: RX-K7P2-XQ9M":    "RX-K7P2-XQ9M",
 		"rx-k7p2-xq9m":                            "RX-K7P2-XQ9M",
 		"hello RX-K7P2-XQ9M. Send this only from": "RX-K7P2-XQ9M",
-		"hello":                                   "",
-		"RX-K7P2-XQ9MZ":                           "",
+		"hello":         "",
+		"RX-K7P2-XQ9MZ": "",
 	} {
 		if got := FindWhatsAppSignInCode(text); got != want {
 			t.Errorf("%q: %q, want %q", text, got, want)
