@@ -328,6 +328,13 @@ sudo /opt/renoxium/renoxium -data /var/lib/renoxium -apps-domain renoxium.app re
 - The account is confirmed, a member by grant (every tool works, work apps need no subscription, no platform fee),
   and has `reviewer-shop` (store-uae, a shop) and `reviewer-clinic` (clinic-queue-uae, a work app), each live
   at version 1 with version 2 on its preview.
+- Muse asks for at least two test users. Make the second with another address **and other app names** (app
+  names are unique across Renoxium); it does not touch the first account:
+
+  ```bash
+  sudo /opt/renoxium/renoxium -data /var/lib/renoxium -apps-domain renoxium.app reviewer muse-review2@renoxium.com reviewer2-shop reviewer2-clinic
+  ```
+
 - The password is printed once. Put it only in the Muse submission form's test account field; never in the
   repository, an issue, a chat or an email.
 - To reset: run the command again. It prints a new password and adds whichever app is missing. A new password
