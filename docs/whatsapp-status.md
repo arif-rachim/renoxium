@@ -1,7 +1,8 @@
 # WhatsApp on renoxium.com: status
 
-Last checked: **7 December 2026**. This page records the state of the production WhatsApp setup, so that agents
-and people working on Renoxium do not have to find it again. The setup steps themselves are in
+Last updated: **20 December 2026** (Meta business, App Review and Tech Provider state). The number, account and
+template rows were last checked on the server on 7 and 8 December 2026. This page records the state of the production
+WhatsApp setup, so that agents and people working on Renoxium do not have to find it again. The setup steps themselves are in
 [deploy-ubuntu.md](deploy-ubuntu.md#whatsapp-sign-in-codes-optional).
 
 ## Now: live
@@ -11,15 +12,16 @@ and people working on Renoxium do not have to find it again. The setup steps the
 | Sending number | +971 50 731 8075, display name "Renoxium (FZC)" |
 | WhatsApp Business Account | review **APPROVED**, status **ACTIVE**, can send messages |
 | Number | **CONNECTED** to the Cloud API, messaging tier **TIER_250** (250 new recipients per 24 hours; Meta raises it with use and quality) |
-| Business verification | verified |
+| Business verification | Renoxium FZC **verified** (business portfolio `986504810491721`) |
+| Meta Tech Provider | onboarding **complete** (20 Dec 2026); WhatsApp use case added to the Meta app. Renoxium FZC may now onboard businesses' own WhatsApp accounts once Embedded Signup is built |
 | Templates | `login_code` (Authentication, `en`) and `owner_notice` (Utility, `en`), both **APPROVED** |
 | Server settings | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_OTP_TEMPLATE=login_code`, `WHATSAPP_NOTICE_TEMPLATE=owner_notice`, `WHATSAPP_NOTICE_LANGUAGE=en` in `/etc/renoxium/env` |
 | Incoming messages | **on** since 7 Dec 2026: `WHATSAPP_APP_SECRET` and `WHATSAPP_VERIFY_TOKEN` set; webhook `https://www.renoxium.com/whatsapp/webhook` verified in the Meta app; field `messages` subscribed (Meta also subscribed the account, template and number-quality fields, which Renoxium acknowledges and ignores) |
 | Sign-in to renoxium.com | WhatsApp or email code; WhatsApp codes only to `WHATSAPP_SIGNIN_COUNTRIES=971,966,965,973,974,968,62` (GCC and Indonesia); Cloudflare Turnstile on (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`) |
-| Meta app | "Renoxium (FZC)", App ID `1114432124284531`, **Published** (checked 8 Dec); webhook subscription on API v27.0 |
+| Meta app | "Renoxium (FZC)", App ID `1114432124284531`, **Live**; webhook subscription on API v27.0 |
 | IDs | WhatsApp Business Account `2029948074375399`; phone number ID `1481658825023190` (not secrets) |
 | System user | `renoxium-whatsapp`, admin; Full access to the app and to the WhatsApp account. Which permissions the current token carries cannot be read in Business settings without generating a new token |
-| App Review | whatsapp_business_management and whatsapp_business_messaging: Standard access ("Ready for testing"); Advanced access **not submitted** (8 Dec) |
+| App Review | whatsapp_business_management and whatsapp_business_messaging: Advanced access **approved** (recorded 20 Dec 2026) |
 | Test | one `login_code` message sent on 7 Dec 2026 was accepted by Meta and received on the owner's phone; a message from the owner's phone to the number got the automatic answer and was logged as `whatsapp message received` |
 
 What works in production:
@@ -33,18 +35,25 @@ What works in production:
 
 The token belongs to a system user and does not expire. Never print it or copy it into the repository.
 
+- **Account page** (`/operator/whatsapp/account`): lists the numbers, templates and webhook subscriptions, and can
+  submit a Utility template. It made the whatsapp_business_management calls Meta's App Review needed. Setup:
+  [deploy-ubuntu.md](deploy-ubuntu.md#whatsapp-account-page-optional).
+
 ## Not done yet
 
-- **Account page for Meta App Review** (`/operator/whatsapp/account`, for the whatsapp_business_management
-  permission): built, but needs `WHATSAPP_WABA_ID` (and optionally `WHATSAPP_APP_ID`) in `/etc/renoxium/env`, a
-  token with whatsapp_business_management, and one visit plus one test template (`order_update`, `en`) from
-  production, so that the four calls (phone numbers, templates list, template create, subscribed apps) are on
-  Meta's record. Setup: [deploy-ubuntu.md](deploy-ubuntu.md#whatsapp-account-page-optional).
+- **WhatsApp AI agent v1** (issues #118 to #151, parent issue per phase: #118, #119, #125, #132, #137, #142, #148).
+  No code yet. The agent answers on Renoxium's own number, +971 50 731 8075, and replaces the daily automatic
+  answer. Order and priorities are in the [roadmap](roadmap.md).
+- **Embedded Signup** (phase 5, #142): lets a business owner link their own WhatsApp Business account to Renoxium.
+  Allowed now that Tech Provider onboarding is complete, but not built.
+- **Privacy policy and data-deletion page**: when the agent goes live, they must say that WhatsApp messages are
+  answered by an AI model and name its provider as a processor. Today they describe sign-in codes, notices and
+  messages kept for the operator, which is still accurate.
 
 - **The footer number.**
   - `RENOXIUM_WHATSAPP` (shown in the footer of the public pages) is the same number as the Cloud API sender.
   - A number registered on the Cloud API cannot be used in the WhatsApp app. People who write to it get the
-    automatic answer and an operator answers from `/operator/whatsapp`.
+    automatic answer and an operator answers from `/operator/whatsapp`, until the agent replaces the automatic answer.
 
 ## History
 
@@ -66,6 +75,11 @@ The token belongs to a system user and does not expire. Never print it or copy i
   - PR #77 (passwordless sign-in, WhatsApp inbox) deployed; Turnstile keys, sign-in countries, app secret and
     verify token added; webhook verified in the Meta app; a message from the owner's phone got the automatic answer.
   - The callback URL must use `www.renoxium.com`: the apex answers 301, so the check should not depend on a redirect.
+
+- **8 to 20 Dec 2026:**
+  - Advanced access for whatsapp_business_messaging and whatsapp_business_management requested in App Review and approved.
+  - Renoxium FZC completed Meta Tech Provider onboarding and added the WhatsApp use case to the app.
+  - The WhatsApp AI agent v1 plan was split into issues #118 to #151.
 
 ## Checking the state again
 
