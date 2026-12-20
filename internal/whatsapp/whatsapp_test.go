@@ -116,3 +116,27 @@ func TestSendTextID(t *testing.T) {
 		t.Fatalf("exactly TextMax characters: %v", err)
 	}
 }
+
+func TestRetryable(t *testing.T) {
+	for _, tc := range []struct {
+		err  error
+		want bool
+	}{
+		{&Error{Status: 400, Code: 131047}, false},
+		{&Error{Status: 400, Code: 131026}, false},
+		{&Error{Status: 401, Code: 190}, false},
+		{&Error{Status: 403, Code: 200}, false},
+		{&Error{Status: 400, Code: 131042}, false},
+		{&Error{Status: 429, Code: 130429}, true},
+		{&Error{Status: 400, Code: 131056}, true},
+		{&Error{Status: 500, Code: 1}, true},
+		{&httpError{status: 502}, true},
+		{&httpError{status: 400}, false},
+		{ErrTooLong, false},
+		{context.DeadlineExceeded, true},
+	} {
+		if got := Retryable(tc.err); got != tc.want {
+			t.Errorf("Retryable(%v) = %v, want %v", tc.err, got, tc.want)
+		}
+	}
+}

@@ -222,7 +222,7 @@ var errNoMessageID = errors.New("send whatsapp message: answer has no message id
 // message ID Meta gave it (wamid...), which delivery updates refer to.
 func (c *CloudAPI) SendTextID(ctx context.Context, phone, text string) (string, error) {
 	if n := len([]rune(text)); n > TextMax {
-		return "", fmt.Errorf("send whatsapp message: text is %d characters, WhatsApp allows %d", n, TextMax)
+		return "", fmt.Errorf("%w (%d characters, at most %d)", ErrTooLong, n, TextMax)
 	}
 	raw, err := c.post(ctx, map[string]any{
 		"messaging_product": "whatsapp",

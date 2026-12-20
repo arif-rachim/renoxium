@@ -34,19 +34,29 @@ func (p *Platform) ensureWhatsAppAccounts() error {
 // ID is the name, so a token copied to another row does not open.
 const waTokenScope = "wa-account"
 
-// UpsertWhatsAppAccount stores a number, or updates the row that already
-// has its phone number ID. agent_enabled is left as it was.
+// ErrNumberTaken is returned when a number is connected to another tenant.
+var ErrNumberTaken = errors.New("this WhatsApp number is connected to another account")
+
+// UpsertWhatsAppAccount stores a number, or updates the tenant's row that
+// already has its phone number ID. agent_enabled is left as it was. A
+// number of another tenant is never moved: ErrNumberTaken.
 func (p *Platform) UpsertWhatsAppAccount(a WAAccount, token string) error {
 	if a.TenantID == "" || a.PhoneNumberID == "" || token == "" {
 		return errors.New("whatsapp account needs a tenant, a phone number ID and a token")
+	}
+	var owner string
+	if err := p.db.QueryRow(`SELECT tenant_id FROM wa_accounts WHERE phone_number_id = ?`, a.PhoneNumberID).Scan(&owner); err == nil && owner != a.TenantID {
+		return ErrNumberTaken
+	} else if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return err
 	}
 	sealed, err := p.seal(waTokenScope, a.PhoneNumberID, []byte(token))
 	if err != nil {
 		return err
 	}
 	_, err = p.db.Exec(`INSERT INTO wa_accounts (tenant_id, waba_id, phone_number_id, display_number, token, created_at) VALUES (?, ?, ?, ?, ?, ?)
-		ON CONFLICT (phone_number_id) DO UPDATE SET tenant_id = excluded.tenant_id, waba_id = excluded.waba_id,
-		display_number = excluded.display_number, token = excluded.token`,
+		ON CONFLICT (phone_number_id) DO UPDATE SET waba_id = excluded.waba_id,
+		display_number = excluded.display_number, token = excluded.token WHERE wa_accounts.tenant_id = excluded.tenant_id`,
 		a.TenantID, a.WABAID, a.PhoneNumberID, a.DisplayNumber, sealed, time.Now().Unix())
 	return err
 }

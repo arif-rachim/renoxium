@@ -3,6 +3,7 @@ package platform
 import (
 	"database/sql"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/arif-rachim/renoxium/internal/whatsapp"
@@ -48,6 +49,14 @@ func (p *Platform) ensureWhatsAppConversations() error {
 		direction TEXT NOT NULL, wa_message_id TEXT UNIQUE, kind TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT '',
 		author TEXT NOT NULL, error TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL);
 		CREATE INDEX IF NOT EXISTS wa_messages_conversation ON wa_messages (tenant_id, conversation_id, at)`)
+	if err != nil {
+		return err
+	}
+	// send_key makes a send idempotent: a retried job finds its own row (wasend.go).
+	if _, err := p.db.Exec(`ALTER TABLE wa_messages ADD COLUMN send_key TEXT`); err != nil && !strings.Contains(err.Error(), "duplicate column") {
+		return err
+	}
+	_, err = p.db.Exec(`CREATE UNIQUE INDEX IF NOT EXISTS wa_messages_send_key ON wa_messages (send_key)`)
 	return err
 }
 
@@ -65,6 +74,23 @@ func clipBytes(s string, n int) string {
 // RecordInbound stores a message a customer sent to acc's number. isNew is
 // false when Meta delivered the same message before; nothing changes then.
 func (p *Platform) RecordInbound(acc WAAccount, m whatsapp.Incoming) (msgID, conversationID int64, isNew bool, err error) {
+	return p.recordInbound(acc, m, "")
+}
+
+// RecordInboundAndEnqueue stores a message like RecordInbound and, when it
+// is new, queues a job of kind for it ({"message_id": N}) in the same
+// transaction: either both are stored or neither, so a failed enqueue never
+// leaves a message that Meta's retry would see as already handled. Reply
+// jobs wait WhatsAppReplyDebounce, so a burst of messages is answered once.
+func (p *Platform) RecordInboundAndEnqueue(acc WAAccount, m whatsapp.Incoming, kind string) (msgID, conversationID int64, isNew bool, err error) {
+	msgID, conversationID, isNew, err = p.recordInbound(acc, m, kind)
+	if err == nil && isNew {
+		p.waQueue.poke()
+	}
+	return msgID, conversationID, isNew, err
+}
+
+func (p *Platform) recordInbound(acc WAAccount, m whatsapp.Incoming, kind string) (msgID, conversationID int64, isNew bool, err error) {
 	if m.ID == "" {
 		return 0, 0, false, errors.New("whatsapp message has no id")
 	}
@@ -80,11 +106,11 @@ func (p *Platform) RecordInbound(acc WAAccount, m whatsapp.Incoming) (msgID, con
 	if seen > 0 {
 		return 0, 0, false, nil
 	}
-	now := time.Now().Unix()
+	now := time.Now()
 	var contactID int64
 	if err := tx.QueryRow(`INSERT INTO wa_contacts (tenant_id, wa_id, name, created_at) VALUES (?, ?, ?, ?)
 		ON CONFLICT (tenant_id, wa_id) DO UPDATE SET name = CASE WHEN excluded.name != '' THEN excluded.name ELSE wa_contacts.name END
-		RETURNING id`, acc.TenantID, m.From, clipRunes(m.Name, 100), now).Scan(&contactID); err != nil {
+		RETURNING id`, acc.TenantID, m.From, clipRunes(m.Name, 100), now.Unix()).Scan(&contactID); err != nil {
 		return 0, 0, false, err
 	}
 	at := m.Time.Unix()
@@ -103,6 +129,15 @@ func (p *Platform) RecordInbound(acc WAAccount, m whatsapp.Incoming) (msgID, con
 		return 0, 0, false, nil
 	}
 	msgID, _ = res.LastInsertId()
+	if kind != "" {
+		runAfter := now
+		if kind == "reply" {
+			runAfter = now.Add(WhatsAppReplyDebounce)
+		}
+		if err := enqueueWhatsAppJob(tx, acc.TenantID, conversationID, kind, map[string]int64{"message_id": msgID}, runAfter); err != nil {
+			return 0, 0, false, err
+		}
+	}
 	if err := tx.Commit(); err != nil {
 		return 0, 0, false, err
 	}
@@ -145,6 +180,13 @@ func (p *Platform) UpdateMessageStatus(waMessageID, status, errText string) erro
 		(CASE status WHEN 'sent' THEN 1 WHEN 'delivered' THEN 2 WHEN 'read' THEN 3 WHEN 'failed' THEN 4 ELSE 0 END) <
 		(CASE ? WHEN 'sent' THEN 1 WHEN 'delivered' THEN 2 WHEN 'read' THEN 3 ELSE 0 END))`,
 		status, status, clipBytes(errText, 1000), waMessageID, status, status)
+	if err != nil || status != "failed" {
+		return err
+	}
+	// A reply that did not reach the customer needs the business's team.
+	_, err = p.db.Exec(`UPDATE wa_conversations SET needs_owner = 1 WHERE id = (SELECT conversation_id FROM wa_messages
+		WHERE wa_message_id = ? AND direction = 'out' AND author IN ('agent', 'owner'))
+		AND tenant_id = (SELECT tenant_id FROM wa_messages WHERE wa_message_id = ?)`, waMessageID, waMessageID)
 	return err
 }
 

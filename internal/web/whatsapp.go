@@ -51,6 +51,14 @@ func (s *Site) registerWhatsApp() {
 	s.mux.HandleFunc("POST /operator/whatsapp/handled", s.operatorWhatsAppHandled)
 	s.mux.HandleFunc("GET /operator/whatsapp/count", s.operatorWhatsAppCount)
 	s.registerWhatsAppAccount()
+	// A number connected to the agent with the agent off (or no model, or no
+	// profile) still gets the automatic answer, and the operator is told.
+	s.platform.SetWhatsAppAgentOff(platform.WhatsAppAgentOff{AutoReply: s.autoReply,
+		Notify: func(ctx context.Context, phone, name, text string) {
+			s.forwardWhatsApp(ctx, whatsapp.Incoming{From: phone, Name: name, Text: text},
+				"The WhatsApp agent is off (or has no model or profile), so only the daily automatic answer went out. "+
+					"The message is stored with the agent's conversations; switch the agent on to answer it.")
+		}})
 }
 
 // operatorWhatsAppCount answers the side menu, which asks every minute how
@@ -143,10 +151,7 @@ func (s *Site) whatsappWebhook(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if agent {
-			msgID, conversationID, isNew, err := s.platform.RecordInbound(acc, m)
-			if err == nil && isNew {
-				err = s.platform.EnqueueWhatsAppJob(acc.TenantID, conversationID, "reply", map[string]int64{"message_id": msgID})
-			}
+			_, conversationID, isNew, err := s.platform.RecordInboundAndEnqueue(acc, m, "reply")
 			if err != nil {
 				slog.Error("store whatsapp agent message", "err", err)
 				http.Error(w, "try again", http.StatusInternalServerError)
@@ -199,6 +204,12 @@ func (s *Site) answerWhatsApp(ctx context.Context, m whatsapp.Incoming) {
 			slog.Error("store whatsapp answer", "err", err)
 		}
 	}
+	s.forwardWhatsApp(ctx, m, "Answer within 24 hours in the operator panel: "+s.base+"/operator/whatsapp")
+}
+
+// forwardWhatsApp emails the operator a message nobody answered, at most
+// whatsappForwardsPerHour an hour per number.
+func (s *Site) forwardWhatsApp(ctx context.Context, m whatsapp.Incoming, next string) {
 	if s.AbuseEmail == "" || !s.waForwardLimiter.allow(m.From) {
 		return
 	}
@@ -207,8 +218,7 @@ func (s *Site) answerWhatsApp(ctx context.Context, m whatsapp.Incoming) {
 		who = m.Name + " (" + m.From + ")"
 	}
 	s.send(ctx, email.Message{To: s.AbuseEmail, Tag: "whatsapp_message", Subject: "WhatsApp from " + who,
-		Text: who + " wrote to Renoxium's WhatsApp number:\n\n" + m.Text +
-			"\n\nAnswer within 24 hours in the operator panel: " + s.base + "/operator/whatsapp\n"})
+		Text: who + " wrote to Renoxium's WhatsApp number:\n\n" + m.Text + "\n\n" + next + "\n"})
 }
 
 // waThread is one person's messages, oldest first.

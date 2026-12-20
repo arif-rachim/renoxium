@@ -5,6 +5,7 @@ package whatsapp
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -161,7 +162,7 @@ func parseError(status int, raw []byte, template, lang string) error {
 		} `json:"error"`
 	}
 	if json.Unmarshal(raw, &body) != nil || body.Error.Code == 0 && body.Error.Message == "" {
-		return fmt.Errorf("whatsapp answered HTTP %d: %s", status, strings.TrimSpace(string(raw)))
+		return &httpError{status: status, body: strings.TrimSpace(string(raw))}
 	}
 	e := &Error{Status: status, Code: body.Error.Code, Subcode: body.Error.Subcode, Message: body.Error.Message,
 		Details: body.Error.ErrorData.Details, TraceID: body.Error.TraceID, Hint: hints[body.Error.Code]}
@@ -218,4 +219,54 @@ func (Log) SendNotice(_ context.Context, phone string, texts ...string) error {
 func (Log) SendText(_ context.Context, phone, text string) error {
 	slog.Info("whatsapp reply not sent (WhatsApp is not configured)", "to", phone, "text", text)
 	return nil
+}
+
+// Retryable reports whether sending again later may succeed: rate limits
+// and Meta's own failures may pass; a closed 24-hour window, an
+// undeliverable number, a bad token, a payment problem or a missing
+// permission will not.
+func (e *Error) Retryable() bool {
+	switch e.Code {
+	case 130429, 131056, 80007:
+		return true
+	case 131047, 131026, 131031, 190, 131042, 10, 100:
+		return false
+	}
+	if e.Code >= 200 && e.Code <= 299 {
+		return false
+	}
+	return e.Status >= 500 || e.Status == 0
+}
+
+// ErrTooLong is returned for a text over TextMax without calling Meta.
+var ErrTooLong = errors.New("send whatsapp message: text is longer than WhatsApp allows")
+
+// Retryable reports whether a send error may pass if tried again: network
+// errors and Meta's own failures may; see (*Error).Retryable.
+func Retryable(err error) bool {
+	if err == nil {
+		return false
+	}
+	var e *Error
+	if errors.As(err, &e) {
+		return e.Retryable()
+	}
+	if errors.Is(err, ErrTooLong) || errors.Is(err, errNoMessageID) {
+		return false
+	}
+	var h *httpError
+	if errors.As(err, &h) {
+		return h.status >= 500 || h.status == 429
+	}
+	return true // network errors, timeouts
+}
+
+// httpError is an error answer that is not Meta's JSON error.
+type httpError struct {
+	status int
+	body   string
+}
+
+func (e *httpError) Error() string {
+	return fmt.Sprintf("whatsapp answered HTTP %d: %s", e.status, e.body)
 }

@@ -30,6 +30,7 @@ import (
 	"github.com/arif-rachim/renoxium/internal/cloudflare"
 	"github.com/arif-rachim/renoxium/internal/email"
 	"github.com/arif-rachim/renoxium/internal/files"
+	"github.com/arif-rachim/renoxium/internal/llm"
 	"github.com/arif-rachim/renoxium/internal/sandbox"
 	"github.com/arif-rachim/renoxium/internal/stripe"
 	"github.com/arif-rachim/renoxium/internal/tenantdb"
@@ -121,6 +122,15 @@ type Config struct {
 	// development machines: the browser renders pages written by app
 	// owners, in a process that holds every app's data.
 	ChromiumNoSandbox bool
+	// Agent answers customers on WhatsApp numbers connected to the agent.
+	// Nil: the agent stays silent (messages are still stored).
+	Agent llm.Model
+	// AgentDailyCap caps one tenant's agent replies a day (Dubai time);
+	// zero means DefaultAgentDailyCap.
+	AgentDailyCap int
+	// WhatsAppAgentTenant is Renoxium's own account (tenant zero), whose
+	// operator is told about messages the agent does not answer.
+	WhatsAppAgentTenant string
 	// WhatsAppBaseURL replaces Meta's Graph API address for the WhatsApp
 	// agent's messages (WHATSAPP_API_BASE, or a test server). Empty:
 	// https://graph.facebook.com.
@@ -177,7 +187,10 @@ type Platform struct {
 
 	funnelSeen sync.Map // owner + "\x00" + kind -> first event already recorded (growth.go)
 
-	waQueue waQueue // WhatsApp agent job handlers (waqueue.go)
+	waQueue      waQueue          // WhatsApp agent job handlers (waqueue.go)
+	waBreaker    agentBreaker     // pauses model calls after failures (wareply.go)
+	waAgentOffMu sync.Mutex       // guards waAgentOff
+	waAgentOff   WhatsAppAgentOff // what a connected number does with its agent off
 
 	shots    chan struct{} // browsers running for screenshots (screenshot.go)
 	testJars sync.Map      // app + "\x00" + session -> *testJar, test_request cookie jars (testsession.go)
@@ -447,7 +460,7 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		db.Close()
 		return nil, err
 	}
-	for _, ensure := range []func() error{pl.ensureWhatsAppAccounts, pl.ensureWhatsAppConversations, pl.ensureWhatsAppJobs} {
+	for _, ensure := range []func() error{pl.ensureWhatsAppAccounts, pl.ensureWhatsAppConversations, pl.ensureWhatsAppJobs, pl.ensureWhatsAppAgentTables} {
 		if err := ensure(); err != nil {
 			db.Close()
 			return nil, err

@@ -24,6 +24,7 @@ import (
 	"github.com/arif-rachim/renoxium/internal/accounts"
 	"github.com/arif-rachim/renoxium/internal/cloudflare"
 	"github.com/arif-rachim/renoxium/internal/email"
+	"github.com/arif-rachim/renoxium/internal/llm"
 	"github.com/arif-rachim/renoxium/internal/monitor"
 	"github.com/arif-rachim/renoxium/internal/platform"
 	"github.com/arif-rachim/renoxium/internal/sandbox"
@@ -184,6 +185,26 @@ func main() {
 		slog.Warn("WhatsApp is not configured: sign-in with WhatsApp works on previews only (codes in the app log)")
 	}
 	cfg.WhatsAppBaseURL = os.Getenv("WHATSAPP_API_BASE")
+	cfg.WhatsAppAgentTenant = strings.TrimSpace(os.Getenv("WHATSAPP_AGENT_TENANT"))
+	if os.Getenv("ANTHROPIC_API_KEY") != "" {
+		agent, err := llm.NewAnthropicFromEnv()
+		if err != nil {
+			slog.Error("whatsapp agent model", "err", err)
+			os.Exit(1)
+		}
+		cfg.Agent = agent
+		slog.Info("whatsapp agent model on", "model", agent.Name())
+	} else {
+		slog.Warn("ANTHROPIC_API_KEY is not set: the WhatsApp agent stores messages but does not answer")
+	}
+	if v := strings.TrimSpace(os.Getenv("WA_AGENT_DAILY_CAP")); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n <= 0 {
+			slog.Error("WA_AGENT_DAILY_CAP must be a positive number", "value", v)
+			os.Exit(1)
+		}
+		cfg.AgentDailyCap = n
+	}
 	if *appsDomain == "localhost" {
 		cfg.PublicScheme, cfg.PublicPort = "http", port
 	}
