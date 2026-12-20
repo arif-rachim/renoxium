@@ -247,7 +247,7 @@ func TestWhatsAppEcho(t *testing.T) {
 	ts := strconv.FormatInt(time.Now().Unix()+1, 10)
 	ev, err := whatsapp.ParseWebhook([]byte(`{"object":"whatsapp_business_account","entry":[{"id":"90001","changes":[{"field":"smb_message_echoes",
 		"value":{"messaging_product":"whatsapp","metadata":{"display_phone_number":"15550783881","phone_number_id":"111"},
-		"message_echoes":[{"from":"15550783881","to":"971500000001","id":"wamid.echo1","timestamp":"`+ts+`","type":"text","text":{"body":"Yes, we deliver!"}},
+		"message_echoes":[{"from":"15550783881","to":"971500000001","id":"wamid.echo1","timestamp":"` + ts + `","type":"text","text":{"body":"Yes, we deliver!"}},
 		{"from":"15550783881","to_user_id":"US.123","id":"wamid.echo2","timestamp":"1700255122","type":"text","text":{"body":"no number"}}]}}]}]}`))
 	if err != nil || len(ev.Echoes) != 1 {
 		t.Fatalf("parse %+v %v", ev.Echoes, err)
