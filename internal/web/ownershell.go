@@ -36,7 +36,7 @@ func (s *Site) ownerShell(u accounts.User, title, current, csrf string) ownerShe
 	sh := ownerShell{Title: title, Email: u.Label(), Name: u.Name(), Initial: avatarInitial(u), Plan: plan, PlanName: planName(plan), CSRF: csrf, Verified: u.Verified,
 		Main:    []shellLink{link("Your apps", "/"), link("Templates", "/templates"), link("Academy", "/academy")},
 		Account: []shellLink{link("Plan and billing", "/billing"), link("Account settings", "/account"), link("Connect and help", "/connect")}}
-	if s.SingleApp == "" && s.platform.TenantHasWhatsApp(u.ID) {
+	if s.SingleApp == "" && (s.waSignupOn() || s.platform.TenantHasWhatsAppData(u.ID)) {
 		sh.Main = append(sh.Main, link("WhatsApp", "/account/whatsapp"))
 	}
 	if s.SingleApp != "" { // a self-hosted server: one app, no Renoxium service pages

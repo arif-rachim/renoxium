@@ -43,6 +43,13 @@ The owner works at `/account/whatsapp`: the list shows "Needs you" for flagged c
 "Take over" puts a conversation in human mode and cancels the agent's waiting replies; an owner's answer does the same
 and is sent with author `owner`. A conversation that newly needs its owner sends one email an hour at most.
 
+Merchants connect their own numbers with Meta's Embedded Signup at `/account/whatsapp/connect`
+(`internal/platform/wasignup.go`, steps in `docs/whatsapp-embedded-signup.md`). A connected number is a `wa_accounts`
+row for the merchant's account, so everything above works the same for it. On a number that stays in the WhatsApp
+Business app (`coexistence`), the merchant's replies from the app arrive as `smb_message_echoes`: they are stored as
+owner messages and put the conversation in human mode, like an answer from `/account/whatsapp`. Old chats are not
+imported.
+
 Every reply leaves a row in `wa_agent_runs`: model, tokens, tools, latency and outcome (`reply`, `handover`,
 `fallback`, `step_limit`, `capped`, `superseded`).
 

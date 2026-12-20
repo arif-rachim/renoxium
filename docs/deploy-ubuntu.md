@@ -545,6 +545,12 @@ ANTHROPIC_API_KEY=...
 # WA_RETENTION=8760h
 # the "Chat with our agent on WhatsApp" link on /, /ar and /support (digits with country code; empty: no link)
 RENOXIUM_AGENT_WHATSAPP=971507318075
+# merchants connect their own numbers with Meta's Embedded Signup (all three needed; see docs/whatsapp-embedded-signup.md)
+WHATSAPP_APP_ID=...
+WHATSAPP_ES_CONFIG_ID=...
+# WHATSAPP_APP_SECRET is the one already set for webhook signatures
+# optional: Graph API version of the signup calls (default v27.0)
+# WHATSAPP_SIGNUP_API_VERSION=v27.0
 ```
 
 Find the account ID with `sudo -u renoxium sqlite3 /var/lib/renoxium/accounts.db "SELECT id, email FROM users"`.
@@ -576,6 +582,18 @@ up or one has waited more than 5 minutes (`whatsapp_jobs`), the webhook had 3 st
 (`whatsapp_webhook`), or the agent used 80% of `WA_AGENT_GLOBAL_DAILY_CAP` today (`whatsapp_cost`). To check the
 model alert by hand: set `WA_AGENT_MODEL=invalid-model`, restart, send 10 messages from test phones, wait for the
 `whatsapp_llm` email, then restore the variable.
+
+With `WHATSAPP_APP_ID`, `WHATSAPP_APP_SECRET` and `WHATSAPP_ES_CONFIG_ID` set, every account gets the "WhatsApp" link
+and can connect its own number at `/account/whatsapp/connect`: Meta's popup returns a code, and the server exchanges
+it, subscribes the app to the merchant's WhatsApp Business Account, registers a new number (not a number that stays
+in the WhatsApp Business app), and stores it encrypted with the agent off (log: `whatsapp number connected`). The
+merchant pays Meta for their messages. "Disconnect this number" under Agent settings unsubscribes the app, deletes
+the token and keeps the conversations. A merchant who disconnects in the WhatsApp Business app (Meta sends
+`PARTNER_REMOVED`) gets the same and an email. Messages the merchant sends from the WhatsApp Business app arrive as
+`smb_message_echoes` and hand the conversation to them. Before turning this on: the Meta app dashboard setup in
+`docs/whatsapp-embedded-signup.md` section 1 (allowed domain `renoxium.com`, the Login for Business configuration,
+and the webhook fields `account_update` and `smb_message_echoes`). Meta lets the app onboard 10 new accounts a week
+(200 after Access Verification); WhatsApp Manager > Partner overview shows the count.
 
 Meta's warnings set a number's health (`wa_accounts.health`): a `phone_number_quality_update` with `FLAGGED` or
 `DOWNGRADE`, or an `account_update` restriction or violation, makes it `flagged`; a ban, deletion or offboarding

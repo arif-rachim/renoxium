@@ -81,8 +81,20 @@ type AccountUpdate struct {
 	Reason string // restriction types, violation type or ban state, as text
 }
 
+// Echo is a message the business sent from the WhatsApp Business app on a
+// number that is also connected to Cloud API (coexistence).
+type Echo struct {
+	ID            string // Meta's message ID
+	PhoneNumberID string // the business number
+	To            string // the customer in E.164 form
+	Type          string
+	Text          string
+	Time          time.Time
+}
+
 // Event is what one webhook request carries.
 type Event struct {
+	Echoes         []Echo
 	Messages       []Incoming
 	Statuses       []Status
 	Quality        []QualityUpdate
@@ -90,7 +102,8 @@ type Event struct {
 }
 
 // ParseWebhook reads a webhook body: messages, delivery statuses, number
-// quality updates and account updates. Other changes (such as template
+// quality updates, account updates and message echoes from the WhatsApp
+// Business app. Other changes (such as template
 // status updates) are ignored.
 func ParseWebhook(payload []byte) (Event, error) {
 	var body struct {
@@ -122,23 +135,11 @@ func ParseWebhook(payload []byte) (Event, error) {
 							Name string `json:"name"`
 						} `json:"profile"`
 					} `json:"contacts"`
-					Messages []struct {
-						ID          string                             `json:"id"`
-						From        string                             `json:"from"`
-						Timestamp   string                             `json:"timestamp"`
-						Type        string                             `json:"type"`
-						Text        struct{ Body string }              `json:"text"`
-						Button      struct{ Text string }              `json:"button"`
-						Image       struct{ Caption string }           `json:"image"`
-						Video       struct{ Caption string }           `json:"video"`
-						Document    struct{ Caption, Filename string } `json:"document"`
-						Location    struct{ Name, Address string }     `json:"location"`
-						Interactive struct {
-							ButtonReply struct{ Title string } `json:"button_reply"`
-							ListReply   struct{ Title string } `json:"list_reply"`
-						} `json:"interactive"`
-						Reaction struct{ Emoji string } `json:"reaction"`
-					} `json:"messages"`
+					Messages      []rawMessage `json:"messages"`
+					MessageEchoes []rawMessage `json:"message_echoes"`
+					WABAInfo      struct {
+						WABAID string `json:"waba_id"`
+					} `json:"waba_info"`
 					Statuses []struct {
 						ID          string `json:"id"`
 						RecipientID string `json:"recipient_id"`
@@ -168,6 +169,15 @@ func ParseWebhook(payload []byte) (Event, error) {
 			v := c.Value
 			switch c.Field {
 			case "messages":
+			case "smb_message_echoes":
+				for _, m := range v.MessageEchoes {
+					if m.To == "" { // the customer's number is unknown (business-scoped ID only)
+						continue
+					}
+					ev.Echoes = append(ev.Echoes, Echo{ID: m.ID, PhoneNumberID: v.Metadata.PhoneNumberID, To: e164(m.To),
+						Type: m.Type, Text: m.text(), Time: unixTime(m.Timestamp)})
+				}
+				continue
 			case "phone_number_quality_update":
 				limit := v.MaxDaily
 				if limit == "" {
@@ -185,7 +195,11 @@ func ParseWebhook(payload []byte) (Event, error) {
 						reasons = append(reasons, r)
 					}
 				}
-				ev.AccountUpdates = append(ev.AccountUpdates, AccountUpdate{WABAID: e.ID, Event: v.Event, Reason: strings.Join(reasons, ", ")})
+				waba := e.ID
+				if v.WABAInfo.WABAID != "" { // PARTNER_* events name the customer's account here
+					waba = v.WABAInfo.WABAID
+				}
+				ev.AccountUpdates = append(ev.AccountUpdates, AccountUpdate{WABAID: waba, Event: v.Event, Reason: strings.Join(reasons, ", ")})
 				continue
 			default:
 				continue
@@ -197,26 +211,7 @@ func ParseWebhook(payload []byte) (Event, error) {
 			for _, m := range v.Messages {
 				in := Incoming{ID: m.ID, PhoneNumberID: v.Metadata.PhoneNumberID, From: e164(m.From), Name: names[m.From],
 					Type: m.Type, Time: unixTime(m.Timestamp)}
-				switch m.Type {
-				case "text":
-					in.Text = m.Text.Body
-				case "button":
-					in.Text = m.Button.Text
-				case "interactive":
-					in.Text = m.Interactive.ButtonReply.Title + m.Interactive.ListReply.Title
-				case "image":
-					in.Text = describe("[photo]", m.Image.Caption)
-				case "video":
-					in.Text = describe("[video]", m.Video.Caption)
-				case "document":
-					in.Text = describe("[document "+m.Document.Filename+"]", m.Document.Caption)
-				case "location":
-					in.Text = describe("[location]", strings.TrimSpace(m.Location.Name+" "+m.Location.Address))
-				case "reaction":
-					in.Text = describe("[reaction]", m.Reaction.Emoji)
-				default:
-					in.Text = "[" + m.Type + "]"
-				}
+				in.Text = m.text()
 				ev.Messages = append(ev.Messages, in)
 			}
 			for _, s := range v.Statuses {
@@ -229,6 +224,49 @@ func ParseWebhook(payload []byte) (Event, error) {
 		}
 	}
 	return ev, nil
+}
+
+// rawMessage is a message or a message echo as Meta sends it.
+type rawMessage struct {
+	ID          string                             `json:"id"`
+	From        string                             `json:"from"`
+	To          string                             `json:"to"`
+	Timestamp   string                             `json:"timestamp"`
+	Type        string                             `json:"type"`
+	Text        struct{ Body string }              `json:"text"`
+	Button      struct{ Text string }              `json:"button"`
+	Image       struct{ Caption string }           `json:"image"`
+	Video       struct{ Caption string }           `json:"video"`
+	Document    struct{ Caption, Filename string } `json:"document"`
+	Location    struct{ Name, Address string }     `json:"location"`
+	Interactive struct {
+		ButtonReply struct{ Title string } `json:"button_reply"`
+		ListReply   struct{ Title string } `json:"list_reply"`
+	} `json:"interactive"`
+	Reaction struct{ Emoji string } `json:"reaction"`
+}
+
+// text is the message's text, or a short description of other kinds.
+func (m rawMessage) text() string {
+	switch m.Type {
+	case "text":
+		return m.Text.Body
+	case "button":
+		return m.Button.Text
+	case "interactive":
+		return m.Interactive.ButtonReply.Title + m.Interactive.ListReply.Title
+	case "image":
+		return describe("[photo]", m.Image.Caption)
+	case "video":
+		return describe("[video]", m.Video.Caption)
+	case "document":
+		return describe("[document "+m.Document.Filename+"]", m.Document.Caption)
+	case "location":
+		return describe("[location]", strings.TrimSpace(m.Location.Name+" "+m.Location.Address))
+	case "reaction":
+		return describe("[reaction]", m.Reaction.Emoji)
+	}
+	return "[" + m.Type + "]"
 }
 
 func describe(kind, text string) string {
