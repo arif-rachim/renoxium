@@ -250,6 +250,7 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <p class="paidfirst"><strong>You get paid first. Then we do.</strong> No monthly fee for a shop: {{.Fee}}% of card payments only. Change your site as often as you like, free.</p>
 <div class="cta"><a class="btn" href="/signup">Create your account</a><a class="btn line" href="/templates">Try a demo</a></div>
 <p class="listed">Available in <a href="https://chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def" rel="noopener">ChatGPT</a> and <a href="https://claude.ai/plugins/id/plugin_01BvP1wSoYfn9pXnfV3svSzf" rel="noopener">Claude</a>: listed in both plugin directories.</p>
+<p class="listed tp">{{.Legal.Company}} is a Tech Provider for the WhatsApp Business Platform, with its business verified by Meta.</p>
 <ul class="local" aria-label="Made for the UAE"><li>Prices in AED</li><li>VAT invoices</li><li lang="ar" dir="rtl">العربية</li><li>Cash on delivery</li><li>Your own .ae address</li><li>WhatsApp alerts</li></ul>
 </div></section>
 
@@ -298,6 +299,23 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 </div>
 <p class="more" data-r><a class="btn line" href="/pricing">See full pricing</a></p></div></section>
 
+<section class="block wa-agent" id="whatsapp-agent" aria-labelledby="wa-h"><div class="wrap split">
+<div data-r><p class="soon">Coming soon</p><h2 id="wa-h">An AI agent on your own WhatsApp number</h2><p class="sub">Customers ask on WhatsApp. The agent answers from your website's prices and free times, and takes the order or booking. It is not available yet: here is how it will work.</p>
+<ol class="steps" data-w>
+<li><div><h3>Connect your WhatsApp Business number</h3><p>From your Renoxium account, on Meta's own sign-up screen. The number and its chats stay yours.</p></div></li>
+<li><div><h3>The agent answers your customers</h3><p>Prices, opening hours, free times and orders, in English or Arabic, using only what is on your site.</p></div></li>
+<li><div><h3>You stay in charge</h3><p>Every chat, order and booking lands in your panel. Step in and reply yourself at any time.</p></div></li>
+</ol></div>
+<div class="wa-side">
+<figure class="chat" data-seq>
+<p class="me">Do you have a chocolate cake for Friday? For 10 people.</p>
+<p class="reply">Yes. The chocolate cake for 10 is AED 180, ready Friday from 10:00. Delivery in Sharjah is AED 20. <u>Order and pay here</u></p>
+<figcaption>An example of how the agent will reply. Not a real customer.</figcaption></figure>
+<div class="card tp-card" data-r><span class="from">Tech Provider for the WhatsApp Business Platform</span><p>{{.Legal.Company}} has completed Meta's business verification and its onboarding as a Tech Provider. That is what lets a shop link its own WhatsApp Business number to Renoxium.</p>{{with .Legal.WA}}<p class="wa-cta"><a class="btn line" href="https://wa.me/{{.}}" rel="noopener">Ask us on WhatsApp</a></p>{{end}}</div>
+<p class="fine">WhatsApp and Meta are trademarks of Meta Platforms, Inc.</p>
+</div>
+</div></section>
+
 <section class="block end" aria-labelledby="end-h"><div class="wrap" data-r>
 <h2 id="end-h">Try a demo before you sign up</h2><p class="sub">Order, book or ask for a quote, then see the owner's panel.</p>
 <div class="cta"><a class="btn" href="/templates">Try a demo</a><a class="btn line" href="/signup">Create your account</a></div></div></section>
@@ -307,6 +325,11 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 </body></html>{{end}}
 
 {{define "landing-css"}}<style>
+.listed.tp{margin-top:-6px}
+.soon{display:inline-block;margin:0 0 14px;font-size:13px;line-height:1;padding:6px 10px;border-radius:99px;border:1px solid var(--gold);color:var(--ink);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.wa-side{display:grid;gap:20px;min-width:0}.wa-side .chat{max-width:none}
+.tp-card p{margin:0}.tp-card .wa-cta{margin-top:16px}
+.wa-side .fine{margin:0;font-size:13px;color:var(--slate)}
 [hidden]{display:none!important}
 html,body{overflow-x:clip}
 @media(min-width:760px){header.wrap{position:sticky;top:0;z-index:10}
@@ -500,7 +523,7 @@ if(first)t.classList.add("now");else t.style.setProperty("--i",Math.min(n++,5));
 <div class="chans">
 <article class="chan" data-r><h3>Your website</h3><dl><div><dt>Today</dt><dd>Customers order, book and pay.</dd></div></dl></article>
 <article class="chan" data-r><h3>Customers' AI assistants</h3><dl><div><dt>Today</dt><dd>They find your prices and free times.</dd></div><div class="next"><dt>Coming next</dt><dd>Booking inside the chat.</dd></div></dl></article>
-<article class="chan" data-r><h3>WhatsApp</h3><dl><div><dt>Today</dt><dd>Sign-in codes and order alerts.</dd></div><div class="next"><dt>Coming next</dt><dd>Ordering by chat on your number.</dd></div></dl></article>
+<article class="chan" data-r><h3>WhatsApp</h3><dl><div><dt>Today</dt><dd>Sign-in codes and order alerts.</dd></div><div class="next"><dt>Coming next</dt><dd>An AI agent that answers and takes orders on your own number. <a href="/#whatsapp-agent">How it will work</a></dd></div></dl></article>
 </div>
 <div class="join" data-w aria-hidden="true"><i></i><i></i><i></i><b></b><u></u></div>
 <div class="panel-head" data-r><h3 id="panel-h">Every order and booking in one panel</h3>
@@ -624,6 +647,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <p class="paidfirst"><strong>يدفع لك عميلك أولاً، ثم تدفع لنا.</strong> لا رسوم شهرية على المتجر: {{.Fee}}% من مدفوعات البطاقة فقط. عدّل موقعك كلما شئت، مجاناً.</p>
 <div class="cta"><a class="btn" href="/signup">أنشئ حسابك</a><a class="btn line" href="/templates">جرّب نسخة تجريبية</a></div>
 <p class="listed">متوفر في <a href="https://chatgpt.com/plugins/plugin_asdk_app_6afedb9606f081919a495fc30c665def" rel="noopener">ChatGPT</a> و<a href="https://claude.ai/plugins/id/plugin_01BvP1wSoYfn9pXnfV3svSzf" rel="noopener">Claude</a>: مُدرج في دليل الإضافات لدى كليهما.</p>
+<p class="listed tp"><bdi>{{.Legal.Company}}</bdi> مزوّد تقني (Tech Provider) لمنصة WhatsApp Business، ونشاطها التجاري موثّق من Meta.</p>
 <ul class="local" aria-label="مصمم للإمارات"><li>الأسعار بالدرهم</li><li>فواتير ضريبية</li><li lang="en" dir="ltr">English</li><li>الدفع عند الاستلام</li><li>عنوانك الخاص <bdi dir="ltr">.ae</bdi></li><li>تنبيهات واتساب</li></ul>
 </div></section>
 
@@ -672,6 +696,23 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 </div>
 <p class="more" data-r><a class="btn line" href="/ar/pricing">شاهد كل الأسعار</a></p></div></section>
 
+<section class="block wa-agent" id="whatsapp-agent" aria-labelledby="wa-h"><div class="wrap split">
+<div data-r><p class="soon">قريباً</p><h2 id="wa-h">وكيل ذكاء اصطناعي على رقم واتساب الخاص بك</h2><p class="sub">يسأل عملاؤك على واتساب، فيجيبهم الوكيل من أسعار موقعك ومواعيده المتاحة، ويستلم الطلب أو الحجز. الميزة غير متاحة بعد، وهذه طريقة عملها.</p>
+<ol class="steps" data-w>
+<li><div><h3>اربط رقم WhatsApp Business الخاص بك</h3><p>من حسابك في Renoxium، عبر شاشة التسجيل الخاصة بـ Meta. يبقى الرقم ومحادثاته ملكك.</p></div></li>
+<li><div><h3>الوكيل يجيب عملاءك</h3><p>الأسعار وساعات العمل والمواعيد المتاحة والطلبات، بالعربية أو الإنجليزية، اعتماداً فقط على ما في موقعك.</p></div></li>
+<li><div><h3>القرار بيدك</h3><p>كل محادثة وطلب وحجز يصل إلى لوحتك، ويمكنك أن تتدخل وترد بنفسك في أي وقت.</p></div></li>
+</ol></div>
+<div class="wa-side">
+<figure class="chat" data-seq>
+<p class="me">عندكم كيكة شوكولاتة ليوم الجمعة؟ لعشرة أشخاص.</p>
+<p class="reply">نعم. كيكة الشوكولاتة لعشرة أشخاص بسعر 180 درهماً، وتكون جاهزة يوم الجمعة من الساعة 10:00. التوصيل داخل الشارقة 20 درهماً. <u>اطلب وادفع من هنا</u></p>
+<figcaption>مثال على طريقة رد الوكيل، وليس عميلاً حقيقياً.</figcaption></figure>
+<div class="card tp-card" data-r><span class="from">مزوّد تقني (Tech Provider) لمنصة WhatsApp Business</span><p>أكملت <bdi>{{.Legal.Company}}</bdi> توثيق النشاط التجاري لدى Meta والانضمام كمزوّد تقني، وهذا ما يتيح للمتجر ربط رقم WhatsApp Business الخاص به بـ Renoxium.</p>{{with .Legal.WA}}<p class="wa-cta"><a class="btn line" href="https://wa.me/{{.}}" rel="noopener">اسألنا على واتساب</a></p>{{end}}</div>
+<p class="fine">WhatsApp وMeta علامتان تجاريتان لشركة <bdi dir="ltr">Meta Platforms, Inc.</bdi></p>
+</div>
+</div></section>
+
 <section class="block end" aria-labelledby="end-h"><div class="wrap" data-r>
 <h2 id="end-h">جرّب نسخة تجريبية قبل التسجيل</h2><p class="sub">اطلب أو احجز أو اطلب عرض سعر، ثم شاهد لوحة صاحب النشاط.</p>
 <div class="cta"><a class="btn" href="/templates">جرّب نسخة تجريبية</a><a class="btn line" href="/signup">أنشئ حسابك</a></div>
@@ -710,7 +751,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <div class="chans">
 <article class="chan" data-r><h3>موقعك</h3><dl><div><dt>اليوم</dt><dd>يطلب العملاء ويحجزون ويدفعون.</dd></div></dl></article>
 <article class="chan" data-r><h3>مساعدو الذكاء الاصطناعي لدى العملاء</h3><dl><div><dt>اليوم</dt><dd>يعرفون أسعارك وأوقاتك المتاحة.</dd></div><div class="next"><dt>قريباً</dt><dd>الحجز داخل المحادثة.</dd></div></dl></article>
-<article class="chan" data-r><h3>واتساب</h3><dl><div><dt>اليوم</dt><dd>رموز الدخول وتنبيهات الطلبات.</dd></div><div class="next"><dt>قريباً</dt><dd>الطلب بالمحادثة على رقمك.</dd></div></dl></article>
+<article class="chan" data-r><h3>واتساب</h3><dl><div><dt>اليوم</dt><dd>رموز الدخول وتنبيهات الطلبات.</dd></div><div class="next"><dt>قريباً</dt><dd>وكيل ذكاء اصطناعي يجيب ويستلم الطلبات على رقمك. <a href="/ar#whatsapp-agent">كيف سيعمل</a></dd></div></dl></article>
 </div>
 <div class="join" data-w aria-hidden="true"><i></i><i></i><i></i><b></b><u></u></div>
 <div class="panel-head" data-r><h3 id="panel-h">كل طلب وحجز في لوحة واحدة</h3>
