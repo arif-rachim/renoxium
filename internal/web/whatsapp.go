@@ -83,9 +83,12 @@ func (s *Site) autoReply() string {
 	if t := strings.TrimSpace(s.WhatsApp.AutoReply); t != "" {
 		return t
 	}
-	return "Hello, this is Renoxium. This number sends sign-in codes and order notices automatically. " +
-		"We have received your message and a person will answer you here, usually within one working day.\n\n" +
-		"Help and contact: " + s.base + "/support"
+	// Sent once a day per number while the agent is off, so it covers
+	// every message that follows it that day too.
+	return "Hi, thanks for messaging Renoxium! Renoxium builds websites and online stores for small businesses, " +
+		"just by chatting with AI.\n\n" +
+		"Ask us anything here: our team reads every message and replies in this chat, usually within one working day.\n\n" +
+		"More about Renoxium: " + s.base
 }
 
 // whatsappVerify answers Meta's check of the callback URL.
