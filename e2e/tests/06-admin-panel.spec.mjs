@@ -70,11 +70,15 @@ test('staff: invite, sign in, edit data; no payments, staff or publishing; remov
   const { page } = shop;
   const staffEmail = email('staff');
   const t = Date.now();
-  await page.goto(`/apps/${shop.app}/staff`);
+  // The Members page (its older address /staff still works) adds staff with the Staff role, the default.
+  await page.goto(`/apps/${shop.app}/members`);
+  await expect(page.getByRole('heading', { name: 'Members', level: 1 })).toBeVisible();
   await page.fill('#email', staffEmail);
-  await page.getByRole('button', { name: 'Add staff member' }).click();
-  await expect(page.locator('ul.plain')).toContainText(staffEmail);
-  await expect(page.locator('body')).toContainText('1 of 2 on your plan');
+  await expect(page.getByLabel('Staff: data only')).toBeChecked();
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/apps/${shop.app}/members$`));
+  await expect(page.locator('ul.plain')).toContainText(`${staffEmail} · Staff`);
+  await expect(page.locator('body')).toContainText(/1 of \d+ on your plan/);
   const invite = await waitEmail(staffEmail, new RegExp(`help run ${shop.app}`), { after: t });
   expect(invite.reply_to).toBe(shop.email);
 
@@ -96,9 +100,9 @@ test('staff: invite, sign in, edit data; no payments, staff or publishing; remov
   const del = await staff.page.request.post(`/apps/${shop.app}/visitors/1/delete`, { form: {} });
   expect([403, 404]).toContain(del.status());
 
-  await page.goto(`/apps/${shop.app}/staff`);
+  await page.goto(`/apps/${shop.app}/members`);
   await page.locator('li', { hasText: staffEmail }).getByRole('button', { name: 'Remove' }).click();
-  await expect(page.locator('body')).toContainText('No staff yet.');
+  await expect(page.locator('body')).toContainText('No staff or editors yet.');
   expect((await staff.page.request.get(`/apps/${shop.app}/t/orders`)).status()).toBe(404);
 });
 
