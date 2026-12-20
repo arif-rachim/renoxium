@@ -530,7 +530,7 @@ WHATSAPP_AGENT_TENANT=...
 # the model: an Anthropic API key (without it the agent stores messages but sends only the automatic answer)
 ANTHROPIC_API_KEY=...
 # optional, with their defaults
-# WA_AGENT_MODEL=claude-opus-5-5
+# WA_AGENT_MODEL=claude-haiku-5-5
 # WA_AGENT_EFFORT=low
 # WA_AGENT_MAX_TOKENS=1024
 # WA_AGENT_TIMEOUT=20s

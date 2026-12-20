@@ -35,7 +35,7 @@ type AnthropicConfig struct {
 }
 
 // NewAnthropicFromEnv reads ANTHROPIC_API_KEY (required), WA_AGENT_MODEL
-// (default claude-opus-5-5), WA_AGENT_MAX_TOKENS (1024), WA_AGENT_TIMEOUT
+// (default claude-haiku-5-5), WA_AGENT_MAX_TOKENS (1024), WA_AGENT_TIMEOUT
 // (20s) and WA_AGENT_EFFORT (low).
 func NewAnthropicFromEnv() (*Anthropic, error) {
 	cfg := AnthropicConfig{APIKey: strings.TrimSpace(os.Getenv("ANTHROPIC_API_KEY")), Model: strings.TrimSpace(os.Getenv("WA_AGENT_MODEL")),
@@ -63,7 +63,7 @@ func NewAnthropic(cfg AnthropicConfig) (*Anthropic, error) {
 		return nil, errors.New("ANTHROPIC_API_KEY is not set")
 	}
 	if cfg.Model == "" {
-		cfg.Model = "claude-opus-5-5"
+		cfg.Model = "claude-haiku-5-5"
 	}
 	if cfg.MaxTokens <= 0 {
 		cfg.MaxTokens = 1024

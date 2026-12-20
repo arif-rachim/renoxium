@@ -18,7 +18,7 @@ func TestAnthropicComplete(t *testing.T) {
 		}
 		json.NewDecoder(r.Body).Decode(&got)
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"id":"msg_1","type":"message","role":"assistant","model":"claude-opus-5-5","stop_reason":"tool_use",
+		w.Write([]byte(`{"id":"msg_1","type":"message","role":"assistant","model":"claude-haiku-5-5","stop_reason":"tool_use",
 "content":[{"type":"text","text":"Let me pass you to a person."},{"type":"tool_use","id":"toolu_1","name":"handover_to_human","input":{"reason":"asked"}}],
 "usage":{"input_tokens":120,"output_tokens":30}}`))
 	}))
@@ -36,7 +36,7 @@ func TestAnthropicComplete(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got["model"] != "claude-opus-5-5" || got["max_tokens"] != float64(1024) {
+	if got["model"] != "claude-haiku-5-5" || got["max_tokens"] != float64(1024) {
 		t.Fatalf("model/max_tokens: %v %v", got["model"], got["max_tokens"])
 	}
 	if sys, _ := json.Marshal(got["system"]); string(sys) != `[{"text":"You answer for a shop.","type":"text"}]` {
@@ -82,7 +82,7 @@ func TestAnthropicComplete(t *testing.T) {
 func TestAnthropicRefusal(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"id":"msg_2","type":"message","role":"assistant","model":"claude-opus-5-5","stop_reason":"refusal",
+		w.Write([]byte(`{"id":"msg_2","type":"message","role":"assistant","model":"claude-haiku-5-5","stop_reason":"refusal",
 "content":[{"type":"text","text":"partial"}],"usage":{"input_tokens":5,"output_tokens":1}}`))
 	}))
 	defer srv.Close()
@@ -105,7 +105,7 @@ func TestNewAnthropicFromEnv(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if a.Name() != "claude-opus-5-5" || a.MaxTokens() != 1024 || a.Timeout() != 20*time.Second || a.effort != "low" {
+	if a.Name() != "claude-haiku-5-5" || a.MaxTokens() != 1024 || a.Timeout() != 20*time.Second || a.effort != "low" {
 		t.Fatalf("defaults: %s %d %v %s", a.Name(), a.MaxTokens(), a.Timeout(), a.effort)
 	}
 	t.Setenv("WA_AGENT_MAX_TOKENS", "2048")

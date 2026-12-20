@@ -4,6 +4,15 @@ The WhatsApp agent answers customers who write to a connected WhatsApp number. S
 [deploy-ubuntu.md](deploy-ubuntu.md#whatsapp-ai-agent); the plan and its failure modes are in [roadmap.md](roadmap.md)
 and [whatsapp-agent-failure-modes.md](whatsapp-agent-failure-modes.md).
 
+## Model and cost
+
+The agent calls the Anthropic Messages API directly with an API key (`ANTHROPIC_API_KEY`), billed per token on the
+Anthropic account; it does not use a Claude subscription. The default model is `claude-haiku-5-5` (USD 0.10 per
+million input tokens and 0.50 per million output tokens for prompts up to 100K tokens), chosen for cost: one reply
+sends the rules, the knowledge (at most 30,000 characters) and the last 20 messages, so it costs well under a US cent.
+Set `WA_AGENT_MODEL=claude-opus-5-5` for harder questions at a higher price. Tokens of every reply are in
+`wa_agent_runs`.
+
 ## How a message is answered
 
 1. Meta posts the message to `/whatsapp/webhook`. A number with a `wa_accounts` row belongs to a tenant (a Renoxium
@@ -15,7 +24,8 @@ and [whatsapp-agent-failure-modes.md](whatsapp-agent-failure-modes.md).
    only read text messages for now." at most once a day.
 4. With the agent off, no model, or no profile, the customer gets the daily automatic answer and, for Renoxium's own
    number, the operator gets an email.
-5. Otherwise the model (Claude, through `internal/llm`) gets fixed platform rules, the tenant's profile and knowledge,
+5. Otherwise the model (Claude Haiku 5.5 by default, `WA_AGENT_MODEL`, called through the Anthropic API with
+   `ANTHROPIC_API_KEY` via `internal/llm`) gets fixed platform rules, the tenant's profile and knowledge,
    and the last 20 messages of this conversation only. Its one tool is `handover_to_human`, which puts the
    conversation in human mode and flags it for the owner. At most 3 model calls per reply.
 6. Just before sending, the conversation is checked again: if the customer wrote meanwhile or a person took over, the
