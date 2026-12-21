@@ -78,7 +78,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o renoxium ./cmd/renoxium
 ```
 
 ```bash
-scp renoxium deploy/renoxium.service deploy/backup.sh deploy/cloudflared-config.yml USER@VPS-IP:~
+scp renoxium deploy/renoxium.service deploy/renoxium.socket deploy/backup.sh deploy/restore-check.sh deploy/cloudflared-config.yml USER@VPS-IP:~
 ```
 
 ## 3. Run Renoxium as a service
@@ -86,12 +86,24 @@ scp renoxium deploy/renoxium.service deploy/backup.sh deploy/cloudflared-config.
 On the VPS:
 
 ```bash
-sudo install -D -m 755 ~/renoxium /opt/renoxium/renoxium && sudo install -m 755 ~/backup.sh /opt/renoxium/backup.sh
+sudo install -D -m 755 ~/renoxium /opt/renoxium/renoxium && sudo install -m 755 ~/backup.sh ~/restore-check.sh /opt/renoxium/
 ```
 
+`renoxium.socket` holds port 8080 for the service, so a restart (every deploy) refuses no request: requests that
+arrive while the new process starts wait a moment instead.
+
 ```bash
-sudo cp ~/renoxium.service /etc/systemd/system/renoxium.service && sudo systemctl daemon-reload && sudo systemctl enable --now renoxium
+sudo cp ~/renoxium.service ~/renoxium.socket /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now renoxium.socket renoxium
 ```
+
+A server that runs Renoxium without the socket unit (installed before December 2026) adds it once; the
+service is down for a few seconds, the last time:
+
+```bash
+sudo install -m 644 ~/renoxium.socket /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable renoxium.socket && sudo systemctl stop renoxium && sudo systemctl start renoxium.socket renoxium
+```
+
+The journal then says `listening ... from="systemd socket"`.
 
 ### Email (Resend)
 
@@ -882,6 +894,25 @@ sudo rsync -a /var/lib/renoxium/files/ BACKUP-HOST:/backups/renoxium-files/
 
 Schedule it next to the database backup, for example every hour. To restore, copy the folder back before
 starting Renoxium and run `sudo chown -R renoxium:renoxium /var/lib/renoxium`.
+
+### Checking that a backup restores
+
+`restore-check.sh` is a restore drill: it unpacks the newest archive into a temporary folder, checks every
+database, and has Renoxium open every live app of the copy and read its rows (it starts no jobs, sends nothing
+and opens no port). Run it weekly; the monitor alerts the operators when the last passing drill is more than
+8 days old.
+
+```bash
+echo '40 4 * * 0 root /opt/renoxium/restore-check.sh >/var/log/renoxium-restore-check.log 2>&1' | sudo tee /etc/cron.d/renoxium-restore-check
+```
+
+### A spare server
+
+If the VPS is lost, a new one is set up with sections 1 to 5 of this guide, then the newest off-site archive
+(`rclone copy r2:renoxium-backups/db/renoxium-STAMP.tar.gz /var/backups/renoxium/`) and the images
+(`rclone copy r2:renoxium-backups/files /var/lib/renoxium/files`) are restored as below, together with
+`/etc/renoxium/env` and `/var/lib/renoxium/preview.key` from your password manager. Then point the Cloudflare
+tunnel at the new server. Practise it once on a spare VPS with the drill above: about an hour.
 
 ### Restoring from a backup
 

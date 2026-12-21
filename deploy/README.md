@@ -29,12 +29,16 @@ sudo install -D -m 755 renoxium /opt/renoxium/renoxium
 ```
 
 ```bash
-sudo cp deploy/renoxium.service /etc/systemd/system/renoxium.service
+sudo cp deploy/renoxium.service deploy/renoxium.socket /etc/systemd/system/
 ```
 
 ```bash
-sudo systemctl daemon-reload && sudo systemctl enable --now renoxium
+sudo systemctl daemon-reload && sudo systemctl enable --now renoxium.socket renoxium
 ```
+
+`renoxium.socket` holds port 8080 while the service restarts, so a deploy refuses no request. A server set up
+without it adds it once (a few seconds down, the last time):
+`sudo install -m 644 deploy/renoxium.socket /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable renoxium.socket && sudo systemctl stop renoxium && sudo systemctl start renoxium.socket renoxium`.
 
 Check it: `curl -s localhost:8080/healthz` prints `ok`.
 

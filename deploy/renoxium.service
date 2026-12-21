@@ -1,7 +1,8 @@
 [Unit]
 Description=Renoxium platform
-After=network-online.target
-Wants=network-online.target
+# renoxium.socket, when installed, holds the port across restarts.
+After=network-online.target renoxium.socket
+Wants=network-online.target renoxium.socket
 
 [Service]
 User=renoxium

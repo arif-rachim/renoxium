@@ -25,7 +25,10 @@ var (
 	DiskLowBytes        = 2 << 30 // or below 2 GB
 	DiskCriticalPercent = 3.0     // /healthz fails below this
 	BackupMaxAge        = 26 * time.Hour
-	ErrorSpike          = 200 // live server errors across all apps in one check
+	// RestoreCheckMaxAge applies once a restore drill has passed: past it,
+	// the weekly drill (deploy/restore-check.sh) stopped passing.
+	RestoreCheckMaxAge = 8 * 24 * time.Hour
+	ErrorSpike         = 200 // live server errors across all apps in one check
 	// One app causing more than ContentionShare of all worker waits over
 	// ContentionWindow, in at least ContentionMinutes separate minutes and
 	// with at least ContentionMinWait of waiting in all, is sustained
@@ -77,8 +80,10 @@ type Status struct {
 	DiskPercent   float64 // free
 	NewestBackup  time.Time
 	NewestOffsite time.Time
-	Problems      []string
-	Alerts        []string // recent alerts, newest first
+	// NewestRestoreCheck is when deploy/restore-check.sh last passed.
+	NewestRestoreCheck time.Time
+	Problems           []string
+	Alerts             []string // recent alerts, newest first
 }
 
 // DiskFreeGB and the others format Status for templates.
@@ -173,6 +178,12 @@ func (m *Monitor) Check(ctx context.Context) {
 			msg := "Last off-site backup copy: " + s.OffsiteAge()
 			problems = append(problems, msg)
 			m.operatorAlert("offsite", msg, "The local backup works but the rclone copy does not. Run sudo /opt/renoxium/backup.sh to see the error.")
+		}
+		s.NewestRestoreCheck = stampTime(filepath.Join(m.DataDir, ".last-restore-check"))
+		if !s.NewestRestoreCheck.IsZero() && time.Since(s.NewestRestoreCheck) > RestoreCheckMaxAge {
+			msg := "Last passing restore drill: " + age(s.NewestRestoreCheck)
+			problems = append(problems, msg)
+			m.operatorAlert("restore", msg, "The newest backup was not proven restorable this week. Run sudo /opt/renoxium/restore-check.sh to see why.")
 		}
 	}
 
