@@ -175,12 +175,12 @@ var DefaultDaily = DailyLimits{EmailsPerApp: 300, Emails: 3000, WhatsAppPerApp: 
 
 // Platform is safe for concurrent use.
 type Platform struct {
-	cfg   Config
-	db    *sql.DB
+	cfg Config
+	db  *sql.DB
 	// rdb reads platform.db on several connections (WAL lets readers run
 	// beside the one writer), for the lookups on every request path: Info,
 	// Definition and Resolve. It never writes, so nothing waits on it.
-	rdb *sql.DB
+	rdb   *sql.DB
 	sb    sandbox.Sandbox
 	files *files.Store
 
