@@ -1,0 +1,116 @@
+# Roadmap: agent-only customers, app API and stability
+
+Date: 2026-12-21. **Status:** plan, not started.
+
+## Goal
+
+Two kinds of customers ask for things Renoxium cannot fully do today:
+
+1. A business that **only wants the WhatsApp agent**, but still needs its data kept (bookings, orders, customer
+   profiles) and its persona kept.
+2. A business that wants **other software to call its Renoxium app** (its own mobile app, a POS, an ERP, Zapier).
+
+This roadmap closes those gaps, and puts the stability work from the scalability analysis (21 Dec) first, because
+every new customer type adds load to the same single server.
+
+## What exists today
+
+| Need | Today | Where |
+| --- | --- | --- |
+| Agent persona | Name, tone, rules, languages, fallback per account | `wa_agent_profiles`, `internal/platform/waprofile.go` |
+| Agent knowledge | Free-text entries per account | `wa_knowledge`, `/account/whatsapp/agent` |
+| Chat history | Contacts and messages, last `AgentHistoryMax` turns go to the model | `wa_contacts`, `wa_messages`, `internal/platform/wareply.go` |
+| Business data for the agent | Only through a **live app** linked to the number; its `tools` become `store_*` | `internal/platform/wastore.go` |
+| App that is only data | Not possible: every app needs at least one route | `appdef.App.Validate` (`routes: at least one route is required`) |
+| Memory per customer | None beyond chat history | — |
+| JSON API | A route script can read a JSON POST body (`req.body`) and answer `{json: ...}` | `internal/platform/serve.go` |
+| MCP tools | Public, no sign-in, at `/mcp` on the app's address | `internal/platform/appmcp.go` |
+| Caller authentication | **None.** Scripts get no request headers; `auth: user` means a signed-in visitor (cookie) | `sandbox.Request` |
+| CORS | **None.** No preflight answer, no `Access-Control-*` headers | — |
+| API docs | **None** for the caller | — |
+
+## Order of work
+
+Each phase is one PR (or a small batch), shipped and live before the next starts.
+
+### Phase 1: Stability first (scalability stage 1)
+
+Why first: the WhatsApp agent is live, and phases 2-5 bring API traffic and more agent tenants to the same process.
+
+- Raise `MemoryMax` in the systemd unit (800M today on an 8 GB VPS) and make `deploy.sh` apply it.
+- Basic metrics: requests, script time, queue waits, memory, per app. One page for the operator.
+- Lock per app instead of the global `p.change` lock in `ApplyChange`.
+- Separate script worker pools (visitor requests, jobs/agent tools), and allow more than 4 in production.
+- Close idle stages (`p.stages` are never closed today).
+- Read pool for `platform.db` (`MaxOpenConns 1` today) with WAL, writes stay single.
+
+Done when: a load test with 50 apps and the agent running shows no global stalls, and memory stays under the limit.
+
+### Phase 2: API keys for app routes
+
+- The owner creates keys in the admin panel (**API keys** page): name, live or preview, created, last used, revoke.
+  Only a hash is stored; the full key (`rx_live_...` / `rx_test_...`) is shown once.
+- New route option `auth: "api_key"`. The platform checks `Authorization: Bearer <key>` **before** the script runs,
+  answers 401 JSON on failure, and gives the script `req.api_key = {id, name}`.
+- Rate limit per key (and per app), counted in the existing meter.
+- `req.headers`: an allowlist of safe request headers (Content-Type, Accept, Idempotency-Key, X-Request-Id), never
+  Cookie or Authorization.
+- MCP tools may also be marked `auth: "api_key"`, for private tools used by the business's own systems.
+- Test tools: `try_page` / `submit_form` take an `api_key: "test"` flag so assistants can test these routes on preview.
+
+Done when: a route with `auth: "api_key"` answers 401 without a key, 200 with a live key on live and a test key on
+preview, a revoked key fails within a minute, and the key never appears in logs.
+
+### Phase 3: CORS and API docs
+
+- App-level `api.cors_origins` (exact `https://` origins). The platform answers `OPTIONS` preflights and adds
+  `Access-Control-Allow-Origin` only for those origins, only on `auth: "api_key"` routes, never with credentials.
+- Optional `doc` on a route: summary, parameters, example request and response.
+- The platform serves `/openapi.json` and a readable `/_rx/api` page for the live app, built from the
+  `auth: "api_key"` routes and their `doc`. Linked from the API keys page.
+- Reference part `api` in `get_example`, so assistants build API routes the same way every time.
+
+Done when: a browser page on an allowed origin can call the API with a key, another origin is refused, and the docs
+page lists every API route.
+
+### Phase 4: "Agent only" (data app without public pages)
+
+- Allow an app with **no routes** when it has tables (a *data app*). Its address shows a plain "this business is on
+  Renoxium" page; the admin panel, jobs, tools and API routes work as usual.
+- A finished example `agent-data` (customers, bookings or orders, `store_*` tools for search / create / update) so
+  `create_app` makes one in a single step.
+- On `/account/whatsapp/agent`: **Create a data store for my agent** when no app is linked; it creates and links the
+  data app.
+- Pricing of a data app is an owner decision (see Open questions); until then it follows the work-app rules.
+
+Done when: a new account can turn on the agent, create the data store from the agent page, and have the agent create
+and read a booking (with the existing YES confirmation for writes) without building any web page.
+
+### Phase 5: Memory per customer for the agent
+
+- Table `wa_contact_notes (tenant_id, contact_id, body, source, updated_at)`: short facts such as "prefers Arabic",
+  "usual order: 2 kg dates". At most 20 notes per contact, 300 characters each.
+- Agent tool `remember_customer` (add / replace / forget a note). The contact's notes go into the system prompt as
+  data, the same way knowledge does.
+- Rules in the prompt: never store ID numbers, card numbers, passwords, health details or other people's data.
+- The owner sees, edits and deletes notes in the conversation view on `/account/whatsapp`. Notes follow
+  `WA_RETENTION`, and are deleted with the contact on opt-out or a deletion request. Privacy page updated.
+- Structured data (bookings, orders) stays in the linked data app from phase 4; notes are only for soft facts.
+
+Done when: a test conversation stores a preference, a new conversation days later uses it, the owner can delete it,
+and `wa-eval` has a case that the agent refuses to store an ID number.
+
+### Phase 6: Backup and restarts without a gap (scalability stage 2)
+
+- Continuous backup of `platform.db` and app databases (Litestream to R2), with a tested restore.
+- Restart without dropped requests (socket handover or two processes behind the proxy).
+- `go test` in CI for the packages the API and agent touch.
+- A spare server that can be restored to within an hour.
+
+Done when: a restore drill brings the platform back from backup, and a deploy during a load test drops no requests.
+
+## Open questions for the owner
+
+1. Price of a data app (phase 4): free with the agent add-on, or the normal work-app price?
+2. Should API access be on every paid app, or only on a higher plan?
+3. Phase order: keep stability first, or ship API keys (phase 2) first for a waiting customer?
