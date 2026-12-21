@@ -1,6 +1,6 @@
 # Roadmap: agent-only customers, app API and stability
 
-Date: 2026-12-21. **Status:** in progress. Phase 1 built (per-app change lock, background lane in the worker pool with `Reserve`, idle stages closed after 30 min, read pool `rdb` for platform.db, server memory tile on /operator/resources, `MemoryMax=70%`, 6 workers on the 8 GB host).
+Date: 2026-12-21. **Status:** in progress. Phase 1 built (per-app change lock, background lane in the worker pool with `Reserve`, idle stages closed after 30 min, read pool `rdb` for platform.db, server memory tile on /operator/resources, `MemoryMax=70%`, 6 workers on the 8 GB host). Phase 2 built: `auth: "api_key"` routes (Bearer key, 401/429 JSON, `req.api_key`, `req.headers`, PUT/PATCH/DELETE on API routes), keys on `/apps/<app>/api` (hash only, shown once, revoke stops within 30 s), test key for checks and for `view_page`/`submit_form` with `api_key: true`, reference part `api`. Private MCP tools behind a key were left out: none of the asks needed them.
 
 ## Goal
 

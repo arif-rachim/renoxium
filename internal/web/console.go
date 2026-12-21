@@ -88,10 +88,10 @@ func (s *Site) shell(r *http.Request, u accounts.User, app, title, current strin
 	}
 	sh.Business = append(sh.Business, link("Customers", base+"/visitors"))
 	if sh.IsOwner && s.SingleApp != "" { // the domain, name and deletion are the server's own on the owner's server
-		sh.Settings = []shellLink{link("Notifications", base+"/notifications"), link("Members", base+"/members"), link("Activity", base+"/activity"), link("Connections", base+"/connections")}
+		sh.Settings = []shellLink{link("Notifications", base+"/notifications"), link("Members", base+"/members"), link("Activity", base+"/activity"), link("Connections", base+"/connections"), link("API", base+"/api")}
 	} else if sh.IsOwner {
 		sh.Settings = []shellLink{link("Notifications", base+"/notifications"), link("Members", base+"/members"), link("Activity", base+"/activity"),
-			link("Domain", base+"/domain"), link("Connections", base+"/connections"), link("Transfer app", base+"/transfer"), link("Rename app", base+"/rename"), link("Delete app", base+"/delete")}
+			link("Domain", base+"/domain"), link("Connections", base+"/connections"), link("API", base+"/api"), link("Transfer app", base+"/transfer"), link("Rename app", base+"/rename"), link("Delete app", base+"/delete")}
 	} else if sh.IsEditor {
 		sh.Settings = []shellLink{link("Notifications", base+"/notifications"), link("Activity", base+"/activity")}
 	}

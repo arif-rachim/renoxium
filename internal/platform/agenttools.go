@@ -27,13 +27,14 @@ import (
 // TestRequestInput is a request an agent sends to its own app.
 type TestRequestInput struct {
 	Stage  string              `json:"stage,omitempty" jsonschema:"preview (default) or live; live accepts only GET, run read-only, so tests never change the live app"`
-	Method string              `json:"method,omitempty" jsonschema:"GET (default) or POST; POST only to the preview"`
+	Method string              `json:"method,omitempty" jsonschema:"GET (default) or POST; PUT, PATCH and DELETE for API routes; anything but GET only to the preview"`
 	Path   string              `json:"path,omitempty" jsonschema:"path with optional query string, e.g. /products/2 or /search?q=oud; required unless job or admin is set"`
 	Form   map[string]string   `json:"form,omitempty" jsonschema:"form fields for a POST, sent as application/x-www-form-urlencoded"`
 	JSON   any                 `json:"json,omitempty" jsonschema:"JSON body for a POST instead of form (sent as application/json)"`
 	Files  map[string]TestFile `json:"files,omitempty" jsonschema:"files for a POST by field name, sent as multipart/form-data together with form; e.g. {\"file\": {...}} for POST /_rx/upload with user_email"`
 	// UserEmail sends the request as a signed-in visitor (preview only).
 	Job       string `json:"job,omitempty" jsonschema:"run this scheduled job once on preview instead of sending a request (path is then ignored); jobs never run on preview by themselves"`
+	APIKey    bool   `json:"api_key,omitempty" jsonschema:"send the request with a test API key (preview only), for routes with auth api_key; without it such routes answer 401"`
 	UserEmail string `json:"user_email,omitempty" jsonschema:"send the request signed in as the visitor with this email or WhatsApp number; preview only; the visitor must exist in preview (sign up through /_rx/auth/signup or /_rx/auth/phone first, or it may come from live data)"`
 
 	// Session keeps cookies between calls (preview only), Follow follows
@@ -163,12 +164,17 @@ func (p *Platform) testRequest(ctx context.Context, app string, in TestRequestIn
 	switch {
 	case stage != Preview && stage != Live:
 		return TestResponse{}, errors.New("stage must be preview or live")
-	case method != http.MethodGet && method != http.MethodPost:
-		return TestResponse{}, errors.New("method must be GET or POST")
+	case method != http.MethodGet && method != http.MethodPost && method != http.MethodPut && method != http.MethodPatch && method != http.MethodDelete:
+		return TestResponse{}, errors.New("method must be GET or POST (PUT, PATCH or DELETE for API routes)")
+	case in.APIKey && stage != Preview:
+		return TestResponse{}, errors.New("api_key works on the preview only; the live app takes the owner's live keys")
 	case stage == Live && method != http.MethodGet:
 		return TestResponse{}, errors.New("only GET requests may go to live; send POST and other requests to the preview (stage preview), so tests never change the live app")
 	case stage == Live && (in.Session != "" || in.Follow):
 		return TestResponse{}, errors.New("session and follow_redirects work only on preview")
+	}
+	if in.APIKey {
+		ctx = withTestAPIKey(ctx)
 	}
 	host, path, err := p.testTarget(app, stage, in.Path)
 	if err != nil {

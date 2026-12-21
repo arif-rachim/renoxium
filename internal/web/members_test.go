@@ -109,7 +109,7 @@ func TestMembersInviteEditor(t *testing.T) {
 			t.Errorf("editor %s: %d", path, code)
 		}
 	}
-	for _, path := range []string{"/apps/omar-shop/payments", "/apps/omar-shop/plan", "/apps/omar-shop/domain", "/apps/omar-shop/connections",
+	for _, path := range []string{"/apps/omar-shop/payments", "/apps/omar-shop/plan", "/apps/omar-shop/domain", "/apps/omar-shop/connections", "/apps/omar-shop/api",
 		"/apps/omar-shop/members", "/apps/omar-shop/rename", "/apps/omar-shop/delete", "/apps/omar-shop/export", "/apps/omar-shop/transfer",
 		"/apps/omar-shop/publish?version=1"} {
 		if code, page := get(sara, path); code != 403 || !strings.Contains(page, "editor") {

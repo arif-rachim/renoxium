@@ -372,6 +372,21 @@ Tools for shoppers' AI assistants (MCP):
 - Test a tool on preview with submit_form: path /mcp with json {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
   "params": {"name": "search_products", "arguments": {"query": "oud"}}}.
 
+API routes for the business's other software:
+- When the owner's own mobile app, POS, ERP or Zapier must read or change the app's data, add routes with "auth": "api_key".
+  The caller sends Authorization: Bearer <key>; the owner makes keys on the app's API page (<site>/apps/<app>/api): live keys
+  (rx_live_...) work on the live app, test keys (rx_test_...) on the preview. Without a valid key the platform answers 401
+  {"error": "..."} before the script runs; each key may make 600 requests a minute (then 429).
+- Such a route needs a script. Use GET to read and POST to change (POST /api/orders/:id/status), which the test tools can
+  send; PUT, PATCH and DELETE are accepted for callers that need them, but cannot be tested from here. The script reads the JSON body in req.body (send
+  Content-Type: application/json), the query in req.query, req.api_key {id, name} (who called; the key itself never reaches
+  scripts) and req.headers (accept, accept-language, content-type, idempotency-key, user-agent, x-request-id). No visitor is
+  signed in (req.user is null). Answer {json: value} with a status: {status: 201, json: {...}}; errors as
+  {status: 400, json: {error: "..."}}. Keep paths under /api/, e.g. GET /api/orders, POST /api/orders.
+- Check every input yourself (types, ranges, the row exists) and return only what the caller needs.
+- Test on preview with view_page (GET) or submit_form (POST with json) and "api_key": true, which sends a test key, e.g.
+  submit_form path /api/orders/3/status, json {"status": "shipped"}, api_key true. Without api_key the route answers 401.
+
 Images:
 - Upload with upload_file (base64 data, at most 10 MB; JPEG, PNG, GIF, WebP or AVIF). It returns a url such as /_rx/files/<hash>.jpg.
   A JPEG, PNG or WebP wider or taller than 1920 px is stored at 1920 px on its longest side, upright (a WebP becomes a JPEG);
@@ -831,6 +846,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		Session   string `json:"session,omitempty" jsonschema:"name of a cookie jar kept between calls for an hour, e.g. s1, as a browser keeps cookies between pages"`
 		Follow    bool   `json:"follow_redirects,omitempty" jsonschema:"follow redirects (up to 8) within the preview, as a browser does; the answer is the last page and redirects lists the hops"`
 		MaxChars  int    `json:"max_chars,omitempty" jsonschema:"how much of the page to return, default 8000 characters, at most 20000; long pages fill a free plan chat, so ask for more only when you need the rest"`
+		APIKey    bool   `json:"api_key,omitempty" jsonschema:"send a test API key, for an API route (auth api_key); without it such a route answers 401"`
 	}
 	addTool(s, &mcp.Tool{Name: "view_page", Title: toolAnnotations["view_page"].Title, Annotations: toolAnnotations["view_page"],
 		Description: "Open one page of the user's own app website on its private preview, as a visitor's browser would, and return the page: its status, HTML (or JSON) and the app's log for that page view. Use it to check that a page you built shows what it should. Only the preview is opened; nothing on the live site is modified. The page's own script may record the visit in the preview data (a test row, which clear_test_rows removes). The HTML is rendered on the server: the browser's JavaScript does not run, so anything a page script fetches or draws is not in it; check that with screenshot_preview (page_checks). A change already opens the pages it touched that run scripts in a browser and lists failing scripts in its warnings."},
@@ -842,7 +858,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 				in.Path = "/"
 			}
 			res, err := p.TestRequest(ctx, in.App, platform.TestRequestInput{Path: in.Path, UserEmail: in.AsVisitor, Session: in.Session, Follow: in.Follow,
-				MaxBody: viewChars(in.MaxChars)})
+				MaxBody: viewChars(in.MaxChars), APIKey: in.APIKey})
 			res.Unsaved = unsavedHint(p, in.App)
 			return nil, res, err
 		})
@@ -872,6 +888,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		AsVisitor string            `json:"as_visitor,omitempty" jsonschema:"send the form signed in as the preview visitor with this email or WhatsApp number (see create_test_visitor)"`
 		Session   string            `json:"session,omitempty" jsonschema:"name of a cookie jar kept between calls for an hour, e.g. s1, as a browser keeps cookies between pages"`
 		Follow    bool              `json:"follow_redirects,omitempty" jsonschema:"follow the redirect after the form (up to 8) within the preview, as a browser does; the answer is the page the visitor lands on"`
+		APIKey    bool              `json:"api_key,omitempty" jsonschema:"send a test API key, for a POST API route (auth api_key) with json; without it such a route answers 401"`
 		FromPage  string            `json:"from_page,omitempty" jsonschema:"the page the form is on, e.g. /order?product=2: the page is loaded (as as_visitor, in session) and its form that posts to path is sent the way a browser sends it, with its hidden fields, selected options and encoding; form then only sets the fields a visitor types. This is the test that matches a real browser"`
 	}
 	addTool(s, &mcp.Tool{Name: "submit_form", Title: toolAnnotations["submit_form"].Title, Annotations: toolAnnotations["submit_form"], InputSchema: inputSchema[formIn](),
@@ -888,7 +905,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 				body = map[string]any(in.JSON)
 			}
 			res, err := p.TestRequest(ctx, in.App, platform.TestRequestInput{Method: "POST", Path: in.Path, Form: in.Form, JSON: body, FromPage: in.FromPage,
-				UserEmail: in.AsVisitor, Session: in.Session, Follow: in.Follow})
+				UserEmail: in.AsVisitor, Session: in.Session, Follow: in.Follow, APIKey: in.APIKey})
 			res.Unsaved = unsavedHint(p, in.App)
 			return nil, res, err
 		})

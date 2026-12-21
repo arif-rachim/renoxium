@@ -215,6 +215,8 @@ type Platform struct {
 
 	funnelSeen sync.Map // owner + "\x00" + kind -> first event already recorded (growth.go)
 
+	apiKeys apiKeyState // checked API keys (apikeys.go)
+
 	waQueue      waQueue          // WhatsApp agent job handlers (waqueue.go)
 	waBreaker    agentBreaker     // pauses model calls after failures (wareply.go)
 	waCount      waCounters       // recent webhook events for the monitor (wahealth.go)
@@ -486,6 +488,10 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		return nil, err
 	}
 	if err := pl.ensureLimitTable(); err != nil {
+		db.Close()
+		return nil, err
+	}
+	if err := pl.ensureAPIKeyTable(); err != nil {
 		db.Close()
 		return nil, err
 	}

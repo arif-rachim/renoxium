@@ -55,6 +55,26 @@ type Request struct {
 	// Zone is the app's IANA time zone for dates.*; DefaultZone when empty.
 	// Scripts read it as dates.zone.
 	Zone string `json:"zone,omitempty"`
+	// Headers are the few request headers scripts may read (lower-case
+	// names; see platform.scriptHeaders), never cookies or Authorization.
+	Headers map[string]string `json:"headers,omitempty"`
+	// APIKey is the key that called a route with auth api_key, or nil.
+	APIKey *APIKey `json:"api_key,omitempty"`
+}
+
+// APIKey names the API key a request came with; the key itself never
+// reaches scripts.
+type APIKey struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// Map is the key as scripts see it (req.api_key), or nil.
+func (k *APIKey) Map() map[string]any {
+	if k == nil {
+		return nil
+	}
+	return map[string]any{"id": k.ID, "name": k.Name}
 }
 
 // Visitor is a signed-in visitor of an app.
@@ -287,7 +307,7 @@ func (g *Goja) run(ctx context.Context, lib []Lib, src string, req Request, host
 	val, err := handle(goja.Undefined(), vm.ToValue(map[string]any{
 		"method": req.Method, "path": req.Path, "params": strMap(req.Params),
 		"query": strMap(req.Query), "form": strMap(req.Form), "formAll": strSliceMap(req.FormAll), "body": req.Body,
-		"user": req.User.Map(), "origin": req.Origin,
+		"user": req.User.Map(), "origin": req.Origin, "headers": strMap(req.Headers), "api_key": req.APIKey.Map(),
 	}))
 	if err != nil {
 		return Response{}, &ScriptError{Message: describe(err)}

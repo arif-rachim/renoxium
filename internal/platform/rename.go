@@ -104,6 +104,7 @@ func (p *Platform) RenameApp(ctx context.Context, app, name string) (AppInfo, er
 	p.flushMeter(true)
 
 	defer p.change.lock(app, name)()
+	defer p.apiKeys.byHash.Clear()                    // cached keys name the old app
 	if err := p.CheckNewName(app, name); err != nil { // again, under the lock
 		return AppInfo{}, err
 	}

@@ -258,7 +258,21 @@ func (p *Platform) dispatch(st *stage, r *http.Request, rid string) result {
 	if route == nil {
 		return result{status: http.StatusNotFound, contentType: "text/plain; charset=utf-8", body: []byte("not found")}
 	}
+	var apiKey *sandbox.APIKey
+	if route.Auth == "api_key" {
+		k, problem := p.apiKeyFor(st, r)
+		if k == nil {
+			return apiError(http.StatusUnauthorized, problem)
+		}
+		if !p.allow("api-key:"+st.app+":"+k.ID, APIKeyPerMinute, time.Minute) {
+			return apiError(http.StatusTooManyRequests, fmt.Sprintf("this key made more than %d requests in a minute; slow down", APIKeyPerMinute))
+		}
+		apiKey = k
+	}
 	user := p.visitor(st, r)
+	if route.Auth == "api_key" {
+		user = nil // an API call acts for the key, never for a browser's visitor
+	}
 	if route.Auth == "user" && user == nil {
 		if r.Method == http.MethodGet {
 			return result{status: http.StatusSeeOther, location: AuthPrefix + "login?next=" + url.QueryEscape(r.URL.RequestURI())}
@@ -274,8 +288,9 @@ func (p *Platform) dispatch(st *stage, r *http.Request, rid string) result {
 		return checkMissingKeys(r.Context(), p.render(st, http.StatusOK, route.Template, data, rid, p.markSource(st, r)), route.Template, data)
 	}
 
-	req := sandbox.Request{User: user, Origin: p.URL(st.app, st.name), Method: r.Method, Path: r.URL.Path, Params: params, Query: query, Form: map[string]string{}, FormAll: map[string][]string{}}
-	if r.Method == http.MethodPost {
+	req := sandbox.Request{User: user, Origin: p.URL(st.app, st.name), Method: r.Method, Path: r.URL.Path, Params: params, Query: query, Form: map[string]string{}, FormAll: map[string][]string{},
+		Headers: requestHeaders(r), APIKey: apiKey}
+	if r.Method != http.MethodGet {
 		r.Body = http.MaxBytesReader(nil, r.Body, maxBody)
 		ct, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		if ct == "application/json" {
@@ -825,4 +840,10 @@ func (h *scriptHost) Call(ctx context.Context, fn string, arg any) (any, error) 
 		return h.p.filesCall(ctx, h.st, h.rid, fn, arg)
 	}
 	return nil, fmt.Errorf("unknown platform function %s", fn)
+}
+
+// apiError is a JSON error answer for routes with auth api_key.
+func apiError(status int, msg string) result {
+	body, _ := json.Marshal(map[string]string{"error": msg})
+	return result{status: status, contentType: "application/json", body: body}
 }

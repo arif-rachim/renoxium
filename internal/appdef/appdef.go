@@ -233,11 +233,11 @@ type Column struct {
 
 // Route maps a method and path to a template or a script.
 type Route struct {
-	Method   string `json:"method" jsonschema:"GET or POST"`
+	Method   string `json:"method" jsonschema:"GET or POST; PUT, PATCH and DELETE too on routes with auth api_key"`
 	Path     string `json:"path" jsonschema:"URL path; segments starting with ':' are parameters, e.g. /products/:id"`
 	Template string `json:"template,omitempty" jsonschema:"render this template directly (set this or script, not both)"`
 	Script   string `json:"script,omitempty" jsonschema:"run this script (set this or template, not both)"`
-	Auth     string `json:"auth,omitempty" jsonschema:"set to user so only signed-in visitors reach the route; others are sent to the sign-in page"`
+	Auth     string `json:"auth,omitempty" jsonschema:"user: only signed-in visitors reach the route; others are sent to the sign-in page. api_key: an API route for the business's other software (its mobile app, POS, Zapier): the caller sends Authorization: Bearer <key> made by the owner on the app's API page, the platform answers 401 JSON without a valid key, and the script reads req.api_key {id, name} and req.body; no visitor is signed in (req.user is null)"`
 	Access   string `json:"access,omitempty" jsonschema:"set to token on a GET page without sign-in that is reached only by its unguessable link (e.g. /orders/:token) and whose script looks rows up by that path parameter (WHERE token = ? with req.params.token); it is then listed as reached by link only instead of as public data"`
 }
 
@@ -512,8 +512,14 @@ func (a *App) Validate() []string {
 	seen := map[string]bool{}
 	for i, r := range a.Routes {
 		where := fmt.Sprintf("route %d (%s %s)", i, r.Method, r.Path)
-		if r.Method != "GET" && r.Method != "POST" {
-			add("%s: method must be GET or POST", where)
+		switch r.Method {
+		case "GET", "POST":
+		case "PUT", "PATCH", "DELETE":
+			if r.Auth != "api_key" {
+				add("%s: method %s is only for API routes (auth \"api_key\"); pages and forms use GET or POST", where, r.Method)
+			}
+		default:
+			add("%s: method must be GET or POST (PUT, PATCH or DELETE on routes with auth \"api_key\")", where)
 		}
 		switch {
 		case !strings.HasPrefix(r.Path, "/"):
@@ -521,8 +527,11 @@ func (a *App) Validate() []string {
 		case strings.HasPrefix(r.Path, "/_rx/") || r.Path == "/mcp":
 			add("%s: paths under /_rx/ and /mcp are reserved for the platform", where)
 		}
-		if r.Auth != "" && r.Auth != "user" {
-			add("%s: auth must be empty or \"user\"", where)
+		if r.Auth != "" && r.Auth != "user" && r.Auth != "api_key" {
+			add("%s: auth must be empty, \"user\" or \"api_key\"", where)
+		}
+		if r.Auth == "api_key" && r.Script == "" {
+			add("%s: an API route (auth \"api_key\") needs a script that answers {json: ...}", where)
 		}
 		switch {
 		case r.Access == "":

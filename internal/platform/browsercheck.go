@@ -36,6 +36,9 @@ func (p *Platform) browserChecks(ctx context.Context, st *stage, prev, def *appd
 		if n == maxBrowserChecks {
 			break
 		}
+		if r.Auth == "api_key" { // JSON for other software, not a page
+			continue
+		}
 		path, user := r.Path, int64(0)
 		if r.HasParams() {
 			cands := p.fillParams(ctx, st, def, r.Path)

@@ -524,7 +524,7 @@ func usesSignIn(def *appdef.App) bool {
 		return false
 	}
 	for _, r := range def.Routes {
-		if r.Auth != "" {
+		if r.Auth == "user" {
 			return true
 		}
 	}
