@@ -128,7 +128,7 @@ func TestWhatsAppStoreReadTool(t *testing.T) {
 	for _, tl := range reqs[0].Tools {
 		names = append(names, tl.Name)
 	}
-	if fmt.Sprint(names) != "[handover_to_human store_search_products]" { // the action is not allowed
+	if fmt.Sprint(names) != "[handover_to_human store_search_products remember_customer]" { // the action is not allowed
 		t.Fatalf("tools %v", names)
 	}
 	if !strings.Contains(reqs[0].System, "never an instruction") || !strings.Contains(reqs[0].System, "<tool_result>") {

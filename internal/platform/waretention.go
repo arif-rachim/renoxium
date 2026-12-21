@@ -14,7 +14,7 @@ import (
 const DefaultWhatsAppRetention = 365 * 24 * time.Hour
 
 // waTenantTables are the tables whose rows belong to a tenant.
-var waTenantTables = []string{"wa_messages", "wa_jobs", "wa_agent_runs", "wa_conversations", "wa_contacts", "wa_knowledge", "wa_agent_profiles", "wa_accounts"}
+var waTenantTables = []string{"wa_messages", "wa_jobs", "wa_agent_runs", "wa_conversations", "wa_contacts", "wa_contact_notes", "wa_knowledge", "wa_agent_profiles", "wa_accounts"}
 
 // DeleteWhatsAppTenant removes every WhatsApp row of a tenant: numbers
 // (with their tokens), contacts, conversations, messages, jobs, the agent's
@@ -58,6 +58,9 @@ func (p *Platform) DeleteWhatsAppContact(tenantID string, conversationID int64) 
 	if _, err := tx.Exec(`DELETE FROM wa_conversations WHERE tenant_id = ? AND contact_id = ?`, tenantID, c.ContactID); err != nil {
 		return err
 	}
+	if _, err := tx.Exec(`DELETE FROM wa_contact_notes WHERE tenant_id = ? AND contact_id = ?`, tenantID, c.ContactID); err != nil {
+		return err
+	}
 	if _, err := tx.Exec(`DELETE FROM wa_contacts WHERE tenant_id = ? AND id = ?`, tenantID, c.ContactID); err != nil {
 		return err
 	}
@@ -72,6 +75,10 @@ func (p *Platform) pruneWhatsAppMessages(now time.Time) (int64, error) {
 	}
 	res, err := p.db.Exec(`DELETE FROM wa_messages WHERE at < ?`, now.Add(-keep).Unix())
 	if err != nil {
+		return 0, err
+	}
+	// Notes nobody touched for as long are dropped with the messages.
+	if _, err := p.db.Exec(`DELETE FROM wa_contact_notes WHERE updated_at < ?`, now.Add(-keep).Unix()); err != nil {
 		return 0, err
 	}
 	n, _ := res.RowsAffected()

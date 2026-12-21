@@ -294,7 +294,7 @@ func (p *Platform) makeCheckVisitor(ctx context.Context, st *stage) int64 {
 
 // checkOnce renders one path on preview, signed in as user when not 0.
 func (p *Platform) checkOnce(ctx context.Context, st *stage, path string, user int64) result {
-	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, path, nil)
+	req, _ := http.NewRequestWithContext(withTestAPIKey(ctx), http.MethodGet, path, nil)
 	if user != 0 {
 		token := secretToken()
 		if _, err := st.admin.ExecContext(ctx, `INSERT INTO rx_sessions (hash, user_id, expires_at) VALUES (?, ?, ?)`, sha(token), user, time.Now().Add(time.Minute).Unix()); err == nil {

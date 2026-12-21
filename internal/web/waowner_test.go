@@ -277,3 +277,31 @@ func TestOwnerWhatsAppDeleteContact(t *testing.T) {
 		t.Fatalf("deleted thread: %d", code)
 	}
 }
+
+// The owner sees, adds and deletes what the agent remembers about a customer.
+func TestOwnerWhatsAppNotes(t *testing.T) {
+	a := newOwnerEnv(t)
+	a.post(waPayload("wamid.n1", "971501234567", "Hello", time.Now()), "app-secret")
+	a.idle()
+	thread := fmt.Sprintf("/account/whatsapp/%d", a.conversation())
+	token := a.csrf(a.owner, thread)
+	if code, _, _ := a.form(a.owner, thread+"/notes", url.Values{"csrf": {token}, "text": {"Prefers delivery after 6 pm"}}); code != 303 {
+		t.Fatalf("add: %d", code)
+	}
+	if code, loc, _ := a.form(a.owner, thread+"/notes", url.Values{"csrf": {token}, "text": {"passport N1234567"}}); code != 303 || !strings.Contains(loc, "Not+kept") {
+		t.Fatalf("passport kept: %d %s", code, loc)
+	}
+	_, body := a.get(a.owner, thread)
+	if !strings.Contains(body, "Prefers delivery after 6 pm") || strings.Contains(body, "N1234567") {
+		t.Fatalf("notes on the page: %s", body)
+	}
+	b, _ := a.otherTenant("other@shop.test")
+	if code, _, _ := a.form(b, thread+"/notes", url.Values{"csrf": {a.csrf(b, "/account/whatsapp")}, "text": {"x"}}); code != 404 {
+		t.Fatalf("other tenant: %d", code)
+	}
+	var id string
+	a.db.QueryRow(`SELECT id FROM wa_contact_notes`).Scan(&id)
+	if code, _, _ := a.form(a.owner, thread+"/notes", url.Values{"csrf": {token}, "delete": {id}}); code != 303 || a.count(`SELECT count(*) FROM wa_contact_notes`) != 0 {
+		t.Fatalf("delete: %d", code)
+	}
+}

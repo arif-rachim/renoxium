@@ -8,6 +8,7 @@ import (
 	"math"
 	"net/http"
 	"net/url"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -280,7 +281,17 @@ func (s *Site) healthTiles(rows []resources.Row, server platform.Usage) []resTil
 		{Label: "Refused", Value: fmtInt(int(all.Refused())), Note: fmt.Sprintf("app limit %d · account %d · throttle %d", all.RefusedApp, all.RefusedOwner, all.RefusedThrottle), Bad: all.Refused() > 0},
 		{Label: "Memory kills", Value: fmtInt(int(all.MemKills)), Note: plural(int(all.Restarts), "worker", "workers") + " restarted", Bad: all.MemKills > 0},
 		{Label: "Timeouts", Value: fmtInt(int(all.Timeouts)), Note: "runs stopped at the 2 s limit", Bad: all.Timeouts > 0},
+		serverMemoryTile(s.platform.OpenStages()),
 	}
+}
+
+// serverMemoryTile is the server process's own memory (script workers are
+// separate processes) and how many app stages it keeps open.
+func serverMemoryTile(stages int) resTile {
+	var m runtime.MemStats
+	runtime.ReadMemStats(&m)
+	return resTile{Label: "Server memory", Value: fmt.Sprintf("%d MB", m.Sys>>20),
+		Note: fmt.Sprintf("heap %d MB · %s open (closed after %s idle)", m.HeapInuse>>20, plural(stages, "app stage", "app stages"), platform.StageIdle)}
 }
 
 // resourcePaths are the parts of the Resources section: the server's load,

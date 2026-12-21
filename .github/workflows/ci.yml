@@ -1,5 +1,7 @@
-# Every push to main and every pull request only checks that the code
-# compiles: gofmt, go vet (which also type-checks the tests) and go build.
+# Every push to main and every pull request checks that the code compiles
+# (gofmt, go vet, which also type-checks the tests, and go build) and runs the
+# quick tests: the packages that take seconds, and the platform's tests of API
+# keys, data apps and the WhatsApp agent (about 15 s).
 # On main, when that passes, it builds the linux/amd64 binary and publishes it
 # as the pre-release build-<first 12 characters of the commit>, which the
 # server's deploy script downloads (deploy/deploy.sh).
@@ -53,6 +55,10 @@ jobs:
           if [ -n "$unformatted" ]; then echo "Not gofmt-ed:"; echo "$unformatted"; exit 1; fi
       - run: go vet ./...
       - run: go build ./...
+      - name: Quick tests
+        run: |
+          go test -count=1 ./internal/appdef ./internal/mcpserver ./examples ./internal/llm ./internal/whatsapp ./internal/platform/waeval ./internal/monitor
+          go test -count=1 ./internal/platform -run 'TestAPI|TestOtherMethods|TestDataApp|TestAgentData|TestCustomerNotes|TestNoteProblems|TestWhatsApp|TestAgentBehaviour|TestIdleStages|TestAppLocks|TestCheckRestore'
 
   test:
     name: Go tests

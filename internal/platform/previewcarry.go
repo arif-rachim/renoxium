@@ -51,7 +51,7 @@ func (p *Platform) previewDefinition(name string) *appdef.App {
 }
 
 // carryPreview migrates the preview's database to def, keeping its rows.
-// The caller holds p.change.
+// The caller holds the app's change lock.
 func (p *Platform) carryPreview(name string, prev, def *appdef.App) (migrations []string, carry PreviewCarry, problem string, err error) {
 	p.dropStage(name, Preview)
 	carry.Carried = true

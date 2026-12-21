@@ -210,3 +210,22 @@ func TestWhatsAppStoreSettings(t *testing.T) {
 		t.Fatalf("agent page: %s", body)
 	}
 }
+
+// Without an app to link, the agent page offers a data store.
+func TestWhatsAppDataStore(t *testing.T) {
+	a := newOwnerEnv(t)
+	_, body := a.get(a.owner, "/account/whatsapp/agent")
+	if !strings.Contains(body, "Make a data store") {
+		t.Fatalf("no data store offer: %s", body)
+	}
+	tok := a.csrf(a.owner, "/account/whatsapp/agent")
+	code, loc, _ := a.form(a.owner, "/account/whatsapp/agent/datastore", url.Values{"csrf": {tok}})
+	if code != 303 || !strings.HasPrefix(loc, "/apps/") || !strings.Contains(loc, "-data") {
+		t.Fatalf("make: %d %q", code, loc)
+	}
+	app := strings.TrimPrefix(strings.SplitN(loc, "?", 2)[0], "/apps/")
+	info, err := a.p.Info(app)
+	if err != nil || info.PreviewVersion == 0 || a.p.OwnerOf(app) != a.tenant {
+		t.Fatalf("app %q: %+v %v", app, info, err)
+	}
+}

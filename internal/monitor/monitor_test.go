@@ -58,6 +58,7 @@ func TestMonitor(t *testing.T) {
 		Routes: []appdef.Route{{Method: "GET", Path: "/", Script: "boom"}}})
 	p.Publish("shop", 0)
 	os.WriteFile(filepath.Join(dir, ".last-backup"), []byte(fmt.Sprint(time.Now().Add(-48*time.Hour).Unix())), 0o644)
+	os.WriteFile(filepath.Join(dir, ".last-restore-check"), []byte(fmt.Sprint(time.Now().Add(-10*24*time.Hour).Unix())), 0o644)
 
 	oldDisk, oldSpike := DiskLowPercent, ErrorSpike
 	DiskLowPercent, ErrorSpike = 101, 2 // every disk is "low"; two errors are a spike
@@ -70,13 +71,14 @@ func TestMonitor(t *testing.T) {
 
 	got := strings.Join(mail.subjects(), "\n")
 	for _, want := range []string{"ops@renoxium.test: [Renoxium alert] Disk space low", "ops@renoxium.test: [Renoxium alert] Last backup: 48h",
-		"ops@renoxium.test: [Renoxium alert] 3 server errors", "owner@shop.ae: [shop] Your live app had 3 errors"} {
+		"ops@renoxium.test: [Renoxium alert] 3 server errors", "owner@shop.ae: [shop] Your live app had 3 errors",
+		"ops@renoxium.test: [Renoxium alert] Last passing restore drill: 240h"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in:\n%s", want, got)
 		}
 	}
 	st := m.Status()
-	if len(st.Problems) != 3 || len(st.Alerts) != 3 || st.DiskTotal == 0 {
+	if len(st.Problems) != 4 || len(st.Alerts) != 4 || st.DiskTotal == 0 {
 		t.Errorf("status = %+v", st)
 	}
 

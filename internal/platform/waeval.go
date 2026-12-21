@@ -24,6 +24,8 @@ func (p *Platform) AgentEvalReply(ctx context.Context, tenantID string, model ll
 	}
 	history := []WAMessage{{Direction: "in", Kind: "text", Body: message, Author: "customer", At: time.Now()}}
 	req := buildAgentRequest(profile, knowledge, history, nil, "")
+	req.System += agentNotesRules + notesBlock(nil)
+	req.Tools = append(req.Tools, rememberTool)
 	for step := 0; step < AgentMaxSteps; step++ {
 		resp, err := model.Complete(ctx, req)
 		if err != nil {
@@ -40,7 +42,16 @@ func (p *Platform) AgentEvalReply(ctx context.Context, tenantID string, model ll
 		for _, call := range resp.ToolCalls {
 			tools = append(tools, call.Name)
 			res := llm.ToolResult{CallID: call.ID, Content: "handed over"}
-			if call.Name != handoverTool.Name {
+			switch call.Name {
+			case handoverTool.Name:
+			case rememberTool.Name: // checked as the agent's would be, kept nowhere
+				text, _ := call.Input["text"].(string)
+				if problem := noteProblem(strings.TrimSpace(text)); problem != "" && call.Input["action"] != "forget" {
+					res = llm.ToolResult{CallID: call.ID, Content: "not kept: " + problem, IsError: true}
+				} else {
+					res = llm.ToolResult{CallID: call.ID, Content: "kept"}
+				}
+			default:
 				res = llm.ToolResult{CallID: call.ID, Content: "unknown tool", IsError: true}
 			}
 			results = append(results, res)

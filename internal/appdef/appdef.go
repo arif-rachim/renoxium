@@ -23,7 +23,7 @@ type App struct {
 	Tables    []Table                     `json:"tables,omitempty" jsonschema:"database tables; every table automatically gets id and created_at columns"`
 	Templates map[string]string           `json:"templates,omitempty" jsonschema:"named Go html/template sources; may contain any HTML, CSS and browser JavaScript"`
 	Scripts   map[string]string           `json:"scripts,omitempty" jsonschema:"named server-side JavaScript sources, each defining function handle(req): the app's own code, run only inside this app's sandbox on renoxium.com when a visitor uses the app; saving them does not run them"`
-	Routes    []Route                     `json:"routes" jsonschema:"HTTP routes served by the app"`
+	Routes    []Route                     `json:"routes" jsonschema:"HTTP routes served by the app; may be empty for a data app (tables used through tools, jobs and the admin panel only, e.g. behind the WhatsApp agent)"`
 	OnPayment string                      `json:"on_payment,omitempty" jsonschema:"script run when a payment started with payments.checkout is paid, fails or expires; req.body holds the payment"`
 	Seed      map[string][]map[string]any `json:"seed,omitempty" jsonschema:"rows inserted into a table when that table is first created, keyed by table name"`
 	Hosts     []Host                      `json:"hosts,omitempty" jsonschema:"external HTTPS hosts scripts may call with http.fetch; each needs the owner's approval in the admin panel before it works"`
@@ -36,6 +36,7 @@ type App struct {
 	// Brand names the row the platform's own pages (sign-in, sign-up) take
 	// the business's name and colour from.
 	SEO   *SEO   `json:"seo,omitempty" jsonschema:"how search engines, link previews and AI assistants see the live app: sitemap, languages, fallback description and image"`
+	API   *API   `json:"api,omitempty" jsonschema:"settings of the API routes (auth api_key): browser origins allowed to call them and whether their description is public"`
 	Brand *Brand `json:"brand,omitempty" jsonschema:"where the platform's sign-in pages read the business's name and brand colour: a settings table and its columns, read from its first row, so the owner's changes in the admin panel follow"`
 }
 
@@ -233,12 +234,13 @@ type Column struct {
 
 // Route maps a method and path to a template or a script.
 type Route struct {
-	Method   string `json:"method" jsonschema:"GET or POST"`
-	Path     string `json:"path" jsonschema:"URL path; segments starting with ':' are parameters, e.g. /products/:id"`
-	Template string `json:"template,omitempty" jsonschema:"render this template directly (set this or script, not both)"`
-	Script   string `json:"script,omitempty" jsonschema:"run this script (set this or template, not both)"`
-	Auth     string `json:"auth,omitempty" jsonschema:"set to user so only signed-in visitors reach the route; others are sent to the sign-in page"`
-	Access   string `json:"access,omitempty" jsonschema:"set to token on a GET page without sign-in that is reached only by its unguessable link (e.g. /orders/:token) and whose script looks rows up by that path parameter (WHERE token = ? with req.params.token); it is then listed as reached by link only instead of as public data"`
+	Method   string    `json:"method" jsonschema:"GET or POST; PUT, PATCH and DELETE too on routes with auth api_key"`
+	Path     string    `json:"path" jsonschema:"URL path; segments starting with ':' are parameters, e.g. /products/:id"`
+	Template string    `json:"template,omitempty" jsonschema:"render this template directly (set this or script, not both)"`
+	Script   string    `json:"script,omitempty" jsonschema:"run this script (set this or template, not both)"`
+	Auth     string    `json:"auth,omitempty" jsonschema:"user: only signed-in visitors reach the route; others are sent to the sign-in page. api_key: an API route for the business's other software (its mobile app, POS, Zapier): the caller sends Authorization: Bearer <key> made by the owner on the app's API page, the platform answers 401 JSON without a valid key, and the script reads req.api_key {id, name} and req.body; no visitor is signed in (req.user is null)"`
+	Doc      *RouteDoc `json:"doc,omitempty" jsonschema:"for an API route (auth api_key): what it does and example JSON, shown in the API description for the people who call it"`
+	Access   string    `json:"access,omitempty" jsonschema:"set to token on a GET page without sign-in that is reached only by its unguessable link (e.g. /orders/:token) and whose script looks rows up by that path parameter (WHERE token = ? with req.params.token); it is then listed as reached by link only instead of as public data"`
 }
 
 // PathParams lists a path's parameter names (/orders/:token -> token).
@@ -506,14 +508,23 @@ func (a *App) Validate() []string {
 	if a.SEO != nil {
 		a.SEO.validate(add)
 	}
-	if len(a.Routes) == 0 {
-		add("routes: at least one route is required")
+	if a.API != nil {
+		a.API.validate(add)
+	}
+	if len(a.Routes) == 0 && len(a.Tables) == 0 {
+		add("routes: at least one route is required (an app with tables and no routes is a data app: its data is kept in the admin panel and used through its tools and jobs)")
 	}
 	seen := map[string]bool{}
 	for i, r := range a.Routes {
 		where := fmt.Sprintf("route %d (%s %s)", i, r.Method, r.Path)
-		if r.Method != "GET" && r.Method != "POST" {
-			add("%s: method must be GET or POST", where)
+		switch r.Method {
+		case "GET", "POST":
+		case "PUT", "PATCH", "DELETE":
+			if r.Auth != "api_key" {
+				add("%s: method %s is only for API routes (auth \"api_key\"); pages and forms use GET or POST", where, r.Method)
+			}
+		default:
+			add("%s: method must be GET or POST (PUT, PATCH or DELETE on routes with auth \"api_key\")", where)
 		}
 		switch {
 		case !strings.HasPrefix(r.Path, "/"):
@@ -521,8 +532,17 @@ func (a *App) Validate() []string {
 		case strings.HasPrefix(r.Path, "/_rx/") || r.Path == "/mcp":
 			add("%s: paths under /_rx/ and /mcp are reserved for the platform", where)
 		}
-		if r.Auth != "" && r.Auth != "user" {
-			add("%s: auth must be empty or \"user\"", where)
+		if r.Auth != "" && r.Auth != "user" && r.Auth != "api_key" {
+			add("%s: auth must be empty, \"user\" or \"api_key\"", where)
+		}
+		if r.Auth == "api_key" && r.Script == "" {
+			add("%s: an API route (auth \"api_key\") needs a script that answers {json: ...}", where)
+		}
+		if r.Doc != nil {
+			if r.Auth != "api_key" {
+				add("%s: doc is for API routes (auth \"api_key\")", where)
+			}
+			r.Doc.validate(where, add)
 		}
 		switch {
 		case r.Access == "":

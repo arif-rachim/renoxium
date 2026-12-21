@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"github.com/arif-rachim/renoxium/internal/licence"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -36,6 +37,11 @@ import (
 func main() {
 	// When started as a script worker, this process serves scripts and exits.
 	sandbox.ServeWorkerIfRequested()
+	// The socket systemd hands over must not reach script workers, which
+	// are started from this process: they could accept its connections.
+	if os.Getenv("LISTEN_FDS") != "" {
+		syscall.CloseOnExec(3)
+	}
 
 	addr := flag.String("addr", ":8080", "listen address")
 	dataDir := flag.String("data", "data", "data directory")
@@ -64,6 +70,7 @@ func main() {
 			"       renoxium wa-replay [-url URL] FIXTURE.json  post a signed WhatsApp webhook fixture to a server\n"+
 			"       renoxium [flags] wa-eval -tenant ID      run the WhatsApp agent's answer checks against the real model\n"+
 			"       renoxium [flags] wa-reseed -tenant ID    replace the WhatsApp agent's profile and knowledge with the built-in ones\n"+
+			"       renoxium [flags] restore-check           read every live app of a restored backup (deploy/restore-check.sh)\n"+
 			"       renoxium licence-key                     make a key pair for signing exports' licences\n\nflags:\n")
 		flag.PrintDefaults()
 	}
@@ -95,6 +102,8 @@ func main() {
 			os.Exit(waEvalCommand(*dataDir, args[1:], os.Stdout, anthropicModel))
 		case "wa-reseed":
 			os.Exit(waReseedCommand(*dataDir, args[1:], os.Stdout))
+		case "restore-check":
+			os.Exit(restoreCheckCommand(*dataDir, os.Stdout))
 		case "licence-key":
 			os.Exit(licenceKeyCommand())
 		}
@@ -348,6 +357,7 @@ func main() {
 	jobsEvery, _ := time.ParseDuration(os.Getenv("JOBS_CHECK_EVERY")) // default 30s
 	go p.RunJobs(context.Background(), jobsEvery)
 	go p.RunTraffic(context.Background(), time.Minute)
+	go p.RunStageEviction(context.Background())
 	go p.RunWhatsAppJobs(context.Background(), platform.WhatsAppWorkers, platform.WhatsAppPoll)
 	go func() { // photos stored before uploads were shrunk; a one-off pass, a few a second at most
 		if n := p.FitStoredPhotos(context.Background(), 300*time.Millisecond); n > 0 {
@@ -384,9 +394,14 @@ func main() {
 	}()
 	srv := &http.Server{Addr: *addr, Handler: handler, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 30 * time.Second}
 	srv.RegisterOnShutdown(p.StopLive) // realtime streams end at once; browsers reconnect
+	ln, from, err := listener(*addr)
+	if err != nil {
+		slog.Error("listen", "addr", *addr, "err", err)
+		os.Exit(1)
+	}
 	go func() {
-		slog.Info("listening", "addr", *addr, "site", *baseURL, "mcp", *baseURL+"/mcp", "apps", "*."+*appsDomain)
-		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		slog.Info("listening", "addr", ln.Addr().String(), "from", from, "site", *baseURL, "mcp", *baseURL+"/mcp", "apps", "*."+*appsDomain)
+		if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			slog.Error("serve", "err", err)
 			os.Exit(1)
 		}
@@ -465,4 +480,25 @@ func digitsOnly(s string) string {
 		}
 	}
 	return b.String()
+}
+
+// listener is the socket systemd hands over (renoxium.socket), or a new one
+// on addr. With the systemd socket the port stays open across a restart:
+// connections that arrive while the new process starts wait in the kernel's
+// queue instead of being refused.
+func listener(addr string) (net.Listener, string, error) {
+	if os.Getenv("LISTEN_PID") == strconv.Itoa(os.Getpid()) && os.Getenv("LISTEN_FDS") == "1" {
+		os.Unsetenv("LISTEN_PID")
+		os.Unsetenv("LISTEN_FDS")
+		os.Unsetenv("LISTEN_FDNAMES")
+		f := os.NewFile(3, "systemd socket") // SD_LISTEN_FDS_START
+		ln, err := net.FileListener(f)
+		f.Close()
+		if err != nil {
+			return nil, "", fmt.Errorf("the socket from systemd: %w", err)
+		}
+		return ln, "systemd socket", nil
+	}
+	ln, err := net.Listen("tcp", addr)
+	return ln, "flag -addr", err
 }

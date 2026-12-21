@@ -16,7 +16,7 @@ func TestValidateReportsProblems(t *testing.T) {
 		},
 	}
 	got := strings.Join(a.Validate(), "\n")
-	for _, want := range []string{"table \"Products\"", "added automatically", "unknown type \"money\"", "templates:", "method must be GET or POST",
+	for _, want := range []string{"table \"Products\"", "added automatically", "unknown type \"money\"", "templates:", "method PUT is only for API routes",
 		"path must start with /", "reserved", "script \"s\" is not defined"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing problem %q in:\n%s", want, got)

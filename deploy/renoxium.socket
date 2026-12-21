@@ -1,0 +1,19 @@
+# The port Renoxium listens on, held by systemd so it stays open while the
+# service restarts (a deploy): connections that arrive meanwhile wait in the
+# queue for the new process instead of being refused. The service takes the
+# socket from systemd; without this unit it opens the port itself (-addr).
+#
+# Install once (a few seconds of downtime, the last ones):
+#   sudo install -m 644 deploy/renoxium.socket /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable renoxium.socket
+#   sudo systemctl stop renoxium && sudo systemctl start renoxium.socket renoxium
+[Unit]
+Description=Renoxium listening socket
+
+[Socket]
+ListenStream=127.0.0.1:8080
+NoDelay=true
+Backlog=4096
+
+[Install]
+WantedBy=sockets.target

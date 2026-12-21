@@ -178,3 +178,27 @@ func anthropicModel(model string) (llm.Model, error) {
 	}
 	return llm.NewAnthropicFromEnv()
 }
+
+// restoreCheckCommand opens a restored copy of a backup and reads every live
+// app's data, to prove the backup can serve them (deploy/restore-check.sh).
+func restoreCheckCommand(dataDir string, out io.Writer) int {
+	p, err := platform.New(platform.Config{DataDir: dataDir}, nil)
+	if err != nil {
+		fmt.Fprintln(out, "open the data directory:", err)
+		return 1
+	}
+	defer p.Close()
+	r, err := p.CheckRestore()
+	if err != nil {
+		fmt.Fprintln(out, "read the apps:", err)
+		return 1
+	}
+	for _, problem := range r.Problems {
+		fmt.Fprintln(out, "problem:", problem)
+	}
+	fmt.Fprintf(out, "%d live apps read, %d rows\n", r.Apps, r.Rows)
+	if len(r.Problems) > 0 {
+		return 1
+	}
+	return 0
+}

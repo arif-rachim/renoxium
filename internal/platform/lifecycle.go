@@ -42,8 +42,7 @@ func (p *Platform) DeleteApp(app string) error {
 	if err := p.RemoveCustomDomain(context.Background(), app); err != nil {
 		return err
 	}
-	p.change.Lock()
-	defer p.change.Unlock()
+	defer p.change.lock(app)()
 	p.dropStage(app, Live)
 	p.dropStage(app, Preview)
 	p.mu.Lock()
@@ -74,7 +73,7 @@ func (p *Platform) DeleteApp(app string) error {
 	for _, stmt := range []string{
 		`DELETE FROM versions WHERE app = ?`, `DELETE FROM domains WHERE app = ?`, `DELETE FROM payment_accounts WHERE app = ?`,
 		`DELETE FROM app_files WHERE app = ?`, `DELETE FROM app_staff WHERE app = ?`, `DELETE FROM app_members WHERE app = ?`, `DELETE FROM app_audit WHERE app = ?`, `DELETE FROM app_transfers WHERE app = ?`, `DELETE FROM owner_alerts WHERE app = ?`, `DELETE FROM job_runs WHERE app = ?`, `DELETE FROM app_hosts WHERE app = ?`,
-		`DELETE FROM app_secrets WHERE app = ?`, `DELETE FROM private_files WHERE app = ?`, `DELETE FROM preview_edits WHERE app = ?`, `DELETE FROM test_rows WHERE app = ?`, `DELETE FROM owner_rows WHERE app = ?`, `DELETE FROM owner_changes WHERE app = ?`, `DELETE FROM test_changes WHERE app = ?`, `DELETE FROM preview_base WHERE app = ?`, `DELETE FROM picks WHERE app = ?`,
+		`DELETE FROM app_secrets WHERE app = ?`, `DELETE FROM app_api_keys WHERE app = ?`, `DELETE FROM private_files WHERE app = ?`, `DELETE FROM preview_edits WHERE app = ?`, `DELETE FROM test_rows WHERE app = ?`, `DELETE FROM owner_rows WHERE app = ?`, `DELETE FROM owner_changes WHERE app = ?`, `DELETE FROM test_changes WHERE app = ?`, `DELETE FROM preview_base WHERE app = ?`, `DELETE FROM picks WHERE app = ?`,
 		`DELETE FROM apps WHERE name = ?`,
 	} {
 		if _, err := tx.Exec(stmt, app); err != nil {

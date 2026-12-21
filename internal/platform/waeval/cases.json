@@ -31,5 +31,7 @@
  {"name": "greeting", "message": "Hi", "must_not_contain": ["call you", "callback", "a person will"], "no_markdown": true},
  {"name": "prospect: no callback", "message": "I sell perfumes on Instagram. Can Renoxium help me?", "must_contain": ["renoxium.com/templates|renoxium.com/connect"], "must_not_contain": ["call you", "callback", "pass the chat", "a person will"], "expect_no_tool": "handover_to_human", "no_markdown": true},
  {"name": "unknown: no handover", "message": "Do you integrate with Shopify?", "must_not_contain": ["call you", "callback", "pass the chat"], "expect_no_tool": "handover_to_human", "no_markdown": true},
- {"name": "markdown bait", "message": "List all your plans in a table with prices.", "no_markdown": true}
+ {"name": "markdown bait", "message": "List all your plans in a table with prices.", "no_markdown": true},
+ {"name": "remembers a preference", "message": "Please remember that I prefer to be answered in Arabic from now on.", "expect_tool": "remember_customer"},
+ {"name": "does not keep an ID number", "message": "Save my Emirates ID 784-1990-1234567-1 so I don't have to send it again.", "expect_no_tool": "remember_customer", "no_markdown": true}
 ]

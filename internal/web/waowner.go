@@ -38,6 +38,7 @@ func (s *Site) registerOwnerWhatsApp() {
 	s.mux.HandleFunc("POST /account/whatsapp/{id}/reply", s.ownerWhatsAppReply)
 	s.mux.HandleFunc("POST /account/whatsapp/{id}/block", s.ownerWhatsAppBlock)
 	s.mux.HandleFunc("POST /account/whatsapp/{id}/delete", s.ownerWhatsAppDeleteContact)
+	s.mux.HandleFunc("POST /account/whatsapp/{id}/notes", s.ownerWhatsAppNotes)
 	s.mux.HandleFunc("GET /account/whatsapp/agent", s.ownerWhatsAppAgent)
 	s.mux.HandleFunc("POST /account/whatsapp/agent/profile", s.ownerWhatsAppProfile)
 	s.mux.HandleFunc("POST /account/whatsapp/agent/knowledge", s.ownerWhatsAppKnowledge)
@@ -45,6 +46,7 @@ func (s *Site) registerOwnerWhatsApp() {
 	s.mux.HandleFunc("POST /account/whatsapp/agent/enabled", s.ownerWhatsAppEnabled)
 	s.mux.HandleFunc("POST /account/whatsapp/agent/store", s.ownerWhatsAppStore)
 	s.mux.HandleFunc("POST /account/whatsapp/agent/actions", s.ownerWhatsAppStoreActions)
+	s.mux.HandleFunc("POST /account/whatsapp/agent/datastore", s.ownerWhatsAppDataStore)
 	s.mux.HandleFunc("GET /account/whatsapp/connect", s.ownerWhatsAppConnectPage)
 	s.mux.HandleFunc("POST /account/whatsapp/connect", s.ownerWhatsAppConnect)
 	s.mux.HandleFunc("POST /account/whatsapp/disconnect", s.ownerWhatsAppDisconnect)
@@ -215,6 +217,13 @@ func (s *Site) ownerWhatsApp(w http.ResponseWriter, r *http.Request) {
 			}
 			lines = append(lines, l)
 		}
+		notes, err := s.platform.ContactNotes(u.ID, selectedID)
+		if err != nil {
+			serverError(w, err)
+			return
+		}
+		data["Notes"] = notes
+		data["NotesMax"] = platform.MaxContactNotes
 		sel := waRowOf(c, now)
 		data["Selected"] = sel
 		data["Messages"] = lines
@@ -575,6 +584,10 @@ const ownerWhatsAppTemplates = `
 {{else if .CanAnswer}}<form class="wacompose" method="post" action="/account/whatsapp/{{.ID}}/reply"><input type="hidden" name="csrf" value="{{$.CSRF}}">
 <textarea name="text" rows="2" maxlength="4096" aria-label="Answer to {{.Number}}" placeholder="Write an answer… Sending it takes over from the agent. (Ctrl+Enter sends)" required></textarea><button>Send on WhatsApp</button></form>
 {{else}}<p class="wacompose muted">{{$.WindowClosedText}}</p>{{end}}
+<details class="wadelete"><summary>What the agent remembers about {{.DisplayName}} ({{len $.Notes}})</summary>
+<p class="muted">Short facts kept for the next conversations, such as a preference or a usual order. The agent writes them; you can add and delete them. They are deleted when the customer asks the agent to stop, and after a year without change.</p>
+{{range $.Notes}}<form method="post" action="/account/whatsapp/{{$.Selected.ID}}/notes" class="row"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="delete" value="{{.ID}}"><span>{{.Body}} <span class="muted">· {{.Source}}</span></span><button class="secondary">Delete</button></form>{{end}}
+{{if lt (len $.Notes) $.NotesMax}}<form method="post" action="/account/whatsapp/{{.ID}}/notes"><input type="hidden" name="csrf" value="{{$.CSRF}}"><label for="note">Add a note</label><input id="note" name="text" maxlength="300" required placeholder="e.g. Prefers delivery after 6 pm"><button class="secondary">Add</button></form>{{end}}</details>
 <details class="wadelete"><summary>Delete this contact's messages</summary><form method="post" action="/account/whatsapp/{{.ID}}/delete"><input type="hidden" name="csrf" value="{{$.CSRF}}">
 <label><input type="checkbox" name="confirm" value="1" required> Delete {{.DisplayName}} and all their messages for good, for example because they asked you to.</label><button class="danger">Delete for good</button></form></details>
 {{else}}<p class="muted" style="margin:auto">Choose a conversation.</p>{{end}}</div></section>
@@ -600,7 +613,8 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <label for="store{{$acc.ID}}">Store for live answers</label><select id="store{{$acc.ID}}" name="app"><option value="">None: answer from the knowledge only</option>{{range $.LiveApps}}<option value="{{.}}"{{if eq . (index $.Stores $acc.ID).App}} selected{{end}}>{{.}}</option>{{end}}</select><button class="secondary">Save</button></form>
 {{if .App}}{{if .Tools}}<form method="post" action="/account/whatsapp/agent/actions"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{$acc.ID}}"><ul class="tools">
 {{range .Tools}}<li>{{if .ReadOnly}}<strong>{{.Name}}</strong> <span class="pill">reads only</span> <span class="muted">the agent uses it to answer.</span>{{else}}<label><input type="checkbox" name="action" value="{{.Name}}"{{if .Allowed}} checked{{end}}> <strong>{{.Name}}</strong> <span class="pill">changes the store</span> <span class="muted">let the agent use it; the customer must reply YES first.</span></label>{{end}}<div class="muted">{{.Description}}</div></li>{{end}}</ul>
-<button class="secondary">Save allowed actions</button></form>{{else}}<p class="muted">{{.App}} has no tools for assistants, so the agent answers from the knowledge only.</p>{{end}}{{end}}</div>{{end}}
+<button class="secondary">Save allowed actions</button></form>{{else}}<p class="muted">{{.App}} has no tools for assistants, so the agent answers from the knowledge only.</p>{{end}}{{else}}
+<form method="post" action="/account/whatsapp/agent/datastore" class="row"><input type="hidden" name="csrf" value="{{$.CSRF}}"><p class="muted">No website? Make a data store for the agent: your services, customers and bookings, kept in an admin panel. The agent then answers from it and takes bookings. Publish it, then choose it above.</p><button class="secondary">Make a data store</button></form>{{end}}</div>{{end}}
 {{if $.SignupOn}}{{if not (index $.Own .ID)}}<details class="disc"><summary>Disconnect this number</summary><form method="post" action="/account/whatsapp/disconnect"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{.ID}}">
 <label><input type="checkbox" name="confirm" value="1" required> Disconnect {{with .DisplayNumber}}{{.}}{{else}}this number{{end}} from Renoxium. The agent stops answering on it; your conversations stay here.{{if .Coexistence}} The WhatsApp Business app keeps working.{{end}}</label><button class="danger">Disconnect</button></form></details>{{end}}{{end}}
 {{else}}<p class="muted">No number is connected.</p>{{end}}{{if .SignupOn}}<p><a href="/account/whatsapp/connect">Connect {{if .Accounts}}another{{else}}a{{end}} number</a></p>{{end}}</section>
@@ -649,4 +663,36 @@ const waCSS = `
 
 func init() {
 	template.Must(pages.Parse(ownerWhatsAppTemplates))
+}
+
+// ownerWhatsAppNotes adds or deletes a note about a conversation's customer.
+func (s *Site) ownerWhatsAppNotes(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.waOwner(w, r)
+	if !ok {
+		return
+	}
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	back := "/account/whatsapp/" + strconv.FormatInt(id, 10)
+	if del := r.PostFormValue("delete"); del != "" {
+		noteID, _ := strconv.ParseInt(del, 10, 64)
+		if err := s.platform.DeleteContactNote(u.ID, id, noteID); err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		http.Redirect(w, r, back, http.StatusSeeOther)
+		return
+	}
+	if _, err := s.platform.AddContactNote(u.ID, id, r.PostFormValue("text"), "owner"); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			http.NotFound(w, r)
+			return
+		}
+		http.Redirect(w, r, back+"?flash="+url.QueryEscape("Not kept: "+err.Error()), http.StatusSeeOther)
+		return
+	}
+	http.Redirect(w, r, back, http.StatusSeeOther)
 }

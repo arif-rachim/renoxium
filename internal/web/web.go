@@ -177,6 +177,7 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 	s.registerRenameApp()
 	s.registerAlerts()
 	s.registerConnections()
+	s.registerAPIKeys()
 	s.registerAbuse()
 	s.registerGallery()
 	s.registerBrand()
@@ -1557,6 +1558,31 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <form method="post"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action" value="secret"><input type="hidden" name="name" value="{{.Name}}">
 <label for="v-{{.Name}}">{{if .Set}}Replace the key{{else}}Key{{end}}</label><input id="v-{{.Name}}" name="value" type="password" autocomplete="off" required{{if eq .Prefix "Basic"}} placeholder="user:password"{{end}}><button>Save</button></form>
 {{if .Set}}<form method="post" style="margin-top:8px"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action" value="delete-secret"><input type="hidden" name="name" value="{{.Name}}"><button class="danger">Remove key</button></form>{{end}}</div>{{end}}{{else}}<p class="muted">This app needs no keys.</p>{{end}}</section></div>{{template "appbottom"}}{{end}}
+
+{{define "admin_api"}}{{template "apptop" .}}
+<div class="pagehead"><div><h1>API</h1><p class="sub">Let your other software, such as your mobile app, POS or Zapier, read and change this app's data through its API routes. Each system gets its own key; revoke a key and it stops within a minute.</p></div></div>
+{{with .Error}}<p class="flash bad error">{{.}}</p>{{end}}
+{{with .Made}}<section class="panel"><div class="ph"><h2>New key: {{.Name}}</h2></div><p><strong>Copy it now.</strong> Renoxium keeps only a fingerprint of it, so it cannot be shown again.</p>
+<p><input readonly value="{{$.Secret}}" onclick="this.select()" style="width:100%;font-family:monospace" aria-label="The new API key"></p>
+<p class="muted">{{if .Test}}A test key works only on the preview.{{else}}A live key works on {{$.LiveURL}}.{{end}} Send it as <code>Authorization: Bearer &lt;key&gt;</code>.</p></section>{{end}}
+<div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
+<section class="panel bcell"><div class="ph"><h2>Keys</h2></div>{{if not .Keys}}<p class="muted">No keys yet.</p>{{else}}
+<div class="scroll"><table><thead><tr><th>Name</th><th>Works on</th><th>Last used</th><th></th></tr></thead><tbody>
+{{range .Keys}}<tr><td><strong>{{.Name}}</strong> <span class="muted">{{.Prefix}}…</span></td><td>{{if .Test}}preview (test){{else}}live{{end}}</td>
+<td>{{if .LastUsed.IsZero}}<span class="muted">never</span>{{else}}{{.LastUsed.Format "2 Jan 15:04 MST"}}{{end}}</td>
+<td><form method="post" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action" value="revoke"><input type="hidden" name="id" value="{{.ID}}"><button class="danger">Revoke</button></form></td></tr>{{end}}
+</tbody></table></div>{{end}}
+<h2 style="margin:22px 0 8px">Make a key</h2>
+<form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="create">
+<label for="key-name">Name</label><input id="key-name" name="name" maxlength="60" placeholder="e.g. Mobile app" required>
+<label for="key-kind">Works on</label><select id="key-kind" name="kind"><option value="live">The live app</option><option value="test">The preview, for testing</option></select>
+<button>Make key</button></form>
+<p class="muted" style="margin-top:12px">Up to {{.Max}} keys. Each key may make {{.PerMinute}} requests a minute.</p></section>
+<section class="panel bcell"><div class="ph"><h2>API routes</h2></div>{{if .Routes}}<ul>{{range .Routes}}<li><code>{{.}}</code></li>{{end}}</ul>
+<p class="muted">On {{.LiveURL}} with a live key, or on the preview with a test key.</p>
+<p><a href="{{.Docs}}">API description for developers</a> <span class="muted">({{if .PublicDocs}}public: share the link with whoever connects your systems{{else}}private: only you see it{{end}}, after you publish)</span></p>
+<p class="muted">{{if .Origins}}Web pages on {{range $i, $o := .Origins}}{{if $i}}, {{end}}{{$o}}{{end}} may call these routes from a browser.{{else}}Only servers and apps call these routes; no web page on another site may call them from a browser.{{end}}</p>
+{{else}}<p class="muted">This app has no API routes yet. Ask your AI assistant to add them, for example: "add an API route that lists today's orders as JSON, with auth api_key".</p>{{end}}</section></div>{{template "appbottom"}}{{end}}
 
 {{define "pick"}}{{template "apptop" .}}<meta name="robots" content="noindex">
 {{with .Pick}}<div class="pagehead"><div><h1>Pick {{.Code}}</h1><p class="sub">What was picked on the preview of {{.App}}, version {{.Version}}.</p></div>

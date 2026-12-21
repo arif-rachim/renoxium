@@ -30,6 +30,11 @@ type PoolConfig struct {
 	// RequireSandbox makes a worker exit instead of running scripts when
 	// the kernel sandbox (Landlock) cannot be applied.
 	RequireSandbox bool
+	// Reserve is how many workers background runs (scheduled jobs, the
+	// WhatsApp agent's store tools; see Background) can never take, so
+	// visitors' requests always find one. Default Workers/4, at least 1 when
+	// there are 2 or more workers.
+	Reserve int
 	// Command is the worker executable; default os.Executable(). The binary
 	// must call ServeWorkerIfRequested at the start of main.
 	Command string
@@ -44,6 +49,7 @@ type Pool struct {
 	all     map[*worker]bool
 	done    bool
 	spawned int
+	bg      chan struct{} // one token per background run in progress
 }
 
 // NewPool starts the worker processes.
@@ -67,7 +73,11 @@ func NewPool(cfg PoolConfig) (*Pool, error) {
 		}
 		cfg.Command = exe
 	}
-	p := &Pool{cfg: cfg, idle: make(chan *worker, cfg.Workers), all: map[*worker]bool{}}
+	if cfg.Reserve <= 0 && cfg.Workers >= 2 {
+		cfg.Reserve = max(1, cfg.Workers/4)
+	}
+	cfg.Reserve = min(cfg.Reserve, cfg.Workers-1)
+	p := &Pool{cfg: cfg, idle: make(chan *worker, cfg.Workers), all: map[*worker]bool{}, bg: make(chan struct{}, max(1, cfg.Workers-cfg.Reserve))}
 	for i := 0; i < cfg.Workers; i++ {
 		w, err := p.spawn()
 		if err != nil {
@@ -323,6 +333,18 @@ func (p *Pool) CheckLib(lib []Lib, src string) error {
 
 // Run implements Sandbox.
 func (p *Pool) Run(ctx context.Context, src string, req Request, host Host) (Response, error) {
+	if IsBackground(ctx) {
+		start := time.Now()
+		select {
+		case p.bg <- struct{}{}:
+		case <-ctx.Done():
+			return Response{}, fmt.Errorf("background script workers are busy: %w", ctx.Err())
+		}
+		defer func() { <-p.bg }()
+		if st := statsFrom(ctx); st != nil {
+			st.QueueWait += time.Since(start)
+		}
+	}
 	m, err := p.exchange(ctx, message{Type: "run", Src: src, Req: &req, Lib: libOf(host)}, host)
 	if err != nil {
 		return Response{}, err

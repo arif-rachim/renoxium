@@ -42,6 +42,21 @@ type RunStats struct {
 
 type statsKey struct{}
 
+type backgroundKey struct{}
+
+// Background marks runs that no visitor is waiting for: scheduled jobs and
+// the WhatsApp agent's calls to store tools. A worker pool lets them use all
+// but its Reserve of workers, so a burst of them cannot make pages wait.
+func Background(ctx context.Context) context.Context {
+	return context.WithValue(ctx, backgroundKey{}, true)
+}
+
+// IsBackground reports whether ctx was marked with Background.
+func IsBackground(ctx context.Context) bool {
+	b, _ := ctx.Value(backgroundKey{}).(bool)
+	return b
+}
+
 // WithStats returns a context that makes Run fill in s.
 func WithStats(ctx context.Context, s *RunStats) context.Context {
 	return context.WithValue(ctx, statsKey{}, s)

@@ -1,0 +1,298 @@
+{
+  "brand": {
+    "table": "business",
+    "name": "name"
+  },
+  "tables": [
+    {
+      "name": "business",
+      "label": "Business",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "label": "Business name"
+        },
+        {
+          "name": "about",
+          "type": "text",
+          "label": "About",
+          "help": "What you offer, in two or three sentences. The agent reads it."
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "label": "Address"
+        },
+        {
+          "name": "hours",
+          "type": "text",
+          "label": "Opening hours",
+          "help": "e.g. Sat-Thu 10:00-21:00, Friday closed"
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "label": "Phone"
+        },
+        {
+          "name": "slots_per_time",
+          "type": "integer",
+          "label": "Bookings at the same time",
+          "help": "How many customers you can take at one time, e.g. 2 with two chairs."
+        }
+      ]
+    },
+    {
+      "name": "services",
+      "label": "Services",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "label": "Service"
+        },
+        {
+          "name": "price_aed",
+          "type": "real",
+          "label": "Price (AED)"
+        },
+        {
+          "name": "duration_min",
+          "type": "integer",
+          "label": "Minutes"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Offered"
+        }
+      ]
+    },
+    {
+      "name": "customers",
+      "label": "Customers",
+      "columns": [
+        {
+          "name": "wa_id",
+          "type": "text",
+          "required": true,
+          "label": "WhatsApp number"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Name"
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "label": "Your notes"
+        }
+      ]
+    },
+    {
+      "name": "bookings",
+      "label": "Bookings",
+      "calendar": {
+        "date": "date",
+        "start": "time",
+        "title": [
+          "service",
+          "customer_name"
+        ]
+      },
+      "columns": [
+        {
+          "name": "wa_id",
+          "type": "text",
+          "required": true,
+          "label": "WhatsApp number"
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Customer"
+        },
+        {
+          "name": "service",
+          "type": "text",
+          "required": true,
+          "label": "Service"
+        },
+        {
+          "name": "date",
+          "type": "text",
+          "required": true,
+          "label": "Date",
+          "help": "YYYY-MM-DD"
+        },
+        {
+          "name": "time",
+          "type": "text",
+          "required": true,
+          "label": "Time",
+          "help": "HH:MM"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "label": "Status",
+          "options": [
+            "pending",
+            "confirmed",
+            "cancelled",
+            "done"
+          ]
+        },
+        {
+          "name": "notes",
+          "type": "text",
+          "label": "Notes"
+        }
+      ]
+    }
+  ],
+  "seed": {
+    "business": [
+      {
+        "name": "Al Noor Salon",
+        "about": "A friendly beauty salon in Dubai Marina for haircuts, colour and nails.",
+        "address": "Marina Walk, Dubai",
+        "hours": "Sat-Thu 10:00-21:00, Friday 14:00-21:00",
+        "phone": "",
+        "slots_per_time": 2
+      }
+    ],
+    "services": [
+      {
+        "name": "Haircut",
+        "price_aed": 80,
+        "duration_min": 45,
+        "description": "Wash, cut and blow-dry.",
+        "active": 1
+      },
+      {
+        "name": "Hair colour",
+        "price_aed": 250,
+        "duration_min": 120,
+        "description": "Full colour with a consultation.",
+        "active": 1
+      },
+      {
+        "name": "Manicure",
+        "price_aed": 70,
+        "duration_min": 40,
+        "description": "Classic manicure.",
+        "active": 1
+      }
+    ]
+  },
+  "lib": {
+    "common": "\nvar DATE_RE = /^\\d{4}-\\d{2}-\\d{2}$/, TIME_RE = /^([01]\\d|2[0-3]):[0-5]\\d$/;\nfunction caller(req) {\n  if (!req.whatsapp || !req.whatsapp.wa_id) return null;\n  return req.whatsapp;\n}\nfunction onlyOnWhatsApp() {\n  return {status: 403, json: {error: \"This works only in the business's WhatsApp chat.\"}};\n}\nfunction today() { return dates.today(); }\n"
+  },
+  "scripts": {
+    "info": "\nfunction handle(req) {\n  var biz = db.query(\"SELECT name, about, address, hours, phone FROM business ORDER BY id LIMIT 1\")[0] || {};\n  var services = db.query(\"SELECT id, name, price_aed, duration_min, description FROM services WHERE active = 1 ORDER BY name\");\n  return {json: {business: biz, services: services}};\n}\n",
+    "mine": "\nfunction handle(req) {\n  var c = caller(req);\n  if (!c) return onlyOnWhatsApp();\n  var rows = db.query(\"SELECT id, service, date, time, status, notes FROM bookings WHERE wa_id = ? AND date >= ? AND status != 'cancelled' ORDER BY date, time\", c.wa_id, today());\n  return {json: {bookings: rows}};\n}\n",
+    "book": "\nfunction handle(req) {\n  var c = caller(req);\n  if (!c) return onlyOnWhatsApp();\n  var a = req.body || {};\n  var svc = db.query(\"SELECT id, name FROM services WHERE active = 1 AND (id = ? OR lower(name) = lower(?))\", Number(a.service) || 0, String(a.service || \"\"))[0];\n  if (!svc) return {status: 400, json: {error: \"Unknown service. Use one of the services from store_info.\"}};\n  if (!DATE_RE.test(a.date || \"\") || a.date < today()) return {status: 400, json: {error: \"date must be today or later, as YYYY-MM-DD\"}};\n  if (!TIME_RE.test(a.time || \"\")) return {status: 400, json: {error: \"time must be HH:MM, 24-hour\"}};\n  var taken = db.query(\"SELECT id FROM bookings WHERE date = ? AND time = ? AND status != 'cancelled'\", a.date, a.time);\n  if (taken.length >= capacity()) return {status: 409, json: {error: \"That time is taken. Offer the customer another time.\"}};\n  var name = String(a.name || c.name || \"\").slice(0, 100);\n  var r = db.exec(\"INSERT INTO bookings (wa_id, customer_name, service, date, time, status, notes) VALUES (?, ?, ?, ?, ?, 'pending', ?)\",\n    c.wa_id, name, svc.name, a.date, a.time, String(a.notes || \"\").slice(0, 500));\n  var known = db.query(\"SELECT id FROM customers WHERE wa_id = ?\", c.wa_id)[0];\n  if (known) { if (name) db.exec(\"UPDATE customers SET name = ? WHERE id = ?\", name, known.id); }\n  else db.exec(\"INSERT INTO customers (wa_id, name) VALUES (?, ?)\", c.wa_id, name);\n  notify.owner({subject: \"New booking: \" + svc.name + \" on \" + a.date + \" at \" + a.time, text: \"Customer: \" + (name || \"\") + \" +\" + c.wa_id + \"\\nNotes: \" + String(a.notes || \"\")});\n  return {json: {booking_id: r.lastInsertId, service: svc.name, date: a.date, time: a.time, status: \"pending\"}};\n}\nfunction capacity() {\n  var b = db.query(\"SELECT slots_per_time FROM business ORDER BY id LIMIT 1\")[0];\n  return b && b.slots_per_time > 0 ? b.slots_per_time : 1;\n}\n",
+    "cancel": "\nfunction handle(req) {\n  var c = caller(req);\n  if (!c) return onlyOnWhatsApp();\n  var id = Number((req.body || {}).booking_id);\n  var b = db.query(\"SELECT id, service, date, time FROM bookings WHERE id = ? AND wa_id = ? AND status != 'cancelled'\", id, c.wa_id)[0];\n  if (!b) return {status: 404, json: {error: \"No such booking for this customer.\"}};\n  db.exec(\"UPDATE bookings SET status = 'cancelled' WHERE id = ?\", b.id);\n  notify.owner({subject: \"Booking cancelled: \" + b.service + \" on \" + b.date + \" at \" + b.time, text: \"The customer cancelled it on WhatsApp (+\" + c.wa_id + \").\"});\n  return {json: {cancelled: b.id}};\n}\n",
+    "api_list": "\nfunction handle(req) {\n  var date = req.query.date || today();\n  if (!DATE_RE.test(date)) return {status: 400, json: {error: \"date must be YYYY-MM-DD\"}};\n  return {json: {date: date, bookings: db.query(\"SELECT id, customer_name, wa_id, service, time, status, notes FROM bookings WHERE date = ? ORDER BY time\", date)}};\n}\n"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/bookings",
+      "script": "api_list",
+      "auth": "api_key",
+      "doc": {
+        "summary": "The bookings of one day, for the business's own systems.",
+        "query": {
+          "date": "YYYY-MM-DD; today when left out"
+        },
+        "response": {
+          "date": "2027-01-05",
+          "bookings": [
+            {
+              "id": 1,
+              "customer_name": "Sara",
+              "wa_id": "971501234567",
+              "service": "Haircut",
+              "time": "11:00",
+              "status": "pending",
+              "notes": ""
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "tools": [
+    {
+      "name": "store_info",
+      "description": "The business's details (about, address, opening hours) and its services with prices in AED and duration. Call it before answering questions about services or prices.",
+      "script": "info",
+      "read_only": true
+    },
+    {
+      "name": "my_bookings",
+      "description": "The upcoming bookings of the customer in this WhatsApp chat.",
+      "script": "mine",
+      "read_only": true
+    },
+    {
+      "name": "book",
+      "description": "Book a service for the customer in this WhatsApp chat. Ask for the service, date and time first. The booking starts as pending; the business confirms it.",
+      "script": "book",
+      "params": [
+        {
+          "name": "service",
+          "type": "string",
+          "description": "service name or id from store_info",
+          "required": true
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "description": "YYYY-MM-DD",
+          "required": true
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "description": "HH:MM, 24-hour",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "the customer's name, if they gave it"
+        },
+        {
+          "name": "notes",
+          "type": "string",
+          "description": "anything the customer asked for"
+        }
+      ]
+    },
+    {
+      "name": "cancel_booking",
+      "description": "Cancel one of the upcoming bookings of the customer in this WhatsApp chat (see my_bookings).",
+      "script": "cancel",
+      "params": [
+        {
+          "name": "booking_id",
+          "type": "integer",
+          "description": "id from my_bookings",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

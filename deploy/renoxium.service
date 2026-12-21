@@ -1,7 +1,8 @@
 [Unit]
 Description=Renoxium platform
-After=network-online.target
-Wants=network-online.target
+# renoxium.socket, when installed, holds the port across restarts.
+After=network-online.target renoxium.socket
+Wants=network-online.target renoxium.socket
 
 [Service]
 User=renoxium
@@ -49,9 +50,11 @@ SystemCallFilter=~@privileged @resources
 SystemCallErrorNumber=EPERM
 CapabilityBoundingSet=
 UMask=0077
-# Leave room for the OS and cloudflared: past this the kernel kills the
-# service (it restarts) instead of the whole VPS stalling. Raise on 2 GB+.
-MemoryMax=800M
+# Leave room for the OS, cloudflared and the screenshot helper: past this the
+# kernel kills the service (it restarts) instead of the whole VPS stalling.
+# A share of the machine's RAM, so it grows with the server (about 700 MB on
+# 1 GB, 5.6 GB on 8 GB) instead of a fixed 800 MB that left a big VPS idle.
+MemoryMax=70%
 TasksMax=256
 
 [Install]

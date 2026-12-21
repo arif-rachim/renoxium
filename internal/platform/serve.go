@@ -50,7 +50,9 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 	}
 	// /mcp is an API for AI assistants: it never acts as a signed-in visitor,
 	// so requests from other sites are harmless there.
-	if r.Method != http.MethodGet && r.Method != http.MethodHead && r.URL.Path != MCPPath && CrossSite(r) {
+	// So are calls with an API key: a browser never adds Authorization by
+	// itself, and dispatch serves them only on API routes.
+	if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Method != http.MethodOptions && r.URL.Path != MCPPath && bearer(r) == "" && CrossSite(r) {
 		http.Error(w, "this form must be sent from the app's own pages", http.StatusForbidden)
 		return true
 	}
@@ -62,8 +64,26 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 		p.lapsedPage(w)
 		return true
 	}
+	// A browser asks before calling an API from another site; the answer
+	// names no data, so it is given before the preview's lock.
+	if r.Method == http.MethodOptions && !signIn {
+		st, err := p.loadStage(app, stageName)
+		if err != nil || st == nil {
+			w.WriteHeader(http.StatusNotFound)
+			return true
+		}
+		servePreflight(w, r, st.def)
+		return true
+	}
 	demo := stageName == Preview && p.IsDemo(app)
-	if stageName == Preview && !demo && !p.guardPreview(w, r, app) {
+	// A test API key opens the preview's API routes, and nothing else, for
+	// the business's own software.
+	byKey := false
+	if stageName == Preview && !demo && !signIn && strings.HasPrefix(bearer(r), "rx_test_") {
+		k, _ := p.keyFor(app, Preview, r)
+		byKey = k != nil
+	}
+	if stageName == Preview && !demo && !byKey && !p.guardPreview(w, r, app) {
 		return true
 	}
 	if demo {
@@ -96,6 +116,14 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 		}
 		p.serveID(w, r, st)
 		return true
+	}
+	if byKey {
+		if route, _ := st.def.Match(r.Method, r.URL.Path); route == nil || route.Auth != "api_key" {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusForbidden)
+			w.Write([]byte(`{"error":"a test key opens only the preview's API routes"}`))
+			return true
+		}
 	}
 	if r.URL.Path == "/_rx/pick/on" && r.Method == http.MethodGet && stageName == Preview && !demo {
 		// Lets the picker turn marking on when no preview link set the cookie
@@ -144,6 +172,12 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 		}
 		p.serveMCP(w, r, st)
 		return true
+	}
+	if (r.URL.Path == APIDocsPath || r.URL.Path == OpenAPIPath) && (r.Method == http.MethodGet || r.Method == http.MethodHead) {
+		if route, _ := st.def.Match(http.MethodGet, r.URL.Path); route == nil {
+			p.serveAPIDocs(w, r, st)
+			return true
+		}
 	}
 	if isSEOPath(r.URL.Path) && (r.Method == http.MethodGet || r.Method == http.MethodHead) {
 		if route, _ := st.def.Match(http.MethodGet, r.URL.Path); route == nil {
@@ -199,6 +233,9 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 	h.Set("X-Content-Type-Options", "nosniff")
 	h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 	h.Set("X-Request-Id", rid)
+	if route, _ := st.def.Match(r.Method, r.URL.Path); route != nil {
+		corsHeaders(h, r, st.def, route)
+	}
 	if stageName == Preview {
 		h.Set("X-Robots-Tag", "noindex")
 	}
@@ -255,10 +292,30 @@ func (p *Platform) handle(st *stage, r *http.Request, rid string) result {
 
 func (p *Platform) dispatch(st *stage, r *http.Request, rid string) result {
 	route, params := st.def.Match(r.Method, r.URL.Path)
+	if route == nil && st.def.DataOnly() && r.URL.Path == "/" && r.Method == http.MethodGet {
+		return p.dataAppHome(r.Context(), st)
+	}
 	if route == nil {
 		return result{status: http.StatusNotFound, contentType: "text/plain; charset=utf-8", body: []byte("not found")}
 	}
+	if route.Auth != "api_key" && bearer(r) != "" && r.Method != http.MethodGet && r.Method != http.MethodHead && CrossSite(r) {
+		return failure(http.StatusForbidden, "this form must be sent from the app's own pages")
+	}
+	var apiKey *sandbox.APIKey
+	if route.Auth == "api_key" {
+		k, problem := p.apiKeyFor(st, r)
+		if k == nil {
+			return apiError(http.StatusUnauthorized, problem)
+		}
+		if !p.allow("api-key:"+st.app+":"+k.ID, APIKeyPerMinute, time.Minute) {
+			return apiError(http.StatusTooManyRequests, fmt.Sprintf("this key made more than %d requests in a minute; slow down", APIKeyPerMinute))
+		}
+		apiKey = k
+	}
 	user := p.visitor(st, r)
+	if route.Auth == "api_key" {
+		user = nil // an API call acts for the key, never for a browser's visitor
+	}
 	if route.Auth == "user" && user == nil {
 		if r.Method == http.MethodGet {
 			return result{status: http.StatusSeeOther, location: AuthPrefix + "login?next=" + url.QueryEscape(r.URL.RequestURI())}
@@ -274,8 +331,9 @@ func (p *Platform) dispatch(st *stage, r *http.Request, rid string) result {
 		return checkMissingKeys(r.Context(), p.render(st, http.StatusOK, route.Template, data, rid, p.markSource(st, r)), route.Template, data)
 	}
 
-	req := sandbox.Request{User: user, Origin: p.URL(st.app, st.name), Method: r.Method, Path: r.URL.Path, Params: params, Query: query, Form: map[string]string{}, FormAll: map[string][]string{}}
-	if r.Method == http.MethodPost {
+	req := sandbox.Request{User: user, Origin: p.URL(st.app, st.name), Method: r.Method, Path: r.URL.Path, Params: params, Query: query, Form: map[string]string{}, FormAll: map[string][]string{},
+		Headers: requestHeaders(r), APIKey: apiKey}
+	if r.Method != http.MethodGet {
 		r.Body = http.MaxBytesReader(nil, r.Body, maxBody)
 		ct, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 		if ct == "application/json" {
@@ -825,4 +883,10 @@ func (h *scriptHost) Call(ctx context.Context, fn string, arg any) (any, error) 
 		return h.p.filesCall(ctx, h.st, h.rid, fn, arg)
 	}
 	return nil, fmt.Errorf("unknown platform function %s", fn)
+}
+
+// apiError is a JSON error answer for routes with auth api_key.
+func apiError(status int, msg string) result {
+	body, _ := json.Marshal(map[string]string{"error": msg})
+	return result{status: status, contentType: "application/json", body: body}
 }
