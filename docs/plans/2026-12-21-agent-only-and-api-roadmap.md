@@ -1,6 +1,6 @@
 # Roadmap: agent-only customers, app API and stability
 
-Date: 2026-12-21. **Status:** plan, not started.
+Date: 2026-12-21. **Status:** in progress. Phase 1 built (per-app change lock, background lane in the worker pool with `Reserve`, idle stages closed after 30 min, read pool `rdb` for platform.db, server memory tile on /operator/resources, `MemoryMax=70%`, 6 workers on the 8 GB host).
 
 ## Goal
 

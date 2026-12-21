@@ -348,6 +348,7 @@ func main() {
 	jobsEvery, _ := time.ParseDuration(os.Getenv("JOBS_CHECK_EVERY")) // default 30s
 	go p.RunJobs(context.Background(), jobsEvery)
 	go p.RunTraffic(context.Background(), time.Minute)
+	go p.RunStageEviction(context.Background())
 	go p.RunWhatsAppJobs(context.Background(), platform.WhatsAppWorkers, platform.WhatsAppPoll)
 	go func() { // photos stored before uploads were shrunk; a one-off pass, a few a second at most
 		if n := p.FitStoredPhotos(context.Background(), 300*time.Millisecond); n > 0 {

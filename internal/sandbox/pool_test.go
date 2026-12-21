@@ -207,3 +207,27 @@ func TestPlatformCallsReachTheHost(t *testing.T) {
 		}
 	}
 }
+
+// Background runs (jobs, agent tools) never take the reserved worker, so a
+// visitor's request runs while they are all busy.
+func TestPoolKeepsAWorkerForVisitors(t *testing.T) {
+	p := newPool(t, 2)
+	const slow = `function handle(req) { const end = Date.now() + 1500; while (Date.now() < end) {} return {json: 1} }`
+	var wg sync.WaitGroup
+	for range 2 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			p.Run(Background(context.Background()), slow, Request{}, &fakeHost{})
+		}()
+	}
+	time.Sleep(200 * time.Millisecond)
+	start := time.Now()
+	if _, err := p.Run(context.Background(), `function handle(req) { return {json: 2} }`, Request{}, &fakeHost{}); err != nil {
+		t.Fatal(err)
+	}
+	if took := time.Since(start); took > time.Second {
+		t.Fatalf("the visitor's run waited %v for background runs", took)
+	}
+	wg.Wait()
+}

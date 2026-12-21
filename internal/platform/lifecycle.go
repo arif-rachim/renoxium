@@ -42,8 +42,7 @@ func (p *Platform) DeleteApp(app string) error {
 	if err := p.RemoveCustomDomain(context.Background(), app); err != nil {
 		return err
 	}
-	p.change.Lock()
-	defer p.change.Unlock()
+	defer p.change.lock(app)()
 	p.dropStage(app, Live)
 	p.dropStage(app, Preview)
 	p.mu.Lock()

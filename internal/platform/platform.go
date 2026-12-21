@@ -177,10 +177,14 @@ var DefaultDaily = DailyLimits{EmailsPerApp: 300, Emails: 3000, WhatsAppPerApp: 
 type Platform struct {
 	cfg   Config
 	db    *sql.DB
+	// rdb reads platform.db on several connections (WAL lets readers run
+	// beside the one writer), for the lookups on every request path: Info,
+	// Definition and Resolve. It never writes, so nothing waits on it.
+	rdb *sql.DB
 	sb    sandbox.Sandbox
 	files *files.Store
 
-	change sync.Mutex // serialises ApplyChange and Publish
+	change appLocks // serialises ApplyChange, Publish, rename and delete per app
 
 	mu     sync.Mutex
 	stages map[string]*stage
@@ -237,6 +241,9 @@ type stage struct {
 	srcTmpl *template.Template
 	db      *tenantdb.DB
 	admin   *sql.DB // platform access to rx_ tables; never given to scripts
+	// used is when loadStage last handed the stage out (unix seconds),
+	// written under Platform.mu; EvictIdleStages closes stages unused for long.
+	used int64
 }
 
 type hostEntry struct{ app, stage string }
@@ -408,7 +415,13 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 	if cfg.ScriptsPerOwner <= 0 {
 		cfg.ScriptsPerOwner = cfg.ScriptsPerApp
 	}
-	pl := &Platform{cfg: cfg, db: db, sb: sb, files: store,
+	rdb, err := sql.Open("sqlite", "file:"+filepath.Join(cfg.DataDir, "platform.db")+"?_pragma=busy_timeout(5000)&_pragma=query_only(1)")
+	if err != nil {
+		db.Close()
+		return nil, err
+	}
+	rdb.SetMaxOpenConns(4)
+	pl := &Platform{cfg: cfg, db: db, rdb: rdb, sb: sb, files: store,
 		stages: map[string]*stage{}, logs: map[string]*applog.Log{}, intake: map[string]*window{}, slots: map[string]chan struct{}{}, limits: map[string]*window{}, rids: map[string]*ridEntry{}, shots: make(chan struct{}, shotsAtOnce)}
 	if err := pl.ensureDomainTable(); err != nil {
 		db.Close()
@@ -528,6 +541,7 @@ func (p *Platform) Close() {
 	for _, l := range p.logs {
 		l.Close()
 	}
+	p.rdb.Close()
 	p.db.Close()
 }
 
@@ -671,7 +685,7 @@ func (p *Platform) Apps(user string) ([]AppInfo, error) {
 // Info returns the current state of an app.
 func (p *Platform) Info(name string) (AppInfo, error) {
 	info := AppInfo{App: name, LiveURL: p.URL(name, Live), PreviewURL: p.previewURL(name)}
-	err := p.db.QueryRow(`SELECT live_version, preview_version FROM apps WHERE name = ?`, name).
+	err := p.rdb.QueryRow(`SELECT live_version, preview_version FROM apps WHERE name = ?`, name).
 		Scan(&info.LiveVersion, &info.PreviewVersion)
 	if errors.Is(err, sql.ErrNoRows) {
 		return info, fmt.Errorf("app %q: %w", name, ErrNotFound)
@@ -685,9 +699,9 @@ func (p *Platform) Definition(name string, version int) (*appdef.App, int, error
 	var n int
 	var err error
 	if version == 0 {
-		err = p.db.QueryRow(`SELECT n, definition FROM versions WHERE app = ? ORDER BY n DESC LIMIT 1`, name).Scan(&n, &raw)
+		err = p.rdb.QueryRow(`SELECT n, definition FROM versions WHERE app = ? ORDER BY n DESC LIMIT 1`, name).Scan(&n, &raw)
 	} else {
-		err = p.db.QueryRow(`SELECT n, definition FROM versions WHERE app = ? AND n = ?`, name, version).Scan(&n, &raw)
+		err = p.rdb.QueryRow(`SELECT n, definition FROM versions WHERE app = ? AND n = ?`, name, version).Scan(&n, &raw)
 	}
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, 0, fmt.Errorf("app %q version %d: %w", name, version, ErrNotFound)
@@ -725,8 +739,7 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 		return ApplyResult{Problems: problems}, nil
 	}
 
-	p.change.Lock()
-	defer p.change.Unlock()
+	defer p.change.lock(name)()
 	prev, _, _ := p.Definition(name, 0)  // to tell which templates this change touches
 	emptySeeds := emptySeedWarnings(def) // before the preview is seeded from def
 
@@ -834,7 +847,7 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 // and the first change after a publish build it anew from a copy of live
 // data (or an empty database before the first publish) migrated to def,
 // seed rows included. problem explains a failed migration. The caller holds
-// p.change.
+// the app's change lock.
 func (p *Platform) rebuildPreview(name string, def *appdef.App) (migrations []string, carry PreviewCarry, problem string, err error) {
 	prevDef, published := p.keptPreview(name)
 	if prevDef != nil {
@@ -925,8 +938,7 @@ func (p *Platform) PublishWithoutSeed(name string, version int, skipSeed []strin
 		return PublishResult{}, errors.New(pl.Problem)
 	}
 
-	p.change.Lock()
-	defer p.change.Unlock()
+	defer p.change.lock(name)()
 
 	live := p.dbPath(name, Live)
 	if _, err := os.Stat(live); err == nil {
@@ -1060,7 +1072,7 @@ func (p *Platform) Resolve(hostport string) (app, stageName string, ok bool) {
 		return he.app, he.stage, true
 	}
 	var he hostEntry
-	if err := p.db.QueryRow(`SELECT app, stage FROM domains WHERE host = ?`, host).Scan(&he.app, &he.stage); err != nil {
+	if err := p.rdb.QueryRow(`SELECT app, stage FROM domains WHERE host = ?`, host).Scan(&he.app, &he.stage); err != nil {
 		return "", "", false
 	}
 	p.hosts.Store(host, he)
@@ -1074,6 +1086,7 @@ func (p *Platform) loadStage(app, stageName string) (*stage, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if st := p.stages[key]; st != nil {
+		st.used = time.Now().Unix()
 		return st, nil
 	}
 	info, err := p.Info(app)
@@ -1107,7 +1120,7 @@ func (p *Platform) loadStage(app, stageName string) (*stage, error) {
 		admin.Close()
 		return nil, err
 	}
-	st := &stage{app: app, name: stageName, version: version, def: def, tmpl: tmpl, db: db, admin: admin}
+	st := &stage{app: app, name: stageName, version: version, def: def, tmpl: tmpl, db: db, admin: admin, used: time.Now().Unix()}
 	if stageName == Preview && !p.IsDemo(app) {
 		// A failure leaves the preview working, only without marks.
 		if src, err := def.ParseTemplatesWithSource(); err == nil {

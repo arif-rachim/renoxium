@@ -45,8 +45,8 @@ PENDING=/etc/renoxium/renoxium.service.pending # root only: the build user must 
 # repository cannot make root read a file of its own.
 render_unit() {
   as_build cat "$SRC/deploy/renoxium.service" | sed -e "s|-base-url https://renoxium.com|-base-url https://www.renoxium.com|" \
-      -e "s|  -workers 2|  -workers 4|" \
-      -e "s|# -workers 2 suits a 1 GB node; use 4 on 2 GB or more.|# -workers 4: this host has 8 GB of RAM.|"
+      -e "s|  -workers 2|  -workers 6|" \
+      -e "s|# -workers 2 suits a 1 GB node; use 4 on 2 GB or more.|# -workers 6: this host has 8 GB of RAM (each worker is killed past 256 MB).|"
 }
 
 # --install-unit: a person installs the unit the last deploy left pending.

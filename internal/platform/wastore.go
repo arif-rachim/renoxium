@@ -15,6 +15,7 @@ import (
 
 	"github.com/arif-rachim/renoxium/internal/appdef"
 	"github.com/arif-rachim/renoxium/internal/llm"
+	"github.com/arif-rachim/renoxium/internal/sandbox"
 )
 
 // A connected number can be linked to one of its tenant's live apps (a
@@ -236,7 +237,7 @@ func (p *Platform) runStoreTool(ctx context.Context, s *storeTools, tenantID str
 		return llm.ToolResult{CallID: call.ID, Content: "Not done yet: the customer is asked to reply YES to confirm. " +
 			"Tell them briefly what will happen; do not say it is done. The confirmation line is added to your reply automatically."}
 	}
-	out, err := p.callTool(ctx, s.st, tool, call.Input)
+	out, err := p.callTool(sandbox.Background(ctx), s.st, tool, call.Input)
 	if err != nil {
 		return llm.ToolResult{CallID: call.ID, Content: wrapToolResult(tool.Name, err.Error()), IsError: true}
 	}
@@ -308,7 +309,7 @@ func (p *Platform) takePendingAction(ctx context.Context, tenantID string, conve
 		return "<pending_action_failed tool=\"" + a.Tool + "\">The store no longer offers this action; it was not done.</pending_action_failed>"
 	}
 	t.tools = append(t.tools, storeToolPrefix+a.Tool+":confirmed")
-	out, err := p.callTool(ctx, s.st, tool, a.Args)
+	out, err := p.callTool(sandbox.Background(ctx), s.st, tool, a.Args)
 	slog.Info("whatsapp store action confirmed", "tenant", tenantID, "conversation", conversationID, "tool", a.Tool, "ok", err == nil)
 	if err != nil {
 		return "<pending_action_failed tool=\"" + a.Tool + "\">The customer confirmed but it failed: " + html.EscapeString(clipRunes(err.Error(), 500)) +

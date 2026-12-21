@@ -260,7 +260,7 @@ func (p *Platform) runJob(ctx context.Context, st *stage, j appdef.Job, schedule
 	req := sandbox.Request{Method: "JOB", Path: "/_rx/jobs/" + j.Name, Origin: p.URL(st.app, st.name),
 		Body:   map[string]any{"job": j.Name, "scheduled_at": scheduled.UTC().Format("2006-01-02 15:04:05")},
 		Params: map[string]string{}, Query: map[string]string{}, Form: map[string]string{}, FormAll: map[string][]string{}}
-	resp, err := p.runScript(ctx, st, "job "+j.Name, st.def.Scripts[j.Script], req, host)
+	resp, err := p.runScript(sandbox.Background(ctx), st, "job "+j.Name, st.def.Scripts[j.Script], req, host)
 	took := time.Since(start).Round(time.Microsecond)
 	jc := p.meter.counters(st.app, st.name)
 	jc.add(mJobs, 1)
