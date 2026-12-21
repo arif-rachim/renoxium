@@ -1580,6 +1580,8 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <p class="muted" style="margin-top:12px">Up to {{.Max}} keys. Each key may make {{.PerMinute}} requests a minute.</p></section>
 <section class="panel bcell"><div class="ph"><h2>API routes</h2></div>{{if .Routes}}<ul>{{range .Routes}}<li><code>{{.}}</code></li>{{end}}</ul>
 <p class="muted">On {{.LiveURL}} with a live key, or on the preview with a test key.</p>
+<p><a href="{{.Docs}}">API description for developers</a> <span class="muted">({{if .PublicDocs}}public: share the link with whoever connects your systems{{else}}private: only you see it{{end}}, after you publish)</span></p>
+<p class="muted">{{if .Origins}}Web pages on {{range $i, $o := .Origins}}{{if $i}}, {{end}}{{$o}}{{end}} may call these routes from a browser.{{else}}Only servers and apps call these routes; no web page on another site may call them from a browser.{{end}}</p>
 {{else}}<p class="muted">This app has no API routes yet. Ask your AI assistant to add them, for example: "add an API route that lists today's orders as JSON, with auth api_key".</p>{{end}}</section></div>{{template "appbottom"}}{{end}}
 
 {{define "pick"}}{{template "apptop" .}}<meta name="robots" content="noindex">

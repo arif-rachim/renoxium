@@ -12,6 +12,22 @@ import (
 func (s *Site) registerAPIKeys() {
 	s.mux.HandleFunc("GET /apps/{app}/api", s.apiKeysPage)
 	s.mux.HandleFunc("POST /apps/{app}/api", s.apiKeysAction)
+	s.mux.HandleFunc("GET /apps/{app}/api/docs", s.apiDocsPage)
+}
+
+// apiDocsPage shows the live API description to the owner, also when the
+// app keeps it private.
+func (s *Site) apiDocsPage(w http.ResponseWriter, r *http.Request) {
+	if _, app, ok := s.owner(w, r); ok {
+		body, err := s.platform.APIDocsHTML(app, platform.Live)
+		if err != nil {
+			http.Error(w, "No API description: "+err.Error()+". Publish the app with API routes first.", http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Write(body)
+	}
 }
 
 func (s *Site) renderAPIKeys(w http.ResponseWriter, r *http.Request, app string, status int, errText string, made *platform.APIKey, secret string) {
@@ -20,18 +36,25 @@ func (s *Site) renderAPIKeys(w http.ResponseWriter, r *http.Request, app string,
 		serverError(w, err)
 		return
 	}
-	var routes []string
+	var routes, origins []string
+	public := true
 	if def, _, err := s.platform.Definition(app, 0); err == nil && def != nil {
-		for _, rt := range def.Routes {
-			if rt.Auth == "api_key" {
-				routes = append(routes, rt.Method+" "+rt.Path)
-			}
+		for _, rt := range def.APIRoutes() {
+			routes = append(routes, rt.Method+" "+rt.Path)
 		}
+		if def.API != nil {
+			origins = def.API.CORSOrigins
+		}
+		public = def.PublicDocs()
+	}
+	docs := "/apps/" + app + "/api/docs"
+	if public {
+		docs = s.platform.URL(app, platform.Live) + platform.APIDocsPath
 	}
 	u, _ := s.currentUser(r)
 	render(w, status, "admin_api", map[string]any{"Shell": s.shell(r, u, app, "API", "/apps/"+app+"/api", false), "App": app, "Keys": keys,
 		"Routes": routes, "LiveURL": s.platform.URL(app, platform.Live), "CSRF": s.csrfToken(w, r), "Error": errText, "Made": made, "Secret": secret,
-		"Max": platform.MaxAPIKeys, "PerMinute": platform.APIKeyPerMinute})
+		"Max": platform.MaxAPIKeys, "PerMinute": platform.APIKeyPerMinute, "Docs": docs, "PublicDocs": public, "Origins": origins})
 }
 
 func (s *Site) apiKeysPage(w http.ResponseWriter, r *http.Request) {

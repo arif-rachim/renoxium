@@ -154,7 +154,11 @@ func bearer(r *http.Request) string {
 // apiKeyFor checks the key a request to a route with auth api_key carries.
 // It returns the key, or why the request is refused.
 func (p *Platform) apiKeyFor(st *stage, r *http.Request) (*sandbox.APIKey, string) {
-	if st.name == Preview {
+	return p.keyFor(st.app, st.name, r)
+}
+
+func (p *Platform) keyFor(app, stageName string, r *http.Request) (*sandbox.APIKey, string) {
+	if stageName == Preview {
 		if v, _ := r.Context().Value(testAPIKeyKey{}).(bool); v {
 			return &sandbox.APIKey{ID: "test", Name: "Renoxium test"}, ""
 		}
@@ -166,14 +170,15 @@ func (p *Platform) apiKeyFor(st *stage, r *http.Request) (*sandbox.APIKey, strin
 	if !strings.HasPrefix(secret, "rx_live_") && !strings.HasPrefix(secret, "rx_test_") {
 		return nil, "the API key is not valid"
 	}
-	if !p.allow("api-key-check:"+p.clientIP(r), 120, time.Minute) {
-		return nil, "too many requests with keys from this address; wait a minute"
-	}
 	h := sha(secret)
 	var c cachedKey
 	if v, ok := p.apiKeys.byHash.Load(h); ok && time.Now().Before(v.(cachedKey).until) {
 		c = v.(cachedKey)
 	} else {
+		// Only keys not in the cache are limited: guessing reads the table.
+		if !p.allow("api-key-check:"+p.clientIP(r), 120, time.Minute) {
+			return nil, "too many requests with unknown keys from this address; wait a minute"
+		}
 		var id, name string
 		err := p.rdb.QueryRow(`SELECT id, app, stage, name FROM app_api_keys WHERE hash = ? AND revoked_at = 0`, h).Scan(&id, &c.app, &c.stage, &name)
 		if errors.Is(err, sql.ErrNoRows) {
@@ -186,11 +191,11 @@ func (p *Platform) apiKeyFor(st *stage, r *http.Request) (*sandbox.APIKey, strin
 		p.apiKeys.byHash.Store(h, c)
 	}
 	switch {
-	case c.app != st.app:
+	case c.app != app:
 		return nil, "the API key is not valid"
-	case c.stage != st.name && st.name == Preview:
+	case c.stage != stageName && stageName == Preview:
 		return nil, "this is a live key; the preview takes a test key (rx_test_...)"
-	case c.stage != st.name:
+	case c.stage != stageName:
 		return nil, "this is a test key; it works only on the preview"
 	}
 	p.noteKeyUsed(c.key.ID)

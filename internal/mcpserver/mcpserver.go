@@ -384,6 +384,11 @@ API routes for the business's other software:
   signed in (req.user is null). Answer {json: value} with a status: {status: 201, json: {...}}; errors as
   {status: 400, json: {error: "..."}}. Keep paths under /api/, e.g. GET /api/orders, POST /api/orders.
 - Check every input yourself (types, ranges, the row exists) and return only what the caller needs.
+- Give each API route "doc": {summary, query: {name: description}, body: example, response: example}. The platform serves
+  a readable description at <live_url>/_rx/api and OpenAPI at /openapi.json (set "api": {"docs": "private"} to show it only
+  on the owner's API page), with "api": {"description": "..."} at the top.
+- Web pages on other sites call the API from a browser only when "api": {"cors_origins": ["https://pos.example.com"]}
+  lists their exact origin; servers and mobile apps need no entry.
 - Test on preview with view_page (GET) or submit_form (POST with json) and "api_key": true, which sends a test key, e.g.
   submit_form path /api/orders/3/status, json {"status": "shipped"}, api_key true. Without api_key the route answers 401.
 
