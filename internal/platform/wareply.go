@@ -162,6 +162,9 @@ func (p *Platform) whatsAppReply(ctx context.Context, j WhatsAppJob) error {
 			if _, err := p.db.Exec(`UPDATE wa_contacts SET opted_out = 1 WHERE tenant_id = ? AND id = ?`, j.TenantID, conv.ContactID); err != nil {
 				return err
 			}
+			if err := p.forgetContactNotes(j.TenantID, conv.ContactID); err != nil { // nothing kept about who left
+				return err
+			}
 			if optedOut {
 				return nil // told once already
 			}
@@ -390,6 +393,14 @@ func (p *Platform) runAgent(ctx context.Context, j WhatsAppJob, messageID int64,
 	}
 	note := p.takePendingAction(ctx, j.TenantID, j.ConversationID, accountID, lastCustomer, t)
 	req := buildAgentRequest(profile, knowledge, history, storeTools, note)
+	if c, err := p.conversation(j.TenantID, j.ConversationID); err == nil {
+		notes, err := p.contactNotes(j.TenantID, c.ContactID)
+		if err != nil {
+			return err
+		}
+		req.System += agentNotesRules + notesBlock(notes)
+		req.Tools = append(req.Tools, rememberTool)
+	}
 	maxSteps := AgentMaxSteps
 	if store != nil {
 		maxSteps = AgentMaxStepsStore
@@ -522,6 +533,8 @@ func (p *Platform) runAgentTool(tenantID string, conversationID int64, call llm.
 		reason, _ := call.Input["reason"].(string)
 		slog.Info("whatsapp conversation handed over", "tenant", tenantID, "conversation", conversationID, "reason", clipRunes(reason, 200))
 		return llm.ToolResult{CallID: call.ID, Content: "handed over"}
+	case rememberTool.Name:
+		return p.runRemember(tenantID, conversationID, call)
 	default:
 		return llm.ToolResult{CallID: call.ID, Content: "unknown tool", IsError: true}
 	}

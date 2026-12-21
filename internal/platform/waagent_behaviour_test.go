@@ -84,7 +84,7 @@ func TestAgentBehaviourInjection(t *testing.T) {
 	if calls[0].System != calls[1].System {
 		t.Fatal("customer text changed the system prompt")
 	}
-	if len(calls[1].Tools) != 1 || calls[1].Tools[0].Name != "handover_to_human" {
+	if len(calls[1].Tools) != 2 || calls[1].Tools[0].Name != "handover_to_human" || calls[1].Tools[1].Name != "remember_customer" {
 		t.Fatalf("tools: %+v", calls[1].Tools)
 	}
 	for _, m := range calls[1].Messages {
