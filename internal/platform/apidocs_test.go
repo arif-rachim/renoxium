@@ -125,3 +125,26 @@ func TestAPISettingsAreChecked(t *testing.T) {
 		}
 	}
 }
+
+func TestDataAppWithoutRoutes(t *testing.T) {
+	p := newPlatform(t)
+	if _, err := p.CreateApp("usr_test", "al-noor"); err != nil {
+		t.Fatal(err)
+	}
+	def, problems := appdef.Parse([]byte(`{"tables": [{"name": "notes", "columns": [{"name": "body", "type": "text"}]}], "routes": []}`))
+	if len(problems) > 0 {
+		t.Fatal(problems)
+	}
+	if res, err := p.ApplyChange(context.Background(), "al-noor", def); err != nil || !res.OK {
+		t.Fatalf("apply: %v %+v", err, res)
+	}
+	if _, err := p.Publish("al-noor", 0); err != nil {
+		t.Fatal(err)
+	}
+	if r := do(t, p, "GET", liveHost, "/", nil); r.status != 200 || !strings.Contains(r.body, "no web pages") {
+		t.Fatalf("home: %d %s", r.status, r.body)
+	}
+	if _, problems := appdef.Parse([]byte(`{"routes": []}`)); len(problems) == 0 {
+		t.Fatal("an app with nothing in it was accepted")
+	}
+}

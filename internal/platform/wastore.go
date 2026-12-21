@@ -237,7 +237,7 @@ func (p *Platform) runStoreTool(ctx context.Context, s *storeTools, tenantID str
 		return llm.ToolResult{CallID: call.ID, Content: "Not done yet: the customer is asked to reply YES to confirm. " +
 			"Tell them briefly what will happen; do not say it is done. The confirmation line is added to your reply automatically."}
 	}
-	out, err := p.callTool(sandbox.Background(ctx), s.st, tool, call.Input)
+	out, err := p.callTool(withWhatsAppCaller(sandbox.Background(ctx), p.conversationCaller(tenantID, conversationID)), s.st, tool, call.Input)
 	if err != nil {
 		return llm.ToolResult{CallID: call.ID, Content: wrapToolResult(tool.Name, err.Error()), IsError: true}
 	}
@@ -309,7 +309,7 @@ func (p *Platform) takePendingAction(ctx context.Context, tenantID string, conve
 		return "<pending_action_failed tool=\"" + a.Tool + "\">The store no longer offers this action; it was not done.</pending_action_failed>"
 	}
 	t.tools = append(t.tools, storeToolPrefix+a.Tool+":confirmed")
-	out, err := p.callTool(sandbox.Background(ctx), s.st, tool, a.Args)
+	out, err := p.callTool(withWhatsAppCaller(sandbox.Background(ctx), p.conversationCaller(tenantID, conversationID)), s.st, tool, a.Args)
 	slog.Info("whatsapp store action confirmed", "tenant", tenantID, "conversation", conversationID, "tool", a.Tool, "ok", err == nil)
 	if err != nil {
 		return "<pending_action_failed tool=\"" + a.Tool + "\">The customer confirmed but it failed: " + html.EscapeString(clipRunes(err.Error(), 500)) +
@@ -326,4 +326,31 @@ func (p *Platform) conversationAccount(tenantID string, conversationID int64) (i
 		return 0, err
 	}
 	return id, err
+}
+
+// waCallerKey carries the customer of the conversation into the app's tool
+// scripts as req.whatsapp.
+type waCallerKey struct{}
+
+func withWhatsAppCaller(ctx context.Context, c *sandbox.WhatsAppCaller) context.Context {
+	if c == nil {
+		return ctx
+	}
+	return context.WithValue(ctx, waCallerKey{}, c)
+}
+
+func whatsAppCallerFrom(ctx context.Context) *sandbox.WhatsAppCaller {
+	c, _ := ctx.Value(waCallerKey{}).(*sandbox.WhatsAppCaller)
+	return c
+}
+
+// conversationCaller is the customer of a conversation, or nil.
+func (p *Platform) conversationCaller(tenantID string, conversationID int64) *sandbox.WhatsAppCaller {
+	var c sandbox.WhatsAppCaller
+	err := p.db.QueryRow(`SELECT c.wa_id, c.name FROM wa_conversations v JOIN wa_contacts c ON c.id = v.contact_id
+		WHERE v.tenant_id = ? AND v.id = ?`, tenantID, conversationID).Scan(&c.WaID, &c.Name)
+	if err != nil {
+		return nil
+	}
+	return &c
 }

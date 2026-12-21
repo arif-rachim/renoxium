@@ -220,3 +220,39 @@ func (s *Site) ownerWhatsAppStoreActions(w http.ResponseWriter, r *http.Request)
 	}
 	http.Redirect(w, r, "/account/whatsapp/agent?flash="+url.QueryEscape("Allowed actions saved."), http.StatusSeeOther)
 }
+
+// ownerWhatsAppDataStore makes a data app from the agent-data example for a
+// business that only wants the agent: tables for services, customers and
+// bookings, and tools the agent uses once the app is live and linked.
+func (s *Site) ownerWhatsAppDataStore(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.waOwner(w, r)
+	if !ok {
+		return
+	}
+	business := ""
+	if prof, err := s.platform.AgentProfile(u.ID); err == nil {
+		business = prof.BusinessName
+	}
+	base := appAddress(business)
+	if len(base) < 3 {
+		base = "my-agent"
+	}
+	base = strings.TrimRight(base[:min(len(base), 34)], "-") + "-data"
+	var name string
+	var err error
+	for i := 1; i <= 20; i++ {
+		name = base
+		if i > 1 {
+			name = base + "-" + strconv.Itoa(i)
+		}
+		if _, _, err = s.platform.CreateCustomized(r.Context(), u.ID, name, "agent-data", platform.Customize{Business: business, ForBusiness: business != ""}); err == nil ||
+			!(strings.Contains(err.Error(), "already taken") || strings.Contains(err.Error(), "UNIQUE") || strings.Contains(err.Error(), "reserved")) {
+			break
+		}
+	}
+	if err != nil {
+		http.Redirect(w, r, "/account/whatsapp/agent?flash="+url.QueryEscape("The data store was not made: "+err.Error()), http.StatusSeeOther)
+		return
+	}
+	http.Redirect(w, r, "/apps/"+name+"?new=agent-data", http.StatusSeeOther)
+}

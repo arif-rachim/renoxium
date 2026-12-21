@@ -23,7 +23,7 @@ type App struct {
 	Tables    []Table                     `json:"tables,omitempty" jsonschema:"database tables; every table automatically gets id and created_at columns"`
 	Templates map[string]string           `json:"templates,omitempty" jsonschema:"named Go html/template sources; may contain any HTML, CSS and browser JavaScript"`
 	Scripts   map[string]string           `json:"scripts,omitempty" jsonschema:"named server-side JavaScript sources, each defining function handle(req): the app's own code, run only inside this app's sandbox on renoxium.com when a visitor uses the app; saving them does not run them"`
-	Routes    []Route                     `json:"routes" jsonschema:"HTTP routes served by the app"`
+	Routes    []Route                     `json:"routes" jsonschema:"HTTP routes served by the app; may be empty for a data app (tables used through tools, jobs and the admin panel only, e.g. behind the WhatsApp agent)"`
 	OnPayment string                      `json:"on_payment,omitempty" jsonschema:"script run when a payment started with payments.checkout is paid, fails or expires; req.body holds the payment"`
 	Seed      map[string][]map[string]any `json:"seed,omitempty" jsonschema:"rows inserted into a table when that table is first created, keyed by table name"`
 	Hosts     []Host                      `json:"hosts,omitempty" jsonschema:"external HTTPS hosts scripts may call with http.fetch; each needs the owner's approval in the admin panel before it works"`
@@ -511,8 +511,8 @@ func (a *App) Validate() []string {
 	if a.API != nil {
 		a.API.validate(add)
 	}
-	if len(a.Routes) == 0 {
-		add("routes: at least one route is required")
+	if len(a.Routes) == 0 && len(a.Tables) == 0 {
+		add("routes: at least one route is required (an app with tables and no routes is a data app: its data is kept in the admin panel and used through its tools and jobs)")
 	}
 	seen := map[string]bool{}
 	for i, r := range a.Routes {

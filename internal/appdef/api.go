@@ -107,3 +107,15 @@ func (d *RouteDoc) validate(where string, add func(string, ...any)) {
 		add("%s: doc.query: at most 20 parameters", where)
 	}
 }
+
+// DataOnly reports whether the app has no pages: a data app, whose tables
+// are kept in the admin panel and used through its tools (the WhatsApp agent,
+// AI assistants), API routes and jobs.
+func (a *App) DataOnly() bool {
+	for _, r := range a.Routes {
+		if r.Auth != "api_key" {
+			return false
+		}
+	}
+	return true
+}

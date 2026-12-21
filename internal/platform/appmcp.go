@@ -150,7 +150,8 @@ func (p *Platform) runTool(ctx context.Context, st *stage, t appdef.Tool, args m
 	}
 	defer release()
 	req := sandbox.Request{Method: "TOOL", Path: MCPPath + "/" + t.Name, Origin: p.URL(st.app, st.name), Body: args,
-		Params: map[string]string{}, Query: map[string]string{}, Form: map[string]string{}, FormAll: map[string][]string{}}
+		Params: map[string]string{}, Query: map[string]string{}, Form: map[string]string{}, FormAll: map[string][]string{},
+		WhatsApp: whatsAppCallerFrom(ctx)}
 	resp, err := p.runScript(ctx, st, "tool "+t.Name, st.def.Scripts[t.Script], req, host)
 	if err != nil {
 		var se *sandbox.ScriptError

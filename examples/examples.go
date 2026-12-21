@@ -28,6 +28,8 @@ var (
 	listingsUAE []byte
 	//go:embed clinic-queue-uae.json
 	clinicQueueUAE []byte
+	//go:embed agent-data.json
+	agentData []byte
 )
 
 // Example is one complete app definition.
@@ -89,6 +91,13 @@ func init() {
 }
 
 var all = map[string]Example{
+	"agent-data": {Name: "agent-data", Description: "A data app for a business that only wants the WhatsApp agent: no web pages, " +
+		"only tables the owner keeps in the admin panel (business details, services with AED prices, customers, bookings with a calendar) and tools " +
+		"the WhatsApp agent uses once the owner links the app as its store (Agent settings, Store for live answers): store_info and my_bookings read, " +
+		"book and cancel_booking change data and run only after the customer replies YES. Tool scripts read the customer of the chat from req.whatsapp " +
+		"{wa_id, name}, which the platform sets from the conversation, so a customer only sees and changes their own bookings; called through /mcp, " +
+		"where req.whatsapp is null, they refuse. A GET /api/bookings route with auth api_key gives the day's bookings to the owner's other systems. " +
+		"To reuse it, change the business and services seed rows; for orders instead of bookings, rename the bookings table and its tools.", JSON: agentData},
 	"booking-uae": {Name: "booking-uae", Description: "A complete booking site for UAE businesses that sell time, ready to customise: appointments with a staff member " +
 		"(beauty salons, barbershops, spas) and group classes with limited seats (academies, training centres, tutors). Free times are worked out from the " +
 		"opening hours, each service's duration and each staff member's bookings, and checked again when booking; classes refuse enrolments when full. " +

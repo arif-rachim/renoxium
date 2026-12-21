@@ -369,6 +369,10 @@ Tools for shoppers' AI assistants (MCP):
 - Each tool: {name, description, script, params: [{name, type: string|number|integer|boolean, description, required}], read_only}.
   The script gets req.method "TOOL" and the arguments in req.body, and returns {json: value} or {text: "..."}; a status of 400 or more
   becomes an error the assistant sees. The store-uae example has search_products, get_product and store_info.
+- The owner's WhatsApp agent uses the same tools when the app is linked as its store. Then req.whatsapp is {wa_id, name}, the
+  customer of the chat, set by the platform (never by the model); through /mcp it is null. Tools that show or change one
+  customer's rows look them up by req.whatsapp.wa_id and refuse without it. A business with no website can have a data app:
+  tables and tools with "routes": [] (or only API routes); start from the agent-data example.
 - Test a tool on preview with submit_form: path /mcp with json {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
   "params": {"name": "search_products", "arguments": {"query": "oud"}}}.
 

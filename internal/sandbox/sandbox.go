@@ -60,6 +60,24 @@ type Request struct {
 	Headers map[string]string `json:"headers,omitempty"`
 	// APIKey is the key that called a route with auth api_key, or nil.
 	APIKey *APIKey `json:"api_key,omitempty"`
+	// WhatsApp is the customer the WhatsApp agent is talking to when it
+	// calls one of the app's tools, or nil (a call through /mcp).
+	WhatsApp *WhatsAppCaller `json:"whatsapp,omitempty"`
+}
+
+// WhatsAppCaller is the customer of a WhatsApp conversation. The platform
+// sets it from the conversation, never from the model's arguments.
+type WhatsAppCaller struct {
+	WaID string `json:"wa_id"` // the customer's number, digits only, e.g. 971501234567
+	Name string `json:"name"`  // their WhatsApp profile name, may be empty
+}
+
+// Map is the customer as scripts see it (req.whatsapp), or nil.
+func (c *WhatsAppCaller) Map() map[string]any {
+	if c == nil {
+		return nil
+	}
+	return map[string]any{"wa_id": c.WaID, "name": c.Name}
 }
 
 // APIKey names the API key a request came with; the key itself never
@@ -307,7 +325,7 @@ func (g *Goja) run(ctx context.Context, lib []Lib, src string, req Request, host
 	val, err := handle(goja.Undefined(), vm.ToValue(map[string]any{
 		"method": req.Method, "path": req.Path, "params": strMap(req.Params),
 		"query": strMap(req.Query), "form": strMap(req.Form), "formAll": strSliceMap(req.FormAll), "body": req.Body,
-		"user": req.User.Map(), "origin": req.Origin, "headers": strMap(req.Headers), "api_key": req.APIKey.Map(),
+		"user": req.User.Map(), "origin": req.Origin, "headers": strMap(req.Headers), "api_key": req.APIKey.Map(), "whatsapp": req.WhatsApp.Map(),
 	}))
 	if err != nil {
 		return Response{}, &ScriptError{Message: describe(err)}

@@ -292,6 +292,9 @@ func (p *Platform) handle(st *stage, r *http.Request, rid string) result {
 
 func (p *Platform) dispatch(st *stage, r *http.Request, rid string) result {
 	route, params := st.def.Match(r.Method, r.URL.Path)
+	if route == nil && st.def.DataOnly() && r.URL.Path == "/" && r.Method == http.MethodGet {
+		return p.dataAppHome(r.Context(), st)
+	}
 	if route == nil {
 		return result{status: http.StatusNotFound, contentType: "text/plain; charset=utf-8", body: []byte("not found")}
 	}

@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"context"
 	"bytes"
 	"encoding/json"
 	"errors"
@@ -221,4 +222,15 @@ func (p *Platform) serveAPIDocs(w http.ResponseWriter, r *http.Request, st *stag
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Cache-Control", "public, max-age=60")
 	w.Write(body)
+}
+
+// dataAppHome is the address of a data app: it has no pages of its own.
+func (p *Platform) dataAppHome(ctx context.Context, st *stage) result {
+	name, _ := p.brandOf(ctx, st, "en")
+	if name == "" {
+		name = st.app
+	}
+	body := sysPage(sysPageData{Title: name, Heading: name,
+		Body: "<p>This business keeps its data on Renoxium and answers its customers on WhatsApp. It has no web pages here.</p>"})
+	return result{status: http.StatusOK, contentType: "text/html; charset=utf-8", body: body}
 }

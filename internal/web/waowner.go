@@ -45,6 +45,7 @@ func (s *Site) registerOwnerWhatsApp() {
 	s.mux.HandleFunc("POST /account/whatsapp/agent/enabled", s.ownerWhatsAppEnabled)
 	s.mux.HandleFunc("POST /account/whatsapp/agent/store", s.ownerWhatsAppStore)
 	s.mux.HandleFunc("POST /account/whatsapp/agent/actions", s.ownerWhatsAppStoreActions)
+	s.mux.HandleFunc("POST /account/whatsapp/agent/datastore", s.ownerWhatsAppDataStore)
 	s.mux.HandleFunc("GET /account/whatsapp/connect", s.ownerWhatsAppConnectPage)
 	s.mux.HandleFunc("POST /account/whatsapp/connect", s.ownerWhatsAppConnect)
 	s.mux.HandleFunc("POST /account/whatsapp/disconnect", s.ownerWhatsAppDisconnect)
@@ -600,7 +601,8 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <label for="store{{$acc.ID}}">Store for live answers</label><select id="store{{$acc.ID}}" name="app"><option value="">None: answer from the knowledge only</option>{{range $.LiveApps}}<option value="{{.}}"{{if eq . (index $.Stores $acc.ID).App}} selected{{end}}>{{.}}</option>{{end}}</select><button class="secondary">Save</button></form>
 {{if .App}}{{if .Tools}}<form method="post" action="/account/whatsapp/agent/actions"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{$acc.ID}}"><ul class="tools">
 {{range .Tools}}<li>{{if .ReadOnly}}<strong>{{.Name}}</strong> <span class="pill">reads only</span> <span class="muted">the agent uses it to answer.</span>{{else}}<label><input type="checkbox" name="action" value="{{.Name}}"{{if .Allowed}} checked{{end}}> <strong>{{.Name}}</strong> <span class="pill">changes the store</span> <span class="muted">let the agent use it; the customer must reply YES first.</span></label>{{end}}<div class="muted">{{.Description}}</div></li>{{end}}</ul>
-<button class="secondary">Save allowed actions</button></form>{{else}}<p class="muted">{{.App}} has no tools for assistants, so the agent answers from the knowledge only.</p>{{end}}{{end}}</div>{{end}}
+<button class="secondary">Save allowed actions</button></form>{{else}}<p class="muted">{{.App}} has no tools for assistants, so the agent answers from the knowledge only.</p>{{end}}{{else}}
+<form method="post" action="/account/whatsapp/agent/datastore" class="row"><input type="hidden" name="csrf" value="{{$.CSRF}}"><p class="muted">No website? Make a data store for the agent: your services, customers and bookings, kept in an admin panel. The agent then answers from it and takes bookings. Publish it, then choose it above.</p><button class="secondary">Make a data store</button></form>{{end}}</div>{{end}}
 {{if $.SignupOn}}{{if not (index $.Own .ID)}}<details class="disc"><summary>Disconnect this number</summary><form method="post" action="/account/whatsapp/disconnect"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{.ID}}">
 <label><input type="checkbox" name="confirm" value="1" required> Disconnect {{with .DisplayNumber}}{{.}}{{else}}this number{{end}} from Renoxium. The agent stops answering on it; your conversations stay here.{{if .Coexistence}} The WhatsApp Business app keeps working.{{end}}</label><button class="danger">Disconnect</button></form></details>{{end}}{{end}}
 {{else}}<p class="muted">No number is connected.</p>{{end}}{{if .SignupOn}}<p><a href="/account/whatsapp/connect">Connect {{if .Accounts}}another{{else}}a{{end}} number</a></p>{{end}}</section>
