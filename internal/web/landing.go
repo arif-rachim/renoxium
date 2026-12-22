@@ -101,6 +101,11 @@ func (s *Site) registerLanding() {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		landingPages.ExecuteTemplate(w, "support", map[string]any{"Legal": s.legalOrDefaults(), "Base": s.base, "MCP": s.base + "/mcp", "Abuse": s.AbuseEmail})
 	})
+	// /contact is the address people guess (and old links and monitors
+	// still use); the contact page itself lives at /support.
+	s.mux.HandleFunc("GET /contact", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/support", http.StatusMovedPermanently)
+	})
 	s.mux.HandleFunc("GET /.well-known/openai-apps-challenge", func(w http.ResponseWriter, r *http.Request) {
 		if s.OpenAIAppsChallenge == "" {
 			http.NotFound(w, r)
