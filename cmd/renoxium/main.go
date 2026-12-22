@@ -260,6 +260,9 @@ func main() {
 	}
 	defer acc.Close()
 	cfg.OwnerPlan = acc.OwnerPlan
+	// The WhatsApp agent's plans limit its replies once all three prices are set.
+	cfg.AgentBilling = cfg.Stripe != nil && os.Getenv("STRIPE_PRICE_AGENT_STARTER") != "" && os.Getenv("STRIPE_PRICE_AGENT_GROWTH") != "" &&
+		os.Getenv("STRIPE_PRICE_AGENT_PRO") != ""
 	cfg.WorkSeats = cfg.Stripe != nil && os.Getenv("STRIPE_PRICE_WORK_SEAT") != "" // extra staff of work apps can be paid for
 	cfg.OwnerEmail = func(id string) (string, bool) {
 		u, err := acc.User(id)
@@ -333,10 +336,12 @@ func main() {
 	}
 	site.Billing = web.Billing{Stripe: cfg.Stripe,
 		WebhookSecret: os.Getenv("STRIPE_BILLING_WEBHOOK_SECRET"), PriceWorkApp: os.Getenv("STRIPE_PRICE_WORK_APP"),
-		PriceWorkSeat: os.Getenv("STRIPE_PRICE_WORK_SEAT")}
+		PriceWorkSeat: os.Getenv("STRIPE_PRICE_WORK_SEAT"),
+		AgentPrices: map[string]string{"starter": os.Getenv("STRIPE_PRICE_AGENT_STARTER"), "growth": os.Getenv("STRIPE_PRICE_AGENT_GROWTH"),
+			"pro": os.Getenv("STRIPE_PRICE_AGENT_PRO")}}
 	if cfg.Stripe != nil {
 		slog.Info("Renoxium billing", "work_app_price_set", site.Billing.PriceWorkApp != "", "work_seat_price_set", site.Billing.PriceWorkSeat != "",
-			"billing_webhook_secret_set", site.Billing.WebhookSecret != "")
+			"billing_webhook_secret_set", site.Billing.WebhookSecret != "", "agent_plan_prices_set", cfg.AgentBilling)
 	}
 	site.AbuseEmail = *abuseEmail
 	site.OpenAIAppsChallenge = strings.TrimSpace(os.Getenv("OPENAI_APPS_CHALLENGE"))

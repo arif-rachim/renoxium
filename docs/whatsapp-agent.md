@@ -13,6 +13,15 @@ sends the rules, the knowledge (at most 30,000 characters) and the last 20 messa
 Set `WA_AGENT_MODEL=claude-opus-5-5` for harder questions at a higher price. Tokens of every reply are in
 `wa_agent_runs`.
 
+## Plans and billing
+
+Merchants pay per account: Starter AED 249 (1,000 replies a month), Growth AED 549 (5,000), Pro AED 1,299 (20,000).
+Switching the agent on starts a 14-day trial of 200 replies. A reply is counted when the agent sends one (outcomes
+reply, handover, fallback, step_limit); when the month's replies run out the agent stops and chats wait in the inbox.
+Plans are limited only when `STRIPE_SECRET_KEY` and all of `STRIPE_PRICE_AGENT_STARTER`, `STRIPE_PRICE_AGENT_GROWTH`
+and `STRIPE_PRICE_AGENT_PRO` (monthly AED prices in Stripe) are set; the public pages show the prices only once
+Embedded Signup is on too (`WHATSAPP_ES_CONFIG_ID`). Tenant zero and accounts on a granted plan are not limited.
+
 ## How a message is answered
 
 1. Meta posts the message to `/whatsapp/webhook`. A number with a `wa_accounts` row belongs to a tenant (a Renoxium

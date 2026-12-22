@@ -39,7 +39,7 @@ func TestAnthropicComplete(t *testing.T) {
 	if got["model"] != "claude-haiku-5-5" || got["max_tokens"] != float64(1024) {
 		t.Fatalf("model/max_tokens: %v %v", got["model"], got["max_tokens"])
 	}
-	if sys, _ := json.Marshal(got["system"]); string(sys) != `[{"text":"You answer for a shop.","type":"text"}]` {
+	if sys, _ := json.Marshal(got["system"]); string(sys) != `[{"cache_control":{"type":"ephemeral"},"text":"You answer for a shop.","type":"text"}]` {
 		t.Fatalf("system: %s", sys)
 	}
 	if tc, _ := got["tool_choice"].(map[string]any); tc["type"] != "auto" {

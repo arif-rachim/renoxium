@@ -133,7 +133,9 @@ func (s *Site) landingData(ar bool) map[string]any {
 	}
 	return map[string]any{"MCP": s.base + "/mcp", "Fee": fee, "FeeOn10k": 10000 * fee / 100, "FeeOn1k": 1000 * fee / 100, "WorkPrice": platform.WorkAppPriceAED, "WorkUsers": platform.WorkAppUsers, "SeatPrice": platform.WorkSeatPriceAED, "ShopStaff": platform.ShopStaff, "ProFrom": thousands(pro * 100 / fee),
 		"Legal": s.legalOrDefaults(), "Paths": s.sitePaths(cards, ar), "Trades": s.siteTrades(cards, ar),
-		"Calendar": calendar, "HeroShot": hero, "Base": s.base, "Rec": howRecordings}
+		"Calendar": calendar, "HeroShot": hero, "Base": s.base, "Rec": howRecordings,
+		"AgentOn": s.waSignupOn() && s.Billing.agentReady(), "AgentPlans": agentPlanCards(""), "AgentFrom": platform.AgentPlans[0].PriceAED,
+		"AgentTrialDays": platform.AgentTrialDays, "AgentSetup": platform.AgentSetupPriceAED}
 }
 
 // howRecordings are the screen recordings in "How it works": real course
@@ -337,7 +339,7 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <p class="more" data-r><a class="btn line" href="/pricing">See full pricing</a></p></div></section>
 
 <section class="block wa-agent" id="whatsapp-agent" aria-labelledby="wa-h"><div class="wrap split">
-<div data-r><p class="soon">Coming soon</p><h2 id="wa-h">An AI agent on your own WhatsApp number</h2><p class="sub">Customers ask on WhatsApp. The agent answers from your website's prices and free times, and takes the order or booking. It is not available yet: here is how it will work.</p>
+<div data-r><p class="soon">{{if .AgentOn}}From AED {{.AgentFrom}} a month · {{.AgentTrialDays}} days free{{else}}Coming soon{{end}}</p><h2 id="wa-h">An AI agent on your own WhatsApp number</h2><p class="sub">Customers ask on WhatsApp. The agent answers from your website's prices and free times, and takes the order or booking. {{if .AgentOn}}<a href="/pricing#agent">See the plans</a>{{else}}It is not available yet: here is how it will work.{{end}}</p>
 <ol class="steps" data-w>
 <li><div><h3>Connect your WhatsApp Business number</h3><p>From your Renoxium account, on Meta's own sign-up screen. The number and its chats stay yours.</p></div></li>
 <li><div><h3>The agent answers your customers</h3><p>Prices, opening hours, free times and orders, in English or Arabic, using only what is on your site.</p></div></li>
@@ -497,6 +499,7 @@ background:radial-gradient(closest-side,color-mix(in srgb,var(--gold) 15%,transp
 .prices{display:grid;gap:16px;margin-top:40px}@media(min-width:900px){.prices{grid-template-columns:repeat(3,1fr);gap:24px}}
 .plan{padding:28px;border:2px solid transparent;border-radius:12px;display:flex;flex-direction:column}
 .plan.pick{border-color:var(--gold);background:var(--paper)}
+.plan .pop{display:inline-block;font-size:12px;font-weight:600;line-height:1;padding:6px 10px;border-radius:99px;background:var(--ink);color:#fff;vertical-align:middle;margin-inline-start:6px;letter-spacing:0}
 @media(max-width:899px){.plan{border-color:var(--line)}.plan.pick{border-color:var(--gold)}}
 .plan h3{font-size:22px}.plan .for{color:var(--slate);font-size:16px;margin:4px 0 0}
 .amount{font-size:40px;font-weight:600;letter-spacing:-.02em;margin:20px 0 0;line-height:1.1}.amount span{font-size:16px;font-weight:400;color:var(--slate);letter-spacing:0}
@@ -581,7 +584,7 @@ if(first)t.classList.add("now");else t.style.setProperty("--i",Math.min(n++,5));
 <div class="chans">
 <article class="chan" data-r><h3>Your website</h3><dl><div><dt>Today</dt><dd>Customers order, book and pay.</dd></div></dl></article>
 <article class="chan" data-r><h3>Customers' AI assistants</h3><dl><div><dt>Today</dt><dd>They find your prices and free times.</dd></div><div class="next"><dt>Coming next</dt><dd>Booking inside the chat.</dd></div></dl></article>
-<article class="chan" data-r><h3>WhatsApp</h3><dl><div><dt>Today</dt><dd>Sign-in codes and order alerts.</dd></div><div class="next"><dt>Coming next</dt><dd>An AI agent that answers and takes orders on your own number. <a href="/#whatsapp-agent">How it will work</a></dd></div></dl></article>
+<article class="chan" data-r><h3>WhatsApp</h3><dl><div><dt>Today</dt><dd>Sign-in codes and order alerts.</dd></div><div class="next"><dt>{{if .AgentOn}}Now{{else}}Coming next{{end}}</dt><dd>An AI agent that answers and takes orders on your own number. {{if .AgentOn}}<a href="/pricing#agent">From AED {{.AgentFrom}} a month</a>{{else}}<a href="/#whatsapp-agent">How it will work</a>{{end}}</dd></div></dl></article>
 </div>
 <div class="join" data-w aria-hidden="true"><i></i><i></i><i></i><b></b><u></u></div>
 <div class="panel-head" data-r><h3 id="panel-h">Every order and booking in one panel</h3>
@@ -642,6 +645,13 @@ if(first)t.classList.add("now");else t.style.setProperty("--i",Math.min(n++,5));
 </div>
 <p class="note" id="app-limit"><strong>Up to 3 apps on a free account; save a card for up to 50. Saving a card charges nothing.</strong></p>
 <p class="note">Stripe charges its own small fee on card payments. Claude's free plan is enough.</p></div></section>
+
+<section class="block" id="agent" aria-labelledby="agent-h"><div class="wrap">
+<div data-r>{{if not .AgentOn}}<p class="soon">Coming soon</p>{{end}}<h2 id="agent-h">WhatsApp AI agent</h2><p class="sub">It answers your customers on your own WhatsApp number, from your live site, and takes the order or booking. One monthly price with the AI included: no seats, no AI credits.{{if .AgentOn}} {{.AgentTrialDays}} days free.{{end}}</p></div>
+<div class="prices" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))">
+{{range .AgentPlans}}<div class="plan{{if .Popular}} pick{{end}}" data-r><h3>{{.Name}}{{if .Popular}} <span class="pop">Most popular</span>{{end}}</h3><p class="for">{{.Who}}</p><p class="amount">AED {{.PriceText}} <span>a month</span></p><ul><li><strong>{{.RepliesText}} replies a month</strong></li>{{range .Features}}<li>{{.}}</li>{{end}}</ul>{{if $.AgentOn}}<a class="btn{{if not .Popular}} line{{end}}" href="/account/whatsapp/agent">Start {{$.AgentTrialDays}} days free</a>{{end}}</div>
+{{end}}</div>
+<p class="note">Meta bills its WhatsApp message fees to you directly, at cost; your first 1,000 replies each month are free from Meta. When a month's replies run out, the agent pauses and new chats wait in your inbox. We can set it up for you for AED {{.AgentSetup}} once: <a href="/support">write to us</a>.</p></div></section>
 
 <section class="block" aria-labelledby="faq-h"><div class="wrap"><h2 id="faq-h" data-r>Questions owners ask</h2><div class="faq" data-r>
 <details><summary>Do I need to know anything technical?</summary><p>No. You describe your business in your own words, in English or Arabic. The assistant does the building and testing, and you check a private copy of your site before it goes live.</p></details>
@@ -761,7 +771,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <p class="more" data-r><a class="btn line" href="/ar/pricing">شاهد كل الأسعار</a></p></div></section>
 
 <section class="block wa-agent" id="whatsapp-agent" aria-labelledby="wa-h"><div class="wrap split">
-<div data-r><p class="soon">قريباً</p><h2 id="wa-h">وكيل ذكاء اصطناعي على رقم واتساب الخاص بك</h2><p class="sub">يسأل عملاؤك على واتساب، فيجيبهم الوكيل من أسعار موقعك ومواعيده المتاحة، ويستلم الطلب أو الحجز. الميزة غير متاحة بعد، وهذه طريقة عملها.</p>
+<div data-r><p class="soon">{{if .AgentOn}}من {{.AgentFrom}} درهماً شهرياً · {{.AgentTrialDays}} يوماً مجاناً{{else}}قريباً{{end}}</p><h2 id="wa-h">وكيل ذكاء اصطناعي على رقم واتساب الخاص بك</h2><p class="sub">يسأل عملاؤك على واتساب، فيجيبهم الوكيل من أسعار موقعك ومواعيده المتاحة، ويستلم الطلب أو الحجز. {{if .AgentOn}}<a href="/ar/pricing#agent">اطّلع على الخطط</a>{{else}}الميزة غير متاحة بعد، وهذه طريقة عملها.{{end}}</p>
 <ol class="steps" data-w>
 <li><div><h3>اربط رقم WhatsApp Business الخاص بك</h3><p>من حسابك في Renoxium، عبر شاشة التسجيل الخاصة بـ Meta. يبقى الرقم ومحادثاته ملكك.</p></div></li>
 <li><div><h3>الوكيل يجيب عملاءك</h3><p>الأسعار وساعات العمل والمواعيد المتاحة والطلبات، بالعربية أو الإنجليزية، اعتماداً فقط على ما في موقعك.</p></div></li>
@@ -817,7 +827,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <div class="chans">
 <article class="chan" data-r><h3>موقعك</h3><dl><div><dt>اليوم</dt><dd>يطلب العملاء ويحجزون ويدفعون.</dd></div></dl></article>
 <article class="chan" data-r><h3>مساعدو الذكاء الاصطناعي لدى العملاء</h3><dl><div><dt>اليوم</dt><dd>يعرفون أسعارك وأوقاتك المتاحة.</dd></div><div class="next"><dt>قريباً</dt><dd>الحجز داخل المحادثة.</dd></div></dl></article>
-<article class="chan" data-r><h3>واتساب</h3><dl><div><dt>اليوم</dt><dd>رموز الدخول وتنبيهات الطلبات.</dd></div><div class="next"><dt>قريباً</dt><dd>وكيل ذكاء اصطناعي يجيب ويستلم الطلبات على رقمك. <a href="/ar#whatsapp-agent">كيف سيعمل</a></dd></div></dl></article>
+<article class="chan" data-r><h3>واتساب</h3><dl><div><dt>اليوم</dt><dd>رموز الدخول وتنبيهات الطلبات.</dd></div><div class="next"><dt>{{if .AgentOn}}الآن{{else}}قريباً{{end}}</dt><dd>وكيل ذكاء اصطناعي يجيب ويستلم الطلبات على رقمك. {{if .AgentOn}}<a href="/ar/pricing#agent">من {{.AgentFrom}} درهماً شهرياً</a>{{else}}<a href="/ar#whatsapp-agent">كيف سيعمل</a>{{end}}</dd></div></dl></article>
 </div>
 <div class="join" data-w aria-hidden="true"><i></i><i></i><i></i><b></b><u></u></div>
 <div class="panel-head" data-r><h3 id="panel-h">كل طلب وحجز في لوحة واحدة</h3>
@@ -876,6 +886,15 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 </div>
 <p class="note" id="app-limit"><strong>حتى 3 تطبيقات في الحساب المجاني؛ احفظ بطاقة لتصل إلى 50. حفظ البطاقة لا يكلّفك شيئاً.</strong></p>
 <p class="note">تأخذ Stripe رسماً صغيراً على مدفوعات البطاقة. الخطة المجانية في Claude تكفي.</p></div></section>
+
+<section class="block" id="agent" aria-labelledby="agent-h"><div class="wrap">
+<div data-r>{{if not .AgentOn}}<p class="soon">قريباً</p>{{end}}<h2 id="agent-h">وكيل واتساب بالذكاء الاصطناعي</h2><p class="sub">يجيب عملاءك على رقم واتساب الخاص بك من موقعك المنشور، ويستلم الطلب أو الحجز. سعر شهري واحد يشمل الذكاء الاصطناعي: بلا مقاعد وبلا أرصدة.{{if .AgentOn}} {{.AgentTrialDays}} يوماً مجاناً.{{end}}</p></div>
+<div class="prices" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))">
+{{with index .AgentPlans 0}}<div class="plan" data-r><h3 dir="ltr">{{.Name}}</h3><p class="for">نشاط صغير يردّ على واتساب بنفسه اليوم</p><p class="amount">{{.PriceText}} درهماً <span>شهرياً</span></p><ul><li><strong>{{.RepliesText}} رد شهرياً</strong></li><li>يجيب من متجرك أو موقع حجوزاتك المنشور</li><li>تستلم أي محادثة بنفسك</li><li>ضمن 1,000 رد مجاني شهرياً من Meta</li></ul>{{if $.AgentOn}}<a class="btn line" href="/account/whatsapp/agent">ابدأ {{$.AgentTrialDays}} يوماً مجاناً</a>{{end}}</div>{{end}}
+{{with index .AgentPlans 1}}<div class="plan pick" data-r><h3><span dir="ltr">{{.Name}}</span> <span class="pop">الأكثر اختياراً</span></h3><p class="for">متجر أو صالون أو عيادة مزدحمة</p><p class="amount">{{.PriceText}} درهماً <span>شهرياً</span></p><ul><li><strong>{{.RepliesText}} رد شهرياً</strong></li><li>كل ما في Starter</li><li>يستلم الطلبات والحجوزات بعد تأكيد العميل بكلمة YES</li><li>أسئلة حالة الطلب والمخزون</li></ul>{{if $.AgentOn}}<a class="btn" href="/account/whatsapp/agent">ابدأ {{$.AgentTrialDays}} يوماً مجاناً</a>{{end}}</div>{{end}}
+{{with index .AgentPlans 2}}<div class="plan" data-r><h3 dir="ltr">{{.Name}}</h3><p class="for">عدة فروع أو محادثات كثيرة</p><p class="amount">{{.PriceText}} درهماً <span>شهرياً</span></p><ul><li><strong>{{.RepliesText}} رد شهرياً</strong></li><li>كل ما في Growth</li><li>دعم بأولوية</li><li>نموذج أقوى عند الطلب</li></ul>{{if $.AgentOn}}<a class="btn line" href="/account/whatsapp/agent">ابدأ {{$.AgentTrialDays}} يوماً مجاناً</a>{{end}}</div>{{end}}
+</div>
+<p class="note">تحتسب Meta رسوم رسائل واتساب عليك مباشرة وبسعر التكلفة، وأول 1,000 رد شهرياً مجاني من Meta. عندما تنفد ردود الشهر يتوقف الوكيل وتنتظرك المحادثات الجديدة في صندوقك. يمكننا إعداده لك مقابل {{.AgentSetup}} درهماً مرة واحدة: <a href="/support">راسلنا</a>.</p></div></section>
 
 <section class="block" aria-labelledby="faq-h"><div class="wrap"><h2 id="faq-h" data-r>أسئلة يطرحها أصحاب الأنشطة</h2><div class="faq" data-r>
 <details><summary>هل أحتاج إلى معرفة تقنية؟</summary><p>لا. تصف نشاطك بكلماتك، بالعربية أو الإنجليزية. يتولى المساعد البناء والاختبار، وتراجع نسخة خاصة من موقعك قبل إطلاقه.</p></details>

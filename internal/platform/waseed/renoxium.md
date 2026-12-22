@@ -18,6 +18,7 @@ Small businesses that sell products, time or services: home bakers and online sh
 - A free simple site lives at yourname.renoxium.app. Shops and work apps can use the owner's own domain, for example www.yourshop.ae.
 - Stripe charges its own small fee on card payments. There are no credits: building and changing apps is not charged per request.
 - Work app subscriptions are billed monthly in advance and can be cancelled at any time; prices may change with 30 days' notice.
+- WhatsApp AI agent on the business's own WhatsApp number (it answers customers from the live site and takes orders or bookings): Starter AED 249 a month for 1,000 replies, Growth AED 549 for 5,000, Pro AED 1,299 for 20,000; a 14-day free trial (up to 200 replies); cancel any time. Meta bills its WhatsApp message fees to the business directly, and the first 1,000 replies a month are free from Meta. Details: https://renoxium.com/pricing#agent. Businesses connect their number from their Renoxium account once that option shows there; if they cannot see it yet, it is coming soon.
 
 ## How to connect ChatGPT or Claude
 - ChatGPT: Renoxium is listed in ChatGPT's plugin directory. Open Plugins in ChatGPT, search for Renoxium, choose Connect, sign in to Renoxium and choose Allow. Then ask, for example, "Build me an online store for my products."
