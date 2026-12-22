@@ -125,6 +125,10 @@ type Config struct {
 	// Agent answers customers on WhatsApp numbers connected to the agent.
 	// Nil: the agent stays silent (messages are still stored).
 	Agent llm.Model
+	// AgentBilling turns on the agent's plans (waplan.go): each account's
+	// replies are limited by its trial or plan. False (no Stripe prices for
+	// the plans): the agent is not limited by plan.
+	AgentBilling bool
 	// AgentDailyCap caps one tenant's agent replies a day (Dubai time);
 	// zero means DefaultAgentDailyCap.
 	AgentDailyCap int
@@ -523,7 +527,7 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		db.Close()
 		return nil, err
 	}
-	for _, ensure := range []func() error{pl.ensureWhatsAppAccounts, pl.ensureWhatsAppConversations, pl.ensureWhatsAppJobs, pl.ensureWhatsAppAgentTables, pl.ensureWhatsAppStore, pl.ensureContactNotes} {
+	for _, ensure := range []func() error{pl.ensureWhatsAppAccounts, pl.ensureWhatsAppConversations, pl.ensureWhatsAppJobs, pl.ensureWhatsAppAgentTables, pl.ensureWhatsAppStore, pl.ensureContactNotes, pl.ensureAgentPlanTable} {
 		if err := ensure(); err != nil {
 			db.Close()
 			return nil, err

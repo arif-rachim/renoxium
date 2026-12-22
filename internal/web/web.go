@@ -161,6 +161,7 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 	s.registerEmailFlows()
 	s.registerPayments()
 	s.registerBilling()
+	s.registerAgentPlan()
 	s.registerAcademy()
 	s.registerAccount()
 	s.registerOperator()
@@ -968,6 +969,7 @@ td{text-align:start;padding:10px;border-bottom:1px solid var(--line);white-space
 .tile .big{font-size:22px;font-weight:600;margin:2px 0;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 form.inline{display:flex;gap:6px;align-items:center}form.inline button{margin:0;padding:6px 10px}form.inline select,form.inline input{width:auto;padding:6px 8px}
 .report{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.report.done{opacity:.6}
+fieldset.plain{border:0;padding:0;margin:14px 0 0;min-width:0}fieldset.plain legend{font-size:14px;font-weight:500;padding:0;margin:0 0 4px}fieldset.plain label{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-weight:400}fieldset.plain input{width:auto;flex:none;margin:3px 0 0}
 ul.plain{list-style:none;padding:0}ul.plain li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .thumb{display:block;max-width:160px;max-height:160px;border-radius:8px;border:1px solid var(--line);margin:4px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -1062,11 +1064,11 @@ body.app .sidenav{position:static;height:100%;max-height:none;overflow:auto;scro
 .appmain{display:flex;flex-direction:column;height:100%;padding:20px 0;overflow:auto;scrollbar-width:thin}
 .appmain>*{flex:none}.appmain>.fill{flex:1 1 0;min-height:0;margin-bottom:0}
 .appmain>:last-child:not(.fill):not(.pager):not(script):not(style):not(.pagehead):not(.tabs){flex:1 0 auto;margin-bottom:0}
-.appmain>.bento.bill,.appmain>.settings-grid.bento{flex:none}.bento.bill{grid-template-rows:auto auto;align-content:start}.bill .tiers{flex:none;overflow:visible}@media(min-width:1200px){.bill .tiers{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.appmain>.bento.bill,.appmain>.settings-grid.bento{flex:none}.bento.bill{grid-template-rows:none;grid-auto-rows:auto;align-content:start}.bill details.usage>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}.bill details.usage>summary::-webkit-details-marker{display:none}.bill .compare>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.bill .tiers{flex:none;overflow:visible}@media(min-width:1200px){.bill .tiers{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .settings-grid.bento{align-content:start;align-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto}
 .settings-grid.bento>:nth-child(1){grid-area:1/1}.settings-grid.bento>:nth-child(3){grid-area:2/1}.settings-grid.bento>:nth-child(2){grid-area:1/2}.settings-grid.bento>:nth-child(4){grid-area:2/2}.settings-grid.bento>:nth-child(5){grid-area:1/3/3/4}
 .settings-grid .panel,.bill .panel{font-size:15.5px}.settings-grid .panel h2,.bill .panel h2{font-size:19px}.settings-grid .muted,.bill .muted,.settings-grid .kv,.bill table{font-size:15px}.settings-grid .fine,.bill .fine{font-size:14px}.settings-grid label,.bill .meter{font-size:15px}.bill .tier ul{font-size:14.5px}.bill .tier .tag{font-size:14.5px}.bill .tier .price{font-size:22px;line-height:1.25}.bill .tier{padding:16px}
-.connect.fill{column-count:3;column-gap:36px;font-size:15px}.connect.fill h2{break-after:avoid;margin-top:18px}.connect.fill p,.connect.fill ul,.connect.fill ol{break-inside:avoid}.formcard,.settings{max-width:none}
+.connect.fill{font-size:15px}.formcard,.settings{max-width:none}
 .bcell{overflow:auto;scrollbar-width:thin}
 .bento{display:grid;gap:14px;grid-auto-rows:minmax(0,1fr)}.ovw{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.ovw .tables{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}@media(max-width:999px){.ovw{grid-template-columns:1fr}.ovw>*{grid-area:auto!important}}.bento>*{min-height:0;min-width:0;margin:0!important}
 .col{display:flex;flex-direction:column}.col>*{flex:none}.col>.grow{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}
@@ -1144,7 +1146,7 @@ body.menu-open .sidenav .signout button{width:100%;margin-top:24px;padding:12px}
 .say{background:var(--accent-soft);border-radius:12px;padding:10px 14px;font-size:15px;margin:8px 0 0}
 .steps{list-style:none;counter-reset:s;padding:0;margin:0 0 12px;display:grid;gap:12px;font-size:14.5px}.steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start}
 .steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
-.copy{display:flex;gap:6px;margin-top:8px}.copy input{flex:1;min-width:0;font-size:13px;font-family:ui-monospace,monospace;padding:8px 10px;margin:0}.copy button{flex:none;white-space:nowrap;margin:0;padding:8px 12px;font-size:13px}
+.copy{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.copy input{flex:1 1 220px;min-width:0;font-size:13px;font-family:ui-monospace,monospace;padding:8px 10px;margin:0}.copy button{flex:none;white-space:nowrap;margin:0;padding:8px 12px;font-size:13px}
 .side{display:grid;gap:16px}.side .panel+.panel{margin-top:0}
 .dashk .kpi.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.dashk .kpi.bad .v{color:var(--bad)}.dashk .kpi.warn .v{color:var(--sun)}
 .dashk .flag{margin-top:8px;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--sun-soft);color:var(--fg)}
@@ -1510,7 +1512,12 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{define "billing"}}{{template "owntop" .}}{{template "owncss"}}
 <div class="pagehead"><div><h1>Plan and billing</h1><p class="sub">How your apps are paid for, what you have used this month, and payments.</p></div></div>
 {{with .Notice}}<p class="flash" role="status">{{.}}</p>{{end}}
-<div class="bento fill bill"><div class="grid2"><section class="panel"><div class="hero"><div><p class="muted" style="margin:0">Your account: <strong>{{if .Granted}}Member by agreement{{else if .Member}}Member{{else}}Free{{end}}</strong></p>
+<div class="bento fill bill">{{if .AgentOK}}<section class="panel col" id="agent-plan"><div class="ph"><h2>WhatsApp agent</h2>{{if or (eq .Agent.Kind "paid") (eq .Agent.Kind "included")}}<span class="pill live">{{if eq .Agent.Kind "included"}}included{{else if eq .Agent.Status "past_due"}}payment due{{else}}active{{end}}</span>{{else if eq .Agent.Kind "trial"}}<span class="pill plain">trial</span>{{end}}</div>
+<p class="name" style="margin:0">{{.Agent.Name}}{{if .Agent.Price}} <span class="per">AED {{.Agent.Price}} a month</span>{{end}}</p>
+{{if .Agent.Quota}}<div class="meters"><div class="meter{{if .Agent.Warn}} warn{{end}}"><div class="top"><span>Replies {{if eq .Agent.Kind "trial"}}in the trial{{else}}this month{{end}}</span><span><b>{{.Agent.Used}}</b> of {{.Agent.Quota}}</span></div><div class="tr" role="progressbar" aria-label="Agent replies" aria-valuenow="{{.Agent.Pct}}" aria-valuemin="0" aria-valuemax="100"><i style="width:{{.Agent.Pct}}%"></i></div></div></div>
+<p class="muted" style="margin:6px 0 0">{{if .Agent.Exhausted}}Used up: the agent is paused until {{.Agent.Resets}}.{{else if eq .Agent.Kind "trial"}}The trial ends on {{.Agent.Resets}}.{{else}}Resets on {{.Agent.Resets}}.{{end}}</p>{{else if eq .Agent.Kind "none"}}<p class="muted">Switching the agent on starts a 14-day free trial.</p>{{else if eq .Agent.Kind "ended"}}<p class="muted">The trial or plan has ended: the agent does not answer until you choose a plan.</p>{{end}}
+<div class="acts" style="margin-top:10px"><a class="button" href="/account/whatsapp/agent#plan">{{if eq .Agent.Kind "paid"}}Change plan{{else}}Choose a plan{{end}}</a></div></section>{{end}}
+<div class="grid2"><section class="panel"><div class="hero"><div><p class="muted" style="margin:0">Your account: <strong>{{if .Granted}}Member by agreement{{else if .Member}}Member{{else}}Free{{end}}</strong></p>
 <p class="name">{{if .Member}}Up to {{.MaxApps}} apps{{else}}Up to {{.FreeApps}} apps{{end}} <span class="per">{{.AppCount}} used</span></p>
 {{if .Granted}}<p><span class="pill plain">granted</span> <span class="muted">Given by Renoxium: your apps pay no shop fee and need no work app subscription.</span></p>
 {{else if .HasCard}}<p><span class="pill live">card saved</span> <span class="muted">{{.Card}}</span></p>
@@ -1522,17 +1529,17 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{if .CanManage}}<form method="post" action="/billing/portal"><input type="hidden" name="csrf" value="{{.CSRF}}"><button{{if not .HasCard}} class="secondary"{{end}}>Manage billing</button></form>{{end}}</div>
 {{if .CanManage}}<p class="fine" style="margin-top:8px">Replace or remove your card, manage work app subscriptions and download invoices.</p>{{end}}</div>{{end}}</div></section>
 
-<section class="panel"><div class="ph"><h2>Usage</h2><span class="muted">resets on the 1st of each month</span></div><div class="meters">
+<details class="panel usage"{{if .UsageWarn}} open{{end}}><summary class="ph"><h2>Other usage</h2><span class="muted">{{if .UsageWarn}}nearly used up{{else}}all within limits{{end}}</span></summary><p class="muted" style="margin:8px 0">Resets on the 1st of each month.</p><div class="meters">
 {{range .Meters}}<div class="meter{{if .Warn}} warn{{end}}"><div class="top"><span>{{.Label}}</span><span><b>{{.Used}}{{.Unit}}</b> of {{.Quota}}{{.Unit}}</span></div><div class="tr" role="progressbar" aria-label="{{.Label}}" aria-valuenow="{{.Pct}}" aria-valuemin="0" aria-valuemax="100"><i style="width:{{.Pct}}%"></i></div></div>{{end}}
-</div></section>
+</div></details>
 
 </div><section class="panel col"><div class="ph"><h2>Your apps</h2><span class="muted">Choose each app's plan on its Plan page.</span></div>
 {{if .AppPlans}}<div class="scroll"><table><thead><tr><th>App</th><th>Plan</th><th>Status</th><th></th></tr></thead><tbody>
 {{range .AppPlans}}<tr><td><strong>{{.App}}</strong></td><td>{{.Label}}</td><td>{{if .Ready}}<span class="ok">{{.Status}}</span>{{else}}{{.Status}}{{end}}</td><td><a href="/apps/{{.App}}/plan">Plan</a></td></tr>{{end}}
 </tbody></table></div>{{else}}<p class="muted">No apps yet.</p>{{end}}
-<div class="tiers" style="margin-top:14px;padding-top:12px">{{range .Plans}}<div class="tier">
+<details class="compare" style="margin-top:14px"><summary><strong>Compare app prices</strong></summary><div class="tiers" style="margin-top:10px;padding-top:12px">{{range .Plans}}<div class="tier">
 <h3>{{.Name}}</h3><span class="tag">{{.Tagline}}</span><p class="price">{{.Price}}</p>
-<ul>{{range .Features}}<li>{{.}}</li>{{end}}</ul>{{if eq .ID "enterprise"}}<a class="button secondary" href="/support">Contact Renoxium</a>{{end}}</div>{{end}}</div>
+<ul>{{range .Features}}<li>{{.}}</li>{{end}}</ul>{{if eq .ID "enterprise"}}<a class="button secondary" href="/support">Contact Renoxium</a>{{end}}</div>{{end}}</div></details>
 <p class="fine">Cards are kept by Stripe. Work app subscriptions are paid by card through Stripe; cancel any time.</p></section></div>{{template "appbottom"}}{{end}}
 
 {{define "admin_connections"}}{{template "apptop" .}}
@@ -1874,11 +1881,29 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <div class="tcards" data-scrollpage>` + galleryCardsHTML + `</div>
 {{template "appbottom"}}{{end}}
 
-{{define "connect_body"}}<style>.connect .shot{margin:4px 0 16px;break-inside:avoid}.connect .shot img{display:block;max-width:100%;height:auto;border:1px solid #e3e3e8;border-radius:10px}</style><div class="card connect fill bcell">{{range .Blocks}}{{if eq .Kind "h1"}}<h1>{{.Text}}</h1>
-{{else if eq .Kind "h2"}}<h2>{{.Text}}</h2>{{else if eq .Kind "ul"}}<ul>{{range .Items}}<li>{{.}}</li>{{end}}</ul>
+{{define "connect_body"}}<style>.connect .shot{margin:4px 0 16px}.connect .shot img{display:block;max-width:100%;height:auto;border:1px solid #e3e3e8;border-radius:10px}
+.connect .lead{font-size:17px;color:var(--muted);margin:0 0 18px}.connect .open{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px}.connect .open .button{margin:0}
+.quick{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:18px}@media(min-width:900px){.quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.quick li{display:flex;flex-direction:column;gap:10px}.quick .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--fg);color:var(--card);font-weight:600;font-size:14px;flex:none}
+.quick h3{display:flex;gap:10px;align-items:center;font-size:16px;margin:0}.quick p{margin:0;color:var(--muted);font-size:14px}.quick img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
+.connect .free{border-inline-start:3px solid var(--sun,#d2a955);padding:10px 14px;background:var(--bg);border-radius:8px;font-size:14px;margin:0 0 24px}
+.connect details.more{border-top:1px solid var(--line);padding:12px 0}.connect details.more:last-child{border-bottom:1px solid var(--line)}.connect details.more>summary{cursor:pointer;font-weight:600;font-size:16px}.connect details.more>:not(summary){margin-top:10px}
+.connect details.more li,.connect details.more p{overflow-wrap:anywhere}.cwrap{max-width:1000px}</style>
+<div class="card connect fill bcell"><div class="cwrap"><h1>Connect Renoxium to ChatGPT or Claude</h1>
+<p class="lead">Do it once. Then ask your assistant for a website, and Renoxium builds it.</p>
+<p class="open"><a class="button" href="{{.ChatGPT}}" rel="noopener">Open in ChatGPT</a><a class="button secondary" href="{{.Claude}}" rel="noopener">Open in Claude</a></p>
+<ol class="quick">
+<li><h3><span class="n">1</span>Open Renoxium</h3><p>Use a button above, or search for Renoxium in Plugins.</p><img src="{{.Shots.search}}" alt="ChatGPT Plugins page with Renoxium found by search" loading="lazy" width="330" height="130"></li>
+<li><h3><span class="n">2</span>Press Connect</h3><p>Sign in to Renoxium, or create an account, then choose Allow.</p><img src="{{.Shots.plugin}}" alt="Renoxium's page in ChatGPT: Connect before you connect, then Settings and Try in chat" loading="lazy" width="650" height="380"></li>
+<li><h3><span class="n">3</span>Ask for your site</h3><p>In a new chat, pick Renoxium and say what you sell. For example: "Build me an online store for my products."</p><img src="{{.Shots.chat}}" alt="A new ChatGPT chat with Renoxium picked in the message box" loading="lazy" width="680" height="135"></li>
+</ol>
+<p class="free">Free plans work: ChatGPT's or Claude's. Renoxium has no credits, so changes are never counted.</p>
+<h2>More help</h2>
+{{range .Sections}}<details class="more"><summary>{{.Title}}</summary>{{range .Blocks}}{{if eq .Kind "ul"}}<ul>{{range .Items}}<li>{{.}}</li>{{end}}</ul>
 {{else if eq .Kind "ol"}}<ol{{if gt .Start 1}} start="{{.Start}}"{{end}}>{{range .Items}}<li>{{.}}</li>{{end}}</ol>
-{{else if eq .Kind "img"}}<figure class="shot"><a href="{{.Src}}" target="_blank" rel="noopener"><img src="{{.Src}}" alt="{{.Text}}" loading="lazy"></a></figure>{{else}}<p>{{.Text}}</p>{{end}}{{end}}</div>{{end}}
-{{define "connect"}}{{if .Shell}}{{template "owntop" .}}{{template "owncss"}}<style>.connect>h1:first-child{display:none}@media(min-width:1400px) and (min-height:600px){.connect.fill{font-size:16.5px;line-height:1.7}}@media(min-width:1100px){.connect{column-count:2;column-gap:44px}.connect h2{break-after:avoid;margin-top:20px}.connect p,.connect ul,.connect ol{break-inside:avoid}.connect>:nth-child(2){margin-top:0}}.connect{font-size:15px}</style>
+{{else if eq .Kind "img"}}<figure class="shot"><a href="{{.Src}}" target="_blank" rel="noopener"><img src="{{.Src}}" alt="{{.Text}}" loading="lazy"></a></figure>{{else}}<p>{{.Text}}</p>{{end}}{{end}}</details>
+{{end}}</div></div>{{end}}
+{{define "connect"}}{{if .Shell}}{{template "owntop" .}}{{template "owncss"}}<style>.connect>h1:first-child{display:none}.connect{font-size:15px}</style>
 <div class="pagehead"><div><h1>Connect and help</h1><p class="sub">Add Renoxium to ChatGPT or Claude once, then ask for a new app or a change. No credits: changes are never counted.</p></div><div class="acts"><a class="button secondary" href="/support">Support</a></div></div>{{template "connect_body" .}}{{template "appbottom"}}{{else}}{{template "wide" "Connect"}}{{template "connect_body" .}}{{template "bottom"}}{{end}}{{end}}
 
 {{define "forgot"}}{{template "auth" "Forgot password"}}<form class="card" method="post" action="/forgot"><h1>Forgot your password?</h1>

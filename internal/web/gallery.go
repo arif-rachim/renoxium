@@ -113,7 +113,7 @@ const galleryCardsCSS = `.tcards{display:grid;gap:14px;grid-template-columns:1fr
 .tcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden;scroll-margin-top:16px}
 .tcard:target{border-color:var(--gold)}
 .tcard .pic{display:block;flex:none;aspect-ratio:16/10;background:var(--bg);border-bottom:1px solid var(--line);overflow:hidden}
-.tcard .pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.tcard .pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}.pic picture{display:block;height:100%}@media(max-width:700px){.pic{aspect-ratio:4/3}}
 .tcards[data-scrollpage]{flex:none;grid-auto-rows:auto}.appmain:has(>[data-scrollpage]){zoom:1!important}
 .tcard .tx{padding:12px 14px 14px}
 .tcard h3{font-size:16px;margin:0 0 2px}.tcard .job{font-size:12.5px;color:var(--muted);margin:0 0 6px}
@@ -126,7 +126,7 @@ const galleryCardsCSS = `.tcards{display:grid;gap:14px;grid-template-columns:1fr
 const galleryCopyScript = `<script>document.addEventListener("click",function(e){var b=e.target.closest("[data-prompt]");if(!b)return;var t=b.getAttribute("data-prompt");if(navigator.clipboard)navigator.clipboard.writeText(t);b.textContent="Copied: paste it to your assistant"})</script>`
 
 const galleryCardsHTML = `{{range .Groups}}{{$job := .Job}}{{range .Cards}}<article class="tcard" id="{{.Name}}">
-<a class="pic" href="{{.DemoURL}}/" tabindex="-1">{{if .Wide.File}}<img src="{{.Wide.Src}}" width="{{.Wide.W}}" height="{{.Wide.H}}" alt="{{.Wide.Alt}}" loading="lazy">{{end}}</a>
+<a class="pic" href="{{.DemoURL}}/" tabindex="-1">{{if .Wide.File}}<picture>{{if .Screen.File}}<source media="(max-width: 700px)" srcset="{{.Screen.Src}}" width="{{.Screen.W}}" height="{{.Screen.H}}">{{end}}<img src="{{.Wide.Src}}" width="{{.Wide.W}}" height="{{.Wide.H}}" alt="{{.Wide.Alt}}" loading="lazy"></picture>{{end}}</a>
 <div class="tx"><h3>{{.Title}}</h3><p class="job">{{$job}}</p><p class="sum" title="{{.Summary}}">{{.Summary}}</p>
 <p class="use"><a class="usebtn" href="/templates/{{.Name}}/use">Use this template</a></p>
 <div class="tlinks"><a href="{{.DemoURL}}/">Try the demo</a><a href="{{.AdminURL}}">Admin panel</a><button type="button" data-prompt="{{.Prompt}}">Copy the request</button></div></div></article>{{end}}{{end}}

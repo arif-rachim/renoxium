@@ -101,12 +101,39 @@ func (s *Site) connectPlain() string {
 }
 
 func (s *Site) connectPage(w http.ResponseWriter, r *http.Request) {
-	data := map[string]any{"Blocks": markdownBlocks(s.connectBody())}
+	data := map[string]any{"Sections": connectSections(markdownBlocks(s.connectBody())), "MCP": s.base + "/mcp",
+		"ChatGPT": chatgptPluginURL, "Claude": claudePluginURL, "Shots": map[string]string{"search": staticURL("connect-chatgpt-search.webp"),
+			"plugin": staticURL("connect-chatgpt-plugin.webp"), "chat": staticURL("connect-chatgpt-chat.webp")}}
 	// Signed in, the page sits in the console like the other account pages.
 	if u, ok := s.currentUser(r); ok {
 		data["Shell"] = s.ownerShell(u, "Connect and help", "/connect", s.csrfToken(w, r))
 	}
 	render(w, http.StatusOK, "connect", data)
+}
+
+// connectSection is one part of the connect text, folded on the page under
+// its heading. The first one holds what comes before the first heading:
+// the technical summary and the note for AI assistants.
+type connectSection struct {
+	Title  string
+	Blocks []block
+}
+
+// connectSections splits the connect text at its second-level headings. The
+// page starts with its own short quick start, so the text's title and first
+// paragraph are left out; everything else stays on the page, folded.
+func connectSections(blocks []block) []connectSection {
+	out := []connectSection{{Title: "Technical details, for developers and AI assistants"}}
+	for i, b := range blocks {
+		switch {
+		case b.Kind == "h1" || (i == 1 && b.Kind == "p"):
+		case b.Kind == "h2":
+			out = append(out, connectSection{Title: b.Text})
+		default:
+			out[len(out)-1].Blocks = append(out[len(out)-1].Blocks, b)
+		}
+	}
+	return out
 }
 
 // block is one rendered piece of the small markdown subset used above.
