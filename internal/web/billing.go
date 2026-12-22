@@ -27,6 +27,23 @@ type Billing struct {
 	// PriceWorkSeat is the Stripe price ID of each staff member of a work app
 	// beyond the included ones (platform.WorkSeatPriceAED a month).
 	PriceWorkSeat string
+	// AgentPrices are the Stripe price IDs of the WhatsApp agent's monthly
+	// plans, by plan ID (platform.AgentPlans).
+	AgentPrices map[string]string
+}
+
+// agentReady reports whether the WhatsApp agent's plans can be sold: every
+// plan has a Stripe price.
+func (b Billing) agentReady() bool {
+	if b.Stripe == nil {
+		return false
+	}
+	for _, pl := range platform.AgentPlans {
+		if b.AgentPrices[pl.ID] == "" {
+			return false
+		}
+	}
+	return true
 }
 
 // ready reports whether owners can save a card and manage billing.
@@ -74,7 +91,12 @@ func (s *Site) billingPage(w http.ResponseWriter, r *http.Request) {
 		newMeter("External API calls this month", int64(fetchUsed), int64(fetchQuota), ""),
 	}
 	now := time.Now()
-	render(w, http.StatusOK, "billing", map[string]any{"User": u, "Billing": b, "Ready": s.Billing.ready(), "CSRF": csrf,
+	usageWarn := false
+	for _, m := range meters {
+		usageWarn = usageWarn || m.Warn
+	}
+	agent, agentOK := s.agentPlan(u.ID)
+	render(w, http.StatusOK, "billing", map[string]any{"Agent": agent, "AgentOK": agentOK, "UsageWarn": usageWarn, "User": u, "Billing": b, "Ready": s.Billing.ready(), "CSRF": csrf,
 		"Fee": platform.ShopFeePercent, "PlanName": planName(b.Plan), "Member": b.Plan == accounts.PlanMember, "Granted": granted,
 		"HasCard": b.HasCard(now), "Card": cardText(b), "CardExpired": !b.CardExpires.IsZero() && !b.HasCard(now),
 		"FreeApps": platform.AppsPerPlan[accounts.PlanFree], "MaxApps": platform.MaxAppsPerOwner, "AppCount": len(apps),
@@ -192,11 +214,12 @@ func (s *Site) syncBilling(ctx context.Context, userID string) error {
 		return err
 	}
 	var errs []error
-	if s.Billing.workReady() {
+	if s.Billing.workReady() || s.Billing.agentReady() {
 		if subs, err := s.Billing.Stripe.Subscriptions(ctx, b.Customer); err != nil {
 			errs = append(errs, err)
 		} else {
 			s.syncWorkApps(userID, subs)
+			s.syncAgentPlan(userID, subs)
 		}
 	}
 	if pms, err := s.Billing.Stripe.CardPaymentMethods(ctx, b.Customer); err != nil {

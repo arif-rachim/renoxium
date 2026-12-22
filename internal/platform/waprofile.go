@@ -40,7 +40,7 @@ type AgentRun struct {
 	OutputTokens   int
 	Tools          string // comma-separated names of the tools called
 	LatencyMS      int64
-	Outcome        string // reply, handover, fallback, step_limit, capped
+	Outcome        string // reply, handover, fallback, step_limit, capped, quota
 	Error          string
 	At             time.Time // zero: now
 }

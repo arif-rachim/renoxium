@@ -28,9 +28,10 @@ var waTenantAllowed = map[string]string{
 	"ensureWhatsAppConversations": "schema",
 	"ensureWhatsAppJobs":          "schema",
 	"ensureWhatsAppAgentTables":   "schema",
+	"ensureAgentPlanTable":        "schema",
 }
 
-var waQuery = regexp.MustCompile(`(?is)^\s*(SELECT|UPDATE|DELETE)\b.*\bwa_(accounts|contacts|conversations|messages|jobs|knowledge|agent_profiles|agent_runs)\b`)
+var waQuery = regexp.MustCompile(`(?is)^\s*(SELECT|UPDATE|DELETE)\b.*\bwa_(accounts|contacts|conversations|messages|jobs|knowledge|agent_profiles|agent_runs|agent_plans)\b`)
 
 // Every SELECT, UPDATE and DELETE on a wa_ table filters by tenant_id,
 // except in the allow-listed functions above.

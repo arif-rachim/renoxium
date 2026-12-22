@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"html/template"
 	"log/slog"
 	"net/http"
@@ -383,6 +384,12 @@ func (s *Site) ownerWhatsAppAgent(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if r.URL.Query().Get("plan") == "done" && s.Billing.agentReady() && s.apiLimiter.allow("stripe:"+u.ID) {
+		// Back from Stripe: read the plan now rather than wait for the webhook.
+		if err := s.syncBilling(r.Context(), u.ID); err != nil {
+			slog.Error("billing sync", "user", u.ID, "err", err)
+		}
+	}
 	s.renderAgentPage(w, r, u, map[string]any{"Flash": r.URL.Query().Get("flash")})
 }
 
@@ -432,9 +439,23 @@ func (s *Site) renderAgentPage(w http.ResponseWriter, r *http.Request, u account
 			}
 		}
 	}
+	steps := agentSteps{Number: len(accs) > 0, Profile: profile.BusinessName != "", Knowledge: len(rows) > 0}
+	for _, a := range accs {
+		steps.On = steps.On || a.AgentEnabled
+		steps.Store = steps.Store || stores[a.ID].App != ""
+	}
+	plan, planOK := s.agentPlan(u.ID)
 	data := map[string]any{"Profile": profile, "Knowledge": rows, "Used": thousands(used), "Max": thousands(platform.KnowledgeMaxBytes),
 		"Accounts": accs, "Warning": waKnowledgeWarning, "SignupOn": s.waSignupOn(), "Own": own,
-		"Stores": stores, "LiveApps": liveApps}
+		"Stores": stores, "LiveApps": liveApps, "Steps": steps, "DoneSteps": steps.count(), "Open": steps.open(),
+		"Plan": plan, "PlanOK": planOK, "TrialDays": platform.AgentTrialDays, "TrialReplies": platform.AgentTrialReplies,
+		"SetupPrice": platform.AgentSetupPriceAED}
+	switch {
+	case extra["ProfileError"] != nil:
+		data["Open"] = 2
+	case extra["KnowledgeError"] != nil || extra["KnowledgeID"] != nil && extra["KnowledgeID"] != int64(0):
+		data["Open"] = 3
+	}
 	for k, v := range extra {
 		if k != "Profile" {
 			data[k] = v
@@ -539,6 +560,25 @@ func (s *Site) ownerWhatsAppEnabled(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	on := r.PostFormValue("on") == "1"
+	trialStarted := false
+	if on {
+		// Switching the agent on starts the free trial, once; after it, a plan.
+		a, err := s.platform.AgentAllowance(u.ID)
+		if err != nil {
+			serverError(w, err)
+			return
+		}
+		switch {
+		case a.Kind == platform.AgentNoPlan:
+			if trialStarted, err = s.platform.StartAgentTrial(u.ID); err != nil {
+				serverError(w, err)
+				return
+			}
+		case a.Kind == platform.AgentEnded:
+			http.Redirect(w, r, "/account/whatsapp/agent?flash="+url.QueryEscape("The free trial has ended. Choose a plan to switch the agent on.")+"#plan", http.StatusSeeOther)
+			return
+		}
+	}
 	if err := s.platform.SetWhatsAppAgentEnabled(u.ID, id, on); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			http.NotFound(w, r)
@@ -549,6 +589,9 @@ func (s *Site) ownerWhatsAppEnabled(w http.ResponseWriter, r *http.Request) {
 	}
 	slog.Info("whatsapp agent switched", "tenant", u.ID, "account", id, "on", on)
 	flash := "The agent is on: it answers new messages."
+	if trialStarted {
+		flash = fmt.Sprintf("The agent is on, and your free trial started: %d days or %d replies, whichever ends first.", platform.AgentTrialDays, platform.AgentTrialReplies)
+	}
 	if !on {
 		flash = waAgentOffText
 		if s.platform.WhatsAppAgentOffAnswers(u.ID) {
@@ -597,49 +640,83 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{template "appbottom"}}{{end}}
 {{define "ownerwaagent"}}{{template "owntop" .}}{{template "owncss"}}<style>
 .kentry{border-top:1px solid var(--line);padding:12px 0}.kentry:first-of-type{border-top:0}.kentry summary{cursor:pointer}.kentry pre{white-space:pre-wrap;font:inherit;margin:6px 0}
-.store{border-top:1px dashed var(--line);padding:8px 0 10px}.store .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.store .row label{width:100%;margin:0}.store select{flex:1;margin:0}.store button{margin:0}
+.store{padding:8px 0 10px}.store+.store{border-top:1px dashed var(--line)}.store .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.store .row label{width:100%;margin:0}.store select{flex:1;margin:0}.store button{margin:0}
 .tools{list-style:none;padding:0;margin:8px 0}.tools li{padding:4px 0}.tools input{width:auto;margin:0 4px 0 0}
 .disc{font-size:13px;color:var(--muted);padding:0 0 10px}.disc summary{cursor:pointer}.disc label{display:flex;gap:8px;align-items:flex-start;margin:8px 0}.disc input{width:auto;margin:2px 0 0}.disc button{margin:0}
 .switch{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}.switch:first-of-type{border-top:0}.switch form{margin:0}.switch button{margin:0}
+.agsteps{display:flex;flex-direction:column;gap:10px;max-width:760px}
+.agstep{border:1px solid var(--line);border-radius:14px;background:var(--card)}.agstep[open]{border:2px solid var(--fg)}
+.agstep>summary{list-style:none;cursor:pointer;display:flex;gap:14px;align-items:center;padding:14px 16px;min-height:44px}.agstep>summary::-webkit-details-marker{display:none}
+.agstep .dot{flex:none;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.agstep.done .dot{background:var(--accent-soft);color:#1e6e43;border-color:transparent}.agstep[open] .dot{background:var(--fg);color:var(--bg);border-color:transparent}
+.agstep summary strong{display:block;font-size:16px}.agstep summary .muted{font-size:14px}.agstep .body{padding:0 16px 16px 62px}
+@media(max-width:600px){.agstep .body{padding:0 14px 14px}}
+.switch form{flex:none}.switch button{white-space:nowrap}
+.agplan{max-width:760px;margin-bottom:14px}.agplan .meter{margin:10px 0 4px}.agplan .top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.agplan .tr{height:10px;border-radius:99px;background:var(--bg);overflow:hidden}.agplan .tr i{display:block;height:100%;background:var(--fg);border-radius:99px}.agplan .warn .tr i{background:var(--bad)}
+.agcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));margin-top:12px}
+.agcard{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}.agcard.pop{border:2px solid var(--fg)}
+.agcard h3{margin:0;font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:center}.agcard .amt{font-size:28px;font-weight:700;margin:0}.agcard .amt span{font-size:14px;font-weight:400;color:var(--muted)}
+.agcard ul{margin:0;padding-inline-start:18px;font-size:14px}.agcard form{margin-top:auto}.agcard button{width:100%;margin:0}
 </style>
-<div class="pagehead"><div><p data-scrollpage><a href="/account/whatsapp">&larr; Conversations</a></p><h1>WhatsApp agent</h1><p class="sub">What your agent knows and how it answers.</p></div></div>
+<div class="pagehead"><div><p data-scrollpage><a href="/account/whatsapp">&larr; Conversations</a></p><h1>WhatsApp agent</h1><p class="sub">{{.DoneSteps}} of 5 steps done.{{if .PlanOK}} {{if eq .Plan.Kind "trial"}}Free trial until {{.Plan.Resets}}.{{else if eq .Plan.Kind "none"}}Switching the agent on starts a {{.TrialDays}}-day free trial.{{end}}{{end}}</p></div></div>
 {{with .Flash}}<p class="flash ok">{{.}}</p>{{end}}
-<div class="settings-grid">
-<section class="panel"><div class="ph"><h2>Numbers</h2></div>
-{{range $acc := .Accounts}}<div class="switch"><div><strong>{{with .DisplayNumber}}{{.}}{{else}}Number {{.PhoneNumberID}}{{end}}</strong><div class="muted">{{if .AgentEnabled}}The agent answers new messages.{{else}}{{$.AgentOffText}}{{end}}</div>
-{{if and (ne .Health "ok") (ne .Health "")}}<p class="flash bad" style="margin:6px 0 0">Meta warned about this number: {{.Health}} ({{.HealthReason}}, {{.HealthAt.Format "2 Jan 15:04"}} UTC). The agent does not answer until Renoxium FZC clears it; write to developer@renoxium.com.</p>{{end}}</div>
-<form method="post" action="/account/whatsapp/agent/enabled"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{.ID}}">
-{{if .AgentEnabled}}<input type="hidden" name="on" value="0"><button class="secondary">Switch off</button>{{else}}<input type="hidden" name="on" value="1"><button>Switch on</button>{{end}}</form></div>
-{{with index $.Stores $acc.ID}}<div class="store"><form class="row" method="post" action="/account/whatsapp/agent/store"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{$acc.ID}}">
-<label for="store{{$acc.ID}}">Store for live answers</label><select id="store{{$acc.ID}}" name="app"><option value="">None: answer from the knowledge only</option>{{range $.LiveApps}}<option value="{{.}}"{{if eq . (index $.Stores $acc.ID).App}} selected{{end}}>{{.}}</option>{{end}}</select><button class="secondary">Save</button></form>
-{{if .App}}{{if .Tools}}<form method="post" action="/account/whatsapp/agent/actions"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{$acc.ID}}"><ul class="tools">
-{{range .Tools}}<li>{{if .ReadOnly}}<strong>{{.Name}}</strong> <span class="pill">reads only</span> <span class="muted">the agent uses it to answer.</span>{{else}}<label><input type="checkbox" name="action" value="{{.Name}}"{{if .Allowed}} checked{{end}}> <strong>{{.Name}}</strong> <span class="pill">changes the store</span> <span class="muted">let the agent use it; the customer must reply YES first.</span></label>{{end}}<div class="muted">{{.Description}}</div></li>{{end}}</ul>
-<button class="secondary">Save allowed actions</button></form>{{else}}<p class="muted">{{.App}} has no tools for assistants, so the agent answers from the knowledge only.</p>{{end}}{{else}}
-<form method="post" action="/account/whatsapp/agent/datastore" class="row"><input type="hidden" name="csrf" value="{{$.CSRF}}"><p class="muted">No website? Make a data store for the agent: your services, customers and bookings, kept in an admin panel. The agent then answers from it and takes bookings. Publish it, then choose it above.</p><button class="secondary">Make a data store</button></form>{{end}}</div>{{end}}
+{{if .PlanOK}}<section class="panel agplan" id="plan"><div class="top"><div><p class="muted" style="margin:0">Plan</p><h2 style="margin:2px 0 0;font-size:19px">{{.Plan.Name}}{{if .Plan.Price}} · AED {{.Plan.Price}} a month{{end}}</h2></div>
+{{if or (eq .Plan.Kind "paid") (eq .Plan.Kind "included")}}<span class="pill live">{{if eq .Plan.Kind "included"}}included{{else if eq .Plan.Status "past_due"}}payment due{{else}}active{{end}}</span>{{else if eq .Plan.Kind "trial"}}<span class="pill plain">trial</span>{{end}}</div>
+{{if .Plan.Quota}}<div class="meter{{if .Plan.Warn}} warn{{end}}"><div class="top" style="font-size:15px"><span>Replies {{if eq .Plan.Kind "trial"}}in the trial{{else}}this month{{end}}</span><span><b>{{.Plan.Used}}</b> of {{.Plan.Quota}}</span></div>
+<div class="tr" role="progressbar" aria-label="Replies used" aria-valuenow="{{.Plan.Pct}}" aria-valuemin="0" aria-valuemax="100"><i style="width:{{.Plan.Pct}}%"></i></div></div>
+<p class="muted" style="margin:4px 0 0">{{if .Plan.Exhausted}}<strong>The replies are used up.</strong> The agent is paused until {{.Plan.Resets}}; new messages wait for you in Conversations.{{else}}{{if eq .Plan.Kind "trial"}}The trial ends on {{.Plan.Resets}} or after {{.TrialReplies}} replies.{{else}}Resets on {{.Plan.Resets}}.{{end}}{{end}}</p>{{end}}
+{{if eq .Plan.Kind "ended"}}<p class="flash bad" style="margin:10px 0 0">The free trial or the plan has ended. The agent does not answer until you choose a plan.</p>{{end}}
+{{if .Plan.On}}{{if eq .Plan.Kind "paid"}}<form method="post" action="/account/whatsapp/agent/plan" style="margin-top:12px"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="manage"><button class="secondary">Change or cancel the plan</button></form>
+{{else if ne .Plan.Kind "included"}}<div class="agcards">{{range .Plan.Plans}}<div class="agcard{{if .Popular}} pop{{end}}"><h3>{{.Name}}{{if .Popular}} <span class="pill plain">Most popular</span>{{end}}</h3>
+<p class="amt">AED {{.PriceText}} <span>a month</span></p><p class="muted" style="margin:0"><strong>{{.RepliesText}} replies a month</strong></p><ul>{{range .Features}}<li>{{.}}</li>{{end}}</ul>
+<form method="post" action="/account/whatsapp/agent/plan"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action" value="subscribe"><input type="hidden" name="plan" value="{{.ID}}"><button{{if not .Popular}} class="secondary"{{end}}>Choose {{.Name}}</button></form></div>{{end}}</div>
+<p class="fine" style="margin-top:10px">Paid by card through Stripe; cancel any time. Meta bills its WhatsApp message fees to you directly; your first 1,000 replies a month are free from Meta. Want us to set it up for you? AED {{.SetupPrice}} once: <a href="/support">write to us</a>.</p>{{end}}{{end}}</section>{{end}}
+<div class="agsteps">
+<details class="agstep{{if .Steps.Number}} done{{end}}" id="numbers"{{if eq .Open 1}} open{{end}}><summary><span class="dot">{{if .Steps.Number}}&#10003;{{else}}1{{end}}</span><span><strong>Connect your number</strong><span class="muted">{{with .Accounts}}{{range $i, $a := .}}{{if $i}}, {{end}}{{with .DisplayNumber}}{{.}}{{else}}Number {{$a.PhoneNumberID}}{{end}}{{end}}{{else}}Your WhatsApp Business number{{end}}</span></span></summary><div class="body">
+{{range .Accounts}}<p style="margin:0 0 6px"><strong>{{with .DisplayNumber}}{{.}}{{else}}Number {{.PhoneNumberID}}{{end}}</strong></p>
+{{if and (ne .Health "ok") (ne .Health "")}}<p class="flash bad" style="margin:6px 0">Meta warned about this number: {{.Health}} ({{.HealthReason}}, {{.HealthAt.Format "2 Jan 15:04"}} UTC). The agent does not answer until Renoxium FZC clears it; write to developer@renoxium.com.</p>{{end}}
 {{if $.SignupOn}}{{if not (index $.Own .ID)}}<details class="disc"><summary>Disconnect this number</summary><form method="post" action="/account/whatsapp/disconnect"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{.ID}}">
 <label><input type="checkbox" name="confirm" value="1" required> Disconnect {{with .DisplayNumber}}{{.}}{{else}}this number{{end}} from Renoxium. The agent stops answering on it; your conversations stay here.{{if .Coexistence}} The WhatsApp Business app keeps working.{{end}}</label><button class="danger">Disconnect</button></form></details>{{end}}{{end}}
-{{else}}<p class="muted">No number is connected.</p>{{end}}{{if .SignupOn}}<p><a href="/account/whatsapp/connect">Connect {{if .Accounts}}another{{else}}a{{end}} number</a></p>{{end}}</section>
-<form class="panel" method="post" action="/account/whatsapp/agent/profile"><div class="ph"><h2>Profile</h2></div><input type="hidden" name="csrf" value="{{.CSRF}}">
+{{else}}<p class="muted">No number is connected. Meta opens a window where you choose your WhatsApp Business number; Meta bills its message fees to you directly.</p>{{end}}
+{{if .SignupOn}}<p style="margin:8px 0 0"><a class="button{{if .Accounts}} secondary{{end}}" href="/account/whatsapp/connect">Connect {{if .Accounts}}another{{else}}a{{end}} number</a></p>{{end}}</div></details>
+<details class="agstep{{if .Steps.Profile}} done{{end}}" id="profile"{{if eq .Open 2}} open{{end}}><summary><span class="dot">{{if .Steps.Profile}}&#10003;{{else}}2{{end}}</span><span><strong>Your business</strong><span class="muted">{{if .Steps.Profile}}{{.Profile.BusinessName}}{{with .Profile.Languages}} · {{.}}{{end}}{{else}}Name, tone, languages{{end}}</span></span></summary><div class="body">
+<form method="post" action="/account/whatsapp/agent/profile"><input type="hidden" name="csrf" value="{{.CSRF}}">
 {{with .ProfileError}}<p class="flash bad">{{.}}</p>{{end}}
 <label for="bn">Business name</label><input id="bn" name="business_name" value="{{.Profile.BusinessName}}" maxlength="200" required>
 <label for="tone">Tone</label><input id="tone" name="tone" value="{{.Profile.Tone}}" maxlength="500" placeholder="friendly, short, plain">
 <label for="langs">Languages</label><input id="langs" name="languages" value="{{.Profile.Languages}}" maxlength="200" placeholder="English, Arabic">
 <label for="rules">Rules</label><textarea id="rules" name="rules" rows="4" maxlength="5000" placeholder="For example: never promise a delivery time.">{{.Profile.Rules}}</textarea>
 <label for="fb">Fallback message</label><textarea id="fb" name="fallback" rows="2" maxlength="1000" required placeholder="Sent when the agent cannot answer.">{{.Profile.Fallback}}</textarea>
-<button>Save profile</button></form>
-</div>
-<section class="panel" id="knowledge" style="margin-top:16px"><div class="ph"><h2>Knowledge</h2><span class="muted">{{.Used}} of {{.Max}} characters used</span></div>
+<button>Save profile</button></form></div></details>
+<details class="agstep{{if .Steps.Knowledge}} done{{end}}" id="knowledge"{{if eq .Open 3}} open{{end}}><summary><span class="dot">{{if .Steps.Knowledge}}&#10003;{{else}}3{{end}}</span><span><strong>What the agent knows</strong><span class="muted">{{.Used}} of {{.Max}} characters used</span></span></summary><div class="body">
+<p class="muted" style="margin-top:0">Products, prices and free times come from your live site (step 4). Add here what is not on it: delivery, returns, opening hours.</p>
 <p class="flash bad">{{.Warning}}</p>
 {{range .Knowledge}}<details class="kentry"><summary><strong>{{.Title}}</strong> <span class="muted">{{.Chars}} characters</span></summary><pre>{{.Body}}</pre>
 <form method="post" action="/account/whatsapp/agent/knowledge"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="id" value="{{.ID}}">
 <label>Title</label><input name="title" value="{{.Title}}" maxlength="200" required><label>Text</label><textarea name="body" rows="6" required>{{.Body}}</textarea><button class="secondary">Save entry</button></form>
 <form method="post" action="/account/whatsapp/agent/knowledge/{{.ID}}/delete"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="danger" style="margin-top:8px">Delete entry</button></form></details>
-{{else}}<p class="muted">No knowledge yet. Add what customers ask about: prices, opening hours, delivery.</p>{{end}}
+{{else}}<p class="muted">No knowledge yet.</p>{{end}}
 <form method="post" action="/account/whatsapp/agent/knowledge" style="margin-top:16px"><h3>{{if .KnowledgeID}}Edit entry{{else}}Add an entry{{end}}</h3><input type="hidden" name="csrf" value="{{.CSRF}}">{{with .KnowledgeID}}<input type="hidden" name="id" value="{{.}}">{{end}}
 {{with .KnowledgeError}}<p class="flash bad">{{.}}</p>{{end}}
 <label for="kt">Title</label><input id="kt" name="title" value="{{.KnowledgeTitle}}" maxlength="200" required placeholder="Delivery">
 <label for="kb">Text</label><textarea id="kb" name="body" rows="6" required placeholder="Delivery is free over AED 100.">{{.KnowledgeBody}}</textarea>
-<button>Save entry</button></form></section>
+<button>Save entry</button></form></div></details>
+<details class="agstep{{if .Steps.Store}} done{{end}}" id="store"{{if eq .Open 4}} open{{end}}><summary><span class="dot">{{if .Steps.Store}}&#10003;{{else}}4{{end}}</span><span><strong>Your site and orders</strong><span class="muted">Link your live site, choose what the agent may do</span></span></summary><div class="body">
+{{range $acc := .Accounts}}{{with index $.Stores $acc.ID}}<div class="store">{{if gt (len $.Accounts) 1}}<p style="margin:0 0 6px"><strong>{{with $acc.DisplayNumber}}{{.}}{{else}}Number {{$acc.PhoneNumberID}}{{end}}</strong></p>{{end}}<form class="row" method="post" action="/account/whatsapp/agent/store"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{$acc.ID}}">
+<label for="store{{$acc.ID}}">Site for live answers</label><select id="store{{$acc.ID}}" name="app"><option value="">None: answer from the knowledge only</option>{{range $.LiveApps}}<option value="{{.}}"{{if eq . (index $.Stores $acc.ID).App}} selected{{end}}>{{.}}</option>{{end}}</select><button class="secondary">Save</button></form>
+{{if .App}}{{if .Tools}}<form method="post" action="/account/whatsapp/agent/actions"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{$acc.ID}}"><ul class="tools">
+{{range .Tools}}<li>{{if .ReadOnly}}<strong>{{.Name}}</strong> <span class="pill">reads only</span> <span class="muted">the agent uses it to answer.</span>{{else}}<label><input type="checkbox" name="action" value="{{.Name}}"{{if .Allowed}} checked{{end}}> <strong>{{.Name}}</strong> <span class="pill">changes the store</span> <span class="muted">let the agent use it; the customer must reply YES first.</span></label>{{end}}<div class="muted">{{.Description}}</div></li>{{end}}</ul>
+<button class="secondary">Save allowed actions</button></form>{{else}}<p class="muted">{{.App}} has no tools for assistants, so the agent answers from the knowledge only.</p>{{end}}{{else}}
+<form method="post" action="/account/whatsapp/agent/datastore" class="row"><input type="hidden" name="csrf" value="{{$.CSRF}}"><p class="muted">No website? Make a data store for the agent: your services, customers and bookings, kept in an admin panel. The agent then answers from it and takes bookings. Publish it, then choose it above.</p><button class="secondary">Make a data store</button></form>{{end}}</div>{{end}}
+{{else}}<p class="muted">Connect a number first (step 1).</p>{{end}}</div></details>
+<details class="agstep{{if .Steps.On}} done{{end}}" id="switch"{{if eq .Open 5}} open{{end}}><summary><span class="dot">{{if .Steps.On}}&#10003;{{else}}5{{end}}</span><span><strong>Switch it on</strong><span class="muted">{{if .Steps.On}}The agent answers new messages{{else}}Try it from your own phone first{{end}}</span></span></summary><div class="body">
+{{range $acc := .Accounts}}<div class="switch"><div><strong>{{with .DisplayNumber}}{{.}}{{else}}Number {{.PhoneNumberID}}{{end}}</strong><div class="muted">{{if .AgentEnabled}}The agent answers new messages.{{else}}{{$.AgentOffText}}{{end}}</div></div>
+<form method="post" action="/account/whatsapp/agent/enabled"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{.ID}}">
+{{if .AgentEnabled}}<input type="hidden" name="on" value="0"><button class="secondary">Switch off</button>{{else}}<input type="hidden" name="on" value="1"><button>Switch on</button>{{end}}</form></div>
+{{else}}<p class="muted">Connect a number first (step 1).</p>{{end}}
+{{if .Accounts}}<p class="muted">Send a message to your number from another phone to see how the agent answers. You can take over any conversation in Conversations.</p>{{end}}</div></details>
+</div>
 {{template "appbottom"}}{{end}}`
 
 // waCSS styles the WhatsApp conversation pages (owner and operator).

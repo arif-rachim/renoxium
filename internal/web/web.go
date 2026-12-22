@@ -161,6 +161,7 @@ func New(base string, acc *accounts.Store, p *platform.Platform) *Site {
 	s.registerEmailFlows()
 	s.registerPayments()
 	s.registerBilling()
+	s.registerAgentPlan()
 	s.registerAcademy()
 	s.registerAccount()
 	s.registerOperator()
@@ -1063,7 +1064,7 @@ body.app .sidenav{position:static;height:100%;max-height:none;overflow:auto;scro
 .appmain{display:flex;flex-direction:column;height:100%;padding:20px 0;overflow:auto;scrollbar-width:thin}
 .appmain>*{flex:none}.appmain>.fill{flex:1 1 0;min-height:0;margin-bottom:0}
 .appmain>:last-child:not(.fill):not(.pager):not(script):not(style):not(.pagehead):not(.tabs){flex:1 0 auto;margin-bottom:0}
-.appmain>.bento.bill,.appmain>.settings-grid.bento{flex:none}.bento.bill{grid-template-rows:auto auto;align-content:start}.bill .tiers{flex:none;overflow:visible}@media(min-width:1200px){.bill .tiers{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.appmain>.bento.bill,.appmain>.settings-grid.bento{flex:none}.bento.bill{grid-template-rows:none;grid-auto-rows:auto;align-content:start}.bill details.usage>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}.bill details.usage>summary::-webkit-details-marker{display:none}.bill .compare>summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.bill .tiers{flex:none;overflow:visible}@media(min-width:1200px){.bill .tiers{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .settings-grid.bento{align-content:start;align-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto}
 .settings-grid.bento>:nth-child(1){grid-area:1/1}.settings-grid.bento>:nth-child(3){grid-area:2/1}.settings-grid.bento>:nth-child(2){grid-area:1/2}.settings-grid.bento>:nth-child(4){grid-area:2/2}.settings-grid.bento>:nth-child(5){grid-area:1/3/3/4}
 .settings-grid .panel,.bill .panel{font-size:15.5px}.settings-grid .panel h2,.bill .panel h2{font-size:19px}.settings-grid .muted,.bill .muted,.settings-grid .kv,.bill table{font-size:15px}.settings-grid .fine,.bill .fine{font-size:14px}.settings-grid label,.bill .meter{font-size:15px}.bill .tier ul{font-size:14.5px}.bill .tier .tag{font-size:14.5px}.bill .tier .price{font-size:22px;line-height:1.25}.bill .tier{padding:16px}
@@ -1511,7 +1512,12 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{define "billing"}}{{template "owntop" .}}{{template "owncss"}}
 <div class="pagehead"><div><h1>Plan and billing</h1><p class="sub">How your apps are paid for, what you have used this month, and payments.</p></div></div>
 {{with .Notice}}<p class="flash" role="status">{{.}}</p>{{end}}
-<div class="bento fill bill"><div class="grid2"><section class="panel"><div class="hero"><div><p class="muted" style="margin:0">Your account: <strong>{{if .Granted}}Member by agreement{{else if .Member}}Member{{else}}Free{{end}}</strong></p>
+<div class="bento fill bill">{{if .AgentOK}}<section class="panel col" id="agent-plan"><div class="ph"><h2>WhatsApp agent</h2>{{if or (eq .Agent.Kind "paid") (eq .Agent.Kind "included")}}<span class="pill live">{{if eq .Agent.Kind "included"}}included{{else if eq .Agent.Status "past_due"}}payment due{{else}}active{{end}}</span>{{else if eq .Agent.Kind "trial"}}<span class="pill plain">trial</span>{{end}}</div>
+<p class="name" style="margin:0">{{.Agent.Name}}{{if .Agent.Price}} <span class="per">AED {{.Agent.Price}} a month</span>{{end}}</p>
+{{if .Agent.Quota}}<div class="meters"><div class="meter{{if .Agent.Warn}} warn{{end}}"><div class="top"><span>Replies {{if eq .Agent.Kind "trial"}}in the trial{{else}}this month{{end}}</span><span><b>{{.Agent.Used}}</b> of {{.Agent.Quota}}</span></div><div class="tr" role="progressbar" aria-label="Agent replies" aria-valuenow="{{.Agent.Pct}}" aria-valuemin="0" aria-valuemax="100"><i style="width:{{.Agent.Pct}}%"></i></div></div></div>
+<p class="muted" style="margin:6px 0 0">{{if .Agent.Exhausted}}Used up: the agent is paused until {{.Agent.Resets}}.{{else if eq .Agent.Kind "trial"}}The trial ends on {{.Agent.Resets}}.{{else}}Resets on {{.Agent.Resets}}.{{end}}</p>{{else if eq .Agent.Kind "none"}}<p class="muted">Switching the agent on starts a 14-day free trial.</p>{{else if eq .Agent.Kind "ended"}}<p class="muted">The trial or plan has ended: the agent does not answer until you choose a plan.</p>{{end}}
+<div class="acts" style="margin-top:10px"><a class="button" href="/account/whatsapp/agent#plan">{{if eq .Agent.Kind "paid"}}Change plan{{else}}Choose a plan{{end}}</a></div></section>{{end}}
+<div class="grid2"><section class="panel"><div class="hero"><div><p class="muted" style="margin:0">Your account: <strong>{{if .Granted}}Member by agreement{{else if .Member}}Member{{else}}Free{{end}}</strong></p>
 <p class="name">{{if .Member}}Up to {{.MaxApps}} apps{{else}}Up to {{.FreeApps}} apps{{end}} <span class="per">{{.AppCount}} used</span></p>
 {{if .Granted}}<p><span class="pill plain">granted</span> <span class="muted">Given by Renoxium: your apps pay no shop fee and need no work app subscription.</span></p>
 {{else if .HasCard}}<p><span class="pill live">card saved</span> <span class="muted">{{.Card}}</span></p>
@@ -1523,17 +1529,17 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{if .CanManage}}<form method="post" action="/billing/portal"><input type="hidden" name="csrf" value="{{.CSRF}}"><button{{if not .HasCard}} class="secondary"{{end}}>Manage billing</button></form>{{end}}</div>
 {{if .CanManage}}<p class="fine" style="margin-top:8px">Replace or remove your card, manage work app subscriptions and download invoices.</p>{{end}}</div>{{end}}</div></section>
 
-<section class="panel"><div class="ph"><h2>Usage</h2><span class="muted">resets on the 1st of each month</span></div><div class="meters">
+<details class="panel usage"{{if .UsageWarn}} open{{end}}><summary class="ph"><h2>Other usage</h2><span class="muted">{{if .UsageWarn}}nearly used up{{else}}all within limits{{end}}</span></summary><p class="muted" style="margin:8px 0">Resets on the 1st of each month.</p><div class="meters">
 {{range .Meters}}<div class="meter{{if .Warn}} warn{{end}}"><div class="top"><span>{{.Label}}</span><span><b>{{.Used}}{{.Unit}}</b> of {{.Quota}}{{.Unit}}</span></div><div class="tr" role="progressbar" aria-label="{{.Label}}" aria-valuenow="{{.Pct}}" aria-valuemin="0" aria-valuemax="100"><i style="width:{{.Pct}}%"></i></div></div>{{end}}
-</div></section>
+</div></details>
 
 </div><section class="panel col"><div class="ph"><h2>Your apps</h2><span class="muted">Choose each app's plan on its Plan page.</span></div>
 {{if .AppPlans}}<div class="scroll"><table><thead><tr><th>App</th><th>Plan</th><th>Status</th><th></th></tr></thead><tbody>
 {{range .AppPlans}}<tr><td><strong>{{.App}}</strong></td><td>{{.Label}}</td><td>{{if .Ready}}<span class="ok">{{.Status}}</span>{{else}}{{.Status}}{{end}}</td><td><a href="/apps/{{.App}}/plan">Plan</a></td></tr>{{end}}
 </tbody></table></div>{{else}}<p class="muted">No apps yet.</p>{{end}}
-<div class="tiers" style="margin-top:14px;padding-top:12px">{{range .Plans}}<div class="tier">
+<details class="compare" style="margin-top:14px"><summary><strong>Compare app prices</strong></summary><div class="tiers" style="margin-top:10px;padding-top:12px">{{range .Plans}}<div class="tier">
 <h3>{{.Name}}</h3><span class="tag">{{.Tagline}}</span><p class="price">{{.Price}}</p>
-<ul>{{range .Features}}<li>{{.}}</li>{{end}}</ul>{{if eq .ID "enterprise"}}<a class="button secondary" href="/support">Contact Renoxium</a>{{end}}</div>{{end}}</div>
+<ul>{{range .Features}}<li>{{.}}</li>{{end}}</ul>{{if eq .ID "enterprise"}}<a class="button secondary" href="/support">Contact Renoxium</a>{{end}}</div>{{end}}</div></details>
 <p class="fine">Cards are kept by Stripe. Work app subscriptions are paid by card through Stripe; cancel any time.</p></section></div>{{template "appbottom"}}{{end}}
 
 {{define "admin_connections"}}{{template "apptop" .}}
