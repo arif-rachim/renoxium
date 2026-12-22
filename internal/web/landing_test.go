@@ -209,6 +209,13 @@ func TestSupportAndOpenAIChallenge(t *testing.T) {
 			t.Fatalf("support: %d, missing %q", r.StatusCode, want)
 		}
 	}
+	// /contact permanently redirects to the support page, so guessed
+	// addresses, old links and uptime monitors land somewhere real.
+	noFollow := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	r, _ = noFollow.Get(e.base + "/contact")
+	if read(t, r); r.StatusCode != http.StatusMovedPermanently || r.Header.Get("Location") != "/support" {
+		t.Fatalf("contact: %d %q", r.StatusCode, r.Header.Get("Location"))
+	}
 	r, _ = http.Get(e.base + "/")
 	if !strings.Contains(read(t, r), `href="/support"`) {
 		t.Fatal("no support link in the footer")
