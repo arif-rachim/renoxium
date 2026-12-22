@@ -103,7 +103,10 @@ func (a *Anthropic) Complete(ctx context.Context, r Request) (Response, error) {
 		OutputConfig: anthropic.OutputConfigParam{Effort: a.effort},
 	}
 	if r.System != "" {
-		params.System = []anthropic.TextBlockParam{{Text: r.System}}
+		// The rules, tools and knowledge repeat on every call of a tenant:
+		// cached, later calls read them at a tenth of the input price. A
+		// prompt below the model's minimum is simply not cached.
+		params.System = []anthropic.TextBlockParam{{Text: r.System, CacheControl: anthropic.NewCacheControlEphemeralParam()}}
 	}
 	for _, t := range r.Tools {
 		schema := anthropic.ToolInputSchemaParam{Properties: t.Schema["properties"]}
@@ -155,7 +158,10 @@ func (a *Anthropic) Complete(ctx context.Context, r Request) (Response, error) {
 		}
 		return Response{}, fmt.Errorf("%s: %w", a.model, err)
 	}
-	out := Response{StopReason: string(msg.StopReason), InputTokens: int(msg.Usage.InputTokens), OutputTokens: int(msg.Usage.OutputTokens),
+	// InputTokens counts every input token, cached or not, so the audit in
+	// wa_agent_runs keeps showing the prompt's size.
+	in := msg.Usage.InputTokens + msg.Usage.CacheReadInputTokens + msg.Usage.CacheCreationInputTokens
+	out := Response{StopReason: string(msg.StopReason), InputTokens: int(in), OutputTokens: int(msg.Usage.OutputTokens),
 		Opaque: msg.ToParam()}
 	if msg.StopReason == anthropic.StopReasonRefusal {
 		return out, nil

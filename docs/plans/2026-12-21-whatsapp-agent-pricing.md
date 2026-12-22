@@ -1,7 +1,8 @@
 # WhatsApp AI agent: pricing proposal for merchants
 
-Date: 2026-12-21. **Status:** proposal, not decided. Nothing in the code changes until the owner picks the
-packages; the code work it needs is listed at the end.
+Date: 2026-12-21. **Status:** prices AED 249 / 549 / 1,299 approved on 2026-12-22 and
+built (plans, 14-day trial, monthly reply quota with 80% and 100% notices, prompt caching). Not built yet: extra
+replies, yearly billing. Still open: a discount for shop or work app owners, and the setup service.
 
 ## Goal
 

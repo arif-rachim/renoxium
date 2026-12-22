@@ -369,6 +369,10 @@ func (p *Platform) runAgent(ctx context.Context, j WhatsAppJob, messageID int64,
 	} else if all >= p.agentGlobalCap() {
 		return t.fallback("capped", fmt.Sprintf("daily cap of %d agent replies over all accounts reached", p.agentGlobalCap()))
 	}
+	if ok, why := p.checkAgentAllowance(j.TenantID, j.ConversationID); !ok {
+		t.record("quota", why)
+		return nil
+	}
 	if p.waBreaker.open() {
 		return t.fallback("fallback", errBreakerOpen.Error())
 	}
