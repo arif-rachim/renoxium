@@ -295,18 +295,18 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 <section class="block story" aria-labelledby="story-h"><div class="wrap">
 <div data-r><h2 id="story-h">From lost chats to paid orders</h2><p class="sub">An example shop. Mariam is not a real customer.</p></div>
 <ol class="moments">
-<li data-r><span class="when">Before</span><p>Mariam bakes cakes in Sharjah. Orders come in on WhatsApp, and on busy weekends some get lost between chats.</p></li>
+<li data-r><span class="when">Before</span><p>Mariam sells oud and perfumes from Sharjah. Orders come in on WhatsApp, and on busy weekends some get lost between chats.</p></li>
 <li data-r><span class="when">The turn</span><p>She tells ChatGPT what she sells and her prices. That evening she checks a private copy on her phone and presses Publish.</p></li>
 <li data-r><span class="when">After</span><p>Customers order and pay by card on her website, not in her chats. For each new order, Renoxium sends her a WhatsApp alert. Renoxium takes its {{.Fee}}% only after she is paid.</p></li>
 </ol>
-<p class="tp-mark" data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><strong>Tech Provider for the WhatsApp Business Platform</strong><span>{{.Legal.Company}} · business verified by Meta · <a href="#whatsapp-agent">what this means</a></span></span></p>
+<p class="tp-mark" data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><strong>Tech Provider for the WhatsApp Business Platform</strong><span>{{.Legal.Company}} · business verified by Meta. It lets a shop link its own WhatsApp Business number to Renoxium.</span></span></p>
 <p class="trust" data-r>Card payments go straight to your account · Nothing goes live until you press Publish · Run by {{.Legal.Company}} in Sharjah, UAE</p>
 </div></section>
 
 <section class="block band demos" aria-labelledby="demo-h"><div class="wrap">
 <div data-r><h2 id="demo-h">See it working</h2><p class="sub">Try a demo as a customer, then open the owner's panel.</p></div>
 <div class="ways">{{range .Paths}}<section class="way" id="{{.ID}}" aria-labelledby="{{.ID}}-h" data-r>
-<img class="shot" src="{{.Screen.Src}}" width="{{.Screen.W}}" height="{{.Screen.H}}" alt="{{.Screen.Alt}}" loading="lazy">
+{{template "shot" .}}
 <h3 id="{{.ID}}-h">{{.Title}}</h3><p>{{.Text}}</p>
 <ul>{{range .Demos}}<li><a href="{{.URL}}">{{.Label}}</a></li>{{end}}</ul></section>{{end}}</div>
 <p class="also"><a href="/templates">See every template</a> · <a href="/templates#delivery-tracking">Live delivery tracking demo</a></p>
@@ -347,10 +347,9 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 </ol></div>
 <div class="wa-side">
 <figure class="chat" data-seq>
-<p class="me">Do you have a chocolate cake for Friday? For 10 people.</p>
-<p class="reply">Yes. The chocolate cake for 10 is AED 180, ready Friday from 10:00. Delivery in Sharjah is AED 20. <u>Order and pay here</u></p>
+<p class="me">Do you have Royal Oud? I need it by Friday.</p>
+<p class="reply">Yes. Royal Oud is AED 250, and delivery is free on orders over AED 200, so it reaches you by Friday. <u>Order and pay here</u></p>
 <figcaption>An example of how the agent will reply. Not a real customer.</figcaption></figure>
-<div class="card tp-card" data-r><span class="from">Tech Provider for the WhatsApp Business Platform</span><p>{{.Legal.Company}} has completed Meta's business verification and its onboarding as a Tech Provider. That is what lets a shop link its own WhatsApp Business number to Renoxium.</p>{{with .Legal.WA}}<p class="wa-cta"><a class="btn line" href="https://wa.me/{{.}}" rel="noopener">Ask us on WhatsApp</a></p>{{end}}</div>
 <p class="fine">WhatsApp and Meta are trademarks of Meta Platforms, Inc.</p>
 </div>
 </div></section>
@@ -365,6 +364,8 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 {{template "landing-js"}}
 </body></html>{{end}}
 
+{{/* shot is a demo's screenshot: the desktop one, or on a small screen the phone one, whose text stays readable there. */}}
+{{define "shot"}}<picture>{{if .Phone.File}}<source media="(max-width: 700px)" srcset="{{.Phone.Src}}" width="{{.Phone.W}}" height="{{.Phone.H}}">{{end}}<img class="shot" src="{{.Screen.Src}}" width="{{.Screen.W}}" height="{{.Screen.H}}" alt="{{.Screen.Alt}}" loading="lazy"></picture>{{end}}
 {{/* wafab (wafab-ar on /ar) is the round WhatsApp button that stays in the corner of the landing page and opens a chat with Renoxium's agent. */}}
 {{define "wafab"}}<a class="wafab" href="{{.}}" rel="noopener" aria-label="Chat with our agent on WhatsApp" title="Chat with our agent on WhatsApp">{{template "waicon"}}<span class="wafab-tip" aria-hidden="true">Questions? Chat with us</span></a>{{end}}
 {{define "wafab-ar"}}<a class="wafab" href="{{.}}" rel="noopener" aria-label="تحدث مع وكيلنا على واتساب" title="تحدث مع وكيلنا على واتساب">{{template "waicon"}}<span class="wafab-tip" aria-hidden="true">عندك سؤال؟ راسلنا</span></a>{{end}}
@@ -380,7 +381,12 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 @keyframes wafab-nudge{0%,84%,100%{transform:rotate(0)}87%{transform:rotate(-14deg)}90%{transform:rotate(12deg)}93%{transform:rotate(-8deg)}96%{transform:rotate(5deg)}}
 @keyframes wafab-tip{0%{opacity:0;transform:translate(0,-50%) scale(.9)}6%,90%{opacity:1;transform:translate(0,-50%) scale(1)}100%{opacity:0;transform:translate(0,-50%) scale(.9)}}
 @media(prefers-reduced-motion:reduce){.wafab{transition:none}.wafab:hover,.wafab:focus-visible{transform:none}.wafab::before,.wafab::after,.wafab svg{animation:none}.wafab::before,.wafab::after{opacity:0}.wafab-tip{animation:none;opacity:0}}
-@media print{.wafab{display:none}}
+.way picture,.trade picture{display:block}
+@media(max-width:700px){.sign>p,.sign>.rule{display:none}
+main .does{grid-template-columns:1fr 1fr;gap:10px}main .does li{flex-direction:column;gap:8px;padding:14px}main .does svg{width:34px;height:34px;padding:7px}main .does h3{font-size:16px}main .does p{display:none}
+main .ways{grid-auto-flow:column;grid-auto-columns:82%;grid-template-columns:none;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-20px;padding:0 20px 12px;scroll-padding-inline:20px;overscroll-behavior-x:contain}main .way{scroll-snap-align:start}main .way h3{font-size:20px;margin-top:16px}
+main .way .shot,main .trade .shot{aspect-ratio:4/3}}
+.wafab.away{opacity:0;visibility:hidden;transform:scale(.6);transition:opacity .2s,transform .2s,visibility 0s .2s}.wafab:not(.away){transition:opacity .2s,transform .15s ease,visibility 0s}@media print{.wafab{display:none}}
 .hero-grid{display:grid;gap:40px}@media(min-width:960px){.hero-grid{grid-template-columns:minmax(0,1fr) minmax(260px,310px);column-gap:clamp(56px,7vw,112px);align-items:start;margin-top:8px}}@media(max-width:959px){.hero-copy{display:flex;flex-direction:column}.hero-copy .cta{order:1;margin-bottom:24px}.hero-copy .paidfirst{order:2;margin-top:0}.hero-copy .listed,.hero-copy .local{order:3}}.phone-demo{position:relative;margin:0 auto;width:min(100%,300px);padding-inline-start:28px}.phone{border:9px solid var(--ink);border-radius:38px;overflow:hidden;aspect-ratio:600/1010;background:var(--paper);box-shadow:0 30px 60px -24px color-mix(in srgb,var(--ink) 45%,transparent)}.phone img{display:block;width:100%;height:auto}.wa-alert{position:absolute;inset-inline-start:-36px;inset-inline-end:8px;bottom:20%;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--paper);border:1px solid var(--line);box-shadow:0 16px 36px -12px color-mix(in srgb,var(--ink) 40%,transparent);font-size:14px;line-height:1.4;color:var(--ink);animation:wa-in .6s cubic-bezier(.2,.8,.2,1) .7s both}.wa-alert p{margin:0}.wa-alert .wa-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--slate)}.wa-alert .wa-top strong{color:var(--ink)}.wa-alert b{font-weight:700}.wa-ico{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#25d366;color:#fff}.wa-ico svg{width:20px;height:20px}.phone-demo figcaption{margin-top:12px;font-size:13px;color:var(--slate);text-align:center}@keyframes wa-in{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.wa-alert{animation:none}}.story .tp-mark{margin:28px 0 0}.end .agentchat{margin-top:20px}
 .tp-mark{display:inline-flex;gap:14px;align-items:center;margin:6px 0 22px;padding:14px 20px 14px 16px;border:1px solid var(--gold);border-radius:14px;background:color-mix(in srgb,var(--gold) 10%,var(--paper));max-width:100%}
 .tp-mark svg{flex:none;width:34px;height:34px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -534,6 +540,8 @@ background:radial-gradient(closest-side,color-mix(in srgb,var(--gold) 15%,transp
 </style><script>(function(){var h=document.documentElement;if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches){h.classList.add("js");setTimeout(function(){if(!window.__rv)h.classList.remove("js")},3000)}})()</script>{{end}}
 
 {{define "landing-js"}}<script>(function(){var d=document,h=d.documentElement;window.__rv=1;
+var fab=d.querySelector(".wafab"),hc=d.querySelector(".hero-copy");
+if(fab&&hc&&"IntersectionObserver" in window&&matchMedia("(max-width: 700px)").matches)new IntersectionObserver(function(es){fab.classList.toggle("away",es[0].isIntersecting)}).observe(hc);
 var tabs=[].slice.call(d.querySelectorAll("[role=tab]"));
 function pick(t,f){tabs.forEach(function(x){var s=x===t;x.setAttribute("aria-selected",s?"true":"false");x.tabIndex=s?0:-1;d.getElementById(x.getAttribute("aria-controls")).hidden=!s});if(f){t.focus();t.scrollIntoView({block:"nearest",inline:"center"})}}
 tabs.forEach(function(t,i){t.addEventListener("click",function(){pick(t)});t.addEventListener("keydown",function(e){var n=tabs.length,r=h.dir==="rtl",j=e.key===(r?"ArrowLeft":"ArrowRight")?(i+1)%n:e.key===(r?"ArrowRight":"ArrowLeft")?(i+n-1)%n:e.key==="Home"?0:e.key==="End"?n-1:-1;if(j>=0){e.preventDefault();pick(tabs[j],true)}})});
@@ -598,7 +606,7 @@ if(first)t.classList.add("now");else t.style.setProperty("--i",Math.min(n++,5));
 <p class="sub">Complete, working sites. Change the names, prices and photos.</p></div>
 <div class="tabs" role="tablist" aria-label="Kinds of business">{{range .Trades}}<button type="button" role="tab" id="tab-{{.ID}}" aria-controls="trade-{{.ID}}" aria-selected="false">{{.Tab}}</button>{{end}}</div>
 {{range .Trades}}<div class="trade" role="tabpanel" id="trade-{{.ID}}" aria-labelledby="tab-{{.ID}}">
-<img class="shot" src="{{.Screen.Src}}" width="{{.Screen.W}}" height="{{.Screen.H}}" alt="{{.Screen.Alt}}" loading="lazy">
+{{template "shot" .}}
 <div><h3>{{.Tab}}</h3><div class="cols">
 <div><h4>Your customers</h4><ul>{{range .Customers}}<li>{{.}}</li>{{end}}</ul></div>
 <div><h4>You</h4><ul>{{range .Owner}}<li>{{.}}</li>{{end}}</ul></div></div>
@@ -727,18 +735,18 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <section class="block story" aria-labelledby="story-h"><div class="wrap">
 <div data-r><h2 id="story-h">من محادثات ضائعة إلى طلبات مدفوعة</h2><p class="sub">متجر للتوضيح فقط، ومريم ليست عميلة حقيقية.</p></div>
 <ol class="moments">
-<li data-r><span class="when">قبل</span><p>تخبز مريم الكعك في الشارقة. تصلها الطلبات على واتساب، وفي عطلات نهاية الأسبوع المزدحمة يضيع بعضها بين المحادثات.</p></li>
+<li data-r><span class="when">قبل</span><p>تبيع مريم العود والعطور من الشارقة. تصلها الطلبات على واتساب، وفي عطلات نهاية الأسبوع المزدحمة يضيع بعضها بين المحادثات.</p></li>
 <li data-r><span class="when">نقطة التحول</span><p>تخبر ChatGPT بما تبيعه وبأسعارها. وفي المساء نفسه تراجع نسخة خاصة على هاتفها وتضغط «نشر».</p></li>
 <li data-r><span class="when">بعد</span><p>يطلب العملاء ويدفعون بالبطاقة على موقعها، لا في المحادثات. ومع كل طلب جديد يرسل لها Renoxium تنبيهاً على واتساب. ولا يأخذ Renoxium نسبته {{.Fee}}% إلا بعد أن تقبض.</p></li>
 </ol>
-<p class="tp-mark" data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><strong>مزوّد تقني (Tech Provider) لمنصة WhatsApp Business</strong><span><bdi>{{.Legal.Company}}</bdi> · نشاط تجاري موثّق من Meta · <a href="#whatsapp-agent">ماذا يعني ذلك</a></span></span></p>
+<p class="tp-mark" data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><strong>مزوّد تقني (Tech Provider) لمنصة WhatsApp Business</strong><span><bdi>{{.Legal.Company}}</bdi> · نشاط تجاري موثّق من Meta، وهذا ما يتيح للمتجر ربط رقم WhatsApp Business الخاص به بـ Renoxium.</span></span></p>
 <p class="trust" data-r>مدفوعات البطاقة تصل إلى حسابك مباشرة · لا يُنشر شيء قبل أن تضغط «نشر» · تديره {{.Legal.Company}} في الشارقة، الإمارات</p>
 </div></section>
 
 <section class="block band demos" aria-labelledby="demo-h"><div class="wrap">
 <div data-r><h2 id="demo-h">شاهده يعمل</h2><p class="sub">جرّب نسخة تجريبية كعميل، ثم افتح لوحة صاحب النشاط.</p></div>
 <div class="ways">{{range .Paths}}<section class="way" id="{{.ID}}" aria-labelledby="{{.ID}}-h" data-r>
-<img class="shot" src="{{.Screen.Src}}" width="{{.Screen.W}}" height="{{.Screen.H}}" alt="{{.Screen.Alt}}" loading="lazy">
+{{template "shot" .}}
 <h3 id="{{.ID}}-h">{{.Title}}</h3><p>{{.Text}}</p>
 <ul>{{range .Demos}}<li><a href="{{.URL}}">{{.Label}}</a></li>{{end}}</ul></section>{{end}}</div>
 <p class="also"><a href="/templates">شاهد كل القوالب</a> · <a href="/templates#delivery-tracking">تجربة تتبع التوصيل المباشر</a></p>
@@ -779,10 +787,9 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 </ol></div>
 <div class="wa-side">
 <figure class="chat" data-seq>
-<p class="me">عندكم كيكة شوكولاتة ليوم الجمعة؟ لعشرة أشخاص.</p>
-<p class="reply">نعم. كيكة الشوكولاتة لعشرة أشخاص بسعر 180 درهماً، وتكون جاهزة يوم الجمعة من الساعة 10:00. التوصيل داخل الشارقة 20 درهماً. <u>اطلب وادفع من هنا</u></p>
+<p class="me">عندكم العود الملكي؟ أحتاجه قبل الجمعة.</p>
+<p class="reply">نعم. العود الملكي بسعر 250 درهماً، والتوصيل مجاني للطلبات فوق 200 درهم، فيصلك قبل الجمعة. <u>اطلب وادفع من هنا</u></p>
 <figcaption>مثال على طريقة رد الوكيل، وليس عميلاً حقيقياً.</figcaption></figure>
-<div class="card tp-card" data-r><span class="from">مزوّد تقني (Tech Provider) لمنصة WhatsApp Business</span><p>أكملت <bdi>{{.Legal.Company}}</bdi> توثيق النشاط التجاري لدى Meta والانضمام كمزوّد تقني، وهذا ما يتيح للمتجر ربط رقم WhatsApp Business الخاص به بـ Renoxium.</p>{{with .Legal.WA}}<p class="wa-cta"><a class="btn line" href="https://wa.me/{{.}}" rel="noopener">اسألنا على واتساب</a></p>{{end}}</div>
 <p class="fine">WhatsApp وMeta علامتان تجاريتان لشركة <bdi dir="ltr">Meta Platforms, Inc.</bdi></p>
 </div>
 </div></section>
@@ -841,7 +848,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <p class="sub">مواقع كاملة جاهزة. غيّر الأسماء والأسعار والصور.</p></div>
 <div class="tabs" role="tablist" aria-label="أنواع الأنشطة">{{range .Trades}}<button type="button" role="tab" id="tab-{{.ID}}" aria-controls="trade-{{.ID}}" aria-selected="false">{{.Tab}}</button>{{end}}</div>
 {{range .Trades}}<div class="trade" role="tabpanel" id="trade-{{.ID}}" aria-labelledby="tab-{{.ID}}">
-<img class="shot" src="{{.Screen.Src}}" width="{{.Screen.W}}" height="{{.Screen.H}}" alt="{{.Screen.Alt}}" loading="lazy">
+{{template "shot" .}}
 <div><h3>{{.Tab}}</h3><div class="cols">
 <div><h4>عملاؤك</h4><ul>{{range .Customers}}<li>{{.}}</li>{{end}}</ul></div>
 <div><h4>أنت</h4><ul>{{range .Owner}}<li>{{.}}</li>{{end}}</ul></div></div>

@@ -606,6 +606,7 @@ const ownerWhatsAppTemplates = `
 {{define "ownerwa"}}{{template "owntop" .}}{{template "owncss"}}{{template "wacss"}}<style>
 .wa li.bad{background:color-mix(in srgb,var(--bad) 12%,var(--bg))}.wa .st{font-size:11px;margin-inline-start:6px}
 .walist .pill.need{background:var(--sun-soft);border-color:transparent}.wahead .modes{display:flex;gap:8px;align-items:center;margin-inline-start:auto}.wahead .modes+form{margin-inline-start:0}
+.flash>a{flex:none;white-space:nowrap}.walist .snip{flex:1;min-width:0}.walist .r2 .pill{flex:none}
 .wadelete{padding:6px 16px 12px;font-size:13px;color:var(--muted)}.wadelete summary{cursor:pointer}.wadelete label{display:flex;gap:8px;align-items:flex-start;margin:8px 0}.wadelete input{width:auto;margin:2px 0 0}.wadelete button{margin:0}
 </style>
 <div class="pagehead"><div><h1>WhatsApp</h1><p class="sub">Conversations on your WhatsApp number{{if .AgentOn}}, answered by your agent until you take over{{end}}.</p></div>
@@ -735,7 +736,7 @@ const waCSS = `
 .wacompose{display:flex;gap:8px;align-items:flex-end;padding:10px 16px;border-top:1px solid var(--line);margin:0}
 .wacompose textarea{flex:1;margin:0;min-height:44px;max-height:30vh;resize:vertical;font-size:14px}.wacompose button{margin:0;white-space:nowrap}
 .walist .ph1{display:block;font-size:12px;color:var(--muted)}.wahead button{white-space:nowrap}
-@media (max-width:800px){.wabox{grid-template-columns:1fr;flex:none;height:calc(100dvh - 140px);min-height:420px}.wacompose{flex-direction:column;align-items:stretch}.wahead{flex-wrap:wrap}.wabox.picked .walist,.wabox:not(.picked) .wachat{display:none}.walist{border:0}.waback{display:inline}}
+@media (max-width:800px){.wabox{grid-template-columns:minmax(0,1fr);flex:none;height:calc(100dvh - 140px);min-height:420px}.wacompose{flex-direction:column;align-items:stretch}.wahead{flex-wrap:wrap}.wabox.picked .walist,.wabox:not(.picked) .wachat{display:none}.walist{border:0}.waback{display:inline}}
 `
 
 func init() {

@@ -163,7 +163,8 @@ var demoName = map[string]string{
 // does, and the demos that show it.
 type sitePath struct {
 	ID, Title, Text string
-	Screen          screen
+	Screen          screen // a desktop screenshot
+	Phone           screen // the same demo on a phone, shown on small screens
 	Demos           []demoLink
 }
 
@@ -187,8 +188,18 @@ func (s *Site) sitePaths(cards []galleryCard, ar bool) []sitePath {
 		}
 		return out
 	}
+	phones := screens
 	if ar {
-		return []sitePath{
+		phones = screensAR
+	}
+	withPhones := func(paths []sitePath) []sitePath {
+		for i, p := range paths {
+			paths[i].Phone = phones[pathExample[p.ID]]
+		}
+		return paths
+	}
+	if ar {
+		return withPhones([]sitePath{
 			{ID: "sell", Title: "أبيع منتجات", Screen: screensWideAR["store-uae"], Demos: pick("store-uae"),
 				Text: "سلة ودفع بالبطاقة أو نقداً عند الاستلام. للعطور والبوتيكات والكعك."},
 			{ID: "book", Title: "أستقبل حجوزات", Screen: screensWideAR["booking-uae"], Demos: pick("booking-uae", "home-service-uae", "reservation-uae"),
@@ -197,9 +208,9 @@ func (s *Site) sitePaths(cards []galleryCard, ar bool) []sitePath {
 				Text: "يطلب العميل عرضاً ويقبله ويدفع عربوناً. لتأسيس الشركات والعقارات."},
 			{ID: "walkin", Title: "أستقبل الزوار بلا موعد", Screen: screensWideAR["clinic-queue-uae"], Demos: pick("clinic-queue-uae"),
 				Text: "رقم من الهاتف، ورسالة واتساب عندما يقترب الدور. للعيادات والحلاقين."},
-		}
+		})
 	}
-	return []sitePath{
+	return withPhones([]sitePath{
 		{ID: "sell", Title: "I sell products", Screen: screensWide["store-uae"], Demos: pick("store-uae"),
 			Text: "Cart and checkout, card or cash on delivery. For perfumes, boutiques and cakes."},
 		{ID: "book", Title: "I take bookings", Screen: screensWide["booking-uae"], Demos: pick("booking-uae", "home-service-uae", "reservation-uae"),
@@ -208,15 +219,19 @@ func (s *Site) sitePaths(cards []galleryCard, ar bool) []sitePath {
 			Text: "Clients ask, accept and pay a deposit online. For business setup and property."},
 		{ID: "walkin", Title: "I serve walk-ins", Screen: screensWide["clinic-queue-uae"], Demos: pick("clinic-queue-uae"),
 			Text: "A number on their phone, a WhatsApp message near their turn. For clinics and barbers."},
-	}
+	})
 }
+
+// pathExample is the demo whose screenshot shows each way in.
+var pathExample = map[string]string{"sell": "store-uae", "book": "booking-uae", "quote": "quote-portal-uae", "walkin": "clinic-queue-uae"}
 
 // trade is one kind of business on the landing page: what its customers do
 // on the site and what the owner gets, shown with the demo that fits it.
 type trade struct {
 	ID, Tab, Example  string
 	Customers, Owner  []string
-	Screen            screen
+	Screen            screen // a desktop screenshot
+	Phone             screen // the same demo on a phone, shown on small screens
 	DemoURL, AdminURL string
 }
 
@@ -277,16 +292,16 @@ func (s *Site) siteTrades(cards []galleryCard, ar bool) []trade {
 		byName[c.Name] = c
 	}
 	var out []trade
-	list, shots, query := trades, screensWide, ""
+	list, shots, phones, query := trades, screensWide, screens, ""
 	if ar {
-		list, shots, query = tradesAR, screensWideAR, "?lang=ar"
+		list, shots, phones, query = tradesAR, screensWideAR, screensAR, "?lang=ar"
 	}
 	for _, t := range list {
 		c, ok := byName[t.Example]
 		if !ok {
 			continue
 		}
-		t.Screen, t.DemoURL, t.AdminURL = shots[t.Example], c.DemoURL+"/"+query, c.AdminURL
+		t.Screen, t.Phone, t.DemoURL, t.AdminURL = shots[t.Example], phones[t.Example], c.DemoURL+"/"+query, c.AdminURL
 		out = append(out, t)
 	}
 	return out
