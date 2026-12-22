@@ -149,7 +149,7 @@ func TestThemeIsTheSameEverywhere(t *testing.T) {
 	}
 }
 
-// store-uae's boutique home: collections as rounds, product badges and quick
+// store-uae's boutique home: collections as arched cards, product badges and quick
 // add, a banner only for a promoted coupon, a client quote only when the
 // owner added a real one, and the luxury layout for the luxury fonts.
 func TestStoreBoutiqueTheme(t *testing.T) {
@@ -161,21 +161,21 @@ func TestStoreBoutiqueTheme(t *testing.T) {
 	for _, want := range []string{`data-font="boutique"`, `class="e-hero"`, "Premium perfume collection", `<em class="accent">for every moment</em>`,
 		`class="cats e-fams"`, `<span class="e-fam-name">Musk</span>`, "Featured fragrances", `<span class="e-badge">Best seller</span>`,
 		`<span class="e-badge">New</span>`, `data-add="2"`, "10% off", "With the code WELCOME10 on orders over AED", "Crafted with passion",
-		`class="site-foot b-foot"`, "--brand:#1f3a2e",
+		`class="site-foot b-foot"`, "--brand:#2a211c",
 		// Numbers counted from the products, facts from the shop settings.
 		`<a href="#products"><strong>8</strong><span>products</span></a>`, `<a href="#families"><strong>4</strong><span>collections</span></a>`,
 		`<strong>AED 60</strong><span>prices from</span>`, `<strong>AED 15 to all 7 emirates</strong>`, `<strong>On orders over AED 200</strong>`,
 		`<strong>Card payment · Cash on delivery</strong>`, `<strong>Includes VAT (5%)</strong>`,
-		// Collections with their product count, new arrivals, the few-left note, footer category links.
-		`<span class="e-fam-name">Oud</span><span class="e-fam-n">2</span>`, `id="new-h">New arrivals</h2>`, `<span class="e-stock">Only 4 left</span>`,
+		// Collections as arched cards, new arrivals, the few-left note, footer category links.
+		"Find your signature scent", `<span class="e-fam-name">Oud</span><span class="e-fam-go">Shop now`, `id="new-h">New arrivals</h2>`, `<span class="e-stock">Only 4 left</span>`,
 		`<a href="/?c=Gifts#products">Gifts</a>`, "Shop 12, Street 6, Dubai</strong>"} {
 		if !strings.Contains(home, want) {
 			t.Errorf("boutique store home lacks %q", want)
 		}
 	}
-	// The arch frame is gone: ovals, circles and squircles only.
-	if strings.Contains(home, ` arch"`) || strings.Contains(home, `"arch`) || strings.Contains(home, " arch ") || strings.Contains(home, "e-arch") {
-		t.Error("the boutique store home still uses the arch frame")
+	// Arched photos for the collections and the story; the old ovals and the second round story photo are gone.
+	if strings.Count(home, `class="e-arch"`) < 4 || strings.Contains(home, "e-oval") || strings.Contains(home, "e-dot") {
+		t.Error("the boutique store home lacks its arched collections and story photo, or still has ovals")
 	}
 	if strings.Contains(home, "Made to order") || strings.Count(home, `class="e-new-card"`) != 4 {
 		t.Error("an order-ahead fact without preorder_days, or not four new arrivals")
@@ -190,7 +190,7 @@ func TestStoreBoutiqueTheme(t *testing.T) {
 		t.Error("Arabic boutique store home")
 	}
 	// In-place filtering keeps working: the collections are the .cats the motion kit swaps.
-	if f := e.get("/?c=Musk", "").Body; !strings.Contains(f, `aria-current="page"><span class="e-round">`) || strings.Contains(f, "Royal Oud</span>") ||
+	if f := e.get("/?c=Musk", "").Body; !strings.Contains(f, `aria-current="page"><span class="e-arch">`) || strings.Contains(f, "Royal Oud</span>") ||
 		strings.Contains(f, `class="e-new"`) || !strings.Contains(f, `<strong>8</strong><span>products</span>`) {
 		t.Error("collection filter")
 	}

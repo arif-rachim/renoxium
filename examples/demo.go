@@ -26,11 +26,10 @@ var demoImageSets = map[string][]DemoImageSet{
 	"store-uae": {{Table: "store", Key: "name", Rows: map[string]map[string]string{
 		"Al Noor Perfumes": {"hero_image": "store-hero.webp", "story_image": "store-story.webp"},
 	}}, {Table: "products", Key: "name", Rows: map[string]map[string]string{
-		"Royal Oud":    {"image": "store-royal-oud.webp", "image2": "store-story.webp", "image3": "store-hero.webp"},
+		"Royal Oud":    {"image": "store-royal-oud.webp", "image2": "store-bakhoor.webp", "image3": "store-hero.webp"},
 		"White Musk":   {"image": "store-white-musk.webp"},
 		"Amber Night":  {"image": "store-amber-night.webp"},
 		"Oud Gift Set": {"image": "store-oud-gift-set.webp"},
-		// The added products reuse the shop's own photos.
 	}}},
 	"booking-uae": {
 		{Table: "business", Key: "name", Rows: map[string]map[string]string{
@@ -104,6 +103,11 @@ var demoImageSets = map[string][]DemoImageSet{
 		"MH-1012": {"image1": "listing-retail.webp", "permit_qr": "listings-permit-qr.webp"},
 	}}},
 }
+
+// extraDemoImages are photos only the demo's extra rows use (internal/platform's
+// demoExtras, e.g. the four products store-uae's demo adds), so the demo-images
+// check knows them.
+var extraDemoImages = []string{"store-bakhoor.webp", "store-musk-tahara.webp", "store-amber-oud.webp", "store-discovery-set.webp"}
 
 // DemoImages returns the photo sets of an example's demo, nil for none.
 func DemoImages(example string) []DemoImageSet { return demoImageSets[example] }

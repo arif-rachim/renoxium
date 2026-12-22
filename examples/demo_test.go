@@ -59,6 +59,12 @@ func TestDemoImagesMatchTheTemplates(t *testing.T) {
 			}
 		}
 	}
+	for _, f := range extraDemoImages {
+		if b, err := DemoImage(f); err != nil || len(b) == 0 || len(b) > 200<<10 {
+			t.Errorf("extra demo image %s: %d bytes, %v", f, len(b), err)
+		}
+		used[f] = true
+	}
 	for _, f := range DemoImageFiles() {
 		if !used[f] {
 			t.Errorf("demo-images/%s is not used by any demo", f)
