@@ -968,6 +968,7 @@ td{text-align:start;padding:10px;border-bottom:1px solid var(--line);white-space
 .tile .big{font-size:22px;font-weight:600;margin:2px 0;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 form.inline{display:flex;gap:6px;align-items:center}form.inline button{margin:0;padding:6px 10px}form.inline select,form.inline input{width:auto;padding:6px 8px}
 .report{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.report.done{opacity:.6}
+fieldset.plain{border:0;padding:0;margin:14px 0 0;min-width:0}fieldset.plain legend{font-size:14px;font-weight:500;padding:0;margin:0 0 4px}fieldset.plain label{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-weight:400}fieldset.plain input{width:auto;flex:none;margin:3px 0 0}
 ul.plain{list-style:none;padding:0}ul.plain li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .thumb{display:block;max-width:160px;max-height:160px;border-radius:8px;border:1px solid var(--line);margin:4px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -1144,7 +1145,7 @@ body.menu-open .sidenav .signout button{width:100%;margin-top:24px;padding:12px}
 .say{background:var(--accent-soft);border-radius:12px;padding:10px 14px;font-size:15px;margin:8px 0 0}
 .steps{list-style:none;counter-reset:s;padding:0;margin:0 0 12px;display:grid;gap:12px;font-size:14.5px}.steps li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start}
 .steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--accent-soft);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
-.copy{display:flex;gap:6px;margin-top:8px}.copy input{flex:1;min-width:0;font-size:13px;font-family:ui-monospace,monospace;padding:8px 10px;margin:0}.copy button{flex:none;white-space:nowrap;margin:0;padding:8px 12px;font-size:13px}
+.copy{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.copy input{flex:1 1 220px;min-width:0;font-size:13px;font-family:ui-monospace,monospace;padding:8px 10px;margin:0}.copy button{flex:none;white-space:nowrap;margin:0;padding:8px 12px;font-size:13px}
 .side{display:grid;gap:16px}.side .panel+.panel{margin-top:0}
 .dashk .kpi.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.dashk .kpi.bad .v{color:var(--bad)}.dashk .kpi.warn .v{color:var(--sun)}
 .dashk .flag{margin-top:8px;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--sun-soft);color:var(--fg)}
