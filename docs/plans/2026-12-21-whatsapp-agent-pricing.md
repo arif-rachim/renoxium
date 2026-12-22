@@ -4,6 +4,10 @@ Date: 2026-12-21. **Status:** prices AED 249 / 549 / 1,299 approved on 2026-12-2
 built (plans, 14-day trial, monthly reply quota with 80% and 100% notices, prompt caching). Not built yet: extra
 replies, yearly billing. Still open: a discount for shop or work app owners, and the setup service.
 
+**Revision 2026-12-21 (evening):** the owner asked not to price too cheaply. Prices raised from AED 149 / 349 / 899 to
+**AED 249 / 549 / 1,299**, extra replies from AED 25 to AED 40 per 500, setup service from AED 499 to AED 999, and
+more competitors added to the market table.
+
 ## Goal
 
 Price the WhatsApp AI agent that Renoxium offers to merchants (Embedded Signup, `docs/whatsapp-embedded-signup.md`)
@@ -81,9 +85,84 @@ first week of the live agent on Renoxium's own number (issue #141).
 | Agency custom build ([TrangoTech](https://trangotech.ae/blog/whatsapp-ai-chatbot-for-uae-businesses-setup-cost/), [Brandstory](https://www.brandstory.ae/blogs/whatsapp-chatbot-cost-in-uae-2026-build-run-maintain-budgets/), [Codingclave](https://codingclave.com/blog/whatsapp-chatbot-development-cost-dubai-2026), [Suffescom](https://www.suffescom.ae/blog/chatbot-development-cost-in-uae)) | AED 5,000-50,000 (simple agents usually 20,000-50,000) | AED 300-2,500+ running costs | extra | built to order |
 | Wati Growth / Pro / Business ([Capterra](https://www.capterra.com/p/204314/WATI/pricing/), [CostBench](https://www.costbench.com/software/live-chat/wati/)) | none | USD 59-69 / 119-149 / 279-349 (AED 215-1,280) | extra, about 20% markup | AI co-pilot credits, more on higher tiers |
 | respond.io Starter / Growth / Advanced ([Capterra](https://www.capterra.com/p/179311/Rocketbots/pricing/), [Macha](https://www.getmacha.com/blog/respond-io-pricing-explained)) | none | USD 79-99 / 159-199 / 279-349 (AED 290-1,280) | extra, at cost | chat AI agents from Growth only, paid in credits (2-5 per reply) |
+| SleekFlow Pro AI / Premium AI ([eesel](https://www.eesel.ai/es/blog/precios-sleekflow), [SleekFlow UAE](https://sleekflow.io/blog/ai-agent-cost-uae)) | none | about USD 109-199 / 349-399 (AED 400-1,470) | extra | AI credits per plan; strong in the UAE |
+| AiSensy AI agent ([AiSensy](https://m.aisensy.com/blog/best-whatsapp-ai-agent-platforms/)) | none | about USD 95 for about 1,000 AI messages (AED 350) | extra | priced per AI message; India-first |
+| Interakt | none | about USD 130 with about 100 AI messages (AED 480) | extra | AI is a small add-on |
+| Gallabox Essential / Advanced | none | about USD 112-331 (AED 410-1,220) | extra | AI bot on higher tiers |
+| Trengo Boost / Pro ([eesel](https://www.eesel.ai/blog/trengo-pricing)) | none | EUR 299-349 / 499-599 (about AED 1,300-2,600) | extra | plus EUR 0.25-0.30 per AI conversation |
 
-Prices of Wati and respond.io depend on yearly or monthly billing and the sources disagree slightly; both sell seats
-for a team inbox, while Renoxium sells an agent that answers alone and hands over to the owner.
+Most figures come from comparison sites and vendor blogs, not the vendors' own pricing pages, and depend on yearly or
+monthly billing, so they are indicative. They show that **about 1,000 AI replies a month costs a merchant roughly
+AED 350-550** elsewhere, and a serious AI tier AED 550-1,500. These tools sell seats for a team inbox, while Renoxium
+sells an agent that answers alone, knows the merchant's live store and hands over to the owner, so Renoxium does not
+need to be the cheapest.
+
+## Why Renoxium, not the others
+
+Written with the framework of Prof Roy Sembel (`docs/marketing/prof-roy-sembel-knowledge.md`): one-sentence value
+proposition, VRIO, "do not sell cheap, do not sell AI", a story in three moments, and a sceptical investor check. Each
+claim is marked **TRUE** (in the code today) or **UNPROVEN** (built, not yet shown with real merchants).
+
+### Value proposition
+
+> For small businesses in the UAE that lose orders and customers because nobody answers WhatsApp fast enough, the
+> Renoxium agent is a WhatsApp assistant that answers on the business's own number, day and night, from the business's
+> live shop or booking site. Unlike inbox tools such as Wati, respond.io or SleekFlow, which sell seats for a team and
+> charge AI credits on top, the Renoxium agent knows the stock, prices and orders of the merchant's Renoxium site and
+> is set up from the same chat with ChatGPT or Claude, with one monthly price that includes the AI.
+
+Clarity 4/5, uniqueness 4/5. Two shorter options for ads:
+
+- "Your WhatsApp answers itself, from your own shop." (clarity 5, uniqueness 3)
+- "The agent that knows your shop, not just your FAQ." (clarity 4, uniqueness 4)
+
+Three assumptions to test this month: merchants trust an agent to answer customers alone; replies from live store
+data win more orders than FAQ bots; AED 249-549 a month is accepted by a merchant who now answers WhatsApp by hand.
+
+### What we have that the others do not
+
+| Advantage | Why it matters to the merchant | Status |
+|---|---|---|
+| **Knows the live shop.** Reads products, prices and orders from the merchant's live Renoxium app (`store_*` tools) | Answers "is size M in stock?" or "where is my order?" correctly, not from a stale FAQ | TRUE |
+| **Acts safely.** Actions such as placing or changing an order run only if the owner allowed them and the customer replies YES within 30 minutes | Sells, not just answers, without surprises | TRUE |
+| **One price, AI included.** No seats, no AI credits; replies counted plainly | The bill is predictable; Trengo adds EUR 0.25-0.30 per AI conversation, respond.io and SleekFlow use credits | TRUE (once priced) |
+| **Website and agent from one place.** Built and changed by chatting with ChatGPT or Claude | No second tool to learn; changing the shop changes what the agent knows | TRUE |
+| **Owner stays in control.** Inbox, takes over any chat, handover on complaints or when the customer asks for a person, opt-out and blocks | Customers are never stuck with a bot | TRUE |
+| **Made for the UAE.** Replies in the customer's language (English, Arabic and others), AED, VAT, COD in the shop | Fits how UAE customers buy | TRUE |
+| **Official Meta Tech Provider**, merchant's own number and Meta account, pays Meta at cost with no markup | Trust; Wati adds about 20% on Meta fees | TRUE |
+| **Keeps the WhatsApp Business app** on the same number (coexistence) | The merchant does not lose the app and chats they use today | UNPROVEN (built, not yet tested with a second business) |
+| **Self-serve in minutes** through Embedded Signup | No agency, no AED 15,000 build | UNPROVEN (waits for the Configuration ID and the test, issue #142) |
+
+### VRIO
+
+| | Live store data + actions | One price, AI included | UAE depth | Chat-built site + agent |
+|---|---|---|---|---|
+| Valuable | yes | yes | yes | yes |
+| Rare | yes: inbox tools do not own the shop | partly | partly | yes |
+| Inimitable | hard: needs the shop platform and the agent together | easy to copy | medium | hard |
+| Organized | yes, in the code | after the pricing is built | yes | yes |
+
+The lasting advantage is the **combination**: the shop and the agent are one product. A low price alone is easy to
+copy and starts a price war, which is why the prices above are set near the market, not under it.
+
+### How to tell it (story in three moments)
+
+1. **Problem:** a perfume seller in Sharjah gets 40 WhatsApp questions at night; by morning half the customers have
+   bought elsewhere.
+2. **Turning point:** she connects her number to Renoxium in the same chat where she built her shop.
+3. **Result:** customers get the right price and stock at 2 a.m., pay with the shop's link, and she reads the chats
+   over breakfast.
+
+The character is fictional; never invent testimonials or sales figures. Sell the business result, not "AI".
+
+### Sceptical investor check
+
+- **Weaknesses:** the agent's best advantage needs a Renoxium shop, so merchants without one get a generic agent; the
+  competitors have years of inbox features (broadcasts, team seats, CRM) Renoxium does not have; self-serve onboarding
+  is not yet proven.
+- **Data to collect:** trial-to-paid rate, replies per merchant per month, handover rate, orders that started in a
+  WhatsApp chat, churn after the first month, and the real AI cost per reply from `wa_agent_runs`.
+- **Test with 5 real merchants** before spending on ads, and aim for LTV:CAC of at least 3:1.
 
 ## Proposed packages
 
@@ -93,17 +172,17 @@ message); a handover message counts, the owner's own messages do not.
 
 | | **Agent Starter** | **Agent Growth** | **Agent Pro** |
 |---|---|---|---|
-| Price | **149** | **349** | **899** |
+| Price | **249** | **549** | **1,299** |
 | Agent replies a month | 1,000 | 5,000 | 20,000 |
 | Store tools (products, orders from the linked live app) | read-only | read-only + actions the owner allows | read-only + actions the owner allows |
 | Knowledge | 30,000 characters | 30,000 characters | 30,000 characters |
 | Owner inbox, handover, opt-out | yes | yes | yes |
 | Model | Haiku | Haiku | Haiku, Opus on request (priced separately) |
-| Extra replies | 25 per 500 | 25 per 500 | 25 per 500 |
+| Extra replies | 40 per 500 | 40 per 500 | 40 per 500 |
 | Merchant's Meta fees at the full quota (about) | 0 (inside the free 1,000) | 230 | 1,095 |
 
-Starter's 1,000 replies match Meta's 1,000 free service messages, so a small merchant pays **AED 149 in total** and
-nothing to Meta for replies.
+Starter's 1,000 replies match Meta's 1,000 free service messages, so a small merchant pays **AED 249 in total** and
+nothing to Meta for replies: below the AED 350-550 the market asks for the same volume, without looking cheap.
 
 ### Renoxium's margin
 
@@ -111,20 +190,20 @@ Cost = AI + Stripe (2.9% + AED 1) + server share.
 
 | Package | Price | Cost, typical | Margin, typical | Cost, worst case | Margin, worst case |
 |---|---|---|---|---|---|
-| Starter | 149 | 13 | 91% | 34 | 77% |
-| Growth | 349 | 43 | 88% | 148 | 58% |
-| Pro | 899 | 146 | 84% | 566 | 37% |
+| Starter | 249 | 16 | 94% | 37 | 85% |
+| Growth | 549 | 48 | 91% | 153 | 72% |
+| Pro | 1,299 | 157 | 88% | 578 | 56% |
 
 The worst case assumes every reply of the month uses 5 model calls with full knowledge, which real chats do not do.
-Prompt caching (below) cuts the AI cost by more than half and keeps Pro above 60% even then. Extra replies at
-AED 0.05 each stay above the worst-case cost of AED 0.026.
+Prompt caching (below) cuts the AI cost by more than half and keeps Pro above 75% even then. Extra replies at
+AED 0.08 each are three times the worst-case cost of AED 0.026.
 
 ### Other terms
 
 - **Free trial:** 14 days or 200 replies, whichever comes first, card saved at the start (as for members today).
 - **Yearly billing:** 10 months' price for 12 months.
 - **Setup:** free and self-serve through Embedded Signup. Optional "we set it up for you" (knowledge written from the
-  merchant's menu or catalogue, store linked, tested): **AED 499 once**, still far under an agency build.
+  merchant's menu or catalogue, store linked, tested): **AED 999 once**, still a fraction of an agency build.
 - **When the quota runs out:** the agent stops replying and the owner gets the messages in the inbox and a WhatsApp
   and email alert, unless they turned on extra replies (with a monthly ceiling they choose).
 - **Granted accounts** get Starter included, like their apps.
@@ -133,15 +212,17 @@ AED 0.05 each stay above the worst-case cost of AED 0.026.
 
 | | Monthly to the provider | Meta | Total |
 |---|---|---|---|
-| Renoxium Agent Growth | 349 | about 230 | **about 580** |
+| Renoxium Agent Growth | 549 | about 230 | **about 780** |
 | respond.io Growth (AI agents start here) | about 585-730 + contacts over 1,000 | about 230 | about 815-960+ |
 | Wati Pro | about 440-550 | about 275 (with markup) | about 715-825 |
+| SleekFlow Pro AI | about 550-730 | about 230 | about 780-960 |
+| Trengo Boost + AI surcharge | about 1,300-1,500 + AI per conversation | about 230 | about 1,500+ |
 | Agency build | 300-2,500 running + 5,000-50,000 once | about 230 | 530-2,730 a month plus the build |
 
 ## Options considered
 
 1. **Add-on per number, three packages (proposed).** Clear, matches the competitors' shape, covers costs.
-2. **One package only**, for example AED 199 with 2,000 replies. Simplest to explain and build; a large merchant pays
+2. **One package only**, for example AED 349 with 2,000 replies. Simplest to explain and build; a large merchant pays
    too little and a tiny one too much.
 3. **Agent free for shops, paid by the 2% fee.** Attractive message ("your shop gets an agent"), but the 2% fee does
    not grow with the number of replies, a shop with few sales and many questions costs money, and most WhatsApp
@@ -165,7 +246,7 @@ AED 0.05 each stay above the worst-case cost of AED 0.026.
 
 1. Packages: the three above, one package, or other prices.
 2. Whether shops or work apps get a discount on the agent.
-3. Whether to offer the AED 499 setup service.
+3. Whether to offer the AED 999 setup service.
 4. What happens when the quota runs out: stop by default (proposed) or extra replies by default.
 
 ## Sources
