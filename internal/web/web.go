@@ -1067,7 +1067,7 @@ body.app .sidenav{position:static;height:100%;max-height:none;overflow:auto;scro
 .settings-grid.bento{align-content:start;align-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto}
 .settings-grid.bento>:nth-child(1){grid-area:1/1}.settings-grid.bento>:nth-child(3){grid-area:2/1}.settings-grid.bento>:nth-child(2){grid-area:1/2}.settings-grid.bento>:nth-child(4){grid-area:2/2}.settings-grid.bento>:nth-child(5){grid-area:1/3/3/4}
 .settings-grid .panel,.bill .panel{font-size:15.5px}.settings-grid .panel h2,.bill .panel h2{font-size:19px}.settings-grid .muted,.bill .muted,.settings-grid .kv,.bill table{font-size:15px}.settings-grid .fine,.bill .fine{font-size:14px}.settings-grid label,.bill .meter{font-size:15px}.bill .tier ul{font-size:14.5px}.bill .tier .tag{font-size:14.5px}.bill .tier .price{font-size:22px;line-height:1.25}.bill .tier{padding:16px}
-.connect.fill{column-count:3;column-gap:36px;font-size:15px}.connect.fill h2{break-after:avoid;margin-top:18px}.connect.fill p,.connect.fill ul,.connect.fill ol{break-inside:avoid}.formcard,.settings{max-width:none}
+.connect.fill{font-size:15px}.formcard,.settings{max-width:none}
 .bcell{overflow:auto;scrollbar-width:thin}
 .bento{display:grid;gap:14px;grid-auto-rows:minmax(0,1fr)}.ovw{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.ovw .tables{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}@media(max-width:999px){.ovw{grid-template-columns:1fr}.ovw>*{grid-area:auto!important}}.bento>*{min-height:0;min-width:0;margin:0!important}
 .col{display:flex;flex-direction:column}.col>*{flex:none}.col>.grow{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}
@@ -1875,11 +1875,29 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <div class="tcards" data-scrollpage>` + galleryCardsHTML + `</div>
 {{template "appbottom"}}{{end}}
 
-{{define "connect_body"}}<style>.connect .shot{margin:4px 0 16px;break-inside:avoid}.connect .shot img{display:block;max-width:100%;height:auto;border:1px solid #e3e3e8;border-radius:10px}</style><div class="card connect fill bcell">{{range .Blocks}}{{if eq .Kind "h1"}}<h1>{{.Text}}</h1>
-{{else if eq .Kind "h2"}}<h2>{{.Text}}</h2>{{else if eq .Kind "ul"}}<ul>{{range .Items}}<li>{{.}}</li>{{end}}</ul>
+{{define "connect_body"}}<style>.connect .shot{margin:4px 0 16px}.connect .shot img{display:block;max-width:100%;height:auto;border:1px solid #e3e3e8;border-radius:10px}
+.connect .lead{font-size:17px;color:var(--muted);margin:0 0 18px}.connect .open{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px}.connect .open .button{margin:0}
+.quick{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:18px}@media(min-width:900px){.quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.quick li{display:flex;flex-direction:column;gap:10px}.quick .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--fg);color:var(--card);font-weight:600;font-size:14px;flex:none}
+.quick h3{display:flex;gap:10px;align-items:center;font-size:16px;margin:0}.quick p{margin:0;color:var(--muted);font-size:14px}.quick img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
+.connect .free{border-inline-start:3px solid var(--sun,#d2a955);padding:10px 14px;background:var(--bg);border-radius:8px;font-size:14px;margin:0 0 24px}
+.connect details.more{border-top:1px solid var(--line);padding:12px 0}.connect details.more:last-child{border-bottom:1px solid var(--line)}.connect details.more>summary{cursor:pointer;font-weight:600;font-size:16px}.connect details.more>:not(summary){margin-top:10px}
+.connect details.more li,.connect details.more p{overflow-wrap:anywhere}.cwrap{max-width:1000px}</style>
+<div class="card connect fill bcell"><div class="cwrap"><h1>Connect Renoxium to ChatGPT or Claude</h1>
+<p class="lead">Do it once. Then ask your assistant for a website, and Renoxium builds it.</p>
+<p class="open"><a class="button" href="{{.ChatGPT}}" rel="noopener">Open in ChatGPT</a><a class="button secondary" href="{{.Claude}}" rel="noopener">Open in Claude</a></p>
+<ol class="quick">
+<li><h3><span class="n">1</span>Open Renoxium</h3><p>Use a button above, or search for Renoxium in Plugins.</p><img src="{{.Shots.search}}" alt="ChatGPT Plugins page with Renoxium found by search" loading="lazy" width="330" height="130"></li>
+<li><h3><span class="n">2</span>Press Connect</h3><p>Sign in to Renoxium, or create an account, then choose Allow.</p><img src="{{.Shots.plugin}}" alt="Renoxium's page in ChatGPT: Connect before you connect, then Settings and Try in chat" loading="lazy" width="650" height="380"></li>
+<li><h3><span class="n">3</span>Ask for your site</h3><p>In a new chat, pick Renoxium and say what you sell. For example: "Build me an online store for my products."</p><img src="{{.Shots.chat}}" alt="A new ChatGPT chat with Renoxium picked in the message box" loading="lazy" width="680" height="135"></li>
+</ol>
+<p class="free">Free plans work: ChatGPT's or Claude's. Renoxium has no credits, so changes are never counted.</p>
+<h2>More help</h2>
+{{range .Sections}}<details class="more"><summary>{{.Title}}</summary>{{range .Blocks}}{{if eq .Kind "ul"}}<ul>{{range .Items}}<li>{{.}}</li>{{end}}</ul>
 {{else if eq .Kind "ol"}}<ol{{if gt .Start 1}} start="{{.Start}}"{{end}}>{{range .Items}}<li>{{.}}</li>{{end}}</ol>
-{{else if eq .Kind "img"}}<figure class="shot"><a href="{{.Src}}" target="_blank" rel="noopener"><img src="{{.Src}}" alt="{{.Text}}" loading="lazy"></a></figure>{{else}}<p>{{.Text}}</p>{{end}}{{end}}</div>{{end}}
-{{define "connect"}}{{if .Shell}}{{template "owntop" .}}{{template "owncss"}}<style>.connect>h1:first-child{display:none}@media(min-width:1400px) and (min-height:600px){.connect.fill{font-size:16.5px;line-height:1.7}}@media(min-width:1100px){.connect{column-count:2;column-gap:44px}.connect h2{break-after:avoid;margin-top:20px}.connect p,.connect ul,.connect ol{break-inside:avoid}.connect>:nth-child(2){margin-top:0}}.connect{font-size:15px}</style>
+{{else if eq .Kind "img"}}<figure class="shot"><a href="{{.Src}}" target="_blank" rel="noopener"><img src="{{.Src}}" alt="{{.Text}}" loading="lazy"></a></figure>{{else}}<p>{{.Text}}</p>{{end}}{{end}}</details>
+{{end}}</div></div>{{end}}
+{{define "connect"}}{{if .Shell}}{{template "owntop" .}}{{template "owncss"}}<style>.connect>h1:first-child{display:none}.connect{font-size:15px}</style>
 <div class="pagehead"><div><h1>Connect and help</h1><p class="sub">Add Renoxium to ChatGPT or Claude once, then ask for a new app or a change. No credits: changes are never counted.</p></div><div class="acts"><a class="button secondary" href="/support">Support</a></div></div>{{template "connect_body" .}}{{template "appbottom"}}{{else}}{{template "wide" "Connect"}}{{template "connect_body" .}}{{template "bottom"}}{{end}}{{end}}
 
 {{define "forgot"}}{{template "auth" "Forgot password"}}<form class="card" method="post" action="/forgot"><h1>Forgot your password?</h1>
