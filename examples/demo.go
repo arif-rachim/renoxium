@@ -10,7 +10,7 @@ import (
 // own photos; the platform uploads these to the demo-<example> apps after
 // every reset instead. Sources and licences are in demo-images/CREDITS.md.
 
-//go:embed demo-images/*.webp
+//go:embed demo-images/*.webp demo-images/*.png
 var demoImages embed.FS
 
 // DemoImageSet gives some rows of one table photos in a demo: Rows maps the
@@ -24,7 +24,7 @@ type DemoImageSet struct {
 
 var demoImageSets = map[string][]DemoImageSet{
 	"store-uae": {{Table: "store", Key: "name", Rows: map[string]map[string]string{
-		"Al Noor Perfumes": {"hero_image": "store-hero.webp", "story_image": "store-story.webp"},
+		"Al Noor Perfumes": {"hero_image": "store-hero.webp", "story_image": "store-story.webp", "decor_image": "store-flower-frangipani.png"},
 	}}, {Table: "products", Key: "name", Rows: map[string]map[string]string{
 		"Royal Oud":    {"image": "store-royal-oud.webp", "image2": "store-bakhoor.webp", "image3": "store-hero.webp"},
 		"White Musk":   {"image": "store-white-musk.webp"},

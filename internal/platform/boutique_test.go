@@ -158,7 +158,7 @@ func TestStoreBoutiqueTheme(t *testing.T) {
 		def.Seed["products"] = append(def.Seed["products"], platform.DemoExtraRows("store-uae", "products")...)
 	})
 	home := e.get("/", "").Body
-	for _, want := range []string{`data-font="boutique"`, `class="e-hero"`, "Premium perfume collection", `<em class="accent">for every moment</em>`,
+	for _, want := range []string{`data-font="boutique"`, `class="e-hero e-wave"`, "Premium perfume collection", `<em class="accent">for every moment</em>`,
 		`class="cats e-fams"`, `<span class="e-fam-name">Musk</span>`, "Featured fragrances", `<span class="e-badge">Best seller</span>`,
 		`<span class="e-badge">New</span>`, `data-add="2"`, "10% off", "With the code WELCOME10 on orders over AED", "Crafted with passion",
 		`class="site-foot b-foot"`, "--brand:#2a211c",

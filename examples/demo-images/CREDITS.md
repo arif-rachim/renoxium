@@ -14,6 +14,7 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | store-musk-tahara.webp | https://www.pexels.com/photo/34154866/ (gold attar bottles with flowers) | Pexels License | 4:5 crop |
 | store-amber-oud.webp | https://www.pexels.com/photo/7796458/ (amber glass bottles, Alesia Kozik) | Pexels License | 4:5 crop |
 | store-discovery-set.webp | https://www.pexels.com/photo/7000326/ (sample vials in a leather case, Stefanie Berlin) | Pexels License | 4:5 crop, colour warmed |
+| store-flower-frangipani.png | https://www.pexels.com/photo/635280/ (white frangipani, Daksh Bansal) | Pexels License | background removed (transparent PNG), 640 px |
 | store-royal-oud.webp | https://images.unsplash.com/photo-1733660227083-12b78ad0073d (Simply Mersah) | Unsplash License | 4:5 crop |
 | store-white-musk.webp | https://images.unsplash.com/photo-1733660227131-0fd47f7ad3ad (Simply Mersah) | Unsplash License | 4:5 crop |
 | store-amber-night.webp | https://images.unsplash.com/photo-1733660227163-01bc46e0d7d7 (Simply Mersah) | Unsplash License | 4:5 crop |
