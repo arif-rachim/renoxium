@@ -23,9 +23,9 @@ func init() {
 		{"name": "Amber Oud Intense", "name_ar": "عنبر وعود إنتنس", "description": "Deep amber over smoky oud. 75 ml eau de parfum.", "description_ar": "عنبر عميق فوق عود دخاني. 75 مل.", "category": "Amber", "category_ar": "عنبر", "price": 210, "stock": 4, "active": 1, "badge": "new"},
 		{"name": "Discovery Set", "name_ar": "طقم التجربة", "description": "Five 2 ml samples of our oud, musk and amber scents in a gift box.", "description_ar": "خمس عينات 2 مل من عطور العود والمسك والعنبر في علبة هدية.", "category": "Gifts", "category_ar": "هدايا", "price": 75, "stock": 25, "active": 1, "badge": "new"},
 	}, photos: map[string]map[string]string{
-		"Bakhoor Al Noor":   {"image": "store-story.webp"},
-		"Musk Tahara Oil":   {"image": "store-oud-gift-set.webp"},
-		"Amber Oud Intense": {"image": "store-royal-oud.webp"},
-		"Discovery Set":     {"image": "store-white-musk.webp"},
+		"Bakhoor Al Noor":   {"image": "store-bakhoor.webp"},
+		"Musk Tahara Oil":   {"image": "store-musk-tahara.webp"},
+		"Amber Oud Intense": {"image": "store-amber-oud.webp"},
+		"Discovery Set":     {"image": "store-discovery-set.webp"},
 	}}}
 }

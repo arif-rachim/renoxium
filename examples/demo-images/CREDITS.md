@@ -4,12 +4,17 @@ Photos used only by the template demos (`demo-<example>` apps): `internal/platfo
 apps after every reset (see `examples.DemoImages`). Templates handed to users and their AI agents keep empty image seeds.
 Each photo was resized to at most 1200 pixels (the store banner 2000) and stored as WebP; brands, labels and number plates were blurred where noted.
 
-Unsplash photos are under the [Unsplash License](https://unsplash.com/license) (free for commercial use, no attribution required).
+Unsplash photos are under the [Unsplash License](https://unsplash.com/license) and Pexels photos under the [Pexels License](https://www.pexels.com/license/) (both free for commercial use, no attribution required).
 
 | File | Source | Licence | Changes |
 | --- | --- | --- | --- |
-| store-hero.webp | https://images.unsplash.com/photo-1548272475-4a32d90e4f91 (dune at dusk) | Unsplash License | 2000 px wide, colour toned down |
-| store-story.webp | https://images.unsplash.com/photo-1684039568465-24c31d0cc80f (mabkhara with bakhoor smoke) | Unsplash License | 4:5 crop, colour toned down |
+| store-hero.webp | https://www.pexels.com/photo/7796498/ (spray bottle with dried petals in sunlight, Alesia Kozik) | Pexels License | 2000 px wide, 3:2 crop |
+| store-story.webp | https://www.pexels.com/photo/8450150/ (white peonies and a small perfume bottle, MART PRODUCTION) | Pexels License | 4:5 crop, colour warmed |
+| store-bakhoor.webp | https://images.unsplash.com/photo-1684039568465-24c31d0cc80f (mabkhara with bakhoor smoke) | Unsplash License | 4:5 crop, colour toned down |
+| store-musk-tahara.webp | https://www.pexels.com/photo/34154866/ (gold attar bottles with flowers) | Pexels License | 4:5 crop |
+| store-amber-oud.webp | https://www.pexels.com/photo/7796458/ (amber glass bottles, Alesia Kozik) | Pexels License | 4:5 crop |
+| store-discovery-set.webp | https://www.pexels.com/photo/7000326/ (sample vials in a leather case, Stefanie Berlin) | Pexels License | 4:5 crop, colour warmed |
+| store-flower-frangipani.png | https://www.pexels.com/photo/635280/ (white frangipani, Daksh Bansal) | Pexels License | background removed (transparent PNG), 640 px |
 | store-royal-oud.webp | https://images.unsplash.com/photo-1733660227083-12b78ad0073d (Simply Mersah) | Unsplash License | 4:5 crop |
 | store-white-musk.webp | https://images.unsplash.com/photo-1733660227131-0fd47f7ad3ad (Simply Mersah) | Unsplash License | 4:5 crop |
 | store-amber-night.webp | https://images.unsplash.com/photo-1733660227163-01bc46e0d7d7 (Simply Mersah) | Unsplash License | 4:5 crop |
