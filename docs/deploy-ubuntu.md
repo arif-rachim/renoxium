@@ -879,9 +879,65 @@ Then name the remote and path in `/etc/renoxium/env`, for example a remote calle
 echo 'RENOXIUM_BACKUP_REMOTE=r2:renoxium-backups' | sudo tee -a /etc/renoxium/env >/dev/null
 ```
 
-From the next run, archives go to `<remote>/db` (kept 30 days there) and images to `<remote>/files`; images
-never change, so only new ones are sent. Run `sudo /opt/renoxium/backup.sh` once to check: it ends with
+From the next run, archives go to `<remote>/db` (kept 30 days there), images to `<remote>/files` and files
+visitors upload to live apps to `<remote>/private`; stored files never change, so only new ones are sent. Run `sudo /opt/renoxium/backup.sh` once to check: it ends with
 `copied to r2:renoxium-backups`.
+
+### Continuous backup (recommended)
+
+The daily archive can lose up to a day of orders if the server's disk dies. [Litestream](https://litestream.io)
+closes that gap: it copies every change of `platform.db`, `accounts.db` and each app's `live.db` to an R2 bucket
+within about a second, and keeps 7 days in which any moment can be restored. Apps created later are picked up on
+their own. A timer next to it copies new images and visitors' private uploads every 5 minutes. The daily archive
+stays as a second copy.
+
+1. In Cloudflare, create an R2 bucket for it (for example `renoxium-live`, separate from the archive bucket) and an
+   R2 API token with **Object Read & Write** on that bucket only. Note the account ID, the key ID and the secret.
+
+2. Install Litestream 0.5 or newer from its [releases page](https://github.com/benbjohnson/litestream/releases)
+   (the `linux-x86_64.deb`):
+
+```bash
+sudo dpkg -i litestream-*.deb && litestream version
+```
+
+3. Write the keys (root only) and install the config, the service and the timer. The `.deb` also adds its own
+   `litestream` service, which is not used: Renoxium's runs as the `renoxium` user.
+
+```bash
+sudo install -m 600 /dev/null /etc/renoxium/litestream.env && sudo tee /etc/renoxium/litestream.env >/dev/null <<'ENV'
+LITESTREAM_ACCESS_KEY_ID=KEY-ID
+LITESTREAM_SECRET_ACCESS_KEY=SECRET
+LITESTREAM_ENDPOINT=ACCOUNT-ID.r2.cloudflarestorage.com
+LITESTREAM_BUCKET=renoxium-live
+ENV
+```
+
+```bash
+sudo install -m 644 ~/litestream.yml /etc/renoxium/litestream.yml && sudo install -m 755 ~/live-backup.sh ~/restore-live.sh /opt/renoxium/ && sudo cp ~/renoxium-litestream.service ~/renoxium-live-backup.service ~/renoxium-live-backup.timer /etc/systemd/system/
+```
+
+```bash
+sudo systemctl disable --now litestream 2>/dev/null; sudo systemctl daemon-reload && sudo systemctl enable --now renoxium-litestream renoxium-live-backup.timer
+```
+
+(Copy `deploy/litestream.yml`, `deploy/live-backup.sh`, `deploy/restore-live.sh` and the three `deploy/renoxium-*`
+unit files to the VPS first, as in step 2.)
+
+4. Check it: `sudo journalctl -u renoxium-litestream -n 20` lists every database with `replicating to`, and after
+   5 minutes `sudo systemctl status renoxium-live-backup` shows a successful run. Restart Renoxium once
+   (`sudo systemctl restart renoxium`) so its monitor starts watching the continuous backup: it alerts the
+   operators when the last good check is more than 15 minutes old, and the operator panel shows
+   `continuous ... ago` next to the daily backup.
+
+5. Practise a restore once, into a scratch folder (it never touches `/var/lib/renoxium`):
+
+```bash
+sudo /opt/renoxium/restore-live.sh --no-files /tmp/live-drill && sudo rm -rf /tmp/live-drill
+```
+
+It ends with `restore-live: OK`. A deleted app's data stays in the bucket; delete its `apps/APP/` folder there by
+hand if it must go.
 
 ### Uploaded images
 
@@ -908,11 +964,27 @@ echo '40 4 * * 0 root /opt/renoxium/restore-check.sh >/var/log/renoxium-restore-
 
 ### A spare server
 
-If the VPS is lost, a new one is set up with sections 1 to 5 of this guide, then the newest off-site archive
+If the VPS is lost, a new one is set up with sections 1 to 5 of this guide, together with
+`/etc/renoxium/env`, `/etc/renoxium/litestream.env` and `/var/lib/renoxium/preview.key` from your password manager.
+
+With the continuous backup, restore the data as it was seconds before the loss (images and private uploads
+included), then move it into place before the first start:
+
+```bash
+sudo /opt/renoxium/restore-live.sh /tmp/restored
+```
+
+```bash
+sudo systemctl stop renoxium renoxium-litestream; sudo rsync -a /tmp/restored/ /var/lib/renoxium/ && sudo chown -R renoxium:renoxium /var/lib/renoxium && sudo systemctl start renoxium renoxium-litestream
+```
+
+`restore-live.sh /tmp/restored 2026-12-24T09:30:00Z` restores an earlier moment instead, for example the minute
+before a bad change. Without the continuous backup, restore the newest off-site archive
 (`rclone copy r2:renoxium-backups/db/renoxium-STAMP.tar.gz /var/backups/renoxium/`) and the images
-(`rclone copy r2:renoxium-backups/files /var/lib/renoxium/files`) are restored as below, together with
-`/etc/renoxium/env` and `/var/lib/renoxium/preview.key` from your password manager. Then point the Cloudflare
-tunnel at the new server. Practise it once on a spare VPS with the drill above: about an hour.
+(`rclone copy r2:renoxium-backups/files /var/lib/renoxium/files`) as below.
+
+Then point the Cloudflare tunnel at the new server. Practise it once on a spare VPS with the drills above: about an
+hour.
 
 ### Restoring from a backup
 
@@ -971,6 +1043,9 @@ Resend) when:
 - the last backup is more than 26 hours old, or the last off-site copy is (backup checks start once
   `/etc/cron.d/renoxium-backup` exists; `backup.sh` writes `.last-backup` and `.last-offsite` time
   stamps in the data folder for this);
+- the continuous backup stopped: Litestream is not running, or new uploads did not reach the off-site copy, for
+  more than 15 minutes (checked once `renoxium-litestream.service` is installed; `live-backup.sh` writes
+  `.last-replica`);
 - live apps log 200 or more server errors in 5 minutes.
 
 Each kind of alert is sent at most every 6 hours, and the latest state is on the operator panel

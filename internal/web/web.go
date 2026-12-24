@@ -1389,7 +1389,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <div class="kpi"><div class="l">Subscription revenue</div><div class="v">AED {{.MRR}}</div><div class="n">per month · {{.WorkApps}} work app subscription{{if ne .WorkApps 1}}s{{end}}</div></div>
 <div class="kpi"><div class="l">Apps</div><div class="v">{{.Stats.Apps}}</div><div class="n">{{.Stats.LiveApps}} live · {{.Stats.SuspendedApps}} suspended · {{.Stats.StripeReady}} take cards</div></div>
 <div class="kpi"><div class="l">WhatsApp codes</div><div class="v">{{.Stats.WhatsAppCodes}}</div><div class="n">this month, all accounts</div></div>
-{{with .Health}}<div class="kpi"><div class="l">Server</div><div class="v">{{.DiskFreeGB}} GB</div><div class="n">free of {{.DiskTotalGB}} GB · backup {{.BackupAge}} · off-site {{.OffsiteAge}}</div></div>{{end}}
+{{with .Health}}<div class="kpi"><div class="l">Server</div><div class="v">{{.DiskFreeGB}} GB</div><div class="n">free of {{.DiskTotalGB}} GB · backup {{.BackupAge}} · off-site {{.OffsiteAge}}{{if not .NewestReplica.IsZero}} · continuous {{.ReplicaAge}}{{end}}</div></div>{{end}}
 </div>
 <div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
 <section class="panel col"><div class="ph"><h2>Abuse reports <span class="muted">({{.OpenReports}} open)</span></h2></div><div class="grow" data-long>{{if .Reports}}{{range .Reports}}<div class="report{{if .Resolved}} done{{end}}"><p><strong>{{.Address}}</strong> <span class="muted">{{.CreatedAt}}{{with .Contact}} · {{.}}{{end}}</span></p><p>{{.Details}}</p>

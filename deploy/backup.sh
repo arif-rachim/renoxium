@@ -32,8 +32,9 @@ stamp .last-backup
 # Off-site copy: set RENOXIUM_BACKUP_REMOTE (an rclone remote and path, e.g.
 # "r2:renoxium-backups") in /etc/renoxium/env and configure that remote with
 # `sudo rclone config`. Database archives go to <remote>/db and are kept 30
-# days there; uploaded images go to <remote>/files. Images never change, so
-# only new ones are sent.
+# days there; uploaded images go to <remote>/files and visitors' private
+# uploads to <remote>/private. Stored files never change, so only new ones
+# are sent.
 ENV_FILE="${RENOXIUM_ENV_FILE:-/etc/renoxium/env}"
 if [ -z "${RENOXIUM_BACKUP_REMOTE:-}" ] && [ -r "$ENV_FILE" ]; then
   RENOXIUM_BACKUP_REMOTE="$(sed -n 's/^RENOXIUM_BACKUP_REMOTE=//p' "$ENV_FILE" | tail -n1)"
@@ -49,6 +50,11 @@ if [ -n "${RENOXIUM_BACKUP_REMOTE:-}" ]; then
   if [ -d "$DATA/files" ]; then
     # variants/ holds resized copies, made again on demand.
     rclone copy --ignore-existing --exclude 'tmp/**' --exclude 'variants/**' "$DATA/files" "$REMOTE/files"
+  fi
+  if [ -d "$DATA/apps" ]; then
+    # Files visitors upload to live apps (apps/<app>/private/live): only
+    # the owner can open them, and no database holds their bytes.
+    rclone copy --ignore-existing --include '/*/private/live/**' "$DATA/apps" "$REMOTE/private"
   fi
   stamp .last-offsite
   echo "copied to $REMOTE"

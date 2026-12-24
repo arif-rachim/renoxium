@@ -355,8 +355,11 @@ func main() {
 	// Backups are checked once backup.sh is set up: its cron entry or its stamp exists.
 	_, cronErr := os.Stat("/etc/cron.d/renoxium-backup")
 	_, stampErr := os.Stat(filepath.Join(*dataDir, ".last-backup"))
+	// The continuous backup is checked once its unit or its stamp exists.
+	_, liveUnitErr := os.Stat("/etc/systemd/system/renoxium-litestream.service")
+	_, liveStampErr := os.Stat(filepath.Join(*dataDir, ".last-replica"))
 	mon := &monitor.Monitor{Platform: p, Mailer: mailer, Operators: site.Operators, DataDir: *dataDir, SiteURL: *baseURL,
-		Backups: cronErr == nil || stampErr == nil}
+		Backups: cronErr == nil || stampErr == nil, LiveBackups: liveUnitErr == nil || liveStampErr == nil}
 	site.Monitor = mon
 	go mon.Run(context.Background())
 	jobsEvery, _ := time.ParseDuration(os.Getenv("JOBS_CHECK_EVERY")) // default 30s
