@@ -278,6 +278,7 @@ func fakes(args []string) {
 	fs.Parse(args)
 	var llmCalls, sends atomic.Int64
 	var ids atomic.Int64
+	ids.Store(time.Now().UnixNano()) // ids stay unique across restarts of the stand-in
 	go func() {
 		for range time.Tick(5 * time.Second) {
 			fmt.Printf("%s llm_calls=%d whatsapp_sends=%d\n", time.Now().Format("15:04:05"), llmCalls.Load(), sends.Load())
