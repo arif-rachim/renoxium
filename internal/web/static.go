@@ -89,7 +89,7 @@ var screens = map[string]screen{
 	"pet-uae":           phone("screen-pet.webp", "The home page of the Sage & Paw pet spa demo: Pampered pets, happy humans beside a golden retriever on a sage green shape, with Book a groom and Book a stay buttons"),
 	"kids-uae":          phone("screen-kids.webp", "The home page of the Little Meadow nursery demo: Grow kind, curious little people beside a hand-drawn house, trees and children on green hills, with Find a programme and Book a free trial buttons"),
 	"dental-uae":        phone("screen-dental.webp", "The home page of the Lumen Clinic dental and aesthetic clinic demo: Calm care for a confident smile beside a smiling woman in her forties in an arched photo on sage, with Book a visit and Plans buttons"),
-	"wholesale-uae":     phone("screen-wholesale.webp", "The home page of the Souq Supply Co. wholesale demo: The pantry behind Dubai kitchens on warm paper, with cut-out olive oil, honey and dates floating over a sand blob and a turning next-day delivery stamp, and an Open a trade account button"),
+	"wholesale-uae":     phone("screen-wholesale.webp", "The home page of the Souq Supply Co. wholesale demo: The pantry behind Dubai kitchens in cream serif over a dark photo of fruit in a wooden bowl, with an Open a trade account button and a delivery calendar of the next delivery days"),
 	"admin-calendar": {File: "screen-admin-calendar.webp", W: 1400, H: 1055,
 		Alt: "The owner's admin panel of the Lamsa Beauty Lounge demo: the bookings calendar for one day, one lane each for Layla, Maryam and Priya, with nine appointments from 10:00 to 19:00, each with the customer's name and service, marked confirmed or pending"},
 }
