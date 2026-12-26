@@ -23,6 +23,34 @@ type DemoImageSet struct {
 }
 
 var demoImageSets = map[string][]DemoImageSet{
+	"laundry-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Fold & Co.": {"hero_image": "laundry-hero.webp", "story_image": "laundry-story.webp", "hanging_image": "laundry-hanging.webp"},
+	}}},
+	"salon-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Reyan Spa": {"hero_image": "salon-hero.webp", "story_image": "salon-story.webp", "interior_image": "salon-interior.webp"},
+	}}, {Table: "services", Key: "name", Rows: map[string]map[string]string{
+		"Blow-dry":             {"image": "salon-blow-dry.webp"},
+		"Haircut & styling":    {"image": "salon-haircut.webp"},
+		"Root colour":          {"image": "salon-hair-colour.webp"},
+		"Signature facial":     {"image": "salon-facial.webp"},
+		"Face & scalp massage": {"image": "salon-face-massage.webp"},
+		"Gel manicure":         {"image": "salon-gel-manicure.webp"},
+		"Nail art":             {"image": "salon-nail-art.webp"},
+		"Hot stone massage":    {"image": "salon-hot-stone.webp"},
+	}}},
+	"restaurant-uae": {{Table: "restaurant", Key: "name", Rows: map[string]map[string]string{
+		"Sumac House": {"hero_image": "restaurant-mixed-grill.webp", "story_image": "restaurant-story.webp"},
+	}}, {Table: "dishes", Key: "name", Rows: map[string]map[string]string{
+		"Hummus with warm bread": {"image": "restaurant-hummus.webp"},
+		"Fattoush":               {"image": "restaurant-fattoush.webp"},
+		"Falafel plate":          {"image": "restaurant-falafel.webp"},
+		"Charcoal mixed grill":   {"image": "restaurant-mixed-grill.webp"},
+		"Half grilled chicken":   {"image": "restaurant-grilled-chicken.webp"},
+		"Chicken machboos":       {"image": "restaurant-machboos.webp"},
+		"Lamb biryani":           {"image": "restaurant-lamb-biryani.webp"},
+		"Kunafa":                 {"image": "restaurant-kunafa.webp"},
+		"Mint lemonade":          {"image": "restaurant-mint-lemonade.webp"},
+	}}},
 	"store-uae": {{Table: "store", Key: "name", Rows: map[string]map[string]string{
 		"Al Noor Perfumes": {"hero_image": "store-hero.webp", "story_image": "store-story.webp", "decor_image": "store-flower-frangipani.png"},
 	}}, {Table: "products", Key: "name", Rows: map[string]map[string]string{

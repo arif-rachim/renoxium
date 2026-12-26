@@ -28,6 +28,12 @@ var (
 	listingsUAE []byte
 	//go:embed clinic-queue-uae.json
 	clinicQueueUAE []byte
+	//go:embed restaurant-uae.json
+	restaurantUAE []byte
+	//go:embed laundry-uae.json
+	laundryUAE []byte
+	//go:embed salon-uae.json
+	salonUAE []byte
 	//go:embed agent-data.json
 	agentData []byte
 )
@@ -73,6 +79,15 @@ var gallery = map[string]GalleryInfo{
 	"clinic-queue-uae": {Order: 7, Title: "Walk-in queue",
 		Summary: "Patients take a number on their phone or at reception, follow their place live and get a WhatsApp message when two are ahead; a TV screen calls numbers to rooms. No payments: a work app.",
 		For:     []string{"GP, dental and physio clinics", "Barbers and walk-in salons", "Service counters and typing centres"}},
+	"restaurant-uae": {Order: 9, Title: "Restaurant and café ordering",
+		Summary: "Guests scan the QR code on their table or order pickup and delivery from your own site, with add-ons, live order status, a kitchen screen and loyalty stamps, and no commission to delivery apps.",
+		For:     []string{"Restaurants and cafés", "Cloud kitchens", "Bakeries and juice bars"}},
+	"laundry-uae": {Order: 11, Title: "Laundry pickup and delivery",
+		Summary: "Customers fill a basket from the price list, book a pickup window and follow their bag live until it is back, with monthly bag plans.",
+		For:     []string{"Laundries and dry cleaners", "Laundry pickup services", "Ironing and pressing shops"}},
+	"salon-uae": {Order: 10, Title: "Spa and salon with packages",
+		Summary: "Clients book a treatment with their favourite therapist, pay a deposit or nothing, and buy packages of sessions that they use one booking at a time.",
+		For:     []string{"Spas and massage centres", "Hair and nail salons", "Aesthetic and skincare studios"}},
 	"delivery-tracking": {Order: 8, Title: "Live delivery tracking",
 		Summary: "Your courier shares their location from their phone and the customer follows the delivery on a live map.",
 		For:     []string{"Restaurants and grocers", "Couriers", "Any business that delivers"}},
@@ -189,6 +204,38 @@ var all = map[string]Example{
 		"read-only tools for patients' AI assistants. To customise, change the seed rows of clinic, services (one ticket letter each, minutes " +
 		"per patient, how many see them at once), rooms (the letters each room calls) and texts, and keep the scripts: a barber has one service " +
 		"per barber and one room (chair) each; a typing centre has counters as rooms.", JSON: clinicQueueUAE},
+	"restaurant-uae": {Name: "restaurant-uae", Description: "Direct ordering for a UAE restaurant, café or cloud kitchen, ready to customise, so guests order from the " +
+		"restaurant's own site instead of a delivery app: a menu by category (dishes with photo, price with VAT, vegetarian, spicy, calories, " +
+		"signature and new badges, sold out today), add-ons per dish or per category (pick-one groups such as size, and extras with a price), " +
+		"and an order kept in the browser until it is placed. Three ways to order: dine-in (each table has a QR code to /t/CODE, so the order " +
+		"goes to that table; /kitchen/tables prints the cards), pickup (as soon as possible or a 15-minute slot today, from preparation time and " +
+		"opening hours, including hours past midnight) and delivery (areas with a fee and minimum order). Card payment online or pay later at the " +
+		"counter or on delivery; promo codes; loyalty stamps (every Nth completed order gets a percent off). The guest's order page shows the " +
+		"status live (realtime channel order-<id>: received, preparing, ready, completed); staff whose email is in the staff table open " +
+		"/kitchen, a kitchen screen with New, Preparing and Ready columns that updates live (channel kitchen) with an optional sound, and move " +
+		"orders on with one tap or from the admin panel (on_admin_change sets the times, refunds cancelled card orders and updates both pages). " +
+		"Receipts become UAE tax invoices once the TRN is filled; unpaid card orders expire after 30 minutes; the owner gets each order and a " +
+		"nightly summary with best sellers. Its own dark, organic design (plates scattered across the hero, wave dividers, motion) follows the " +
+		"restaurant's background and accent colours. English and Arabic (right to left), read-only tools for guests' AI assistants. To " +
+		"customise, change the seed rows of restaurant, dishes, addons, dining_tables, delivery_areas, staff and texts, and keep the scripts.", JSON: restaurantUAE},
+	"laundry-uae": {Name: "laundry-uae", Description: "Laundry and dry cleaning with pickup and delivery for the UAE, ready to customise, with its own light, " +
+		"cream concierge design (huge serif headline, curved photo frame, a spinning free-pickup seal, soap bubbles, a van driving along the steps, swinging plan tags). " +
+		"The price list (items: per item, per kg, per bag or per m², in category tabs) fills a basket kept in the browser; /order picks the area (zones with fees), " +
+		"a day and a pickup window (first_slot to last_slot, slot_hours long, orders_per_slot each, from /api/slots), express (express_percent, back next day) and card " +
+		"or cash on delivery. Prices, fees, minimum and free delivery are always computed on the server. Each order gets a bag tag code and is followed live " +
+		"(scheduled, picked up, cleaning, ready, out for delivery, delivered; emails at ready and on the way). Staff listed in staff use /board to move orders on. " +
+		"Monthly bag plans (plans, payments.subscribe, reference plan-<id>) refill bags_left each month and pay bag items at checkout; cancelling gives bags and card " +
+		"payments back. Daily route email, expiry of unpaid card orders, receipts that become tax invoices with a TRN, English and Arabic (right to left), and " +
+		"read-only tools for AI assistants. To customise, change the seed rows of business, items, zones, plans and texts, and keep the scripts.", JSON: laundryUAE},
+	"salon-uae": {Name: "salon-uae", Description: "Bookings and session packages for a UAE spa or salon, ready to customise, with its own dark, calm design " +
+		"(organic photo shapes, round service photos, palm leaves, script headings, drifting light and slow motion). It books like booking-uae: a service, " +
+		"a staff member or anyone, a date and a free time from opening hours, durations and existing bookings; a deposit by card (deposit_percent) or pay at " +
+		"the venue; cancellation with automatic refunds until cancellation_hours before; reminders; optional weekly classes (workshops). On top it sells " +
+		"packages: N sessions of one service at a lower price (packages table), paid by card (reference package-<id>) and valid for valid_days; the " +
+		"client's packages are in client_packages (pending until paid, then active with sessions used). When booking that service the client picks " +
+		"Use my package: a session is taken at once and the booking is confirmed with nothing to pay; cancelling (by the client or in the admin panel) " +
+		"gives the session back. /packages sells them, /packages/mine shows sessions left as dots. English and Arabic (right to left), read-only tools " +
+		"for clients' AI assistants. To customise, change the seed rows of business, services, staff, packages and texts, and keep the scripts.", JSON: salonUAE},
 	"tasks": {Name: "tasks", Description: "Create, edit, toggle and delete records: forms, path parameters, boolean columns, filters and counts.", JSON: tasks},
 }
 

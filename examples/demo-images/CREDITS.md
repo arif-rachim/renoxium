@@ -76,3 +76,27 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | clinic-hero.webp | https://unsplash.com/photos/dentist-talking-to-patient-in-a-modern-dental-office-Bg81yWKZlMg (Harold Hisona; image https://images.unsplash.com/photo-1777331903190-341a3dd0441b) | Unsplash License | 1600 px wide |
 | clinic-story.webp | https://unsplash.com/photos/modern-dental-office-with-chair-and-equipment-e7MJLM5VGjY (Benyamin Bohlouli; image https://images.unsplash.com/photo-1629909613654-28e377c37b09) | Unsplash License | 1200 px wide |
 | clinic-interior.webp | https://unsplash.com/photos/blue-couch-beside-green-potted-plant-B_sK_xgzwVA (Benyamin Bohlouli; image https://images.unsplash.com/photo-1629909614456-6b1c5c94cecc) | Unsplash License | 1200 px wide |
+| restaurant-hummus.webp | https://www.pexels.com/photo/14930604/ (image https://images.pexels.com/photos/14930604/pexels-photo-14930604.jpeg) | Pexels License | square crop, 900 px |
+| restaurant-fattoush.webp | https://www.pexels.com/photo/36367569/ (image https://images.pexels.com/photos/36367569/pexels-photo-36367569.jpeg) | Pexels License | square crop, 900 px |
+| restaurant-falafel.webp | https://www.pexels.com/photo/38399755/ (image https://images.pexels.com/photos/38399755/pexels-photo-38399755.jpeg) | Pexels License | square crop, 900 px |
+| restaurant-mixed-grill.webp | https://www.pexels.com/photo/15058850/ (image https://images.pexels.com/photos/15058850/pexels-photo-15058850.jpeg) | Pexels License | square crop, 900 px |
+| restaurant-grilled-chicken.webp | https://www.pexels.com/photo/40758425/ (image https://images.pexels.com/photos/40758425/pexels-photo-40758425.jpeg) | Pexels License | square crop, 800 px |
+| restaurant-machboos.webp | https://www.pexels.com/photo/32986472/ (image https://images.pexels.com/photos/32986472/pexels-photo-32986472.jpeg) | Pexels License | square crop, 900 px |
+| restaurant-lamb-biryani.webp | https://www.pexels.com/photo/5410401/ (image https://images.pexels.com/photos/5410401/pexels-photo-5410401.jpeg) | Pexels License | square crop, 800 px |
+| restaurant-kunafa.webp | https://www.pexels.com/photo/36691305/ (image https://images.pexels.com/photos/36691305/pexels-photo-36691305.jpeg) | Pexels License | square crop, 900 px |
+| restaurant-mint-lemonade.webp | https://www.pexels.com/photo/15153423/ (image https://images.pexels.com/photos/15153423/pexels-photo-15153423.jpeg) | Pexels License | square crop, 900 px |
+| restaurant-story.webp | https://www.pexels.com/photo/37307269/ (image https://images.pexels.com/photos/37307269/pexels-photo-37307269.jpeg) | Pexels License | 4:5 crop, 1000 px wide |
+| salon-hero.webp | https://www.pexels.com/photo/37229291/ (image https://images.pexels.com/photos/37229291/pexels-photo-37229291.jpeg) | Pexels License | 4:5 crop, 1000 px wide |
+| salon-story.webp | https://www.pexels.com/photo/8789583/ (image https://images.pexels.com/photos/8789583/pexels-photo-8789583.jpeg) | Pexels License | 4:5 crop, 900 px wide |
+| salon-interior.webp | https://www.pexels.com/photo/6186740/ (image https://images.pexels.com/photos/6186740/pexels-photo-6186740.jpeg) | Pexels License | 1200 px wide |
+| salon-blow-dry.webp | https://www.pexels.com/photo/10028673/ (image https://images.pexels.com/photos/10028673/pexels-photo-10028673.jpeg) | Pexels License | square crop, 700 px |
+| salon-haircut.webp | https://www.pexels.com/photo/3993470/ (image https://images.pexels.com/photos/3993470/pexels-photo-3993470.jpeg) | Pexels License | square crop, 700 px |
+| salon-hair-colour.webp | https://www.pexels.com/photo/3993320/ (image https://images.pexels.com/photos/3993320/pexels-photo-3993320.jpeg) | Pexels License | square crop, 700 px |
+| salon-facial.webp | https://www.pexels.com/photo/37229299/ (image https://images.pexels.com/photos/37229299/pexels-photo-37229299.jpeg) | Pexels License | square crop, 700 px |
+| salon-gel-manicure.webp | https://www.pexels.com/photo/4677859/ (image https://images.pexels.com/photos/4677859/pexels-photo-4677859.jpeg) | Pexels License | square crop, 700 px |
+| salon-nail-art.webp | https://www.pexels.com/photo/3997384/ (image https://images.pexels.com/photos/3997384/pexels-photo-3997384.jpeg) | Pexels License | square crop, 700 px |
+| salon-hot-stone.webp | https://www.pexels.com/photo/6187652/ (image https://images.pexels.com/photos/6187652/pexels-photo-6187652.jpeg) | Pexels License | square crop, 700 px |
+| salon-face-massage.webp | https://www.pexels.com/photo/6187305/ (image https://images.pexels.com/photos/6187305/pexels-photo-6187305.jpeg) | Pexels License | square crop, 700 px |
+| laundry-hero.webp | https://www.pexels.com/photo/1937336/ (image https://images.pexels.com/photos/1937336/pexels-photo-1937336.jpeg) | Pexels License | 1100 px wide |
+| laundry-story.webp | https://www.pexels.com/photo/4959868/ (image https://images.pexels.com/photos/4959868/pexels-photo-4959868.jpeg) | Pexels License | 4:5 crop, 853 px wide |
+| laundry-hanging.webp | https://www.pexels.com/photo/4641825/ (image https://images.pexels.com/photos/4641825/pexels-photo-4641825.jpeg) | Pexels License | 4:5 crop, 800 px wide |

@@ -1,0 +1,2422 @@
+{
+  "tables": [
+    {
+      "name": "business",
+      "label": "Business settings",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "label": "Business name"
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Business name (Arabic)"
+        },
+        {
+          "name": "tagline",
+          "type": "text",
+          "label": "Tagline",
+          "help": "One short line under the business name, e.g. Hair, nails and skincare, close to home."
+        },
+        {
+          "name": "tagline_ar",
+          "type": "text",
+          "label": "Tagline (Arabic)"
+        },
+        {
+          "name": "script_line",
+          "type": "text",
+          "label": "Handwritten line",
+          "help": "Above the headline in a script font, e.g. Welcome to"
+        },
+        {
+          "name": "script_line_ar",
+          "type": "text",
+          "label": "Handwritten line (Arabic)"
+        },
+        {
+          "name": "intro",
+          "type": "text",
+          "label": "Short line under the headline",
+          "help": "Boutique font only: one or two sentences."
+        },
+        {
+          "name": "intro_ar",
+          "type": "text",
+          "label": "Short line under the headline (Arabic)"
+        },
+        {
+          "name": "logo",
+          "type": "image",
+          "label": "Logo",
+          "help": "Optional. A wide logo on a transparent or white background; it replaces the business name in the header and on receipts."
+        },
+        {
+          "name": "hero_image",
+          "type": "image",
+          "label": "Banner photo",
+          "help": "Your best treatment photo, portrait. Shown large in an organic shape at the top of the home page."
+        },
+        {
+          "name": "story",
+          "type": "text",
+          "label": "Story",
+          "help": "Optional. One or two sentences about your business, shown under the banner, e.g. who you are and how you work."
+        },
+        {
+          "name": "story_ar",
+          "type": "text",
+          "label": "Story (Arabic)"
+        },
+        {
+          "name": "story_image",
+          "type": "image",
+          "label": "Story photo",
+          "help": "A calm detail (candles, towels, products), portrait. Shown in an organic shape next to your story."
+        },
+        {
+          "name": "interior_image",
+          "type": "image",
+          "label": "Photo of your place",
+          "help": "Your treatment room or lounge, landscape. Shown behind the opening hours."
+        },
+        {
+          "name": "brand_color",
+          "type": "text",
+          "label": "Background colour",
+          "help": "A dark colour for the background, e.g. #13201f (deep teal). Light colours fall back to deep teal."
+        },
+        {
+          "name": "accent_color",
+          "type": "text",
+          "label": "Accent colour",
+          "help": "Buttons and fine lines, e.g. #c9a36a (soft gold)."
+        },
+        {
+          "name": "rating",
+          "type": "real",
+          "label": "Your average rating (out of 5)",
+          "help": "Only your real rating, e.g. from Google. Shown with the number of reviews, only when both are set."
+        },
+        {
+          "name": "review_count",
+          "type": "integer",
+          "label": "Number of reviews behind that rating"
+        },
+        {
+          "name": "whatsapp",
+          "type": "text",
+          "label": "WhatsApp number",
+          "help": "International format, e.g. +971501234567."
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "label": "Address"
+        },
+        {
+          "name": "address_ar",
+          "type": "text",
+          "label": "Address (Arabic)"
+        },
+        {
+          "name": "legal_name",
+          "type": "text",
+          "label": "Legal name (on receipts)"
+        },
+        {
+          "name": "legal_name_ar",
+          "type": "text",
+          "label": "Legal name in Arabic (on receipts)"
+        },
+        {
+          "name": "trn",
+          "type": "text",
+          "label": "VAT TRN",
+          "help": "Your 15-digit Tax Registration Number. When set, receipts become tax invoices."
+        },
+        {
+          "name": "opens",
+          "type": "text",
+          "required": true,
+          "label": "Opens at",
+          "help": "24-hour time, e.g. 10:00."
+        },
+        {
+          "name": "closes",
+          "type": "text",
+          "required": true,
+          "label": "Closes at",
+          "help": "24-hour time on the same day, e.g. 21:00. The last appointment ends by this time."
+        },
+        {
+          "name": "closed_days",
+          "type": "text",
+          "label": "Closed days",
+          "help": "Weekdays without appointments as numbers separated by commas: 0 Sunday, 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday, 6 Saturday. Leave empty when open every day."
+        },
+        {
+          "name": "slot_minutes",
+          "type": "integer",
+          "required": true,
+          "label": "Time between slots (minutes)",
+          "help": "30 offers 10:00, 10:30, 11:00 and so on."
+        },
+        {
+          "name": "days_ahead",
+          "type": "integer",
+          "required": true,
+          "label": "Bookable days ahead"
+        },
+        {
+          "name": "deposit_percent",
+          "type": "integer",
+          "required": true,
+          "label": "Online deposit (%)",
+          "help": "Part of the price paid by card when booking. 0: nothing is paid online. 100: the full price is paid online."
+        },
+        {
+          "name": "card_enabled",
+          "type": "boolean",
+          "label": "Card payments"
+        },
+        {
+          "name": "pay_at_venue_enabled",
+          "type": "boolean",
+          "label": "Pay at the venue",
+          "help": "Lets customers book without paying online."
+        },
+        {
+          "name": "cancellation_hours",
+          "type": "integer",
+          "required": true,
+          "label": "Free cancellation until (hours before)",
+          "help": "Customers can cancel on the site until this many hours before the start."
+        }
+      ]
+    },
+    {
+      "name": "services",
+      "label": "Services (appointments)",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Name (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "category_ar",
+          "type": "text",
+          "label": "Category (Arabic)"
+        },
+        {
+          "name": "duration_min",
+          "type": "integer",
+          "required": true,
+          "label": "Duration (minutes)"
+        },
+        {
+          "name": "price",
+          "type": "real",
+          "required": true,
+          "label": "Price (AED, incl. VAT)"
+        },
+        {
+          "name": "image",
+          "type": "image"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Show on the site"
+        }
+      ]
+    },
+    {
+      "name": "staff",
+      "label": "Staff",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Name (Arabic)"
+        },
+        {
+          "name": "photo",
+          "type": "image",
+          "help": "Optional. Boutique font: shown with the team on the home page; a square portrait works best."
+        },
+        {
+          "name": "services",
+          "type": "text",
+          "label": "Services",
+          "help": "The # of each service this person does, separated by commas, e.g. 1,2. Leave empty for all services."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Takes bookings"
+        }
+      ]
+    },
+    {
+      "name": "classes",
+      "label": "Classes (group courses)",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Name (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "age_group",
+          "type": "text",
+          "label": "Who it is for",
+          "help": "For example Ages 8 to 12, or Adults."
+        },
+        {
+          "name": "age_group_ar",
+          "type": "text",
+          "label": "Who it is for (Arabic)"
+        },
+        {
+          "name": "weekday",
+          "type": "integer",
+          "required": true,
+          "label": "Weekday",
+          "help": "0 Sunday, 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday, 6 Saturday."
+        },
+        {
+          "name": "time",
+          "type": "text",
+          "required": true,
+          "label": "Start time",
+          "help": "24-hour time, e.g. 16:00."
+        },
+        {
+          "name": "duration_min",
+          "type": "integer",
+          "required": true,
+          "label": "Session length (minutes)"
+        },
+        {
+          "name": "start_date",
+          "type": "text",
+          "label": "First session",
+          "help": "YYYY-MM-DD. Leave empty for a class that runs every week and can be joined any time."
+        },
+        {
+          "name": "sessions",
+          "type": "integer",
+          "required": true,
+          "label": "Sessions in the term",
+          "help": "How many weekly sessions the term price covers. Not used for monthly billing."
+        },
+        {
+          "name": "capacity",
+          "type": "integer",
+          "required": true,
+          "label": "Seats",
+          "help": "Enrolments are refused when all seats are taken. A seat is free again when its enrolment is cancelled or marked completed."
+        },
+        {
+          "name": "price",
+          "type": "real",
+          "required": true,
+          "label": "Price (AED, incl. VAT)",
+          "help": "For the term, or per month when billing is monthly."
+        },
+        {
+          "name": "billing",
+          "type": "text",
+          "label": "Billing",
+          "options": [
+            "term",
+            "monthly"
+          ],
+          "help": "term: one payment for the term (the deposit rules apply). monthly: paid by card every month until the customer stops; leave First session empty so the class runs every week."
+        },
+        {
+          "name": "image",
+          "type": "image"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Show on the site"
+        }
+      ]
+    },
+    {
+      "name": "packages",
+      "label": "Packages on sale",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "label": "Package",
+          "help": "e.g. 5 blow-dries"
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Package (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "service_id",
+          "type": "integer",
+          "required": true,
+          "label": "Service",
+          "ref": "services",
+          "help": "Each session books one appointment of this service."
+        },
+        {
+          "name": "sessions",
+          "type": "integer",
+          "required": true,
+          "label": "Sessions"
+        },
+        {
+          "name": "price",
+          "type": "real",
+          "required": true,
+          "label": "Price (AED, VAT included)"
+        },
+        {
+          "name": "valid_days",
+          "type": "integer",
+          "label": "Valid for (days)",
+          "help": "From the day it is paid; 0 never expires."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "On sale"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "client_packages",
+      "label": "Packages bought",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Client account"
+        },
+        {
+          "name": "package_id",
+          "type": "integer",
+          "label": "Package",
+          "ref": "packages"
+        },
+        {
+          "name": "service_id",
+          "type": "integer",
+          "required": true,
+          "label": "Service",
+          "ref": "services"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "label": "Package"
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Package (Arabic)"
+        },
+        {
+          "name": "sessions",
+          "type": "integer",
+          "required": true,
+          "label": "Sessions"
+        },
+        {
+          "name": "used",
+          "type": "integer",
+          "label": "Sessions used",
+          "help": "Lower it to give a session back."
+        },
+        {
+          "name": "price",
+          "type": "real",
+          "required": true,
+          "label": "Price (AED)"
+        },
+        {
+          "name": "paid_amount",
+          "type": "real",
+          "label": "Paid (AED)"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "label": "Status",
+          "options": [
+            "pending",
+            "active",
+            "failed",
+            "expired",
+            "refunded",
+            "cancelled"
+          ]
+        },
+        {
+          "name": "expires",
+          "type": "text",
+          "label": "Valid until (YYYY-MM-DD)"
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Client"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bookings",
+      "label": "Bookings and enrolments",
+      "calendar": {
+        "date": "date",
+        "start": "time",
+        "end": "end_time",
+        "group": "staff_id",
+        "title": [
+          "customer_name",
+          "item"
+        ],
+        "status": "status",
+        "hide_status": [
+          "cancelled",
+          "failed",
+          "expired",
+          "refunded"
+        ]
+      },
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Customer account"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true,
+          "label": "Type",
+          "options": [
+            "appointment",
+            "class"
+          ]
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "required": true,
+          "label": "Customer name"
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "item",
+          "type": "text",
+          "required": true,
+          "label": "Booked",
+          "help": "The service or class, as it was named when booked."
+        },
+        {
+          "name": "item_ar",
+          "type": "text",
+          "label": "Booked (Arabic)"
+        },
+        {
+          "name": "service_id",
+          "type": "integer",
+          "label": "Service #"
+        },
+        {
+          "name": "class_id",
+          "type": "integer",
+          "label": "Class #"
+        },
+        {
+          "name": "staff_id",
+          "type": "integer",
+          "label": "Staff #"
+        },
+        {
+          "name": "staff_name",
+          "type": "text",
+          "label": "Staff"
+        },
+        {
+          "name": "staff_name_ar",
+          "type": "text",
+          "label": "Staff (Arabic)"
+        },
+        {
+          "name": "participant",
+          "type": "text",
+          "label": "Participant",
+          "help": "Who attends the class, e.g. the child."
+        },
+        {
+          "name": "date",
+          "type": "text",
+          "required": true,
+          "label": "Date",
+          "help": "YYYY-MM-DD, UAE time. For a class: the first session attended."
+        },
+        {
+          "name": "time",
+          "type": "text",
+          "required": true,
+          "label": "Start",
+          "help": "HH:MM, UAE time."
+        },
+        {
+          "name": "end_time",
+          "type": "text",
+          "label": "End"
+        },
+        {
+          "name": "price",
+          "type": "real",
+          "required": true,
+          "label": "Price (AED, incl. VAT)"
+        },
+        {
+          "name": "deposit_due",
+          "type": "real",
+          "required": true,
+          "label": "Due online (AED)"
+        },
+        {
+          "name": "paid_amount",
+          "type": "real",
+          "label": "Paid online (AED)",
+          "help": "What the customer has paid by card, less refunds. Monthly enrolments add each month."
+        },
+        {
+          "name": "vat",
+          "type": "real",
+          "required": true,
+          "label": "VAT (AED)"
+        },
+        {
+          "name": "payment_method",
+          "type": "text",
+          "required": true,
+          "label": "Payment",
+          "options": [
+            "card",
+            "package",
+            "venue"
+          ]
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "label": "Status",
+          "options": [
+            "pending",
+            "confirmed",
+            "cancelled",
+            "completed",
+            "no_show",
+            "failed",
+            "expired",
+            "refunded"
+          ],
+          "help": "Pending waits for the card payment. Only pending and confirmed bookings keep their time or seat: cancel a booking here to free it. Cancelling refunds what was paid by card and emails the customer; confirmed, no_show and completed also email them, and so does a new date, time or staff member."
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "label": "Language",
+          "options": [
+            "en",
+            "ar"
+          ]
+        },
+        {
+          "name": "reminded",
+          "type": "boolean",
+          "label": "Reminder sent"
+        },
+        {
+          "name": "refunded_amount",
+          "type": "real",
+          "label": "Refunded (AED)",
+          "help": "Refunded to the card so far. Set by the app."
+        },
+        {
+          "name": "refunds",
+          "type": "json",
+          "label": "Refunds by payment",
+          "help": "Set by the app: payment id and amount refunded."
+        },
+        {
+          "name": "billing",
+          "type": "text",
+          "label": "Billing",
+          "options": [
+            "term",
+            "monthly"
+          ],
+          "help": "Classes only: monthly enrolments are paid by card every month."
+        },
+        {
+          "name": "sub_status",
+          "type": "text",
+          "label": "Monthly payments",
+          "options": [
+            "active",
+            "overdue",
+            "ending",
+            "ended"
+          ],
+          "help": "Monthly enrolments: overdue when a monthly payment failed (Stripe retries); ending when stopped at the end of the month paid."
+        },
+        {
+          "name": "paid_until",
+          "type": "text",
+          "label": "Paid until",
+          "help": "Monthly enrolments: end of the month paid (UTC), the next payment date."
+        },
+        {
+          "name": "credit_id",
+          "type": "integer",
+          "label": "Paid with package",
+          "ref": "client_packages",
+          "help": "The client package a session was taken from, when paid with a package."
+        }
+      ]
+    },
+    {
+      "name": "texts",
+      "label": "Site texts",
+      "columns": [
+        {
+          "name": "key",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "en",
+          "type": "text",
+          "label": "English"
+        },
+        {
+          "name": "ar",
+          "type": "text",
+          "label": "Arabic"
+        }
+      ]
+    },
+    {
+      "name": "testimonials",
+      "label": "Client reviews",
+      "columns": [
+        {
+          "name": "quote",
+          "type": "text",
+          "required": true,
+          "label": "What the client said",
+          "help": "Only real reviews, quoted with the client's permission. Boutique font only: up to three are shown on the home page."
+        },
+        {
+          "name": "quote_ar",
+          "type": "text",
+          "label": "What the client said (Arabic)"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "label": "Client's name",
+          "help": "As they agreed to be named, e.g. Sara M."
+        },
+        {
+          "name": "area",
+          "type": "text",
+          "label": "Area or service",
+          "help": "Optional, e.g. Jumeirah, or Gel manicure."
+        },
+        {
+          "name": "area_ar",
+          "type": "text",
+          "label": "Area or service (Arabic)"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Order"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Shown"
+        }
+      ]
+    }
+  ],
+  "seed": {
+    "business": [
+      {
+        "name": "Reyan Spa",
+        "name_ar": "ريان سبا",
+        "tagline": "Slow hands, warm stones and quiet hours",
+        "tagline_ar": "لمسات هادئة وأحجار دافئة وساعات من السكينة",
+        "logo": "",
+        "hero_image": "",
+        "story": "We built Reyan as the quiet hour in a busy week. Our therapists take their time, the rooms are softly lit, and the tea is always warm.",
+        "story_ar": "أنشأنا ريان لتكون الساعة الهادئة في أسبوع مزدحم. مختصاتنا يمنحنك وقتهن، والغرف بإضاءة خافتة، والشاي دائماً دافئ.",
+        "story_image": "",
+        "brand_color": "#13201f",
+        "whatsapp": "+971500000000",
+        "address": "Villa 22, Al Wasl Road, Jumeirah 1, Dubai",
+        "address_ar": "فيلا 22، شارع الوصل، جميرا 1، دبي",
+        "legal_name": "Reyan Spa LLC",
+        "legal_name_ar": "ريان سبا ذ.م.م",
+        "trn": "",
+        "opens": "10:00",
+        "closes": "21:00",
+        "closed_days": "",
+        "slot_minutes": 30,
+        "days_ahead": 30,
+        "deposit_percent": 50,
+        "card_enabled": 1,
+        "pay_at_venue_enabled": 1,
+        "cancellation_hours": 4,
+        "intro": "A ladies-only spa and salon in Jumeirah: massage, facials, hair and nails, one guest at a time.",
+        "intro_ar": "سبا وصالون نسائي في جميرا: مساج وعناية بالبشرة وشعر وأظافر، ضيفة واحدة في كل مرة.",
+        "script_line": "Welcome to Reyan",
+        "script_line_ar": "أهلاً بكِ في ريان",
+        "accent_color": "#c9a36a",
+        "interior_image": ""
+      }
+    ],
+    "services": [
+      {
+        "image": "",
+        "active": 1,
+        "name": "Blow-dry",
+        "name_ar": "سشوار",
+        "description": "Wash and a smooth, lasting blow-dry finish.",
+        "description_ar": "غسيل وتصفيف ناعم يدوم.",
+        "category": "Hair",
+        "category_ar": "الشعر",
+        "duration_min": 45,
+        "price": 120
+      },
+      {
+        "image": "",
+        "active": 1,
+        "name": "Haircut & styling",
+        "name_ar": "قص وتصفيف",
+        "description": "Consultation, wash, cut and styling.",
+        "description_ar": "استشارة وغسيل وقص وتصفيف.",
+        "category": "Hair",
+        "category_ar": "الشعر",
+        "duration_min": 60,
+        "price": 180
+      },
+      {
+        "image": "",
+        "active": 1,
+        "name": "Root colour",
+        "name_ar": "صبغة الجذور",
+        "description": "Ammonia-free colour for the roots, with a gloss.",
+        "description_ar": "صبغة للجذور خالية من الأمونيا مع لمعان.",
+        "category": "Hair",
+        "category_ar": "الشعر",
+        "duration_min": 90,
+        "price": 260
+      },
+      {
+        "image": "",
+        "active": 1,
+        "name": "Signature facial",
+        "name_ar": "العناية المميزة بالبشرة",
+        "description": "Cleanse, gentle peel, mask and a face and shoulder massage.",
+        "description_ar": "تنظيف وتقشير لطيف وماسك مع مساج للوجه والكتفين.",
+        "category": "Skin",
+        "category_ar": "البشرة",
+        "duration_min": 60,
+        "price": 350
+      },
+      {
+        "image": "",
+        "active": 1,
+        "name": "Face & scalp massage",
+        "name_ar": "مساج الوجه وفروة الرأس",
+        "description": "Warm oils, slow pressure, total quiet.",
+        "description_ar": "زيوت دافئة وضغط هادئ وسكينة تامة.",
+        "category": "Skin",
+        "category_ar": "البشرة",
+        "duration_min": 45,
+        "price": 220
+      },
+      {
+        "image": "",
+        "active": 1,
+        "name": "Gel manicure",
+        "name_ar": "مانيكير جل",
+        "description": "Shape, cuticle care and a long-lasting gel colour.",
+        "description_ar": "تشكيل وعناية بالجلد وطلاء جل يدوم.",
+        "category": "Nails",
+        "category_ar": "الأظافر",
+        "duration_min": 45,
+        "price": 130
+      },
+      {
+        "image": "",
+        "active": 1,
+        "name": "Nail art",
+        "name_ar": "رسم على الأظافر",
+        "description": "Hand-painted details on top of any colour.",
+        "description_ar": "تفاصيل مرسومة يدوياً فوق أي لون.",
+        "category": "Nails",
+        "category_ar": "الأظافر",
+        "duration_min": 30,
+        "price": 90
+      },
+      {
+        "image": "",
+        "active": 1,
+        "name": "Hot stone massage",
+        "name_ar": "مساج بالأحجار الساخنة",
+        "description": "Warm basalt stones melt tension from the back, legs and shoulders.",
+        "description_ar": "أحجار بازلتية دافئة تذيب التوتر من الظهر والساقين والكتفين.",
+        "category": "Massage",
+        "category_ar": "المساج",
+        "duration_min": 75,
+        "price": 420
+      }
+    ],
+    "staff": [
+      {
+        "name": "Hala",
+        "name_ar": "هالة",
+        "photo": "",
+        "services": "1,2,3",
+        "active": 1
+      },
+      {
+        "name": "Noor",
+        "name_ar": "نور",
+        "photo": "",
+        "services": "4,5,8",
+        "active": 1
+      },
+      {
+        "name": "Grace",
+        "name_ar": "غريس",
+        "photo": "",
+        "services": "5,6,7,8",
+        "active": 1
+      }
+    ],
+    "classes": [],
+    "texts": [
+      {
+        "key": "book",
+        "en": "Book",
+        "ar": "احجز"
+      },
+      {
+        "key": "book_now",
+        "en": "Book now",
+        "ar": "احجز الآن"
+      },
+      {
+        "key": "services",
+        "en": "Services",
+        "ar": "الخدمات"
+      },
+      {
+        "key": "classes",
+        "en": "Classes",
+        "ar": "الدورات"
+      },
+      {
+        "key": "minutes",
+        "en": "min",
+        "ar": "دقيقة"
+      },
+      {
+        "key": "vat_included",
+        "en": "Includes VAT (5%)",
+        "ar": "يشمل ضريبة القيمة المضافة (5%)"
+      },
+      {
+        "key": "open_daily",
+        "en": "Open {opens} to {closes}",
+        "ar": "مفتوح من {opens} إلى {closes}"
+      },
+      {
+        "key": "staff",
+        "en": "With",
+        "ar": "مع"
+      },
+      {
+        "key": "any_staff",
+        "en": "Anyone available",
+        "ar": "أي مختصة متاحة"
+      },
+      {
+        "key": "date",
+        "en": "Date",
+        "ar": "التاريخ"
+      },
+      {
+        "key": "time",
+        "en": "Time",
+        "ar": "الوقت"
+      },
+      {
+        "key": "loading",
+        "en": "Loading times…",
+        "ar": "جارٍ تحميل الأوقات…"
+      },
+      {
+        "key": "no_slots",
+        "en": "No free times on this day. Please choose another date.",
+        "ar": "لا توجد أوقات متاحة في هذا اليوم. يرجى اختيار تاريخ آخر."
+      },
+      {
+        "key": "name",
+        "en": "Full name",
+        "ar": "الاسم الكامل"
+      },
+      {
+        "key": "phone",
+        "en": "Mobile number",
+        "ar": "رقم الجوال"
+      },
+      {
+        "key": "participant",
+        "en": "Participant",
+        "ar": "المشارك"
+      },
+      {
+        "key": "participant_help",
+        "en": "Who will attend, for example your child's name.",
+        "ar": "من سيحضر، مثلاً اسم طفلك."
+      },
+      {
+        "key": "payment",
+        "en": "Payment",
+        "ar": "الدفع"
+      },
+      {
+        "key": "pay_deposit",
+        "en": "Pay a deposit by card now",
+        "ar": "ادفع عربوناً بالبطاقة الآن"
+      },
+      {
+        "key": "pay_full",
+        "en": "Pay by card now",
+        "ar": "ادفع بالبطاقة الآن"
+      },
+      {
+        "key": "pay_venue",
+        "en": "Book now, pay at the venue",
+        "ar": "احجز الآن وادفع في الصالون"
+      },
+      {
+        "key": "pay_card",
+        "en": "Card (online)",
+        "ar": "بطاقة (عبر الإنترنت)"
+      },
+      {
+        "key": "balance_note",
+        "en": "The rest is paid at the venue",
+        "ar": "يُدفع الباقي في الصالون"
+      },
+      {
+        "key": "confirm_booking",
+        "en": "Confirm booking",
+        "ar": "تأكيد الحجز"
+      },
+      {
+        "key": "enrol",
+        "en": "Enrol",
+        "ar": "سجّل"
+      },
+      {
+        "key": "sign_in_to_book",
+        "en": "Sign in to book",
+        "ar": "سجّل الدخول للحجز"
+      },
+      {
+        "key": "sign_in",
+        "en": "Sign in",
+        "ar": "تسجيل الدخول"
+      },
+      {
+        "key": "sign_out",
+        "en": "Sign out",
+        "ar": "تسجيل الخروج"
+      },
+      {
+        "key": "language",
+        "en": "العربية",
+        "ar": "English"
+      },
+      {
+        "key": "contact_whatsapp",
+        "en": "Chat on WhatsApp",
+        "ar": "تواصل عبر واتساب"
+      },
+      {
+        "key": "my_bookings",
+        "en": "My bookings",
+        "ar": "حجوزاتي"
+      },
+      {
+        "key": "booking",
+        "en": "Booking",
+        "ar": "حجز"
+      },
+      {
+        "key": "status",
+        "en": "Status",
+        "ar": "الحالة"
+      },
+      {
+        "key": "no_bookings",
+        "en": "No bookings yet",
+        "ar": "لا توجد حجوزات بعد"
+      },
+      {
+        "key": "thank_you",
+        "en": "Thank you, your booking is confirmed",
+        "ar": "شكراً لك، تم تأكيد حجزك"
+      },
+      {
+        "key": "every",
+        "en": "Every",
+        "ar": "كل"
+      },
+      {
+        "key": "sessions",
+        "en": "weekly sessions",
+        "ar": "حصص أسبوعية"
+      },
+      {
+        "key": "starts",
+        "en": "Starts",
+        "ar": "تبدأ في"
+      },
+      {
+        "key": "seats_left",
+        "en": "{n} seats left",
+        "ar": "{n} مقاعد متبقية"
+      },
+      {
+        "key": "class_full",
+        "en": "Fully booked",
+        "ar": "اكتملت المقاعد"
+      },
+      {
+        "key": "class_ended",
+        "en": "This class has ended.",
+        "ar": "انتهت هذه الدورة."
+      },
+      {
+        "key": "term_price",
+        "en": "for the term",
+        "ar": "للدورة كاملة"
+      },
+      {
+        "key": "paid_online",
+        "en": "Paid online",
+        "ar": "المدفوع عبر الإنترنت"
+      },
+      {
+        "key": "due_at_venue",
+        "en": "To pay at the venue",
+        "ar": "يُدفع في الصالون"
+      },
+      {
+        "key": "pay_now",
+        "en": "Pay now",
+        "ar": "ادفع الآن"
+      },
+      {
+        "key": "view_receipt",
+        "en": "View receipt",
+        "ar": "عرض الإيصال"
+      },
+      {
+        "key": "cancel_booking",
+        "en": "Cancel booking",
+        "ar": "إلغاء الحجز"
+      },
+      {
+        "key": "cancel_confirm",
+        "en": "Cancel this booking?",
+        "ar": "هل تريد إلغاء هذا الحجز؟"
+      },
+      {
+        "key": "cancel_note",
+        "en": "If you paid by card, what you paid is refunded to your card at once.",
+        "ar": "إذا دفعت بالبطاقة فسيُعاد المبلغ المدفوع إلى بطاقتك فوراً."
+      },
+      {
+        "key": "cancel_rule",
+        "en": "Bookings can be cancelled here until {hours} hours before the start. After that, please contact us.",
+        "ar": "يمكن إلغاء الحجز من هنا حتى {hours} ساعات قبل الموعد. بعد ذلك يرجى التواصل معنا."
+      },
+      {
+        "key": "not_found",
+        "en": "This page does not exist. The service or class may no longer be offered.",
+        "ar": "هذه الصفحة غير موجودة، وربما لم تعد الخدمة أو الدورة متوفرة."
+      },
+      {
+        "key": "status_pending",
+        "en": "Waiting for payment",
+        "ar": "بانتظار الدفع"
+      },
+      {
+        "key": "status_confirmed",
+        "en": "Confirmed",
+        "ar": "مؤكد"
+      },
+      {
+        "key": "status_cancelled",
+        "en": "Cancelled",
+        "ar": "ملغى"
+      },
+      {
+        "key": "status_completed",
+        "en": "Completed",
+        "ar": "مكتمل"
+      },
+      {
+        "key": "status_no_show",
+        "en": "Missed",
+        "ar": "لم يحضر"
+      },
+      {
+        "key": "status_failed",
+        "en": "Payment failed",
+        "ar": "فشل الدفع"
+      },
+      {
+        "key": "status_expired",
+        "en": "Expired, not paid",
+        "ar": "انتهت المهلة دون دفع"
+      },
+      {
+        "key": "status_refunded",
+        "en": "Refunded",
+        "ar": "تم رد المبلغ"
+      },
+      {
+        "key": "error_fields",
+        "en": "Please fill in your name and mobile number.",
+        "ar": "يرجى إدخال الاسم ورقم الجوال."
+      },
+      {
+        "key": "error_participant",
+        "en": "Please enter the participant's name.",
+        "ar": "يرجى إدخال اسم المشارك."
+      },
+      {
+        "key": "error_slot",
+        "en": "Sorry, that time is no longer available. Please choose another.",
+        "ar": "عذراً، هذا الوقت لم يعد متاحاً. يرجى اختيار وقت آخر."
+      },
+      {
+        "key": "error_full",
+        "en": "Sorry, this class is fully booked.",
+        "ar": "عذراً، اكتملت مقاعد هذه الدورة."
+      },
+      {
+        "key": "error_gone",
+        "en": "Sorry, this is no longer offered.",
+        "ar": "عذراً، هذه الخدمة لم تعد متوفرة."
+      },
+      {
+        "key": "error_payment",
+        "en": "The payment could not be started. Please try again.",
+        "ar": "تعذّر بدء الدفع. يرجى المحاولة مرة أخرى."
+      },
+      {
+        "key": "error_cancel",
+        "en": "This booking can no longer be cancelled here. Please contact us.",
+        "ar": "لا يمكن إلغاء هذا الحجز من هنا. يرجى التواصل معنا."
+      },
+      {
+        "key": "with_staff",
+        "en": "With {staff}",
+        "ar": "مع {staff}"
+      },
+      {
+        "key": "receipt",
+        "en": "Receipt",
+        "ar": "إيصال"
+      },
+      {
+        "key": "tax_invoice",
+        "en": "Tax invoice",
+        "ar": "فاتورة ضريبية"
+      },
+      {
+        "key": "receipt_no",
+        "en": "No.",
+        "ar": "رقم"
+      },
+      {
+        "key": "trn",
+        "en": "TRN",
+        "ar": "الرقم الضريبي"
+      },
+      {
+        "key": "bill_to",
+        "en": "Customer",
+        "ar": "العميل"
+      },
+      {
+        "key": "item",
+        "en": "Description",
+        "ar": "الوصف"
+      },
+      {
+        "key": "amount_excl",
+        "en": "Amount excl. VAT",
+        "ar": "المبلغ قبل الضريبة"
+      },
+      {
+        "key": "vat",
+        "en": "VAT 5%",
+        "ar": "ضريبة القيمة المضافة 5%"
+      },
+      {
+        "key": "total",
+        "en": "Total",
+        "ar": "الإجمالي"
+      },
+      {
+        "key": "print",
+        "en": "Print",
+        "ar": "طباعة"
+      },
+      {
+        "key": "email_subject",
+        "en": "Booking #{id} confirmed: {item} on {date}",
+        "ar": "تأكيد الحجز رقم {id}: {item} يوم {date}"
+      },
+      {
+        "key": "email_body",
+        "en": "Thank you! Booking #{id} at {business} is confirmed.\n\n{item}\n{date}, {times}\n{details}\n\nPrice: {price}\nPaid online: {paid}\nTo pay at the venue: {due}\n\nSee or cancel your booking: {link}\n\n{address}",
+        "ar": "شكراً لكِ! تم تأكيد الحجز رقم {id} لدى {business}.\n\n{item}\n{date}، {times}\n{details}\n\nالسعر: {price}\nالمدفوع عبر الإنترنت: {paid}\nيُدفع في الصالون: {due}\n\nلعرض الحجز أو إلغائه: {link}\n\n{address}"
+      },
+      {
+        "key": "reminder_subject",
+        "en": "Reminder: {item} tomorrow at {time}",
+        "ar": "تذكير: {item} غداً الساعة {time}"
+      },
+      {
+        "key": "reminder_body",
+        "en": "This is a reminder of booking #{id} at {business}, tomorrow.\n\n{item}\n{date}, {times}\n{details}\n\nTo pay at the venue: {due}\n\nSee or cancel your booking: {link}\n\n{address}",
+        "ar": "نذكّركِ بالحجز رقم {id} لدى {business} غداً.\n\n{item}\n{date}، {times}\n{details}\n\nيُدفع في الصالون: {due}\n\nلعرض الحجز أو إلغائه: {link}\n\n{address}"
+      },
+      {
+        "key": "per_month",
+        "en": "per month",
+        "ar": "شهرياً"
+      },
+      {
+        "key": "monthly",
+        "en": "Monthly",
+        "ar": "اشتراك شهري"
+      },
+      {
+        "key": "monthly_note",
+        "en": "Every week, paid monthly by card. Stop any time.",
+        "ar": "كل أسبوع، والدفع شهري بالبطاقة. يمكنك الإيقاف في أي وقت."
+      },
+      {
+        "key": "pay_monthly",
+        "en": "Pay monthly by card",
+        "ar": "ادفع شهرياً بالبطاقة"
+      },
+      {
+        "key": "pay_monthly_card",
+        "en": "Card, every month (online)",
+        "ar": "بطاقة، كل شهر (عبر الإنترنت)"
+      },
+      {
+        "key": "refunded",
+        "en": "Refunded",
+        "ar": "المبلغ المسترد"
+      },
+      {
+        "key": "refund_line",
+        "en": "{amount} has been refunded to your card. It can take 5 to 10 working days to appear.",
+        "ar": "تم استرداد {amount} إلى بطاقتكِ، وقد يستغرق ظهوره من 5 إلى 10 أيام عمل."
+      },
+      {
+        "key": "sub_active",
+        "en": "Next payment on {date}",
+        "ar": "الدفعة التالية في {date}"
+      },
+      {
+        "key": "sub_overdue",
+        "en": "Payment overdue",
+        "ar": "الدفعة متأخرة"
+      },
+      {
+        "key": "sub_ending",
+        "en": "Ends on {date}",
+        "ar": "ينتهي في {date}"
+      },
+      {
+        "key": "sub_ended",
+        "en": "Ended",
+        "ar": "انتهى"
+      },
+      {
+        "key": "overdue_note",
+        "en": "This month's payment did not go through. To keep the seat, update your card from Stripe's email or contact us.",
+        "ar": "لم تتم دفعة هذا الشهر. للاحتفاظ بالمقعد، حدّث بيانات بطاقتك من رسالة Stripe أو تواصل معنا."
+      },
+      {
+        "key": "stop_monthly",
+        "en": "Stop monthly payments",
+        "ar": "إيقاف الدفع الشهري"
+      },
+      {
+        "key": "stop_confirm",
+        "en": "Stop the monthly payments? The seat is kept until the end of the month paid.",
+        "ar": "هل تريد إيقاف الدفع الشهري؟ يبقى المقعد محجوزاً حتى نهاية الشهر المدفوع."
+      },
+      {
+        "key": "stop_note",
+        "en": "No further months are charged. The seat is kept until the end of the month already paid.",
+        "ar": "لن تُخصم أي أشهر أخرى، ويبقى المقعد محجوزاً حتى نهاية الشهر المدفوع."
+      },
+      {
+        "key": "error_stop",
+        "en": "The monthly payments could not be stopped here. Please contact us.",
+        "ar": "تعذّر إيقاف الدفع الشهري من هنا. يرجى التواصل معنا."
+      },
+      {
+        "key": "cancelled_subject",
+        "en": "Booking #{id} at {business} is cancelled",
+        "ar": "تم إلغاء الحجز رقم {id} لدى {business}"
+      },
+      {
+        "key": "cancelled_body",
+        "en": "Booking #{id} at {business} has been cancelled.\n\n{item}\n{date}, {times}\n{details}\n{refund}\n\nQuestions? Just reply to this email.\n{link}",
+        "ar": "تم إلغاء الحجز رقم {id} لدى {business}.\n\n{item}\n{date}، {times}\n{details}\n{refund}\n\nلأي استفسار، يمكنكِ الرد على هذه الرسالة.\n{link}"
+      },
+      {
+        "key": "changed_subject",
+        "en": "Booking #{id} changed: {date} at {time}",
+        "ar": "تعديل الحجز رقم {id}: {date} الساعة {time}"
+      },
+      {
+        "key": "changed_body",
+        "en": "Booking #{id} at {business} has been changed. The new details:\n\n{item}\n{date}, {times}\n{details}\n\nIf this does not suit you, reply to this email or contact us.\n{link}\n\n{address}",
+        "ar": "تم تعديل الحجز رقم {id} لدى {business}. التفاصيل الجديدة:\n\n{item}\n{date}، {times}\n{details}\n\nإذا لم يناسبكِ الموعد، ردّي على هذه الرسالة أو تواصلي معنا.\n{link}\n\n{address}"
+      },
+      {
+        "key": "no_show_subject",
+        "en": "We missed you: booking #{id}",
+        "ar": "افتقدناكِ: الحجز رقم {id}"
+      },
+      {
+        "key": "no_show_body",
+        "en": "We missed you at {business} for {item} on {date} at {time}. Book a new time whenever you like.\n{link}",
+        "ar": "افتقدناكِ في {business} لموعد {item} يوم {date} الساعة {time}. احجزي موعداً جديداً متى شئتِ.\n{link}"
+      },
+      {
+        "key": "completed_subject",
+        "en": "Thank you for visiting {business}",
+        "ar": "شكراً لزيارتكِ {business}"
+      },
+      {
+        "key": "completed_body",
+        "en": "Thank you for your visit: {item} on {date}. We hope to see you again soon.\n\nYour booking and receipt: {link}",
+        "ar": "شكراً لزيارتكِ: {item} يوم {date}. نتطلع لرؤيتكِ مجدداً قريباً.\n\nحجزكِ والإيصال: {link}"
+      },
+      {
+        "key": "overdue_subject",
+        "en": "Monthly payment for {item} did not go through",
+        "ar": "لم تتم الدفعة الشهرية لـ {item}"
+      },
+      {
+        "key": "overdue_body",
+        "en": "We could not take this month's payment of {price} for {item} (booking #{id}).\n{details}\n\nStripe will try the card again. To keep the seat, please update your card from Stripe's email or contact us.\n{link}",
+        "ar": "لم نتمكن من تحصيل دفعة هذا الشهر بقيمة {price} لـ {item} (الحجز رقم {id}).\n{details}\n\nسيحاول Stripe خصم البطاقة مرة أخرى. للاحتفاظ بالمقعد، يرجى تحديث بطاقتكِ من رسالة Stripe أو التواصل معنا.\n{link}"
+      },
+      {
+        "key": "ended_subject",
+        "en": "Monthly enrolment ended: {item}",
+        "ar": "انتهى الاشتراك الشهري: {item}"
+      },
+      {
+        "key": "ended_body",
+        "en": "The monthly enrolment #{id} for {item} at {business} has ended and no further payments will be taken.\n{details}\n\nThank you! You can enrol again any time.\n{link}",
+        "ar": "انتهى الاشتراك الشهري رقم {id} في {item} لدى {business} ولن تُخصم أي دفعات أخرى.\n{details}\n\nشكراً لكِ! يمكنكِ التسجيل مجدداً في أي وقت.\n{link}"
+      },
+      {
+        "key": "seat_left",
+        "en": "1 seat left",
+        "ar": "مقعد واحد متبقٍ"
+      },
+      {
+        "key": "money",
+        "en": "AED {n}",
+        "ar": "{n} د.إ"
+      },
+      {
+        "key": "months",
+        "en": "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec",
+        "ar": "يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر"
+      },
+      {
+        "key": "days_short",
+        "en": "Sun|Mon|Tue|Wed|Thu|Fri|Sat",
+        "ar": "أحد|اثنين|ثلاثاء|أربعاء|خميس|جمعة|سبت"
+      },
+      {
+        "key": "skip",
+        "en": "Skip to content",
+        "ar": "انتقل إلى المحتوى"
+      },
+      {
+        "key": "language_label",
+        "en": "Language",
+        "ar": "اللغة"
+      },
+      {
+        "key": "account_label",
+        "en": "Account",
+        "ar": "الحساب"
+      },
+      {
+        "key": "booking_no",
+        "en": "Booking #{id}",
+        "ar": "الحجز رقم {id}"
+      },
+      {
+        "key": "not_found_title",
+        "en": "Page not found",
+        "ar": "الصفحة غير موجودة"
+      },
+      {
+        "key": "book_cta",
+        "en": "Book a visit",
+        "ar": "احجزي زيارتك"
+      },
+      {
+        "key": "our_services",
+        "en": "Services",
+        "ar": "الخدمات"
+      },
+      {
+        "key": "classes_intro",
+        "en": "Small groups, every week.",
+        "ar": "مجموعات صغيرة كل أسبوع."
+      },
+      {
+        "key": "visit_title",
+        "en": "Visit us",
+        "ar": "زورينا"
+      },
+      {
+        "key": "who",
+        "en": "Your specialist",
+        "ar": "المختصة"
+      },
+      {
+        "key": "choose_time",
+        "en": "Choose a time",
+        "ar": "اختاري الوقت"
+      },
+      {
+        "key": "closed",
+        "en": "Closed",
+        "ar": "مغلق"
+      },
+      {
+        "key": "your_details",
+        "en": "Your details",
+        "ar": "بياناتك"
+      },
+      {
+        "key": "sign_in_hint",
+        "en": "Sign in with your email or WhatsApp number to confirm the booking and manage it later.",
+        "ar": "سجّلي الدخول ببريدك الإلكتروني أو برقم واتساب لتأكيد الحجز وإدارته لاحقاً."
+      },
+      {
+        "key": "pay_venue_hint",
+        "en": "Nothing is paid online.",
+        "ar": "لا يُدفع أي مبلغ عبر الإنترنت."
+      },
+      {
+        "key": "duration",
+        "en": "Duration",
+        "ar": "المدة"
+      },
+      {
+        "key": "price",
+        "en": "Price",
+        "ar": "السعر"
+      },
+      {
+        "key": "when",
+        "en": "When",
+        "ar": "الموعد"
+      },
+      {
+        "key": "term",
+        "en": "Term",
+        "ar": "مدة الدورة"
+      },
+      {
+        "key": "seats",
+        "en": "Seats",
+        "ar": "المقاعد"
+      },
+      {
+        "key": "who_for",
+        "en": "For",
+        "ar": "الفئة"
+      },
+      {
+        "key": "booked_on",
+        "en": "Booked on",
+        "ar": "تاريخ الحجز"
+      },
+      {
+        "key": "payment_method",
+        "en": "Payment",
+        "ar": "طريقة الدفع"
+      },
+      {
+        "key": "where",
+        "en": "Where",
+        "ar": "المكان"
+      },
+      {
+        "key": "all_bookings",
+        "en": "All bookings",
+        "ar": "كل الحجوزات"
+      },
+      {
+        "key": "back_to_booking",
+        "en": "Back to the booking",
+        "ar": "العودة إلى الحجز"
+      },
+      {
+        "key": "amounts_in",
+        "en": "Amounts in AED, VAT 5% included.",
+        "ar": "المبالغ بالدرهم الإماراتي وتشمل ضريبة القيمة المضافة 5%."
+      },
+      {
+        "key": "no_bookings_hint",
+        "en": "Choose a service or a class and book a time that suits you.",
+        "ar": "اختاري خدمة أو دورة واحجزي الوقت الذي يناسبك."
+      },
+      {
+        "key": "thank_you_hint",
+        "en": "We have sent the details to your email. You can see or cancel the booking on this page.",
+        "ar": "أرسلنا التفاصيل إلى بريدك الإلكتروني، ويمكنك عرض الحجز أو إلغاؤه من هذه الصفحة."
+      },
+      {
+        "key": "date_time",
+        "en": "{date}, {time}",
+        "ar": "{date}، {time}"
+      },
+      {
+        "key": "email_time_range",
+        "en": "{start} – {end}",
+        "ar": "من {start} إلى {end}"
+      },
+      {
+        "key": "opening_hours",
+        "en": "Opening hours",
+        "ar": "ساعات العمل"
+      },
+      {
+        "key": "address",
+        "en": "Address",
+        "ar": "العنوان"
+      },
+      {
+        "key": "close",
+        "en": "Close",
+        "ar": "إغلاق"
+      },
+      {
+        "key": "why_us",
+        "en": "Why guests choose us",
+        "ar": "لماذا تختارنا ضيفاتنا"
+      },
+      {
+        "key": "services_title",
+        "en": "Our rituals",
+        "ar": "طقوسنا"
+      },
+      {
+        "key": "services_intro",
+        "en": "From a quick blow-dry to a full afternoon of pampering, every service is booked online in a minute.",
+        "ar": "من تصفيف سريع إلى ظهيرة كاملة من الدلال، كل خدمة تُحجز عبر الإنترنت في دقيقة."
+      },
+      {
+        "key": "learn_more",
+        "en": "Book this",
+        "ar": "احجزي الآن"
+      },
+      {
+        "key": "classes_title",
+        "en": "Learn with us",
+        "ar": "تعلّمي معنا"
+      },
+      {
+        "key": "band_eyebrow",
+        "en": "More than a salon",
+        "ar": "أكثر من صالون"
+      },
+      {
+        "key": "band_title",
+        "en": "Your time. Your glow.",
+        "ar": "وقتكِ. إشراقتكِ."
+      },
+      {
+        "key": "ready_title",
+        "en": "Ready for your visit?",
+        "ar": "مستعدة لزيارتك؟"
+      },
+      {
+        "key": "ready_text",
+        "en": "Choose a service and a time that suits you. We will take care of the rest.",
+        "ar": "اختاري الخدمة والوقت المناسبين لك، ونحن نهتم بالباقي."
+      },
+      {
+        "key": "quick_links",
+        "en": "Quick links",
+        "ar": "روابط سريعة"
+      },
+      {
+        "key": "contact_title",
+        "en": "Visit us",
+        "ar": "زورينا"
+      },
+      {
+        "key": "rated",
+        "en": "{rating}/5 from {count} reviews",
+        "ar": "{rating} من 5 من {count} تقييماً"
+      },
+      {
+        "key": "stamp",
+        "en": "Book online",
+        "ar": "احجزي عبر الإنترنت"
+      },
+      {
+        "key": "stat_categories",
+        "en": "Categories",
+        "ar": "الفئات"
+      },
+      {
+        "key": "stat_team",
+        "en": "Specialists",
+        "ar": "مختصات"
+      },
+      {
+        "key": "every_day",
+        "en": "Every day",
+        "ar": "كل يوم"
+      },
+      {
+        "key": "pay_fact_card",
+        "en": "Card online",
+        "ar": "بالبطاقة عبر الإنترنت"
+      },
+      {
+        "key": "pay_fact_deposit",
+        "en": "{n}% deposit by card",
+        "ar": "عربون {n}% بالبطاقة"
+      },
+      {
+        "key": "pay_fact_venue",
+        "en": "Pay at the venue",
+        "ar": "الدفع في الصالون"
+      },
+      {
+        "key": "fact_cancel",
+        "en": "Free cancellation",
+        "ar": "إلغاء مجاني"
+      },
+      {
+        "key": "fact_cancel_value",
+        "en": "Until {hours} hours before your visit",
+        "ar": "حتى {hours} ساعات قبل موعدك"
+      },
+      {
+        "key": "fact_booking",
+        "en": "Online booking",
+        "ar": "الحجز عبر الإنترنت"
+      },
+      {
+        "key": "fact_booking_days",
+        "en": "Up to {days} days ahead",
+        "ar": "حتى {days} يوماً مقدماً"
+      },
+      {
+        "key": "fact_booking_slots",
+        "en": "A time every {min} min",
+        "ar": "موعد كل {min} دقيقة"
+      },
+      {
+        "key": "facts_label",
+        "en": "Good to know",
+        "ar": "معلومات تهمّك"
+      },
+      {
+        "key": "all",
+        "en": "All",
+        "ar": "الكل"
+      },
+      {
+        "key": "one_service",
+        "en": "1 service",
+        "ar": "خدمة واحدة"
+      },
+      {
+        "key": "n_services",
+        "en": "{n} services",
+        "ar": "{n} خدمات"
+      },
+      {
+        "key": "team_eyebrow",
+        "en": "The team",
+        "ar": "الفريق"
+      },
+      {
+        "key": "team_title",
+        "en": "Meet your therapists",
+        "ar": "تعرّفي على مختصاتنا"
+      },
+      {
+        "key": "reviews_eyebrow",
+        "en": "Reviews",
+        "ar": "التقييمات"
+      },
+      {
+        "key": "reviews_title",
+        "en": "What our guests say",
+        "ar": "ماذا تقول ضيفاتنا"
+      },
+      {
+        "key": "today",
+        "en": "Today",
+        "ar": "اليوم"
+      },
+      {
+        "key": "open_now",
+        "en": "Open now",
+        "ar": "مفتوح الآن"
+      },
+      {
+        "key": "closed_now",
+        "en": "Closed now",
+        "ar": "مغلق الآن"
+      },
+      {
+        "key": "ask_title",
+        "en": "Not sure what to book?",
+        "ar": "لستِ متأكدة مما تحجزين؟"
+      },
+      {
+        "key": "ask_text",
+        "en": "Tell us what you need on WhatsApp and we will suggest the right service.",
+        "ar": "أخبرينا بما تحتاجينه عبر واتساب وسنقترح عليكِ الخدمة المناسبة."
+      },
+      {
+        "key": "cart",
+        "en": "Cart",
+        "ar": "السلة"
+      },
+      {
+        "key": "subtotal",
+        "en": "Subtotal",
+        "ar": "المجموع الفرعي"
+      },
+      {
+        "key": "delivery",
+        "en": "Delivery",
+        "ar": "التوصيل"
+      },
+      {
+        "key": "free",
+        "en": "Free",
+        "ar": "مجاني"
+      },
+      {
+        "key": "remove",
+        "en": "Remove",
+        "ar": "إزالة"
+      },
+      {
+        "key": "empty_cart",
+        "en": "Your cart is empty",
+        "ar": "سلتك فارغة"
+      },
+      {
+        "key": "empty_cart_hint",
+        "en": "Products you add appear here, and checking out takes a minute.",
+        "ar": "ستظهر هنا المنتجات التي تضيفها، وإتمام الطلب لا يستغرق سوى دقيقة."
+      },
+      {
+        "key": "checkout",
+        "en": "Checkout",
+        "ar": "إتمام الطلب"
+      },
+      {
+        "key": "continue_shopping",
+        "en": "Continue shopping",
+        "ar": "متابعة التسوق"
+      },
+      {
+        "key": "qty_less",
+        "en": "One less",
+        "ar": "إنقاص واحد"
+      },
+      {
+        "key": "qty_more",
+        "en": "One more",
+        "ar": "زيادة واحد"
+      },
+      {
+        "key": "ghost_hero",
+        "en": "Relax",
+        "ar": "استرخِ"
+      },
+      {
+        "key": "ghost_about",
+        "en": "About",
+        "ar": "عنّا"
+      },
+      {
+        "key": "ghost_services",
+        "en": "Rituals",
+        "ar": "طقوس"
+      },
+      {
+        "key": "ghost_packages",
+        "en": "Packages",
+        "ar": "باقات"
+      },
+      {
+        "key": "ghost_team",
+        "en": "Hands",
+        "ar": "أيادٍ"
+      },
+      {
+        "key": "about_script",
+        "en": "Our story",
+        "ar": "حكايتنا"
+      },
+      {
+        "key": "see_packages",
+        "en": "See packages",
+        "ar": "الباقات"
+      },
+      {
+        "key": "packages",
+        "en": "Packages",
+        "ar": "الباقات"
+      },
+      {
+        "key": "packages_title",
+        "en": "Packages",
+        "ar": "الباقات"
+      },
+      {
+        "key": "packages_intro",
+        "en": "Buy several sessions together for less, then book each one when it suits you.",
+        "ar": "اشتري عدة جلسات معاً بسعر أقل، ثم احجزي كل جلسة في الوقت الذي يناسبك."
+      },
+      {
+        "key": "buy_package",
+        "en": "Buy package",
+        "ar": "اشتري الباقة"
+      },
+      {
+        "key": "sign_in_to_buy",
+        "en": "Sign in to buy",
+        "ar": "سجّلي الدخول للشراء"
+      },
+      {
+        "key": "per_session",
+        "en": "per session",
+        "ar": "للجلسة"
+      },
+      {
+        "key": "packages_note",
+        "en": "Paid by card now. Each session is booked like any appointment, with the package chosen as the payment.",
+        "ar": "تُدفع بالبطاقة الآن، وتُحجز كل جلسة كأي موعد مع اختيار الباقة للدفع."
+      },
+      {
+        "key": "no_packages",
+        "en": "No packages on sale right now.",
+        "ar": "لا توجد باقات حالياً."
+      },
+      {
+        "key": "my_packages",
+        "en": "My packages",
+        "ar": "باقاتي"
+      },
+      {
+        "key": "no_my_packages",
+        "en": "You have not bought a package yet.",
+        "ar": "لم تشتري أي باقة بعد."
+      },
+      {
+        "key": "package_bought",
+        "en": "Your package is ready. Book your first session whenever you like.",
+        "ar": "باقتك جاهزة. احجزي جلستك الأولى متى شئت."
+      },
+      {
+        "key": "valid_until",
+        "en": "valid until",
+        "ar": "صالحة حتى"
+      },
+      {
+        "key": "book_session",
+        "en": "Book a session",
+        "ar": "احجزي جلسة"
+      },
+      {
+        "key": "n_sessions",
+        "en": "{n} sessions",
+        "ar": "{n} جلسات"
+      },
+      {
+        "key": "valid_days",
+        "en": "Valid for {n} days",
+        "ar": "صالحة لمدة {n} يوماً"
+      },
+      {
+        "key": "you_save",
+        "en": "You save {amount}",
+        "ar": "توفرين {amount}"
+      },
+      {
+        "key": "sessions_left",
+        "en": "{n} of {total} sessions left",
+        "ar": "متبقٍ {n} من {total} جلسات"
+      },
+      {
+        "key": "pkg_pending",
+        "en": "Waiting for payment",
+        "ar": "بانتظار الدفع"
+      },
+      {
+        "key": "pkg_active",
+        "en": "Active",
+        "ar": "فعّالة"
+      },
+      {
+        "key": "pkg_used",
+        "en": "All sessions used",
+        "ar": "استُخدمت كل الجلسات"
+      },
+      {
+        "key": "pkg_expired",
+        "en": "Expired",
+        "ar": "منتهية"
+      },
+      {
+        "key": "pkg_refunded",
+        "en": "Refunded",
+        "ar": "مستردة"
+      },
+      {
+        "key": "pkg_cancelled",
+        "en": "Cancelled",
+        "ar": "ملغاة"
+      },
+      {
+        "key": "use_package",
+        "en": "Use my package",
+        "ar": "استخدمي باقتي"
+      },
+      {
+        "key": "pay_package",
+        "en": "Paid with a package",
+        "ar": "مدفوع من الباقة"
+      },
+      {
+        "key": "error_package",
+        "en": "That package has no sessions left for this service.",
+        "ar": "لا توجد جلسات متبقية في الباقة لهذه الخدمة."
+      },
+      {
+        "key": "package_subject",
+        "en": "Your {name} package at {business}",
+        "ar": "باقتك {name} في {business}"
+      },
+      {
+        "key": "package_body",
+        "en": "Thank you. Your package of {sessions} sessions is ready to use until {expires}.\n\nBook a session: {link}",
+        "ar": "شكراً لك. باقتك من {sessions} جلسات جاهزة للاستخدام حتى {expires}.\n\nاحجزي جلسة: {link}"
+      }
+    ],
+    "testimonials": [],
+    "packages": [
+      {
+        "name": "Blow-dry five",
+        "name_ar": "خمس جلسات سشوار",
+        "description": "Five blow-dries for busy weeks.",
+        "description_ar": "خمس جلسات سشوار للأسابيع المزدحمة.",
+        "service_id": 1,
+        "sessions": 5,
+        "price": 500,
+        "valid_days": 90,
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Glow ritual",
+        "name_ar": "طقس الإشراقة",
+        "description": "Four signature facials, one a month.",
+        "description_ar": "أربع جلسات عناية مميزة، جلسة كل شهر.",
+        "service_id": 4,
+        "sessions": 4,
+        "price": 1190,
+        "valid_days": 150,
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Stone retreat",
+        "name_ar": "خلوة الأحجار",
+        "description": "Six hot stone massages.",
+        "description_ar": "ست جلسات مساج بالأحجار الساخنة.",
+        "service_id": 8,
+        "sessions": 6,
+        "price": 2150,
+        "valid_days": 180,
+        "active": 1,
+        "position": 3
+      }
+    ],
+    "client_packages": []
+  },
+  "templates": {
+    "booking": "{{template \"top\" .}}{{with .b}}<section class=\"page\"><div class=\"wrap narrow\">\n<a class=\"back\" href=\"/bookings{{$.qs}}\"><svg aria-hidden=\"true\"><use href=\"#i-back\"/></svg>{{$.t.all_bookings}}</a>\n{{if .overdue}}<p class=\"alert\" role=\"alert\">{{$.t.overdue_note}}</p>{{end}}\n{{if $.placed}}<div class=\"thanks\" role=\"status\"><svg class=\"lotus\" aria-hidden=\"true\"><use href=\"#i-lotus\"/></svg><p class=\"script\">{{$.t.thank_you}}</p><p>{{$.t.thank_you_hint}}</p></div>{{end}}\n{{with $.error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n<header class=\"page-head\"><h1>{{.item}}</h1><p class=\"sub\">{{.no}} · <span class=\"badge{{if .bad}} bad{{end}}\">{{.statusText}}</span></p></header>\n{{if .canPay}}<form method=\"post\" action=\"/bookings/{{.id}}/pay\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><button class=\"btn\">{{$.t.pay_now}}: {{.deposit}}</button></form>{{end}}\n<div class=\"ticket\"><dl class=\"facts2\"><div><dt>{{$.t.date}}</dt><dd>{{.day}} <time datetime=\"{{.date}}\">{{.dateText}}</time></dd></div>\n<div><dt>{{$.t.time}}</dt><dd><bdi dir=\"ltr\">{{.time}}{{with .end}} – {{.}}{{end}}</bdi></dd></div>\n{{with .staff}}<div><dt>{{$.t.staff}}</dt><dd>{{.}}</dd></div>{{end}}{{with .participant}}<div><dt>{{$.t.participant}}</dt><dd>{{.}}</dd></div>{{end}}\n{{with .sub}}<div><dt>{{$.t.monthly}}</dt><dd>{{.}}</dd></div>{{end}}<div><dt>{{$.t.payment_method}}</dt><dd>{{.method}}</dd></div>{{with $.address}}<div><dt>{{$.t.where}}</dt><dd>{{.}}</dd></div>{{end}}</dl>\n<dl class=\"sums\"><div><dt>{{$.t.price}}</dt><dd>{{.price}}{{with .priceNote}} {{.}}{{end}}</dd></div><div><dt>{{$.t.paid_online}}</dt><dd>{{.paid}}</dd></div>\n{{with .refunded}}<div><dt>{{$.t.refunded}}</dt><dd>{{.}}</dd></div>{{end}}{{if .open}}<div class=\"tot\"><dt>{{$.t.due_at_venue}}</dt><dd>{{.balance}}</dd></div>{{end}}<div class=\"vat\"><dt>{{$.t.vat_included}}</dt><dd>{{.vat}}</dd></div></dl></div>\n<p class=\"actions\">{{if .hasReceipt}}<a class=\"btn ghost-btn\" href=\"/bookings/{{.id}}/receipt{{$.qs}}\">{{$.t.view_receipt}}</a>{{end}}</p>\n{{if .canCancel}}<form method=\"post\" action=\"/bookings/{{.id}}/cancel\" class=\"b-end\" data-q=\"{{$.t.cancel_confirm}}\" onsubmit=\"return confirm(this.dataset.q)\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><button class=\"linkbtn\">{{$.t.cancel_booking}}</button><p class=\"hint\">{{$.t.cancel_note}}</p></form>\n{{else if .canStop}}<form method=\"post\" action=\"/bookings/{{.id}}/stop\" class=\"b-end\" data-q=\"{{$.t.stop_confirm}}\" onsubmit=\"return confirm(this.dataset.q)\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><button class=\"linkbtn\">{{$.t.stop_monthly}}</button><p class=\"hint\">{{$.t.stop_note}}</p></form>\n{{else if and .open (not .sub)}}<p class=\"hint\">{{$.cancelRule}}</p>{{end}}\n</div></section>{{end}}{{template \"bottom\" .}}",
+    "bookings": "{{template \"top\" .}}<section class=\"page\"><div class=\"wrap narrow\"><header class=\"page-head\"><p class=\"script\">{{.t.my_bookings}}</p><h1 class=\"sr\">{{.t.my_bookings}}</h1></header>\n{{if .bookings}}<ul class=\"olist\">{{range .bookings}}<li><a class=\"orow\" href=\"/bookings/{{.id}}{{$.qs}}\"><div><b>{{.item}}</b><small>{{.day}} {{.dateText}} · <bdi dir=\"ltr\">{{.time}}</bdi>{{with .staff}} · {{.}}{{end}}{{with .participant}} · {{.}}{{end}}</small></div>\n<div class=\"oright\"><span class=\"badge{{if .bad}} bad{{end}}\">{{.statusText}}</span><span class=\"price\">{{.price}}</span></div></a></li>{{end}}</ul>\n{{else}}<div class=\"empty-box\"><p>{{.t.no_bookings}}</p><p class=\"hint\">{{.t.no_bookings_hint}}</p><a class=\"btn\" href=\"/{{.qs}}#services\">{{.t.book_now}}</a></div>{{end}}\n<p class=\"center\"><a class=\"btn ghost-btn\" href=\"/packages/mine{{.qs}}\">{{.t.my_packages}}</a></p></div></section>{{template \"bottom\" .}}",
+    "bottom": "</main><footer class=\"ft\"><svg class=\"palm palm-ft\" aria-hidden=\"true\"><use href=\"#palm\"/></svg>\n<div class=\"wrap ft-in\"><div class=\"ft-brand\"><svg class=\"lotus\" aria-hidden=\"true\"><use href=\"#i-lotus\"/></svg><strong>{{.bizName}}</strong>{{with .tagline}}<p>{{.}}</p>{{end}}</div>\n<div><h2>{{.t.opening_hours}}</h2>{{range .hourLines}}<p>{{.days}} <bdi dir=\"ltr\">{{if .closed}}–{{else}}{{.hours}}{{end}}</bdi></p>{{end}}</div>\n<div><h2>{{.t.contact_title}}</h2>{{with .address}}<p>{{.}}</p>{{end}}{{if .wa}}<p><a href=\"https://wa.me/{{.wa}}\" target=\"_blank\" rel=\"noopener\">{{.t.contact_whatsapp}}</a></p>{{end}}\n{{if .user}}<p><a href=\"/packages/mine{{.qs}}\">{{.t.my_packages}}</a></p><form method=\"post\" action=\"/_rx/auth/logout\"><button class=\"linkbtn\">{{.t.sign_out}}</button></form>{{else}}<p><a href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a></p>{{end}}</div></div>\n<p class=\"wrap ft-base\">© {{.bizName}}</p></footer>\n{{template \"page_js\" .}}</body></html>",
+    "class": "{{template \"top\" .}}{{with .cls}}<section class=\"detail\"><div class=\"wrap detail-in\">\n<a class=\"back\" href=\"/{{$.qs}}\"><svg aria-hidden=\"true\"><use href=\"#i-back\"/></svg>{{$.t.our_services}}</a>\n<div class=\"detail-grid\"><div class=\"detail-art\" aria-hidden=\"true\"><svg class=\"palm palm-detail\"><use href=\"#palm\"/></svg><span class=\"disc big\">{{if .image}}<img src=\"{{.image}}?w=960\" alt=\"\" width=\"960\" height=\"960\">{{else}}<span class=\"disc-ph\"><svg><use href=\"#i-lotus\"/></svg></span>{{end}}<svg class=\"orbit\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"48\"/></svg></span></div>\n<div class=\"detail-copy\">{{with .age}}<p class=\"eyebrow\">{{.}}</p>{{end}}<h1>{{.name}}</h1>\n<p class=\"meta-line\"><span>{{$.t.every}} {{.day}} <bdi dir=\"ltr\">{{.time}} – {{.end}}</bdi></span><span class=\"pprice\">{{.price}} <small>{{.priceNote}}</small></span></p><p class=\"hint\">{{$.t.vat_included}}</p>\n{{with .description}}<p class=\"body\">{{.}}</p>{{end}}\n<p class=\"meta-line\"><span>{{if .monthly}}{{$.t.monthly_note}}{{else}}{{.sessions}} {{$.t.sessions}}{{end}}{{with .startsText}} · {{$.t.starts}} {{.}}{{end}}</span><span class=\"stock{{if .full}} out{{end}}\">{{.leftText}}</span></p>\n{{with $.error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n{{if .ended}}<p class=\"alert soft\">{{$.t.class_ended}}</p>\n{{else if .full}}<p class=\"alert soft\">{{$.t.class_full}}</p>\n{{else if $.user}}<form method=\"post\" action=\"/enrol\" class=\"picker\"><input type=\"hidden\" name=\"class\" value=\"{{.id}}\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\">\n<fieldset class=\"group\"><legend>{{$.t.your_details}}</legend>\n<label class=\"fld\"><span>{{$.t.participant}}</span><input name=\"participant\" required><small class=\"hint\">{{$.t.participant_help}}</small></label>\n<div class=\"pair\"><label class=\"fld\"><span>{{$.t.name}}</span><input name=\"name\" value=\"{{$.custName}}\" required autocomplete=\"name\"></label>\n<label class=\"fld\"><span>{{$.t.phone}}</span><input name=\"phone\" type=\"tel\" value=\"{{$.custPhone}}\" placeholder=\"+971 50 123 4567\" required autocomplete=\"tel\" dir=\"ltr\"></label></div></fieldset>\n{{template \"payment\" $}}\n<div class=\"buybar\"><span class=\"buybar-sum\"><span class=\"price\">{{.price}}</span><span class=\"chosen\">{{.priceNote}}</span></span><button class=\"btn\">{{$.t.enrol}}</button></div></form>\n{{else}}<p class=\"hint\">{{$.t.sign_in_hint}}</p><div class=\"buybar\"><span class=\"buybar-sum\"><span class=\"price\">{{.price}}</span><span class=\"chosen\">{{.priceNote}}</span></span><a class=\"btn\" href=\"/_rx/auth/login?next={{$.here}}\">{{$.t.sign_in_to_book}}</a></div>{{end}}\n</div></div></div></section>{{end}}{{template \"bottom\" .}}",
+    "css": "<style>\n:root{--ink:#efe7da;--ink-2:#c3bcae;--muted:#8f9a93;--line:rgba(239,231,218,.16);--leaf:color-mix(in srgb,var(--bg) 60%,#3f6b52);--band:color-mix(in srgb,var(--bg) 88%,#fff 4%);--deep:color-mix(in srgb,var(--bg) 70%,#000);\n--serif:'Cormorant Garamond',Georgia,serif;--sans:'Jost',system-ui,sans-serif;--script:'Great Vibes',cursive;--ease:cubic-bezier(.22,.8,.24,1)}\nhtml[lang=ar]{--serif:'Amiri','Cormorant Garamond',serif;--sans:'IBM Plex Sans Arabic','Jost',sans-serif;--script:'Aref Ruqaa','Great Vibes',serif}\n*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}\nbody{margin:0;min-height:100vh;color:var(--ink);font:300 16px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;\nbackground:radial-gradient(120% 70% at 85% 0%,color-mix(in srgb,var(--bg) 75%,#4c6a62) 0,transparent 60%),radial-gradient(90% 60% at 0% 55%,color-mix(in srgb,var(--bg) 80%,#3b4f4a) 0,transparent 60%),linear-gradient(180deg,var(--bg),var(--deep) 40%,var(--bg) 70%,var(--deep));background-color:var(--bg)}\nhtml{background:var(--bg);overflow-x:clip}\n@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}\nimg{max-width:100%;height:auto;display:block}a{color:inherit}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.08;margin:0}\n.wrap{width:min(1180px,100% - 40px);margin-inline:auto}.narrow{width:min(760px,100% - 32px)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.center{text-align:center}\n.skip{position:absolute;top:-99px;inset-inline-start:12px}.skip:focus{top:12px;z-index:99;background:var(--accent);color:var(--on-accent);padding:8px 14px}\n:focus-visible{outline:1.5px solid var(--accent);outline-offset:4px}\n/* light motes drifting up */\n.glow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}.glow i{position:absolute;bottom:-20px;width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--accent) 70%,#fff);filter:blur(1px);opacity:0;animation:mote 18s linear infinite}\n.glow i:nth-child(1){left:8%;animation-delay:0s}.glow i:nth-child(2){left:22%;animation-delay:-4s;width:4px;height:4px}.glow i:nth-child(3){left:37%;animation-delay:-9s}.glow i:nth-child(4){left:51%;animation-delay:-2s;width:3px;height:3px}\n.glow i:nth-child(5){left:64%;animation-delay:-12s}.glow i:nth-child(6){left:76%;animation-delay:-6s;width:4px;height:4px}.glow i:nth-child(7){left:88%;animation-delay:-15s}.glow i:nth-child(8){left:95%;animation-delay:-8s;width:3px;height:3px}\n@keyframes mote{0%{transform:translateY(0) translateX(0);opacity:0}10%{opacity:.55}50%{transform:translateY(-55vh) translateX(30px)}90%{opacity:.3}100%{transform:translateY(-110vh) translateX(-20px);opacity:0}}\nmain,.ft{position:relative;z-index:1}\n/* type */\n.script{font-family:var(--script);font-size:clamp(46px,6vw,82px);line-height:1;margin:0;color:var(--ink);font-weight:400;position:relative;z-index:1;text-shadow:0 4px 30px rgba(0,0,0,.35)}\nhtml[lang=ar] .script{font-size:clamp(34px,4.4vw,56px)}\n.ghost:before{content:attr(data-w)}\n.ghost{position:absolute;margin:0;font:italic 400 clamp(90px,14vw,200px)/.8 var(--serif);color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--ink) 22%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 14%,transparent),transparent);-webkit-background-clip:text;background-clip:text;\nwhite-space:nowrap;pointer-events:none;user-select:none;transform:translateX(var(--gx,0));transition:transform .6s linear;letter-spacing:-.02em}\nhtml[lang=ar] .ghost{font-size:clamp(70px,10vw,150px)}\n.eyebrow{text-transform:uppercase;letter-spacing:.3em;font-size:12px;color:var(--accent);margin:0 0 12px}\n.hint{font-size:13px;color:var(--muted);margin:6px 0}\n.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);font:400 15px/1 var(--sans);letter-spacing:.06em;padding:16px 30px;text-decoration:none;position:relative;transition:all .5s var(--ease);border-radius:2px}\n.btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px -14px color-mix(in srgb,var(--accent) 80%,transparent)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}\n.ghost-btn{background:transparent;color:var(--ink);border-color:color-mix(in srgb,var(--ink) 55%,transparent)}.ghost-btn:after{content:\"\";position:absolute;inset:5px -5px -5px 5px;border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);transition:inset .5s var(--ease);pointer-events:none}\n.ghost-btn:hover{border-color:var(--accent);color:var(--ink)}.ghost-btn:hover:after{inset:0}\n.linkbtn{background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}\n/* palm leaves */\n.palm{position:absolute;color:var(--leaf);pointer-events:none;opacity:.9;filter:drop-shadow(0 20px 30px rgba(0,0,0,.35));transform-origin:10% 90%;animation:sway 9s ease-in-out infinite}\n@keyframes sway{50%{transform:rotate(var(--sw,4deg))}}\n/* header */\n.hd{position:absolute;left:0;right:0;z-index:40;padding:22px 0;transition:background .4s,padding .4s}\n.hd.scrolled{position:fixed;top:0;padding:10px 0;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line);animation:hdin .5s var(--ease)}\n@keyframes hdin{from{translate:0 -100%}}\n.hd-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}.hd-side{display:flex;gap:26px;font-size:14px;letter-spacing:.08em}.hd-side.end{justify-content:flex-end;align-items:center}\n.hd-side a{text-decoration:none;color:var(--ink-2);transition:color .3s}.hd-side a:hover{color:var(--ink)}\n.brand{display:grid;justify-items:center;text-decoration:none;font:500 26px/1 var(--serif);letter-spacing:.24em;text-transform:uppercase}.brand img{height:48px;width:auto}\n.brand .lotus{width:40px;height:26px;color:var(--accent);margin-bottom:4px}html[lang=ar] .brand{letter-spacing:0}\n.hd-lang{border:1px solid var(--line);padding:4px 10px}\n@media (max-width:720px){.hd-side:not(.end) a:nth-child(2){display:none}.hd-side{gap:14px;font-size:13px}.brand{font-size:18px;letter-spacing:.16em}.brand .lotus{width:30px;height:20px}}\n/* hero */\n.hero{position:relative;padding:150px 0 90px;overflow:hidden}\n.hero-in{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;min-height:min(680px,82vh)}\n.hero-copy{position:relative;z-index:2}.hero-copy .ghost{top:-.35em;inset-inline-start:-.08em}\n.hero h1{font-size:clamp(38px,5vw,64px);margin-top:10px;font-weight:400;letter-spacing:.01em}\n.lead{color:var(--ink-2);max-width:42ch;margin:20px 0 0;font-size:17px}\n.cta{display:flex;flex-wrap:wrap;gap:18px;margin-top:36px}\n.hero-meta{display:flex;flex-wrap:wrap;gap:22px;margin-top:30px;font-size:14px;color:var(--ink-2)}\n.stars{display:inline-flex;gap:6px;align-items:center}.stars svg{width:16px;height:16px;color:var(--accent)}\n.dot-open{display:inline-flex;align-items:center;gap:8px}.dot-open i{width:8px;height:8px;border-radius:50%;background:#b7735c}.dot-open.on i{background:#8fd1a1;animation:ping 2.4s infinite}\n@keyframes ping{0%{box-shadow:0 0 0 0 rgba(143,209,161,.6)}70%,100%{box-shadow:0 0 0 10px rgba(143,209,161,0)}}\n.hero-art{position:relative;height:100%;min-height:520px}\n.blob-img{position:absolute;margin:0;overflow:hidden;box-shadow:0 50px 80px -40px rgba(0,0,0,.8);transform:translateY(var(--py,0));transition:transform .9s var(--ease)}\n.blob-img img{width:100%;height:100%;object-fit:cover;animation:breathe 16s ease-in-out infinite}\n@keyframes breathe{50%{scale:1.06}}\n.hero-img{inset:0 -12vw 0 6%;border-radius:58% 42% 0 0/52% 48% 0 0;border-radius:62% 38% 46% 54%/55% 45% 55% 45%;animation:blob 18s ease-in-out infinite}\nhtml[dir=rtl] .hero-img{inset:0 6% 0 -12vw}\n@keyframes blob{0%,100%{border-radius:62% 38% 46% 54%/55% 45% 55% 45%}33%{border-radius:48% 52% 60% 40%/42% 58% 42% 58%}66%{border-radius:56% 44% 38% 62%/60% 40% 60% 40%}}\n.hero-img.empty{display:grid;place-items:center;background:var(--band)}.hero-img.empty svg{width:30%;height:30%;color:var(--accent)}\n.ring-blob{position:absolute;inset:-4% -8vw 6% 0;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:50% 50% 42% 58%/58% 42% 58% 42%;animation:blob 22s ease-in-out infinite reverse}\n.palm-hero{width:320px;height:320px;bottom:-60px;inset-inline-start:-90px;--sw:-5deg;z-index:2;color:color-mix(in srgb,var(--leaf) 90%,#000)}\n@media (max-width:860px){.hero{padding:110px 0 50px}.hero-in{grid-template-columns:1fr;min-height:0}.hero-art{order:-1;min-height:0;height:min(110vw,480px);margin-inline-end:-20px}.hero-img{inset:0 -10% 0 8%}html[dir=rtl] .hero-img{inset:0 8% 0 -10%}.palm-hero{width:200px;height:200px;bottom:-40px;inset-inline-start:-50px}}\n/* about */\n.about{position:relative;padding:70px 0 90px}\n.about-in{display:grid;grid-template-columns:.95fr 1fr;gap:clamp(30px,6vw,90px);align-items:center}\n.about-art{position:relative;height:clamp(360px,44vw,560px)}\n.about-img{inset:0 6% 0 -12vw;border-radius:38% 62% 58% 42%/46% 38% 62% 54%;animation:blob 20s ease-in-out infinite}html[dir=rtl] .about-img{inset:0 -12vw 0 6%}\n.palm-about{width:420px;height:420px;top:-80px;inset-inline-start:-140px;transform:rotate(-30deg);--sw:3deg;z-index:0}\n.about-copy{position:relative}.about-copy .ghost{top:-.45em;inset-inline-start:-.1em}\n.body{color:var(--ink-2);font-size:17px;max-width:48ch;margin:22px 0 30px}\n@media (max-width:860px){.about-in{grid-template-columns:1fr}.about-art{height:300px;margin-inline-start:-20px;width:85%}}\n/* section heads */\n.sec-head{position:relative;text-align:center;margin:0 auto 50px;max-width:640px}.sec-head .ghost{left:50%;top:-.35em;translate:-50% 0}\nhtml[dir=rtl] .sec-head .ghost{translate:50% 0;left:auto;right:50%}\n.sec-intro{color:var(--ink-2);margin:12px 0 0}\n/* services */\n.services{position:relative;padding:90px 0 60px}\n.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:-20px 0 40px}.chips a{text-decoration:none;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:8px 18px;border:1px solid var(--line);border-radius:99px;color:var(--ink-2);transition:all .3s}.chips a:hover{border-color:var(--accent);color:var(--ink)}\n.svc-group{margin-bottom:40px}.grp-h{text-align:center;font:italic 400 30px var(--serif);color:var(--ink-2);margin-bottom:26px;display:flex;align-items:center;gap:18px;justify-content:center}\n.grp-h:before,.grp-h:after{content:\"\";width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--accent))}.grp-h:after{transform:scaleX(-1)}\n.circles{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:30px 40px}\n.circles li:nth-child(even){translate:0 34px}\n.circle{display:grid;justify-items:center;text-align:center;width:200px;text-decoration:none}\n.disc{position:relative;display:block;width:180px;height:180px;border-radius:50%;padding:7px}\n.disc img,.disc-ph{width:100%;height:100%;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--band);font:italic 64px var(--serif);color:var(--accent);transition:transform .8s var(--ease),filter .6s}\n.disc-ph svg{width:40%;height:40%}\n.disc:before{content:\"\";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 20%,transparent),0 0 40px -6px color-mix(in srgb,var(--accent) 45%,transparent);transition:box-shadow .6s}\n.orbit{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);pointer-events:none}.orbit circle{fill:none;stroke:var(--accent);stroke-width:.5;stroke-dasharray:2 5;opacity:0;transition:opacity .5s;transform-origin:50% 50%;animation:spin 30s linear infinite}\n@keyframes spin{to{transform:rotate(360deg)}}\n.circle:hover .disc img{transform:scale(1.08)}.circle:hover .disc:before{box-shadow:0 0 0 1px var(--accent),0 0 60px -4px color-mix(in srgb,var(--accent) 70%,transparent)}.circle:hover .orbit circle{opacity:1}\n.c-name{font:400 26px/1.1 var(--serif);margin-top:16px}.c-meta{font-size:13px;color:var(--muted);letter-spacing:.06em;margin-top:6px}\n@media (max-width:560px){.circles{gap:26px 14px}.circle{width:150px}.disc{width:136px;height:136px}.c-name{font-size:21px}.circles li:nth-child(even){translate:0 24px}}\n/* packages */\n.pkgs{position:relative;padding:110px 0 100px;overflow:hidden}\n.palm-pkg{width:460px;height:460px;top:-40px;inset-inline-end:-160px;transform:scaleX(-1) rotate(10deg);--sw:-4deg}\n.pkg-row{display:flex;flex-wrap:wrap;justify-content:center;gap:28px}\n.pkg{position:relative;flex:1 1 280px;max-width:340px;text-align:center;padding:52px 30px 36px;background:linear-gradient(180deg,color-mix(in srgb,var(--band) 85%,transparent),color-mix(in srgb,var(--deep) 60%,transparent));\nborder:1px solid var(--line);border-radius:170px 170px 20px 20px;backdrop-filter:blur(6px);transition:transform .6s var(--ease),border-color .4s}\n.pkg:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--accent) 60%,transparent)}.pkg-1{translate:0 -24px}\n.pkg-n{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin:0}.pkg h2,.pkg h3{font-size:34px;margin:10px 0 4px}.pkg-svc{color:var(--muted);margin:0 0 18px;font-size:14px}\n.pkg-price{font:500 40px/1 var(--serif);margin:0}.pkg-each,.pkg-valid{font-size:13px;color:var(--muted);margin:6px 0 0}.pkg-save{display:inline-block;margin:12px 0 0;padding:3px 12px;border-radius:99px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-size:13px}\n.pkg-d{color:var(--ink-2);font-size:14px}.pkg .btn,.pkg-form{margin-top:24px}.pkg-form{display:grid;gap:12px;text-align:start}\n@media (max-width:700px){.pkg-1{translate:0}}\n/* workshops */\n.workshops{padding:60px 0}.cls-list{list-style:none;padding:0;margin:0 auto;max-width:860px;display:grid;gap:12px}\n.cls-list a{display:grid;grid-template-columns:120px 1fr auto auto;gap:18px;align-items:center;padding:18px 24px;border:1px solid var(--line);border-radius:99px;text-decoration:none;transition:border-color .3s}\n.cls-list a:hover{border-color:var(--accent)}.cls-day{display:grid;color:var(--accent);font-size:13px;letter-spacing:.1em}.cls-name{font:400 24px var(--serif)}.cls-name small{display:block;font:300 13px var(--sans);color:var(--muted)}.cls-left{font-size:13px;color:var(--muted)}.cls-left.full{color:#d99}\n@media (max-width:640px){.cls-list a{grid-template-columns:1fr auto;border-radius:24px}}\n/* visit */\n.visit{position:relative;padding:120px 0;overflow:hidden;min-height:520px;display:flex;align-items:center}\n.visit-img{position:absolute;inset:0;margin:0;-webkit-mask:linear-gradient(90deg,#000 40%,transparent 95%);mask:linear-gradient(90deg,#000 40%,transparent 95%)}\nhtml[dir=rtl] .visit-img{-webkit-mask:linear-gradient(270deg,#000 40%,transparent 95%);mask:linear-gradient(270deg,#000 40%,transparent 95%)}\n.visit-img img{width:100%;height:120%;object-fit:cover;filter:brightness(.6) saturate(.9);transform:translateY(var(--py,0))}\n.visit-in{position:relative;display:flex;justify-content:flex-end}.visit-card{max-width:440px;padding:46px 42px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:180px 30px 180px 30px}\n.facts{list-style:none;padding:0;margin:22px 0 28px;display:grid;gap:14px}.facts li{display:flex;gap:14px;color:var(--ink-2)}.facts svg{flex:none;width:22px;height:22px;color:var(--accent)}.hl{display:block}\n/* team, reviews */\n.team{padding:100px 0 60px}.team-row{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:40px}.team-row li{display:grid;justify-items:center;text-align:center;gap:4px;width:180px}\n.face{width:140px;height:140px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--band);box-shadow:0 0 0 1px var(--line),0 0 0 8px color-mix(in srgb,var(--bg) 70%,transparent),0 0 0 9px color-mix(in srgb,var(--accent) 35%,transparent);margin-bottom:12px}\n.face img{width:100%;height:100%;object-fit:cover}.face span{font:italic 54px var(--serif);color:var(--accent)}.face.sm{width:38px;height:38px;margin:0;box-shadow:none}.face.sm span{font-size:18px}\n.team-row b{font:400 24px var(--serif)}.team-row small{color:var(--muted);font-size:13px}\n.reviews{padding:60px 0}.rev-row{display:flex;flex-wrap:wrap;gap:24px;justify-content:center}.rev{flex:1 1 280px;max-width:360px;margin:0;padding:32px;border:1px solid var(--line);border-radius:30px 120px 30px 30px}\n.rev blockquote{margin:0 0 18px;font:italic 400 21px/1.45 var(--serif)}.rev figcaption{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-2)}\n.ready{padding:90px 0 130px;text-align:center}.ready p{color:var(--ink-2)}.ready .btn{margin-top:20px}\n/* reveal */\n.js [data-reveal]{opacity:0;transform:translateY(40px);filter:blur(6px);transition:opacity 1.2s var(--ease) var(--d,0ms),transform 1.2s var(--ease) var(--d,0ms),filter 1.2s var(--ease) var(--d,0ms)}\n.js [data-reveal].in{opacity:1;transform:none;filter:none}\n/* footer */\n.ft{padding:70px 0 30px;border-top:1px solid var(--line);color:var(--ink-2);font-size:14px;overflow:hidden;background:color-mix(in srgb,var(--deep) 70%,transparent)}\n.palm-ft{width:300px;height:300px;bottom:-80px;inset-inline-end:-60px;transform:scaleX(-1);opacity:.6}\n.ft-in{position:relative;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:30px}.ft h2{font:400 12px var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}.ft p{margin:0 0 6px}\n.ft-brand strong{display:block;font:500 24px var(--serif);letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}.ft-brand .lotus{width:36px;height:24px;color:var(--accent)}\n.ft .ft-base{margin:36px auto 0;font-size:12px;opacity:.6}@media (max-width:720px){.ft-in{grid-template-columns:1fr}}\n/* detail (service, class) */\n.detail{padding:120px 0 80px}.back{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2);text-decoration:none;font-size:14px;margin-bottom:24px}.back svg{width:18px;height:18px}html[dir=rtl] .back svg{rotate:180deg}\n.detail-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,6vw,80px);align-items:start}\n.detail-art{position:sticky;top:110px}.disc.big{width:min(100%,460px);height:auto;aspect-ratio:1;margin:0 auto;padding:12px}.disc.big .orbit circle{opacity:.8}\n.palm-detail{width:300px;height:300px;bottom:-60px;inset-inline-start:-70px;z-index:2}\n.detail-copy h1{font-size:clamp(40px,5vw,64px)}.meta-line{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline;margin:14px 0 0;color:var(--ink-2)}.pprice{font:500 30px var(--serif);color:var(--ink)}\n.pkg-hint{display:grid;gap:8px;margin:20px 0}.pkg-hint a{padding:12px 18px;border:1px dashed color-mix(in srgb,var(--accent) 60%,transparent);border-radius:99px;text-decoration:none;font-size:14px}.pkg-hint em{color:var(--accent);font-style:normal}\n@media (max-width:860px){.detail-grid{grid-template-columns:1fr}.detail-art{position:relative;top:0;width:78%;margin:0 auto}}\n.picker{margin-top:30px;display:grid;gap:22px}.opts,.group{border:0;padding:0;margin:0;min-width:0}.detail-grid>*,.picker>*{min-width:0}.opts legend,.group legend{font:italic 400 24px var(--serif);margin-bottom:12px;padding:0}\n.opt-list{display:flex;flex-wrap:wrap;gap:8px}.opt,.day,.choice{position:relative}.opt input,.day input,.choice input{position:absolute;opacity:0;inset:0;width:1px;height:1px}\n.opt span{display:block;padding:10px 20px;border:1px solid var(--line);border-radius:99px;cursor:pointer;transition:all .3s}.opt input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}.opt input:focus-visible+span,.day input:focus-visible~span{outline:1.5px solid var(--accent)}\n.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.day{flex:none;display:grid;justify-items:center;width:64px;padding:10px 0;border:1px solid var(--line);border-radius:40px;cursor:pointer;transition:all .3s}\n.day .d-wd,.day .d-m{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.day .d-n{font:500 24px/1.1 var(--serif)}\n.day:has(input:checked){background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.day:has(input:checked) span{color:inherit}.day:has(input:disabled){opacity:.3;cursor:not-allowed}\n.slots{display:flex;flex-wrap:wrap;gap:8px;min-height:48px}.slot{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:99px;padding:9px 16px;cursor:pointer;animation:slotin .5s var(--ease) both;animation-delay:calc(var(--i)*25ms);transition:all .25s}\n@keyframes slotin{from{opacity:0;transform:translateY(8px)}}.slot:hover{border-color:var(--accent)}.slot[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.slots-note{color:var(--muted);margin:0}\n.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:560px){.pair{grid-template-columns:1fr}}\n.fld{display:grid;gap:6px}.fld span{font-size:13px;color:var(--ink-2)}.fld input{width:100%;font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 2px;transition:border-color .3s}.fld input:focus{outline:0;border-color:var(--accent)}\n.choice{display:block;cursor:pointer;margin-bottom:10px}.choice>span{display:grid;padding:14px 20px;border:1px solid var(--line);border-radius:18px;transition:all .3s}.choice input:checked+span{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}\n.buybar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px 16px 26px;border:1px solid var(--line);border-radius:99px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);position:sticky;bottom:14px}\n.buybar-sum{display:grid}.buybar .price{font:500 24px var(--serif)}.chosen{font-size:13px;color:var(--muted)}\n.alert{padding:14px 20px;border-radius:18px;background:rgba(190,100,90,.2);color:#ffd8cf}.alert.soft{background:var(--band);color:var(--ink-2)}.notice{padding:14px 20px;border-radius:18px;background:color-mix(in srgb,var(--accent) 16%,transparent)}\n/* pages */\n.page{position:relative;padding:130px 0 90px;min-height:70vh;overflow:hidden}.palm-page{width:380px;height:380px;top:60px;inset-inline-start:-150px;transform:rotate(-20deg)}\n.page-head{margin-bottom:26px}.page-head h1{font-size:clamp(34px,4.6vw,54px)}.sub{color:var(--muted);margin:6px 0 0}\n.empty-box{text-align:center;padding:40px 24px;border:1px solid var(--line);border-radius:120px 30px 120px 30px}.empty-box p{color:var(--ink-2)}\n.olist,.credits{list-style:none;padding:0;margin:0 0 30px;display:grid;gap:12px}.orow{display:flex;justify-content:space-between;gap:16px;padding:18px 24px;border:1px solid var(--line);border-radius:40px;text-decoration:none;transition:border-color .3s}.orow:hover{border-color:var(--accent)}\n.orow b{font:400 22px var(--serif)}.orow small{display:block;color:var(--muted)}.oright{display:grid;justify-items:end;gap:6px}.price{font-family:var(--serif);font-size:20px}\n.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}.badge.bad{background:rgba(190,100,90,.2);color:#f0b3a6}\n.credit{padding:24px;border:1px solid var(--line);border-radius:30px}.credit>div:first-child{display:flex;justify-content:space-between;gap:12px;align-items:center}.credit b{font:400 24px var(--serif)}.credit.dim{opacity:.6}\n.dots{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}.dots span{width:22px;height:22px;border-radius:50%;border:1px solid var(--accent)}.dots span.used{background:var(--accent)}\n.credit .btn{margin-top:12px}.mine-strip{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:30px}.credit-mini{display:grid;padding:10px 22px;border:1px solid var(--accent);border-radius:99px;text-decoration:none;text-align:center}.credit-mini span{font-size:12px;color:var(--muted)}\n.thanks{text-align:center;padding:30px 20px;margin-bottom:20px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:140px 140px 30px 30px}.thanks .lotus{width:56px;height:38px;color:var(--accent)}.thanks p{margin:4px 0;color:var(--ink-2)}\n.ticket{padding:26px 28px;border:1px solid var(--line);border-radius:30px;margin:20px 0}.facts2{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin:0 0 20px}.facts2 dt{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.facts2 dd{margin:2px 0 0;font:400 20px var(--serif)}\n.sums{display:grid;gap:6px;margin:0}.sums div{display:flex;justify-content:space-between}.sums dt{color:var(--ink-2)}.sums dd{margin:0}.sums .tot{font:500 22px var(--serif);border-top:1px solid var(--line);padding-top:10px}.sums .vat{font-size:13px;opacity:.7}\n.actions{display:flex;gap:12px;flex-wrap:wrap}.b-end{margin-top:24px}\n/* receipt */\n.paper{background:#fff;color:#1c1c1a;font:14px/1.5 var(--sans)}.receipt{max-width:680px;margin:30px auto;padding:20px}.receipt header{text-align:center;margin-bottom:20px}.r-name{font:600 24px var(--serif)}.receipt h1{font-size:24px;margin-top:12px}\n.receipt table{width:100%;border-collapse:collapse;margin:16px 0}.receipt th,.receipt td{text-align:start;padding:8px 4px;border-bottom:1px solid #ddd;vertical-align:top}.paper .sums dt{color:#444}.paper .sums .tot{border-color:#ddd}.paper .hint{color:#666}.paper .btn{--accent:#13201f;--on-accent:#fff}\n@media print{.noprint{display:none}}\n</style>",
+    "head": "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"><meta name=\"theme-color\" content=\"{{.look.bg}}\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Jost:wght@300;400;500&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500&family=Aref+Ruqaa&display=swap\">\n{{template \"css\" .}}<link rel=\"manifest\" href=\"/manifest.webmanifest\">{{with .look.logo}}<link rel=\"apple-touch-icon\" href=\"{{.}}?w=320\">{{end}}\n{{with .seo}}{{if .noindex}}<meta name=\"robots\" content=\"noindex\">{{end}}{{with .description}}<meta name=\"description\" content=\"{{.}}\">{{end}}{{with .image}}<meta property=\"og:image\" content=\"{{.}}\">{{end}}{{with .icon}}<link rel=\"icon\" href=\"{{.}}\">{{end}}{{with .jsonld}}<script type=\"application/ld+json\">{{.}}</script>{{end}}{{end}}",
+    "home": "{{template \"top\" .}}\n<section class=\"hero\" aria-labelledby=\"hero-title\">\n<div class=\"wrap hero-in\">\n<div class=\"hero-copy\" data-reveal>\n<p class=\"ghost\" aria-hidden=\"true\" data-w=\"{{.t.ghost_hero}}\"></p>\n{{with .script}}<p class=\"script\">{{.}}</p>{{end}}\n<h1 id=\"hero-title\">{{if .tagline}}{{.tagline}}{{else}}{{.bizName}}{{end}}</h1>\n{{with .intro}}<p class=\"lead\">{{.}}</p>{{end}}\n<div class=\"cta\">{{if .firstService}}<a class=\"btn\" href=\"#services\">{{.t.book_cta}}</a>{{end}}<a class=\"btn ghost-btn\" href=\"/packages{{.qs}}\">{{.t.see_packages}}</a></div>\n<p class=\"hero-meta\">{{with .rating}}<span class=\"stars\"><svg aria-hidden=\"true\"><use href=\"#i-star\"/></svg>{{.}}</span>{{end}}<span class=\"dot-open {{if .openNow}}on{{end}}\"><i aria-hidden=\"true\"></i>{{if .openNow}}{{.t.open_now}}{{else}}{{.t.closed_now}}{{end}}</span></p>\n</div>\n<div class=\"hero-art\" aria-hidden=\"true\">\n<span class=\"ring-blob\"></span>\n{{if .heroImage}}<figure class=\"blob-img hero-img\" data-depth=\"0.05\"><img src=\"{{.heroImage}}?w=1000\" alt=\"\" width=\"1000\" height=\"1250\" fetchpriority=\"high\"></figure>{{else}}<figure class=\"blob-img hero-img empty\"><svg><use href=\"#i-lotus\"/></svg></figure>{{end}}\n<svg class=\"palm palm-hero\"><use href=\"#palm\"/></svg>\n</div></div>\n</section>\n\n<section class=\"about\" aria-labelledby=\"about-title\"><div class=\"wrap about-in\">\n<div class=\"about-art\" aria-hidden=\"true\"><svg class=\"palm palm-about\"><use href=\"#palm\"/></svg>\n{{if .storyImage}}<figure class=\"blob-img about-img\" data-depth=\"0.08\"><img src=\"{{.storyImage}}?w=900\" alt=\"\" width=\"900\" height=\"1125\" loading=\"lazy\"></figure>{{end}}</div>\n<div class=\"about-copy\" data-reveal><p class=\"ghost\" aria-hidden=\"true\" data-w=\"{{.t.ghost_about}}\"></p><p class=\"script\">{{.t.about_script}}</p><h2 id=\"about-title\" class=\"sr\">{{.bizName}}</h2>\n{{with .story}}<p class=\"body\">{{.}}</p>{{end}}<a class=\"btn ghost-btn\" href=\"#visit\">{{.t.visit_title}}</a></div>\n</div></section>\n\n<section class=\"services\" id=\"services\" aria-labelledby=\"svc-title\"><div class=\"wrap\">\n<header class=\"sec-head\" data-reveal><p class=\"ghost\" aria-hidden=\"true\" data-w=\"{{.t.ghost_services}}\"></p><p class=\"script\" id=\"svc-title\">{{.t.services_title}}</p>{{with .t.services_intro}}<p class=\"sec-intro\">{{.}}</p>{{end}}</header>\n{{if .chips}}<nav class=\"chips\" aria-label=\"{{.t.services}}\">{{range .groups}}<a href=\"#{{.slug}}\">{{.name}}</a>{{end}}</nav>{{end}}\n{{range .groups}}<section class=\"svc-group\" id=\"{{.slug}}\" aria-label=\"{{.name}}\"><h3 class=\"grp-h\" data-reveal>{{.name}}</h3>\n<ul class=\"circles\">{{range .services}}<li data-reveal><a class=\"circle\" href=\"/s/{{.id}}{{$.qs}}\">\n<span class=\"disc\">{{if .image}}<img src=\"{{.image}}?w=640\" alt=\"\" width=\"640\" height=\"640\" loading=\"lazy\">{{else}}<span class=\"disc-ph\">{{.initial}}</span>{{end}}<svg class=\"orbit\" viewBox=\"0 0 100 100\" aria-hidden=\"true\"><circle cx=\"50\" cy=\"50\" r=\"48\"/></svg></span>\n<span class=\"c-name\">{{.name}}</span><span class=\"c-meta\">{{.duration}} {{$.t.minutes}} · {{.price}}</span></a></li>{{end}}</ul></section>{{end}}\n</div></section>\n\n{{if .packages}}<section class=\"pkgs\" aria-labelledby=\"pkg-title\"><svg class=\"palm palm-pkg\" aria-hidden=\"true\"><use href=\"#palm\"/></svg><div class=\"wrap\">\n<header class=\"sec-head\" data-reveal><p class=\"ghost\" aria-hidden=\"true\" data-w=\"{{.t.ghost_packages}}\"></p><p class=\"script\" id=\"pkg-title\">{{.t.packages_title}}</p><p class=\"sec-intro\">{{.t.packages_intro}}</p></header>\n<div class=\"pkg-row\">{{range $i, $p := .packages}}<article class=\"pkg pkg-{{$i}}\" data-reveal><p class=\"pkg-n\">{{$p.sessionsText}}</p><h3>{{$p.name}}</h3><p class=\"pkg-svc\">{{$p.service}}</p>\n<p class=\"pkg-price\">{{$p.price}}</p>{{with $p.saveText}}<p class=\"pkg-save\">{{.}}</p>{{end}}{{with $p.validText}}<p class=\"pkg-valid\">{{.}}</p>{{end}}\n<a class=\"btn ghost-btn\" href=\"/packages{{$.qs}}#p{{$p.id}}\">{{$.t.buy_package}}</a></article>{{end}}</div></div></section>{{end}}\n\n{{if .classes}}<section class=\"workshops\" aria-labelledby=\"cls-title\"><div class=\"wrap\">\n<header class=\"sec-head\" data-reveal><p class=\"script\" id=\"cls-title\">{{.t.classes_title}}</p>{{with .t.classes_intro}}<p class=\"sec-intro\">{{.}}</p>{{end}}</header>\n<ul class=\"cls-list\">{{range .classes}}<li data-reveal><a href=\"/c/{{.id}}{{$.qs}}\"><span class=\"cls-day\">{{.day}}<bdi dir=\"ltr\">{{.time}}</bdi></span><span class=\"cls-name\">{{.name}}{{with .age}}<small>{{.}}</small>{{end}}</span><span class=\"cls-price\">{{.price}} <small>{{.priceNote}}</small></span><span class=\"cls-left{{if .full}} full{{end}}\">{{.leftText}}</span></a></li>{{end}}</ul></div></section>{{end}}\n\n<section class=\"visit\" id=\"visit\" aria-labelledby=\"visit-title\">\n{{if .interiorImage}}<figure class=\"visit-img\" aria-hidden=\"true\"><img src=\"{{.interiorImage}}?w=1600\" alt=\"\" width=\"1200\" height=\"800\" loading=\"lazy\" data-depth=\"0.06\"></figure>{{end}}\n<div class=\"wrap visit-in\"><div class=\"visit-card\" data-reveal><p class=\"script\" id=\"visit-title\">{{.t.visit_title}}</p>\n<ul class=\"facts\"><li><svg aria-hidden=\"true\"><use href=\"#i-clock\"/></svg><span>{{range .hourLines}}<span class=\"hl\">{{.days}} <bdi dir=\"ltr\">{{if .closed}}{{$.t.closed}}{{else}}{{.hours}}{{end}}</bdi></span>{{end}}</span></li>\n{{with .address}}<li><svg aria-hidden=\"true\"><use href=\"#i-pin\"/></svg><span>{{.}}</span></li>{{end}}</ul>\n{{if .wa}}<a class=\"btn ghost-btn\" href=\"https://wa.me/{{.wa}}\" target=\"_blank\" rel=\"noopener\">{{.t.contact_whatsapp}}</a>{{end}}</div></div></section>\n\n{{if .team}}<section class=\"team\" aria-labelledby=\"team-title\"><div class=\"wrap\">\n<header class=\"sec-head\" data-reveal><p class=\"ghost\" aria-hidden=\"true\" data-w=\"{{.t.ghost_team}}\"></p><p class=\"script\" id=\"team-title\">{{.t.team_title}}</p></header>\n<ul class=\"team-row\">{{range .team}}<li data-reveal><span class=\"face\">{{if .photo}}<img src=\"{{.photo}}?w=320\" alt=\"\" width=\"320\" height=\"320\" loading=\"lazy\">{{else}}<span>{{.initial}}</span>{{end}}</span><b>{{.name}}</b><small>{{.does}}</small></li>{{end}}</ul></div></section>{{end}}\n\n{{if .reviews}}<section class=\"reviews\" aria-labelledby=\"rev-title\"><div class=\"wrap\">\n<header class=\"sec-head\" data-reveal><p class=\"script\" id=\"rev-title\">{{.t.reviews_title}}</p></header>\n<div class=\"rev-row\">{{range .reviews}}<figure class=\"rev\" data-reveal><blockquote>{{.quote}}</blockquote><figcaption><span class=\"face sm\"><span>{{.initial}}</span></span>{{.name}}{{with .area}} · {{.}}{{end}}</figcaption></figure>{{end}}</div></div></section>{{end}}\n\n<section class=\"ready\"><div class=\"wrap ready-in\" data-reveal><p class=\"script\">{{.t.ready_title}}</p><p>{{.t.ready_text}}</p>{{if .firstService}}<a class=\"btn\" href=\"#services\">{{.t.book_cta}}</a>{{end}}</div></section>\n{{template \"bottom\" .}}",
+    "icons": "<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<symbol id=\"i-lotus\" viewBox=\"0 0 48 32\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linejoin=\"round\"><path d=\"M24 4c4 5 5 12 0 22-5-10-4-17 0-22Z\"/><path d=\"M24 26c2-7 7-12 14-13 0 7-6 13-14 13Zm0 0c-2-7-7-12-14-13 0 7 6 13 14 13Z\"/><path d=\"M24 27c5-3 12-4 20-2-5 4-12 5-20 2Zm0 0c-5-3-12-4-20-2 5 4 12 5 20 2Z\"/></g></symbol>\n<symbol id=\"i-clock\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"/><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" d=\"M12 7.5V12l3 2\"/></symbol>\n<symbol id=\"i-pin\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" d=\"M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"/></symbol>\n<symbol id=\"i-arrow\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M5 12h14m-5-5 5 5-5 5\"/></symbol>\n<symbol id=\"i-back\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M14.5 6 8.5 12l6 6\"/></symbol>\n<symbol id=\"i-star\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7Z\"/></symbol>\n<symbol id=\"i-check\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m5 12.5 4.5 4.5L19 7.5\"/></symbol>\n<symbol id=\"palm\" viewBox=\"0 0 400 400\"><g fill=\"currentColor\"><path d=\"M20 380Q120 180 330 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"/><path d=\"M37 348Q109 378 180 347Q108 352 37 348Z\"/><path d=\"M37 348Q13 303 -30 238Q-7 315 37 348Z\"/><path d=\"M49 327Q119 356 188 327Q119 331 49 327Z\"/><path d=\"M49 327Q30 281 -10 217Q10 292 49 327Z\"/><path d=\"M63 305Q129 334 197 307Q130 310 63 305Z\"/><path d=\"M63 305Q46 261 11 196Q27 270 63 305Z\"/><path d=\"M77 284Q141 313 206 288Q142 290 77 284Z\"/><path d=\"M77 284Q64 240 32 177Q45 248 77 284Z\"/><path d=\"M91 264Q153 292 216 268Q154 270 91 264Z\"/><path d=\"M91 264Q82 221 54 158Q63 228 91 264Z\"/><path d=\"M107 243Q166 272 227 249Q167 250 107 243Z\"/><path d=\"M107 243Q100 202 76 140Q82 207 107 243Z\"/><path d=\"M123 223Q180 251 238 230Q181 230 123 223Z\"/><path d=\"M123 223Q119 183 98 122Q101 188 123 223Z\"/><path d=\"M139 204Q194 231 250 212Q195 211 139 204Z\"/><path d=\"M139 204Q139 165 120 106Q121 169 139 204Z\"/><path d=\"M157 185Q209 211 263 193Q211 192 157 185Z\"/><path d=\"M157 185Q159 148 143 90Q142 150 157 185Z\"/><path d=\"M175 166Q225 192 276 175Q226 174 175 166Z\"/><path d=\"M175 166Q179 131 167 75Q163 132 175 166Z\"/><path d=\"M194 148Q241 173 290 157Q243 156 194 148Z\"/><path d=\"M194 148Q200 114 190 61Q184 115 194 148Z\"/><path d=\"M213 130Q258 154 305 140Q260 138 213 130Z\"/><path d=\"M213 130Q221 98 214 47Q206 98 213 130Z\"/><path d=\"M234 112Q276 136 321 122Q278 120 234 112Z\"/><path d=\"M234 112Q243 83 238 33Q229 82 234 112Z\"/><path d=\"M255 95Q295 118 337 105Q297 103 255 95Z\"/><path d=\"M255 95Q265 67 262 21Q252 66 255 95Z\"/><path d=\"M276 78Q314 100 354 88Q316 86 276 78Z\"/><path d=\"M276 78Q288 53 286 8Q275 51 276 78Z\"/><path d=\"M299 62Q334 82 372 72Q336 69 299 62Z\"/><path d=\"M299 62Q311 38 311 -4Q299 36 299 62Z\"/></g></symbol>\n</defs></svg>",
+    "not_found": "{{template \"top\" .}}<section class=\"page\"><div class=\"wrap narrow\"><div class=\"empty-box\"><p class=\"script\">{{.t.not_found_title}}</p><p>{{.t.not_found}}</p><a class=\"btn\" href=\"/{{.qs}}\">{{.t.book_now}}</a></div></div></section>{{template \"bottom\" .}}",
+    "packages": "{{template \"top\" .}}<section class=\"page\"><svg class=\"palm palm-page\" aria-hidden=\"true\"><use href=\"#palm\"/></svg><div class=\"wrap\">\n<header class=\"sec-head\"><p class=\"ghost\" aria-hidden=\"true\" data-w=\"{{.t.ghost_packages}}\"></p><p class=\"script\">{{.t.packages_title}}</p><h1 class=\"sr\">{{.t.packages}}</h1><p class=\"sec-intro\">{{.t.packages_intro}}</p></header>\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n{{if .mine}}<div class=\"mine-strip\">{{range .mine}}<a class=\"credit-mini\" href=\"/packages/mine{{$.qs}}\"><b>{{.name}}</b><span>{{if .canPay}}{{.statusText}}{{else}}{{.leftText}}{{end}}</span></a>{{end}}</div>{{end}}\n{{if .packages}}<div class=\"pkg-row\">{{range $i, $p := .packages}}<article class=\"pkg pkg-{{$i}}\" id=\"p{{$p.id}}\" data-reveal><p class=\"pkg-n\">{{$p.sessionsText}}</p><h2>{{$p.name}}</h2><p class=\"pkg-svc\">{{$p.service}}</p>\n{{with $p.description}}<p class=\"pkg-d\">{{.}}</p>{{end}}<p class=\"pkg-price\">{{$p.price}}</p><p class=\"pkg-each\">{{$p.each}} {{$.t.per_session}}</p>{{with $p.saveText}}<p class=\"pkg-save\">{{.}}</p>{{end}}{{with $p.validText}}<p class=\"pkg-valid\">{{.}}</p>{{end}}\n{{if $.user}}<form method=\"post\" action=\"/packages/{{$p.id}}/buy\" class=\"pkg-form\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\">\n<input type=\"hidden\" name=\"name\" value=\"{{$.custName}}\"><label class=\"fld\"><span>{{$.t.phone}}</span><input name=\"phone\" type=\"tel\" value=\"{{$.custPhone}}\" required dir=\"ltr\" placeholder=\"+971 50 123 4567\"></label>\n<button class=\"btn\">{{$.t.buy_package}}</button></form>{{else}}<a class=\"btn\" href=\"/_rx/auth/login?next={{$.here}}\">{{$.t.sign_in_to_buy}}</a>{{end}}</article>{{end}}</div>\n<p class=\"hint center\">{{.t.packages_note}}</p>\n{{else}}<p class=\"alert soft\">{{.t.no_packages}}</p>{{end}}\n</div></section>{{template \"bottom\" .}}",
+    "packages_mine": "{{template \"top\" .}}<section class=\"page\"><div class=\"wrap narrow\">\n<header class=\"page-head\"><p class=\"script\">{{.t.my_packages}}</p><h1 class=\"sr\">{{.t.my_packages}}</h1></header>\n{{if .bought}}<p class=\"notice\" role=\"status\">{{.t.package_bought}}</p>{{end}}\n{{if .credits}}<ul class=\"credits\">{{range .credits}}<li class=\"credit{{if not .live}} dim{{end}}\"><div><b>{{.name}}</b><span class=\"badge\">{{.statusText}}</span></div>\n<div class=\"dots\">{{range .dots}}<span class=\"{{if .}}used{{end}}\"></span>{{end}}</div><p class=\"hint\">{{.leftText}}{{with .expires}} · {{$.t.valid_until}} {{.}}{{end}}</p>\n{{if .live}}<a class=\"btn ghost-btn\" href=\"/s/{{.serviceId}}{{$.qs}}\">{{$.t.book_session}}</a>{{end}}\n{{if .canPay}}<form method=\"post\" action=\"/packages/mine/{{.id}}/pay\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><button class=\"btn\">{{$.t.pay_now}}</button></form>{{end}}</li>{{end}}</ul>\n{{else}}<div class=\"empty-box\"><p>{{.t.no_my_packages}}</p><a class=\"btn\" href=\"/packages{{.qs}}\">{{.t.see_packages}}</a></div>{{end}}\n</div></section>{{template \"bottom\" .}}",
+    "page_js": "<script>\n(function(){var d=document,reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;\nvar hd=d.getElementById('hd');function onScroll(){if(hd)hd.classList.toggle('scrolled',scrollY>30)}addEventListener('scroll',onScroll,{passive:true});onScroll();\nvar rev=d.querySelectorAll('[data-reveal]');if('IntersectionObserver' in window&&!reduce){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});rev.forEach(function(el,i){el.style.setProperty('--d',(i%4)*90+'ms');io.observe(el)})}else rev.forEach(function(el){el.classList.add('in')});\n/* Photos drift at their own depth as the page scrolls; the ghost words slide the other way. */\nvar deep=[].slice.call(d.querySelectorAll('[data-depth]')),ghosts=[].slice.call(d.querySelectorAll('.ghost')),tick=false;\nfunction frame(){tick=false;var vh=innerHeight;deep.forEach(function(el){var r=el.getBoundingClientRect();if(r.bottom<-200||r.top>vh+200)return;el.style.setProperty('--py',(-(r.top+r.height/2-vh/2)*(Number(el.dataset.depth)||0)).toFixed(1)+'px')});\nghosts.forEach(function(el){var r=el.getBoundingClientRect();if(r.bottom<-100||r.top>vh+100)return;el.style.setProperty('--gx',((r.top-vh/2)*0.12).toFixed(1)+'px')})}\nif(!reduce){addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});frame()}\n})();\n</script>",
+    "payment": "<fieldset class=\"group pay\"><legend>{{.t.payment}}</legend>\n{{with .credit}}<label class=\"choice pkg-choice\"><input type=\"radio\" name=\"payment\" value=\"package\" checked><span><b>{{$.t.use_package}}</b><span class=\"hint\">{{.name}} · {{.leftText}}</span></span></label>{{end}}\n{{if .terms.canCard}}<label class=\"choice\"><input type=\"radio\" name=\"payment\" value=\"card\"{{if not .credit}} checked{{end}}><span>{{if .terms.monthly}}{{.t.pay_monthly}}: {{.terms.deposit}} {{.t.per_month}}{{else if .terms.full}}{{.t.pay_full}}: {{.terms.deposit}}{{else}}{{.t.pay_deposit}}: {{.terms.deposit}}{{end}}{{with .terms.balance}}<span class=\"hint\">{{$.t.balance_note}}: {{.}}</span>{{end}}</span></label>{{end}}\n{{if .terms.canVenue}}<label class=\"choice\"><input type=\"radio\" name=\"payment\" value=\"venue\"{{if and (not .terms.canCard) (not .credit)}} checked{{end}}><span>{{.t.pay_venue}}<span class=\"hint\">{{.t.pay_venue_hint}}</span></span></label>{{end}}\n</fieldset>",
+    "receipt": "<!doctype html><html lang=\"{{.lang}}\" dir=\"{{.dir}}\" style=\"--bg:{{.look.bg}};--accent:{{.look.accent}};--on-accent:{{.look.onAccent}}\"><head><title>{{.r.title}} #{{.r.id}}</title>{{template \"head\" .}}</head>\n<body class=\"paper\"><main class=\"receipt\"><header><strong class=\"r-name\">{{.r.seller}}</strong>{{with .r.sellerAddress}}<p>{{.}}</p>{{end}}{{if .r.trn}}<p>{{.t.trn}}: {{.r.trn}}</p>{{end}}\n<h1>{{.r.title}} #{{.r.id}}</h1><p>{{.r.issued}} · {{.r.statusText}}</p></header>\n<p>{{.t.bill_to}}: {{.r.buyer}} · <bdi dir=\"ltr\">{{.r.phone}}</bdi></p>\n<table><thead><tr><th>{{.t.item}}</th><th>{{.t.amount_excl}}</th><th>{{.t.vat}}</th><th>{{.t.total}}</th></tr></thead><tbody>\n<tr><td>{{.r.item}}<br><small>{{range $i, $d := .r.details}}{{if $i}} · {{end}}{{$d}}{{end}}</small></td><td>{{.r.net}}</td><td>{{.r.vat}}</td><td>{{.r.totalN}}</td></tr></tbody></table><p class=\"hint\">{{.t.amounts_in}}</p>\n<dl class=\"sums\"><div class=\"tot\"><dt>{{.t.total}}</dt><dd>{{.r.total}}</dd></div><div><dt>{{.t.paid_online}}</dt><dd>{{.r.paid}}</dd></div>{{with .r.refunded}}<div><dt>{{$.t.refunded}}</dt><dd>{{.}}</dd></div>{{end}}<div><dt>{{.t.due_at_venue}}</dt><dd>{{.r.balance}}</dd></div></dl>\n<p class=\"noprint\"><button class=\"btn\" type=\"button\" onclick=\"print()\">{{.t.print}}</button> <a href=\"/bookings/{{.r.id}}{{.qs}}\">{{.t.back_to_booking}}</a></p></main></body></html>",
+    "service": "{{template \"top\" .}}{{with .service}}<section class=\"detail\"><div class=\"wrap detail-in\">\n<a class=\"back\" href=\"/{{$.qs}}#services\"><svg aria-hidden=\"true\"><use href=\"#i-back\"/></svg>{{$.t.our_services}}</a>\n<div class=\"detail-grid\">\n<div class=\"detail-art\" aria-hidden=\"true\"><svg class=\"palm palm-detail\"><use href=\"#palm\"/></svg><span class=\"disc big\">{{if .image}}<img src=\"{{.image}}?w=960\" alt=\"\" width=\"960\" height=\"960\" fetchpriority=\"high\">{{else}}<span class=\"disc-ph\"><svg><use href=\"#i-lotus\"/></svg></span>{{end}}<svg class=\"orbit\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"48\"/></svg></span></div>\n<div class=\"detail-copy\">\n{{with .category}}<p class=\"eyebrow\">{{.}}</p>{{end}}<h1>{{.name}}</h1>\n<p class=\"meta-line\"><span>{{.duration}} {{$.t.minutes}}</span><span class=\"pprice\">{{.price}}</span></p><p class=\"hint\">{{$.t.vat_included}}</p>\n{{with .description}}<p class=\"body\">{{.}}</p>{{end}}\n{{if and $.packages (not $.credit)}}<div class=\"pkg-hint\">{{range $.packages}}<a href=\"/packages{{$.qs}}#p{{.id}}\"><b>{{.name}}</b> · {{.sessionsText}} · {{.price}}{{with .saveText}} <em>{{.}}</em>{{end}}</a>{{end}}</div>{{end}}\n<form method=\"post\" action=\"/book\" class=\"picker\" id=\"picker\" data-service=\"{{.id}}\">\n<input type=\"hidden\" name=\"service\" value=\"{{.id}}\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><input type=\"hidden\" name=\"time\" id=\"time\">\n{{with $.error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n<fieldset class=\"opts\"><legend>{{$.t.who}}</legend><div class=\"opt-list\"><label class=\"opt\"><input type=\"radio\" name=\"staff\" value=\"\" checked><span>{{$.t.any_staff}}</span></label>{{range $.staff}}<label class=\"opt\"><input type=\"radio\" name=\"staff\" value=\"{{.id}}\"><span>{{.name}}</span></label>{{end}}</div></fieldset>\n<fieldset class=\"opts\"><legend>{{$.t.date}}</legend><div class=\"days\">{{range $.days}}<label class=\"day\"><input type=\"radio\" name=\"date\" value=\"{{.date}}\" data-label=\"{{.label}}\"{{if .first}} checked{{end}}{{if .closed}} disabled{{end}}><span class=\"d-wd\">{{.wd}}</span><span class=\"d-n\">{{.n}}</span><span class=\"d-m\">{{.mon}}</span></label>{{end}}</div></fieldset>\n<fieldset class=\"opts\"><legend>{{$.t.time}}</legend><div class=\"slots\" id=\"slots\" aria-live=\"polite\" data-none=\"{{$.t.no_slots}}\" data-loading=\"{{$.t.loading}}\"></div></fieldset>\n{{if $.user}}<fieldset class=\"group\"><legend>{{$.t.your_details}}</legend><div class=\"pair\">\n<label class=\"fld\"><span>{{$.t.name}}</span><input name=\"name\" value=\"{{$.custName}}\" required autocomplete=\"name\"></label>\n<label class=\"fld\"><span>{{$.t.phone}}</span><input name=\"phone\" type=\"tel\" value=\"{{$.custPhone}}\" placeholder=\"+971 50 123 4567\" required autocomplete=\"tel\" dir=\"ltr\"></label></div></fieldset>\n{{template \"payment\" $}}\n<div class=\"buybar\"><span class=\"buybar-sum\"><span class=\"price\">{{.price}}</span><span class=\"chosen\" id=\"chosen\" data-fmt=\"{{$.t.date_time}}\">{{$.t.choose_time}}</span></span><button class=\"btn\" id=\"go\" disabled>{{$.t.confirm_booking}}</button></div>\n{{else}}<p class=\"hint\">{{$.t.sign_in_hint}}</p>\n<div class=\"buybar\"><span class=\"buybar-sum\"><span class=\"price\">{{.price}}</span><span class=\"chosen\" id=\"chosen\" data-fmt=\"{{$.t.date_time}}\">{{$.t.choose_time}}</span></span><a class=\"btn\" href=\"/_rx/auth/login?next={{$.here}}\">{{$.t.sign_in_to_book}}</a></div>{{end}}\n</form></div></div></div></section>\n<script>\n(function(){var p=document.getElementById('picker'),box=document.getElementById('slots'),t=document.getElementById('time'),go=document.getElementById('go'),ch=document.getElementById('chosen'),PICK=ch?ch.textContent:'';\nfunction val(n){var r=p.querySelector('input[name=\"'+n+'\"]:checked');return r?r.value:''}\nfunction msg(s){var e=document.createElement('p');e.className='slots-note';e.textContent=s;box.textContent='';box.appendChild(e)}\nfunction load(){t.value='';if(go)go.disabled=true;if(ch)ch.textContent=PICK;msg(box.dataset.loading);\nvar d=val('date'),r=p.querySelector('input[name=\"date\"]:checked'),lab=r?r.dataset.label:'';\nif(!d){msg(box.dataset.none);return}\nfetch('/api/slots?service='+p.dataset.service+'&staff='+encodeURIComponent(val('staff'))+'&date='+encodeURIComponent(d)).then(function(x){return x.json()}).then(function(j){\nif(val('date')!==d)return;if(!j.slots||!j.slots.length){msg(box.dataset.none);return}box.textContent='';\nj.slots.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.className='slot';b.style.setProperty('--i',i);b.textContent=x.time;b.setAttribute('aria-pressed','false');\nb.onclick=function(){t.value=x.time;[].forEach.call(box.querySelectorAll('.slot'),function(c){c.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');if(go)go.disabled=false;if(ch)ch.textContent=(ch.dataset.fmt||'{date}, {time}').replace('{date}',lab).replace('{time}',x.time)};box.appendChild(b)})\n}).catch(function(){msg(box.dataset.none)})}\np.addEventListener('change',function(e){if(e.target.name==='staff'||e.target.name==='date')load()});load()})();\n</script>{{end}}{{template \"bottom\" .}}",
+    "top": "<!doctype html><html lang=\"{{.lang}}\" dir=\"{{.dir}}\" style=\"--bg:{{.look.bg}};--accent:{{.look.accent}};--on-accent:{{.look.onAccent}}\"><head>\n<title>{{with .title}}{{.}} | {{end}}{{.bizName}}</title>{{template \"head\" .}}<script>document.documentElement.classList.add('js')</script></head><body>\n{{template \"icons\" .}}<a class=\"skip\" href=\"#main\">{{.t.skip}}</a>\n<div class=\"glow\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>\n<header class=\"hd\" id=\"hd\"><div class=\"wrap hd-in\">\n<nav class=\"hd-side\" aria-label=\"{{.t.quick_links}}\"><a href=\"/{{.qs}}#services\">{{.t.services}}</a><a href=\"/packages{{.qs}}\">{{.t.packages}}</a></nav>\n<a class=\"brand\" href=\"/{{.qs}}\">{{if .look.logo}}<img src=\"{{.look.logo}}?w=320\" alt=\"{{.bizName}}\">{{else}}<svg class=\"lotus\" aria-hidden=\"true\"><use href=\"#i-lotus\"/></svg><span>{{.bizName}}</span>{{end}}</a>\n<nav class=\"hd-side end\" aria-label=\"{{.t.account_label}}\">{{if .user}}<a href=\"/bookings{{.qs}}\">{{.t.my_bookings}}</a>{{else}}<a href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}\n{{if eq .lang \"ar\"}}<a class=\"hd-lang\" href=\"{{.langEn}}\" lang=\"en\" hreflang=\"en\">EN</a>{{else}}<a class=\"hd-lang\" href=\"{{.langAr}}\" lang=\"ar\" hreflang=\"ar\">ع</a>{{end}}</nav>\n</div></header><main id=\"main\">"
+  },
+  "scripts": {
+    "admin_change": "// on_admin_change: runs right after the owner or staff adds or changes a booking in the admin panel.\n// - A new staff member keeps the staff name in step; a new start time keeps the length of the appointment.\n// - A new date, time or staff member (or class) is checked again for double booking; the owner is told if it clashes.\n// - The customer is emailed in their language: a confirmation (confirmed), the cancellation with the refund (cancelled:\n//   what was paid by card is refunded, a monthly subscription is stopped), a note on no_show and completed,\n//   or the new date and time.\nconst STATUS_MAILS = {confirmed: 'email', cancelled: 'cancelled', no_show: 'no_show', completed: 'completed'};\nfunction handle(req) {\n  const ch = req.body;\n  if (ch.table !== 'bookings' || ch.action === 'delete' || !ch.row) return {text: 'nothing to do'};\n  const id = ch.id, was = ch.before || {}, inserted = ch.action === 'insert';\n  let o = db.query('SELECT * FROM bookings WHERE id = ?', id)[0];\n  if (!o) return {text: 'nothing to do'};\n  if (o.kind === 'appointment' && o.staff_id && (inserted || o.staff_id !== was.staff_id)) {\n    const s = db.query('SELECT name, name_ar FROM staff WHERE id = ?', o.staff_id)[0];\n    if (s) db.exec('UPDATE bookings SET staff_name = ?, staff_name_ar = ? WHERE id = ?', s.name, s.name_ar || '', id);\n  }\n  if (!inserted && o.time !== was.time && o.end_time === was.end_time && was.time && was.end_time && /^\\d{1,2}:\\d{2}$/.test(String(o.time))) {\n    db.exec('UPDATE bookings SET end_time = ? WHERE id = ?', hhmm(mins(o.time) + mins(was.end_time) - mins(was.time)), id);\n  }\n  o = db.query('SELECT * FROM bookings WHERE id = ?', id)[0];\n  const moved = !inserted && ['date', 'time', 'end_time', 'staff_id', 'class_id'].some(k => String(o[k] || '') !== String(was[k] || ''));\n  const newStatus = inserted ? '' : o.status !== was.status ? o.status : '';\n  const out = [];\n  const holds = o.status === 'confirmed' || o.status === 'pending';\n  if (holds && (inserted || moved || newStatus === 'confirmed')) {\n    const clash = clashOf(o);\n    if (clash) {\n      tellOwner(o, 'DOUBLE BOOKING after an admin change', 'Booking #' + o.id + ' ' + clash + '. Move one of them in the admin panel and the customer is emailed the new time.');\n      out.push('double booking: ' + clash);\n    }\n  }\n  if (newStatus === 'cancelled' && ['confirmed', 'pending'].indexOf(was.status) >= 0) {\n    returnCredit(o);\n    const refunded = refundBooking(o, 'requested_by_customer');\n    if (refunded > 0) out.push('refunded AED ' + money(refunded));\n    if (refunded < 0) tellOwner(o, 'Refund failed', 'AED ' + money(o.paid_amount) + ' was paid by card and could not be refunded automatically. Refund it on the Payments page or in Stripe.');\n    o = db.query('SELECT * FROM bookings WHERE id = ?', id)[0];\n  } else if (newStatus === 'completed' && isMonthly(o) && o.sub_status !== 'ended') {\n    // The owner ends a monthly enrolment: no further months are charged.\n    if (stopSubscription(o, true)) out.push('subscription stopped');\n  }\n  // One email per change: the new status (a confirmation shows the new time too), else the new time.\n  let kind = '';\n  if (inserted) kind = o.status === 'confirmed' ? 'email' : '';\n  else if (newStatus === 'cancelled') kind = ['confirmed', 'pending'].indexOf(was.status) >= 0 ? 'cancelled' : '';\n  else if (newStatus) kind = STATUS_MAILS[newStatus] || '';\n  if (!kind && moved && holds) kind = 'changed';\n  if (kind && mail(o, req.origin, kind)) out.push(kind + ' email sent');\n  return {text: out.join('; ') || 'nothing to do'};\n}",
+    "book": "// POST /book  form: service, staff (id, or empty for anyone), date, time, name, phone, payment (card|venue), lang\n// The price, the deposit and whether the time is free always come from the database, never from the browser.\nfunction handle(req) {\n  const f = req.form, lang = f.lang === 'ar' ? 'ar' : 'en', q = lang === 'ar' ? '&lang=ar' : '';\n  const back = '/s/' + (Number(f.service) || 0);\n  if (!req.user) return {redirect: '/_rx/auth/login?next=' + encodeURIComponent(back + (lang === 'ar' ? '?lang=ar' : ''))};\n  const s = db.query('SELECT * FROM services WHERE id = ? AND active = 1', Number(f.service) || 0)[0];\n  if (!s) return {redirect: '/?error=error_gone' + q};\n  const name = (f.name || '').trim(), phone = (f.phone || '').trim(), date = String(f.date || ''), time = String(f.time || '');\n  if (!name || !phone) return {redirect: back + '?error=error_fields' + q};\n  const b = business();\n  // Check the time again now: someone else may have taken it since the page was loaded.\n  const slot = freeSlots(b, s, Number(f.staff) || 0, date, 0).find(x => x.time === time);\n  if (!slot) return {redirect: back + '?error=error_slot' + q};\n  const who = db.query('SELECT * FROM staff WHERE id = ?', slot.staff[0])[0];\n  const pay = terms(b, s.price);\n  // A session from a package the visitor bought is taken now; it is given back if the time turns out to be taken.\n  const credit = f.payment === 'package' ? usableCredit(req.user.id, s.id) : null;\n  if (f.payment === 'package' && !credit) return {redirect: back + '?error=error_package' + q};\n  if (credit && !db.exec('UPDATE client_packages SET used = used + 1 WHERE id = ? AND used < sessions', credit.id).rowsAffected) return {redirect: back + '?error=error_package' + q};\n  const method = credit ? 'package' : (f.payment === 'card' && pay.canCard) || !pay.canVenue ? 'card' : 'venue';\n  const end = hhmm(mins(time) + s.duration_min);\n  const id = db.exec(`INSERT INTO bookings (user_id, kind, customer_name, phone, email, item, item_ar, service_id, class_id, staff_id, staff_name, staff_name_ar,\n    participant, date, time, end_time, price, deposit_due, paid_amount, vat, payment_method, status, lang, reminded, credit_id)\n    VALUES (?, 'appointment', ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, '', ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 0, ?)`,\n    req.user.id, name, phone, req.user.email || '', s.name, s.name_ar || '', s.id, who.id, who.name, who.name_ar || '',\n    date, time, end, s.price, method === 'card' ? pay.deposit : 0, round2(s.price * 5 / 105), method, method === 'card' ? 'pending' : 'confirmed', lang, credit ? credit.id : 0).lastInsertId;\n  // Two visitors booking at the same moment: the earlier row wins.\n  const clash = db.query(\"SELECT id FROM bookings WHERE kind = 'appointment' AND staff_id = ? AND date = ? AND id < ? AND time < ? AND end_time > ? AND \" + HOLDS,\n    who.id, date, id, end, time, holdSince())[0];\n  if (clash) {\n    db.exec('DELETE FROM bookings WHERE id = ?', id);\n    if (credit) db.exec('UPDATE client_packages SET used = MAX(0, used - 1) WHERE id = ?', credit.id);\n    return {redirect: back + '?error=error_slot' + q};\n  }\n  return proceed(req, id, lang);\n}",
+    "booking": "// GET /bookings/:id (signed in; only the visitor's own bookings)\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = business();\n  const o = db.query('SELECT * FROM bookings WHERE id = ? AND user_id = ?', Number(req.params.id), req.user.id)[0];\n  if (!o) return {template: 'not_found', data: page(req, {title: t.not_found_title}), status: 404};\n  const v = view(o, lang, t, b);\n  return {template: 'booking', data: page(req, {title: v.no, b: v, placed: req.query.placed === '1' && o.status === 'confirmed',\n    cancelRule: String(t.cancel_rule).split('{hours}').join(b.cancellation_hours || 0)})};\n}",
+    "bookings": "// GET /bookings (signed in): the visitor's own bookings, newest first\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = business();\n  const rows = db.query('SELECT * FROM bookings WHERE user_id = ? ORDER BY id DESC LIMIT 100', req.user.id);\n  return {template: 'bookings', data: page(req, {title: t.my_bookings, bookings: rows.map(o => view(o, lang, t, b))})};\n}",
+    "cancel": "// POST /bookings/:id/cancel (signed in): the customer cancels, until business.cancellation_hours before the start.\n// What was paid by card (the deposit or the full price) is refunded at once; if the refund fails, the owner is asked to.\nfunction handle(req) {\n  const lang = req.form.lang === 'ar' ? 'ar' : 'en', q = lang === 'ar' ? '&lang=ar' : '';\n  const id = Number(req.params.id);\n  const o = db.query('SELECT * FROM bookings WHERE id = ? AND user_id = ?', id, req.user.id)[0];\n  if (!o) return {template: 'not_found', data: page(req, {title: texts(langOf(req)).not_found_title}), status: 404};\n  if (!canCancel(business(), o)) return {redirect: '/bookings/' + id + '?error=error_cancel' + q};\n  db.exec(\"UPDATE bookings SET status = 'cancelled' WHERE id = ? AND user_id = ?\", id, req.user.id);\n  if (o.status === 'confirmed') {\n    returnCredit(o);\n    const refunded = refundBooking(o, 'requested_by_customer');\n    const now = db.query('SELECT * FROM bookings WHERE id = ?', id)[0];\n    mail(now, req.origin, 'cancelled');\n    tellOwner(now, 'Cancelled by customer', refunded > 0 ? 'AED ' + money(refunded) + ' was refunded to the card automatically.'\n      : refunded < 0 ? 'AED ' + money(o.paid_amount) + ' was paid by card and the automatic refund failed. Refund it on the Payments page or in Stripe.' : '');\n  }\n  return {redirect: '/bookings/' + id + (lang === 'ar' ? '?lang=ar' : '')};\n}",
+    "class": "// GET /c/:id  class page with seats left and the enrolment form\nfunction handle(req) {\n  const lang = langOf(req), b = business(), t = texts(lang), today = dubaiNow().date;\n  const c = db.query('SELECT * FROM classes WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!c) return {template: 'not_found', data: page(req, {title: t.not_found_title}), status: 404};\n  const cls = classView(c, lang, t, seatsTaken(0), today);\n  return {template: 'class', data: page(req, {seo: {type: 'Service', name: cls.name, description: pick(c, 'description', lang), image: c.image, price: c.price}, title: cls.name, cls: cls, terms: termsView(b, c.price, c.billing === 'monthly', t),\n    custName: req.user ? req.user.name || '' : '', custPhone: req.user ? req.user.phone || '' : ''})};\n}",
+    "daily_schedule": "// Job, every evening: expires bookings whose card payment never arrived, emails the owner tomorrow's schedule\n// and emails each customer with a booking tomorrow a reminder (once). Class customers are reminded before their first session.\nfunction handle(req) {\n  const tomorrow = addDays(dubaiNow().date, 1), b = business();\n  const expired = db.exec(\"UPDATE bookings SET status = 'expired' WHERE status = 'pending' AND created_at < ?\", holdSince()).rowsAffected;\n  const appts = db.query(\"SELECT * FROM bookings WHERE kind = 'appointment' AND date = ? AND status = 'confirmed' ORDER BY time, id LIMIT 150\", tomorrow);\n  const sessions = db.query('SELECT * FROM classes WHERE active = 1 AND weekday = ? ORDER BY time', weekday(tomorrow))\n    .filter(c => !c.start_date || (c.start_date <= tomorrow && !classEnded(c, tomorrow)));\n  const lines = appts.map(o => o.time + '-' + o.end_time + '  ' + o.item + ' with ' + o.staff_name + ': ' + o.customer_name + ', ' + o.phone +\n    ' (to pay at the venue: AED ' + money(o.price - (o.paid_amount || 0)) + ')');\n  if (sessions.length) {\n    const names = {};\n    for (const r of db.query(\"SELECT class_id, participant, sub_status FROM bookings WHERE kind = 'class' AND status = 'confirmed' ORDER BY id LIMIT 500\")) {\n      (names[r.class_id] = names[r.class_id] || []).push(r.participant + (r.sub_status === 'overdue' ? ' (monthly payment overdue)' : ''));\n    }\n    for (const c of sessions) {\n      const list = names[c.id] || [];\n      lines.push(c.time + '  ' + c.name + ' (class): ' + list.length + ' of ' + c.capacity + ' seats' + (list.length ? ': ' + list.join(', ') : ''));\n    }\n  }\n  if (lines.length) {\n    try {\n      notify.owner({subject: 'Tomorrow: ' + appts.length + ' appointment' + (appts.length === 1 ? '' : 's') + ' and ' + sessions.length + ' class session' +\n        (sessions.length === 1 ? '' : 's') + ' (' + dayName(tomorrow, 'en') + ' ' + tomorrow + ')', text: lines.join('\\n')});\n    } catch (e) { console.warn('owner not notified: ' + e); }\n  }\n  // At most 50 reminders a run keeps the job inside its time and database limits; the rest are not reminded.\n  const due = db.query(\"SELECT * FROM bookings WHERE date = ? AND status = 'confirmed' AND email != '' AND coalesce(reminded, 0) = 0 ORDER BY id LIMIT 50\", tomorrow);\n  const t = {en: texts('en'), ar: texts('ar')};\n  let sent = 0;\n  for (const o of due) {\n    if (mail(o, req.origin, 'reminder', b, t[o.lang === 'ar' ? 'ar' : 'en'])) sent++;\n  }\n  if (due.length) db.exec('UPDATE bookings SET reminded = 1 WHERE id IN (' + due.map(() => '?').join(', ') + ')', ...due.map(o => o.id));\n  return {text: appts.length + ' appointments and ' + sessions.length + ' class sessions tomorrow; ' + sent + ' reminders sent; ' + expired + ' unpaid bookings expired'};\n}",
+    "enrol": "// POST /enrol  form: class, participant (who attends, e.g. the child), name, phone, payment (card|venue), lang\n// A monthly class (classes.billing = 'monthly') paid by card starts a monthly subscription for its price.\nfunction handle(req) {\n  const f = req.form, lang = f.lang === 'ar' ? 'ar' : 'en', q = lang === 'ar' ? '&lang=ar' : '';\n  const back = '/c/' + (Number(f.class) || 0);\n  if (!req.user) return {redirect: '/_rx/auth/login?next=' + encodeURIComponent(back + (lang === 'ar' ? '?lang=ar' : ''))};\n  const today = dubaiNow().date;\n  const c = db.query('SELECT * FROM classes WHERE id = ? AND active = 1', Number(f.class) || 0)[0];\n  if (!c || classEnded(c, today)) return {redirect: '/?error=error_gone' + q};\n  const name = (f.name || '').trim(), phone = (f.phone || '').trim(), participant = (f.participant || '').trim();\n  if (!name || !phone) return {redirect: back + '?error=error_fields' + q};\n  if (!participant) return {redirect: back + '?error=error_participant' + q};\n  if ((seatsTaken(0)[c.id] || 0) >= c.capacity) return {redirect: back + '?error=error_full' + q};\n  const monthly = c.billing === 'monthly', b = business(), pay = terms(b, c.price, monthly);\n  const method = (f.payment === 'card' && pay.canCard) || !pay.canVenue ? 'card' : 'venue';\n  const id = db.exec(`INSERT INTO bookings (user_id, kind, customer_name, phone, email, item, item_ar, service_id, class_id, staff_id, staff_name, staff_name_ar,\n    participant, date, time, end_time, price, deposit_due, paid_amount, vat, payment_method, status, lang, reminded, billing)\n    VALUES (?, 'class', ?, ?, ?, ?, ?, 0, ?, 0, '', '', ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 0, ?)`,\n    req.user.id, name, phone, req.user.email || '', c.name, c.name_ar || '', c.id, participant,\n    classFirstDate(c, today), c.time, hhmm(mins(c.time) + c.duration_min), c.price, method === 'card' ? pay.deposit : 0,\n    round2(c.price * 5 / 105), method, method === 'card' ? 'pending' : 'confirmed', lang, monthly ? 'monthly' : 'term').lastInsertId;\n  // Two visitors taking the last seat at the same moment: the earlier row wins.\n  const before = db.query(\"SELECT COUNT(*) AS n FROM bookings WHERE kind = 'class' AND class_id = ? AND id < ? AND \" + HOLDS, c.id, id, holdSince())[0].n;\n  if (before >= c.capacity) {\n    db.exec('DELETE FROM bookings WHERE id = ?', id);\n    return {redirect: back + '?error=error_full' + q};\n  }\n  return proceed(req, id, lang);\n}",
+    "home": "// GET /?lang=ar  the home page: services by category in round photos, packages, the team, workshops (classes) and reviews.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), today = dubaiNow().date, b = business();\n  const groups = [], byName = {}, catOf = {};\n  for (const s of db.query('SELECT * FROM services WHERE active = 1 ORDER BY id')) {\n    const cat = pick(s, 'category', lang) || t.services;\n    if (!byName[cat]) { byName[cat] = {name: cat, slug: 'cat-' + (groups.length + 1), services: []}; groups.push(byName[cat]); }\n    catOf[s.id] = cat;\n    byName[cat].services.push({id: s.id, name: pick(s, 'name', lang), description: pick(s, 'description', lang), duration: s.duration_min, price: price(s.price, t), image: s.image,\n      initial: Array.from(pick(s, 'name', lang) || '')[0] || ''});\n  }\n  const taken = seatsTaken(0);\n  const classes = db.query('SELECT * FROM classes WHERE active = 1 ORDER BY id').filter(c => !classEnded(c, today)).map(c => classView(c, lang, t, taken, today));\n  const team = db.query('SELECT * FROM staff WHERE active = 1 ORDER BY id').map(s => {\n    const own = String(s.services || '').split(',').map(Number).filter(id => catOf[id]), ids = own.length ? own : Object.keys(catOf).map(Number);\n    const cats = [], name = pick(s, 'name', lang) || '';\n    for (const id of ids) if (cats.indexOf(catOf[id]) < 0) cats.push(catOf[id]);\n    return {name: name, photo: s.photo || '', initial: Array.from(name)[0] || '', does: cats.join(' · ')};\n  });\n  const now = dubaiNow(), closed = String(b.closed_days || '').split(',').map(x => x.trim()).filter(x => x !== '').map(Number);\n  const openNow = closed.indexOf(weekday(now.date)) < 0 && mins(now.time) >= mins(b.opens) && mins(now.time) < mins(b.closes);\n  const fill = (s, k, v) => String(s || '').split('{' + k + '}').join(String(v));\n  const firstService = groups.length ? groups[0].services[0].id : 0;\n  return {template: 'home', data: page(req, {groups: groups, classes: classes, team: team, packages: packageList(lang, t).slice(0, 3),\n    script: pick(b, 'script_line', lang) || '', intro: pick(b, 'intro', lang) || '', heroImage: b.hero_image || '', storyImage: b.story_image || '',\n    interiorImage: b.interior_image || '', openNow: openNow, firstService: firstService, chips: groups.length > 1,\n    rating: b.rating > 0 && b.review_count > 0 ? fill(fill(t.rated, 'rating', Math.round(b.rating * 10) / 10), 'count', b.review_count) : '',\n    reviews: db.query('SELECT * FROM testimonials WHERE active = 1 ORDER BY coalesce(position, 99), id LIMIT 3')\n      .map(r => { const who = r.name || ''; return {quote: pick(r, 'quote', lang), name: who, area: pick(r, 'area', lang) || '', initial: Array.from(who)[0] || ''}; })})};\n}",
+    "manifest": "// GET /manifest.webmanifest: lets customers add the business to their phone's home screen, in its name and colour.\nfunction handle(req) {\n  const b = business(), th = looks(b), lang = langOf(req), name = pick(b, 'name', lang) || 'Bookings';\n  const icons = th.logo ? [{src: th.logo + '?w=320', sizes: '320x320', purpose: 'any'}, {src: th.logo + '?w=640', sizes: '640x640', purpose: 'any'}] : [];\n  return {json: {name: name, short_name: name.slice(0, 12), start_url: '/', scope: '/', display: 'standalone',\n    theme_color: th.bg, background_color: th.bg, lang: lang, dir: lang === 'ar' ? 'rtl' : 'ltr', icons: icons}};\n}",
+    "mcp_availability": "// MCP tool: free start times of a service on a date (UAE time).\nfunction handle(req) {\n  const date = String(req.body.date || '');\n  const s = db.query('SELECT * FROM services WHERE id = ? AND active = 1', Number(req.body.service) || 0)[0];\n  if (!s) return {text: 'No such service. Call list_services for the ids.', status: 404};\n  if (!validDate(date)) return {text: 'date must be YYYY-MM-DD', status: 400};\n  const b = business(), now = dubaiNow();\n  const slots = freeSlots(b, s, 0, date, 0);\n  return {json: {service: s.name, date: date, weekday: dayName(date, 'en'), timezone: 'Asia/Dubai (UTC+4)', duration_min: s.duration_min, price: s.price,\n    free_times: slots.map(x => x.time), bookable_from: now.date, bookable_until: addDays(now.date, b.days_ahead || 30), book_at: req.origin + '/s/' + s.id}};\n}",
+    "mcp_business": "// MCP tool: opening hours, address, payment and cancellation rules, contact.\nfunction handle(req) {\n  const b = business(), lang = req.body.lang === 'ar' ? 'ar' : 'en';\n  const closed = String(b.closed_days || '').split(',').map(x => x.trim()).filter(Boolean).map(x => DAYS[lang][Number(x)]).filter(Boolean);\n  const pay = terms(b, 100);\n  return {json: {name: pick(b, 'name', lang), tagline: pick(b, 'tagline', lang), url: req.origin, address: b.address || null, timezone: 'Asia/Dubai (UTC+4)',\n    opens: b.opens, closes: b.closes, closed_days: closed, bookable_days_ahead: b.days_ahead, currency: 'AED', prices_include_vat: true,\n    payment_methods: [pay.canCard ? 'card' : null, pay.canVenue ? 'pay at the venue' : null].filter(Boolean),\n    online_deposit_percent: pay.canCard ? b.deposit_percent : 0, free_cancellation_hours_before: b.cancellation_hours,\n    whatsapp: b.whatsapp || null, my_bookings_page: req.origin + '/bookings'}};\n}",
+    "mcp_services": "// MCP tool: every service and class with its price and the page where it is booked.\nfunction handle(req) {\n  const lang = req.body.lang === 'ar' ? 'ar' : 'en', today = dubaiNow().date, taken = seatsTaken(0);\n  const services = db.query('SELECT * FROM services WHERE active = 1 ORDER BY id').map(s => ({id: s.id, name: pick(s, 'name', lang),\n    description: pick(s, 'description', lang), category: pick(s, 'category', lang), duration_min: s.duration_min, price: s.price, url: req.origin + '/s/' + s.id}));\n  const classes = db.query('SELECT * FROM classes WHERE active = 1 ORDER BY id').filter(c => !classEnded(c, today)).map(c => ({id: c.id, name: pick(c, 'name', lang),\n    description: pick(c, 'description', lang), who_for: pick(c, 'age_group', lang), weekday: DAYS[lang][c.weekday], time: c.time, session_minutes: c.duration_min,\n    sessions: c.billing === 'monthly' ? null : c.sessions, first_session: classFirstDate(c, today), billing: c.billing === 'monthly' ? 'monthly' : 'term',\n    price_for_term: c.billing === 'monthly' ? null : c.price, price_per_month: c.billing === 'monthly' ? c.price : null, seats_left: Math.max(0, c.capacity - (taken[c.id] || 0)), url: req.origin + '/c/' + c.id}));\n  return {json: {currency: 'AED', prices_include_vat: true, services: services, classes: classes}};\n}",
+    "on_payment": "// Runs when a card payment is paid, fails or expires, is refunded (by a script, on the Payments page or in Stripe), and\n// for monthly enrolments when a month is renewed, a renewal fails or the subscription ends.\n// req.body: {event, id, reference, amount, refunded_amount, subscription, period, ...}\nfunction handle(req) {\n  if (String(req.body.reference).indexOf('package-') === 0) return packagePayment(req);\n  const id = Number(String(req.body.reference).replace('booking-', ''));\n  const o = db.query('SELECT * FROM bookings WHERE id = ?', id)[0];\n  if (!o) return {text: 'ignored'};\n  const ev = req.body.event, sub = req.body.subscription && typeof req.body.subscription === 'object' ? req.body.subscription : null;\n  if (ev === 'refunded' || ev === 'partially_refunded') {\n    // Record the amount refunded; the status stays (a cancelled booking stays cancelled). Only a booking that is still\n    // on and is refunded in full is marked refunded, which frees its time or seat. A refunded month of a monthly\n    // enrolment does not end it.\n    recordRefund(id, req.body.id, req.body.refunded_amount || 0);\n    const now = db.query('SELECT * FROM bookings WHERE id = ?', id)[0];\n    if (ev === 'refunded' && !isMonthly(o) && (now.status === 'confirmed' || now.status === 'pending') && (now.paid_amount || 0) <= 0) {\n      db.exec(\"UPDATE bookings SET status = 'refunded' WHERE id = ?\", id);\n    }\n    console.log('booking ' + id + ' ' + ev + ' ' + req.body.refunded_amount);\n    return {text: 'ok'};\n  }\n  if (ev === 'renewed') {\n    db.exec(\"UPDATE bookings SET paid_amount = ?, paid_until = ?, sub_status = CASE WHEN sub_status = 'ending' THEN 'ending' ELSE 'active' END WHERE id = ?\",\n      round2((o.paid_amount || 0) + (req.body.amount || 0)), sub ? sub.current_period_end || '' : o.paid_until || '', id);\n    console.log('booking ' + id + ' renewed');\n    return {text: 'ok'};\n  }\n  if (ev === 'renewal_failed') {\n    // Stripe retries the card; the seat is kept meanwhile and the parent is asked to update the card.\n    db.exec(\"UPDATE bookings SET sub_status = 'overdue' WHERE id = ?\", id);\n    if (o.status === 'confirmed') mail(db.query('SELECT * FROM bookings WHERE id = ?', id)[0], req.origin, 'overdue');\n    console.log('booking ' + id + ' renewal failed');\n    return {text: 'ok'};\n  }\n  if (ev === 'subscription_cancelled') {\n    // The monthly enrolment has ended: the seat is free again.\n    db.exec(\"UPDATE bookings SET sub_status = 'ended' WHERE id = ?\", id);\n    if (o.status === 'confirmed') {\n      db.exec(\"UPDATE bookings SET status = 'completed' WHERE id = ?\", id);\n      const ended = db.query('SELECT * FROM bookings WHERE id = ?', id)[0];\n      mail(ended, req.origin, 'ended');\n      tellOwner(ended, 'Monthly enrolment ended', 'The subscription has ended and the seat is free again.');\n    }\n    console.log('booking ' + id + ' subscription ended');\n    return {text: 'ok'};\n  }\n  if (ev === 'paid') {\n    if (o.status === 'confirmed') return {text: 'ignored'};\n    if (['pending', 'expired', 'failed'].indexOf(o.status) < 0) {\n      // Paid after it was cancelled: give the money back at once; the owner is told either way.\n      db.exec('UPDATE bookings SET paid_amount = ? WHERE id = ?', round2((o.paid_amount || 0) + (req.body.amount || 0)), id);\n      const late = db.query('SELECT * FROM bookings WHERE id = ?', id)[0];\n      const refunded = ['cancelled', 'refunded'].indexOf(o.status) >= 0 ? refundBooking(late, 'requested_by_customer') : 0;\n      tellOwner(db.query('SELECT * FROM bookings WHERE id = ?', id)[0], 'Payment for a ' + o.status + ' booking', refunded > 0\n        ? 'AED ' + money(refunded) + ' was paid by card after the booking was ' + o.status + ' and has been refunded automatically.'\n        : 'AED ' + money(req.body.amount) + ' was paid by card after the booking was ' + o.status + '. Refund it on the Payments page or confirm the booking in the admin panel.');\n      return {text: 'ok'};\n    }\n    // A payment that arrives after the one-hour hold may meet someone else in the same time or seat: the owner is told.\n    const clash = (o.status !== 'pending' || o.created_at < holdSince()) ? clashOf(o) : '';\n    db.exec(\"UPDATE bookings SET status = 'confirmed', paid_amount = ? WHERE id = ?\", req.body.amount || o.deposit_due, id);\n    if (sub) db.exec(\"UPDATE bookings SET sub_status = 'active', paid_until = ? WHERE id = ?\", sub.current_period_end || '', id);\n    const paid = db.query('SELECT * FROM bookings WHERE id = ?', id)[0];\n    mail(paid, req.origin, 'email');\n    tellOwner(paid, clash ? 'DOUBLE BOOKING, paid late' : 'New booking', clash ? 'This was paid after its hold ended and ' + clash + '. Call the customer to move it, or refund it on the Payments page.' : '');\n  } else if (o.status === 'pending') {\n    // Failed or expired: the booking no longer keeps its time or seat.\n    db.exec('UPDATE bookings SET status = ? WHERE id = ?', ev === 'failed' ? 'failed' : 'expired', id);\n  }\n  console.log('booking ' + id + ' payment ' + ev);\n  return {text: 'ok'};\n}\n\n// A package's payment: paid makes it active from today for valid_days; failed or expired leaves it unpaid; a refund in\n// full ends it (its sessions can no longer be booked).\nfunction packagePayment(req) {\n  const id = Number(String(req.body.reference).replace('package-', ''));\n  const c = db.query('SELECT * FROM client_packages WHERE id = ?', id)[0];\n  if (!c) return {text: 'ignored'};\n  const ev = req.body.event;\n  if (ev === 'paid' && c.status !== 'active') {\n    const p = db.query('SELECT valid_days FROM packages WHERE id = ?', c.package_id)[0] || {};\n    const expires = p.valid_days > 0 ? addDays(dubaiNow().date, p.valid_days) : '';\n    db.exec(\"UPDATE client_packages SET status = 'active', paid_amount = ?, expires = ? WHERE id = ?\", req.body.amount || c.price, expires, id);\n    const lang = c.lang === 'ar' ? 'ar' : 'en', t = texts(lang), b = business();\n    if (c.email) {\n      const fill = x => String(x || '').split('{name}').join(pick(c, 'name', lang)).split('{sessions}').join(c.sessions)\n        .split('{expires}').join(expires ? longDate(expires, t) : '-').split('{business}').join(pick(b, 'name', lang)).split('{link}').join(req.origin + '/packages/mine' + (lang === 'ar' ? '?lang=ar' : ''));\n      try { email.send({to: c.email, subject: fill(t.package_subject), text: fill(t.package_body)}); } catch (e) { console.warn('package email not sent: ' + e); }\n    }\n    try { notify.owner({subject: 'Package sold: ' + c.name + ', AED ' + money(req.body.amount || c.price), text: c.customer_name + ', ' + c.phone + '\\n' + c.sessions + ' sessions' + (expires ? ', valid until ' + expires : '')}); } catch (e) { console.warn('owner not notified: ' + e); }\n  } else if ((ev === 'failed' || ev === 'expired') && c.status === 'pending') {\n    db.exec('UPDATE client_packages SET status = ? WHERE id = ?', ev, id);\n  } else if (ev === 'refunded') {\n    db.exec(\"UPDATE client_packages SET status = 'refunded' WHERE id = ?\", id);\n  }\n  return {text: 'ok'};\n}",
+    "package_buy": "// POST /packages/:id/buy (signed in)  form: name, phone, lang. Records the package as pending and opens the card payment.\nfunction handle(req) {\n  const f = req.form, lang = f.lang === 'ar' ? 'ar' : 'en', q = lang === 'ar' ? '&lang=ar' : '';\n  const p = db.query('SELECT * FROM packages WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!p) return {redirect: '/packages?error=error_gone' + q};\n  const b = business();\n  if (!b.card_enabled) return {redirect: '/packages?error=error_payment' + q};\n  const name = String(f.name || req.user.name || '').trim().slice(0, 80), phone = String(f.phone || req.user.phone || '').trim().slice(0, 30);\n  if (!name || !phone) return {redirect: '/packages?error=error_fields' + q};\n  const id = db.exec(`INSERT INTO client_packages (user_id, package_id, service_id, name, name_ar, sessions, used, price, paid_amount, status, expires, customer_name, phone, email, lang)\n    VALUES (?, ?, ?, ?, ?, ?, 0, ?, 0, 'pending', '', ?, ?, ?, ?)`, req.user.id, p.id, p.service_id, p.name, p.name_ar || '', p.sessions, p.price, name, phone, req.user.email || '', lang).lastInsertId;\n  return payPackage(req, db.query('SELECT * FROM client_packages WHERE id = ?', id)[0], lang);\n}",
+    "package_pay": "// POST /packages/mine/:id/pay (signed in): pays a package left unpaid.\nfunction handle(req) {\n  const lang = req.form.lang === 'ar' ? 'ar' : 'en';\n  const c = db.query(\"SELECT * FROM client_packages WHERE id = ? AND user_id = ? AND status = 'pending'\", Number(req.params.id), req.user.id)[0];\n  if (!c) return {redirect: '/packages/mine' + (lang === 'ar' ? '?lang=ar' : '')};\n  return payPackage(req, c, lang);\n}",
+    "packages": "// GET /packages  the packages on sale, and the visitor's own ones when signed in.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang);\n  const mine = req.user ? db.query(\"SELECT * FROM client_packages WHERE user_id = ? AND status IN ('active', 'pending') ORDER BY id DESC\", req.user.id).map(c => creditView(c, lang, t)).filter(c => c.live || c.canPay) : [];\n  return {template: 'packages', data: page(req, {title: t.packages, packages: packageList(lang, t), mine: mine,\n    custName: req.user ? req.user.name || '' : '', custPhone: req.user ? req.user.phone || '' : ''})};\n}",
+    "packages_mine": "// GET /packages/mine (signed in): every package the visitor bought, with the sessions used and left.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang);\n  const rows = db.query(\"SELECT * FROM client_packages WHERE user_id = ? AND status NOT IN ('failed', 'expired') ORDER BY id DESC\", req.user.id);\n  const bought = Number(req.query.bought) || 0;\n  return {template: 'packages_mine', data: page(req, {title: t.my_packages, credits: rows.map(c => creditView(c, lang, t)),\n    bought: bought && rows.some(c => c.id === bought && c.status === 'active')})};\n}",
+    "pay_again": "// POST /bookings/:id/pay (signed in): pay a booking that is still waiting for its card payment\nfunction handle(req) {\n  const lang = req.form.lang === 'ar' ? 'ar' : 'en', q = lang === 'ar' ? '&lang=ar' : '';\n  const id = Number(req.params.id);\n  const o = db.query('SELECT * FROM bookings WHERE id = ? AND user_id = ?', id, req.user.id)[0];\n  if (!o) return {template: 'not_found', data: page(req, {title: texts(langOf(req)).not_found_title}), status: 404};\n  if (o.status !== 'pending' || o.payment_method !== 'card') return {redirect: '/bookings/' + id + (lang === 'ar' ? '?lang=ar' : '')};\n  // The hold lasts an hour; after that the time or seat may have gone to someone else.\n  let free = false;\n  if (o.kind === 'class') {\n    const c = db.query('SELECT * FROM classes WHERE id = ? AND active = 1', o.class_id)[0];\n    free = !!c && (seatsTaken(id)[c.id] || 0) < c.capacity;\n  } else {\n    const s = db.query('SELECT * FROM services WHERE id = ?', o.service_id)[0];\n    free = !!s && freeSlots(business(), s, o.staff_id, o.date, id).some(x => x.time === o.time);\n  }\n  if (!free) {\n    db.exec(\"UPDATE bookings SET status = 'expired' WHERE id = ?\", id);\n    return {redirect: '/bookings/' + id + '?error=error_slot' + q};\n  }\n  return proceed(req, id, lang);\n}",
+    "receipt": "// GET /bookings/:id/receipt (signed in; own bookings). Prices include 5% VAT, so the total is split into its parts.\n// With business.trn set it is titled a tax invoice and shows the TRN.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = business();\n  const o = db.query('SELECT * FROM bookings WHERE id = ? AND user_id = ?', Number(req.params.id), req.user.id)[0];\n  if (!o || ['confirmed', 'completed', 'no_show', 'refunded'].indexOf(o.status) < 0) return {template: 'not_found', data: page(req, {title: t.not_found_title}), status: 404};\n  // A monthly enrolment paid by card: the receipt covers the months paid so far.\n  const total = isMonthly(o) ? (o.paid_amount || 0) : o.price;\n  const pkg = o.payment_method === 'package', net = round2(total / 1.05), paid = pkg ? total : o.paid_amount || 0;\n  const details = [dayName(o.date, lang) + ' ' + longDate(o.date, t), o.time];\n  if (o.staff_name) details.push(pick(o, 'staff_name', lang));\n  if (o.participant) details.push(t.participant + ': ' + o.participant);\n  if (o.billing === 'monthly') details.push(t.monthly);\n  if (pkg) details.push(t.pay_package);\n  return {template: 'receipt', data: page(req, {r: {id: o.id, title: b.trn ? t.tax_invoice : t.receipt, issued: longDate(o.created_at, t),\n    seller: pick(b, 'legal_name', lang) || pick(b, 'name', lang), sellerAddress: pick(b, 'address', lang) || '', trn: b.trn || '', buyer: o.customer_name, phone: o.phone,\n    item: pick(o, 'item', lang), details: details, net: money(net), vat: money(total - net), totalN: money(total),\n    total: price(total, t), paid: price(paid, t), balance: price(o.status === 'confirmed' ? total - paid : 0, t),\n    refunded: (o.refunded_amount || 0) > 0 ? price(o.refunded_amount, t) : '', statusText: t['status_' + o.status] || o.status}})};\n}",
+    "service": "// GET /s/:id  service page: staff, date, free times (loaded from /api/slots) and the booking form\nfunction handle(req) {\n  const lang = langOf(req), b = business(), t = texts(lang);\n  const s = db.query('SELECT * FROM services WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!s) return {template: 'not_found', data: page(req, {title: t.not_found_title}), status: 404};\n  const now = dubaiNow();\n  const maxDate = addDays(now.date, b.days_ahead || 30);\n  const closed = String(b.closed_days || '').split(',').map(x => x.trim()).filter(Boolean);\n  let first = now.time >= (b.closes || '18:00') ? addDays(now.date, 1) : now.date;\n  for (let i = 0; i < 7 && closed.indexOf(String(weekday(first))) >= 0; i++) first = addDays(first, 1);\n  // The bookable days as a strip of buttons: today until days_ahead, closed weekdays shown but not selectable.\n  const days = [];\n  for (let d = now.date, i = 0; d <= maxDate && i < 62; d = addDays(d, 1), i++) {\n    const p = d.split('-');\n    days.push({date: d, wd: String(t.days_short || '').split('|')[weekday(d)] || '', n: Number(p[2]), mon: String(t.months || '').split('|')[Number(p[1]) - 1] || '',\n      label: shortDay(d, t), closed: closed.indexOf(String(weekday(d))) >= 0 || d < first, first: d === first});\n  }\n  const name = pick(s, 'name', lang);\n  return {template: 'service', data: page(req, {seo: {type: 'Service', name: name, description: pick(s, 'description', lang), image: s.image, price: s.price}, title: name,\n    service: {id: s.id, name: name, description: pick(s, 'description', lang), category: pick(s, 'category', lang), duration: s.duration_min, price: price(s.price, t), image: s.image},\n    staff: staffFor(s).map(x => ({id: x.id, name: pick(x, 'name', lang), photo: x.photo})), days: days,\n    today: now.date, date: first, maxDate: maxDate, terms: termsView(b, s.price, false, t),\n    custName: req.user ? req.user.name || '' : '', custPhone: req.user ? req.user.phone || '' : '',\n    credit: (c => c ? creditView(c, lang, t) : null)(req.user ? usableCredit(req.user.id, s.id) : null), packages: packageList(lang, t, s.id)})};\n}",
+    "slots": "// GET /api/slots?service=1&staff=2&date=2026-01-31  free start times as JSON; staff empty means anyone\nfunction handle(req) {\n  const date = String(req.query.date || '');\n  const s = db.query('SELECT * FROM services WHERE id = ? AND active = 1', Number(req.query.service) || 0)[0];\n  if (!s || !validDate(date)) return {json: {date: date, slots: []}};\n  const slots = freeSlots(business(), s, Number(req.query.staff) || 0, date, 0);\n  return {json: {date: date, service: s.id, duration_min: s.duration_min, slots: slots.map(x => ({time: x.time}))}};\n}",
+    "stop_monthly": "// POST /bookings/:id/stop (signed in): the customer stops a monthly enrolment. The subscription ends at the end of the\n// month already paid, so the seat is kept until then; on_payment then marks the enrolment completed and frees the seat.\nfunction handle(req) {\n  const lang = req.form.lang === 'ar' ? 'ar' : 'en', q = lang === 'ar' ? '&lang=ar' : '';\n  const id = Number(req.params.id);\n  const o = db.query('SELECT * FROM bookings WHERE id = ? AND user_id = ?', id, req.user.id)[0];\n  if (!o) return {template: 'not_found', data: page(req, {title: texts(langOf(req)).not_found_title}), status: 404};\n  if (!canStop(o) || !stopSubscription(o, false)) return {redirect: '/bookings/' + id + '?error=error_stop' + q};\n  const now = db.query('SELECT * FROM bookings WHERE id = ?', id)[0];\n  tellOwner(now, 'Monthly enrolment stopped by customer', 'The subscription ends on ' + String(now.paid_until || '').slice(0, 10) +\n    ' (end of the month paid). The seat is free from then.');\n  return {redirect: '/bookings/' + id + (lang === 'ar' ? '?lang=ar' : '')};\n}"
+  },
+  "lib": {
+    "booking": "// What is paid online: the deposit (business.deposit_percent of the price) by card, or nothing when paying at the venue.\n// Monthly classes (classes.billing = 'monthly') are paid in full by card every month instead.\nfunction terms(b, price, monthly) {\n  const pct = Math.min(100, Math.max(0, Number(b.deposit_percent) || 0));\n  const canCard = !!b.card_enabled && pct > 0 && price > 0;\n  return {canCard: canCard, canVenue: !!b.pay_at_venue_enabled || !canCard, monthly: !!monthly,\n    deposit: canCard ? (monthly ? round2(price) : round2(price * pct / 100)) : 0, full: !!monthly || pct >= 100};\n}\nfunction termsView(b, price_, monthly, t) {\n  const x = terms(b, price_, monthly);\n  return {canCard: x.canCard, canVenue: x.canVenue, monthly: x.monthly, deposit: price(x.deposit, t), full: x.full,\n    balance: x.canCard && !x.full ? price(price_ - x.deposit, t) : ''};\n}\n// A monthly enrolment paid by card: a subscription with the reference booking-<id>.\nfunction isMonthly(o) { return o.billing === 'monthly' && o.payment_method === 'card'; }\n// Customers cancel on the site until business.cancellation_hours before the start. A running monthly enrolment\n// is stopped instead (canStop), at the end of the month paid.\nfunction canCancel(b, o) {\n  if (o.status !== 'pending' && o.status !== 'confirmed') return false;\n  if (isMonthly(o) && o.status === 'confirmed') return false;\n  const d = o.date.split('-'), start = Date.UTC(Number(d[0]), Number(d[1]) - 1, Number(d[2])) + mins(o.time) * 60000;\n  return start - (Date.now() + 4 * 3600 * 1000) >= (b.cancellation_hours || 0) * 3600 * 1000;\n}\nfunction canStop(o) { return isMonthly(o) && o.status === 'confirmed' && (o.sub_status === 'active' || o.sub_status === 'overdue'); }\n// A bookings row for templates: amounts with their currency and dates in the page's language.\nfunction view(o, lang, t, b) {\n  const paid = o.paid_amount || 0, monthly = isMonthly(o), pkg = o.payment_method === 'package', until = String(o.paid_until || '').slice(0, 10);\n  const sub = monthly && o.sub_status ? String(t['sub_' + o.sub_status] || o.sub_status).split('{date}').join(longDate(until, t)) : '';\n  return {id: o.id, no: String(t.booking_no).split('{id}').join(o.id), kind: o.kind, status: o.status, statusText: t['status_' + o.status] || o.status,\n    bad: ['cancelled', 'failed', 'expired', 'no_show'].indexOf(o.status) >= 0, item: pick(o, 'item', lang),\n    staff: pick(o, 'staff_name', lang) || '', participant: o.participant || '', date: o.date, dateText: longDate(o.date, t), day: dayName(o.date, lang),\n    time: o.time, end: o.end_time || '', booked: longDate(o.created_at, t), bookedOn: String(o.created_at || '').slice(0, 10),\n    price: price(o.price, t), deposit: price(o.deposit_due, t), paid: price(paid, t), vat: price(o.vat, t),\n    balance: price(monthly || pkg ? 0 : o.status === 'pending' ? o.price - o.deposit_due : o.status === 'confirmed' ? o.price - paid : 0, t),\n    method: pkg ? t.pay_package : o.payment_method === 'card' ? (monthly ? t.pay_monthly_card : t.pay_card) : t.pay_venue, name: o.customer_name, phone: o.phone,\n    priceNote: o.billing === 'monthly' ? t.per_month : '', sub: sub, overdue: monthly && o.sub_status === 'overdue',\n    refunded: (o.refunded_amount || 0) > 0 ? price(o.refunded_amount, t) : '',\n    canPay: o.status === 'pending' && o.payment_method === 'card', canCancel: canCancel(b, o), canStop: canStop(o), until: until,\n    open: o.status === 'pending' || o.status === 'confirmed',\n    hasReceipt: ['confirmed', 'completed', 'no_show', 'refunded'].indexOf(o.status) >= 0};\n}\n\n// Records a refund of one card payment (payment id -> refunded so far, kept in bookings.refunds) and keeps paid_amount\n// and refunded_amount in step. Safe to call twice for the same refund, as on_payment does when the refund event arrives.\n// Returns the amount newly refunded.\nfunction recordRefund(id, paymentId, refundedSoFar) {\n  const o = db.query('SELECT paid_amount, refunds FROM bookings WHERE id = ?', id)[0];\n  if (!o) return 0;\n  let m = {};\n  try { m = JSON.parse(o.refunds || '{}') || {}; } catch (e) { m = {}; }\n  const delta = round2(Math.max(0, (refundedSoFar || 0) - (m[paymentId] || 0)));\n  m[paymentId] = Math.max(m[paymentId] || 0, refundedSoFar || 0);\n  let total = 0;\n  for (const k in m) total += m[k];\n  db.exec('UPDATE bookings SET refunds = ?, refunded_amount = ?, paid_amount = ? WHERE id = ?', JSON.stringify(m), round2(total),\n    round2(Math.max(0, (o.paid_amount || 0) - delta)), id);\n  return delta;\n}\n// Stops a monthly enrolment's subscription now (stopNow) or at the end of the month paid. Returns true when stopped.\nfunction stopSubscription(o, stopNow) {\n  const ref = 'booking-' + o.id;\n  try {\n    const s = payments.subscription(ref);\n    if (!s || s.status === 'canceled' || s.status === 'pending') return false;\n    payments.cancel_subscription({reference: ref, at_period_end: !stopNow});\n    db.exec('UPDATE bookings SET sub_status = ? WHERE id = ?', stopNow ? 'ended' : 'ending', o.id);\n    return true;\n  } catch (e) { console.warn('subscription of booking ' + o.id + ' not stopped: ' + e); return false; }\n}\n// Gives back what was paid by card: everything not refunded yet (the deposit or the full price), or for a monthly\n// enrolment the newest month, after stopping its subscription. Returns the amount refunded, or -1 when the refund\n// failed (the owner then refunds by hand).\nfunction refundBooking(o, reason) {\n  if (o.payment_method !== 'card') return 0;\n  if (isMonthly(o)) stopSubscription(o, true);\n  if ((o.paid_amount || 0) <= 0) return 0;\n  try {\n    const r = payments.refund({reference: 'booking-' + o.id, reason: reason || 'requested_by_customer'});\n    return recordRefund(o.id, r.id, r.refunded_amount);\n  } catch (e) { console.warn('booking ' + o.id + ' not refunded: ' + e); return -1; }\n}\n\n// After a booking row is created: pay-at-venue bookings are confirmed already; card bookings go to the payment page,\n// monthly classes to a monthly card subscription.\nfunction proceed(req, id, lang) {\n  const o = db.query('SELECT * FROM bookings WHERE id = ?', id)[0];\n  const q = lang === 'ar' ? '&lang=ar' : '';\n  if (o.payment_method !== 'card') {\n    mail(o, req.origin, 'email');\n    tellOwner(o, 'New booking');\n    return {redirect: '/bookings/' + id + '?placed=1' + q};\n  }\n  const pay = {reference: 'booking-' + id, customer_email: o.email || '',\n    success_path: '/bookings/' + id + '?placed=1' + q, cancel_path: '/bookings/' + id + (lang === 'ar' ? '?lang=ar' : '')};\n  try {\n    let res;\n    if (isMonthly(o)) {\n      pay.items = [{name: o.item + (o.participant ? ' (' + o.participant + ')' : '') + ', monthly', price: o.deposit_due, quantity: 1}];\n      pay.interval = 'month';\n      res = payments.subscribe(pay);\n    } else {\n      pay.items = [{name: o.item + ', ' + o.date + ' ' + o.time + (o.deposit_due < o.price ? ' (deposit)' : ''), price: o.deposit_due, quantity: 1}];\n      res = payments.checkout(pay);\n    }\n    return {redirect: res.url};\n  } catch (e) {\n    console.error('checkout failed for booking ' + id + ': ' + e);\n    db.exec(\"UPDATE bookings SET status = 'failed' WHERE id = ?\", id);\n    return {redirect: '/bookings/' + id + '?error=error_payment' + q};\n  }\n}",
+    "common": "\nfunction langOf(req) { return req.query.lang === 'ar' ? 'ar' : 'en'; }\nfunction texts(lang) {\n  const t = {};\n  for (const r of db.query('SELECT key, en, ar FROM texts')) t[r.key] = (lang === 'ar' ? r.ar : r.en) || r.en;\n  return t;\n}\nfunction business() { return db.query('SELECT * FROM business ORDER BY id LIMIT 1')[0]; }\nfunction round2(n) { return Math.round(n * 100) / 100; }\nfunction money(n) { return round2(n || 0).toFixed(2); }\n// An amount with its currency in the page's language, from texts.money: \"AED 250.00\" or \"250.00 د.إ\".\nfunction price(n, t) { return (t.money || 'AED {n}').replace('{n}', money(n)); }\n// The same for notes and sentences: whole amounts without decimals (\"AED 200\"), kept on one line.\nfunction amount(n, t) { const v = round2(n || 0); return (t.money || 'AED {n}').replace('{n}', v % 1 === 0 ? String(v) : v.toFixed(2)).replace(/ /g, '\\u00a0'); }\n// 'YYYY-MM-DD' as \"19 Nov 2026\" or \"19 نوفمبر 2026\" (month names from texts.months, Western digits).\nfunction longDate(ymd, t) {\n  const p = String(ymd || '').slice(0, 10).split('-'), m = String(t.months || '').split('|');\n  if (p.length !== 3 || m.length !== 12) return String(ymd || '');\n  return Number(p[2]) + ' ' + m[Number(p[1]) - 1] + ' ' + p[0];\n}\n// The Arabic value of a column pair such as name / name_ar, or the English one when there is none.\nfunction pick(row, field, lang) { return lang === 'ar' && row[field + '_ar'] ? row[field + '_ar'] : row[field]; }\n// The current address in the other language, keeping the other query parameters (error, placed).\nfunction langLink(req, lang) {\n  const q = [];\n  for (const k in req.query) if (k !== 'lang') q.push(encodeURIComponent(k) + '=' + encodeURIComponent(req.query[k]));\n  if (lang === 'ar') q.push('lang=ar');\n  return req.path + (q.length ? '?' + q.join('&') : '');\n}\n// Colours: a dark background (brand_color; light values fall back to deep teal) and a warm accent for buttons and lines.\nfunction hexOf(v) { const m = /^#?([0-9a-f]{6})$/i.exec(String(v || '').trim()); return m ? '#' + m[1].toLowerCase() : ''; }\nfunction lumOf(hex) { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }\nfunction looks(b) {\n  let bg = hexOf(b.brand_color);\n  if (!bg || lumOf(bg) > 0.1) bg = '#13201f';\n  const accent = hexOf(b.accent_color) || '#c9a36a';\n  return {bg: bg, accent: accent, onAccent: lumOf(accent) > 0.35 ? '#14130f' : '#ffffff', logo: b.logo || ''};\n}\nfunction page(req, extra) {\n  const lang = langOf(req), b = business(), t = texts(lang), err = String(req.query.error || '');\n  const qs = lang === 'ar' ? '?lang=ar' : '';\n  const base = {lang: lang, dir: lang === 'ar' ? 'rtl' : 'ltr', other: lang === 'ar' ? 'en' : 'ar', t: t, user: req.user,\n    biz: b, look: looks(b), bizName: pick(b, 'name', lang), tagline: pick(b, 'tagline', lang), story: pick(b, 'story', lang) || '',\n    address: pick(b, 'address', lang) || '', path: req.path, qs: qs, here: req.path + qs,\n    langEn: langLink(req, 'en'), langAr: langLink(req, 'ar'), wa: (b.whatsapp || '').replace(/[^0-9]/g, ''),\n    hours: String(t.open_daily).split('{opens}').join(b.opens).split('{closes}').join(b.closes),\n    error: err.indexOf('error_') === 0 && t[err] ? t[err] : ''};\n  base.hourLines = hourLines(b, t);\n  for (const k in extra) base[k] = extra[k];\n  base.seo = seoOf(req, base, b, 'LocalBusiness', base.seo);\n  return base;\n}\n\n// The footer's opening hours in short lines (\"Every day 10:00 – 21:00\", or runs of days such as \"Sat – Thu\" and\n// the closed days), and the service categories with their number of services, in the home page's order (#cat-1, #cat-2).\nfunction hourLines(b, t) {\n  const closed = String(b.closed_days || '').split(',').map(x => x.trim()).filter(x => x !== '').map(Number);\n  const range = b.opens + ' – ' + b.closes, w = String(t.days_short || '').split('|'), runs = [];\n  if (!closed.length || w.length !== 7) return [{days: t.every_day, hours: range}];\n  for (let i = 0; i < 7; i++) {\n    const shut = closed.indexOf(i) >= 0, last = runs[runs.length - 1];\n    if (last && last.closed === shut) last.to = i; else runs.push({from: i, to: i, closed: shut});\n  }\n  return runs.map(r => ({days: r.from === r.to ? w[r.from] : w[r.from] + ' – ' + w[r.to], hours: range, closed: r.closed}));\n}\n\n// Dates and times are UAE local time (UTC+4 all year, no daylight saving), kept as text: 'YYYY-MM-DD' and 'HH:MM'.\nconst DAYS = {en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],\n  ar: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']};\nfunction dubaiNow() { const s = new Date(Date.now() + 4 * 3600 * 1000).toISOString(); return {date: s.slice(0, 10), time: s.slice(11, 16)}; }\nfunction addDays(date, n) { const p = date.split('-'); return new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + n)).toISOString().slice(0, 10); }\nfunction validDate(date) { return /^\\d{4}-\\d{2}-\\d{2}$/.test(String(date)) && addDays(date, 0) === date; }\nfunction weekday(date) { const p = date.split('-'); return new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]))).getUTCDay(); }\nfunction dayName(date, lang) { return DAYS[lang === 'ar' ? 'ar' : 'en'][weekday(date)]; }\nfunction mins(t) { const p = String(t).split(':'); return Number(p[0]) * 60 + Number(p[1] || 0); }\nfunction hhmm(m) { const h = Math.floor(m / 60), r = m % 60; return (h < 10 ? '0' : '') + h + ':' + (r < 10 ? '0' : '') + r; }\n// 'YYYY-MM-DD' as \"Thu 20 Nov\" / \"خميس 20 نوفمبر\", for the date picker.\nfunction shortDay(date, t) {\n  const p = date.split('-'), m = String(t.months || '').split('|'), w = String(t.days_short || '').split('|');\n  return (w[weekday(date)] || '') + ' ' + Number(p[2]) + ' ' + (m[Number(p[1]) - 1] || '');\n}\n\n// What search engines, link previews (WhatsApp, Instagram) and AI assistants read in <head>: the page's\n// description and picture, and schema.org data. The home page describes the business (kind is its\n// schema.org type); a detail page passes item: {type, name, description, image, price, soldOut}.\n// The platform adds the canonical address, the other Open Graph tags and the hreflang links itself.\nfunction seoOf(req, d, s, kind, item) {\n  const abs = u => !u ? '' : /^https?:\\/\\//.test(u) ? u : req.origin + u;\n  const short = x => { x = String(x || '').replace(/\\s+/g, ' ').trim(); return x.length > 160 ? x.slice(0, 159) + '…' : x; };\n  const here = req.origin + req.path + (d.lang === 'ar' ? '?lang=ar' : ''), name = pick(s, 'name', d.lang) || '';\n  const out = {description: short(d.tagline || d.story), image: abs(s.hero_image || s.logo), icon: abs(s.logo)};\n  const put = (o, k, v) => { if (v) o[k] = v; };\n  if (item && item.name) {\n    out.description = short(item.description) || out.description;\n    out.image = abs(item.image) || out.image;\n    const j = {'@context': 'https://schema.org', '@type': item.type || 'Product', name: item.name, url: here};\n    put(j, 'description', short(item.description));\n    put(j, 'image', abs(item.image));\n    if (item.type === 'Service') j.provider = {'@type': kind, name: name};\n    if (item.price > 0) j.offers = {'@type': 'Offer', price: Number(item.price).toFixed(2), priceCurrency: 'AED', url: here,\n      availability: 'https://schema.org/' + (item.soldOut ? 'OutOfStock' : 'InStock')};\n    out.jsonld = j;\n  } else if (req.path === '/') {\n    const j = {'@context': 'https://schema.org', '@type': kind, name: name, url: here};\n    put(j, 'description', out.description);\n    put(j, 'image', out.image);\n    put(j, 'logo', out.icon);\n    put(j, 'telephone', s.phone || s.whatsapp);\n    put(j, 'address', d.address);\n    out.jsonld = j;\n  }\n  return out;\n}",
+    "notify": "// Emails the customer in the booking's language, from the texts <kind>_subject and <kind>_body: 'email' (confirmation),\n// 'reminder', 'changed' (new date, time or staff), 'cancelled', 'no_show', 'completed', 'overdue' and 'ended' (monthly).\n// Formatted as on the booking page: {date} \"Thursday 19 Nov 2026\" / \"الخميس 19 نوفمبر 2026\", {time} the start (HH:MM),\n// {times} start to end (texts.email_time_range), amounts \"AED 150.00\" / \"150.00 د.إ\". Quiet on failure.\nfunction mail(o, origin, kind, b, t) {\n  if (!o.email) return false;\n  const lang = o.lang === 'ar' ? 'ar' : 'en';\n  b = b || business(); t = t || texts(lang);\n  const details = [];\n  if (o.staff_name) details.push(String(t.with_staff).split('{staff}').join(pick(o, 'staff_name', lang)));\n  if (o.participant) details.push(t.participant + ': ' + o.participant);\n  const paid = o.paid_amount || 0;\n  const times = o.end_time ? String(t.email_time_range).split('{start}').join(o.time).split('{end}').join(o.end_time) : o.time;\n  const vals = {id: o.id, business: pick(b, 'name', lang), item: pick(o, 'item', lang), date: dayName(o.date, lang) + ' ' + longDate(o.date, t), time: o.time,\n    times: times, details: details.join('\\n'), price: price(o.price, t), paid: price(paid, t), due: price(Math.max(0, o.price - paid), t),\n    address: pick(b, 'address', lang) || '', link: origin + '/bookings/' + o.id + (lang === 'ar' ? '?lang=ar' : ''),\n    until: longDate(String(o.paid_until || '').slice(0, 10), t),\n    refund: (o.refunded_amount || 0) > 0 ? '\\n' + String(t.refund_line).split('{amount}').join(price(o.refunded_amount, t)) : ''};\n  const fill = (s) => { s = String(s || ''); for (const k in vals) s = s.split('{' + k + '}').join(String(vals[k])); return s; };\n  try { email.send({to: o.email, subject: fill(t[kind + '_subject']), text: fill(t[kind + '_body'])}); return true; }\n  catch (e) { console.warn(kind + ' not sent for booking ' + o.id + ': ' + e); return false; }\n}\n// Tells the owner by email (and WhatsApp, if turned on): the essentials are in the subject.\nfunction tellOwner(o, what, extra) {\n  let pay = o.payment_method === 'package' ? 'from a package (client package #' + o.credit_id + ')' : o.payment_method === 'card' ? 'AED ' + money(o.paid_amount || 0) + ' paid by card' : 'pay at venue AED ' + money(o.price);\n  if (isMonthly(o)) pay += ' (monthly AED ' + money(o.price) + ')';\n  if ((o.refunded_amount || 0) > 0) pay += ', AED ' + money(o.refunded_amount) + ' refunded';\n  const who = o.kind === 'class' ? (o.participant || '') : (o.staff_name || '');\n  let subject = what + ' #' + o.id + ': ' + o.item + ', ' + dayName(o.date, 'en').slice(0, 3) + ' ' + o.date + ' ' + o.time + (who ? ', ' + who : '') + ', ' + pay;\n  if (subject.length > 150) subject = subject.slice(0, 147) + '...';\n  try {\n    notify.owner({subject: subject, text: 'Customer: ' + o.customer_name + ', ' + o.phone + (o.email ? ', ' + o.email : '') +\n      (o.participant ? '\\nParticipant: ' + o.participant : '') + '\\nPrice: AED ' + money(o.price) + '\\nPaid online: AED ' + money(o.paid_amount || 0) + (extra ? '\\n\\n' + extra : '')});\n  } catch (e) { console.warn('owner not notified: ' + e); }\n}",
+    "packages": "// Packages: a number of sessions of one service sold together at a lower price, paid by card, used one booking at a time\n// until they run out or expire (packages.valid_days after payment). A bought package is a client_packages row:\n// pending until paid, then active; used counts the sessions booked (a cancelled booking gives its session back).\nfunction packageView(p, lang, t) {\n  const s = db.query('SELECT name, name_ar, price FROM services WHERE id = ?', p.service_id)[0] || {};\n  const single = (s.price || 0) * p.sessions, save = Math.max(0, Math.round(single - p.price));\n  return {id: p.id, name: pick(p, 'name', lang), description: pick(p, 'description', lang) || '', service: pick(s, 'name', lang) || '', serviceId: p.service_id,\n    sessions: p.sessions, price: price(p.price, t), each: price(p.price / Math.max(1, p.sessions), t), valid: p.valid_days || 0,\n    sessionsText: String(t.n_sessions).split('{n}').join(p.sessions), validText: p.valid_days ? String(t.valid_days).split('{n}').join(p.valid_days) : '',\n    saveText: save > 0 ? String(t.you_save).split('{amount}').join(amount(save, t)) : ''};\n}\nfunction packageList(lang, t, serviceId) {\n  return db.query('SELECT * FROM packages WHERE active = 1' + (serviceId ? ' AND service_id = ' + Number(serviceId) : '') + ' ORDER BY coalesce(position, 99), id').map(p => packageView(p, lang, t));\n}\n// The visitor's usable package for a service: active, sessions left, not expired; the one expiring first.\nfunction usableCredit(userId, serviceId) {\n  if (!userId) return null;\n  return db.query(\"SELECT * FROM client_packages WHERE user_id = ? AND service_id = ? AND status = 'active' AND used < sessions AND (expires = '' OR expires IS NULL OR expires >= ?) ORDER BY expires, id LIMIT 1\",\n    userId, serviceId, dubaiNow().date)[0] || null;\n}\nfunction creditView(c, lang, t) {\n  const left = Math.max(0, c.sessions - c.used), expired = c.status === 'active' && left > 0 && c.expires && c.expires < dubaiNow().date;\n  const st = expired ? 'expired' : c.status === 'active' && left === 0 ? 'used' : c.status;\n  return {id: c.id, name: pick(c, 'name', lang), left: left, sessions: c.sessions, used: c.used, status: st,\n    statusText: t['pkg_' + st] || c.status, leftText: String(t.sessions_left).split('{n}').join(left).split('{total}').join(c.sessions),\n    expires: c.expires ? longDate(c.expires, t) : '', dots: Array.from({length: c.sessions}, (_, i) => i < c.used), live: c.status === 'active' && !expired && left > 0,\n    canPay: c.status === 'pending', serviceId: c.service_id, paid: price(c.paid_amount || 0, t)};\n}\n// Gives a cancelled package booking its session back.\nfunction returnCredit(o) {\n  if (o.payment_method !== 'package' || !o.credit_id) return;\n  db.exec('UPDATE client_packages SET used = MAX(0, used - 1) WHERE id = ?', o.credit_id);\n}\n// Sends the buyer to pay for a pending package.\nfunction payPackage(req, c, lang) {\n  const q = lang === 'ar' ? '?lang=ar' : '';\n  try {\n    const res = payments.checkout({items: [{name: c.name + ' (' + c.sessions + ' sessions)', price: c.price, quantity: 1}], reference: 'package-' + c.id,\n      customer_email: c.email || '', success_path: '/packages/mine' + (q ? q + '&' : '?') + 'bought=' + c.id, cancel_path: '/packages' + q});\n    return {redirect: res.url};\n  } catch (e) {\n    console.error('checkout failed for package ' + c.id + ': ' + e);\n    db.exec(\"UPDATE client_packages SET status = 'failed' WHERE id = ?\", c.id);\n    return {redirect: '/packages?error=error_payment' + (lang === 'ar' ? '&lang=ar' : '')};\n  }\n}",
+    "slots": "// A booking keeps its time or seat while it is confirmed, or pending (waiting for the card payment) for at most an hour.\nconst HOLDS = \"(status = 'confirmed' OR (status = 'pending' AND created_at >= ?))\";\nfunction holdSince() { return new Date(Date.now() - 3600 * 1000).toISOString().replace('T', ' ').slice(0, 19); }\n\n// Staff who do a service: staff.services is a comma list of service ids, empty for all.\nfunction staffFor(service) {\n  return db.query('SELECT * FROM staff WHERE active = 1 ORDER BY id').filter(s => {\n    const ids = String(s.services || '').split(',').map(x => x.trim()).filter(Boolean);\n    return ids.length === 0 || ids.indexOf(String(service.id)) >= 0;\n  });\n}\n// Free start times of a service on a date: [{time: 'HH:MM', staff: [ids of free staff]}]. staffId 0 means anyone.\n// Built from the opening hours, the service's duration and the bookings each staff member already has.\nfunction freeSlots(b, service, staffId, date, exceptBooking) {\n  const now = dubaiNow();\n  if (!validDate(date) || date < now.date || date > addDays(now.date, b.days_ahead || 30)) return [];\n  if (String(b.closed_days || '').split(',').map(x => x.trim()).indexOf(String(weekday(date))) >= 0) return [];\n  let staff = staffFor(service);\n  if (staffId) staff = staff.filter(s => s.id === staffId);\n  if (staff.length === 0) return [];\n  const busy = {};\n  for (const r of db.query(\"SELECT id, staff_id, time, end_time FROM bookings WHERE kind = 'appointment' AND date = ? AND \" + HOLDS, date, holdSince())) {\n    if (r.id === exceptBooking) continue;\n    (busy[r.staff_id] = busy[r.staff_id] || []).push([mins(r.time), mins(r.end_time)]);\n  }\n  const open = mins(b.opens || '09:00'), close = mins(b.closes || '18:00'), step = Math.max(5, b.slot_minutes || 30);\n  const earliest = date === now.date ? mins(now.time) : -1;\n  const out = [];\n  for (let m = open; m + service.duration_min <= close; m += step) {\n    if (m <= earliest) continue;\n    const end = m + service.duration_min;\n    const free = staff.filter(s => !(busy[s.id] || []).some(x => m < x[1] && end > x[0])).map(s => s.id);\n    if (free.length) out.push({time: hhmm(m), staff: free});\n  }\n  return out;\n}\n\n// Classes: weekly on classes.weekday; start_date is optional (empty: runs every week, join any time).\nfunction nextOn(wd, after) { for (let i = 1; i <= 7; i++) { const d = addDays(after, i); if (weekday(d) === wd) return d; } return after; }\nfunction classFirstDate(c, today) { return c.start_date && c.start_date > today ? c.start_date : nextOn(c.weekday, today); }\nfunction classEnded(c, today) { return !!c.start_date && validDate(c.start_date) && addDays(c.start_date, 7 * (Math.max(1, c.sessions) - 1)) < today; }\n// Seats taken per class id.\nfunction seatsTaken(exceptBooking) {\n  const m = {};\n  for (const r of db.query(\"SELECT class_id, COUNT(*) AS n FROM bookings WHERE kind = 'class' AND id != ? AND \" + HOLDS + \" GROUP BY class_id\", exceptBooking || 0, holdSince())) m[r.class_id] = r.n;\n  return m;\n}\nfunction classView(c, lang, t, taken, today) {\n  const left = Math.max(0, c.capacity - (taken[c.id] || 0));\n  const starts = c.start_date && c.start_date > today ? c.start_date : '';\n  return {id: c.id, name: pick(c, 'name', lang), description: pick(c, 'description', lang), age: pick(c, 'age_group', lang) || '',\n    day: DAYS[lang][c.weekday] || '', time: c.time, end: hhmm(mins(c.time) + c.duration_min), sessions: c.sessions,\n    starts: starts, startsText: starts ? longDate(starts, t) : '', price: price(c.price, t), image: c.image,\n    monthly: c.billing === 'monthly', priceNote: c.billing === 'monthly' ? t.per_month : t.term_price,\n    left: left, full: left === 0, leftText: left === 0 ? t.class_full : left === 1 && t.seat_left ? t.seat_left : String(t.seats_left).split('{n}').join(left),\n    ended: classEnded(c, today)};\n}\n\n\n// Another booking that holds the same time with the same staff member, or the seat count when a class is over capacity.\n// Used when a time changes after booking: a late payment or an owner's change in the admin panel. Returns a text or ''.\nfunction clashOf(o) {\n  if (o.kind === 'class') {\n    const c = db.query('SELECT name, capacity FROM classes WHERE id = ?', o.class_id)[0];\n    if (!c) return 'class #' + o.class_id + ' no longer exists';\n    const n = (seatsTaken(o.id)[o.class_id] || 0) + 1;\n    return n > c.capacity ? n + ' enrolments for ' + c.capacity + ' seats in ' + c.name : '';\n  }\n  const other = db.query(\"SELECT id, customer_name, time, end_time FROM bookings WHERE kind = 'appointment' AND staff_id = ? AND date = ? AND id != ? AND time < ? AND end_time > ? AND \" + HOLDS,\n    o.staff_id, o.date, o.id, o.end_time, o.time, holdSince())[0];\n  return other ? 'overlaps booking #' + other.id + ' (' + other.customer_name + ', ' + other.time + '-' + other.end_time + ')' : '';\n}"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "script": "home"
+    },
+    {
+      "method": "GET",
+      "path": "/s/:id",
+      "script": "service"
+    },
+    {
+      "method": "GET",
+      "path": "/c/:id",
+      "script": "class"
+    },
+    {
+      "method": "GET",
+      "path": "/api/slots",
+      "script": "slots"
+    },
+    {
+      "method": "POST",
+      "path": "/book",
+      "script": "book"
+    },
+    {
+      "method": "POST",
+      "path": "/enrol",
+      "script": "enrol"
+    },
+    {
+      "method": "GET",
+      "path": "/bookings",
+      "script": "bookings",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/bookings/:id",
+      "script": "booking",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/bookings/:id/pay",
+      "script": "pay_again",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/bookings/:id/cancel",
+      "script": "cancel",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/bookings/:id/stop",
+      "script": "stop_monthly",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/bookings/:id/receipt",
+      "script": "receipt",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/manifest.webmanifest",
+      "script": "manifest"
+    },
+    {
+      "method": "GET",
+      "path": "/packages",
+      "script": "packages"
+    },
+    {
+      "method": "GET",
+      "path": "/packages/mine",
+      "script": "packages_mine",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/packages/:id/buy",
+      "script": "package_buy",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/packages/mine/:id/pay",
+      "script": "package_pay",
+      "auth": "user"
+    }
+  ],
+  "on_payment": "on_payment",
+  "on_admin_change": "admin_change",
+  "jobs": [
+    {
+      "name": "daily_schedule",
+      "script": "daily_schedule",
+      "daily_at": "20:00",
+      "timezone": "Asia/Dubai"
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_services",
+      "description": "Lists what this business offers: appointment services (duration, price) and group classes (weekday, time, sessions, price for the term, seats left). Prices are in AED and include VAT. Each entry has the url of the page where it is booked.",
+      "script": "mcp_services",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar for Arabic names"
+        }
+      ]
+    },
+    {
+      "name": "check_availability",
+      "description": "Free start times for one appointment service on one date, in UAE time. Booking and paying happen on the service's page (book_at); this tool only reads.",
+      "script": "mcp_availability",
+      "read_only": true,
+      "params": [
+        {
+          "name": "service",
+          "type": "integer",
+          "description": "service id from list_services",
+          "required": true
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "description": "the day as YYYY-MM-DD",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "business_info",
+      "description": "The business's opening hours, address, payment methods, online deposit, cancellation rule and WhatsApp contact.",
+      "script": "mcp_business",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar for Arabic names"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "table": "business",
+    "name": "name",
+    "name_ar": "name_ar",
+    "color": "brand_color"
+  },
+  "seo": {
+    "languages": [
+      "en",
+      "ar"
+    ],
+    "sitemap": [
+      "SELECT '/s/' || id AS path, name AS title FROM services WHERE active = 1 ORDER BY id",
+      "SELECT '/c/' || id AS path, name AS title FROM classes WHERE active = 1 ORDER BY id"
+    ]
+  }
+}
