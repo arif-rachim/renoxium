@@ -94,6 +94,7 @@ func (p *Platform) Cleanup(ctx context.Context) {
 	p.forgetLive("")
 	// Domain claims nobody proved within a week are dropped.
 	p.db.Exec(`DELETE FROM custom_domains WHERE status = 'verify' AND created_at < datetime('now', '-7 days')`)
+	p.cleanVisitorWA()
 	p.mu.Lock()
 	stages := make([]*stage, 0, len(p.stages))
 	for _, st := range p.stages {

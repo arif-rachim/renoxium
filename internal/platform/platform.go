@@ -221,6 +221,8 @@ type Platform struct {
 
 	apiKeys apiKeyState // checked API keys (apikeys.go)
 
+	waVisitorNumber atomic.Value // string: Renoxium's number for "Continue with WhatsApp" (wavisitor.go)
+
 	waQueue      waQueue          // WhatsApp agent job handlers (waqueue.go)
 	waBreaker    agentBreaker     // pauses model calls after failures (wareply.go)
 	waCount      waCounters       // recent webhook events for the monitor (wahealth.go)
@@ -489,6 +491,10 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		return nil, err
 	}
 	if err := pl.initPreviewBase(); err != nil {
+		return nil, err
+	}
+	if err := pl.ensureVisitorWASignIn(); err != nil {
+		db.Close()
 		return nil, err
 	}
 	if err := pl.ensureLimitTable(); err != nil {

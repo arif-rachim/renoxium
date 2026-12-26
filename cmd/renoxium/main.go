@@ -321,6 +321,11 @@ func main() {
 	if site.SignIn.WhatsAppNumber == "" {
 		site.SignIn.WhatsAppNumber = digitsOnly(os.Getenv("RENOXIUM_AGENT_WHATSAPP"))
 	}
+	// The apps' sign-in pages offer the same button; the message comes to
+	// this webhook, so it needs the webhook's secret.
+	if site.WhatsApp.AppSecret != "" && site.SingleApp == "" {
+		p.SetVisitorWhatsAppNumber(site.SignIn.WhatsAppNumber)
+	}
 	site.SignIn.TurnstileSiteKey, site.SignIn.TurnstileSecret = os.Getenv("TURNSTILE_SITE_KEY"), os.Getenv("TURNSTILE_SECRET")
 	slog.Info("Renoxium sign-in codes", "whatsapp", site.SignIn.WhatsApp != nil, "countries", site.SignIn.Countries,
 		"turnstile", site.SignIn.TurnstileSecret != "" && site.SignIn.TurnstileSiteKey != "")
