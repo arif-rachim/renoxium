@@ -66,8 +66,8 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | party-majlis-tent.webp | https://images.unsplash.com/photo-1784749464954-3603b21a7a0d (outdoor majlis lounge under a canopy) | Unsplash License | 4:5 crop, 960 px wide |
 | home-hero.webp | https://www.pexels.com/photo/32922275/ (beige sofa, cushions and flowers on a round side table) | Pexels License | 1200 px wide |
 | home-story.webp | https://www.pexels.com/photo/7302676/ (eucalyptus sprig in a ceramic vase with its shadow, Cup of Couple) | Pexels License | 4:5 crop, 960 px wide |
-| quote-hero.webp | https://commons.wikimedia.org/wiki/File:Dubai_skyline_unsplash.jpg (Business Bay at night, Robert Bock, first published on Unsplash) | CC0 1.0 | 2000 px wide, the sign on one tower blurred |
-| quote-story.webp | https://wordpress.org/photos/photo/468654c9a0/ (Skyscraper in Business Bay, Dubai; WordPress Photo Directory) | CC0 1.0 | resized to 900 x 1200 |
+| quote-hero.webp | https://www.pexels.com/photo/7063741/ (image https://images.pexels.com/photos/7063741/pexels-photo-7063741.jpeg) | Pexels License | cropped to 4:5, 1200 x 1500 |
+| quote-story.webp | https://www.pexels.com/photo/33761232/ (image https://images.pexels.com/photos/33761232/pexels-photo-33761232.jpeg) | Pexels License | cropped to 3:4, 900 x 1200 |
 | quote-mainland.webp | https://stocksnap.io/photo/table-chairs-7OPWOSQFXS (Benjamin Child, via Openverse) | CC0 1.0 | 3:2 crop |
 | quote-free-zone.webp | https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvaXMxODM5Ny1pbWFnZS1rd3lzYWJqOC5qcGc.jpg ("Dubai Buildings", rawpixel public domain, via Openverse) | CC0 1.0 | resized |
 | quote-golden-visa.webp | https://stocksnap.io/photo/work-bag-96E1A8F1CB (Alejandro Escamilla, via Openverse) | CC0 1.0 | 3:2 crop |
