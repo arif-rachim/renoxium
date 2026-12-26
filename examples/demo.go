@@ -202,7 +202,13 @@ var demoImageSets = map[string][]DemoImageSet{
 		"Monthly bookkeeping":        {"image": "quote-bookkeeping.webp"},
 	}}},
 	"delivery-tracking": {{Table: "shop", Key: "name", Rows: map[string]map[string]string{
-		"Al Noor Flowers": {"hero_image": "delivery-hero.webp", "story_image": "delivery-story.webp"},
+		"Jouri Flowers": {"hero_image": "delivery-hero.webp", "story_image": "delivery-story.webp"},
+	}}, {Table: "deliveries", Key: "code", Rows: map[string]map[string]string{
+		"ABC123": {"image": "delivery-peony.webp"},
+		"ROSE24": {"image": "delivery-roses.webp"},
+		"ORCH88": {"image": "delivery-orchid.webp"},
+		"TULIP5": {"image": "delivery-tulips.webp"},
+		"BDAY07": {"image": "delivery-birthday.webp"},
 	}}},
 	"clinic-queue-uae": {{Table: "clinic", Key: "name", Rows: map[string]map[string]string{
 		"Shifa Family Clinic": {"hero_image": "clinic-hero.webp", "story_image": "clinic-story.webp", "interior_image": "clinic-interior.webp"},

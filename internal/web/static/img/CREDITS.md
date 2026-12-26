@@ -17,7 +17,7 @@ schedule every demo gets around the current day (`internal/platform/demodata.go`
 | screen-quote-portal.webp | quote-portal-uae: the boutique home page in espresso and brass with its arched hero photo |
 | screen-listing.webp | listings-uae: the boutique home page with its hero, photo and search bar (scrolled past the announcement bar) |
 | screen-clinic.webp | clinic-queue-uae: the boutique home page with its headline, the live call chip and the demo's hero photo (Unsplash, see `examples/demo-images/CREDITS.md`) |
-| screen-delivery.webp | delivery-tracking: a delivery on the live map, with its progress. Map data © OpenStreetMap contributors (ODbL), tiles by openstreetmap.org, attribution visible in the image |
+| screen-delivery.webp | delivery-tracking: a delivery on the live map (dimmed to plum), with its progress. Map data © OpenStreetMap contributors (ODbL), tiles by openstreetmap.org, attribution visible in the image |
 | screen-restaurant.webp | restaurant-uae: the home page with its hero (taken 26 Dec 2026; wide-restaurant.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
 | screen-salon.webp | salon-uae: the home page with its hero (taken 26 Dec 2026; wide-salon.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
 | screen-laundry.webp | laundry-uae: the home page with its hero (taken 26 Dec 2026; wide-laundry.webp is the same page on a 1280x800 desktop, 960 pixels wide) |

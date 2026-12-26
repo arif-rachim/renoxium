@@ -55,7 +55,12 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | listing-townhouse.webp | https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3 | Unsplash License | resized |
 | listing-office.webp | https://images.unsplash.com/photo-1497366811353-6870744d04b2 | Unsplash License | resized |
 | listing-retail.webp | https://images.unsplash.com/photo-1497366216548-37526070297c | Unsplash License | resized |
-| delivery-hero.webp | https://images.unsplash.com/photo-1563241527-3004b7be0ffd | Unsplash License | 4:5 crop, bouquet for the florist demo banner |
+| delivery-hero.webp | https://www.pexels.com/photo/40074088/ (image https://images.pexels.com/photos/40074088/pexels-photo-40074088.jpeg) | Pexels License | lower part, 1200 x 1119 |
+| delivery-peony.webp | https://www.pexels.com/photo/36625157/ (image https://images.pexels.com/photos/36625157/pexels-photo-36625157.jpeg) | Pexels License | 4:5 crop, 720 x 900 |
+| delivery-roses.webp | https://www.pexels.com/photo/18294723/ (image https://images.pexels.com/photos/18294723/pexels-photo-18294723.jpeg) | Pexels License | 4:5 crop, 720 x 900 |
+| delivery-orchid.webp | https://www.pexels.com/photo/20723167/ (image https://images.pexels.com/photos/20723167/pexels-photo-20723167.jpeg) | Pexels License | 4:5 crop, 720 x 900 |
+| delivery-tulips.webp | https://www.pexels.com/photo/6515689/ (image https://images.pexels.com/photos/6515689/pexels-photo-6515689.jpeg) | Pexels License | 4:5 crop, 720 x 900 |
+| delivery-birthday.webp | https://www.pexels.com/photo/36399735/ (image https://images.pexels.com/photos/36399735/pexels-photo-36399735.jpeg) | Pexels License | 4:5 crop, 720 x 900 |
 | delivery-story.webp | https://images.unsplash.com/photo-1457089328109-e5d9bd499191 | Unsplash License | 4:5 crop, florist story image |
 | listings-hero.webp | https://images.unsplash.com/photo-1512453979798-5ea266f8880c (Dubai skyline over Sheikh Zayed Road at dawn) | Unsplash License | 2000 px wide; two developer signs on towers under construction blurred |
 | listings-story.webp | https://images.unsplash.com/photo-1597659840241-37e2b9c2f55f (Burj Khalifa at night from below) | Unsplash License | 4:5 crop, 1040 px wide |

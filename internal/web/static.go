@@ -78,7 +78,7 @@ var screens = map[string]screen{
 	"quote-portal-uae":  phone("screen-quote-portal.webp", "The home page of the Bayan Business Setup demo in warm espresso and brass: Your company in Dubai, set up clearly, with Ask for a quote and See services and prices buttons, a Licensed in the UAE line and a photo of a desk with a glowing lamp in a tall arch"),
 	"listings-uae":      phone("screen-listing.webp", "The home page of the Marsa Homes demo: Homes in Dubai, known street by street, with Browse properties and List your property buttons, a photo of Downtown Dubai at sunset and a search bar for purpose, location, type and price"),
 	"clinic-queue-uae":  phone("screen-clinic.webp", "The home page of the Shifa Family Clinic demo in deep blue on pale blue: See a doctor today. Skip the waiting room., a Take a number button, a See the queue now button and a photo of a smiling patient talking with her dentist, with A008 to Room 1 called on a chip over the photo"),
-	"delivery-tracking": phone("screen-delivery.webp", "Delivery #1 of the Al Noor Flowers demo for Mariam: the courier's position on a map of Dubai and the progress Preparing, On the way, Delivered, with On the way reached"),
+	"delivery-tracking": phone("screen-delivery.webp", "Delivery #1 of the Jouri Flowers demo for Mariam: the courier's position on a dark plum map of Dubai and the progress Preparing, On the way, Delivered, with On the way reached"),
 	"restaurant-uae":    phone("screen-restaurant.webp", "The home page of the Sumac House restaurant demo: charcoal grilled kebabs and mezze plates scattered on deep green with the line Charcoal, spice and slow-cooked rice and an Order now button"),
 	"salon-uae":         phone("screen-salon.webp", "The home page of the Reyan Spa demo: a woman having a facial in a round photo on dark green with the script line Welcome to Reyan and a Book a visit button"),
 	"laundry-uae":       phone("screen-laundry.webp", "The home page of the Fold & Co. laundry demo: LAUNDRY, HANDLED. in large serif type on cream, folded towels in an arched photo and the flat-rate bag price AED 75"),
@@ -129,7 +129,7 @@ var screensWide = map[string]screen{
 	"quote-portal-uae":  wide("wide-quote-portal.webp", "The Bayan Business Setup demo on a desktop"),
 	"listings-uae":      wide("wide-listing.webp", "The Marsa Homes demo on a desktop"),
 	"clinic-queue-uae":  wide("wide-clinic.webp", "The Shifa Family Clinic queue demo on a desktop"),
-	"delivery-tracking": wide("wide-delivery.webp", "The Al Noor Flowers delivery tracking demo on a desktop"),
+	"delivery-tracking": wide("wide-delivery.webp", "The Jouri Flowers delivery tracking demo on a desktop: Your flowers, on their way, beside pink peonies on a dark plum page"),
 	"restaurant-uae":    wide("wide-restaurant.webp", "The Sumac House restaurant demo on a desktop"),
 	"salon-uae":         wide("wide-salon.webp", "The Reyan Spa demo on a desktop"),
 	"laundry-uae":       wide("wide-laundry.webp", "The Fold & Co. laundry demo on a desktop"),
@@ -152,7 +152,7 @@ var screensWideAR = map[string]screen{
 	"reservation-uae":   wide("wide-reservation-ar.webp", "تجربة صحارى باي للرحلات والتأجير بالعربية على شاشة حاسوب"),
 	"quote-portal-uae":  wide("wide-quote-portal-ar.webp", "تجربة بيان لتأسيس الأعمال بالعربية على شاشة حاسوب"),
 	"listings-uae":      wide("wide-listing-ar.webp", "تجربة مرسى هومز بالعربية على شاشة حاسوب"),
-	"delivery-tracking": wide("wide-delivery-ar.webp", "تجربة تتبع توصيل زهور النور بالعربية على شاشة حاسوب"),
+	"delivery-tracking": wide("wide-delivery-ar.webp", "تجربة تتبع توصيل زهور جوري بالعربية على شاشة حاسوب"),
 	"clinic-queue-uae":  wide("wide-clinic-ar.webp", "تجربة طابور عيادة شفاء العائلية بالعربية على شاشة حاسوب"),
 }
 
