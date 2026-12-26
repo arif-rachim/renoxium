@@ -142,3 +142,10 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | pet-suite-deluxe.webp | https://www.pexels.com/photo/7693500/ (image https://images.pexels.com/photos/7693500/pexels-photo-7693500.jpeg) | Pexels License | 900 px wide |
 | pet-suite-cat.webp | https://www.pexels.com/photo/15765434/ (image https://images.pexels.com/photos/15765434/pexels-photo-15765434.jpeg) | Pexels License | 900 px wide |
 | pet-story.webp | https://www.pexels.com/photo/17414483/ (image https://images.pexels.com/photos/17414483/pexels-photo-17414483.jpeg) | Pexels License | 1000 px wide |
+| kids-nursery.webp | https://www.pexels.com/photo/8535197/ (image https://images.pexels.com/photos/8535197/pexels-photo-8535197.jpeg) | Pexels License | 900 px wide |
+| kids-phonics.webp | https://www.pexels.com/photo/8422147/ (image https://images.pexels.com/photos/8422147/pexels-photo-8422147.jpeg) | Pexels License | 900 px wide |
+| kids-art.webp | https://www.pexels.com/photo/8612980/ (image https://images.pexels.com/photos/8612980/pexels-photo-8612980.jpeg) | Pexels License | 900 px wide |
+| kids-nature.webp | https://www.pexels.com/photo/8922793/ (image https://images.pexels.com/photos/8922793/pexels-photo-8922793.jpeg) | Pexels License | 900 px wide |
+| kids-montessori.webp | https://www.pexels.com/photo/31864451/ (image https://images.pexels.com/photos/31864451/pexels-photo-31864451.jpeg) | Pexels License | 900 px wide |
+| kids-tutoring.webp | https://www.pexels.com/photo/5621962/ (image https://images.pexels.com/photos/5621962/pexels-photo-5621962.jpeg) | Pexels License | 900 px wide |
+| kids-story.webp | https://www.pexels.com/photo/8535186/ (image https://images.pexels.com/photos/8535186/pexels-photo-8535186.jpeg) | Pexels License | 900 px wide |

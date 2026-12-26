@@ -39,6 +39,16 @@ var demoImageSets = map[string][]DemoImageSet{
 		"Oil & filter service":  {"image": "garage-service.webp"},
 		"Brake check & pads":    {"image": "garage-brakes.webp"},
 	}}},
+	"kids-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Little Meadow": {"story_image": "kids-story.webp"},
+	}}, {Table: "programs", Key: "name", Rows: map[string]map[string]string{
+		"Little Sprouts nursery":       {"image": "kids-nursery.webp"},
+		"Seedlings pre-KG":             {"image": "kids-phonics.webp"},
+		"Messy art club":               {"image": "kids-art.webp"},
+		"Little explorers garden club": {"image": "kids-nature.webp"},
+		"Montessori maths & STEM":      {"image": "kids-montessori.webp"},
+		"Homework & reading club":      {"image": "kids-tutoring.webp"},
+	}}},
 	"pet-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
 		"Sage & Paw": {"hero_image": "pet-hero-dog.png", "cat_image": "pet-cat.png", "puppy_image": "pet-puppy.png", "story_image": "pet-story.webp"},
 	}}, {Table: "services", Key: "name", Rows: map[string]map[string]string{
