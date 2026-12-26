@@ -31,11 +31,21 @@ type WhatsAppJob struct {
 type WhatsAppJobHandler func(ctx context.Context, j WhatsAppJob) error
 
 // WhatsAppWorkers and WhatsAppPoll are how many jobs run at once and how
-// often the queue is checked. Variables, so tests can change them.
+// often the queue is checked (WA_AGENT_WORKERS replaces WhatsAppWorkers).
+// A reply job spends almost all its time waiting on the model and on Meta,
+// so many run at once on little CPU: with 4, a 2-second model answered
+// about 2 customers a second over all tenants (docs/loadtest-2026-12-24.md).
+// Variables, so tests can change them.
 var (
-	WhatsAppWorkers = 4
+	WhatsAppWorkers = 16
 	WhatsAppPoll    = time.Second
 )
+
+// whatsAppPerTenant is how many jobs of one tenant may run at once, so one
+// merchant's rush of customers leaves workers for everyone else.
+func whatsAppPerTenant(workers int) int {
+	return max(2, workers/4)
+}
 
 const (
 	whatsAppMaxAttempts = 5
@@ -136,6 +146,7 @@ func (p *Platform) RunWhatsAppJobs(ctx context.Context, workers int, poll time.D
 		poll = time.Second
 	}
 	p.waQueue.init()
+	perTenant := whatsAppPerTenant(workers)
 	slots := make(chan struct{}, workers)
 	var running sync.WaitGroup
 	defer running.Wait()
@@ -167,7 +178,7 @@ func (p *Platform) RunWhatsAppJobs(ctx context.Context, workers int, poll time.D
 			default:
 				break claim // every worker is busy
 			}
-			j, ok, err := p.claimWhatsAppJob(time.Now())
+			j, ok, err := p.claimWhatsAppJob(time.Now(), perTenant)
 			if err != nil || !ok {
 				<-slots
 				if err != nil {
@@ -193,16 +204,18 @@ func (p *Platform) RunWhatsAppJobs(ctx context.Context, workers int, poll time.D
 }
 
 // claimWhatsAppJob marks the oldest due job running whose conversation has
-// no running job and no older pending job.
-func (p *Platform) claimWhatsAppJob(now time.Time) (WhatsAppJob, bool, error) {
+// no running job and no older pending job, and whose tenant has fewer than
+// perTenant jobs running.
+func (p *Platform) claimWhatsAppJob(now time.Time, perTenant int) (WhatsAppJob, bool, error) {
 	var j WhatsAppJob
 	var payload string
 	err := p.db.QueryRow(`UPDATE wa_jobs SET status = 'running', locked_until = ? WHERE id = (
 		SELECT j.id FROM wa_jobs j WHERE j.status = 'pending' AND j.run_after <= ?
 		AND NOT EXISTS (SELECT 1 FROM wa_jobs r WHERE r.tenant_id = j.tenant_id AND r.conversation_id = j.conversation_id AND r.status = 'running')
 		AND NOT EXISTS (SELECT 1 FROM wa_jobs o WHERE o.tenant_id = j.tenant_id AND o.conversation_id = j.conversation_id AND o.status = 'pending' AND o.id < j.id)
+		AND (SELECT count(*) FROM wa_jobs t WHERE t.tenant_id = j.tenant_id AND t.status = 'running') < ?
 		ORDER BY j.id LIMIT 1)
-		RETURNING id, tenant_id, conversation_id, kind, payload, attempts`, now.Add(whatsAppJobLock).Unix(), now.Unix()).
+		RETURNING id, tenant_id, conversation_id, kind, payload, attempts`, now.Add(whatsAppJobLock).Unix(), now.Unix(), perTenant).
 		Scan(&j.ID, &j.TenantID, &j.ConversationID, &j.Kind, &payload, &j.Attempts)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {

@@ -17,7 +17,7 @@ import (
 // webhook trouble before customers complain.
 
 // DefaultAgentGlobalDailyCap is Config.AgentGlobalDailyCap when it is zero.
-const DefaultAgentGlobalDailyCap = 2000
+const DefaultAgentGlobalDailyCap = 20000
 
 // WhatsAppHealth is what happened since a moment.
 type WhatsAppHealth struct {

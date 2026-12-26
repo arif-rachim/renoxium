@@ -564,7 +564,9 @@ ANTHROPIC_API_KEY=...
 # agent replies one customer can trigger, and all accounts together per day
 # WA_CONTACT_PER_HOUR=20
 # WA_CONTACT_PER_DAY=60
-# WA_AGENT_GLOBAL_DAILY_CAP=2000
+# WA_AGENT_GLOBAL_DAILY_CAP=20000
+# WhatsApp jobs (agent replies) run at once over all accounts; one account uses at most a quarter of them
+# WA_AGENT_WORKERS=16
 # how long WhatsApp messages are kept (12 months); older ones are deleted once a day
 # WA_RETENTION=8760h
 # the "Chat with our agent on WhatsApp" link on /, /ar and /support (digits with country code; empty: no link)

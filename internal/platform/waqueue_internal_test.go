@@ -130,3 +130,46 @@ func TestWhatsAppQueueStaleLock(t *testing.T) {
 	runQueue(t, p, 1)
 	waitFor(t, 2*time.Second, func() bool { return ran.Load() == 1 })
 }
+
+// One tenant's rush of conversations takes at most a quarter of the workers
+// (at least 2), so another tenant's customer is answered meanwhile.
+func TestWhatsAppQueuePerTenant(t *testing.T) {
+	p := queuePlatform(t)
+	var mu sync.Mutex
+	running := map[string]int{}
+	maxRunning := map[string]int{}
+	var otherDone atomic.Bool
+	release := make(chan struct{})
+	p.HandleWhatsAppJobs("step", func(ctx context.Context, j WhatsAppJob) error {
+		mu.Lock()
+		running[j.TenantID]++
+		maxRunning[j.TenantID] = max(maxRunning[j.TenantID], running[j.TenantID])
+		mu.Unlock()
+		defer func() { mu.Lock(); running[j.TenantID]--; mu.Unlock() }()
+		if j.TenantID == "busy" {
+			select {
+			case <-release:
+			case <-ctx.Done():
+			}
+			return nil
+		}
+		otherDone.Store(true)
+		return nil
+	})
+	for c := int64(1); c <= 20; c++ {
+		if err := p.EnqueueWhatsAppJob("busy", c, "step", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := p.EnqueueWhatsAppJob("quiet", 1, "step", nil); err != nil {
+		t.Fatal(err)
+	}
+	runQueue(t, p, 8)
+	waitFor(t, 3*time.Second, otherDone.Load)
+	close(release)
+	mu.Lock()
+	defer mu.Unlock()
+	if m := maxRunning["busy"]; m != whatsAppPerTenant(8) {
+		t.Fatalf("busy tenant ran %d jobs at once, want %d", m, whatsAppPerTenant(8))
+	}
+}
