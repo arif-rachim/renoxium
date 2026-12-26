@@ -66,8 +66,10 @@ func (p *Platform) visitorWANumber() string {
 }
 
 // visitorWAOn says whether the sign-in page offers "Continue with WhatsApp".
+// Template demos offer it too: the visitor's own message signs them in to
+// the demo's sandbox, and nothing is sent that a demo's inbox should catch.
 func (p *Platform) visitorWAOn(st *stage) bool {
-	return p.visitorWANumber() != "" && !(st.name == Preview && p.IsDemo(st.app))
+	return p.visitorWANumber() != ""
 }
 
 // visitorWAAlphabet leaves out 0, O, 1, I and L, which people mix up.
