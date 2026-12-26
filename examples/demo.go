@@ -23,6 +23,23 @@ type DemoImageSet struct {
 }
 
 var demoImageSets = map[string][]DemoImageSet{
+	"catering-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Majlis Table": {"hero_image": "catering-hero.png", "dessert_image": "catering-plate-dessert.png", "mezze_image": "catering-plate-mezze.png", "story_image": "catering-story.webp"},
+	}}, {Table: "packages", Key: "name", Rows: map[string]map[string]string{
+		"Office Lunch":     {"image": "catering-plate-office.png"},
+		"Majlis Gathering": {"image": "catering-plate-majlis.png"},
+		"Grand Feast":      {"image": "catering-plate-feast.png"},
+	}}},
+	"mealprep-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Basil Box": {"hero_image": "mealprep-hero.png", "story_image": "mealprep-story.webp"},
+	}}, {Table: "meals", Key: "name", Rows: map[string]map[string]string{
+		"Pineapple chicken bowl":    {"image": "mealprep-bowl-pineapple.png"},
+		"Spicy chicken crunch":      {"image": "mealprep-bowl-chicken.png"},
+		"Chicken caesar lite":       {"image": "mealprep-bowl-caesar.png"},
+		"Falafel & beetroot hummus": {"image": "mealprep-bowl-falafel.png"},
+		"Salmon poke":               {"image": "mealprep-bowl-poke.png"},
+		"Sesame salmon salad":       {"image": "mealprep-bowl-salmon.png"},
+	}}},
 	"gym-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
 		"Grit House": {"hero_image": "gym-floor.webp", "athlete_image": "gym-athlete.png", "story_image": "gym-story.webp"},
 	}}, {Table: "programs", Key: "name", Rows: map[string]map[string]string{

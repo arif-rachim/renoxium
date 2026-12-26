@@ -1,0 +1,2294 @@
+{
+  "tables": [
+    {
+      "name": "business",
+      "label": "Business settings",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Business name",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Business name (Arabic)"
+        },
+        {
+          "name": "tagline",
+          "type": "text",
+          "label": "Tagline"
+        },
+        {
+          "name": "tagline_ar",
+          "type": "text",
+          "label": "Tagline (Arabic)"
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "label": "Big headline",
+          "help": "Shown very large on the home page, e.g. Food that gathers people."
+        },
+        {
+          "name": "headline_ar",
+          "type": "text",
+          "label": "Big headline (Arabic)"
+        },
+        {
+          "name": "script_line",
+          "type": "text",
+          "label": "Handwritten line",
+          "help": "e.g. from our kitchen to your majlis"
+        },
+        {
+          "name": "script_line_ar",
+          "type": "text",
+          "label": "Handwritten line (Arabic)"
+        },
+        {
+          "name": "intro",
+          "type": "text",
+          "label": "Introduction"
+        },
+        {
+          "name": "intro_ar",
+          "type": "text",
+          "label": "Introduction (Arabic)"
+        },
+        {
+          "name": "story",
+          "type": "text",
+          "label": "Your story"
+        },
+        {
+          "name": "story_ar",
+          "type": "text",
+          "label": "Your story (Arabic)"
+        },
+        {
+          "name": "occasions",
+          "type": "text",
+          "label": "Occasions",
+          "help": "Separated by |, e.g. Weddings | Corporate lunches"
+        },
+        {
+          "name": "occasions_ar",
+          "type": "text",
+          "label": "Occasions (Arabic)"
+        },
+        {
+          "name": "logo",
+          "type": "image",
+          "label": "Logo",
+          "help": "Square. Without one, your name is written in the header."
+        },
+        {
+          "name": "hero_image",
+          "type": "image",
+          "label": "Home plate",
+          "help": "A dish seen from above, best as a PNG with the background removed: it sits on a coloured shape."
+        },
+        {
+          "name": "dessert_image",
+          "type": "image",
+          "label": "Tasting plate",
+          "help": "A dessert from above, PNG with the background removed."
+        },
+        {
+          "name": "mezze_image",
+          "type": "image",
+          "label": "Small plate",
+          "help": "A small dish from above, PNG with the background removed."
+        },
+        {
+          "name": "story_image",
+          "type": "image",
+          "label": "Story photo",
+          "help": "Portrait, e.g. your chef plating. Shown in an arch."
+        },
+        {
+          "name": "brand_color",
+          "type": "text",
+          "label": "Background colour",
+          "help": "A light colour, e.g. #f6eee3 (cream). Dark colours fall back to cream."
+        },
+        {
+          "name": "accent_color",
+          "type": "text",
+          "label": "Accent colour",
+          "help": "A warm tone for buttons and shapes, e.g. #c4673f (terracotta)."
+        },
+        {
+          "name": "whatsapp",
+          "type": "text",
+          "label": "WhatsApp number",
+          "help": "With country code, e.g. +971501234567"
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "label": "Kitchen address"
+        },
+        {
+          "name": "address_ar",
+          "type": "text",
+          "label": "Kitchen address (Arabic)"
+        },
+        {
+          "name": "legal_name",
+          "type": "text",
+          "label": "Legal name"
+        },
+        {
+          "name": "legal_name_ar",
+          "type": "text",
+          "label": "Legal name (Arabic)"
+        },
+        {
+          "name": "trn",
+          "type": "text",
+          "label": "TRN",
+          "help": "Your VAT number; paid events print as tax invoices once it is set."
+        },
+        {
+          "name": "min_days_notice",
+          "type": "integer",
+          "label": "Days of notice",
+          "help": "How many days ahead an event must be booked."
+        },
+        {
+          "name": "days_ahead",
+          "type": "integer",
+          "label": "Book up to (days ahead)"
+        },
+        {
+          "name": "events_per_day",
+          "type": "integer",
+          "label": "Events per day"
+        },
+        {
+          "name": "deposit_percent",
+          "type": "integer",
+          "label": "Deposit (%)",
+          "help": "Paid by card to hold the date."
+        },
+        {
+          "name": "balance_days",
+          "type": "integer",
+          "label": "Balance due (days before)"
+        },
+        {
+          "name": "cancel_days",
+          "type": "integer",
+          "label": "Free cancellation until (days before)"
+        },
+        {
+          "name": "tasting_price",
+          "type": "real",
+          "label": "Tasting price (AED)",
+          "help": "For two; taken off the deposit of the next event. 0 hides tastings."
+        },
+        {
+          "name": "tasting_weekdays",
+          "type": "text",
+          "label": "Tasting days",
+          "help": "0 Sunday … 6 Saturday, separated by commas."
+        },
+        {
+          "name": "tasting_slots",
+          "type": "text",
+          "label": "Tasting times",
+          "help": "e.g. 16:00,18:30"
+        },
+        {
+          "name": "tastings_per_slot",
+          "type": "integer",
+          "label": "Tastings per time"
+        },
+        {
+          "name": "code_prefix",
+          "type": "text",
+          "label": "Quote number prefix",
+          "help": "e.g. MT gives MT-1001"
+        },
+        {
+          "name": "card_enabled",
+          "type": "boolean",
+          "label": "Card payments"
+        },
+        {
+          "name": "events_served",
+          "type": "integer",
+          "label": "Events served (shown)"
+        },
+        {
+          "name": "years",
+          "type": "integer",
+          "label": "Years (shown)"
+        }
+      ]
+    },
+    {
+      "name": "packages",
+      "label": "Menus",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Menu",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Menu (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Plate photo",
+          "help": "From above, PNG with the background removed."
+        },
+        {
+          "name": "price_per_guest",
+          "type": "real",
+          "required": true,
+          "label": "Price per guest (AED, VAT included)"
+        },
+        {
+          "name": "min_guests",
+          "type": "integer",
+          "label": "Minimum guests"
+        },
+        {
+          "name": "max_guests",
+          "type": "integer",
+          "label": "Maximum guests"
+        },
+        {
+          "name": "starters",
+          "type": "integer",
+          "label": "Starters to choose"
+        },
+        {
+          "name": "mains",
+          "type": "integer",
+          "label": "Mains to choose"
+        },
+        {
+          "name": "desserts",
+          "type": "integer",
+          "label": "Desserts to choose"
+        },
+        {
+          "name": "perks",
+          "type": "text",
+          "label": "Included",
+          "help": "One per line."
+        },
+        {
+          "name": "perks_ar",
+          "type": "text",
+          "label": "Included (Arabic)"
+        },
+        {
+          "name": "highlight",
+          "type": "boolean",
+          "label": "Highlight"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Shown"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "dishes",
+      "label": "Dishes",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Dish",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Dish (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "course",
+          "type": "text",
+          "required": true,
+          "options": [
+            "starter",
+            "main",
+            "dessert"
+          ]
+        },
+        {
+          "name": "supplement",
+          "type": "real",
+          "label": "Extra per guest (AED)",
+          "help": "0 when included in the menu price."
+        },
+        {
+          "name": "tags",
+          "type": "text",
+          "label": "Tags",
+          "help": "veg, spicy, signature, nuts, separated by commas"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Available"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "extras",
+      "label": "Extras",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Extra",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Extra (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "price",
+          "type": "real",
+          "required": true,
+          "label": "Price (AED)"
+        },
+        {
+          "name": "unit",
+          "type": "text",
+          "options": [
+            "event",
+            "guest"
+          ],
+          "label": "Charged per"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "zones",
+      "label": "Delivery areas",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Area",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Area (Arabic)"
+        },
+        {
+          "name": "fee",
+          "type": "real",
+          "label": "Delivery and set-up fee (AED)"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "quotes",
+      "label": "Events",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Account"
+        },
+        {
+          "name": "package_id",
+          "type": "integer",
+          "label": "Menu",
+          "ref": "packages"
+        },
+        {
+          "name": "package_name",
+          "type": "text",
+          "label": "Menu name"
+        },
+        {
+          "name": "package_name_ar",
+          "type": "text",
+          "label": "Menu name (Arabic)"
+        },
+        {
+          "name": "guests",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "event_date",
+          "type": "text",
+          "required": true,
+          "label": "Event date"
+        },
+        {
+          "name": "event_time",
+          "type": "text",
+          "label": "Serving time"
+        },
+        {
+          "name": "zone_id",
+          "type": "integer",
+          "label": "Area",
+          "ref": "zones"
+        },
+        {
+          "name": "zone",
+          "type": "text",
+          "label": "Area name"
+        },
+        {
+          "name": "address",
+          "type": "text"
+        },
+        {
+          "name": "occasion",
+          "type": "text"
+        },
+        {
+          "name": "company",
+          "type": "text"
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        },
+        {
+          "name": "dishes",
+          "type": "text",
+          "label": "Dishes (JSON)"
+        },
+        {
+          "name": "extras",
+          "type": "text",
+          "label": "Extras (JSON)"
+        },
+        {
+          "name": "per_guest",
+          "type": "real",
+          "label": "Per guest"
+        },
+        {
+          "name": "food",
+          "type": "real"
+        },
+        {
+          "name": "extras_total",
+          "type": "real"
+        },
+        {
+          "name": "delivery_fee",
+          "type": "real"
+        },
+        {
+          "name": "vat",
+          "type": "real",
+          "label": "VAT included"
+        },
+        {
+          "name": "total",
+          "type": "real"
+        },
+        {
+          "name": "deposit",
+          "type": "real"
+        },
+        {
+          "name": "tasting_credit",
+          "type": "real",
+          "label": "Tasting credit"
+        },
+        {
+          "name": "deposit_paid",
+          "type": "boolean"
+        },
+        {
+          "name": "balance_paid",
+          "type": "boolean"
+        },
+        {
+          "name": "refunded",
+          "type": "boolean"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "options": [
+            "pending",
+            "confirmed",
+            "paid",
+            "completed",
+            "cancelled",
+            "expired",
+            "failed"
+          ],
+          "help": "Setting cancelled refunds the card payments."
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Name"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tastings",
+      "label": "Tastings",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Account"
+        },
+        {
+          "name": "date",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "slot",
+          "type": "text",
+          "label": "Time"
+        },
+        {
+          "name": "guests",
+          "type": "integer"
+        },
+        {
+          "name": "price",
+          "type": "real"
+        },
+        {
+          "name": "paid",
+          "type": "boolean"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "options": [
+            "pending",
+            "booked",
+            "done",
+            "cancelled",
+            "expired",
+            "failed"
+          ],
+          "help": "Setting cancelled refunds it."
+        },
+        {
+          "name": "credit_quote_id",
+          "type": "integer",
+          "label": "Taken off event",
+          "ref": "quotes"
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Name"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "staff",
+      "label": "Staff",
+      "columns": [
+        {
+          "name": "email",
+          "type": "text",
+          "required": true,
+          "help": "They see the kitchen list at /kitchen. * lets anyone signed in (for trying it)."
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "testimonials",
+      "label": "Reviews",
+      "columns": [
+        {
+          "name": "quote",
+          "type": "text",
+          "label": "Quote",
+          "required": true
+        },
+        {
+          "name": "quote_ar",
+          "type": "text",
+          "label": "Quote (Arabic)"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "event",
+          "type": "text",
+          "label": "Event"
+        },
+        {
+          "name": "event_ar",
+          "type": "text",
+          "label": "Event (Arabic)"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "texts",
+      "label": "Texts",
+      "columns": [
+        {
+          "name": "key",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "en",
+          "type": "text",
+          "label": "English"
+        },
+        {
+          "name": "ar",
+          "type": "text",
+          "label": "Arabic"
+        }
+      ]
+    }
+  ],
+  "seed": {
+    "business": [
+      {
+        "name": "Majlis Table",
+        "name_ar": "مائدة المجلس",
+        "tagline": "Arabic catering for gatherings big and small",
+        "tagline_ar": "ضيافة عربية للمناسبات الكبيرة والصغيرة",
+        "headline": "Food that gathers people",
+        "headline_ar": "طعام يجمع الناس",
+        "script_line": "from our kitchen to your majlis",
+        "script_line_ar": "من مطبخنا إلى مجلسك",
+        "intro": "Home-style Arabic and Emirati catering for office lunches, majlis nights and weddings. Build your menu online, pay a deposit, and we bring the feast.",
+        "intro_ar": "ضيافة عربية وإماراتية بطعم البيت لغداء المكاتب وليالي المجلس والأعراس. صمم قائمتك أونلاين، ادفع عربوناً، ونحضر لك الوليمة.",
+        "story": "It started with our mother's machboos at family weddings. Today a team of twelve cooks every tray to order, from fresh bread at dawn to the last cup of gahwa.",
+        "story_ar": "بدأت القصة بمجبوس والدتنا في أعراس العائلة. اليوم يطبخ فريق من اثني عشر شخصاً كل صينية حسب الطلب، من الخبز الطازج فجراً إلى آخر فنجان قهوة.",
+        "occasions": "Weddings | Corporate lunches | Majlis nights | Iftar & suhoor | Birthdays | Graduations",
+        "occasions_ar": "أعراس | غداء الشركات | ليالي المجلس | إفطار وسحور | أعياد ميلاد | تخرج",
+        "logo": "",
+        "hero_image": "",
+        "dessert_image": "",
+        "mezze_image": "",
+        "story_image": "",
+        "brand_color": "#f6eee3",
+        "accent_color": "#c4673f",
+        "whatsapp": "+971501234567",
+        "address": "Kitchen 4, Al Quoz Industrial 3, Dubai",
+        "address_ar": "مطبخ 4، القوز الصناعية 3، دبي",
+        "legal_name": "Majlis Table Catering LLC",
+        "legal_name_ar": "مائدة المجلس للضيافة ذ.م.م",
+        "trn": "",
+        "min_days_notice": 3,
+        "days_ahead": 120,
+        "events_per_day": 4,
+        "deposit_percent": 30,
+        "balance_days": 3,
+        "cancel_days": 7,
+        "tasting_price": 150,
+        "tasting_weekdays": "0,1,2,3,4",
+        "tasting_slots": "16:00,18:30",
+        "tastings_per_slot": 2,
+        "code_prefix": "MT",
+        "card_enabled": 1,
+        "events_served": 2400,
+        "years": 9
+      }
+    ],
+    "packages": [
+      {
+        "name": "Office Lunch",
+        "name_ar": "غداء المكتب",
+        "description": "A hot, generous lunch for the team, delivered and set up in twenty minutes.",
+        "description_ar": "غداء ساخن وسخي للفريق، يصل ويُجهز خلال عشرين دقيقة.",
+        "image": "",
+        "price_per_guest": 55,
+        "min_guests": 10,
+        "max_guests": 150,
+        "starters": 1,
+        "mains": 2,
+        "desserts": 1,
+        "perks": "Delivered hot in insulated trays\nEco tableware and napkins\nSet up in twenty minutes",
+        "perks_ar": "يصل ساخناً في صواني معزولة\nأدوات مائدة صديقة للبيئة\nتجهيز خلال عشرين دقيقة",
+        "highlight": 0,
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Majlis Gathering",
+        "name_ar": "جلسة المجلس",
+        "description": "Mezze, two mains and sweets for an evening with family and friends.",
+        "description_ar": "مقبلات وطبقان رئيسيان وحلويات لأمسية مع العائلة والأصدقاء.",
+        "image": "",
+        "price_per_guest": 95,
+        "min_guests": 20,
+        "max_guests": 200,
+        "starters": 3,
+        "mains": 2,
+        "desserts": 2,
+        "perks": "Chafing dishes and a server for three hours\nArabic coffee and dates\nPorcelain tableware",
+        "perks_ar": "سخانات طعام ومضيف لثلاث ساعات\nقهوة عربية وتمر\nأطباق بورسلين",
+        "highlight": 1,
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Grand Feast",
+        "name_ar": "الوليمة الكبرى",
+        "description": "The full spread for weddings and big celebrations, with a carving station.",
+        "description_ar": "المائدة الكاملة للأعراس والاحتفالات الكبيرة مع محطة تقطيع.",
+        "image": "",
+        "price_per_guest": 160,
+        "min_guests": 50,
+        "max_guests": 600,
+        "starters": 4,
+        "mains": 3,
+        "desserts": 3,
+        "perks": "Ouzi carving station\nBuffet styling and linen\nService team and a host for five hours",
+        "perks_ar": "محطة تقطيع الأوزي\nتنسيق البوفيه والمفارش\nفريق خدمة ومضيف لخمس ساعات",
+        "highlight": 0,
+        "active": 1,
+        "position": 3
+      }
+    ],
+    "dishes": [
+      {
+        "name": "Hummus beiruti",
+        "name_ar": "حمص بيروتي",
+        "description": "Chickpeas, tahini, parsley and chilli oil",
+        "description_ar": "حمص وطحينة وبقدونس وزيت الفلفل",
+        "course": "starter",
+        "supplement": 0,
+        "tags": "veg",
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Fattoush",
+        "name_ar": "فتوش",
+        "description": "Crisp bread, sumac and pomegranate molasses",
+        "description_ar": "خبز مقرمش وسماق ودبس رمان",
+        "course": "starter",
+        "supplement": 0,
+        "tags": "veg",
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Tabbouleh",
+        "name_ar": "تبولة",
+        "description": "Parsley, bulgur, tomato and lemon",
+        "description_ar": "بقدونس وبرغل وطماطم وليمون",
+        "course": "starter",
+        "supplement": 0,
+        "tags": "veg",
+        "active": 1,
+        "position": 3
+      },
+      {
+        "name": "Moutabal",
+        "name_ar": "متبل",
+        "description": "Smoked aubergine with tahini",
+        "description_ar": "باذنجان مشوي مع طحينة",
+        "course": "starter",
+        "supplement": 0,
+        "tags": "veg",
+        "active": 1,
+        "position": 4
+      },
+      {
+        "name": "Cheese sambousek",
+        "name_ar": "سمبوسك جبنة",
+        "description": "Golden pastries with akkawi and mint",
+        "description_ar": "معجنات ذهبية بجبنة عكاوي ونعناع",
+        "course": "starter",
+        "supplement": 0,
+        "tags": "veg",
+        "active": 1,
+        "position": 5
+      },
+      {
+        "name": "Lamb kibbeh",
+        "name_ar": "كبة لحم",
+        "description": "Bulgur shells, spiced lamb and pine nuts",
+        "description_ar": "برغل ولحم متبل وصنوبر",
+        "course": "starter",
+        "supplement": 4,
+        "tags": "nuts",
+        "active": 1,
+        "position": 6
+      },
+      {
+        "name": "Fatteh with chickpeas",
+        "name_ar": "فتة حمص",
+        "description": "Yoghurt, crisp bread, ghee and pomegranate",
+        "description_ar": "لبن وخبز مقرمش وسمن ورمان",
+        "course": "starter",
+        "supplement": 0,
+        "tags": "signature",
+        "active": 1,
+        "position": 7
+      },
+      {
+        "name": "Chicken biryani",
+        "name_ar": "برياني دجاج",
+        "description": "Saffron rice, slow-cooked chicken and fried onions",
+        "description_ar": "أرز بالزعفران ودجاج مطهو ببطء وبصل مقرمش",
+        "course": "main",
+        "supplement": 0,
+        "tags": "spicy",
+        "active": 1,
+        "position": 8
+      },
+      {
+        "name": "Chicken machboos",
+        "name_ar": "مجبوس دجاج",
+        "description": "Emirati spiced rice with loomi",
+        "description_ar": "أرز إماراتي متبل بالليمون الأسود",
+        "course": "main",
+        "supplement": 0,
+        "tags": "",
+        "active": 1,
+        "position": 9
+      },
+      {
+        "name": "Lamb mandi",
+        "name_ar": "مندي لحم",
+        "description": "Tender lamb on smoky mandi rice",
+        "description_ar": "لحم طري على أرز المندي المدخن",
+        "course": "main",
+        "supplement": 12,
+        "tags": "signature",
+        "active": 1,
+        "position": 10
+      },
+      {
+        "name": "Mixed grill",
+        "name_ar": "مشاوي مشكلة",
+        "description": "Shish tawook, kofta and lamb tikka",
+        "description_ar": "شيش طاووق وكفتة وتكا لحم",
+        "course": "main",
+        "supplement": 15,
+        "tags": "",
+        "active": 1,
+        "position": 11
+      },
+      {
+        "name": "Vegetable maqluba",
+        "name_ar": "مقلوبة خضار",
+        "description": "Upside-down rice with aubergine and cauliflower",
+        "description_ar": "أرز مقلوب بالباذنجان والقرنبيط",
+        "course": "main",
+        "supplement": 0,
+        "tags": "veg",
+        "active": 1,
+        "position": 12
+      },
+      {
+        "name": "Shrimp sayadieh",
+        "name_ar": "صيادية روبيان",
+        "description": "Caramelised-onion rice with gulf shrimp",
+        "description_ar": "أرز بالبصل المكرمل وروبيان الخليج",
+        "course": "main",
+        "supplement": 18,
+        "tags": "",
+        "active": 1,
+        "position": 13
+      },
+      {
+        "name": "Ouzi lamb",
+        "name_ar": "أوزي لحم",
+        "description": "Whole roasted lamb shoulder, nuts and raisins",
+        "description_ar": "كتف لحم مشوي مع مكسرات وزبيب",
+        "course": "main",
+        "supplement": 25,
+        "tags": "signature,nuts",
+        "active": 1,
+        "position": 14
+      },
+      {
+        "name": "Umm Ali",
+        "name_ar": "أم علي",
+        "description": "Warm pastry pudding with nuts and cream",
+        "description_ar": "حلوى دافئة بالمكسرات والقشطة",
+        "course": "dessert",
+        "supplement": 0,
+        "tags": "nuts",
+        "active": 1,
+        "position": 15
+      },
+      {
+        "name": "Kunafa",
+        "name_ar": "كنافة",
+        "description": "Crisp kataifi, sweet cheese and syrup",
+        "description_ar": "كنافة مقرمشة بالجبنة والقطر",
+        "course": "dessert",
+        "supplement": 5,
+        "tags": "signature",
+        "active": 1,
+        "position": 16
+      },
+      {
+        "name": "Luqaimat",
+        "name_ar": "لقيمات",
+        "description": "Golden dumplings with date syrup",
+        "description_ar": "لقيمات ذهبية بدبس التمر",
+        "course": "dessert",
+        "supplement": 0,
+        "tags": "",
+        "active": 1,
+        "position": 17
+      },
+      {
+        "name": "Mahalabia",
+        "name_ar": "مهلبية",
+        "description": "Rose milk pudding with pistachio",
+        "description_ar": "مهلبية بماء الورد والفستق",
+        "course": "dessert",
+        "supplement": 0,
+        "tags": "nuts",
+        "active": 1,
+        "position": 18
+      },
+      {
+        "name": "Fresh fruit platter",
+        "name_ar": "طبق فواكه",
+        "description": "Seasonal fruit, cut on the day",
+        "description_ar": "فواكه موسمية مقطعة في يومها",
+        "course": "dessert",
+        "supplement": 0,
+        "tags": "veg",
+        "active": 1,
+        "position": 19
+      },
+      {
+        "name": "Date cake",
+        "name_ar": "كيكة تمر",
+        "description": "Sticky date sponge with toffee sauce",
+        "description_ar": "كيكة التمر بصوص التوفي",
+        "course": "dessert",
+        "supplement": 0,
+        "tags": "",
+        "active": 1,
+        "position": 20
+      }
+    ],
+    "extras": [
+      {
+        "name": "Live shawarma station",
+        "name_ar": "محطة شاورما حية",
+        "description": "A chef carving fresh shawarma for two hours",
+        "description_ar": "شيف يقدم الشاورما طازجة لساعتين",
+        "price": 1200,
+        "unit": "event",
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Arabic coffee and tea",
+        "name_ar": "قهوة عربية وشاي",
+        "description": "Gahwa, karak and dates served all evening",
+        "description_ar": "قهوة وكرك وتمر طوال الأمسية",
+        "price": 8,
+        "unit": "guest",
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Fresh juice bar",
+        "name_ar": "ركن العصائر الطازجة",
+        "description": "Lemon mint, orange and pomegranate",
+        "description_ar": "ليمون بالنعناع وبرتقال ورمان",
+        "price": 12,
+        "unit": "guest",
+        "active": 1,
+        "position": 3
+      },
+      {
+        "name": "Celebration cake",
+        "name_ar": "كعكة احتفال",
+        "description": "Pistachio rose cake for up to 40 guests",
+        "description_ar": "كعكة الفستق والورد حتى 40 ضيفاً",
+        "price": 450,
+        "unit": "event",
+        "active": 1,
+        "position": 4
+      }
+    ],
+    "zones": [
+      {
+        "name": "Dubai",
+        "name_ar": "دبي",
+        "fee": 0,
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Sharjah",
+        "name_ar": "الشارقة",
+        "fee": 150,
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Ajman",
+        "name_ar": "عجمان",
+        "fee": 200,
+        "active": 1,
+        "position": 3
+      },
+      {
+        "name": "Abu Dhabi",
+        "name_ar": "أبوظبي",
+        "fee": 400,
+        "active": 1,
+        "position": 4
+      }
+    ],
+    "quotes": [],
+    "tastings": [],
+    "staff": [
+      {
+        "email": "*",
+        "name": "Everyone (demo)",
+        "active": 1
+      }
+    ],
+    "testimonials": [
+      {
+        "quote": "Forty people, zero stress. The mandi was the talk of the night and they cleared everything away.",
+        "quote_ar": "أربعون شخصاً بلا أي توتر. كان المندي حديث السهرة ونظفوا كل شيء بعدها.",
+        "name": "Mariam A.",
+        "event": "Majlis night, Jumeirah",
+        "event_ar": "ليلة مجلس، جميرا",
+        "active": 1,
+        "position": 1
+      },
+      {
+        "quote": "We order the office lunch every Thursday now. Hot, on time and the team fights over the kunafa.",
+        "quote_ar": "نطلب غداء المكتب كل خميس الآن. ساخن وفي موعده والفريق يتسابق على الكنافة.",
+        "name": "Omar K.",
+        "event": "Office lunch, DIFC",
+        "event_ar": "غداء مكتب، مركز دبي المالي",
+        "active": 1,
+        "position": 2
+      },
+      {
+        "quote": "The tasting sold us. On the wedding day the ouzi station had a queue all night.",
+        "quote_ar": "التذوق أقنعنا. ويوم العرس كان هناك طابور عند محطة الأوزي طوال الليل.",
+        "name": "Hessa & Saeed",
+        "event": "Wedding, Al Barsha",
+        "event_ar": "عرس، البرشاء",
+        "active": 1,
+        "position": 3
+      }
+    ],
+    "texts": [
+      {
+        "key": "money",
+        "en": "AED {n}",
+        "ar": "{n} د.إ"
+      },
+      {
+        "key": "weekdays",
+        "en": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+        "ar": "الأحد,الإثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت"
+      },
+      {
+        "key": "months",
+        "en": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+        "ar": "يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر"
+      },
+      {
+        "key": "skip",
+        "en": "Skip to content",
+        "ar": "انتقل إلى المحتوى"
+      },
+      {
+        "key": "menu",
+        "en": "Menu",
+        "ar": "القائمة"
+      },
+      {
+        "key": "menus",
+        "en": "Menus",
+        "ar": "القوائم"
+      },
+      {
+        "key": "tasting_nav",
+        "en": "Tasting",
+        "ar": "التذوق"
+      },
+      {
+        "key": "my_events",
+        "en": "My events",
+        "ar": "مناسباتي"
+      },
+      {
+        "key": "kitchen_title",
+        "en": "Kitchen",
+        "ar": "المطبخ"
+      },
+      {
+        "key": "sign_in",
+        "en": "Sign in",
+        "ar": "تسجيل الدخول"
+      },
+      {
+        "key": "notice_line",
+        "en": "Book at least {n} days ahead",
+        "ar": "احجز قبل {n} أيام على الأقل"
+      },
+      {
+        "key": "contact",
+        "en": "Contact",
+        "ar": "تواصل معنا"
+      },
+      {
+        "key": "ordering",
+        "en": "Ordering",
+        "ar": "الطلب"
+      },
+      {
+        "key": "chat_whatsapp",
+        "en": "Chat on WhatsApp",
+        "ar": "راسلنا على واتساب"
+      },
+      {
+        "key": "ft_script",
+        "en": "let's feed your people",
+        "ar": "دعنا نُكرم ضيوفك"
+      },
+      {
+        "key": "ft_big",
+        "en": "Every gathering deserves a table.",
+        "ar": "كل لمّة تستحق مائدة."
+      },
+      {
+        "key": "build_menu",
+        "en": "Build your menu",
+        "ar": "صمم قائمتك"
+      },
+      {
+        "key": "book_tasting",
+        "en": "Book a tasting",
+        "ar": "احجز جلسة تذوق"
+      },
+      {
+        "key": "hero_alt",
+        "en": "Lamb mandi on a brass platter",
+        "ar": "مندي لحم على صينية نحاسية"
+      },
+      {
+        "key": "from_per_guest",
+        "en": "Menus from {amount} a guest",
+        "ar": "قوائم تبدأ من {amount} للضيف"
+      },
+      {
+        "key": "stat_events",
+        "en": "events served",
+        "ar": "مناسبة"
+      },
+      {
+        "key": "stat_years",
+        "en": "years cooking",
+        "ar": "سنوات من الطبخ"
+      },
+      {
+        "key": "stat_dishes",
+        "en": "dishes to choose from",
+        "ar": "طبقاً للاختيار"
+      },
+      {
+        "key": "how_kicker",
+        "en": "How it works",
+        "ar": "كيف نعمل"
+      },
+      {
+        "key": "how_title",
+        "en": "Three steps to a full table",
+        "ar": "ثلاث خطوات إلى مائدة عامرة"
+      },
+      {
+        "key": "s1_title",
+        "en": "Pick a menu",
+        "ar": "اختر قائمة"
+      },
+      {
+        "key": "s1_text",
+        "en": "From an office lunch to a wedding feast, priced per guest.",
+        "ar": "من غداء المكتب إلى وليمة العرس، بسعر للضيف."
+      },
+      {
+        "key": "s2_title",
+        "en": "Choose the dishes",
+        "ar": "اختر الأطباق"
+      },
+      {
+        "key": "s2_text",
+        "en": "Starters, mains and sweets from our kitchen, with extras if you like.",
+        "ar": "مقبلات وأطباق رئيسية وحلويات من مطبخنا، مع إضافات إن رغبت."
+      },
+      {
+        "key": "s3_title",
+        "en": "Hold the date",
+        "ar": "ثبّت الموعد"
+      },
+      {
+        "key": "s3_text",
+        "en": "A {pct}% deposit by card confirms it. We cook, deliver and set up.",
+        "ar": "عربون {pct}% بالبطاقة يثبت الموعد. نطبخ ونوصل ونجهز."
+      },
+      {
+        "key": "menus_kicker",
+        "en": "Our menus",
+        "ar": "قوائمنا"
+      },
+      {
+        "key": "menus_title",
+        "en": "Something for every table",
+        "ar": "لكل مائدة ما يناسبها"
+      },
+      {
+        "key": "guests_range",
+        "en": "{min}–{max} guests",
+        "ar": "{min}–{max} ضيف"
+      },
+      {
+        "key": "per_guest_price",
+        "en": "{amount} a guest",
+        "ar": "{amount} للضيف"
+      },
+      {
+        "key": "per_event_price",
+        "en": "{amount} per event",
+        "ar": "{amount} للمناسبة"
+      },
+      {
+        "key": "per_event",
+        "en": "per event",
+        "ar": "للمناسبة"
+      },
+      {
+        "key": "n_starter",
+        "en": "{n} starter",
+        "ar": "مقبلات واحدة"
+      },
+      {
+        "key": "n_starters",
+        "en": "{n} starters",
+        "ar": "{n} مقبلات"
+      },
+      {
+        "key": "n_main",
+        "en": "{n} main",
+        "ar": "طبق رئيسي واحد"
+      },
+      {
+        "key": "n_mains",
+        "en": "{n} mains",
+        "ar": "{n} أطباق رئيسية"
+      },
+      {
+        "key": "n_dessert",
+        "en": "{n} dessert",
+        "ar": "حلوى واحدة"
+      },
+      {
+        "key": "n_desserts",
+        "en": "{n} desserts",
+        "ar": "{n} حلويات"
+      },
+      {
+        "key": "most_loved",
+        "en": "Most loved",
+        "ar": "الأكثر طلباً"
+      },
+      {
+        "key": "build_this",
+        "en": "Build this menu",
+        "ar": "صمم هذه القائمة"
+      },
+      {
+        "key": "occasions_kicker",
+        "en": "For every occasion",
+        "ar": "لكل مناسبة"
+      },
+      {
+        "key": "story_kicker",
+        "en": "Our kitchen",
+        "ar": "مطبخنا"
+      },
+      {
+        "key": "story_title",
+        "en": "Cooked like it is for family",
+        "ar": "نطبخ كأنه للعائلة"
+      },
+      {
+        "key": "story_alt",
+        "en": "Our chef plating a dish",
+        "ar": "الشيف يزين طبقاً"
+      },
+      {
+        "key": "tasting_kicker",
+        "en": "Not sure yet?",
+        "ar": "لست متأكداً بعد؟"
+      },
+      {
+        "key": "tasting_title",
+        "en": "Taste it first",
+        "ar": "تذوق أولاً"
+      },
+      {
+        "key": "tasting_text",
+        "en": "Sit down with our chef, try the dishes you are thinking of, and plan the menu together. {price} for two, taken off your event deposit.",
+        "ar": "اجلس مع الشيف، وجرب الأطباق التي تفكر فيها، وخطط القائمة معاً. {price} لشخصين، تُخصم من عربون مناسبتك."
+      },
+      {
+        "key": "dessert_alt",
+        "en": "A plate of poached pears with pomegranate",
+        "ar": "طبق كمثرى مع رمان"
+      },
+      {
+        "key": "reviews_kicker",
+        "en": "Kind words",
+        "ar": "كلمات طيبة"
+      },
+      {
+        "key": "reviews_title",
+        "en": "From our tables",
+        "ar": "من موائدنا"
+      },
+      {
+        "key": "course_starters",
+        "en": "Starters",
+        "ar": "المقبلات"
+      },
+      {
+        "key": "course_mains",
+        "en": "Mains",
+        "ar": "الأطباق الرئيسية"
+      },
+      {
+        "key": "course_desserts",
+        "en": "Desserts",
+        "ar": "الحلويات"
+      },
+      {
+        "key": "tag_veg",
+        "en": "Vegetarian",
+        "ar": "نباتي"
+      },
+      {
+        "key": "tag_spicy",
+        "en": "Spicy",
+        "ar": "حار"
+      },
+      {
+        "key": "tag_signature",
+        "en": "Signature",
+        "ar": "طبق مميز"
+      },
+      {
+        "key": "tag_nuts",
+        "en": "Nuts",
+        "ar": "مكسرات"
+      },
+      {
+        "key": "pick_n",
+        "en": "Choose {n}",
+        "ar": "اختر {n}"
+      },
+      {
+        "key": "chosen_of",
+        "en": "{n} of {max} chosen",
+        "ar": "تم اختيار {n} من {max}"
+      },
+      {
+        "key": "step_guests",
+        "en": "Guests and date",
+        "ar": "الضيوف والموعد"
+      },
+      {
+        "key": "guests",
+        "en": "Guests",
+        "ar": "عدد الضيوف"
+      },
+      {
+        "key": "fewer",
+        "en": "Fewer guests",
+        "ar": "ضيوف أقل"
+      },
+      {
+        "key": "more_guests",
+        "en": "More guests",
+        "ar": "ضيوف أكثر"
+      },
+      {
+        "key": "event_date",
+        "en": "Event date",
+        "ar": "تاريخ المناسبة"
+      },
+      {
+        "key": "serving_time",
+        "en": "Serving time",
+        "ar": "وقت التقديم"
+      },
+      {
+        "key": "day_left",
+        "en": "Available: {n} more events that day",
+        "ar": "متاح: {n} مناسبات أخرى في هذا اليوم"
+      },
+      {
+        "key": "step_extras",
+        "en": "Extras",
+        "ar": "إضافات"
+      },
+      {
+        "key": "step_where",
+        "en": "Where and who",
+        "ar": "المكان والتفاصيل"
+      },
+      {
+        "key": "area",
+        "en": "Area",
+        "ar": "المنطقة"
+      },
+      {
+        "key": "choose_area",
+        "en": "Choose an area",
+        "ar": "اختر المنطقة"
+      },
+      {
+        "key": "address",
+        "en": "Venue address",
+        "ar": "عنوان المكان"
+      },
+      {
+        "key": "occasion",
+        "en": "Occasion",
+        "ar": "المناسبة"
+      },
+      {
+        "key": "occasion_ph",
+        "en": "e.g. Engagement dinner",
+        "ar": "مثلاً عشاء خطوبة"
+      },
+      {
+        "key": "company",
+        "en": "Company (optional)",
+        "ar": "الشركة (اختياري)"
+      },
+      {
+        "key": "name",
+        "en": "Your name",
+        "ar": "الاسم"
+      },
+      {
+        "key": "phone",
+        "en": "Mobile number",
+        "ar": "رقم الجوال"
+      },
+      {
+        "key": "notes",
+        "en": "Notes for the kitchen",
+        "ar": "ملاحظات للمطبخ"
+      },
+      {
+        "key": "notes_ph",
+        "en": "Allergies, set-up time, parking…",
+        "ar": "حساسية، وقت التجهيز، الموقف…"
+      },
+      {
+        "key": "summary",
+        "en": "Your event",
+        "ar": "مناسبتك"
+      },
+      {
+        "key": "per_guest",
+        "en": "Per guest",
+        "ar": "للضيف"
+      },
+      {
+        "key": "food",
+        "en": "Food",
+        "ar": "الطعام"
+      },
+      {
+        "key": "extras_word",
+        "en": "Extras",
+        "ar": "الإضافات"
+      },
+      {
+        "key": "delivery",
+        "en": "Delivery and set-up",
+        "ar": "التوصيل والتجهيز"
+      },
+      {
+        "key": "free",
+        "en": "Free",
+        "ar": "مجاني"
+      },
+      {
+        "key": "total",
+        "en": "Total",
+        "ar": "الإجمالي"
+      },
+      {
+        "key": "vat_included",
+        "en": "VAT included",
+        "ar": "شامل ضريبة القيمة المضافة"
+      },
+      {
+        "key": "deposit_now",
+        "en": "Deposit to hold the date",
+        "ar": "العربون لتثبيت الموعد"
+      },
+      {
+        "key": "tasting_credit",
+        "en": "Tasting credit",
+        "ar": "رصيد التذوق"
+      },
+      {
+        "key": "deposit_note",
+        "en": "{pct}% now by card. The rest is due {days} days before the event.",
+        "ar": "{pct}% الآن بالبطاقة، والباقي قبل المناسبة بـ{days} أيام."
+      },
+      {
+        "key": "get_quote",
+        "en": "Get my quote",
+        "ar": "احصل على عرض السعر"
+      },
+      {
+        "key": "sign_in_quote",
+        "en": "Sign in to get your quote",
+        "ar": "سجل الدخول للحصول على عرض السعر"
+      },
+      {
+        "key": "card_off",
+        "en": "Online booking is paused. Message us on WhatsApp.",
+        "ar": "الحجز أونلاين متوقف مؤقتاً. راسلنا على واتساب."
+      },
+      {
+        "key": "quote_word",
+        "en": "Quote",
+        "ar": "عرض سعر"
+      },
+      {
+        "key": "tax_invoice",
+        "en": "Tax invoice",
+        "ar": "فاتورة ضريبية"
+      },
+      {
+        "key": "trn",
+        "en": "TRN",
+        "ar": "الرقم الضريبي"
+      },
+      {
+        "key": "event_details",
+        "en": "The event",
+        "ar": "المناسبة"
+      },
+      {
+        "key": "the_menu",
+        "en": "The menu",
+        "ar": "القائمة"
+      },
+      {
+        "key": "when",
+        "en": "When",
+        "ar": "الموعد"
+      },
+      {
+        "key": "where",
+        "en": "Where",
+        "ar": "المكان"
+      },
+      {
+        "key": "for_whom",
+        "en": "Booked by",
+        "ar": "باسم"
+      },
+      {
+        "key": "n_guests",
+        "en": "{n} guests",
+        "ar": "{n} ضيف"
+      },
+      {
+        "key": "payments",
+        "en": "Payments",
+        "ar": "الدفعات"
+      },
+      {
+        "key": "deposit",
+        "en": "Deposit",
+        "ar": "العربون"
+      },
+      {
+        "key": "balance",
+        "en": "Balance",
+        "ar": "المتبقي"
+      },
+      {
+        "key": "paid",
+        "en": "Paid",
+        "ar": "مدفوع"
+      },
+      {
+        "key": "due_by",
+        "en": "due by {date}",
+        "ar": "يستحق قبل {date}"
+      },
+      {
+        "key": "to_pay",
+        "en": "To pay",
+        "ar": "للدفع"
+      },
+      {
+        "key": "pay_deposit",
+        "en": "Pay deposit {amount}",
+        "ar": "ادفع العربون {amount}"
+      },
+      {
+        "key": "pay_balance",
+        "en": "Pay balance {amount}",
+        "ar": "ادفع المتبقي {amount}"
+      },
+      {
+        "key": "print",
+        "en": "Print or save PDF",
+        "ar": "اطبع أو احفظ PDF"
+      },
+      {
+        "key": "order_again",
+        "en": "Order this again",
+        "ar": "اطلبها مرة أخرى"
+      },
+      {
+        "key": "cancel_event",
+        "en": "Cancel event",
+        "ar": "إلغاء المناسبة"
+      },
+      {
+        "key": "cancel_rule",
+        "en": "Free cancellation up to {n} days before; what you paid is refunded.",
+        "ar": "إلغاء مجاني حتى {n} أيام قبل المناسبة، ويُسترد ما دفعته."
+      },
+      {
+        "key": "new_quote",
+        "en": "Your quote is ready. Pay the deposit within 24 hours to hold the date.",
+        "ar": "عرض السعر جاهز. ادفع العربون خلال 24 ساعة لتثبيت الموعد."
+      },
+      {
+        "key": "paid_now",
+        "en": "Thank you. Your payment is in, and a confirmation is on its way by email.",
+        "ar": "شكراً لك. وصلت دفعتك، وستصلك رسالة تأكيد بالبريد."
+      },
+      {
+        "key": "all_events",
+        "en": "All my events",
+        "ar": "كل مناسباتي"
+      },
+      {
+        "key": "no_events",
+        "en": "No events yet. Pick a menu to start.",
+        "ar": "لا مناسبات بعد. اختر قائمة للبدء."
+      },
+      {
+        "key": "past_events",
+        "en": "Past events",
+        "ar": "مناسبات سابقة"
+      },
+      {
+        "key": "upcoming_events",
+        "en": "Coming up",
+        "ar": "القادمة"
+      },
+      {
+        "key": "st_pending",
+        "en": "Waiting for deposit",
+        "ar": "بانتظار العربون"
+      },
+      {
+        "key": "st_confirmed",
+        "en": "Confirmed",
+        "ar": "مؤكدة"
+      },
+      {
+        "key": "st_paid",
+        "en": "Paid in full",
+        "ar": "مدفوعة بالكامل"
+      },
+      {
+        "key": "st_completed",
+        "en": "Served",
+        "ar": "تم التقديم"
+      },
+      {
+        "key": "st_cancelled",
+        "en": "Cancelled",
+        "ar": "ملغاة"
+      },
+      {
+        "key": "st_expired",
+        "en": "Expired",
+        "ar": "منتهية"
+      },
+      {
+        "key": "st_failed",
+        "en": "Not booked",
+        "ar": "لم تُحجز"
+      },
+      {
+        "key": "st_booked",
+        "en": "Booked",
+        "ar": "محجوزة"
+      },
+      {
+        "key": "st_done",
+        "en": "Done",
+        "ar": "تمت"
+      },
+      {
+        "key": "tasting_page_text",
+        "en": "An hour at our kitchen for two: taste up to eight dishes, talk through the menu, and leave with a plan. The fee comes off the deposit of your event.",
+        "ar": "ساعة في مطبخنا لشخصين: تذوق حتى ثمانية أطباق، وناقش القائمة، واخرج بخطة واضحة. يُخصم الرسم من عربون مناسبتك."
+      },
+      {
+        "key": "choose_time",
+        "en": "Choose a time",
+        "ar": "اختر الوقت"
+      },
+      {
+        "key": "full",
+        "en": "Full",
+        "ar": "محجوز"
+      },
+      {
+        "key": "n_left",
+        "en": "{n} left",
+        "ar": "متبقي {n}"
+      },
+      {
+        "key": "book_pay",
+        "en": "Book and pay {price}",
+        "ar": "احجز وادفع {price}"
+      },
+      {
+        "key": "sign_in_book",
+        "en": "Sign in to book",
+        "ar": "سجل الدخول للحجز"
+      },
+      {
+        "key": "my_tastings",
+        "en": "My tastings",
+        "ar": "جلسات التذوق"
+      },
+      {
+        "key": "credit_ready",
+        "en": "Credit ready for your next event",
+        "ar": "الرصيد جاهز لمناسبتك القادمة"
+      },
+      {
+        "key": "cancel",
+        "en": "Cancel",
+        "ar": "إلغاء"
+      },
+      {
+        "key": "pay",
+        "en": "Pay",
+        "ar": "ادفع"
+      },
+      {
+        "key": "tasting_booked",
+        "en": "Your tasting is booked. See you at the kitchen.",
+        "ar": "تم حجز جلسة التذوق. نراك في المطبخ."
+      },
+      {
+        "key": "tasting_off",
+        "en": "Tastings are not offered right now.",
+        "ar": "جلسات التذوق غير متاحة حالياً."
+      },
+      {
+        "key": "at_kitchen",
+        "en": "At our kitchen",
+        "ar": "في مطبخنا"
+      },
+      {
+        "key": "kitchen_none",
+        "en": "No confirmed events in the next two weeks.",
+        "ar": "لا مناسبات مؤكدة في الأسبوعين القادمين."
+      },
+      {
+        "key": "today",
+        "en": "Today",
+        "ar": "اليوم"
+      },
+      {
+        "key": "mark_served",
+        "en": "Mark served",
+        "ar": "تم التقديم"
+      },
+      {
+        "key": "balance_open",
+        "en": "Balance open",
+        "ar": "المتبقي غير مدفوع"
+      },
+      {
+        "key": "staff_only",
+        "en": "This page is for the kitchen team.",
+        "ar": "هذه الصفحة لفريق المطبخ."
+      },
+      {
+        "key": "staff_sign_in",
+        "en": "Sign in with a staff account to see the kitchen list.",
+        "ar": "سجل الدخول بحساب موظف لرؤية قائمة المطبخ."
+      },
+      {
+        "key": "oops",
+        "en": "oh dear",
+        "ar": "عذراً"
+      },
+      {
+        "key": "not_found_title",
+        "en": "Not on the menu",
+        "ar": "غير موجود في القائمة"
+      },
+      {
+        "key": "not_found_text",
+        "en": "We could not find that page.",
+        "ar": "لم نجد هذه الصفحة."
+      },
+      {
+        "key": "back_home",
+        "en": "Back home",
+        "ar": "العودة للرئيسية"
+      },
+      {
+        "key": "error_generic",
+        "en": "Something went wrong. Please try again.",
+        "ar": "حدث خطأ. حاول مرة أخرى."
+      },
+      {
+        "key": "error_package",
+        "en": "That menu is not available.",
+        "ar": "هذه القائمة غير متاحة."
+      },
+      {
+        "key": "error_guests",
+        "en": "Please check the number of guests for this menu.",
+        "ar": "تحقق من عدد الضيوف لهذه القائمة."
+      },
+      {
+        "key": "error_dishes",
+        "en": "Please choose the right number of dishes in each course.",
+        "ar": "اختر العدد المطلوب من الأطباق في كل قسم."
+      },
+      {
+        "key": "error_extras",
+        "en": "One of the extras is no longer available.",
+        "ar": "إحدى الإضافات لم تعد متاحة."
+      },
+      {
+        "key": "error_zone",
+        "en": "Please choose an area.",
+        "ar": "اختر المنطقة."
+      },
+      {
+        "key": "error_date",
+        "en": "Please choose a date in the coming months.",
+        "ar": "اختر تاريخاً خلال الأشهر القادمة."
+      },
+      {
+        "key": "error_notice",
+        "en": "We need a few more days to prepare. Please choose a later date.",
+        "ar": "نحتاج أياماً أكثر للتحضير. اختر تاريخاً لاحقاً."
+      },
+      {
+        "key": "error_full",
+        "en": "That day is fully booked. Please choose another date.",
+        "ar": "هذا اليوم محجوز بالكامل. اختر تاريخاً آخر."
+      },
+      {
+        "key": "error_time",
+        "en": "Please choose a serving time.",
+        "ar": "اختر وقت التقديم."
+      },
+      {
+        "key": "error_fields",
+        "en": "Please fill in your name, mobile and the address.",
+        "ar": "أدخل الاسم والجوال والعنوان."
+      },
+      {
+        "key": "error_payment",
+        "en": "Card payment is not available right now.",
+        "ar": "الدفع بالبطاقة غير متاح الآن."
+      },
+      {
+        "key": "error_slot",
+        "en": "That time was just taken. Please choose another.",
+        "ar": "تم حجز هذا الوقت للتو. اختر وقتاً آخر."
+      },
+      {
+        "key": "mail_confirmed_subject",
+        "en": "Your event is confirmed: {code}",
+        "ar": "تم تأكيد مناسبتك: {code}"
+      },
+      {
+        "key": "mail_confirmed_body",
+        "en": "Hello {name},\n\nYour deposit is in and {date} is yours: {guests} guests.\nTotal {total}, balance {balance} due by {due}.\n\nSee your event: {link}\n\n{business}",
+        "ar": "مرحباً {name}،\n\nوصل العربون وأصبح موعد {date} محجوزاً لك: {guests} ضيف.\nالإجمالي {total}، والمتبقي {balance} يستحق قبل {due}.\n\nتفاصيل مناسبتك: {link}\n\n{business}"
+      },
+      {
+        "key": "mail_paid_subject",
+        "en": "Paid in full: {code}",
+        "ar": "تم الدفع بالكامل: {code}"
+      },
+      {
+        "key": "mail_paid_body",
+        "en": "Hello {name},\n\nThank you, your event on {date} is paid in full. See you there!\n\n{link}\n\n{business}",
+        "ar": "مرحباً {name}،\n\nشكراً لك، مناسبتك في {date} مدفوعة بالكامل. نراك هناك!\n\n{link}\n\n{business}"
+      },
+      {
+        "key": "mail_balance_subject",
+        "en": "Balance due for {code}",
+        "ar": "المبلغ المتبقي لـ {code}"
+      },
+      {
+        "key": "mail_balance_body",
+        "en": "Hello {name},\n\nYour event on {date} is coming up. The balance of {balance} is due today.\nPay it here: {link}\n\n{business}",
+        "ar": "مرحباً {name}،\n\nمناسبتك في {date} تقترب. المبلغ المتبقي {balance} مستحق اليوم.\nادفعه هنا: {link}\n\n{business}"
+      },
+      {
+        "key": "mail_tasting_subject",
+        "en": "Your tasting at {business}",
+        "ar": "جلسة التذوق في {business}"
+      },
+      {
+        "key": "mail_tasting_body",
+        "en": "Hello {name},\n\nYour tasting for two is booked for {date}.\nWhere: {address}\n\nSee you soon!",
+        "ar": "مرحباً {name}،\n\nتم حجز جلسة التذوق لشخصين في {date}.\nالمكان: {address}\n\nنراك قريباً!"
+      }
+    ]
+  },
+  "templates": {
+    "bottom": "</main>\n<footer class=\"ft\"><svg class=\"ft-wave\" viewBox=\"0 0 1440 110\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,60 C180,10 360,100 620,58 C860,20 1080,96 1440,40 L1440,110 L0,110Z\"/></svg>\n<div class=\"wrap ft-in\">\n<div><p class=\"ft-script\">{{.t.ft_script}}</p><p class=\"ft-big\">{{.t.ft_big}}</p></div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.ordering}}</p><p>{{.noticeText}}</p>{{with .address}}<p>{{.}}</p>{{end}}</div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.contact}}</p>{{if .wa}}<p><a href=\"https://wa.me/{{.wa}}\" rel=\"noopener\">{{.t.chat_whatsapp}}</a></p>{{end}}<p><a href=\"/tasting{{.qs}}\">{{.t.book_tasting}}</a></p>{{if .user}}<p><a href=\"/quotes{{.qs}}\">{{.t.my_events}}</a></p>{{else}}<p><a href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a></p>{{end}}</div>\n</div><p class=\"wrap ft-base\">© {{.bizName}}</p></footer>\n{{template \"page_js\" .}}</body></html>",
+    "css": "<style>\n:root{--ink:#3a2f25;--ink-2:#6b5d4f;--olive:#4b4722;--olive-d:#36331a;--bg2:#efe3d2;--card:#fffaf3;--blob-a:#eec3a3;--sage:#cdd3ad;--saffron:#f1d596;--line:rgba(58,47,37,.14);\n--display:\"Fraunces\",Georgia,serif;--script:\"Yellowtail\",cursive;--sans:\"DM Sans\",system-ui,sans-serif;--ease:cubic-bezier(.22,.8,.24,1)}\nhtml[lang=ar]{--display:\"Reem Kufi\",\"Tajawal\",sans-serif;--script:\"Aref Ruqaa\",serif;--sans:\"Tajawal\",system-ui,sans-serif}\n*{box-sizing:border-box}html{background:var(--bg);overflow-x:clip;scroll-behavior:smooth}\nbody{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}\nimg{max-width:100%;height:auto;display:block}a{color:inherit}svg{width:1em;height:1em;flex:none}\n.wrap{width:min(1180px,100% - 40px);margin-inline:auto}.narrow{width:min(860px,100% - 40px)}.center{text-align:center}.page-pad{padding:50px 0 110px}\n.skip{position:absolute;top:-99px;inset-inline-start:12px;background:var(--olive);color:#fff;padding:8px 14px;border-radius:99px;z-index:99}.skip:focus{top:12px}\n.kicker{font:700 12px/1.2 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}html[lang=ar] .kicker{letter-spacing:0;font-size:14px}\n.script{font:400 clamp(26px,3vw,38px)/1.25 var(--script);color:var(--accent);margin:0 0 6px}\n.display,.h1{font:400 clamp(46px,6.4vw,94px)/1.04 var(--display);color:var(--olive);letter-spacing:-.02em;margin:0 0 22px;font-variation-settings:\"SOFT\" 100}\n.h1{font-size:clamp(40px,5vw,72px)}.h2{font:400 clamp(34px,4vw,58px)/1.1 var(--display);color:var(--olive);letter-spacing:-.015em;margin:0 0 18px}\n.h3{font:400 clamp(24px,2.4vw,34px)/1.15 var(--display);color:var(--olive);margin:0 0 10px}\nhtml[lang=ar] .display,html[lang=ar] .h1,html[lang=ar] .h2,html[lang=ar] .h3{letter-spacing:0;line-height:1.3}\n.lede{font-size:18px;color:var(--ink-2);max-width:56ch;margin:0 0 26px}.muted{color:var(--ink-2)}.small{font-size:14px}\n.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--olive);color:#fbf5ea;border:2px solid var(--olive);border-radius:999px;padding:15px 28px;font:700 15px/1 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .3s var(--ease),background .3s,color .3s,box-shadow .3s}\n.btn svg{transition:transform .3s var(--ease)}.btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px -12px rgba(54,51,26,.6)}.btn:hover svg{transform:translateX(4px)}html[dir=rtl] .btn svg{transform:scaleX(-1)}html[dir=rtl] .btn:hover svg{transform:scaleX(-1) translateX(4px)}\n.btn.ghost{background:transparent;color:var(--olive)}.btn.ghost:hover{background:var(--olive);color:#fbf5ea}.btn.light{background:#fbf5ea;color:var(--olive);border-color:#fbf5ea}\n.btn.link{background:none;border:0;color:var(--accent);text-decoration:underline;padding:10px}.btn.link:hover{box-shadow:none}.btn.sm{padding:10px 18px;font-size:13px}.btn.wide{width:100%}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}\n.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}\n/* Header */\n.hd{position:sticky;top:0;z-index:50;transition:background .35s,box-shadow .35s,padding .35s;padding:18px 0}\n.hd.scrolled{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line);padding:12px 0}\n.hd-in{display:flex;align-items:center;gap:24px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--olive)}\n.brand img{width:48px;height:48px;border-radius:50%;object-fit:cover}.brand-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:46% 54% 52% 48%;background:var(--accent);color:#fbf5ea;font-size:26px}\n.brand-name{font:600 22px/1 var(--display);letter-spacing:-.01em}\n.nav{display:flex;gap:26px;margin-inline-start:auto}.nav a{text-decoration:none;font-weight:500;font-size:15px;position:relative}\n.nav a:after{content:\"\";position:absolute;inset:auto 0 -4px;height:2px;background:var(--accent);border-radius:2px;transform:scaleX(0);transition:transform .3s var(--ease)}.nav a:hover:after{transform:none}\n.hd-end{display:flex;align-items:center;gap:14px}.hd-link{font-weight:600;font-size:15px;text-decoration:none}\n.lang{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);text-decoration:none;font-weight:700;font-size:14px}\n@media (max-width:820px){.nav{display:none}.hd-end{margin-inline-start:auto}}\n@media (max-width:420px){.brand-name{font-size:19px}}\n/* Hero */\n.hero{position:relative;padding:50px 0 170px;overflow:hidden}\n.hero-in{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}\n.display .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}.display .w>span{display:inline-block;animation:up 1s var(--ease) both;animation-delay:calc(.15s + var(--i) * .09s)}\n@keyframes up{from{transform:translateY(105%)}}.rise{animation:rise 1s var(--ease) both;animation-delay:var(--d,0s)}@keyframes rise{from{opacity:0;transform:translateY(26px)}}\n.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:26px}.from{display:flex;align-items:center;gap:10px;color:var(--olive);font-weight:500;margin:0}.from svg{color:var(--accent);font-size:20px}\n.hero-art{position:relative;aspect-ratio:1;max-width:620px;justify-self:end;width:100%}\n.blob{position:absolute;border-radius:58% 42% 47% 53%/48% 56% 44% 52%;animation:morph 16s ease-in-out infinite alternate}\n@keyframes morph{0%{border-radius:58% 42% 47% 53%/48% 56% 44% 52%}50%{border-radius:42% 58% 60% 40%/56% 40% 60% 44%}100%{border-radius:50% 50% 38% 62%/40% 62% 38% 60%}}\n.blob-a{inset:2% -4% 0 18%;background:var(--blob-a)}.blob-b{width:34%;aspect-ratio:1;inset:auto auto -4% -2%;background:var(--sage);animation-duration:12s;animation-delay:-4s}\n.plate{position:absolute;margin:0;inset:9% auto auto 0;width:84%;filter:drop-shadow(0 34px 40px rgba(90,50,20,.32))}\n.plate img{width:100%;animation:spin 90s linear infinite,pop 1.4s var(--ease) .2s both}@keyframes spin{to{rotate:360deg}}@keyframes pop{from{opacity:0;scale:.82}}\n.leaf{position:absolute;color:var(--olive);font-size:44px;animation:float 7s ease-in-out infinite}.l1{top:2%;inset-inline-start:4%;rotate:-30deg}.l2{bottom:10%;inset-inline-end:-2%;font-size:56px;rotate:120deg;animation-delay:-2s}.l3{top:44%;inset-inline-start:-8%;font-size:70px;color:var(--accent);rotate:-12deg;animation-delay:-4s}\n@keyframes float{50%{translate:0 -14px}}\n.pep{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--olive-d);opacity:.7;animation:float 6s ease-in-out infinite}.p1{top:8%;inset-inline-end:12%}.p2{top:70%;inset-inline-start:8%;width:6px;height:6px;animation-delay:-1s}.p3{bottom:-2%;inset-inline-end:34%;animation-delay:-3s}.p4{top:30%;inset-inline-end:-4%;width:6px;height:6px;background:var(--accent)}\n.wave{position:absolute;inset:auto 0 -1px;width:100%;height:120px;fill:var(--bg2);display:block}\n@media (max-width:900px){.hero{padding:30px 0 130px}.hero-in{grid-template-columns:1fr}.hero-art{max-width:440px;justify-self:center;order:-1;margin-bottom:10px}.cta .btn{flex:1}}\n/* How */\n.how{position:relative;background:var(--bg2);padding:70px 0 110px;overflow-x:clip}\n.how .wrap{position:relative}.how-plate{position:absolute;inset-inline-end:-2%;top:-160px;width:min(300px,30vw);filter:drop-shadow(0 26px 30px rgba(90,50,20,.3));animation:spin 70s linear infinite reverse}\n.steps{list-style:none;margin:46px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;position:relative;z-index:1}\n.steps li{background:var(--card);padding:30px 28px 26px;border-radius:44px 22px 44px 22px;box-shadow:0 18px 40px -30px rgba(58,47,37,.5)}\n.steps li:nth-child(2){translate:0 34px;border-radius:22px 44px 22px 44px}.steps h3{font:400 26px/1.2 var(--display);color:var(--olive);margin:6px 0 8px}.steps p{margin:0;color:var(--ink-2)}\n.step-n{display:block;font:400 58px/1 var(--script);color:var(--accent)}\n.steps-line{position:absolute;inset:auto 0 30px;width:100%;height:60px;fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 10;opacity:.5;z-index:0}\n@media (max-width:820px){.steps{grid-template-columns:1fr}.steps li:nth-child(2){translate:none}.steps-line{display:none}.how-plate{top:-150px;width:130px}.how{padding-top:60px}}\n/* Menus */\n.menus{padding:110px 0 60px;overflow-x:clip}.sec-head{margin-bottom:40px}.sec-head.center{text-align:center}\n.pkg{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin:0 0 70px}\n.pkg-r .pkg-art{order:2}.pkg-art{position:relative;aspect-ratio:1;max-width:500px;width:100%;justify-self:center;isolation:isolate}\n.pkg-blob{position:absolute;inset:0 -4% 10% 16%;background:var(--blob-a);border-radius:47% 53% 61% 39%/45% 38% 62% 55%;animation:morph 18s ease-in-out infinite alternate}\n.tone-b .pkg-blob{background:var(--sage)}.tone-c .pkg-blob{background:var(--saffron)}\n.pkg-r .pkg-blob{inset:0 16% 10% -4%}.pkg-plate{position:relative;width:80%;margin:14% 0 0 0;filter:drop-shadow(0 30px 34px rgba(90,50,20,.3));rotate:var(--rot,0deg);transition:rotate .2s linear}\n.pkg-n{position:absolute;top:-4%;inset-inline-start:-4%;font:600 120px/1 var(--display);color:transparent;-webkit-text-stroke:1.5px var(--accent);opacity:.55;z-index:-1}.pkg-n:before{content:attr(data-w)}\n.pkg-r .pkg-n{inset-inline-start:auto;inset-inline-end:-4%}.pkg-r .pkg-plate{margin-inline-start:20%}html[dir=rtl] .pkg-plate{margin-inline-start:20%}html[dir=rtl] .pkg-r .pkg-plate{margin-inline-start:0}\n.pkg-copy{max-width:480px}.pkg-price{font-size:36px;margin-bottom:14px}.pkg-note{color:var(--ink-2);margin:0 0 10px}.pkg-courses{font-weight:700;color:var(--olive);margin:0 0 14px}\n.badge{display:inline-block;background:var(--accent);color:#fff;font:700 12px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:8px 14px;border-radius:99px 99px 99px 0;margin:0 0 16px}\n.ticks{list-style:none;padding:0;margin:0 0 26px}.ticks li{display:flex;align-items:center;gap:10px;padding:5px 0}.ticks svg{color:var(--olive);font-size:22px}\n.pkg[data-reveal]{opacity:0;transform:translateY(50px);transition:opacity 1s var(--ease),transform 1s var(--ease)}.pkg.in{opacity:1;transform:none}\n@media (max-width:820px){.pkg{grid-template-columns:1fr;gap:20px}.pkg-r .pkg-art{order:0}.pkg-art{max-width:340px}.pkg-n{font-size:84px}}\n/* Occasions */\n.occ{overflow:hidden;padding:24px 0;border-block:1px solid var(--line);margin:30px 0 0}\n.occ-track{display:flex;align-items:center;gap:34px;width:max-content;animation:marquee 40s linear infinite}html[dir=rtl] .occ-track{animation-direction:reverse}\n.occ span{font:italic 400 clamp(30px,3.6vw,52px)/1.3 var(--display);color:var(--olive);white-space:nowrap}.occ svg{color:var(--accent);font-size:30px}\n@keyframes marquee{to{transform:translateX(-50%)}}\n/* Story */\n.story{padding:110px 0;overflow-x:clip}.story-in{display:grid;grid-template-columns:.9fr 1.1fr;gap:70px;align-items:center}\n.story-art{position:relative}.arch{position:relative;z-index:1;margin:0;border-radius:999px 999px 30px 30px;overflow:hidden;aspect-ratio:3/4;box-shadow:0 30px 60px -36px rgba(58,47,37,.7)}\n.arch img{width:100%;height:115%;object-fit:cover}.blob-c{inset:auto -10% -8% auto;width:70%;aspect-ratio:1;background:var(--sage);z-index:0}\n.stats{display:flex;flex-wrap:wrap;gap:20px 46px;margin:30px 0 0}.stats div{display:flex;flex-direction:column-reverse}\n.stats dd{margin:0;font:400 54px/1.1 var(--display);color:var(--accent)}.stats dt{color:var(--ink-2);font-size:14px}\n@media (max-width:820px){.story-in{grid-template-columns:1fr;gap:40px}.story-art{max-width:380px}}\n/* Tasting band */\n.taste{position:relative;background:var(--accent);color:#fbf5ea;padding:150px 0 150px;margin-top:40px}\n.taste .wave{fill:var(--bg)}.wave-top{inset:-1px 0 auto;height:100px}.wave-bottom{height:100px}\n.taste-in{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}.taste .kicker{color:#fbe0cf}.taste .h2{color:#fff}.taste .lede{color:#fbe7da}\n.taste-art{position:relative}.plate-dessert{width:min(440px,100%);margin:-170px auto -150px;position:relative;z-index:2;filter:drop-shadow(0 34px 40px rgba(60,20,5,.45));rotate:var(--rot,0deg)}\n@media (max-width:820px){.taste-in{grid-template-columns:1fr}.plate-dessert{margin:0 auto -90px;width:280px}}\n/* Reviews */\n.reviews{padding:110px 0 140px}.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}\n.quote{margin:0;background:var(--card);padding:34px 30px;border-radius:60px 24px 60px 24px;box-shadow:0 22px 50px -36px rgba(58,47,37,.6)}\n.quote.q1{translate:0 40px;border-radius:24px 60px 24px 60px;background:#f9ece0}.quote blockquote{margin:14px 0 18px;font:400 20px/1.5 var(--display);color:var(--ink)}\n.quote figcaption{display:flex;flex-direction:column}.quote small{color:var(--ink-2)}.stars{display:flex;gap:3px;color:var(--accent)}\n@media (max-width:820px){.quotes{grid-template-columns:1fr}.quote.q1{translate:none}}\n[data-reveal]{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--i,0) * .12s)}[data-reveal].in{opacity:1;transform:none}\n.steps li[data-reveal].in:nth-child(2){transform:none}\n/* Footer */\n.ft{position:relative;background:var(--olive-d);color:#efe6d4;padding:70px 0 34px;margin-top:110px}\n.ft-wave{position:absolute;inset:-108px 0 auto;width:100%;height:110px;fill:var(--olive-d)}\n.ft-in{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:40px}.ft-script{font:400 34px/1.2 var(--script);color:var(--blob-a);margin:0}.ft-big{font:400 clamp(28px,3vw,42px)/1.2 var(--display);margin:6px 0 0;max-width:16ch}\n.ft-h{font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--blob-a);margin:8px 0 12px}.ft-col p{margin:0 0 6px}.ft-base{margin:44px auto 0;font-size:13px;opacity:.7}\n@media (max-width:820px){.ft-in{grid-template-columns:1fr}}\n/* Builder and inner pages */\n.build-hero{position:relative;padding:40px 0 120px;overflow:hidden}.build-hero .wave{fill:var(--bg2)}\n.build-hero-in{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}.build-art{position:relative;aspect-ratio:1;max-width:420px;width:100%;justify-self:center}\n.build-art .pkg-plate{width:82%}.back{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;color:var(--ink-2);margin-bottom:22px}.back svg{transform:scaleX(-1)}html[dir=rtl] .back svg{transform:none}\n@media (max-width:820px){.build-hero-in{grid-template-columns:1fr}.build-art{max-width:280px;order:-1}}\n.band{background:var(--bg2);padding:10px 0 90px}\n.build{padding-top:10px}.build-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:30px;align-items:start}\n.build-steps{display:flex;flex-direction:column;gap:22px;min-width:0}\n.card{background:var(--card);border-radius:30px;padding:26px;box-shadow:0 18px 40px -34px rgba(58,47,37,.55)}\nfieldset{border:0;margin:0;padding:0;min-width:0}fieldset.card{padding:26px}\nlegend{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font:400 26px/1.2 var(--display);color:var(--olive);margin-bottom:18px;padding:0;float:left;width:100%}legend+*{clear:both}\n.sn{display:grid;place-items:center;width:38px;height:38px;border-radius:48% 52% 45% 55%;background:var(--accent);color:#fff;font:700 16px/1 var(--sans);flex:none}\n.pick-count{font:600 14px/1 var(--sans);color:var(--ink-2);margin-inline-start:auto;background:var(--bg2);padding:7px 12px;border-radius:99px}.course.done .pick-count{background:var(--olive);color:#fff}\n.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;min-width:0}.field label{font-weight:600;font-size:14px}\ninput,select,textarea{font:inherit;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;width:100%;min-width:0}textarea{resize:vertical}\n.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}\n@media (max-width:640px){.row2,.row3{grid-template-columns:1fr;gap:0}}\n.stepper{display:flex;align-items:center;gap:6px}.stepper input{text-align:center;font-weight:700;font-size:18px}.st-btn{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--olive)}\n.dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}\n.dish{position:relative;display:block;cursor:pointer}.dish input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}\n.dish-in{display:flex;flex-direction:column;gap:4px;height:100%;padding:16px 16px 14px;padding-inline-end:46px;border:1.5px solid var(--line);border-radius:22px 22px 22px 6px;background:#fff;transition:border-color .25s,background .25s,transform .25s var(--ease)}\n.dish:hover .dish-in{transform:translateY(-2px)}.dish b{font-weight:700;color:var(--olive)}.dish small{color:var(--ink-2);font-size:13.5px;line-height:1.45}\n.dish-check{position:absolute;top:14px;inset-inline-end:14px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);color:#fff;font-size:15px;transition:background .25s,border-color .25s,scale .3s var(--ease)}\n.dish input:checked+.dish-in{border-color:var(--accent);background:#fdf1e8}.dish input:checked+.dish-in .dish-check{background:var(--accent);border-color:var(--accent);scale:1.12}\n.dish input:disabled+.dish-in{opacity:.45;cursor:not-allowed}.dish input:focus-visible+.dish-in{outline:3px solid var(--accent);outline-offset:2px}\n.dish-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tag{font-style:normal;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--bg2);color:var(--ink-2)}\n.tag-veg{background:#e3ead0;color:#4c5a24}.tag-spicy{background:#f8dcd0;color:#9a3b1e}.tag-signature{background:#f6e5b8;color:#7a5a10}.tag-extra{background:#f3e0d3;color:var(--accent)}\n.course.shake{animation:shake .45s}@keyframes shake{25%{translate:-8px 0}75%{translate:8px 0}}\n.summary{position:sticky;top:90px}.summary-in{background:var(--olive-d);color:#f3ead9;border-radius:36px 36px 36px 12px;padding:28px}\n.summary .h3{color:#fff}.sum{margin:0 0 14px}.sum div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.16)}\n.sum dt small{display:block;font-size:12px;opacity:.7}.sum dd{margin:0;font-weight:700;white-space:nowrap}.sum-total dd{font:400 28px/1 var(--display);color:#fff}.sum-dep{border:0!important}.sum-dep dd{color:var(--blob-a);font-size:20px}\n.summary .muted{color:#d9cdb6}.summary .btn{background:var(--accent);border-color:var(--accent);margin-top:8px}\n@media (max-width:980px){.build-grid{grid-template-columns:1fr}.summary{position:static}}\n.alert,.note{padding:14px 18px;border-radius:18px;margin:0 0 20px;background:#f8dcd0;color:#7d2f14;font-weight:500}.note{background:var(--saffron);color:#5c4210}.note.ok{background:#e3ead0;color:#3f4d1c}.alert-t{color:#9a3b1e;font-weight:600}\n/* Quote paper */\n.paper{background:#fff;border-radius:34px;padding:40px;box-shadow:0 30px 70px -40px rgba(58,47,37,.6);position:relative}\n.paper-hd{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:24px}\n.paper-biz{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:14px;text-align:end}html[dir=rtl] .paper-biz{align-items:flex-start}\n.paper-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 30px;margin-bottom:26px}.paper-grid p{margin:0}\n.label{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 6px!important}html[lang=ar] .label{letter-spacing:0}\n.menu-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:18px}.plain{list-style:none;padding:0;margin:0}.plain li{padding:3px 0}\n.lines{width:100%;border-collapse:collapse;margin:10px 0 26px}.lines td{padding:12px 0;border-bottom:1px solid var(--line)}.lines td:last-child{text-align:end;white-space:nowrap;font-weight:600}\n.lines .tot td{border:0;font:400 24px/1.3 var(--display);color:var(--olive)}.lines .tot small{font:400 13px var(--sans)}\n.pays{list-style:none;padding:0;margin:0}.pays li{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line)}.pays li span:first-child{flex:1}\n.chip{display:inline-block;font-size:12px;font-weight:700;padding:5px 11px;border-radius:99px;background:var(--bg2);color:var(--ink-2);white-space:nowrap}\n.st-confirmed,.st-booked{background:#e3ead0;color:#3f4d1c}.st-paid,.st-completed,.st-done{background:var(--olive);color:#fff}.st-pending{background:var(--saffron);color:#5c4210}.st-cancelled,.st-expired,.st-failed{background:#f1dcd5;color:#8b3a22}\n.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:28px 0 14px}.actions form{margin:0}\n@media (max-width:640px){.paper{padding:26px 20px}.paper-grid{grid-template-columns:1fr}}\n.evs{list-style:none;padding:0;margin:0 0 34px;display:flex;flex-direction:column;gap:12px}.evs.dim{opacity:.75}\n.ev{display:flex;align-items:center;gap:18px;padding:18px 22px;background:var(--card);border-radius:24px 24px 24px 8px;text-decoration:none;box-shadow:0 14px 34px -30px rgba(58,47,37,.6);flex-wrap:wrap}\n.ev-date{display:flex;flex-direction:column;min-width:110px}.ev-date b{font:400 20px/1.2 var(--display);color:var(--olive)}.ev-main{flex:1;display:flex;flex-direction:column;min-width:0}.ev-main small{color:var(--ink-2)}.ev form{margin:0}\n/* Tasting slots */\n.tdays{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-bottom:22px}\n.tday{display:flex;flex-direction:column;gap:6px;background:var(--bg2);border-radius:22px;padding:10px}.tday-h{display:flex;flex-direction:column;align-items:center;margin:0 0 4px;line-height:1.2}.tday-h b{font:400 26px/1.1 var(--display);color:var(--olive)}.tday-h small{font-size:12px;color:var(--ink-2)}\n.tslot{position:relative;display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:14px;background:#fff;border:1.5px solid transparent;cursor:pointer}.tslot input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}\n.tslot span{font-weight:700}.tslot small{font-size:11px;color:var(--ink-2)}.tslot:has(input:checked){border-color:var(--accent);background:#fdf1e8}.tslot:has(input:disabled){opacity:.4}\n.taste-hero .wave{fill:var(--bg2)}\n/* Kitchen */\n.day-h{font:400 26px/1.2 var(--display);color:var(--olive);margin:34px 0 14px}.day-h small{font:600 14px var(--sans);color:var(--ink-2)}\n.k-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}.k-ev header{display:flex;align-items:center;gap:10px;margin-bottom:6px}.k-ev.done{opacity:.6}\n@media print{.hd,.ft,.no-print,.skip{display:none!important}body{background:#fff}.page-pad{padding:0}.paper{box-shadow:none;padding:0}}\n@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}[data-reveal]{opacity:1;transform:none}}\n</style>",
+    "head": "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"><meta name=\"theme-color\" content=\"{{.look.bg}}\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,400&family=DM+Sans:wght@400;500;700&family=Yellowtail&family=Reem+Kufi:wght@400;600&family=Tajawal:wght@400;500;700&family=Aref+Ruqaa&display=swap\" rel=\"stylesheet\">\n{{template \"css\" .}}{{with .look.logo}}<link rel=\"apple-touch-icon\" href=\"{{.}}?w=320\">{{end}}\n{{with .seo}}{{if .noindex}}<meta name=\"robots\" content=\"noindex\">{{end}}{{with .description}}<meta name=\"description\" content=\"{{.}}\">{{end}}{{with .image}}<meta property=\"og:image\" content=\"{{.}}\">{{end}}{{with .icon}}<link rel=\"icon\" href=\"{{.}}\">{{end}}{{with .jsonld}}<script type=\"application/ld+json\">{{.}}</script>{{end}}{{end}}",
+    "home": "{{template \"top\" .}}\n<section class=\"hero\" aria-labelledby=\"hero-h\"><div class=\"wrap hero-in\">\n<div class=\"hero-copy\">\n<p class=\"script rise\" style=\"--d:.1s\">{{.scriptLine}}</p>\n<h1 id=\"hero-h\" class=\"display\" data-split>{{.headline}}</h1>\n<p class=\"lede rise\" style=\"--d:.5s\">{{.intro}}</p>\n<div class=\"cta rise\" style=\"--d:.65s\"><a class=\"btn\" href=\"#menus\">{{.t.build_menu}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a>{{if .tasting}}<a class=\"btn ghost\" href=\"/tasting{{.qs}}\">{{.t.book_tasting}}</a>{{end}}</div>\n{{with .fromText}}<p class=\"from rise\" style=\"--d:.8s\"><svg aria-hidden=\"true\"><use href=\"#i-leaf\"/></svg>{{.}}</p>{{end}}\n</div>\n<div class=\"hero-art\" aria-hidden=\"false\">\n<div class=\"blob blob-a\" aria-hidden=\"true\"></div><div class=\"blob blob-b\" aria-hidden=\"true\"></div>\n{{with .b.hero_image}}<figure class=\"plate plate-hero\" data-depth=\"0.06\"><img src=\"{{.}}?w=900\" alt=\"{{$.t.hero_alt}}\" width=\"640\" height=\"620\"></figure>{{end}}\n<svg class=\"leaf l1\" aria-hidden=\"true\"><use href=\"#i-leaf\"/></svg><svg class=\"leaf l2\" aria-hidden=\"true\"><use href=\"#i-leaf\"/></svg><svg class=\"leaf l3\" aria-hidden=\"true\"><use href=\"#i-sprig\"/></svg>\n<i class=\"pep p1\" aria-hidden=\"true\"></i><i class=\"pep p2\" aria-hidden=\"true\"></i><i class=\"pep p3\" aria-hidden=\"true\"></i><i class=\"pep p4\" aria-hidden=\"true\"></i>\n</div></div>\n<svg class=\"wave wave-down\" viewBox=\"0 0 1440 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C240,120 520,0 760,56 C1000,110 1220,30 1440,70 L1440,120 L0,120Z\"/></svg>\n</section>\n<section class=\"how\" aria-labelledby=\"how-h\"><div class=\"wrap\">\n{{with .b.mezze_image}}<img class=\"how-plate\" src=\"{{.}}?w=500\" alt=\"\" width=\"420\" height=\"413\" loading=\"lazy\" data-depth=\"-0.05\">{{end}}\n<p class=\"kicker\">{{.t.how_kicker}}</p><h2 id=\"how-h\" class=\"h2\">{{.t.how_title}}</h2>\n<ol class=\"steps\">\n<li data-reveal style=\"--i:0\"><span class=\"step-n\">1</span><h3>{{.t.s1_title}}</h3><p>{{.t.s1_text}}</p></li>\n<li data-reveal style=\"--i:1\"><span class=\"step-n\">2</span><h3>{{.t.s2_title}}</h3><p>{{.t.s2_text}}</p></li>\n<li data-reveal style=\"--i:2\"><span class=\"step-n\">3</span><h3>{{.t.s3_title}}</h3><p>{{.s3text}}</p></li>\n</ol>\n<svg class=\"steps-line\" viewBox=\"0 0 1000 60\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M10,40 C200,0 300,60 500,30 C700,0 800,60 990,24\"/></svg>\n</div></section>\n<section class=\"menus\" id=\"menus\" aria-labelledby=\"menus-h\"><div class=\"wrap\">\n<div class=\"sec-head\"><p class=\"kicker\">{{.t.menus_kicker}}</p><h2 id=\"menus-h\" class=\"h2\">{{.t.menus_title}}</h2></div>\n{{range .packages}}<article class=\"pkg pkg-{{.side}} tone-{{.tone}}\" data-reveal>\n<div class=\"pkg-art\"><div class=\"pkg-blob\" aria-hidden=\"true\"></div>{{if .image}}<img class=\"pkg-plate\" src=\"{{.image}}?w=700\" alt=\"\" width=\"560\" height=\"540\" loading=\"lazy\" data-spin>{{end}}<span class=\"pkg-n\" aria-hidden=\"true\" data-w=\"{{.n}}\"></span></div>\n<div class=\"pkg-copy\">{{if .highlight}}<p class=\"badge\">{{$.t.most_loved}}</p>{{end}}\n<p class=\"kicker\">{{.guestsText}}</p><h3 class=\"h3\">{{.name}}</h3><p class=\"pkg-price script\">{{.perGuest}}</p>\n<p class=\"pkg-note\">{{.note}}</p><p class=\"pkg-courses\">{{.courses}}</p>\n{{if .perks}}<ul class=\"ticks\">{{range .perks}}<li><svg aria-hidden=\"true\"><use href=\"#i-sprig\"/></svg>{{.}}</li>{{end}}</ul>{{end}}\n<a class=\"btn\" href=\"/menus/{{.id}}{{$.qs}}\">{{$.t.build_this}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a></div>\n</article>{{end}}\n</div></section>\n{{if .occasions}}<section class=\"occ\" aria-label=\"{{.t.occasions_kicker}}\"><div class=\"occ-track\">{{range .occasions}}<span>{{.}}</span><svg aria-hidden=\"true\"><use href=\"#i-leaf\"/></svg>{{end}}{{range .occasions}}<span aria-hidden=\"true\">{{.}}</span><svg aria-hidden=\"true\"><use href=\"#i-leaf\"/></svg>{{end}}</div></section>{{end}}\n<section class=\"story\" aria-labelledby=\"story-h\"><div class=\"wrap story-in\">\n<div class=\"story-art\">{{with .b.story_image}}<figure class=\"arch\" data-depth=\"0.04\"><img src=\"{{.}}?w=900\" alt=\"{{$.t.story_alt}}\" width=\"900\" height=\"1350\" loading=\"lazy\"></figure>{{end}}<div class=\"blob blob-c\" aria-hidden=\"true\"></div></div>\n<div class=\"story-copy\" data-reveal><p class=\"kicker\">{{.t.story_kicker}}</p><h2 id=\"story-h\" class=\"h2\">{{.t.story_title}}</h2><p class=\"lede\">{{.story}}</p>\n{{if .stats}}<dl class=\"stats\">{{range .stats}}<div><dt>{{.label}}</dt><dd data-count=\"{{.n}}\">{{.n}}</dd></div>{{end}}</dl>{{end}}</div>\n</div></section>\n{{if .tasting}}<section class=\"taste\" aria-labelledby=\"taste-h\"><svg class=\"wave wave-top\" viewBox=\"0 0 1440 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,60 C300,0 560,100 860,48 C1100,8 1280,70 1440,30 L1440,0 L0,0Z\"/></svg>\n<div class=\"wrap taste-in\"><div class=\"taste-copy\" data-reveal><p class=\"kicker\">{{.t.tasting_kicker}}</p><h2 id=\"taste-h\" class=\"h2\">{{.t.tasting_title}}</h2><p class=\"lede\">{{.tastingText}}</p><a class=\"btn light\" href=\"/tasting{{.qs}}\">{{.t.book_tasting}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a></div>\n<div class=\"taste-art\">{{with .b.dessert_image}}<img class=\"plate-dessert\" src=\"{{.}}?w=600\" alt=\"{{$.t.dessert_alt}}\" width=\"460\" height=\"451\" loading=\"lazy\" data-spin>{{end}}</div></div>\n<svg class=\"wave wave-bottom\" viewBox=\"0 0 1440 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C260,100 520,10 820,52 C1080,90 1280,20 1440,60 L1440,100 L0,100Z\"/></svg></section>{{end}}\n{{if .reviews}}<section class=\"reviews\" aria-labelledby=\"rev-h\"><div class=\"wrap\"><div class=\"sec-head center\"><p class=\"kicker\">{{.t.reviews_kicker}}</p><h2 id=\"rev-h\" class=\"h2\">{{.t.reviews_title}}</h2></div>\n<div class=\"quotes\">{{range $i, $r := .reviews}}<figure class=\"quote q{{$i}}\" data-reveal style=\"--i:{{$i}}\"><span class=\"stars\" aria-hidden=\"true\"><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg></span><blockquote>{{.quote}}</blockquote><figcaption><b>{{.name}}</b>{{with .event}}<small>{{.}}</small>{{end}}</figcaption></figure>{{end}}</div></div></section>{{end}}\n{{template \"bottom\" .}}",
+    "icons": "<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">\n<symbol id=\"i-leaf\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20c6-1 12-6 14-15-7 1-13 5-14 15Z\"/><path d=\"M4 20c3-4 6-7 10-10\"/></symbol>\n<symbol id=\"i-sprig\" viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"><path d=\"M20 38V6\"/><path d=\"M20 30c-6-1-9-5-9-9 5 0 9 3 9 9Zm0-8c6-1 9-5 9-9-5 0-9 3-9 9Zm0-8c-5-1-7-4-7-7 4 0 7 2 7 7Z\"/></symbol>\n<symbol id=\"i-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></symbol>\n<symbol id=\"i-arrow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></symbol>\n<symbol id=\"i-users\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.6-3.8 3.2-6 6.5-6s5.9 2.2 6.5 6\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2 .8 3.2 2.8 3.5 5.7\"/></symbol>\n<symbol id=\"i-cal\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"3\"/><path d=\"M3.5 10h17M8 3v4m8-4v4\"/></symbol>\n<symbol id=\"i-clock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></symbol>\n<symbol id=\"i-pin\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11Z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/></symbol>\n<symbol id=\"i-star\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8Z\"/></symbol>\n<symbol id=\"i-plus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></symbol>\n<symbol id=\"i-minus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M5 12h14\"/></symbol>\n<symbol id=\"i-print\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M7 8V3.5h10V8M7 17H4.5V9.5a1.5 1.5 0 0 1 1.5-1.5h12a1.5 1.5 0 0 1 1.5 1.5V17H17\"/><path d=\"M7 13.5h10v7H7z\"/></symbol>\n<symbol id=\"i-chef\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M7 14.5V20h10v-5.5\"/><path d=\"M7 14.5a4 4 0 0 1-1-7.8 4.5 4.5 0 0 1 8.4-2.4A4 4 0 1 1 17 14.5Z\"/><path d=\"M7 17h10\"/></symbol>\n</svg>",
+    "kitchen": "{{template \"top\" .}}\n<section class=\"wrap page-pad\"><p class=\"script\">{{.bizName}}</p><h1 class=\"h1\">{{.t.kitchen_title}}</h1>\n{{if not .days}}<p class=\"lede\">{{.t.kitchen_none}}</p>{{end}}\n{{range .days}}<h2 class=\"day-h\">{{if .today}}{{$.t.today}} · {{end}}{{.date}} <small>{{.guestsText}}</small></h2>\n<div class=\"k-grid\">{{range .events}}<article class=\"card k-ev{{if .done}} done{{end}}\"><header><b>{{.time}}</b> <span>{{.code}}</span> <span class=\"chip st-{{.status}}\">{{.statusText}}</span></header>\n<h3 class=\"h3\">{{.pkg}} · {{.guests}}</h3><p class=\"muted small\">{{.name}} · {{.phone}}{{with .company}} · {{.}}{{end}}<br>{{.address}}</p>\n<div class=\"menu-cols\">{{range .menu}}<div><p class=\"label\">{{.title}}</p><ul class=\"plain\">{{range .items}}<li>{{.name}}</li>{{end}}</ul></div>{{end}}</div>\n{{if .extras}}<p class=\"small\">{{range .extras}}+ {{.name}} {{end}}</p>{{end}}{{with .notes}}<p class=\"small\">“{{.}}”</p>{{end}}\n{{if not .paidAll}}<p class=\"small alert-t\">{{$.t.balance_open}}: {{.balance}}</p>{{end}}\n{{if not .done}}<form method=\"post\" action=\"/kitchen/{{.id}}/done{{$.qs}}\"><button class=\"btn sm ghost\">{{$.t.mark_served}}</button></form>{{end}}</article>{{end}}</div>{{end}}\n</section>\n{{template \"bottom\" .}}",
+    "menu": "{{template \"top\" .}}\n<section class=\"build-hero\"><div class=\"wrap build-hero-in\">\n<div><a class=\"back\" href=\"/{{.qs}}#menus\"><svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg>{{.t.menus}}</a>\n<p class=\"kicker\">{{.p.guestsText}}</p><h1 class=\"h1\">{{.p.name}}</h1><p class=\"script\">{{.p.perGuest}}</p><p class=\"lede\">{{.p.note}}</p>\n{{if .p.perks}}<ul class=\"ticks\">{{range .p.perks}}<li><svg aria-hidden=\"true\"><use href=\"#i-sprig\"/></svg>{{.}}</li>{{end}}</ul>{{end}}</div>\n<div class=\"build-art\"><div class=\"pkg-blob\" aria-hidden=\"true\"></div>{{with .p.image}}<img class=\"pkg-plate\" src=\"{{.}}?w=700\" alt=\"\" width=\"560\" height=\"540\" data-spin>{{end}}</div>\n</div><svg class=\"wave wave-down\" viewBox=\"0 0 1440 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,60 C300,120 560,10 860,60 C1100,100 1300,30 1440,50 L1440,120 L0,120Z\"/></svg></section>\n<div class=\"band\"><section class=\"wrap build\">\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n<form method=\"post\" action=\"/menus/{{.p.id}}{{.qs}}\" id=\"builder\" class=\"build-grid\">\n<input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\">\n<div class=\"build-steps\">\n<fieldset class=\"card step\"><legend><span class=\"sn\">1</span>{{.t.step_guests}}</legend>\n<div class=\"row3\"><div class=\"field\"><label for=\"guests\">{{.t.guests}}</label><div class=\"stepper\"><button type=\"button\" class=\"st-btn\" data-step=\"-5\" aria-label=\"{{.t.fewer}}\"><svg aria-hidden=\"true\"><use href=\"#i-minus\"/></svg></button><input id=\"guests\" name=\"guests\" type=\"number\" inputmode=\"numeric\" min=\"{{.p.min}}\" max=\"{{.p.max}}\" value=\"{{.pre.guests}}\" required><button type=\"button\" class=\"st-btn\" data-step=\"5\" aria-label=\"{{.t.more_guests}}\"><svg aria-hidden=\"true\"><use href=\"#i-plus\"/></svg></button></div><small class=\"muted\">{{.p.guestsText}}</small></div>\n<div class=\"field\"><label for=\"date\">{{.t.event_date}}</label><input id=\"date\" name=\"date\" type=\"date\" min=\"{{.firstDate}}\" max=\"{{.lastDate}}\" required><small class=\"muted\" id=\"day-note\" aria-live=\"polite\">{{.noticeText}}</small></div>\n<div class=\"field\"><label for=\"time\">{{.t.serving_time}}</label><select id=\"time\" name=\"time\" required>{{range .times}}<option value=\"{{.}}\"{{if eq . \"19:00\"}} selected{{end}}>{{.}}</option>{{end}}</select></div></div>\n</fieldset>\n{{range .courses}}<fieldset class=\"card step course\" data-course=\"{{.course}}\" data-pick=\"{{.pickN}}\"><legend><span class=\"sn\">{{.step}}</span>{{.title}} <small class=\"pick-count\" aria-live=\"polite\">{{.pickText}}</small></legend>\n<div class=\"dishes\">{{range .dishes}}<label class=\"dish\"><input type=\"checkbox\" name=\"dish\" value=\"{{.id}}\" data-extra=\"{{.extra}}\"{{if .on}} checked{{end}}><span class=\"dish-in\"><span class=\"dish-check\" aria-hidden=\"true\"><svg><use href=\"#i-check\"/></svg></span><b>{{.name}}</b><small>{{.note}}</small>\n<span class=\"dish-meta\">{{range .tags}}<i class=\"tag tag-{{.key}}\">{{.text}}</i>{{end}}{{with .extraText}}<i class=\"tag tag-extra\">{{.}}</i>{{end}}</span></span></label>{{end}}</div>\n</fieldset>{{end}}\n{{if .extras}}<fieldset class=\"card step\"><legend><span class=\"sn\">{{.extrasStep}}</span>{{.t.step_extras}}</legend><div class=\"dishes extras\">{{range .extras}}<label class=\"dish\"><input type=\"checkbox\" name=\"extra\" value=\"{{.id}}\" data-price=\"{{.price}}\" data-unit=\"{{.unit}}\"{{if .on}} checked{{end}}><span class=\"dish-in\"><span class=\"dish-check\" aria-hidden=\"true\"><svg><use href=\"#i-check\"/></svg></span><b>{{.name}}</b><small>{{.note}}</small><span class=\"dish-meta\"><i class=\"tag tag-extra\">{{.priceText}}</i></span></span></label>{{end}}</div></fieldset>{{end}}\n<fieldset class=\"card step\"><legend><span class=\"sn\">{{.whereStep}}</span>{{.t.step_where}}</legend>\n<div class=\"row2\"><div class=\"field\"><label for=\"zone\">{{.t.area}}</label><select id=\"zone\" name=\"zone\" required><option value=\"\">{{.t.choose_area}}</option>{{range .zones}}<option value=\"{{.id}}\" data-fee=\"{{.fee}}\"{{if .on}} selected{{end}}>{{.name}} · {{.feeText}}</option>{{end}}</select></div>\n<div class=\"field\"><label for=\"occasion\">{{.t.occasion}}</label><input id=\"occasion\" name=\"occasion\" value=\"{{.pre.occasion}}\" placeholder=\"{{.t.occasion_ph}}\" maxlength=\"80\"></div></div>\n<div class=\"field\"><label for=\"address\">{{.t.address}}</label><input id=\"address\" name=\"address\" value=\"{{.pre.address}}\" required maxlength=\"200\" autocomplete=\"street-address\"></div>\n<div class=\"row3\"><div class=\"field\"><label for=\"name\">{{.t.name}}</label><input id=\"name\" name=\"name\" value=\"{{.pre.name}}\" required maxlength=\"80\" autocomplete=\"name\"></div>\n<div class=\"field\"><label for=\"phone\">{{.t.phone}}</label><input id=\"phone\" name=\"phone\" type=\"tel\" value=\"{{.pre.phone}}\" required maxlength=\"30\" autocomplete=\"tel\"></div>\n<div class=\"field\"><label for=\"company\">{{.t.company}}</label><input id=\"company\" name=\"company\" value=\"{{.pre.company}}\" maxlength=\"80\" autocomplete=\"organization\"></div></div>\n<div class=\"field\"><label for=\"notes\">{{.t.notes}}</label><textarea id=\"notes\" name=\"notes\" rows=\"3\" maxlength=\"600\" placeholder=\"{{.t.notes_ph}}\"></textarea></div>\n</fieldset>\n</div>\n<aside class=\"summary\" aria-labelledby=\"sum-h\"><div class=\"summary-in\">\n<h2 id=\"sum-h\" class=\"h3\">{{.t.summary}}</h2>\n<dl class=\"sum\">\n<div><dt>{{.t.per_guest}}</dt><dd id=\"s-pg\">–</dd></div>\n<div><dt>{{.t.food}} <small id=\"s-fd-x\"></small></dt><dd id=\"s-food\">–</dd></div>\n<div id=\"r-ex\" hidden><dt>{{.t.extras_word}}</dt><dd id=\"s-ex\">–</dd></div>\n<div><dt>{{.t.delivery}}</dt><dd id=\"s-fee\">–</dd></div>\n<div class=\"sum-total\"><dt>{{.t.total}} <small>{{.t.vat_included}}</small></dt><dd id=\"s-tot\">–</dd></div>\n{{with .credit}}<div class=\"sum-credit\"><dt>{{$.t.tasting_credit}}</dt><dd>− {{.}}</dd></div>{{end}}\n<div class=\"sum-dep\"><dt>{{.t.deposit_now}}</dt><dd id=\"s-dep\">–</dd></div>\n</dl>\n<p class=\"muted small\">{{.depositNote}}</p>\n{{if .cardOff}}<p class=\"alert\">{{.t.card_off}}</p>{{else if .user}}<button class=\"btn wide\" id=\"go\">{{.t.get_quote}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></button>{{else}}<a class=\"btn wide\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in_quote}}</a>{{end}}\n</div></aside>\n</form>\n<script type=\"application/json\" id=\"cfg\">{{.cfg}}</script>\n</section></div>\n{{template \"bottom\" .}}",
+    "not_found": "{{template \"top\" .}}<section class=\"wrap narrow center page-pad\"><p class=\"script\">{{.t.oops}}</p><h1 class=\"h1\">{{.t.not_found_title}}</h1><p>{{.t.not_found_text}}</p><a class=\"btn\" href=\"/{{.qs}}\">{{.t.back_home}}</a></section>{{template \"bottom\" .}}",
+    "page_js": "<script>\n(function(){\nvar d=document,w=window,reduce=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches;\n/* Header turns solid once the page scrolls. */\nvar hd=d.getElementById('hd');function onScroll(){if(hd)hd.classList.toggle('scrolled',w.scrollY>60)}w.addEventListener('scroll',onScroll,{passive:true});onScroll();\n/* The headline rises word by word. */\nvar m=d.querySelector('[data-split]');\nif(m&&!reduce){var txt=m.textContent.trim();m.setAttribute('aria-label',txt);m.innerHTML='';txt.split(/\\s+/).forEach(function(x,i){var o=d.createElement('span');o.className='w';o.setAttribute('aria-hidden','true');var n=d.createElement('span');n.textContent=x;n.style.setProperty('--i',i);o.appendChild(n);m.appendChild(o);m.appendChild(d.createTextNode(' '))})}\n/* Sections slide in as they come into view; numbers count up. */\nvar rv=[].slice.call(d.querySelectorAll('[data-reveal]'));\nfunction count(el){var to=parseInt(el.dataset.count,10)||0,t0=null;if(reduce||!to){el.textContent=to.toLocaleString();return}function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1400);el.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}\nif('IntersectionObserver' in w&&!reduce){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-count]').forEach(count);io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});rv.forEach(function(el){io.observe(el)})}else rv.forEach(function(el){el.classList.add('in')});\n/* Plates turn as the page scrolls, photos drift at their own depth, and the how-it-works line draws itself. */\nvar spin=[].slice.call(d.querySelectorAll('[data-spin]')),deep=[].slice.call(d.querySelectorAll('[data-depth]')),line=d.querySelector('.steps-line path'),tick=false;\nif(line){var L=line.getTotalLength();line.style.strokeDasharray='6 10'}\nfunction frame(){tick=false;var vh=w.innerHeight;\nspin.forEach(function(el){var r=el.getBoundingClientRect();if(r.bottom<-200||r.top>vh+200)return;el.style.setProperty('--rot',((r.top+r.height/2-vh/2)*-0.12).toFixed(1)+'deg')});\ndeep.forEach(function(el){var r=el.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;el.style.transform='translate3d(0,'+((r.top+r.height/2-vh/2)*-parseFloat(el.dataset.depth)).toFixed(1)+'px,0)'})}\nif(!reduce){w.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});frame()}\nd.querySelectorAll('[data-print]').forEach(function(b){b.addEventListener('click',function(){w.print()})});\n/* The menu builder: dish limits per course, and a running total (the server prices it again). */\nvar form=d.getElementById('builder'),cfgEl=d.getElementById('cfg');\nif(form&&cfgEl){var C=JSON.parse(cfgEl.textContent),money=C.money||'AED {n}';\nfunction fmt(n){var v=Math.round(n*100)/100;return money.replace('{n}',(v%1===0?String(v):v.toFixed(2))).replace(/ /g,'\\u00a0')}\nvar guests=d.getElementById('guests'),zone=d.getElementById('zone'),courses=[].slice.call(form.querySelectorAll('.course'));\nfunction g(){var n=parseInt(guests.value,10);return isNaN(n)?C.min:n}\nfunction limits(){courses.forEach(function(c){var max=parseInt(c.dataset.pick,10),boxes=[].slice.call(c.querySelectorAll('input')),n=boxes.filter(function(b){return b.checked}).length;\nboxes.forEach(function(b){b.disabled=!b.checked&&n>=max});c.classList.toggle('done',n===max);c.querySelector('.pick-count').textContent=C.chosen.replace('{n}',n).replace('{max}',max)})}\nfunction total(){var pg=C.price;form.querySelectorAll('input[name=dish]:checked').forEach(function(b){pg+=parseFloat(b.dataset.extra||0)});\nvar n=Math.max(C.min,Math.min(C.max,g())),food=pg*n,ex=0;form.querySelectorAll('input[name=extra]:checked').forEach(function(b){var p=parseFloat(b.dataset.price||0);ex+=b.dataset.unit==='guest'?p*n:p});\nvar opt=zone.options[zone.selectedIndex],fee=opt&&opt.value?parseFloat(opt.dataset.fee||0):0,tot=food+ex+fee,dep=Math.max(0,Math.round(tot*C.deposit)/100-C.credit);\nd.getElementById('s-pg').textContent=fmt(pg);d.getElementById('s-fd-x').textContent=n+' ×';d.getElementById('s-food').textContent=fmt(food);\nd.getElementById('r-ex').hidden=!ex;d.getElementById('s-ex').textContent=fmt(ex);d.getElementById('s-fee').textContent=opt&&opt.value?(fee?fmt(fee):'✓'):'–';\nd.getElementById('s-tot').textContent=fmt(tot);d.getElementById('s-dep').textContent=fmt(dep)}\nform.addEventListener('change',function(){limits();total()});guests.addEventListener('input',total);\nform.querySelectorAll('.st-btn').forEach(function(b){b.addEventListener('click',function(){guests.value=Math.max(C.min,Math.min(C.max,g()+parseInt(b.dataset.step,10)));total()})});\nvar dt=d.getElementById('date'),note=d.getElementById('day-note');\nif(dt)dt.addEventListener('change',function(){if(!dt.value)return;fetch('/api/day?date='+dt.value+(d.documentElement.lang==='ar'?'&lang=ar':'')).then(function(r){return r.json()}).then(function(j){note.textContent=j.text;note.classList.toggle('alert-t',!j.ok)})});\nform.addEventListener('submit',function(e){var bad=courses.filter(function(c){return c.querySelectorAll('input:checked').length!==parseInt(c.dataset.pick,10)})[0];\nif(bad){e.preventDefault();bad.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});bad.classList.remove('shake');void bad.offsetWidth;bad.classList.add('shake')}});\nlimits();total()}\n})();\n</script>",
+    "quote": "{{template \"top\" .}}\n<section class=\"wrap narrow page-pad\">\n{{if .isNew}}<p class=\"note\" role=\"status\">{{.t.new_quote}}</p>{{end}}{{if .paidNow}}<p class=\"note ok\" role=\"status\">{{.t.paid_now}}</p>{{end}}{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n<article class=\"paper\">\n<header class=\"paper-hd\"><div><p class=\"kicker\">{{if .q.invoice}}{{.t.tax_invoice}}{{else}}{{.t.quote_word}}{{end}}</p><h1 class=\"h2\">{{.q.code}}</h1><p class=\"muted small\">{{.q.created}}</p></div>\n<div class=\"paper-biz\"><b>{{.q.legal}}</b>{{with .address}}<span>{{.}}</span>{{end}}{{with .q.trn}}<span>{{$.t.trn}} {{.}}</span>{{end}}<span class=\"chip st-{{.q.status}}\">{{.q.statusText}}</span></div></header>\n<div class=\"paper-grid\">\n<div><p class=\"label\"><svg aria-hidden=\"true\"><use href=\"#i-cal\"/></svg>{{.t.when}}</p><p><b>{{.q.date}}</b>, {{.q.time}}</p></div>\n<div><p class=\"label\"><svg aria-hidden=\"true\"><use href=\"#i-users\"/></svg>{{.t.event_details}}</p><p><b>{{.q.pkg}}</b> · {{.q.guests}} {{if .q.occasion}}· {{.q.occasion}}{{end}}</p></div>\n<div><p class=\"label\"><svg aria-hidden=\"true\"><use href=\"#i-pin\"/></svg>{{.t.where}}</p><p>{{.q.address}}</p></div>\n<div><p class=\"label\"><svg aria-hidden=\"true\"><use href=\"#i-chef\"/></svg>{{.t.for_whom}}</p><p>{{.q.name}}{{with .q.company}} · {{.}}{{end}}<br>{{.q.phone}}</p></div>\n</div>\n<h2 class=\"h3\">{{.t.the_menu}}</h2>\n<div class=\"menu-cols\">{{range .q.menu}}<div><p class=\"label\">{{.title}}</p><ul class=\"plain\">{{range .items}}<li>{{.name}}{{with .extra}} <small class=\"muted\">{{.}}</small>{{end}}</li>{{end}}</ul></div>{{end}}</div>\n{{with .q.notes}}<p class=\"muted small\">“{{.}}”</p>{{end}}\n<table class=\"lines\"><tbody>\n<tr><td>{{.t.food}} <small class=\"muted\">{{.q.foodDetail}}</small></td><td>{{.q.food}}</td></tr>\n{{range .q.extras}}<tr><td>{{.name}} <small class=\"muted\">{{.detail}}</small></td><td>{{.total}}</td></tr>{{end}}\n<tr><td>{{.t.delivery}}</td><td>{{.q.fee}}</td></tr>\n<tr class=\"tot\"><td>{{.t.total}} <small class=\"muted\">{{.t.vat_included}} ({{.q.vat}})</small></td><td>{{.q.total}}</td></tr>\n</tbody></table>\n<h2 class=\"h3\">{{.t.payments}}</h2>\n<ul class=\"pays\">\n{{with .q.credit}}<li><span>{{$.t.tasting_credit}}</span><span class=\"chip st-paid\">{{$.t.paid}}</span><b>{{.}}</b></li>{{end}}\n<li><span>{{.t.deposit}}</span><span class=\"chip {{if .q.depositPaid}}st-paid{{else}}st-pending{{end}}\">{{if .q.depositPaid}}{{.t.paid}}{{else}}{{.t.to_pay}}{{end}}</span><b>{{.q.deposit}}</b></li>\n<li><span>{{.t.balance}} {{if not .q.balancePaid}}<small class=\"muted\">{{.dueText}}</small>{{end}}</span><span class=\"chip {{if .q.balancePaid}}st-paid{{else}}st-pending{{end}}\">{{if .q.balancePaid}}{{.t.paid}}{{else}}{{.t.to_pay}}{{end}}</span><b>{{.q.balance}}</b></li>\n</ul>\n</article>\n<div class=\"actions no-print\">\n{{if .mine}}{{if .q.canPayDeposit}}<form method=\"post\" action=\"/quotes/{{.q.id}}/pay{{.qs}}\"><button class=\"btn\">{{.payDepositText}}</button></form>{{end}}\n{{if .q.canPayBalance}}<form method=\"post\" action=\"/quotes/{{.q.id}}/pay{{.qs}}\"><button class=\"btn\">{{.payBalanceText}}</button></form>{{end}}{{end}}\n<button type=\"button\" class=\"btn ghost\" data-print><svg aria-hidden=\"true\"><use href=\"#i-print\"/></svg>{{.t.print}}</button>\n{{if .mine}}<a class=\"btn ghost\" href=\"/menus/{{.q.packageId}}?again={{.q.id}}{{if eq .lang \"ar\"}}&lang=ar{{end}}\">{{.t.order_again}}</a>\n{{if .q.canCancel}}<form method=\"post\" action=\"/quotes/{{.q.id}}/cancel{{.qs}}\"><button class=\"btn link\">{{.t.cancel_event}}</button></form>{{end}}{{end}}\n</div>\n{{if .q.live}}<p class=\"muted small center no-print\">{{.cancelRule}}</p>{{end}}\n<p class=\"center no-print\"><a href=\"/quotes{{.qs}}\">{{.t.all_events}}</a></p>\n</section>\n{{template \"bottom\" .}}",
+    "quotes": "{{template \"top\" .}}\n<section class=\"wrap narrow page-pad\"><p class=\"script\">{{.bizName}}</p><h1 class=\"h1\">{{.t.my_events}}</h1>\n{{if not (or .upcoming .past)}}<p class=\"lede\">{{.t.no_events}}</p><a class=\"btn\" href=\"/{{.qs}}#menus\">{{.t.build_menu}}</a>{{end}}\n{{if .upcoming}}<h2 class=\"h3\">{{.t.upcoming_events}}</h2><ul class=\"evs\">{{range .upcoming}}<li><a class=\"ev\" href=\"/quotes/{{.id}}{{$.qs}}\"><span class=\"ev-date\"><b>{{.date}}</b><small>{{.time}}</small></span><span class=\"ev-main\"><b>{{.pkg}}</b><small>{{.code}} · {{.guests}} · {{.total}}</small></span><span class=\"chip st-{{.status}}\">{{.statusText}}</span></a></li>{{end}}</ul>{{end}}\n{{if .past}}<h2 class=\"h3\">{{.t.past_events}}</h2><ul class=\"evs dim\">{{range .past}}<li><a class=\"ev\" href=\"/quotes/{{.id}}{{$.qs}}\"><span class=\"ev-date\"><b>{{.date}}</b></span><span class=\"ev-main\"><b>{{.pkg}}</b><small>{{.code}} · {{.guests}}</small></span><span class=\"chip st-{{.status}}\">{{.statusText}}</span></a></li>{{end}}</ul>{{end}}\n</section>\n{{template \"bottom\" .}}",
+    "staff_denied": "{{template \"top\" .}}<section class=\"wrap narrow center page-pad\"><h1 class=\"h1\">{{.t.kitchen_title}}</h1><p>{{if .user}}{{.t.staff_only}}{{else}}{{.t.staff_sign_in}}{{end}}</p>{{if not .user}}<a class=\"btn\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}</section>{{template \"bottom\" .}}",
+    "tasting": "{{template \"top\" .}}\n<section class=\"build-hero taste-hero\"><div class=\"wrap build-hero-in\">\n<div><p class=\"kicker\">{{.t.tasting_kicker}}</p><h1 class=\"h1\">{{.t.tasting_title}}</h1><p class=\"script\">{{.price}}</p><p class=\"lede\">{{.t.tasting_page_text}}</p>{{with .address}}<p class=\"from\"><svg aria-hidden=\"true\"><use href=\"#i-pin\"/></svg>{{$.t.at_kitchen}}: {{.}}</p>{{end}}</div>\n<div class=\"build-art\"><div class=\"pkg-blob\" aria-hidden=\"true\"></div>{{with .b.dessert_image}}<img class=\"pkg-plate\" src=\"{{.}}?w=600\" alt=\"{{$.t.dessert_alt}}\" width=\"460\" height=\"451\" data-spin>{{end}}</div>\n</div><svg class=\"wave wave-down\" viewBox=\"0 0 1440 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,50 C260,120 600,0 880,60 C1120,110 1300,40 1440,64 L1440,120 L0,120Z\"/></svg></section>\n<div class=\"band\"><section class=\"wrap narrow build\">\n{{if .booked}}<p class=\"note ok\" role=\"status\">{{.t.tasting_booked}}</p>{{end}}{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n{{if .on}}<form method=\"post\" action=\"/tasting{{.qs}}\" class=\"card step\"><input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\">\n<fieldset><legend><span class=\"sn\">1</span>{{.t.choose_time}}</legend>\n<div class=\"tdays\">{{range .days}}<div class=\"tday\"><p class=\"tday-h\"><small>{{.wd}}</small><b>{{.n}}</b><small>{{.mon}}</small></p>{{range .times}}<label class=\"tslot\"><input type=\"radio\" name=\"slot\" value=\"{{.value}}\" required{{if lt .left 1}} disabled{{end}}><span>{{.time}}</span><small>{{if lt .left 1}}{{$.t.full}}{{else}}{{.leftText}}{{end}}</small></label>{{end}}</div>{{end}}</div></fieldset>\n<fieldset><legend><span class=\"sn\">2</span>{{.t.step_where}}</legend><div class=\"row2\"><div class=\"field\"><label for=\"name\">{{.t.name}}</label><input id=\"name\" name=\"name\" required maxlength=\"80\" autocomplete=\"name\"></div>\n<div class=\"field\"><label for=\"phone\">{{.t.phone}}</label><input id=\"phone\" name=\"phone\" type=\"tel\" required maxlength=\"30\" autocomplete=\"tel\"></div></div>\n<div class=\"field\"><label for=\"notes\">{{.t.notes}}</label><textarea id=\"notes\" name=\"notes\" rows=\"2\" maxlength=\"300\" placeholder=\"{{.t.notes_ph}}\"></textarea></div></fieldset>\n{{if .user}}<button class=\"btn\">{{.bookText}}</button>{{else}}<a class=\"btn\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in_book}}</a>{{end}}\n</form>{{else}}<p class=\"lede\">{{.t.tasting_off}}</p>{{end}}\n{{if .mine}}<h2 class=\"h3\">{{.t.my_tastings}}</h2><ul class=\"evs\">{{range .mine}}<li class=\"ev\"><span class=\"ev-date\"><b>{{.date}}</b><small>{{.slot}}</small></span><span class=\"ev-main\"><b>{{.price}}</b>{{if .credit}}<small>{{$.t.credit_ready}}</small>{{end}}</span><span class=\"chip st-{{.status}}\">{{.statusText}}</span>\n{{if .canCancel}}<form method=\"post\" action=\"/tasting/{{.id}}/cancel{{$.qs}}\"><button class=\"btn link\">{{$.t.cancel}}</button></form>{{end}}</li>{{end}}</ul>{{end}}\n</section></div>\n{{template \"bottom\" .}}",
+    "top": "<!doctype html><html lang=\"{{.lang}}\" dir=\"{{.dir}}\" style=\"--bg:{{.look.bg}};--accent:{{.look.accent}}\"><head>\n<title>{{if .title}}{{.title}}{{if ne .title .bizName}} · {{.bizName}}{{end}}{{else}}{{.bizName}}{{end}}</title>{{template \"head\" .}}</head>\n<body>{{template \"icons\" .}}\n<a class=\"skip\" href=\"#main\">{{.t.skip}}</a>\n<header class=\"hd\" id=\"hd\"><div class=\"wrap hd-in\">\n<a class=\"brand\" href=\"/{{.qs}}\">{{if .look.logo}}<img src=\"{{.look.logo}}?w=320\" alt=\"{{.bizName}}\" width=\"48\" height=\"48\">{{else}}<span class=\"brand-mark\" aria-hidden=\"true\"><svg><use href=\"#i-sprig\"/></svg></span>{{end}}<span class=\"brand-name\">{{.bizName}}</span></a>\n<nav class=\"nav\" aria-label=\"{{.t.menu}}\"><a href=\"/{{.qs}}#menus\">{{.t.menus}}</a><a href=\"/tasting{{.qs}}\">{{.t.tasting_nav}}</a>{{if .user}}<a href=\"/quotes{{.qs}}\">{{.t.my_events}}</a>{{end}}{{if .staff}}<a href=\"/kitchen{{.qs}}\">{{.t.kitchen_title}}</a>{{end}}</nav>\n<div class=\"hd-end\">{{if not .user}}<a class=\"hd-link\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}\n<a class=\"lang\" href=\"{{if eq .lang \"ar\"}}{{.langEn}}{{else}}{{.langAr}}{{end}}\" lang=\"{{if eq .lang \"ar\"}}en{{else}}ar{{end}}\">{{if eq .lang \"ar\"}}EN{{else}}ع{{end}}</a></div>\n</div></header>\n<main id=\"main\">"
+  },
+  "scripts": {
+    "admin_change": "// After the owner edits the admin panel: an event set to cancelled gets its card payments back; a cancelled tasting too.\nfunction handle(req) {\n  const row = req.body.row, before = req.body.before || {};\n  if (!row) return {text: 'ignored'};\n  if (req.body.table === 'quotes' && row.status === 'cancelled' && before.status !== 'cancelled') { refundQuote(byId(row.id)); return {text: 'refunded'}; }\n  if (req.body.table === 'tastings' && row.status === 'cancelled' && before.status !== 'cancelled' && row.paid && !row.credit_quote_id) {\n    try { payments.refund({reference: 'tasting-' + row.id}); db.exec('UPDATE tastings SET paid = 0 WHERE id = ?', row.id); } catch (e) { console.warn(e); }\n    return {text: 'refunded'};\n  }\n  return {text: 'ok'};\n}",
+    "api_day": "// GET /api/day?date=YYYY-MM-DD : whether the kitchen still takes an event that day.\nfunction handle(req) {\n  const b = biz(), d = dayInfo(req.query.date, b), t = texts(langOf(req));\n  return {json: {ok: d.ok, left: d.left || 0, text: d.ok ? fill(t.day_left, {n: d.left}) : (t[d.why] || '')}};\n}",
+    "daily": "// Job every morning: reminds customers whose balance is due today, closes yesterday's events, and tells the owner what is coming.\nfunction handle(req) {\n  const b = biz(), today = dubaiNow().date, due = addDays(today, b.balance_days || 3);\n  let reminded = 0;\n  for (const q of db.query(\"SELECT * FROM quotes WHERE status = 'confirmed' AND event_date = ?\", due)) { mailQuote(q, 'balance', req.origin); reminded++; }\n  db.exec(\"UPDATE quotes SET status = 'completed' WHERE status = 'paid' AND event_date < ?\", today);\n  db.exec(\"UPDATE tastings SET status = 'done' WHERE status = 'booked' AND date < ?\", today);\n  const soon = db.query(\"SELECT * FROM quotes WHERE status IN ('confirmed', 'paid') AND event_date >= ? AND event_date <= ? ORDER BY event_date, event_time\", today, addDays(today, 2));\n  if (soon.length) tellOwner('Next 3 days: ' + soon.length + ' events', soon.map(q => eventSummary(q, b) + (q.status === 'confirmed' ? '\\nBALANCE NOT PAID' : '')).join('\\n\\n') + '\\n\\n' + req.origin + '/kitchen');\n  return {text: reminded + ' reminders, ' + soon.length + ' events soon'};\n}",
+    "expire_unpaid": "// Job every 15 minutes: events whose deposit is still unpaid after a day stop holding their date; unpaid tastings after 30 minutes.\nfunction handle(req) {\n  const rows = db.query(\"SELECT * FROM quotes WHERE status = 'pending' AND created_at < datetime('now', '-1 day')\");\n  for (const q of rows) if (db.exec(\"UPDATE quotes SET status = 'expired' WHERE id = ? AND status = 'pending'\", q.id).rowsAffected) freeCredit(q);\n  db.exec(\"UPDATE tastings SET status = 'expired' WHERE status = 'pending' AND created_at < datetime('now', '-30 minutes')\");\n  return {text: rows.length + ' expired'};\n}",
+    "home": "// GET / : the home page: the hero plate, how it works, the menus, the occasions, the story, tastings and reviews.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const pk = packages(lang, t).map((p, i) => { p.side = i % 2 ? 'r' : 'l'; p.tone = ['a', 'b', 'c'][i % 3]; p.n = String(i + 1).padStart(2, '0'); return p; });\n  const reviews = db.query('SELECT * FROM testimonials WHERE active = 1 ORDER BY coalesce(position, 99), id LIMIT 3').map(r => ({quote: pick(r, 'quote', lang), name: r.name, event: pick(r, 'event', lang) || ''}));\n  const from = pk.length ? Math.min.apply(null, pk.map(p => p.price)) : 0;\n  return {template: 'home', data: page(req, {title: '', packages: pk, reviews: reviews,\n    headline: pick(b, 'headline', lang) || '', scriptLine: pick(b, 'script_line', lang) || '', intro: pick(b, 'intro', lang) || '', story: pick(b, 'story', lang) || '',\n    occasions: String(pick(b, 'occasions', lang) || '').split('|').map(x => x.trim()).filter(x => x),\n    fromText: from ? fill(t.from_per_guest, {amount: amount(from, t)}) : '', tastingText: fill(t.tasting_text, {price: amount(b.tasting_price || 0, t)}), tasting: (b.tasting_price || 0) > 0,\n    stats: [{n: b.events_served || 0, label: t.stat_events}, {n: b.years || 0, label: t.stat_years}, {n: db.query('SELECT COUNT(*) AS n FROM dishes WHERE active = 1')[0].n, label: t.stat_dishes}].filter(s => s.n > 0),\n    s3text: fill(t.s3_text, {pct: b.deposit_percent || 30})})};\n}",
+    "kitchen": "// GET /kitchen (staff): the coming two weeks of confirmed events, with the dish counts the kitchen has to prepare.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  if (!isStaff(req.user)) return {template: 'staff_denied', data: page(req, {title: t.kitchen_title, seo: {noindex: true}}), status: req.user ? 403 : 200};\n  const today = dubaiNow().date, until = addDays(today, 14), days = [], by = {};\n  for (const q of db.query(\"SELECT * FROM quotes WHERE status IN ('confirmed', 'paid', 'completed') AND event_date >= ? AND event_date <= ? ORDER BY event_date, event_time, id\", today, until)) {\n    if (!by[q.event_date]) { by[q.event_date] = {date: dateText(q.event_date, t), today: q.event_date === today, events: [], guests: 0}; days.push(by[q.event_date]); }\n    const v = quoteView(q, lang, t, b);\n    v.done = q.status === 'completed'; v.paidAll = q.status === 'paid' || q.status === 'completed';\n    by[q.event_date].events.push(v); by[q.event_date].guests += q.guests;\n  }\n  days.forEach(d => d.guestsText = fill(t.n_guests, {n: d.guests}));\n  return {template: 'kitchen', data: page(req, {title: t.kitchen_title, seo: {noindex: true}, days: days})};\n}",
+    "kitchen_done": "// POST /kitchen/:id/done (staff): marks a served event as completed.\nfunction handle(req) {\n  if (!isStaff(req.user)) return {status: 403, text: 'staff only'};\n  db.exec(\"UPDATE quotes SET status = 'completed' WHERE id = ? AND status IN ('confirmed', 'paid')\", Number(req.params.id));\n  return {redirect: '/kitchen' + (langOf(req) === 'ar' ? '?lang=ar' : '')};\n}",
+    "mcp_availability": "// MCP tool: whether a date (YYYY-MM-DD) can still take an event.\nfunction handle(req) {\n  const b = biz(), d = dayInfo(req.params.date, b);\n  return {json: {date: req.params.date, available: d.ok, events_left: d.left || 0, reason: d.ok ? '' : ({error_notice: 'needs ' + (b.min_days_notice || 3) + ' days notice', error_full: 'fully booked', error_date: 'outside the booking window'})[d.why] || d.why,\n    earliest_date: firstDate(b)}};\n}",
+    "mcp_info": "// MCP tool: how ordering works: notice, deposit, balance, cancellation, delivery areas, tastings and contact.\nfunction handle(req) {\n  const b = biz(), lang = req.params.lang === 'ar' ? 'ar' : 'en';\n  return {json: {name: pick(b, 'name', lang), about: pick(b, 'intro', lang), address: pick(b, 'address', lang), whatsapp: b.whatsapp || '',\n    notice: (b.min_days_notice || 3) + ' days', deposit: (b.deposit_percent || 30) + '% by card holds the date', balance: 'due ' + (b.balance_days || 3) + ' days before the event',\n    cancellation: 'free up to ' + (b.cancel_days || 7) + ' days before, paid amounts refunded', tasting: b.tasting_price > 0 ? 'AED ' + money(b.tasting_price) + ' for two, taken off the next deposit' : 'not offered',\n    delivery: db.query('SELECT name, fee FROM zones WHERE active = 1').map(z => z.name + ': ' + (z.fee > 0 ? 'AED ' + money(z.fee) : 'free')), order_at: '/menus/<menu id>'}};\n}",
+    "mcp_menus": "// MCP tool: the catering menus (packages) with the price per guest, guest numbers and the dishes to choose from.\nfunction handle(req) {\n  const lang = req.params.lang === 'ar' ? 'ar' : 'en', t = texts(lang);\n  const dishes = db.query('SELECT * FROM dishes WHERE active = 1 ORDER BY coalesce(position, 99), id');\n  return {json: {currency: 'AED (VAT included)', menus: packages(lang, t).map(p => ({id: p.id, name: p.name, price_per_guest: p.price, guests: p.min + '–' + p.max, choose: p.courses, includes: p.perks})),\n    dishes: COURSES.map(c => ({course: c, dishes: dishes.filter(d => d.course === c).map(d => pick(d, 'name', lang) + (d.supplement > 0 ? ' (+AED ' + money(d.supplement) + ' a guest)' : ''))})),\n    extras: db.query('SELECT * FROM extras WHERE active = 1').map(x => pick(x, 'name', lang) + ': AED ' + money(x.price) + (x.unit === 'guest' ? ' a guest' : ' an event'))}};\n}",
+    "menu_page": "// GET /menus/:id : builds a menu from a package: guests, date, the dishes of each course, extras, and where. ?again=<quote id> starts from an earlier event.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const p = db.query('SELECT * FROM packages WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!p) return notFound(req);\n  const pv = pkgView(p, lang, t), dishes = db.query('SELECT * FROM dishes WHERE active = 1 ORDER BY coalesce(position, 99), id').map(d => dishView(d, lang, t));\n  let pre = {guests: pv.min, dishes: {}, extras: {}, zone: 0, address: '', name: '', phone: '', company: '', occasion: ''};\n  if (req.user) {\n    const last = db.query('SELECT * FROM quotes WHERE user_id = ? ORDER BY id DESC LIMIT 1', req.user.id)[0];\n    if (last) Object.assign(pre, {name: last.customer_name || '', phone: last.phone || '', company: last.company || ''});\n    const again = req.query.again ? db.query('SELECT * FROM quotes WHERE id = ? AND user_id = ? AND package_id = ?', Number(req.query.again), req.user.id, p.id)[0] : null;\n    if (again) {\n      pre.guests = again.guests; pre.zone = again.zone_id; pre.address = again.address || ''; pre.occasion = again.occasion || '';\n      JSON.parse(again.dishes || '[]').forEach(c => c.items.forEach(d => { pre.dishes[d.id] = 1; }));\n      JSON.parse(again.extras || '[]').forEach(x => { pre.extras[x.id] = 1; });\n    }\n  }\n  const courses = COURSES.filter(c => (p[c + 's'] || 0) > 0).map((c, i) => ({course: c, step: i + 2, title: t['course_' + c + 's'], pickN: p[c + 's'],\n    pickText: fill(t.pick_n, {n: p[c + 's']}), dishes: dishes.filter(d => d.course === c).map(d => Object.assign(d, {on: !!pre.dishes[d.id]}))}));\n  const extras = db.query('SELECT * FROM extras WHERE active = 1 ORDER BY coalesce(position, 99), id').map(x => Object.assign(extraView(x, lang, t), {on: !!pre.extras[x.id]}));\n  const zones = db.query('SELECT * FROM zones WHERE active = 1 ORDER BY coalesce(position, 99), id').map(z => ({id: z.id, name: pick(z, 'name', lang), fee: z.fee || 0,\n    feeText: z.fee > 0 ? amount(z.fee, t) : t.free, on: z.id === pre.zone}));\n  const credit = tastingCredit(req.user ? req.user.id : 0);\n  const cfg = {money: t.money, price: p.price_per_guest, deposit: b.deposit_percent || 30, credit: credit ? credit.price : 0, min: pv.min, max: pv.max,\n    picks: {starter: p.starters || 0, main: p.mains || 0, dessert: p.desserts || 0}, chosen: t.chosen_of, perGuest: t.per_guest_price};\n  const steps = courses.length + 3;\n  return {template: 'menu', data: page(req, {title: pv.name, p: pv, courses: courses, extras: extras, zones: zones, pre: pre, cfg: cfg, times: TIMES,\n    firstDate: firstDate(b), lastDate: lastDate(b), extrasStep: courses.length + 2, whereStep: steps, credit: credit ? amount(credit.price, t) : '',\n    error: req.query.error ? (t[req.query.error] || t.error_generic) : '', depositNote: fill(t.deposit_note, {pct: b.deposit_percent || 30, days: b.balance_days || 3}),\n    cardOff: !b.card_enabled})};\n}",
+    "on_payment": "// Runs for each card payment event. References: quote-<id>-dep (the deposit: confirms the date), quote-<id>-bal (the balance), tasting-<id>.\nfunction handle(req) {\n  const ref = String(req.body.reference || ''), event = req.body.event, b = biz();\n  let m = /^tasting-(\\d+)$/.exec(ref);\n  if (m) return tastingEvent(req, Number(m[1]), event);\n  m = /^quote-(\\d+)-(dep|bal)$/.exec(ref);\n  if (!m) return {text: 'ignored'};\n  const q = byId(m[1]), dep = m[2] === 'dep';\n  if (!q) return {text: 'ignored'};\n  if (event === 'paid') {\n    if (dep && q.status === 'pending') {\n      db.exec(\"UPDATE quotes SET status = 'confirmed', deposit_paid = 1 WHERE id = ?\", q.id);\n      const now = byId(q.id);\n      if (balanceOf(now) <= 0) db.exec(\"UPDATE quotes SET status = 'paid' WHERE id = ?\", q.id);\n      mailQuote(now, 'confirmed', req.origin);\n      tellOwner('New event ' + codeOf(now, b) + ' (deposit paid)', eventSummary(now, b) + '\\n' + req.origin + '/kitchen');\n    } else if (!dep && q.status === 'confirmed') {\n      db.exec(\"UPDATE quotes SET status = 'paid', balance_paid = 1 WHERE id = ?\", q.id);\n      mailQuote(byId(q.id), 'paid', req.origin);\n      tellOwner('Event ' + codeOf(q, b) + ' paid in full', eventSummary(q, b));\n    } else {\n      // Paid after the event was cancelled or expired: the money goes back.\n      db.exec('UPDATE quotes SET ' + (dep ? 'deposit_paid' : 'balance_paid') + ' = 1 WHERE id = ?', q.id);\n      if (q.status === 'cancelled' || q.status === 'expired' || q.status === 'failed') refundQuote(byId(q.id));\n    }\n  } else if (event === 'refunded' || event === 'partially_refunded') {\n    db.exec('UPDATE quotes SET refunded = 1 WHERE id = ?', q.id);\n  }\n  return {text: 'ok'};\n}\nfunction tastingEvent(req, id, event) {\n  const x = db.query('SELECT * FROM tastings WHERE id = ?', id)[0];\n  if (!x) return {text: 'ignored'};\n  if (event === 'paid') {\n    db.exec('UPDATE tastings SET paid = 1 WHERE id = ?', id);\n    if (x.status === 'pending') {\n      db.exec(\"UPDATE tastings SET status = 'booked' WHERE id = ?\", id);\n      const t = texts(x.lang === 'ar' ? 'ar' : 'en'), b = biz();\n      if (x.email) try { email.send({to: x.email, subject: fill(t.mail_tasting_subject, {business: pick(b, 'name', x.lang) || b.name}), text: fill(t.mail_tasting_body, {name: x.customer_name, date: dateText(x.date, t) + ' ' + x.slot, address: pick(b, 'address', x.lang) || ''})}); } catch (e) { console.warn(e); }\n      tellOwner('Tasting booked: ' + x.date + ' ' + x.slot, x.customer_name + ', ' + x.phone + (x.notes ? '\\n' + x.notes : ''));\n    } else if (x.status !== 'booked') {\n      try { payments.refund({reference: 'tasting-' + id}); db.exec('UPDATE tastings SET paid = 0 WHERE id = ?', id); } catch (e) { console.warn(e); }\n    }\n  } else if ((event === 'failed' || event === 'expired') && x.status === 'pending') {\n    db.exec(\"UPDATE tastings SET status = 'expired' WHERE id = ?\", id);\n  }\n  return {text: 'ok'};\n}",
+    "quote": "// GET /quotes/:id (signed in): the event: menu, prices, payments and what comes next. Printable as a quote (a tax invoice once paid, with a TRN).\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const q = db.query('SELECT * FROM quotes WHERE id = ? AND (user_id = ? OR ?)', Number(req.params.id), req.user.id, isStaff(req.user) ? 1 : 0)[0];\n  if (!q) return notFound(req);\n  const v = quoteView(q, lang, t, b);\n  return {template: 'quote', data: page(req, {title: v.code, q: v, seo: {noindex: true}, mine: q.user_id === req.user.id, isNew: !!req.query.new,\n    paidNow: !!req.query.paid, error: req.query.error ? (t[req.query.error] || t.error_generic) : '', cancelRule: fill(t.cancel_rule, {n: b.cancel_days || 7}),\n    payDepositText: fill(t.pay_deposit, {amount: v.deposit}), payBalanceText: fill(t.pay_balance, {amount: v.balance}), dueText: fill(t.due_by, {date: v.due})})};\n}",
+    "quote_cancel": "// POST /quotes/:id/cancel (signed in): cancels an event up to cancel_days before it; card payments are refunded.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '?lang=ar' : '', b = biz();\n  const q = db.query('SELECT * FROM quotes WHERE id = ? AND user_id = ?', Number(req.params.id), req.user.id)[0];\n  if (!q) return notFound(req);\n  if (!canCancel(q, b)) return {redirect: '/quotes/' + q.id + qa};\n  const r = db.exec(\"UPDATE quotes SET status = 'cancelled' WHERE id = ? AND status IN \" + HOLDING, q.id);\n  if (!r.rowsAffected) return {redirect: '/quotes/' + q.id + qa};\n  const refunded = refundQuote(q);\n  if (q.status !== 'pending') tellOwner('Event ' + codeOf(q, b) + ' cancelled by the customer', eventSummary(q, b) + (refunded ? '\\nThe card payments were refunded.' : ''));\n  return {redirect: '/quotes/' + q.id + qa};\n}",
+    "quote_create": "// POST /menus/:id (signed in)  form: guests, date, time, dish (repeated, or dishes as a comma list), extra (repeated, or extras), zone, address, occasion, company, name, phone, notes, lang\n// Creates the event, priced from the database, and sends the customer to pay the deposit that holds the date.\nfunction handle(req) {\n  const f = req.form, b = biz(), lang = f.lang === 'ar' ? 'ar' : 'en', qa = lang === 'ar' ? '&lang=ar' : '';\n  const pid = Number(req.params.id), back = e => ({redirect: '/menus/' + pid + '?error=' + e + qa});\n  const p = db.query('SELECT * FROM packages WHERE id = ? AND active = 1', pid)[0];\n  if (!p) return notFound(req);\n  // Ticked boxes arrive as repeated fields (formAll); a comma list (dishes=1,4,9) works too.\n  const list = (one, many) => { const all = (req.formAll || {})[one]; if (all && all.length) return all; return String(f[many] || f[one] || '').split(',').map(x => x.trim()).filter(x => x); };\n  const day = dayInfo(f.date, b);\n  if (!day.ok) return back(day.why);\n  if (TIMES.indexOf(f.time) < 0) return back('error_time');\n  const name = String(f.name || '').trim().slice(0, 80), phone = String(f.phone || '').trim().slice(0, 30), address = String(f.address || '').trim().slice(0, 200);\n  if (!name || !phone || !address) return back('error_fields');\n  if (!b.card_enabled) return back('error_payment');\n  const zone = db.query('SELECT * FROM zones WHERE id = ? AND active = 1', Number(f.zone))[0];\n  const credit = tastingCredit(req.user.id);\n  const q = priceEvent(p, f.guests, list('dish', 'dishes'), list('extra', 'extras'), zone, b, credit);\n  if (q.error) return back(q.error);\n  const ins = db.exec(`INSERT INTO quotes (user_id, package_id, package_name, package_name_ar, guests, event_date, event_time, zone_id, zone, address, occasion, company, notes,\n      dishes, extras, per_guest, food, extras_total, delivery_fee, vat, total, deposit, tasting_credit, deposit_paid, balance_paid, refunded, status, customer_name, phone, email, lang)\n    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 'pending', ?, ?, ?, ?)`,\n    req.user.id, p.id, p.name, p.name_ar || '', q.guests, f.date, f.time, zone.id, zone.name, address, String(f.occasion || '').trim().slice(0, 80),\n    String(f.company || '').trim().slice(0, 80), String(f.notes || '').trim().slice(0, 600), JSON.stringify(q.dishes), JSON.stringify(q.extras),\n    q.perGuest, q.food, q.extrasTotal, q.fee, q.vat, q.total, q.deposit, q.credit, name, phone, req.user.email || '', lang);\n  const id = ins.lastInsertId;\n  if (credit && q.credit > 0) db.exec('UPDATE tastings SET credit_quote_id = ? WHERE id = ? AND credit_quote_id IS NULL', id, credit.id);\n  // Two people may take the last place of a day at the same moment: the later one gives way.\n  const n = db.query('SELECT COUNT(*) AS n FROM quotes WHERE event_date = ? AND status IN ' + HOLDING + ' AND id <= ?', f.date, id)[0].n;\n  if (n > (b.events_per_day || 4)) { db.exec(\"UPDATE quotes SET status = 'failed' WHERE id = ?\", id); freeCredit(byId(id)); return back('error_full'); }\n  if (q.deposit <= 0) {\n    db.exec(\"UPDATE quotes SET status = 'confirmed' WHERE id = ?\", id);\n    const now = byId(id); mailQuote(now, 'confirmed', req.origin); tellOwner('New event ' + codeOf(now, b), eventSummary(now, b));\n    return {redirect: '/quotes/' + id + '?confirmed=1' + qa};\n  }\n  return {redirect: '/quotes/' + id + '?new=1' + qa};\n}",
+    "quote_pay": "// POST /quotes/:id/pay (signed in): pays the deposit (which confirms the date) or, once confirmed, the balance.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '?lang=ar' : '', b = biz();\n  const q = db.query('SELECT * FROM quotes WHERE id = ? AND user_id = ?', Number(req.params.id), req.user.id)[0];\n  if (!q) return notFound(req);\n  const code = codeOf(q, b), back = {redirect: '/quotes/' + q.id + qa};\n  let item, ref;\n  if (q.status === 'pending' && q.deposit > 0) {\n    if (!dayInfo(q.event_date, b).ok && db.query('SELECT COUNT(*) AS n FROM quotes WHERE event_date = ? AND status IN ' + HOLDING + ' AND id < ?', q.event_date, q.id)[0].n >= (b.events_per_day || 4)) return back;\n    item = {name: 'Deposit ' + code + ': ' + q.package_name + ', ' + q.guests + ' guests, ' + q.event_date, price: q.deposit, quantity: 1}; ref = 'quote-' + q.id + '-dep';\n  } else if (q.status === 'confirmed' && balanceOf(q) > 0) {\n    item = {name: 'Balance ' + code + ': ' + q.package_name + ', ' + q.event_date, price: balanceOf(q), quantity: 1}; ref = 'quote-' + q.id + '-bal';\n  } else return back;\n  if (!b.card_enabled) return back;\n  try {\n    const pay = payments.checkout({items: [item], reference: ref, customer_email: req.user.email || '',\n      success_path: '/quotes/' + q.id + '?paid=1' + (lang === 'ar' ? '&lang=ar' : ''), cancel_path: '/quotes/' + q.id + qa});\n    return {redirect: pay.url};\n  } catch (e) { console.error('checkout failed for quote ' + q.id + ': ' + e); return {redirect: '/quotes/' + q.id + '?error=error_payment' + (lang === 'ar' ? '&lang=ar' : '')}; }\n}",
+    "quotes": "// GET /quotes (signed in): the customer's events, upcoming first.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz(), today = dubaiNow().date;\n  const rows = db.query(\"SELECT * FROM quotes WHERE user_id = ? AND status NOT IN ('failed') ORDER BY event_date DESC, id DESC LIMIT 60\", req.user.id).map(q => Object.assign(quoteView(q, lang, t, b), {upcoming: q.event_date >= today}));\n  return {template: 'quotes', data: page(req, {title: t.my_events, seo: {noindex: true}, upcoming: rows.filter(r => r.upcoming).reverse(), past: rows.filter(r => !r.upcoming)})};\n}",
+    "tasting_book": "// POST /tasting (signed in)  form: slot (YYYY-MM-DD HH:MM), name, phone, notes, lang. Paid by card at once.\nfunction handle(req) {\n  const f = req.form, b = biz(), lang = f.lang === 'ar' ? 'ar' : 'en', qa = lang === 'ar' ? '&lang=ar' : '', t = texts(lang);\n  const back = e => ({redirect: '/tasting?error=' + e + qa});\n  if (!(b.tasting_price > 0) || !b.card_enabled) return back('error_payment');\n  const parts = String(f.slot || '').split(' '), date = parts[0], time = parts[1];\n  const day = tastingSlots(b, t).find(d => d.date === date), slot = day && day.times.find(x => x.time === time);\n  if (!slot || slot.left < 1) return back('error_slot');\n  const name = String(f.name || '').trim().slice(0, 80), phone = String(f.phone || '').trim().slice(0, 30);\n  if (!name || !phone) return back('error_fields');\n  const id = db.exec(`INSERT INTO tastings (user_id, date, slot, guests, price, paid, status, customer_name, phone, email, notes, lang) VALUES (?, ?, ?, 2, ?, 0, 'pending', ?, ?, ?, ?, ?)`,\n    req.user.id, date, time, b.tasting_price, name, phone, req.user.email || '', String(f.notes || '').trim().slice(0, 300), lang).lastInsertId;\n  const n = db.query(\"SELECT COUNT(*) AS n FROM tastings WHERE date = ? AND slot = ? AND status IN ('pending', 'booked') AND id <= ?\", date, time, id)[0].n;\n  if (n > (b.tastings_per_slot || 2)) { db.exec(\"UPDATE tastings SET status = 'failed' WHERE id = ?\", id); return back('error_slot'); }\n  return payTasting(req, id, lang);\n}\nfunction payTasting(req, id, lang) {\n  const x = db.query('SELECT * FROM tastings WHERE id = ?', id)[0];\n  try {\n    const pay = payments.checkout({items: [{name: 'Tasting for two, ' + x.date + ' ' + x.slot, price: x.price, quantity: 1}], reference: 'tasting-' + id, customer_email: req.user.email || '',\n      success_path: '/tasting?booked=1' + (lang === 'ar' ? '&lang=ar' : ''), cancel_path: '/tasting' + (lang === 'ar' ? '?lang=ar' : '')});\n    return {redirect: pay.url};\n  } catch (e) { console.error('checkout failed for tasting ' + id + ': ' + e); db.exec(\"UPDATE tastings SET status = 'failed' WHERE id = ?\", id); return {redirect: '/tasting?error=error_payment' + (lang === 'ar' ? '&lang=ar' : '')}; }\n}",
+    "tasting_cancel": "// POST /tasting/:id/cancel (signed in): cancels a tasting before its day; a paid one is refunded unless its credit is already used.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '?lang=ar' : '';\n  const x = db.query('SELECT * FROM tastings WHERE id = ? AND user_id = ?', Number(req.params.id), req.user.id)[0];\n  if (!x || !tastingView(x, lang, texts(lang)).canCancel || x.credit_quote_id) return {redirect: '/tasting' + qa};\n  if (!db.exec(\"UPDATE tastings SET status = 'cancelled' WHERE id = ? AND status IN ('pending', 'booked')\", x.id).rowsAffected) return {redirect: '/tasting' + qa};\n  if (x.paid) { try { payments.refund({reference: 'tasting-' + x.id}); db.exec('UPDATE tastings SET paid = 0 WHERE id = ?', x.id); } catch (e) { console.warn('tasting refund failed ' + x.id + ': ' + e); } }\n  return {redirect: '/tasting' + qa};\n}",
+    "tasting_page": "// GET /tasting : book a tasting for two; its price comes off the deposit of the event that follows.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const mine = req.user ? db.query(\"SELECT * FROM tastings WHERE user_id = ? AND status NOT IN ('failed', 'expired') ORDER BY date DESC LIMIT 10\", req.user.id).map(x => tastingView(x, lang, t)) : [];\n  return {template: 'tasting', data: page(req, {title: t.tasting_title, days: tastingSlots(b, t).map(d => Object.assign(d, {times: d.times.map(x => Object.assign(x, {value: d.date + ' ' + x.time, leftText: fill(t.n_left, {n: x.left})}))})), mine: mine, price: amount(b.tasting_price || 0, t), on: (b.tasting_price || 0) > 0 && !!b.card_enabled,\n    error: req.query.error ? (t[req.query.error] || t.error_generic) : '', booked: !!req.query.booked, address: pick(b, 'address', lang) || '', bookText: fill(t.book_pay, {price: amount(b.tasting_price || 0, t)})})};\n}"
+  },
+  "lib": {
+    "catering": "// Events that hold a day: waiting for the deposit, confirmed (deposit paid) or paid in full.\nvar HOLDING = \"('pending', 'confirmed', 'paid')\";\nvar COURSES = ['starter', 'main', 'dessert'];\nfunction perGuestText(n, t) { return fill(t.per_guest_price, {amount: amount(n, t)}); }\nfunction pkgView(p, lang, t) {\n  const counts = COURSES.map(c => ({course: c, n: p[c + 's'] || 0})).filter(x => x.n > 0);\n  return {id: p.id, name: pick(p, 'name', lang), note: pick(p, 'description', lang) || '', image: p.image || '', price: p.price_per_guest,\n    priceText: amount(p.price_per_guest, t), perGuest: perGuestText(p.price_per_guest, t), min: p.min_guests || 1, max: p.max_guests || 500,\n    guestsText: fill(t.guests_range, {min: p.min_guests || 1, max: p.max_guests || 500}), highlight: !!p.highlight,\n    perks: String(pick(p, 'perks', lang) || '').split('\\n').map(x => x.trim()).filter(x => x),\n    courses: counts.map(x => fill(t['n_' + x.course + (x.n === 1 ? '' : 's')], {n: x.n})).join(' · '),\n    starters: p.starters || 0, mains: p.mains || 0, desserts: p.desserts || 0};\n}\nfunction packages(lang, t) { return db.query('SELECT * FROM packages WHERE active = 1 ORDER BY coalesce(position, 99), id').map(p => pkgView(p, lang, t)); }\nfunction dishView(d, lang, t) {\n  return {id: d.id, course: d.course, name: pick(d, 'name', lang), note: pick(d, 'description', lang) || '', extra: d.supplement || 0,\n    extraText: d.supplement > 0 ? '+' + perGuestText(d.supplement, t) : '', tags: String(d.tags || '').split(',').map(x => x.trim()).filter(x => x).map(x => ({key: x, text: t['tag_' + x] || x}))};\n}\nfunction extraView(x, lang, t) {\n  return {id: x.id, name: pick(x, 'name', lang), note: pick(x, 'description', lang) || '', price: x.price, unit: x.unit === 'guest' ? 'guest' : 'event',\n    priceText: x.unit === 'guest' ? perGuestText(x.price, t) : fill(t.per_event_price, {amount: amount(x.price, t)})};\n}\n// Event dates: from min_days_notice days ahead to days_ahead; each day takes events_per_day events.\nfunction dayInfo(date, b) {\n  const now = dubaiNow();\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(date || ''))) return {ok: false, why: 'error_date'};\n  const ahead = (Date.parse(date) - Date.parse(now.date)) / 86400000;\n  if (ahead < (b.min_days_notice || 3)) return {ok: false, why: 'error_notice'};\n  if (ahead > (b.days_ahead || 120)) return {ok: false, why: 'error_date'};\n  const taken = db.query('SELECT COUNT(*) AS n FROM quotes WHERE event_date = ? AND status IN ' + HOLDING, date)[0].n;\n  const left = Math.max(0, (b.events_per_day || 4) - taken);\n  return left ? {ok: true, left: left} : {ok: false, why: 'error_full', left: 0};\n}\nfunction firstDate(b) { return addDays(dubaiNow().date, b.min_days_notice || 3); }\nfunction lastDate(b) { return addDays(dubaiNow().date, b.days_ahead || 120); }\nvar TIMES = ['11:00', '12:00', '13:00', '14:00', '17:00', '18:00', '19:00', '20:00', '21:00'];\n// A paid tasting not yet set against an event: its price comes off the next deposit.\nfunction tastingCredit(userId) {\n  if (!userId) return null;\n  return db.query(\"SELECT * FROM tastings WHERE user_id = ? AND paid = 1 AND status IN ('booked', 'done') AND (credit_quote_id IS NULL OR credit_quote_id = 0) ORDER BY id LIMIT 1\", userId)[0] || null;\n}\n// The event priced from the database. Prices never come from the browser. Returns {error} or the lines and totals.\nfunction priceEvent(pkg, guests, dishIds, extraIds, zone, b, credit) {\n  guests = Math.floor(Number(guests));\n  if (!pkg) return {error: 'error_package'};\n  if (!(guests >= (pkg.min_guests || 1) && guests <= (pkg.max_guests || 500))) return {error: 'error_guests'};\n  if (!zone) return {error: 'error_zone'};\n  const chosen = {starter: [], main: [], dessert: []}, seen = {};\n  let supplement = 0;\n  for (const id of (dishIds || []).slice(0, 30)) {\n    const d = db.query('SELECT * FROM dishes WHERE id = ? AND active = 1', Number(id))[0];\n    if (!d || seen[d.id] || !chosen[d.course]) return {error: 'error_dishes'};\n    seen[d.id] = 1; chosen[d.course].push(d); supplement += d.supplement || 0;\n  }\n  for (const c of COURSES) if (chosen[c].length !== (pkg[c + 's'] || 0)) return {error: 'error_dishes'};\n  const perGuest = round2(pkg.price_per_guest + supplement), food = round2(perGuest * guests);\n  const extras = [], xseen = {};\n  let extrasTotal = 0;\n  for (const id of (extraIds || []).slice(0, 20)) {\n    const x = db.query('SELECT * FROM extras WHERE id = ? AND active = 1', Number(id))[0];\n    if (!x || xseen[x.id]) return {error: 'error_extras'};\n    xseen[x.id] = 1;\n    const line = round2(x.unit === 'guest' ? x.price * guests : x.price);\n    extras.push({id: x.id, name: x.name, name_ar: x.name_ar || '', unit: x.unit === 'guest' ? 'guest' : 'event', price: x.price, total: line});\n    extrasTotal += line;\n  }\n  const fee = zone.fee || 0, total = round2(food + extrasTotal + fee);\n  let deposit = round2(total * Math.min(100, Math.max(0, b.deposit_percent || 30)) / 100);\n  const creditAmount = credit ? Math.min(credit.price || 0, deposit) : 0;\n  return {guests: guests, perGuest: perGuest, food: food, extras: extras, extrasTotal: round2(extrasTotal), fee: fee, total: total, vat: round2(total * 5 / 105),\n    deposit: round2(deposit - creditAmount), credit: round2(creditAmount),\n    dishes: COURSES.map(c => ({course: c, items: chosen[c].map(d => ({id: d.id, name: d.name, name_ar: d.name_ar || '', supplement: d.supplement || 0}))}))};\n}\nfunction nm(x, lang) { return lang === 'ar' && x.name_ar ? x.name_ar : x.name; }\nfunction statusText(s, t) { return t['st_' + s] || s; }\nfunction byId(id) { return db.query('SELECT * FROM quotes WHERE id = ?', Number(id))[0]; }\nfunction codeOf(q, b) { return (b.code_prefix || 'MT') + '-' + (1000 + Number(q.id)); }\n// Paid amounts and what is still to pay.\nfunction balanceOf(q) { return round2(q.total - q.deposit - (q.tasting_credit || 0)); }\nfunction balanceDue(q, b) { return addDays(q.event_date, -(b.balance_days || 3)); }\n// The customer can cancel online until cancel_days before the event; whatever was paid comes back.\nfunction canCancel(q, b) {\n  if (q.status === 'pending') return true;\n  if (q.status !== 'confirmed' && q.status !== 'paid') return false;\n  return (Date.parse(q.event_date) - Date.parse(dubaiNow().date)) / 86400000 >= (b.cancel_days || 7);\n}\nfunction quoteView(q, lang, t, b) {\n  const menu = JSON.parse(q.dishes || '[]').map(c => ({title: t['course_' + c.course + 's'] || c.course, items: c.items.map(d => ({name: nm(d, lang), extra: d.supplement > 0 ? '+' + perGuestText(d.supplement, t) : ''}))})).filter(c => c.items.length);\n  const extras = JSON.parse(q.extras || '[]').map(x => ({name: nm(x, lang), detail: x.unit === 'guest' ? q.guests + ' × ' + amount(x.price, t) : t.per_event, total: price(x.total, t)}));\n  const bal = balanceOf(q);\n  return {id: q.id, code: codeOf(q, b), status: q.status, statusText: statusText(q.status, t), pkg: lang === 'ar' && q.package_name_ar ? q.package_name_ar : q.package_name,\n    packageId: q.package_id, guests: q.guests, date: dateText(q.event_date, t), time: q.event_time, occasion: q.occasion || '', company: q.company || '',\n    address: [q.address, q.zone].filter(x => x).join(', '), notes: q.notes || '', menu: menu, extras: extras,\n    perGuest: price(q.per_guest, t), food: price(q.food, t), foodDetail: q.guests + ' × ' + amount(q.per_guest, t), fee: q.delivery_fee > 0 ? price(q.delivery_fee, t) : t.free,\n    vat: price(q.vat, t), total: price(q.total, t), deposit: price(q.deposit, t), credit: q.tasting_credit > 0 ? price(q.tasting_credit, t) : '', balance: price(bal, t),\n    depositPaid: !!q.deposit_paid, balancePaid: !!q.balance_paid, due: dateText(balanceDue(q, b), t), name: q.customer_name, phone: q.phone, email: q.email,\n    canPayDeposit: q.status === 'pending' && b.card_enabled, canPayBalance: q.status === 'confirmed' && bal > 0 && b.card_enabled,\n    canCancel: canCancel(q, b), live: q.status === 'pending' || q.status === 'confirmed' || q.status === 'paid', created: String(q.created_at || '').slice(0, 10),\n    invoice: !!b.trn && (q.status === 'paid' || q.status === 'completed'), trn: b.trn || '', legal: pick(b, 'legal_name', lang) || pick(b, 'name', lang)};\n}\n// Gives back what a cancelled event paid by card, and frees the tasting credit it used.\nfunction refundQuote(q) {\n  let n = 0;\n  for (const part of [['deposit_paid', '-dep'], ['balance_paid', '-bal']]) {\n    if (!q[part[0]]) continue;\n    try { payments.refund({reference: 'quote-' + q.id + part[1]}); db.exec('UPDATE quotes SET ' + part[0] + ' = 0 WHERE id = ?', q.id); n++; }\n    catch (e) { console.warn('refund failed for quote ' + q.id + part[1] + ': ' + e); }\n  }\n  if (n) db.exec('UPDATE quotes SET refunded = 1 WHERE id = ?', q.id);\n  freeCredit(q);\n  return n > 0;\n}\nfunction freeCredit(q) { if (q.tasting_credit > 0) db.exec('UPDATE tastings SET credit_quote_id = NULL WHERE credit_quote_id = ?', q.id); }\nfunction mailQuote(q, kind, origin) {\n  if (!q.email) return;\n  const lang = q.lang === 'ar' ? 'ar' : 'en', t = texts(lang), b = biz();\n  const vals = {name: q.customer_name, code: codeOf(q, b), business: pick(b, 'name', lang) || b.name, link: origin + '/quotes/' + q.id, date: dateText(q.event_date, t) + ' ' + q.event_time,\n    guests: q.guests, total: price(q.total, t), deposit: price(q.deposit, t), balance: price(balanceOf(q), t), due: dateText(balanceDue(q, b), t)};\n  try { email.send({to: q.email, subject: fill(t['mail_' + kind + '_subject'], vals), text: fill(t['mail_' + kind + '_body'], vals)}); }\n  catch (e) { console.warn('email failed for quote ' + q.id + ': ' + e); }\n}\nfunction tellOwner(subject, text) { try { notify.owner({subject: subject, text: text}); } catch (e) { console.warn('notify failed: ' + e); } }\nfunction eventSummary(q, b) {\n  const menu = JSON.parse(q.dishes || '[]').map(c => c.items.map(d => d.name).join(', ')).filter(x => x).join(' / ');\n  return codeOf(q, b) + ': ' + q.package_name + ', ' + q.guests + ' guests, ' + q.event_date + ' ' + q.event_time + '\\n' + q.customer_name + ', ' + q.phone +\n    (q.company ? ' (' + q.company + ')' : '') + '\\n' + [q.address, q.zone].filter(x => x).join(', ') + '\\n' + menu + '\\nTotal AED ' + money(q.total);\n}\n// Tastings: on the weekdays in tasting_weekdays, at the times in tasting_slots, tastings_per_slot each, for the coming two weeks.\nfunction tastingSlots(b, t) {\n  const now = dubaiNow(), days = String(b.tasting_weekdays || '0,1,2,3,4').split(',').map(Number), times = String(b.tasting_slots || '16:00,18:30').split(',').map(x => x.trim()).filter(x => /^\\d\\d:\\d\\d$/.test(x));\n  const out = [];\n  for (let i = 1; i <= 14; i++) {\n    const d = addDays(now.date, i);\n    if (days.indexOf(weekday(d)) < 0) continue;\n    const taken = {};\n    for (const r of db.query(\"SELECT slot, COUNT(*) AS n FROM tastings WHERE date = ? AND status IN ('pending', 'booked') GROUP BY slot\", d)) taken[r.slot] = r.n;\n    const parts = dateText(d, t).split(' ');\n    out.push({date: d, wd: parts[0], n: parts[1], mon: parts[2], times: times.map(x => ({time: x, left: Math.max(0, (b.tastings_per_slot || 2) - (taken[x] || 0))}))});\n  }\n  return out;\n}\nfunction tastingView(x, lang, t) {\n  return {id: x.id, date: dateText(x.date, t), slot: x.slot, status: x.status, statusText: statusText(x.status, t), price: price(x.price, t), paid: !!x.paid,\n    credit: x.paid && !x.credit_quote_id && (x.status === 'booked' || x.status === 'done'), canCancel: (x.status === 'booked' || x.status === 'pending') && x.date > dubaiNow().date,\n    canPay: x.status === 'pending'};\n}",
+    "common": "function langOf(req) { return (req.query.lang || (req.form && req.form.lang)) === 'ar' ? 'ar' : 'en'; }\nfunction texts(lang) {\n  const t = {};\n  for (const r of db.query('SELECT key, en, ar FROM texts')) t[r.key] = (lang === 'ar' ? r.ar : r.en) || r.en;\n  return t;\n}\nfunction biz() { return db.query('SELECT * FROM business ORDER BY id LIMIT 1')[0] || {}; }\nfunction money(n) { return (Math.round((n || 0) * 100) / 100).toFixed(2); }\nfunction round2(n) { return Math.round((n || 0) * 100) / 100; }\n// An amount with its currency in the page's language, from texts.money: \"AED 42.00\" or \"42.00 د.إ\".\nfunction price(n, t) { return (t.money || 'AED {n}').replace('{n}', money(n)); }\n// Whole amounts without decimals for sentences (\"AED 50\"), kept on one line.\nfunction amount(n, t) { const v = round2(n); return (t.money || 'AED {n}').replace('{n}', v % 1 === 0 ? String(v) : v.toFixed(2)).replace(/ /g, '\\u00a0'); }\nfunction pick(row, field, lang) { return lang === 'ar' && row[field + '_ar'] ? row[field + '_ar'] : row[field]; }\nfunction fill(s, vals) { s = String(s || ''); for (const k in vals) s = s.split('{' + k + '}').join(vals[k]); return s; }\nfunction langLink(req, lang) {\n  const q = [];\n  for (const k in req.query) if (k !== 'lang') q.push(encodeURIComponent(k) + '=' + encodeURIComponent(req.query[k]));\n  if (lang === 'ar') q.push('lang=ar');\n  return req.path + (q.length ? '?' + q.join('&') : '');\n}\n// UAE time (UTC+4, no daylight saving).\nfunction dubaiNow() {\n  const d = new Date(Date.now() + 4 * 3600 * 1000), iso = d.toISOString();\n  return {date: iso.slice(0, 10), minutes: d.getUTCHours() * 60 + d.getUTCMinutes(), weekday: d.getUTCDay()};\n}\nfunction addDays(date, n) { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }\nfunction weekday(date) { return new Date(date + 'T00:00:00Z').getUTCDay(); }\nfunction hhmm(min) { return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }\n// A date in words in the page's language: \"Sat 27 Dec\".\nfunction dateText(date, t) {\n  if (!date) return '';\n  const d = new Date(date + 'T00:00:00Z');\n  return (t.weekdays || 'Sun,Mon,Tue,Wed,Thu,Fri,Sat').split(',')[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + (t.months || 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec').split(',')[d.getUTCMonth()];\n}\n// Theme: brand_color is the page's light background (cream), accent_color the warm tone of buttons and badges.\n// A brand colour too dark for dark text falls back to the default cream.\nfunction hexOf(v) {\n  let s = String(v || '').trim().toLowerCase();\n  if (/^#?[0-9a-f]{3}$/.test(s)) s = s.replace('#', '').split('').map(c => c + c).join('');\n  s = s.replace('#', '');\n  return /^[0-9a-f]{6}$/.test(s) ? '#' + s : '';\n}\nfunction lumOf(hex) {\n  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));\n  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];\n}\nfunction looks(b) {\n  let bg = hexOf(b.brand_color);\n  if (!bg || lumOf(bg) < 0.6) bg = '#f6eee3';\n  let accent = hexOf(b.accent_color);\n  if (!accent || lumOf(accent) > 0.4) accent = '#c4673f';\n  return {bg: bg, accent: accent, logo: b.logo || ''};\n}\nfunction page(req, extra) {\n  const lang = langOf(req), b = biz(), t = texts(lang), qs = lang === 'ar' ? '?lang=ar' : '';\n  const base = {lang: lang, dir: lang === 'ar' ? 'rtl' : 'ltr', t: t, user: req.user, b: b, look: looks(b), staff: isStaff(req.user),\n    bizName: pick(b, 'name', lang) || '', tagline: pick(b, 'tagline', lang) || '', address: pick(b, 'address', lang) || '',\n    noticeText: fill(t.notice_line, {n: b.min_days_notice || 3}),\n    path: req.path, qs: qs, amp: lang === 'ar' ? '&lang=ar' : '', here: req.path + qs, langEn: langLink(req, 'en'), langAr: langLink(req, 'ar'),\n    wa: (b.whatsapp || '').replace(/[^0-9]/g, '')};\n  for (const k in extra) base[k] = extra[k];\n  base.seo = seoOf(req, base, b, base.seo);\n  return base;\n}\nfunction seoOf(req, d, b, opt) {\n  if (opt && opt.noindex) return {noindex: true};\n  const abs = u => !u ? '' : /^https?:\\/\\//.test(u) ? u : req.origin + u;\n  const out = {description: String(pick(b, 'intro', d.lang) || d.tagline || '').slice(0, 160), image: abs(b.hero_image || b.logo), icon: abs(b.logo)};\n  if (req.path === '/') out.jsonld = {'@context': 'https://schema.org', '@type': 'FoodEstablishment', name: d.bizName, url: req.origin + '/',\n    telephone: b.whatsapp || undefined, address: d.address || undefined, image: out.image || undefined, servesCuisine: 'Arabic, Emirati, Levantine'};\n  return out;\n}\n// Staff are the visitor accounts whose email the owner listed in the staff table (\"*\" lets every signed-in visitor in, for trying it out).\nfunction isStaff(user) {\n  if (!user) return false;\n  const e = String(user.email || '').trim().toLowerCase();\n  return db.query(\"SELECT COUNT(*) AS n FROM staff WHERE active = 1 AND (lower(trim(email)) = ? OR trim(email) = '*')\", e || '-')[0].n > 0;\n}\nfunction notFound(req) { const t = texts(langOf(req)); return {template: 'not_found', data: page(req, {title: t.not_found_title, seo: {noindex: true}}), status: 404}; }"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "script": "home"
+    },
+    {
+      "method": "GET",
+      "path": "/menus/:id",
+      "script": "menu_page"
+    },
+    {
+      "method": "POST",
+      "path": "/menus/:id",
+      "script": "quote_create",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/api/day",
+      "script": "api_day"
+    },
+    {
+      "method": "GET",
+      "path": "/quotes",
+      "script": "quotes",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/quotes/:id",
+      "script": "quote",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/quotes/:id/pay",
+      "script": "quote_pay",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/quotes/:id/cancel",
+      "script": "quote_cancel",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/tasting",
+      "script": "tasting_page"
+    },
+    {
+      "method": "POST",
+      "path": "/tasting",
+      "script": "tasting_book",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/tasting/:id/cancel",
+      "script": "tasting_cancel",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/kitchen",
+      "script": "kitchen"
+    },
+    {
+      "method": "POST",
+      "path": "/kitchen/:id/done",
+      "script": "kitchen_done",
+      "auth": "user"
+    }
+  ],
+  "on_payment": "on_payment",
+  "on_admin_change": "admin_change",
+  "jobs": [
+    {
+      "name": "expire_unpaid",
+      "script": "expire_unpaid",
+      "every": "15m"
+    },
+    {
+      "name": "daily",
+      "script": "daily",
+      "daily_at": "08:00",
+      "timezone": "Asia/Dubai"
+    }
+  ],
+  "tools": [
+    {
+      "name": "catering_menus",
+      "description": "The catering menus with the price per guest (AED, VAT included), guest numbers, how many dishes of each course to choose, the dishes and the extras.",
+      "script": "mcp_menus",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    },
+    {
+      "name": "event_date_availability",
+      "description": "Whether the caterer can still take an event on a date (YYYY-MM-DD), and the earliest date that can be booked.",
+      "script": "mcp_availability",
+      "read_only": true,
+      "params": [
+        {
+          "name": "date",
+          "type": "string",
+          "description": "YYYY-MM-DD",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "catering_info",
+      "description": "How ordering works: notice, deposit, balance, cancellation, delivery areas with fees, tastings and contact.",
+      "script": "mcp_info",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "table": "business",
+    "name": "name",
+    "name_ar": "name_ar",
+    "color": "accent_color"
+  },
+  "seo": {
+    "languages": [
+      "en",
+      "ar"
+    ]
+  }
+}

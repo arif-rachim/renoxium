@@ -1,0 +1,2097 @@
+{
+  "tables": [
+    {
+      "name": "business",
+      "label": "Business settings",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Business name",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Business name (Arabic)"
+        },
+        {
+          "name": "tagline",
+          "type": "text",
+          "label": "Tagline"
+        },
+        {
+          "name": "tagline_ar",
+          "type": "text",
+          "label": "Tagline (Arabic)"
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "label": "Giant headline",
+          "help": "Two short words work best, e.g. Fresh bowls."
+        },
+        {
+          "name": "headline_ar",
+          "type": "text",
+          "label": "Giant headline (Arabic)"
+        },
+        {
+          "name": "script_line",
+          "type": "text",
+          "label": "Handwritten line",
+          "help": "Written over the headline, e.g. delivered every morning"
+        },
+        {
+          "name": "script_line_ar",
+          "type": "text",
+          "label": "Handwritten line (Arabic)"
+        },
+        {
+          "name": "intro",
+          "type": "text",
+          "label": "Introduction"
+        },
+        {
+          "name": "intro_ar",
+          "type": "text",
+          "label": "Introduction (Arabic)"
+        },
+        {
+          "name": "story",
+          "type": "text",
+          "label": "Your story"
+        },
+        {
+          "name": "story_ar",
+          "type": "text",
+          "label": "Your story (Arabic)"
+        },
+        {
+          "name": "labels",
+          "type": "text",
+          "label": "Little labels",
+          "help": "Up to four, separated by |, e.g. High protein | Chef made"
+        },
+        {
+          "name": "labels_ar",
+          "type": "text",
+          "label": "Little labels (Arabic)"
+        },
+        {
+          "name": "logo",
+          "type": "image",
+          "label": "Logo",
+          "help": "Square. Without one, your name is written in the header."
+        },
+        {
+          "name": "hero_image",
+          "type": "image",
+          "label": "Hero bowl",
+          "help": "A bowl seen from above, as a PNG with the background removed: it sits in front of the headline."
+        },
+        {
+          "name": "story_image",
+          "type": "image",
+          "label": "Kitchen photo",
+          "help": "Portrait, e.g. your team packing meals. Shown in a soft blob shape."
+        },
+        {
+          "name": "brand_color",
+          "type": "text",
+          "label": "Background colour",
+          "help": "A light colour, e.g. #f5efb8 (butter yellow). Dark colours fall back to it."
+        },
+        {
+          "name": "accent_color",
+          "type": "text",
+          "label": "Accent colour",
+          "help": "A deep colour for the headline, buttons and bands, e.g. #1f4d1f (deep green)."
+        },
+        {
+          "name": "whatsapp",
+          "type": "text",
+          "label": "WhatsApp number",
+          "help": "With country code, e.g. +971501234567"
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "label": "Kitchen address"
+        },
+        {
+          "name": "address_ar",
+          "type": "text",
+          "label": "Kitchen address (Arabic)"
+        },
+        {
+          "name": "cutoff_hour",
+          "type": "integer",
+          "label": "Cutoff hour",
+          "help": "Changes and skips for a day close at this hour (0–23, UAE time) the evening before."
+        },
+        {
+          "name": "delivery_windows",
+          "type": "text",
+          "label": "Delivery windows",
+          "help": "Separated by commas, e.g. 06:00-08:00,08:00-10:00"
+        },
+        {
+          "name": "code_prefix",
+          "type": "text",
+          "label": "Plan number prefix",
+          "help": "e.g. BB gives BB-1001"
+        },
+        {
+          "name": "card_enabled",
+          "type": "boolean",
+          "label": "Card payments"
+        },
+        {
+          "name": "meals_served",
+          "type": "integer",
+          "label": "Meals delivered (shown)"
+        },
+        {
+          "name": "chefs",
+          "type": "integer",
+          "label": "Chefs and nutritionists (shown)"
+        }
+      ]
+    },
+    {
+      "name": "plans",
+      "label": "Plans",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Plan",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Plan (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "price_per_week",
+          "type": "real",
+          "required": true,
+          "label": "Price a week (AED, VAT included)"
+        },
+        {
+          "name": "meals_per_day",
+          "type": "integer",
+          "required": true,
+          "label": "Meals a day",
+          "help": "1 is lunch; 2 lunch and dinner; 3 adds breakfast."
+        },
+        {
+          "name": "days_per_week",
+          "type": "integer",
+          "required": true,
+          "label": "Days a week",
+          "help": "5 is Monday to Friday, 6 adds Saturday, 7 every day."
+        },
+        {
+          "name": "kcal",
+          "type": "integer",
+          "label": "Calories a day (about)"
+        },
+        {
+          "name": "perks",
+          "type": "text",
+          "label": "Included",
+          "help": "One per line."
+        },
+        {
+          "name": "perks_ar",
+          "type": "text",
+          "label": "Included (Arabic)"
+        },
+        {
+          "name": "highlight",
+          "type": "boolean",
+          "label": "Highlight"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Shown"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "meals",
+      "label": "Meals",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Meal",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Meal (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Photo",
+          "help": "From above, PNG with the background removed. Without one, a coloured circle with the first letter."
+        },
+        {
+          "name": "course",
+          "type": "text",
+          "required": true,
+          "options": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ]
+        },
+        {
+          "name": "kcal",
+          "type": "integer",
+          "label": "Calories"
+        },
+        {
+          "name": "protein",
+          "type": "integer",
+          "label": "Protein (g)"
+        },
+        {
+          "name": "carbs",
+          "type": "integer",
+          "label": "Carbs (g)"
+        },
+        {
+          "name": "fat",
+          "type": "integer",
+          "label": "Fat (g)"
+        },
+        {
+          "name": "tags",
+          "type": "text",
+          "label": "Tags",
+          "help": "high_protein, vegan, veg, spicy, low_carb, new, separated by commas"
+        },
+        {
+          "name": "allergens",
+          "type": "text",
+          "label": "Allergens",
+          "help": "gluten, dairy, nuts, egg, fish, shellfish, sesame, soy, separated by commas"
+        },
+        {
+          "name": "weekdays",
+          "type": "text",
+          "label": "Served on",
+          "help": "0 Sunday … 6 Saturday, separated by commas. Empty is every day."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Available"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "zones",
+      "label": "Delivery areas",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Area",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Area (Arabic)"
+        },
+        {
+          "name": "fee",
+          "type": "real",
+          "label": "Delivery fee a week (AED)"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "subscriptions",
+      "label": "Subscriptions",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Account"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "label": "Number"
+        },
+        {
+          "name": "plan_id",
+          "type": "integer",
+          "label": "Plan",
+          "ref": "plans"
+        },
+        {
+          "name": "plan_name",
+          "type": "text",
+          "label": "Plan name"
+        },
+        {
+          "name": "plan_name_ar",
+          "type": "text",
+          "label": "Plan name (Arabic)"
+        },
+        {
+          "name": "meals_per_day",
+          "type": "integer"
+        },
+        {
+          "name": "days_per_week",
+          "type": "integer"
+        },
+        {
+          "name": "kcal",
+          "type": "integer"
+        },
+        {
+          "name": "price",
+          "type": "real",
+          "label": "Price a week"
+        },
+        {
+          "name": "delivery_fee",
+          "type": "real"
+        },
+        {
+          "name": "start_date",
+          "type": "text",
+          "label": "First delivery"
+        },
+        {
+          "name": "period_end",
+          "type": "text",
+          "label": "Paid until (not included)"
+        },
+        {
+          "name": "zone_id",
+          "type": "integer",
+          "label": "Area",
+          "ref": "zones"
+        },
+        {
+          "name": "zone",
+          "type": "text",
+          "label": "Area name"
+        },
+        {
+          "name": "address",
+          "type": "text"
+        },
+        {
+          "name": "delivery_window",
+          "type": "text",
+          "label": "Delivery time"
+        },
+        {
+          "name": "exclude",
+          "type": "text",
+          "label": "Avoids",
+          "help": "gluten, dairy, nuts, egg, fish, shellfish, sesame, soy, separated by commas"
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "options": [
+            "pending",
+            "active",
+            "past_due",
+            "cancelled",
+            "failed"
+          ],
+          "help": "Setting cancelled stops the card subscription at once."
+        },
+        {
+          "name": "ending",
+          "type": "boolean",
+          "label": "Stops at the end of the paid week"
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Name"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "choices",
+      "label": "Meal choices",
+      "columns": [
+        {
+          "name": "subscription_id",
+          "type": "integer",
+          "required": true,
+          "ref": "subscriptions"
+        },
+        {
+          "name": "date",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "course",
+          "type": "text",
+          "required": true,
+          "options": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ]
+        },
+        {
+          "name": "meal_id",
+          "type": "integer",
+          "required": true,
+          "ref": "meals"
+        },
+        {
+          "name": "meal_name",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "skips",
+      "label": "Skipped days",
+      "columns": [
+        {
+          "name": "subscription_id",
+          "type": "integer",
+          "required": true,
+          "ref": "subscriptions"
+        },
+        {
+          "name": "date",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "refunded",
+          "type": "real",
+          "label": "Refunded (AED)"
+        }
+      ]
+    },
+    {
+      "name": "staff",
+      "label": "Staff",
+      "columns": [
+        {
+          "name": "email",
+          "type": "text",
+          "required": true,
+          "help": "They see the kitchen list at /kitchen. * lets anyone signed in (for trying it)."
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "testimonials",
+      "label": "Reviews",
+      "columns": [
+        {
+          "name": "quote",
+          "type": "text",
+          "label": "Quote",
+          "required": true
+        },
+        {
+          "name": "quote_ar",
+          "type": "text",
+          "label": "Quote (Arabic)"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "detail",
+          "type": "text",
+          "label": "Detail"
+        },
+        {
+          "name": "detail_ar",
+          "type": "text",
+          "label": "Detail (Arabic)"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "texts",
+      "label": "Texts",
+      "columns": [
+        {
+          "name": "key",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "en",
+          "type": "text",
+          "label": "English"
+        },
+        {
+          "name": "ar",
+          "type": "text",
+          "label": "Arabic"
+        }
+      ]
+    }
+  ],
+  "seed": {
+    "business": [
+      {
+        "name": "Basil Box",
+        "name_ar": "بازل بوكس",
+        "tagline": "Chef-made meal plans, delivered fresh",
+        "tagline_ar": "باقات وجبات من الشيف تصلك طازجة",
+        "headline": "Fresh bowls",
+        "headline_ar": "أطباق طازجة",
+        "script_line": "delivered every morning",
+        "script_line_ar": "تصلك كل صباح",
+        "intro": "Weekly meal plans cooked by chefs and balanced by nutritionists. Choose your bowls, skip a day when you are away, and never think about lunch again.",
+        "intro_ar": "باقات وجبات أسبوعية يطبخها الشيف ويوازنها أخصائيو التغذية. اختر أطباقك، تخطَّ يوماً حين تسافر، ولا تفكر في الغداء مرة أخرى.",
+        "story": "We started in a small Al Quoz kitchen cooking for twelve friends at the gym. Today our chefs cook every bowl the morning it leaves, with no freezer in sight and a nutritionist on WhatsApp.",
+        "story_ar": "بدأنا في مطبخ صغير في القوز نطبخ لاثني عشر صديقاً من النادي. اليوم يطبخ فريقنا كل طبق في صباح خروجه، بلا مجمدات ومع أخصائية تغذية على واتساب.",
+        "labels": "High protein | Chef made | No freezer | Skip any day",
+        "labels_ar": "بروتين عالٍ | من الشيف | بلا تجميد | تخطَّ أي يوم",
+        "logo": "",
+        "hero_image": "",
+        "story_image": "",
+        "brand_color": "#f5efb8",
+        "accent_color": "#1f4d1f",
+        "whatsapp": "+971501234567",
+        "address": "Kitchen 7, Al Quoz Industrial 4, Dubai",
+        "address_ar": "مطبخ 7، القوز الصناعية 4، دبي",
+        "cutoff_hour": 20,
+        "delivery_windows": "06:00-08:00,08:00-10:00,17:00-19:00",
+        "code_prefix": "BB",
+        "card_enabled": 1,
+        "meals_served": 184000,
+        "chefs": 14
+      }
+    ],
+    "plans": [
+      {
+        "name": "Lean",
+        "name_ar": "لين",
+        "description": "Lunch and dinner on weekdays for a lighter week.",
+        "description_ar": "غداء وعشاء أيام الأسبوع لأسبوع أخف.",
+        "price_per_week": 289,
+        "meals_per_day": 2,
+        "days_per_week": 5,
+        "kcal": 1200,
+        "perks": "Lunch and dinner\nChange or skip any day\nFree delivery in Dubai",
+        "perks_ar": "غداء وعشاء\nغيّر أو تخطَّ أي يوم\nتوصيل مجاني في دبي",
+        "highlight": 0,
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Balance",
+        "name_ar": "توازن",
+        "description": "Breakfast, lunch and dinner, the whole working week sorted.",
+        "description_ar": "فطور وغداء وعشاء، أسبوع العمل كله جاهز.",
+        "price_per_week": 399,
+        "meals_per_day": 3,
+        "days_per_week": 5,
+        "kcal": 1800,
+        "perks": "Three meals a day\nNutritionist check-in on WhatsApp\nFree delivery in Dubai",
+        "perks_ar": "ثلاث وجبات يومياً\nمتابعة مع أخصائية التغذية على واتساب\nتوصيل مجاني في دبي",
+        "highlight": 1,
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Performance",
+        "name_ar": "أداء",
+        "description": "Bigger portions and more protein, six days a week.",
+        "description_ar": "حصص أكبر وبروتين أكثر، ستة أيام في الأسبوع.",
+        "price_per_week": 519,
+        "meals_per_day": 3,
+        "days_per_week": 6,
+        "kcal": 2400,
+        "perks": "Larger, high-protein portions\nSaturday deliveries included\nNutritionist check-in on WhatsApp",
+        "perks_ar": "حصص أكبر وغنية بالبروتين\nتوصيل يوم السبت\nمتابعة مع أخصائية التغذية على واتساب",
+        "highlight": 0,
+        "active": 1,
+        "position": 3
+      }
+    ],
+    "meals": [
+      {
+        "name": "Berry overnight oats",
+        "name_ar": "شوفان الليل بالتوت",
+        "description": "Oats, chia, Greek yoghurt and mixed berries",
+        "description_ar": "شوفان وشيا وزبادي يوناني وتوت مشكل",
+        "image": "",
+        "course": "breakfast",
+        "kcal": 380,
+        "protein": 18,
+        "carbs": 56,
+        "fat": 10,
+        "tags": "veg",
+        "allergens": "gluten,dairy",
+        "weekdays": "",
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Shakshuka pot",
+        "name_ar": "وعاء شكشوكة",
+        "description": "Baked eggs in tomato and pepper, za'atar pita",
+        "description_ar": "بيض مخبوز بالطماطم والفلفل مع خبز بالزعتر",
+        "image": "",
+        "course": "breakfast",
+        "kcal": 420,
+        "protein": 22,
+        "carbs": 34,
+        "fat": 20,
+        "tags": "veg,spicy",
+        "allergens": "egg,gluten",
+        "weekdays": "",
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Protein pancakes",
+        "name_ar": "بان كيك البروتين",
+        "description": "With labneh, banana and a drizzle of honey",
+        "description_ar": "مع لبنة وموز ورشة عسل",
+        "image": "",
+        "course": "breakfast",
+        "kcal": 450,
+        "protein": 30,
+        "carbs": 52,
+        "fat": 12,
+        "tags": "high_protein",
+        "allergens": "egg,dairy,gluten",
+        "weekdays": "",
+        "active": 1,
+        "position": 3
+      },
+      {
+        "name": "Acai granola bowl",
+        "name_ar": "وعاء أساي وجرانولا",
+        "description": "Acai, banana, almond granola and coconut",
+        "description_ar": "أساي وموز وجرانولا باللوز وجوز الهند",
+        "image": "",
+        "course": "breakfast",
+        "kcal": 390,
+        "protein": 9,
+        "carbs": 66,
+        "fat": 11,
+        "tags": "vegan",
+        "allergens": "nuts",
+        "weekdays": "",
+        "active": 1,
+        "position": 4
+      },
+      {
+        "name": "Halloumi avocado wrap",
+        "name_ar": "لفافة حلوم وأفوكادو",
+        "description": "Grilled halloumi, avocado, rocket and tomato",
+        "description_ar": "حلوم مشوي وأفوكادو وجرجير وطماطم",
+        "image": "",
+        "course": "breakfast",
+        "kcal": 480,
+        "protein": 24,
+        "carbs": 40,
+        "fat": 24,
+        "tags": "veg",
+        "allergens": "dairy,gluten",
+        "weekdays": "",
+        "active": 1,
+        "position": 5
+      },
+      {
+        "name": "Pineapple chicken bowl",
+        "name_ar": "وعاء الدجاج بالأناناس",
+        "description": "Grilled chicken, charred pineapple, avocado and cherry tomatoes",
+        "description_ar": "دجاج مشوي وأناناس محمص وأفوكادو وطماطم كرزية",
+        "image": "",
+        "course": "lunch",
+        "kcal": 560,
+        "protein": 46,
+        "carbs": 48,
+        "fat": 18,
+        "tags": "high_protein",
+        "allergens": "",
+        "weekdays": "1,2,4,5",
+        "active": 1,
+        "position": 6
+      },
+      {
+        "name": "Spicy chicken crunch",
+        "name_ar": "دجاج حار مقرمش",
+        "description": "Chilli chicken, crunchy slaw, spring onion and sriracha mayo",
+        "description_ar": "دجاج بالفلفل وسلطة مقرمشة وبصل أخضر ومايونيز سريراتشا",
+        "image": "",
+        "course": "lunch",
+        "kcal": 590,
+        "protein": 42,
+        "carbs": 55,
+        "fat": 20,
+        "tags": "spicy,high_protein",
+        "allergens": "egg",
+        "weekdays": "0,1,3,4,6",
+        "active": 1,
+        "position": 7
+      },
+      {
+        "name": "Chicken caesar lite",
+        "name_ar": "سيزر الدجاج الخفيفة",
+        "description": "Peppered chicken, quinoa, greens and a light parmesan dressing",
+        "description_ar": "دجاج بالفلفل وكينوا وخضار وصلصة بارميزان خفيفة",
+        "image": "",
+        "course": "lunch",
+        "kcal": 520,
+        "protein": 44,
+        "carbs": 22,
+        "fat": 26,
+        "tags": "low_carb,high_protein",
+        "allergens": "dairy,egg",
+        "weekdays": "0,2,3,5,6",
+        "active": 1,
+        "position": 8
+      },
+      {
+        "name": "Falafel & beetroot hummus",
+        "name_ar": "فلافل وحمص بالشمندر",
+        "description": "Baked falafel, beetroot hummus, pomegranate and herbs",
+        "description_ar": "فلافل مخبوزة وحمص بالشمندر ورمان وأعشاب",
+        "image": "",
+        "course": "lunch",
+        "kcal": 540,
+        "protein": 18,
+        "carbs": 62,
+        "fat": 22,
+        "tags": "vegan",
+        "allergens": "sesame",
+        "weekdays": "1,2,4,5",
+        "active": 1,
+        "position": 9
+      },
+      {
+        "name": "Rainbow quinoa bowl",
+        "name_ar": "وعاء الكينوا الملون",
+        "description": "Quinoa, black beans, corn, broccoli, carrot and lemon",
+        "description_ar": "كينوا وفاصوليا سوداء وذرة وبروكلي وجزر وليمون",
+        "image": "",
+        "course": "lunch",
+        "kcal": 480,
+        "protein": 16,
+        "carbs": 68,
+        "fat": 14,
+        "tags": "vegan",
+        "allergens": "",
+        "weekdays": "0,1,3,4,6",
+        "active": 1,
+        "position": 10
+      },
+      {
+        "name": "Salmon poke",
+        "name_ar": "بوكي السلمون",
+        "description": "Teriyaki salmon, edamame, mango, sushi rice and crispy onion",
+        "description_ar": "سلمون ترياكي وإدامامي ومانجو وأرز سوشي وبصل مقرمش",
+        "image": "",
+        "course": "lunch",
+        "kcal": 610,
+        "protein": 38,
+        "carbs": 60,
+        "fat": 22,
+        "tags": "new",
+        "allergens": "fish,soy,sesame",
+        "weekdays": "0,2,3,5,6",
+        "active": 1,
+        "position": 11
+      },
+      {
+        "name": "Sesame salmon salad",
+        "name_ar": "سلطة السلمون بالسمسم",
+        "description": "Seared salmon, greens, tomato, cucumber and sesame",
+        "description_ar": "سلمون محمر وخضار وطماطم وخيار وسمسم",
+        "image": "",
+        "course": "dinner",
+        "kcal": 520,
+        "protein": 36,
+        "carbs": 18,
+        "fat": 32,
+        "tags": "low_carb",
+        "allergens": "fish,sesame",
+        "weekdays": "1,2,4,5",
+        "active": 1,
+        "position": 12
+      },
+      {
+        "name": "Chicken machboos",
+        "name_ar": "مجبوس دجاج",
+        "description": "Emirati spiced chicken on cauliflower and brown rice",
+        "description_ar": "دجاج إماراتي متبل على أرز بني وقرنبيط",
+        "image": "",
+        "course": "dinner",
+        "kcal": 560,
+        "protein": 44,
+        "carbs": 50,
+        "fat": 16,
+        "tags": "high_protein",
+        "allergens": "",
+        "weekdays": "0,1,3,4,6",
+        "active": 1,
+        "position": 13
+      },
+      {
+        "name": "Beef kofta & tabbouleh",
+        "name_ar": "كفتة لحم وتبولة",
+        "description": "Grilled kofta, tabbouleh, tahini and warm flatbread",
+        "description_ar": "كفتة مشوية وتبولة وطحينة وخبز دافئ",
+        "image": "",
+        "course": "dinner",
+        "kcal": 620,
+        "protein": 40,
+        "carbs": 46,
+        "fat": 28,
+        "tags": "",
+        "allergens": "gluten,sesame",
+        "weekdays": "0,2,3,5,6",
+        "active": 1,
+        "position": 14
+      },
+      {
+        "name": "Tofu greens stir-fry",
+        "name_ar": "تشكيلة التوفو والخضار",
+        "description": "Crispy tofu, bok choy, broccoli and ginger soy",
+        "description_ar": "توفو مقرمش وبوك تشوي وبروكلي وصويا بالزنجبيل",
+        "image": "",
+        "course": "dinner",
+        "kcal": 470,
+        "protein": 26,
+        "carbs": 44,
+        "fat": 18,
+        "tags": "vegan",
+        "allergens": "soy,sesame",
+        "weekdays": "1,2,4,5",
+        "active": 1,
+        "position": 15
+      },
+      {
+        "name": "Lamb & sweet potato tagine",
+        "name_ar": "طاجن لحم وبطاطا حلوة",
+        "description": "Slow-cooked lamb, sweet potato, apricot and almonds",
+        "description_ar": "لحم مطهو ببطء وبطاطا حلوة ومشمش ولوز",
+        "image": "",
+        "course": "dinner",
+        "kcal": 640,
+        "protein": 38,
+        "carbs": 52,
+        "fat": 26,
+        "tags": "",
+        "allergens": "nuts",
+        "weekdays": "0,1,3,4,6",
+        "active": 1,
+        "position": 16
+      },
+      {
+        "name": "Shrimp zucchini noodles",
+        "name_ar": "روبيان مع نودلز الكوسا",
+        "description": "Garlic shrimp, zucchini noodles, cherry tomato and basil",
+        "description_ar": "روبيان بالثوم ونودلز الكوسا وطماطم كرزية وريحان",
+        "image": "",
+        "course": "dinner",
+        "kcal": 410,
+        "protein": 34,
+        "carbs": 16,
+        "fat": 20,
+        "tags": "low_carb",
+        "allergens": "shellfish",
+        "weekdays": "0,2,3,5,6",
+        "active": 1,
+        "position": 17
+      }
+    ],
+    "zones": [
+      {
+        "name": "Dubai",
+        "name_ar": "دبي",
+        "fee": 0,
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Sharjah",
+        "name_ar": "الشارقة",
+        "fee": 35,
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Ajman",
+        "name_ar": "عجمان",
+        "fee": 45,
+        "active": 1,
+        "position": 3
+      },
+      {
+        "name": "Abu Dhabi",
+        "name_ar": "أبوظبي",
+        "fee": 70,
+        "active": 1,
+        "position": 4
+      }
+    ],
+    "subscriptions": [],
+    "choices": [],
+    "skips": [],
+    "staff": [
+      {
+        "email": "*",
+        "name": "Everyone (demo)",
+        "active": 1
+      }
+    ],
+    "testimonials": [
+      {
+        "quote": "Down six kilos in two months and I have not cooked once. The pineapple chicken is a weekly must.",
+        "quote_ar": "خسرت ستة كيلوغرامات في شهرين دون أن أطبخ مرة واحدة. دجاج الأناناس لا غنى عنه كل أسبوع.",
+        "name": "Rania S.",
+        "detail": "Balance plan, JLT",
+        "detail_ar": "باقة توازن، أبراج بحيرات جميرا",
+        "active": 1,
+        "position": 1
+      },
+      {
+        "quote": "Skipping days when I travel takes ten seconds and the money is back on my card. That sold me.",
+        "quote_ar": "تخطي الأيام حين أسافر يأخذ عشر ثوانٍ ويعود المبلغ لبطاقتي. هذا ما أقنعني.",
+        "name": "Khalid M.",
+        "detail": "Lean plan, Business Bay",
+        "detail_ar": "باقة لين، الخليج التجاري",
+        "active": 1,
+        "position": 2
+      },
+      {
+        "quote": "Real food, properly seasoned, and the portions on Performance keep up with my training.",
+        "quote_ar": "طعام حقيقي متبل جيداً، وحصص باقة الأداء تواكب تماريني.",
+        "name": "Daniel P.",
+        "detail": "Performance plan, Al Barsha",
+        "detail_ar": "باقة الأداء، البرشاء",
+        "active": 1,
+        "position": 3
+      }
+    ],
+    "texts": [
+      {
+        "key": "money",
+        "en": "AED {n}",
+        "ar": "{n} د.إ"
+      },
+      {
+        "key": "weekdays",
+        "en": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+        "ar": "الأحد,الإثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت"
+      },
+      {
+        "key": "months",
+        "en": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+        "ar": "يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر"
+      },
+      {
+        "key": "skip",
+        "en": "Skip to content",
+        "ar": "انتقل إلى المحتوى"
+      },
+      {
+        "key": "menu",
+        "en": "Menu",
+        "ar": "القائمة"
+      },
+      {
+        "key": "plans_nav",
+        "en": "Plans",
+        "ar": "الباقات"
+      },
+      {
+        "key": "menu_nav",
+        "en": "This week's menu",
+        "ar": "قائمة الأسبوع"
+      },
+      {
+        "key": "my_plan",
+        "en": "My plan",
+        "ar": "باقتي"
+      },
+      {
+        "key": "sign_in",
+        "en": "Sign in",
+        "ar": "تسجيل الدخول"
+      },
+      {
+        "key": "kitchen_title",
+        "en": "Kitchen",
+        "ar": "المطبخ"
+      },
+      {
+        "key": "kitchen_kicker",
+        "en": "For the team",
+        "ar": "للفريق"
+      },
+      {
+        "key": "hero_alt",
+        "en": "A fresh bowl of salad, grains, beans and vegetables",
+        "ar": "وعاء طازج من السلطة والحبوب والبقول والخضار"
+      },
+      {
+        "key": "stamp",
+        "en": "The fresh era · chef made · ",
+        "ar": "عصر الطازج · من الشيف · طازج كل يوم · "
+      },
+      {
+        "key": "why_kicker",
+        "en": "Why people stay",
+        "ar": "لماذا يبقون معنا"
+      },
+      {
+        "key": "see_plans",
+        "en": "See the plans",
+        "ar": "شاهد الباقات"
+      },
+      {
+        "key": "this_week",
+        "en": "This week's bowls",
+        "ar": "أطباق الأسبوع"
+      },
+      {
+        "key": "from_week",
+        "en": "Plans from {amount} a week, delivered free in Dubai",
+        "ar": "باقات تبدأ من {amount} أسبوعياً مع توصيل مجاني في دبي"
+      },
+      {
+        "key": "band_1",
+        "en": "No prep, no dishes",
+        "ar": "بلا تحضير ولا أطباق"
+      },
+      {
+        "key": "how_kicker",
+        "en": "How it works",
+        "ar": "كيف تعمل"
+      },
+      {
+        "key": "how_title",
+        "en": "Three steps to a full fridge",
+        "ar": "ثلاث خطوات لثلاجة ممتلئة"
+      },
+      {
+        "key": "how_it_works",
+        "en": "How it works",
+        "ar": "كيف تعمل"
+      },
+      {
+        "key": "s1_title",
+        "en": "Pick your plan",
+        "ar": "اختر باقتك"
+      },
+      {
+        "key": "s1_text",
+        "en": "Meals a day, days a week and how many calories. Pay weekly by card.",
+        "ar": "عدد الوجبات يومياً والأيام أسبوعياً والسعرات. ادفع أسبوعياً بالبطاقة."
+      },
+      {
+        "key": "s2_title",
+        "en": "Choose or let the chef choose",
+        "ar": "اختر أو دع الشيف يختار"
+      },
+      {
+        "key": "s3_title",
+        "en": "Fresh at your door",
+        "ar": "طازج عند بابك"
+      },
+      {
+        "key": "s3_text",
+        "en": "Delivered chilled every morning in your window. Skip a day and get it back.",
+        "ar": "يصلك مبرداً كل صباح في الوقت الذي تختاره. تخطَّ يوماً واسترد قيمته."
+      },
+      {
+        "key": "cutoff_line",
+        "en": "Change or skip a day until {time} the evening before.",
+        "ar": "غيّر أو تخطَّ أي يوم حتى الساعة {time} من مساء اليوم السابق."
+      },
+      {
+        "key": "plans_kicker",
+        "en": "Weekly plans",
+        "ar": "باقات أسبوعية"
+      },
+      {
+        "key": "plans_title",
+        "en": "Pick the plan that fits your day",
+        "ar": "اختر الباقة التي تناسب يومك"
+      },
+      {
+        "key": "most_loved",
+        "en": "Most loved",
+        "ar": "الأكثر طلباً"
+      },
+      {
+        "key": "per_week",
+        "en": "a week",
+        "ar": "أسبوعياً"
+      },
+      {
+        "key": "per_meal",
+        "en": "a meal",
+        "ar": "للوجبة"
+      },
+      {
+        "key": "start_plan",
+        "en": "Start this plan",
+        "ar": "ابدأ هذه الباقة"
+      },
+      {
+        "key": "kcal_day",
+        "en": "About {n} kcal a day",
+        "ar": "حوالي {n} سعرة يومياً"
+      },
+      {
+        "key": "kcal_unit",
+        "en": "kcal",
+        "ar": "سعرة"
+      },
+      {
+        "key": "n_meals_1",
+        "en": "1 meal a day",
+        "ar": "وجبة واحدة يومياً"
+      },
+      {
+        "key": "n_meals_2",
+        "en": "2 meals a day",
+        "ar": "وجبتان يومياً"
+      },
+      {
+        "key": "n_meals_3",
+        "en": "3 meals a day",
+        "ar": "3 وجبات يومياً"
+      },
+      {
+        "key": "days_5",
+        "en": "Mon to Fri",
+        "ar": "من الإثنين إلى الجمعة"
+      },
+      {
+        "key": "days_6",
+        "en": "Mon to Sat",
+        "ar": "من الإثنين إلى السبت"
+      },
+      {
+        "key": "days_7",
+        "en": "Every day",
+        "ar": "كل يوم"
+      },
+      {
+        "key": "calc_kicker",
+        "en": "Calorie guide",
+        "ar": "دليل السعرات"
+      },
+      {
+        "key": "calc_title",
+        "en": "How much should you eat?",
+        "ar": "كم يجب أن تأكل؟"
+      },
+      {
+        "key": "calc_text",
+        "en": "A quick estimate from your age, height, weight and how active you are. Our nutritionist can fine-tune it on WhatsApp.",
+        "ar": "تقدير سريع من عمرك وطولك ووزنك ونشاطك. أخصائية التغذية لدينا تضبطه لك على واتساب."
+      },
+      {
+        "key": "calc_sex",
+        "en": "Body",
+        "ar": "الجسم"
+      },
+      {
+        "key": "calc_male",
+        "en": "Male",
+        "ar": "ذكر"
+      },
+      {
+        "key": "calc_female",
+        "en": "Female",
+        "ar": "أنثى"
+      },
+      {
+        "key": "calc_age",
+        "en": "Age",
+        "ar": "العمر"
+      },
+      {
+        "key": "calc_height",
+        "en": "Height (cm)",
+        "ar": "الطول (سم)"
+      },
+      {
+        "key": "calc_weight",
+        "en": "Weight (kg)",
+        "ar": "الوزن (كغ)"
+      },
+      {
+        "key": "calc_activity",
+        "en": "How active are you?",
+        "ar": "ما مستوى نشاطك؟"
+      },
+      {
+        "key": "act_1",
+        "en": "Mostly sitting",
+        "ar": "أجلس معظم الوقت"
+      },
+      {
+        "key": "act_2",
+        "en": "Light exercise 1–3 days",
+        "ar": "تمارين خفيفة 1–3 أيام"
+      },
+      {
+        "key": "act_3",
+        "en": "Training 3–5 days",
+        "ar": "تمارين 3–5 أيام"
+      },
+      {
+        "key": "act_4",
+        "en": "Hard training 6–7 days",
+        "ar": "تمارين قوية 6–7 أيام"
+      },
+      {
+        "key": "calc_goal",
+        "en": "Goal",
+        "ar": "الهدف"
+      },
+      {
+        "key": "goal_lose",
+        "en": "Lose",
+        "ar": "خسارة"
+      },
+      {
+        "key": "goal_keep",
+        "en": "Keep",
+        "ar": "ثبات"
+      },
+      {
+        "key": "goal_gain",
+        "en": "Build",
+        "ar": "بناء"
+      },
+      {
+        "key": "calc_suggest",
+        "en": "Closest plan: {plan}",
+        "ar": "الباقة الأقرب: {plan}"
+      },
+      {
+        "key": "bowls_kicker",
+        "en": "On the menu",
+        "ar": "في القائمة"
+      },
+      {
+        "key": "bowls_title",
+        "en": "This week's bowls",
+        "ar": "أطباق هذا الأسبوع"
+      },
+      {
+        "key": "full_menu",
+        "en": "The full menu",
+        "ar": "القائمة الكاملة"
+      },
+      {
+        "key": "protein",
+        "en": "protein",
+        "ar": "بروتين"
+      },
+      {
+        "key": "carbs",
+        "en": "carbs",
+        "ar": "كربوهيدرات"
+      },
+      {
+        "key": "fat",
+        "en": "fat",
+        "ar": "دهون"
+      },
+      {
+        "key": "story_kicker",
+        "en": "Our kitchen",
+        "ar": "مطبخنا"
+      },
+      {
+        "key": "story_title",
+        "en": "Cooked this morning, not last week",
+        "ar": "مطبوخ هذا الصباح، لا الأسبوع الماضي"
+      },
+      {
+        "key": "story_alt",
+        "en": "Chef portioning fresh meals into boxes",
+        "ar": "شيف يوزع الوجبات الطازجة في العلب"
+      },
+      {
+        "key": "stat_meals",
+        "en": "Meals delivered",
+        "ar": "وجبة وصلت"
+      },
+      {
+        "key": "stat_recipes",
+        "en": "Recipes this week",
+        "ar": "وصفة هذا الأسبوع"
+      },
+      {
+        "key": "stat_chefs",
+        "en": "Chefs and nutritionists",
+        "ar": "شيف وأخصائي تغذية"
+      },
+      {
+        "key": "reviews_kicker",
+        "en": "Kind words",
+        "ar": "كلمات طيبة"
+      },
+      {
+        "key": "reviews_title",
+        "en": "People who stopped cooking",
+        "ar": "أشخاص توقفوا عن الطبخ"
+      },
+      {
+        "key": "ft_big",
+        "en": "Eat well, every day",
+        "ar": "كل جيداً، كل يوم"
+      },
+      {
+        "key": "ft_script",
+        "en": "see you at breakfast",
+        "ar": "نراك على الفطور"
+      },
+      {
+        "key": "contact",
+        "en": "Contact",
+        "ar": "تواصل"
+      },
+      {
+        "key": "chat_whatsapp",
+        "en": "Chat on WhatsApp",
+        "ar": "تحدث على واتساب"
+      },
+      {
+        "key": "menu_kicker",
+        "en": "Changes every day",
+        "ar": "تتغير كل يوم"
+      },
+      {
+        "key": "menu_title",
+        "en": "This week's menu",
+        "ar": "قائمة هذا الأسبوع"
+      },
+      {
+        "key": "menu_days",
+        "en": "Days",
+        "ar": "الأيام"
+      },
+      {
+        "key": "course_breakfast",
+        "en": "Breakfast",
+        "ar": "الفطور"
+      },
+      {
+        "key": "course_lunch",
+        "en": "Lunch",
+        "ar": "الغداء"
+      },
+      {
+        "key": "course_dinner",
+        "en": "Dinner",
+        "ar": "العشاء"
+      },
+      {
+        "key": "no_meals",
+        "en": "No bowls on this day.",
+        "ar": "لا توجد أطباق في هذا اليوم."
+      },
+      {
+        "key": "tag_high_protein",
+        "en": "High protein",
+        "ar": "بروتين عالٍ"
+      },
+      {
+        "key": "tag_vegan",
+        "en": "Vegan",
+        "ar": "نباتي"
+      },
+      {
+        "key": "tag_veg",
+        "en": "Vegetarian",
+        "ar": "نباتي"
+      },
+      {
+        "key": "tag_spicy",
+        "en": "Spicy",
+        "ar": "حار"
+      },
+      {
+        "key": "tag_low_carb",
+        "en": "Low carb",
+        "ar": "قليل الكربوهيدرات"
+      },
+      {
+        "key": "tag_new",
+        "en": "New",
+        "ar": "جديد"
+      },
+      {
+        "key": "al_gluten",
+        "en": "Gluten",
+        "ar": "غلوتين"
+      },
+      {
+        "key": "al_dairy",
+        "en": "Dairy",
+        "ar": "ألبان"
+      },
+      {
+        "key": "al_nuts",
+        "en": "Nuts",
+        "ar": "مكسرات"
+      },
+      {
+        "key": "al_egg",
+        "en": "Egg",
+        "ar": "بيض"
+      },
+      {
+        "key": "al_fish",
+        "en": "Fish",
+        "ar": "سمك"
+      },
+      {
+        "key": "al_shellfish",
+        "en": "Shellfish",
+        "ar": "قشريات"
+      },
+      {
+        "key": "al_sesame",
+        "en": "Sesame",
+        "ar": "سمسم"
+      },
+      {
+        "key": "al_soy",
+        "en": "Soy",
+        "ar": "صويا"
+      },
+      {
+        "key": "fee_week",
+        "en": "{amount} a week",
+        "ar": "{amount} أسبوعياً"
+      },
+      {
+        "key": "free_delivery",
+        "en": "free delivery",
+        "ar": "توصيل مجاني"
+      },
+      {
+        "key": "start_note",
+        "en": "Your first delivery can be any day after tonight's {time} cutoff.",
+        "ar": "يمكن أن يكون أول توصيل أي يوم بعد موعد الإغلاق الليلة الساعة {time}."
+      },
+      {
+        "key": "has_plan",
+        "en": "You already have a plan running.",
+        "ar": "لديك باقة فعالة بالفعل."
+      },
+      {
+        "key": "card_off",
+        "en": "Card payments are not switched on yet. Message us on WhatsApp to start.",
+        "ar": "الدفع بالبطاقة غير مفعل بعد. راسلنا على واتساب للبدء."
+      },
+      {
+        "key": "f_deliver",
+        "en": "Where we deliver",
+        "ar": "أين نوصل"
+      },
+      {
+        "key": "f_name",
+        "en": "Name",
+        "ar": "الاسم"
+      },
+      {
+        "key": "f_phone",
+        "en": "Mobile",
+        "ar": "الجوال"
+      },
+      {
+        "key": "f_zone",
+        "en": "Area",
+        "ar": "المنطقة"
+      },
+      {
+        "key": "f_address",
+        "en": "Address",
+        "ar": "العنوان"
+      },
+      {
+        "key": "f_address_ph",
+        "en": "Building, flat, street",
+        "ar": "المبنى، الشقة، الشارع"
+      },
+      {
+        "key": "f_window",
+        "en": "Delivery time",
+        "ar": "وقت التوصيل"
+      },
+      {
+        "key": "f_start",
+        "en": "First delivery",
+        "ar": "أول توصيل"
+      },
+      {
+        "key": "f_avoid",
+        "en": "Foods you avoid",
+        "ar": "أطعمة تتجنبها"
+      },
+      {
+        "key": "f_avoid_hint",
+        "en": "The chef's picks leave these out, and you cannot choose bowls with them.",
+        "ar": "اختيارات الشيف تستبعدها، ولا يمكنك اختيار أطباق تحتويها."
+      },
+      {
+        "key": "f_notes",
+        "en": "Notes for the chef or driver",
+        "ar": "ملاحظات للشيف أو السائق"
+      },
+      {
+        "key": "delivery",
+        "en": "Delivery",
+        "ar": "التوصيل"
+      },
+      {
+        "key": "weekly_total",
+        "en": "Every week",
+        "ar": "كل أسبوع"
+      },
+      {
+        "key": "billing_note",
+        "en": "Charged weekly to your card, VAT included. Stop any time; it ends with the week already paid.",
+        "ar": "يُخصم أسبوعياً من بطاقتك شاملاً الضريبة. أوقفها متى شئت؛ تنتهي مع الأسبوع المدفوع."
+      },
+      {
+        "key": "pay_start",
+        "en": "Pay and start",
+        "ar": "ادفع وابدأ"
+      },
+      {
+        "key": "sign_in_start",
+        "en": "Sign in to start",
+        "ar": "سجل الدخول للبدء"
+      },
+      {
+        "key": "error_details",
+        "en": "Please fill in your name, mobile, area and address.",
+        "ar": "يرجى إدخال الاسم والجوال والمنطقة والعنوان."
+      },
+      {
+        "key": "error_start",
+        "en": "Please choose a first delivery day.",
+        "ar": "يرجى اختيار يوم أول توصيل."
+      },
+      {
+        "key": "error_payment",
+        "en": "The card payment could not start. Please try again or message us.",
+        "ar": "تعذر بدء الدفع بالبطاقة. حاول مرة أخرى أو راسلنا."
+      },
+      {
+        "key": "error_day",
+        "en": "That day cannot be changed.",
+        "ar": "لا يمكن تغيير هذا اليوم."
+      },
+      {
+        "key": "error_locked",
+        "en": "That day is already being cooked: changes close at the cutoff the evening before.",
+        "ar": "هذا اليوم قيد التحضير: تُغلق التغييرات مساء اليوم السابق."
+      },
+      {
+        "key": "error_avoid",
+        "en": "That bowl has something you avoid.",
+        "ar": "هذا الطبق يحتوي شيئاً تتجنبه."
+      },
+      {
+        "key": "no_plan_title",
+        "en": "No plan yet",
+        "ar": "لا توجد باقة بعد"
+      },
+      {
+        "key": "no_plan_text",
+        "en": "Pick a weekly plan and your first bowls arrive in two days.",
+        "ar": "اختر باقة أسبوعية وتصلك أطباقك الأولى خلال يومين."
+      },
+      {
+        "key": "sub_pending",
+        "en": "Waiting for payment",
+        "ar": "بانتظار الدفع"
+      },
+      {
+        "key": "sub_active",
+        "en": "Active",
+        "ar": "فعالة"
+      },
+      {
+        "key": "sub_past_due",
+        "en": "Payment failed: deliveries paused",
+        "ar": "فشل الدفع: التوصيل متوقف"
+      },
+      {
+        "key": "sub_cancelled",
+        "en": "Stopped",
+        "ar": "متوقفة"
+      },
+      {
+        "key": "started_note",
+        "en": "You are in! Your first bowls are on the list. Change them below until the cutoff.",
+        "ar": "أهلاً بك! أطباقك الأولى في القائمة. غيّرها أدناه حتى موعد الإغلاق."
+      },
+      {
+        "key": "saved_meal",
+        "en": "Bowl changed.",
+        "ar": "تم تغيير الطبق."
+      },
+      {
+        "key": "saved_skip",
+        "en": "Day skipped. The day's share is on its way back to your card.",
+        "ar": "تم تخطي اليوم. قيمة اليوم في طريقها إلى بطاقتك."
+      },
+      {
+        "key": "saved_pause",
+        "en": "Your plan stops at the end of this week.",
+        "ar": "تتوقف باقتك في نهاية هذا الأسبوع."
+      },
+      {
+        "key": "saved_avoid",
+        "en": "Saved. The chef will leave those out.",
+        "ar": "تم الحفظ. سيستبعدها الشيف."
+      },
+      {
+        "key": "plan_renews",
+        "en": "Next week is charged on {date}",
+        "ar": "يُخصم الأسبوع القادم في {date}"
+      },
+      {
+        "key": "plan_ends",
+        "en": "Last week: deliveries stop on {date}",
+        "ar": "الأسبوع الأخير: يتوقف التوصيل في {date}"
+      },
+      {
+        "key": "plan_starts",
+        "en": "First delivery {date}",
+        "ar": "أول توصيل {date}"
+      },
+      {
+        "key": "save",
+        "en": "Save",
+        "ar": "حفظ"
+      },
+      {
+        "key": "pause_plan",
+        "en": "Stop after this week",
+        "ar": "أوقف بعد هذا الأسبوع"
+      },
+      {
+        "key": "pause_note",
+        "en": "Deliveries go on until the week already paid ends.",
+        "ar": "يستمر التوصيل حتى ينتهي الأسبوع المدفوع."
+      },
+      {
+        "key": "next_deliveries",
+        "en": "Coming deliveries",
+        "ar": "التوصيلات القادمة"
+      },
+      {
+        "key": "skip_note",
+        "en": "Skip a day before {time} the evening before and {amount} comes back to your card.",
+        "ar": "تخطَّ يوماً قبل الساعة {time} من المساء السابق ويعود {amount} إلى بطاقتك."
+      },
+      {
+        "key": "locked",
+        "en": "Being cooked",
+        "ar": "قيد التحضير"
+      },
+      {
+        "key": "next_week",
+        "en": "Next week",
+        "ar": "الأسبوع القادم"
+      },
+      {
+        "key": "chefs_pick",
+        "en": "chef's pick",
+        "ar": "اختيار الشيف"
+      },
+      {
+        "key": "change_bowls",
+        "en": "Change bowls",
+        "ar": "غيّر الأطباق"
+      },
+      {
+        "key": "has_avoid",
+        "en": "has foods you avoid",
+        "ar": "يحتوي ما تتجنبه"
+      },
+      {
+        "key": "skip_day",
+        "en": "Skip this day",
+        "ar": "تخطَّ هذا اليوم"
+      },
+      {
+        "key": "skipped",
+        "en": "Skipped",
+        "ar": "تم التخطي"
+      },
+      {
+        "key": "skipped_refund",
+        "en": "Skipped · {amount} refunded",
+        "ar": "تم التخطي · أعيد {amount}"
+      },
+      {
+        "key": "no_deliveries",
+        "en": "No deliveries in the coming days.",
+        "ar": "لا توصيلات في الأيام القادمة."
+      },
+      {
+        "key": "n_bowls",
+        "en": "Bowls: {n}",
+        "ar": "الأطباق: {n}"
+      },
+      {
+        "key": "n_deliveries",
+        "en": "Deliveries: {n}",
+        "ar": "التوصيلات: {n}"
+      },
+      {
+        "key": "not_final",
+        "en": "still open for changes",
+        "ar": "ما زال مفتوحاً للتغيير"
+      },
+      {
+        "key": "to_cook",
+        "en": "To cook",
+        "ar": "للطبخ"
+      },
+      {
+        "key": "to_deliver",
+        "en": "To deliver",
+        "ar": "للتوصيل"
+      },
+      {
+        "key": "avoids",
+        "en": "Avoids",
+        "ar": "يتجنب"
+      },
+      {
+        "key": "nothing_day",
+        "en": "Nothing to cook on this day.",
+        "ar": "لا شيء للطبخ في هذا اليوم."
+      },
+      {
+        "key": "staff_only",
+        "en": "This page is for the kitchen team.",
+        "ar": "هذه الصفحة لفريق المطبخ."
+      },
+      {
+        "key": "staff_sign_in",
+        "en": "Sign in with your team account to see the kitchen list.",
+        "ar": "سجل الدخول بحساب الفريق لرؤية قائمة المطبخ."
+      },
+      {
+        "key": "not_found_title",
+        "en": "Not found",
+        "ar": "غير موجود"
+      },
+      {
+        "key": "not_found_text",
+        "en": "This page does not exist.",
+        "ar": "هذه الصفحة غير موجودة."
+      },
+      {
+        "key": "back_home",
+        "en": "Back home",
+        "ar": "العودة للرئيسية"
+      },
+      {
+        "key": "oops",
+        "en": "Oops",
+        "ar": "عذراً"
+      },
+      {
+        "key": "mail_started_subject",
+        "en": "Your {plan} starts {start}",
+        "ar": "باقتك {plan} تبدأ {start}"
+      },
+      {
+        "key": "mail_started_body",
+        "en": "Hi {name},\n\nWelcome to {business}! Your first delivery is on {start}. Change bowls or skip days until the cutoff the evening before:\n{link}\n\nPlan {code}",
+        "ar": "مرحباً {name}،\n\nأهلاً بك في {business}! أول توصيل في {start}. غيّر الأطباق أو تخطَّ الأيام حتى موعد الإغلاق مساء اليوم السابق:\n{link}\n\nالباقة {code}"
+      },
+      {
+        "key": "mail_failed_subject",
+        "en": "Your {business} payment did not go through",
+        "ar": "لم يتم دفع اشتراك {business}"
+      },
+      {
+        "key": "mail_failed_body",
+        "en": "Hi {name},\n\nThis week's payment for {plan} failed, so deliveries are paused. Your card will be tried again; you can update it from the payment email.\n{link}",
+        "ar": "مرحباً {name}،\n\nفشل دفع هذا الأسبوع لباقة {plan}، لذلك توقف التوصيل. سنحاول مرة أخرى؛ يمكنك تحديث بطاقتك من رسالة الدفع.\n{link}"
+      }
+    ]
+  },
+  "templates": {
+    "bottom": "</main>\n<footer class=\"ft\"><svg class=\"ft-wave\" viewBox=\"0 0 1440 110\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,70 C200,10 420,110 700,52 C960,0 1180,96 1440,36 L1440,110 L0,110Z\"/></svg>\n<div class=\"wrap ft-in\">\n<div><p class=\"ft-big\">{{.t.ft_big}}</p><p class=\"ft-script\">{{.t.ft_script}}</p></div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.how_it_works}}</p><p>{{.cutoffText}}</p>{{with .address}}<p>{{.}}</p>{{end}}</div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.contact}}</p>{{if .wa}}<p><a href=\"https://wa.me/{{.wa}}\" rel=\"noopener\">{{.t.chat_whatsapp}}</a></p>{{end}}<p><a href=\"/menu{{.qs}}\">{{.t.menu_nav}}</a></p>{{if .user}}<p><a href=\"/me{{.qs}}\">{{.t.my_plan}}</a></p>{{else}}<p><a href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a></p>{{end}}</div>\n</div><p class=\"wrap ft-base\">© {{.bizName}}</p></footer>\n{{template \"page_js\" .}}</body></html>",
+    "css": "<style>\n:root{--ink:#17301a;--ink2:#3f5a3f;--lime:#cfe86f;--cream:#fffbe6;--tomato:#ff6a3d;--tomato-d:#c2410c;--card:#fffdf2;--line:rgba(23,48,26,.14);--r:28px;\n--fd:'Bricolage Grotesque','Cairo',system-ui,sans-serif;--fb:'Outfit','Tajawal',system-ui,sans-serif;--fs:'Kaushan Script','Aref Ruqaa',cursive}\nhtml[lang=ar]{--fd:'Cairo',system-ui,sans-serif;--fb:'Tajawal',system-ui,sans-serif;--fs:'Aref Ruqaa',serif}\n*{box-sizing:border-box}html,body{overflow-x:clip}\nbody{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--fb);-webkit-font-smoothing:antialiased}\nimg{max-width:100%;height:auto;display:block}a{color:inherit}\n.wrap{width:min(1200px,100% - 40px);margin-inline:auto}.narrow{width:min(760px,100% - 40px)}\n.skip{position:absolute;inset-inline-start:12px;top:-60px;background:var(--accent);color:#fff;padding:8px 14px;border-radius:12px;z-index:50}.skip:focus{top:12px}\n.kicker{font:600 13px/1.3 var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}\n.h1{font:800 clamp(40px,6vw,76px)/1.04 var(--fd);letter-spacing:-.02em;margin:0 0 14px}\n.h2{font:800 clamp(32px,4.4vw,58px)/1.06 var(--fd);letter-spacing:-.02em;margin:0 0 18px}\n.h3{font:800 28px/1.12 var(--fd);margin:0 0 8px}\n.lede{font-size:19px;color:var(--ink2);max-width:60ch;margin:0 0 22px}\n.hint{font-size:14px;color:var(--ink2);margin:6px 0}\n.btn{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:15px 26px;font:600 16px/1 var(--fb);text-decoration:none;cursor:pointer;transition:transform .25s,box-shadow .25s,background .25s;box-shadow:0 10px 24px -12px var(--accent)}\n.btn svg{width:18px;height:18px;transition:transform .25s}.btn:hover{transform:translateY(-2px)}.btn:hover svg{transform:translateX(4px)}[dir=rtl] .btn svg{transform:scaleX(-1)}[dir=rtl] .btn:hover svg{transform:scaleX(-1) translateX(4px)}\n.btn.ghost{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}.btn.ghost:hover{background:var(--accent);color:#fff}\n.btn.sm{padding:10px 16px;font-size:14px}.btn.wide{width:100%;justify-content:center}\n/* Header */\n.hd{position:sticky;top:0;z-index:30;transition:background .3s,box-shadow .3s}.hd.scrolled{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}\n.hd-in{display:flex;align-items:center;gap:24px;min-height:76px}\n.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 22px/1 var(--fd)}.brand img{border-radius:50%}\n.brand-mark{width:42px;height:42px;border-radius:46% 54% 50% 50%/55% 45% 55% 45%;background:var(--accent);color:var(--lime);display:grid;place-items:center}.brand-mark svg{width:24px;height:24px}\n.nav{display:flex;gap:22px;margin-inline-start:auto}.nav a{text-decoration:none;font-weight:500;position:relative}.nav a::after{content:'';position:absolute;inset-inline:0;bottom:-4px;height:2px;background:var(--accent);transform:scaleX(0);transition:transform .3s}.nav a:hover::after{transform:scaleX(1)}\n.hd-end{display:flex;align-items:center;gap:14px}.hd-link{font-weight:600;text-decoration:none}\n.lang{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;text-decoration:none;font-weight:700}\n/* Hero */\n.hero{position:relative;padding:8px 0 40px;overflow-x:clip}\n.hero-in{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:\"chips chips\" \"mega mega\" \"art art\" \"foot foot\"}\n.chips{grid-area:chips;list-style:none;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:10px}\n.chip{display:inline-flex;align-items:center;gap:8px;background:var(--cream);border:1.5px solid var(--ink);border-radius:999px;padding:7px 14px;font:600 13px/1 var(--fb);letter-spacing:.06em;text-transform:uppercase;animation:pop .7s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*.08s + .2s)}\n.chip svg{width:14px;height:14px;color:var(--tomato)}.chip.c1{background:var(--lime)}.chip.c2{background:var(--accent);color:var(--bg);border-color:var(--accent)}.chip.c2 svg{color:var(--lime)}\n.mega{grid-area:mega;margin:0;font:800 clamp(78px,15.6vw,236px)/1.02 var(--fd);letter-spacing:-.045em;text-transform:uppercase;color:var(--accent);text-align:center;position:relative;z-index:1}\nhtml[lang=ar] .mega{letter-spacing:0;font-size:clamp(64px,13vw,190px);line-height:1.25}\n.mega .w{display:inline-block;overflow:hidden;vertical-align:bottom}.mega .w>span{display:inline-block;animation:up 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.12s)}\n.mega-script{grid-area:mega;align-self:end;justify-self:center;margin:0 0 -.2em;position:relative;z-index:3;pointer-events:none;transform:rotate(-6deg) translateY(30%)}\n.mega-script::before{content:attr(data-w);font:400 clamp(38px,6.2vw,92px)/1 var(--fs);color:#fff;text-shadow:0 3px 0 var(--accent),0 10px 30px rgba(23,48,26,.35);white-space:nowrap;display:block;animation:fade 1s .8s both}\n.hero-art{grid-area:art;position:relative;height:clamp(320px,44vw,600px);margin-top:calc(clamp(78px,15.6vw,236px) * -.42);z-index:2;pointer-events:none}\n.halo{position:absolute;left:50%;top:52%;width:min(640px,74vw);aspect-ratio:1;translate:-50% -50%;border-radius:47% 53% 44% 56%/52% 42% 58% 48%;background:radial-gradient(circle at 40% 35%,var(--lime),color-mix(in srgb,var(--lime) 40%,var(--bg)) 70%);animation:morph 14s ease-in-out infinite;opacity:.85}\n.bowl-hero{position:absolute;left:50%;top:50%;width:min(560px,62vw);translate:-50% -50%;rotate:var(--rot,0deg);filter:drop-shadow(0 34px 40px rgba(23,48,26,.35));animation:float 7s ease-in-out infinite}\n.stamp{position:absolute;width:clamp(110px,13vw,170px);inset-inline-end:max(4%,calc(50% - 470px));bottom:4%;animation:spin 18s linear infinite;z-index:3}\n.stamp circle{fill:var(--accent)}.stamp text{font:800 17px var(--fd);letter-spacing:.24em;fill:var(--bg);text-transform:uppercase}.stamp .stamp-in{color:var(--lime)}html[lang=ar] .stamp text{letter-spacing:0;font:700 21px var(--fd);direction:ltr}html[lang=ar] .hero-art{margin-top:-20px}\n.spk{position:absolute;color:var(--tomato);animation:twinkle 3.2s ease-in-out infinite}.spk.s1{width:44px;height:44px;left:18%;top:12%}.spk.s2{width:26px;height:26px;right:22%;top:4%;color:var(--accent);animation-delay:.8s}\n.spk.s3{width:34px;height:34px;left:26%;bottom:6%;color:#fff;animation-delay:1.4s}.spk.s4{width:20px;height:20px;right:30%;bottom:20%;animation-delay:2s}\n.hero-foot{grid-area:foot;position:relative;z-index:3;display:grid;grid-template-columns:1.3fr 1fr;gap:10px 40px;align-items:end;margin-top:10px}\n.hero-foot .lede{margin:0}.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}\n.from{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-weight:600;margin:0;color:var(--accent)}.from svg{width:22px;height:22px}\n.rise{animation:rise .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}\n/* Band */\n.band-wrap{overflow-x:clip;padding:30px 0;position:relative;z-index:4}.band{background:var(--accent);color:var(--bg);overflow:hidden;padding:18px 0;rotate:-2deg;margin:0 -20px}\n.band-track{display:flex;align-items:center;gap:28px;width:max-content;animation:marquee 30s linear infinite;font:800 clamp(22px,3vw,34px)/1 var(--fd);text-transform:uppercase;white-space:nowrap}\n.band svg{width:24px;height:24px;color:var(--lime);flex:none}[dir=rtl] .band-track{animation-name:marquee-rtl}@keyframes marquee-rtl{to{transform:translateX(50%)}}\n/* How */\n.how{padding:80px 0 60px;position:relative}.sec-head{margin-bottom:34px}.sec-head.center{text-align:center}.sec-head.center .h2{margin-inline:auto;max-width:18ch}\n.sec-head.row{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap}\n.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;position:relative;z-index:1}\n.steps li{background:var(--card);border-radius:36px 36px 36px 8px;padding:30px 28px;box-shadow:0 20px 40px -30px rgba(23,48,26,.5)}.steps li:nth-child(2){translate:0 34px;border-radius:36px 8px 36px 36px}\n.steps h3{font:800 24px/1.15 var(--fd);margin:14px 0 8px}.steps p{margin:0;color:var(--ink2)}\n.step-n{display:grid;place-items:center;width:64px;height:64px;border-radius:44% 56% 52% 48%/56% 46% 54% 44%;background:var(--lime)}.step-n::before{content:attr(data-w);font:800 30px/1 var(--fd)}\n.steps-line{position:absolute;left:0;right:0;top:48%;width:100%;height:60px;fill:none;stroke:var(--accent);stroke-width:2;opacity:.35}\n/* Plans */\n.plans{position:relative;background:var(--accent);color:var(--bg);padding:120px 0 130px;margin-top:40px}\n.plans .kicker{color:var(--lime)}.wave{position:absolute;left:0;width:100%;height:90px;display:block}.wave-top{top:-1px;fill:var(--bg)}.wave-bottom{bottom:-1px;fill:var(--bg)}\n.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;align-items:center}\n.plan{position:relative;background:var(--cream);color:var(--ink);padding:36px 30px 32px;border-radius:44px 44px 44px 12px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}\n.plan:hover{transform:translateY(-8px) rotate(-1deg)}.plan.tone-b{border-radius:12px 44px 44px 44px}.plan.tone-c{border-radius:44px 12px 44px 44px}\n.plan.hot{background:var(--lime);transform:scale(1.04) rotate(-1.5deg);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}.plan.hot:hover{transform:scale(1.04) rotate(0) translateY(-8px)}\n.badge{position:absolute;top:-16px;inset-inline-end:24px;margin:0;background:var(--tomato-d);color:#fff;font:700 13px/1 var(--fb);letter-spacing:.08em;text-transform:uppercase;padding:9px 14px;border-radius:999px;rotate:4deg}\n.plan-kcal{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;margin:0 0 10px;color:var(--accent)}.plan-kcal svg{width:18px;height:18px}\n.plan-note{color:var(--ink2);margin:0 0 16px;min-height:3.2em}\n.plan-price{display:flex;align-items:baseline;gap:8px;margin:0}.plan-price b{font:800 46px/1.05 var(--fd);letter-spacing:-.02em}.plan-price span{color:var(--ink2)}\n.plan-meta{font-weight:600;margin:4px 0 16px}.plan-meta.big{font-size:18px}\n.ticks{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:8px}.ticks li{display:flex;gap:10px;align-items:flex-start}.ticks svg{width:20px;height:20px;flex:none;margin-top:3px;color:var(--accent)}\n/* Calculator */\n.calc{padding:100px 0 60px}.calc-in{display:grid;grid-template-columns:1fr 1.05fr;gap:50px;align-items:center}\n.calc-card{background:var(--card);border-radius:48px 48px 48px 14px;padding:32px;box-shadow:0 30px 60px -40px rgba(23,48,26,.6);display:grid;gap:16px;position:relative}\n.calc-card::before{content:'';position:absolute;inset:auto -30px -30px auto;width:120px;height:120px;border-radius:50% 45% 55% 50%;background:var(--tomato);z-index:-1;animation:morph 9s ease-in-out infinite}\n[dir=rtl] .calc-card::before{inset:auto auto -30px -30px}\n.seg{display:flex;background:var(--bg);border-radius:999px;padding:5px;gap:4px}.seg label{flex:1;position:relative}.seg input{position:absolute;opacity:0;inset:0}\n.seg span{display:block;text-align:center;padding:10px 8px;border-radius:999px;font-weight:600;font-size:15px;cursor:pointer;transition:background .25s,color .25s}.seg input:checked+span{background:var(--accent);color:#fff}.seg input:focus-visible+span{outline:2px solid var(--tomato)}\n.calc-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}\nlabel{display:grid;gap:6px;font-weight:500;font-size:14px;min-width:0}\ninput,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;width:100%;min-width:0}\ninput:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}\n.calc-out{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--accent);color:var(--bg);border-radius:24px;padding:18px 22px}\n.calc-n{margin:0;font-weight:600}.calc-n b{font:800 44px/1.05 var(--fd)}.calc-plan{margin:0}.calc-plan a{color:var(--lime);font-weight:700}\n/* Bowls */\n.bowls{padding:70px 0}.link-arrow{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--accent);text-decoration:none}.link-arrow svg{width:18px;height:18px}[dir=rtl] .link-arrow svg{transform:scaleX(-1)}\n.bowl-row{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 30px}\n.bowl{text-align:center}.bowl:nth-child(3n+2){translate:0 40px}\n.bowl-art{position:relative;aspect-ratio:1;margin-bottom:14px}.bowl-blob{position:absolute;inset:8%;border-radius:52% 48% 46% 54%/48% 56% 44% 52%;background:var(--lime);transition:border-radius .8s,transform .8s}\n.tone-b .bowl-blob{background:var(--cream)}.tone-c .bowl-blob{background:color-mix(in srgb,var(--tomato) 30%,var(--bg))}\n.bowl:hover .bowl-blob{border-radius:44% 56% 58% 42%/56% 44% 56% 44%;transform:scale(1.06) rotate(8deg)}\n.bowl-art img{position:relative;width:88%;margin:6% auto 0;rotate:var(--rot,0deg);filter:drop-shadow(0 20px 22px rgba(23,48,26,.3));transition:scale .5s}.bowl:hover img{scale:1.05}\n.bowl h3{font:800 24px/1.2 var(--fd);margin:0 0 6px}.bowl-note{color:var(--ink2);margin:0 auto 12px;max-width:32ch}\n.macros{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:0}.macros span{background:var(--card);border-radius:999px;padding:5px 11px;font-size:13px;line-height:1.4}.macros b{font-weight:700}\n.macros.sm{justify-content:flex-start}.macros.sm span{background:var(--bg);font-size:12px;padding:3px 9px}\n/* Story */\n.story{padding:80px 0 60px}.story-in{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:center}\n.story-art{position:relative}.blobframe{margin:0;border-radius:58% 42% 48% 52%/42% 48% 52% 58%;overflow:hidden;aspect-ratio:4/5;animation:morph 16s ease-in-out infinite;box-shadow:0 40px 60px -40px rgba(23,48,26,.7)}\n.blobframe img{width:100%;height:100%;object-fit:cover}.spk.s5{width:60px;height:60px;inset-inline-end:-10px;top:-10px}\n.stats{display:flex;gap:34px;flex-wrap:wrap;margin:20px 0 0}.stats div{display:flex;flex-direction:column-reverse}.stats dt{color:var(--ink2);font-size:14px}.stats dd{margin:0;font:800 44px/1.1 var(--fd);color:var(--accent)}\n/* Reviews */\n.reviews{padding:60px 0 120px}.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}\n.quote{margin:0;background:var(--card);padding:30px;border-radius:40px 40px 40px 10px}.quote.q1{background:var(--lime);translate:0 30px;border-radius:10px 40px 40px 40px}\n.stars{display:flex;gap:3px;color:var(--tomato)}.stars svg{width:18px;height:18px}blockquote{margin:14px 0;font-size:18px}\nfigcaption b{display:block}figcaption small{color:var(--ink2)}\n/* Inner pages */\n.page-hero{position:relative;padding:50px 0 110px;background:var(--accent);color:var(--bg)}.page-hero .kicker{color:var(--lime)}.page-hero .lede{color:color-mix(in srgb,var(--bg) 85%,transparent)}\n.page-hero.slim{padding-bottom:100px}\n.days{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.days a{display:grid;place-items:center;min-width:64px;padding:10px 14px;border-radius:22px;background:color-mix(in srgb,var(--bg) 14%,transparent);text-decoration:none;line-height:1.2;transition:background .25s}\n.days a small{font-size:12px;opacity:.8}.days a b{font:800 22px/1.2 var(--fd)}.days a.on{background:var(--lime);color:var(--ink)}.days a:hover{background:color-mix(in srgb,var(--bg) 26%,transparent)}.days a.on:hover{background:var(--lime)}\n.menu-day,.form-sec,.me,.kitchen{padding:40px 0 100px}.day-h{margin-top:10px}\n.course-h{font:800 22px/1.2 var(--fd);margin:30px 0 14px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}\n.meal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}\n.meal{display:flex;gap:16px;align-items:center;background:var(--card);padding:16px;border-radius:30px 30px 30px 10px}.meal.blocked{opacity:.55}\n.meal-art{flex:none;width:110px;height:110px;display:grid;place-items:center}.meal-art img{width:110px;height:auto;filter:drop-shadow(0 10px 10px rgba(23,48,26,.25))}\n.meal-ini{width:96px;height:96px;border-radius:50% 46% 54% 50%/48% 54% 46% 52%;display:grid;place-items:center;font:800 40px/1 var(--fd);background:var(--lime)}.meal-ini.c-breakfast{background:color-mix(in srgb,var(--tomato) 35%,var(--bg))}.meal-ini.c-dinner{background:var(--accent);color:var(--lime)}\n.meal-body{min-width:0}.meal h3{font:800 19px/1.25 var(--fd);margin:0 0 4px}.meal-note{font-size:14px;color:var(--ink2);margin:0 0 8px}\n.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--lime)}.tag.t-spicy{background:var(--tomato-d);color:#fff}.tag.t-vegan,.tag.t-veg{background:var(--accent);color:var(--bg)}\n.allergens{font-size:12px;color:var(--ink2);margin:6px 0 0}.allergens::before{content:'⚠ '}\n.empty{color:var(--ink2);font-size:18px}.menu-cta{margin-top:40px}\n.plan-hero{display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap}\n.price-blob{width:200px;height:200px;border-radius:48% 52% 44% 56%/56% 44% 56% 44%;background:var(--lime);color:var(--ink);display:grid;place-content:center;text-align:center;animation:morph 10s ease-in-out infinite;rotate:-6deg}\n.price-blob b{font:800 38px/1.05 var(--fd)}.price-blob span{font-size:14px}\n.card-form{background:var(--card);border-radius:40px 40px 40px 12px;padding:32px;display:grid;gap:22px;box-shadow:0 30px 60px -40px rgba(23,48,26,.5)}\nfieldset{border:0;padding:0;margin:0;display:grid;gap:14px;min-width:0}legend{font:800 22px/1.2 var(--fd);margin-bottom:12px;padding:0}\n.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.lbl{font-weight:600;font-size:14px;margin:0}\n.pills{display:flex;flex-wrap:wrap;gap:8px}.pill{position:relative;display:block}.pill input{position:absolute;opacity:0;inset:0;margin:0}\n.pill span{display:block;padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;cursor:pointer;transition:all .2s}\n.pill input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}.pill.soft input:checked+span{background:var(--tomato-d);border-color:var(--tomato-d)}.pill input:focus-visible+span{outline:2px solid var(--tomato);outline-offset:2px}\n.sum{background:var(--bg);border-radius:24px;padding:18px 22px}.sum p{display:flex;justify-content:space-between;gap:12px;margin:4px 0}.sum .hint{display:block}.sum-tot{font-size:20px;font-weight:700;border-top:1px dashed var(--line);padding-top:8px}\n.alert{background:var(--tomato-d);color:#fff;padding:14px 18px;border-radius:18px;font-weight:600}.alert-t{color:#c2410c;font-weight:600}\n.note-box{background:var(--card);padding:16px 20px;border-radius:20px;font-weight:500}.note-box.ok{background:var(--lime)}\n.status{display:inline-block;margin:0;background:var(--lime);color:var(--ink);padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px}.status.st-past_due,.status.st-cancelled{background:var(--tomato-d);color:#fff}\n.me-grid{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:start}\n.me-card{background:var(--card);border-radius:36px 36px 36px 10px;padding:26px;display:grid;gap:10px;position:sticky;top:96px}\n.me-line{display:flex;gap:10px;align-items:flex-start;margin:0}.me-line svg{width:20px;height:20px;flex:none;margin-top:3px;color:var(--accent)}.me-price{margin:6px 0 0}.me-price b{font:800 32px/1.1 var(--fd)}\n.avoid,.pause{display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:14px;margin-top:6px}.avoid .btn,.pause .btn{justify-self:start}\n.btn svg{flex:none}\n.deliveries .h2{font-size:clamp(28px,3vw,40px)}\n.dday{background:var(--card);border-radius:30px 30px 30px 10px;padding:20px 22px;margin-top:16px;scroll-margin-top:100px}.dday.is-skipped{opacity:.7;background:transparent;box-shadow:inset 0 0 0 2px var(--line)}\n.dday-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.dday-h h3{font:800 22px/1.2 var(--fd);margin:0}\n.flag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink2)}.flag svg{width:16px;height:16px}\n.dmeals{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}\n.dmeals li{display:flex;gap:12px;align-items:center;min-width:0}.dm-art{flex:none;width:64px;height:64px;display:grid;place-items:center}.dm-art .meal-ini{width:58px;height:58px;font-size:24px}\n.dm-body{display:grid;min-width:0;line-height:1.3}.dm-body small{color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:.06em}.dm-body b{font-weight:600}.dm-k{font-size:13px;color:var(--ink2)}\n.swap summary{cursor:pointer;font-weight:600;color:var(--accent);margin:6px 0}.swap-f{display:flex;gap:10px;align-items:end;margin:10px 0}.swap-f label{flex:1}\n.skip-f{margin-top:10px}.skipped{margin:10px 0 0;font-weight:600;color:var(--ink2)}\n.counts{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}\n.counts li{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;background:var(--card);border-radius:22px;padding:14px 18px}.counts b{grid-row:span 2;font:800 36px/1 var(--fd);color:var(--accent)}.counts small{color:var(--ink2)}\n.runs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.run{background:var(--card);border-radius:22px;padding:16px 18px}.run p{margin:2px 0}.run-m{font-weight:600}\n.center{text-align:center}.page-pad{padding:80px 0 100px}.script{font:400 36px/1.3 var(--fs);color:var(--accent);margin:0}\n/* Footer */\n.ft{position:relative;background:var(--accent);color:var(--bg);padding:70px 0 26px;margin-top:40px}.ft-wave{position:absolute;top:-100px;left:0;width:100%;height:110px;fill:var(--accent)}\n.ft-in{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}.ft-big{font:800 clamp(34px,4.6vw,60px)/1.05 var(--fd);margin:0;text-transform:uppercase;letter-spacing:-.02em}\n.ft-script{font:400 30px/1.3 var(--fs);color:var(--lime);margin:4px 0 0}.ft-h{font-weight:700;color:var(--lime);margin:0 0 8px}.ft-col p{margin:0 0 6px}.ft a{text-decoration:none}.ft a:hover{text-decoration:underline}\n.ft-base{opacity:.7;font-size:14px;margin-top:40px}\n/* Reveal + keyframes */\n[data-reveal]{opacity:0;transform:translateY(40px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*.1s)}[data-reveal].in{opacity:1;transform:none}\n@keyframes up{from{transform:translateY(105%)}}@keyframes rise{from{opacity:0;transform:translateY(24px)}}@keyframes fade{from{opacity:0;transform:scale(.9)}}\n@keyframes pop{from{opacity:0;transform:scale(.6)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes marquee{to{transform:translateX(-50%)}}\n@keyframes float{50%{translate:-50% calc(-50% - 14px)}}@keyframes twinkle{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(.55) rotate(45deg);opacity:.6}}\n@keyframes morph{0%,100%{border-radius:47% 53% 44% 56%/52% 42% 58% 48%}33%{border-radius:58% 42% 55% 45%/44% 58% 42% 56%}66%{border-radius:42% 58% 48% 52%/58% 46% 54% 42%}}\n@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}[data-reveal]{opacity:1;transform:none}}\n/* Tablet + phone */\n@media (max-width:960px){.nav{display:none}.steps,.plan-grid,.quotes{grid-template-columns:1fr}.steps li:nth-child(2),.quote.q1{translate:none}.plan.hot{transform:none}.plan.hot:hover{transform:translateY(-8px)}\n.calc-in,.story-in,.me-grid{grid-template-columns:1fr}.me-card{position:static;order:2}.bowl-row{grid-template-columns:1fr 1fr}.bowl:nth-child(3n+2){translate:none}.bowl:nth-child(even){translate:0 30px}\n.hero-foot{grid-template-columns:1fr}.cta{justify-content:flex-start}.ft-in{grid-template-columns:1fr}.steps-line{display:none}}\n@media (max-width:600px){body{font-size:16px}.hd-in{min-height:64px;gap:12px}.brand{font-size:19px}.mega{font-size:clamp(60px,21vw,120px)}html[lang=ar] .mega{font-size:clamp(52px,17vw,100px)}\n.hero-art{height:340px;margin-top:-40px}.halo{width:82vw}.bowl-hero{width:80vw}.stamp{width:96px;bottom:0;inset-inline-end:2%}\n.calc-row{grid-template-columns:1fr 1fr 1fr;gap:8px}.calc-card{padding:22px}.two{grid-template-columns:1fr}.card-form{padding:22px}.bowl-row{gap:30px 14px}.bowl h3{font-size:19px}.bowl-note{display:none}\n.meal-grid,.runs{grid-template-columns:1fr}.meal-art{width:80px;height:80px}.meal-art img{width:84px}.meal-ini{width:72px;height:72px;font-size:30px}.price-blob{width:160px;height:160px}.price-blob b{font-size:30px}\n.plans{padding:100px 0 110px}.swap-f{flex-wrap:wrap}}\n</style>",
+    "head": "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"><meta name=\"theme-color\" content=\"{{.look.bg}}\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Outfit:wght@400;500;600&family=Kaushan+Script&family=Cairo:wght@600;800;900&family=Tajawal:wght@400;500;700&family=Aref+Ruqaa:wght@700&display=swap\" rel=\"stylesheet\">\n{{template \"css\" .}}{{with .look.logo}}<link rel=\"apple-touch-icon\" href=\"{{.}}?w=320\">{{end}}\n{{with .seo}}{{if .noindex}}<meta name=\"robots\" content=\"noindex\">{{end}}{{with .description}}<meta name=\"description\" content=\"{{.}}\">{{end}}{{with .image}}<meta property=\"og:image\" content=\"{{.}}\">{{end}}{{with .icon}}<link rel=\"icon\" href=\"{{.}}\">{{end}}{{with .jsonld}}<script type=\"application/ld+json\">{{.}}</script>{{end}}{{end}}",
+    "home": "{{template \"top\" .}}\n<section class=\"hero\" aria-labelledby=\"hero-h\">\n<div class=\"wrap hero-in\">\n{{if .labels}}<ul class=\"chips\" aria-label=\"{{.t.why_kicker}}\">{{range $i, $l := .labels}}<li class=\"chip c{{$i}}\" style=\"--i:{{$i}}\"><svg aria-hidden=\"true\"><use href=\"#i-spark\"/></svg>{{$l}}</li>{{end}}</ul>{{end}}\n<h1 id=\"hero-h\" class=\"mega\" data-split><span class=\"mega-t\">{{.headline}}</span></h1>\n<p class=\"mega-script\" aria-hidden=\"true\" data-w=\"{{.scriptLine}}\"></p>\n<div class=\"hero-art\">\n<div class=\"halo\" aria-hidden=\"true\"></div>\n{{with .b.hero_image}}<img class=\"bowl-hero\" src=\"{{.}}?w=900\" alt=\"{{$.t.hero_alt}}\" width=\"680\" height=\"655\" data-spin>{{end}}\n<svg class=\"stamp\" viewBox=\"0 0 200 200\" aria-hidden=\"true\" dir=\"ltr\"><defs><path id=\"stamp-c\" d=\"M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0\"/></defs><circle cx=\"100\" cy=\"100\" r=\"96\"/><text><textPath href=\"#stamp-c\">{{.t.stamp}}</textPath></text><g class=\"stamp-in\"><use href=\"#i-leaf\" x=\"70\" y=\"70\" width=\"60\" height=\"60\"/></g></svg>\n<svg class=\"spk s1\" aria-hidden=\"true\"><use href=\"#i-spark\"/></svg><svg class=\"spk s2\" aria-hidden=\"true\"><use href=\"#i-spark\"/></svg><svg class=\"spk s3\" aria-hidden=\"true\"><use href=\"#i-spark\"/></svg><svg class=\"spk s4\" aria-hidden=\"true\"><use href=\"#i-spark\"/></svg>\n</div>\n<div class=\"hero-foot\">\n<p class=\"lede rise\" style=\"--d:.5s\">{{.intro}}</p>\n<div class=\"cta rise\" style=\"--d:.65s\"><a class=\"btn\" href=\"#plans\">{{.t.see_plans}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a><a class=\"btn ghost\" href=\"/menu{{.qs}}\">{{.t.this_week}}</a></div>\n{{with .fromText}}<p class=\"from rise\" style=\"--d:.8s\"><svg aria-hidden=\"true\"><use href=\"#i-truck\"/></svg>{{.}}</p>{{end}}\n</div>\n</div>\n</section>\n<div class=\"band-wrap\"><section class=\"band\" aria-label=\"{{.t.why_kicker}}\"><div class=\"band-track\">{{range .labels}}<span>{{.}}</span><svg aria-hidden=\"true\"><use href=\"#i-spark\"/></svg>{{end}}<span>{{.t.band_1}}</span><svg aria-hidden=\"true\"><use href=\"#i-spark\"/></svg>{{range .labels}}<span aria-hidden=\"true\">{{.}}</span><svg aria-hidden=\"true\"><use href=\"#i-spark\"/></svg>{{end}}<span aria-hidden=\"true\">{{.t.band_1}}</span><svg aria-hidden=\"true\"><use href=\"#i-spark\"/></svg></div></section></div>\n<section class=\"how\" aria-labelledby=\"how-h\"><div class=\"wrap\">\n<div class=\"sec-head\"><p class=\"kicker\">{{.t.how_kicker}}</p><h2 id=\"how-h\" class=\"h2\">{{.t.how_title}}</h2></div>\n<ol class=\"steps\">\n<li data-reveal style=\"--i:0\"><span class=\"step-n\" data-w=\"1\"></span><h3>{{.t.s1_title}}</h3><p>{{.t.s1_text}}</p></li>\n<li data-reveal style=\"--i:1\"><span class=\"step-n\" data-w=\"2\"></span><h3>{{.t.s2_title}}</h3><p>{{.cutoffText}}</p></li>\n<li data-reveal style=\"--i:2\"><span class=\"step-n\" data-w=\"3\"></span><h3>{{.t.s3_title}}</h3><p>{{.t.s3_text}}</p></li>\n</ol>\n<svg class=\"steps-line\" viewBox=\"0 0 1000 60\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M10,40 C200,0 300,60 500,30 C700,0 800,60 990,24\"/></svg>\n</div></section>\n<section class=\"plans\" id=\"plans\" aria-labelledby=\"plans-h\">\n<svg class=\"wave wave-top\" viewBox=\"0 0 1440 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,60 C300,0 560,100 860,48 C1100,8 1280,70 1440,30 L1440,0 L0,0Z\"/></svg>\n<div class=\"wrap\">\n<div class=\"sec-head center\"><p class=\"kicker\">{{.t.plans_kicker}}</p><h2 id=\"plans-h\" class=\"h2\">{{.t.plans_title}}</h2></div>\n<div class=\"plan-grid\">{{range $i, $p := .plans}}<article class=\"plan tone-{{.tone}}{{if .highlight}} hot{{end}}\" data-reveal style=\"--i:{{$i}}\">\n{{if .highlight}}<p class=\"badge\">{{$.t.most_loved}}</p>{{end}}\n<p class=\"plan-kcal\"><svg aria-hidden=\"true\"><use href=\"#i-flame\"/></svg>{{.kcalText}}</p>\n<h3 class=\"h3\">{{.name}}</h3><p class=\"plan-note\">{{.note}}</p>\n<p class=\"plan-price\"><b>{{.priceText}}</b><span>{{$.t.per_week}}</span></p>\n<p class=\"plan-meta\">{{.meals}} · {{.days}}</p>\n{{if .perks}}<ul class=\"ticks\">{{range .perks}}<li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.}}</li>{{end}}</ul>{{end}}\n<a class=\"btn{{if not .highlight}} ghost{{end}}\" href=\"/plans/{{.id}}{{$.qs}}\">{{$.t.start_plan}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a>\n</article>{{end}}</div>\n</div>\n<svg class=\"wave wave-bottom\" viewBox=\"0 0 1440 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C260,100 520,10 820,52 C1080,90 1280,20 1440,60 L1440,100 L0,100Z\"/></svg>\n</section>\n<section class=\"calc\" aria-labelledby=\"calc-h\"><div class=\"wrap calc-in\">\n<div class=\"calc-copy\" data-reveal><p class=\"kicker\">{{.t.calc_kicker}}</p><h2 id=\"calc-h\" class=\"h2\">{{.t.calc_title}}</h2><p class=\"lede\">{{.t.calc_text}}</p></div>\n<form class=\"calc-card\" id=\"calc\" data-reveal onsubmit=\"return false\">\n<div class=\"seg\" role=\"radiogroup\" aria-label=\"{{.t.calc_sex}}\"><label><input type=\"radio\" name=\"sex\" value=\"m\" checked><span>{{.t.calc_male}}</span></label><label><input type=\"radio\" name=\"sex\" value=\"f\"><span>{{.t.calc_female}}</span></label></div>\n<div class=\"calc-row\"><label>{{.t.calc_age}}<input type=\"number\" name=\"age\" value=\"38\" min=\"16\" max=\"90\" inputmode=\"numeric\"></label><label>{{.t.calc_height}}<input type=\"number\" name=\"height\" value=\"172\" min=\"130\" max=\"220\" inputmode=\"numeric\"></label><label>{{.t.calc_weight}}<input type=\"number\" name=\"weight\" value=\"78\" min=\"35\" max=\"250\" inputmode=\"numeric\"></label></div>\n<label class=\"calc-full\">{{.t.calc_activity}}<select name=\"act\"><option value=\"1.2\">{{.t.act_1}}</option><option value=\"1.375\" selected>{{.t.act_2}}</option><option value=\"1.55\">{{.t.act_3}}</option><option value=\"1.725\">{{.t.act_4}}</option></select></label>\n<div class=\"seg\" role=\"radiogroup\" aria-label=\"{{.t.calc_goal}}\"><label><input type=\"radio\" name=\"goal\" value=\"-450\"><span>{{.t.goal_lose}}</span></label><label><input type=\"radio\" name=\"goal\" value=\"0\" checked><span>{{.t.goal_keep}}</span></label><label><input type=\"radio\" name=\"goal\" value=\"350\"><span>{{.t.goal_gain}}</span></label></div>\n<div class=\"calc-out\" aria-live=\"polite\"><p class=\"calc-n\"><b id=\"calc-kcal\">2100</b> {{.t.kcal_unit}}</p><p id=\"calc-plan\" class=\"calc-plan\"></p></div>\n<script type=\"application/json\" id=\"calc-cfg\">{\"plans\":{{.planKcal}},\"text\":{{.t.calc_suggest}},\"qs\":{{.qs}}}</script>\n</form>\n</div></section>\n{{if .bowls}}<section class=\"bowls\" aria-labelledby=\"bowls-h\"><div class=\"wrap\">\n<div class=\"sec-head row\"><div><p class=\"kicker\">{{.t.bowls_kicker}}</p><h2 id=\"bowls-h\" class=\"h2\">{{.t.bowls_title}}</h2></div><a class=\"link-arrow\" href=\"/menu{{.qs}}\">{{.t.full_menu}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a></div>\n<div class=\"bowl-row\">{{range $i, $m := .bowls}}<article class=\"bowl tone-{{.tone}}\" data-reveal style=\"--i:{{$i}}\">\n<div class=\"bowl-art\"><span class=\"bowl-blob\" aria-hidden=\"true\"></span><img src=\"{{.image}}?w=500\" alt=\"{{.name}}\" width=\"420\" height=\"414\" loading=\"lazy\" data-spin></div>\n<h3>{{.name}}</h3><p class=\"bowl-note\">{{.note}}</p>\n<p class=\"macros\"><span><b>{{.kcal}}</b> {{$.t.kcal_unit}}</span><span><b>{{.protein}}g</b> {{$.t.protein}}</span><span><b>{{.carbs}}g</b> {{$.t.carbs}}</span><span><b>{{.fat}}g</b> {{$.t.fat}}</span></p>\n</article>{{end}}</div>\n</div></section>{{end}}\n<section class=\"story\" aria-labelledby=\"story-h\"><div class=\"wrap story-in\">\n<div class=\"story-art\">{{with .b.story_image}}<figure class=\"blobframe\" data-depth=\"0.04\"><img src=\"{{.}}?w=900\" alt=\"{{$.t.story_alt}}\" width=\"900\" height=\"1456\" loading=\"lazy\"></figure>{{end}}<svg class=\"spk s5\" aria-hidden=\"true\"><use href=\"#i-spark\"/></svg></div>\n<div class=\"story-copy\" data-reveal><p class=\"kicker\">{{.t.story_kicker}}</p><h2 id=\"story-h\" class=\"h2\">{{.t.story_title}}</h2><p class=\"lede\">{{.story}}</p>\n{{if .stats}}<dl class=\"stats\">{{range .stats}}<div><dt>{{.label}}</dt><dd data-count=\"{{.n}}\">{{.n}}</dd></div>{{end}}</dl>{{end}}</div>\n</div></section>\n{{if .reviews}}<section class=\"reviews\" aria-labelledby=\"rev-h\"><div class=\"wrap\"><div class=\"sec-head center\"><p class=\"kicker\">{{.t.reviews_kicker}}</p><h2 id=\"rev-h\" class=\"h2\">{{.t.reviews_title}}</h2></div>\n<div class=\"quotes\">{{range $i, $r := .reviews}}<figure class=\"quote q{{$i}}\" data-reveal style=\"--i:{{$i}}\"><span class=\"stars\" aria-hidden=\"true\"><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg></span><blockquote>{{.quote}}</blockquote><figcaption><b>{{.name}}</b>{{with .detail}}<small>{{.}}</small>{{end}}</figcaption></figure>{{end}}</div></div></section>{{end}}\n{{template \"bottom\" .}}",
+    "icons": "<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">\n<symbol id=\"i-leaf\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20c6-1 12-6 14-15-7 1-13 5-14 15Z\"/><path d=\"M4 20c3-4 6-7 10-10\"/></symbol>\n<symbol id=\"i-sprig\" viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"><path d=\"M20 38V6\"/><path d=\"M20 30c-6-1-9-5-9-9 5 0 9 3 9 9Zm0-8c6-1 9-5 9-9-5 0-9 3-9 9Zm0-8c-5-1-7-4-7-7 4 0 7 2 7 7Z\"/></symbol>\n<symbol id=\"i-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></symbol>\n<symbol id=\"i-arrow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></symbol>\n<symbol id=\"i-users\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.6-3.8 3.2-6 6.5-6s5.9 2.2 6.5 6\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2 .8 3.2 2.8 3.5 5.7\"/></symbol>\n<symbol id=\"i-cal\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"3\"/><path d=\"M3.5 10h17M8 3v4m8-4v4\"/></symbol>\n<symbol id=\"i-clock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></symbol>\n<symbol id=\"i-pin\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11Z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/></symbol>\n<symbol id=\"i-star\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8Z\"/></symbol>\n<symbol id=\"i-plus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></symbol>\n<symbol id=\"i-minus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M5 12h14\"/></symbol>\n<symbol id=\"i-print\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M7 8V3.5h10V8M7 17H4.5V9.5a1.5 1.5 0 0 1 1.5-1.5h12a1.5 1.5 0 0 1 1.5 1.5V17H17\"/><path d=\"M7 13.5h10v7H7z\"/></symbol>\n<symbol id=\"i-chef\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M7 14.5V20h10v-5.5\"/><path d=\"M7 14.5a4 4 0 0 1-1-7.8 4.5 4.5 0 0 1 8.4-2.4A4 4 0 1 1 17 14.5Z\"/><path d=\"M7 17h10\"/></symbol>\n<symbol id=\"i-spark\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 1.5c.6 5.4 2.6 8.9 10.5 10.5-7.9 1.6-9.9 5.1-10.5 10.5C11.4 17.1 9.4 13.6 1.5 12 9.4 10.4 11.4 6.9 12 1.5Z\"/></symbol>\n<symbol id=\"i-flame\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M12 21c4 0 6.5-2.6 6.5-6.2 0-3.9-3-6.3-4.2-10.3-1.6 1.6-2 3.4-1.8 5-1.5-1-2.5-2.6-2.6-4.2C7.6 7.5 5.5 10.3 5.5 14.8 5.5 18.4 8 21 12 21Z\"/></symbol>\n<symbol id=\"i-truck\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7\"/><circle cx=\"6.5\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/></symbol>\n<symbol id=\"i-pause\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M9 6v12M15 6v12\"/></symbol>\n<symbol id=\"i-skip\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 6l8 6-8 6zM17 6v12\"/></symbol>\n<symbol id=\"i-lock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5\"/></symbol>\n</svg>",
+    "kitchen": "{{template \"top\" .}}\n<section class=\"page-hero slim\"><div class=\"wrap\"><p class=\"kicker\">{{.t.kitchen_kicker}}</p><h1 class=\"h1\">{{.t.kitchen_title}}</h1>\n<nav class=\"days\" aria-label=\"{{.t.menu_days}}\">{{range .nav}}<a href=\"/kitchen?date={{.date}}{{if eq $.lang \"ar\"}}&lang=ar{{end}}\"{{if .on}} class=\"on\" aria-current=\"page\"{{end}}><b>{{.text}}</b></a>{{end}}</nav>\n</div><svg class=\"wave wave-bottom\" viewBox=\"0 0 1440 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C260,100 520,10 820,52 C1080,90 1280,20 1440,60 L1440,100 L0,100Z\"/></svg></section>\n<section class=\"kitchen\"><div class=\"wrap\">\n<h2 class=\"h2\">{{.dateText}}</h2><p class=\"lede\">{{.boxesText}} · {{.totalText}}{{if not .locked}} · {{.t.not_final}}{{end}}</p>\n{{if .counts}}<h3 class=\"course-h\">{{.t.to_cook}}</h3><ul class=\"counts\">{{range .counts}}<li><b>{{.n}}</b><span>{{.name}}</span><small>{{.course}}</small></li>{{end}}</ul>\n<h3 class=\"course-h\">{{.t.to_deliver}}</h3><div class=\"runs\">{{range .runs}}<article class=\"run\"><p class=\"run-h\"><b>{{.code}}</b> {{.name}} · <a href=\"tel:{{.phone}}\">{{.phone}}</a></p><p>{{.zone}} · {{.address}} · {{.window}}</p><p class=\"run-m\">{{.meals}}</p>{{with .avoid}}<p class=\"alert-t\">{{$.t.avoids}}: {{.}}</p>{{end}}{{with .notes}}<p class=\"hint\">{{.}}</p>{{end}}</article>{{end}}</div>\n{{else}}<p class=\"empty\">{{.t.nothing_day}}</p>{{end}}\n</div></section>\n{{template \"bottom\" .}}",
+    "me": "{{template \"top\" .}}\n<section class=\"page-hero slim\"><div class=\"wrap\">\n<p class=\"kicker\">{{if .s}}{{.s.code}}{{else}}{{.t.my_plan}}{{end}}</p><h1 class=\"h1\">{{if .s}}{{.s.plan}}{{else}}{{.t.no_plan_title}}{{end}}</h1>\n{{if .s}}<p class=\"status st-{{.s.status}}\">{{.s.statusText}}</p>{{end}}\n</div><svg class=\"wave wave-bottom\" viewBox=\"0 0 1440 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C260,100 520,10 820,52 C1080,90 1280,20 1440,60 L1440,100 L0,100Z\"/></svg></section>\n<section class=\"me\"><div class=\"wrap\">\n{{if .started}}<p class=\"note-box ok\" role=\"status\">{{.t.started_note}}</p>{{end}}\n{{with .saved}}<p class=\"note-box ok\" role=\"status\">{{if eq . \"skip\"}}{{$.t.saved_skip}}{{else if eq . \"pause\"}}{{$.t.saved_pause}}{{else if eq . \"avoid\"}}{{$.t.saved_avoid}}{{else}}{{$.t.saved_meal}}{{end}}</p>{{end}}\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n{{if not .s}}<p class=\"lede\">{{.t.no_plan_text}}</p><a class=\"btn\" href=\"/{{.qs}}#plans\">{{.t.see_plans}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a>\n{{else}}\n<div class=\"me-grid\">\n<aside class=\"me-card\">\n<p class=\"me-line\"><svg aria-hidden=\"true\"><use href=\"#i-flame\"/></svg>{{.s.meals}} · {{.s.daysText}}{{with .s.kcalText}} · {{.}}{{end}}</p>\n<p class=\"me-line\"><svg aria-hidden=\"true\"><use href=\"#i-pin\"/></svg>{{.s.address}}, {{.s.zone}}</p>\n<p class=\"me-line\"><svg aria-hidden=\"true\"><use href=\"#i-clock\"/></svg>{{.s.window}}</p>\n<p class=\"me-price\"><b>{{.s.price}}</b> {{.t.per_week}}</p>\n{{with .s.starts}}<p class=\"hint\">{{.}}</p>{{end}}{{with .s.renews}}<p class=\"hint\">{{.}}</p>{{end}}\n{{if .s.running}}<form method=\"post\" action=\"/me/avoid\" class=\"avoid\"><input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\"><p class=\"lbl\">{{.t.f_avoid}}</p>\n<div class=\"pills\">{{range .allergens}}<label class=\"pill soft\"><input type=\"checkbox\" name=\"avoid\" value=\"{{.key}}\"{{if .on}} checked{{end}}><span>{{.text}}</span></label>{{end}}</div>\n<button class=\"btn ghost sm\" type=\"submit\">{{.t.save}}</button></form>\n{{if not .s.ending}}<form method=\"post\" action=\"/me/pause\" class=\"pause\"><input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\"><button class=\"btn ghost sm\" type=\"submit\"><svg aria-hidden=\"true\"><use href=\"#i-pause\"/></svg>{{.t.pause_plan}}</button><p class=\"hint\">{{.t.pause_note}}</p></form>{{end}}{{end}}\n</aside>\n<div class=\"deliveries\">\n<h2 class=\"h2\">{{.t.next_deliveries}}</h2><p class=\"hint\">{{.s.skipNote}}</p>\n{{range .days}}<article class=\"dday{{if .skipped}} is-skipped{{end}}{{if .locked}} is-locked{{end}}\" id=\"d-{{.date}}\">\n<header class=\"dday-h\"><h3>{{.text}}</h3>{{if .locked}}<span class=\"flag\"><svg aria-hidden=\"true\"><use href=\"#i-lock\"/></svg>{{$.t.locked}}</span>{{else if .renewal}}<span class=\"flag\">{{$.t.next_week}}</span>{{end}}</header>\n{{if .skipped}}<p class=\"skipped\">{{.skipText}}</p>{{else}}\n<ul class=\"dmeals\">{{range .meals}}{{$m := .}}<li>{{with .meal}}<span class=\"dm-art\">{{if .image}}<img src=\"{{.image}}?w=160\" alt=\"\" width=\"64\" height=\"64\" loading=\"lazy\">{{else}}<span class=\"meal-ini c-{{.course}}\" aria-hidden=\"true\">{{.initial}}</span>{{end}}</span>{{end}}\n<div class=\"dm-body\"><small>{{.courseText}}{{if not .picked}} · {{$.t.chefs_pick}}{{end}}</small>\n{{with .meal}}<b>{{.name}}</b><span class=\"dm-k\">{{.kcal}} kcal · {{.protein}}g P</span>{{end}}</div>\n</li>{{end}}</ul>\n{{if not .locked}}<details class=\"swap\"><summary>{{$.t.change_bowls}}</summary>{{$d := .}}\n{{range .meals}}{{$c := .}}<form method=\"post\" action=\"/me/choose\" class=\"swap-f\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><input type=\"hidden\" name=\"date\" value=\"{{$d.date}}\"><input type=\"hidden\" name=\"course\" value=\"{{.course}}\">\n<label>{{.courseText}}<select name=\"meal\" data-auto>{{range .options}}<option value=\"{{.id}}\"{{if .on}} selected{{end}}{{if .blocked}} disabled{{end}}>{{.name}} · {{.kcal}} kcal{{if .blocked}} ({{$.t.has_avoid}}){{end}}</option>{{end}}</select></label><button class=\"btn ghost sm\" type=\"submit\">{{$.t.save}}</button></form>{{end}}\n</details>\n{{if not .renewal}}<form method=\"post\" action=\"/me/skip\" class=\"skip-f\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><input type=\"hidden\" name=\"date\" value=\"{{.date}}\"><button class=\"btn ghost sm\" type=\"submit\"><svg aria-hidden=\"true\"><use href=\"#i-skip\"/></svg>{{$.t.skip_day}} · {{$.s.dayPrice}}</button></form>{{end}}{{end}}{{end}}\n</article>{{else}}<p class=\"empty\">{{.t.no_deliveries}}</p>{{end}}\n</div></div>{{end}}\n</div></section>\n{{template \"bottom\" .}}",
+    "meal_card": "<article class=\"meal{{if .blocked}} blocked{{end}}\">\n<div class=\"meal-art\">{{if .image}}<img src=\"{{.image}}?w=360\" alt=\"\" width=\"180\" height=\"178\" loading=\"lazy\">{{else}}<span class=\"meal-ini c-{{.course}}\" aria-hidden=\"true\">{{.initial}}</span>{{end}}</div>\n<div class=\"meal-body\"><h3>{{.name}}</h3>{{with .note}}<p class=\"meal-note\">{{.}}</p>{{end}}\n<p class=\"macros sm\"><span><b>{{.kcal}}</b> kcal</span><span><b>{{.protein}}g</b> P</span><span><b>{{.carbs}}g</b> C</span><span><b>{{.fat}}g</b> F</span></p>\n{{if .tags}}<p class=\"tags\">{{range .tags}}<span class=\"tag t-{{.key}}\">{{.text}}</span>{{end}}</p>{{end}}\n{{with .allergens}}<p class=\"allergens\">{{.}}</p>{{end}}</div>\n</article>",
+    "menu": "{{template \"top\" .}}\n<section class=\"page-hero\"><div class=\"wrap\">\n<p class=\"kicker\">{{.t.menu_kicker}}</p><h1 class=\"h1\">{{.t.menu_title}}</h1><p class=\"lede\">{{.cutoffText}}</p>\n<nav class=\"days\" aria-label=\"{{.t.menu_days}}\">{{range .days}}<a href=\"/menu?day={{.date}}{{if eq $.lang \"ar\"}}&lang=ar{{end}}\"{{if .on}} class=\"on\" aria-current=\"page\"{{end}}><small>{{.day}}</small><b>{{.num}}</b></a>{{end}}</nav>\n</div><svg class=\"wave wave-bottom\" viewBox=\"0 0 1440 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C260,100 520,10 820,52 C1080,90 1280,20 1440,60 L1440,100 L0,100Z\"/></svg></section>\n<section class=\"menu-day\"><div class=\"wrap\">\n<h2 class=\"h2 day-h\">{{.dayText}}</h2>\n{{range .courses}}<div class=\"course-block\"><h3 class=\"course-h\">{{.text}}</h3><div class=\"meal-grid\">{{range .meals}}{{template \"meal_card\" .}}{{end}}</div></div>{{else}}<p class=\"empty\">{{.t.no_meals}}</p>{{end}}\n<div class=\"menu-cta\"><a class=\"btn\" href=\"/{{.qs}}#plans\">{{.t.see_plans}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a></div>\n</div></section>\n{{template \"bottom\" .}}",
+    "not_found": "{{template \"top\" .}}<section class=\"wrap narrow center page-pad\"><p class=\"script\">{{.t.oops}}</p><h1 class=\"h1\">{{.t.not_found_title}}</h1><p>{{.t.not_found_text}}</p><a class=\"btn\" href=\"/{{.qs}}\">{{.t.back_home}}</a></section>{{template \"bottom\" .}}",
+    "page_js": "<script>\n(function(){\nvar d=document,w=window,reduce=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches;\nvar hd=d.getElementById('hd');function onScroll(){if(hd)hd.classList.toggle('scrolled',w.scrollY>40)}w.addEventListener('scroll',onScroll,{passive:true});onScroll();\n/* The giant headline rises word by word. */\nvar m=d.querySelector('[data-split] .mega-t');\nif(m&&!reduce){var txt=m.textContent.trim();m.parentNode.setAttribute('aria-label',txt);m.innerHTML='';txt.split(/\\s+/).forEach(function(x,i){var o=d.createElement('span');o.className='w';o.setAttribute('aria-hidden','true');var n=d.createElement('span');n.textContent=x;n.style.setProperty('--i',i);o.appendChild(n);m.appendChild(o);m.appendChild(d.createTextNode(' '))})}\n/* Cards slide in as they come into view; numbers count up. */\nvar rv=[].slice.call(d.querySelectorAll('[data-reveal]'));\nfunction count(el){var to=parseInt(el.dataset.count,10)||0,t0=null;if(reduce||!to){el.textContent=to.toLocaleString();return}function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1400);el.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}\nif('IntersectionObserver' in w&&!reduce){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-count]').forEach(count);io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});rv.forEach(function(el){io.observe(el)})}else rv.forEach(function(el){el.classList.add('in')});\n/* Bowls turn as the page scrolls; photos drift at their own depth. */\nvar spin=[].slice.call(d.querySelectorAll('[data-spin]')),deep=[].slice.call(d.querySelectorAll('[data-depth]')),tick=false;\nfunction frame(){tick=false;var vh=w.innerHeight;\nspin.forEach(function(el){var r=el.getBoundingClientRect();if(r.bottom<-200||r.top>vh+200)return;el.style.setProperty('--rot',((r.top+r.height/2-vh/2)*-0.08).toFixed(1)+'deg')});\ndeep.forEach(function(el){var r=el.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;el.style.transform='translate3d(0,'+((r.top+r.height/2-vh/2)*-parseFloat(el.dataset.depth)).toFixed(1)+'px,0)'})}\nif(!reduce){w.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});frame()}\n/* Calorie guide (Mifflin-St Jeor) and the plan closest to it. */\nvar calc=d.getElementById('calc'),cc=d.getElementById('calc-cfg');\nif(calc&&cc){var C=JSON.parse(cc.textContent);\nfunction run(){var f=calc.elements,sex=calc.querySelector('[name=sex]:checked').value,goal=parseFloat(calc.querySelector('[name=goal]:checked').value),\na=parseFloat(f.age.value)||38,h=parseFloat(f.height.value)||172,wt=parseFloat(f.weight.value)||78,bmr=10*wt+6.25*h-5*a+(sex==='m'?5:-161),k=Math.max(1200,Math.round((bmr*parseFloat(f.act.value)+goal)/10)*10);\nd.getElementById('calc-kcal').textContent=k.toLocaleString();var best=null;(C.plans||[]).forEach(function(p){if(!best||Math.abs(p.kcal-k)<Math.abs(best.kcal-k))best=p});\nvar out=d.getElementById('calc-plan');out.textContent='';if(best){var parts=C.text.split('{plan}');out.appendChild(d.createTextNode(parts[0]));var a2=d.createElement('a');a2.href='/plans/'+best.id+C.qs;a2.textContent=best.name;out.appendChild(a2);out.appendChild(d.createTextNode(parts[1]||''))}}\ncalc.addEventListener('input',run);calc.addEventListener('change',run);run()}\n/* Plan form: weekly total with the delivery fee (the server prices it again). */\nvar st=d.getElementById('start');\nif(st){var price=parseFloat(st.dataset.price)||0,money=st.dataset.money||'AED {n}',zone=d.getElementById('zone');\nfunction fmt(n){var v=Math.round(n*100)/100;return money.replace('{n}',(v%1===0?String(v):v.toFixed(2))).replace(/ /g,'\\u00a0')}\nfunction tot(){var o=zone.options[zone.selectedIndex],fee=o?parseFloat(o.dataset.fee||0):0;d.getElementById('s-fee').textContent=fee?fmt(fee):'✓';d.getElementById('s-tot').textContent=fmt(price+fee)}\nzone.addEventListener('change',tot);tot()}\n/* Changing a bowl saves at once. */\nd.querySelectorAll('select[data-auto]').forEach(function(s){s.addEventListener('change',function(){s.form.submit()})});\n})();\n</script>",
+    "plan": "{{template \"top\" .}}\n<section class=\"page-hero\"><div class=\"wrap plan-hero\">\n<div><p class=\"kicker\">{{.plan.kcalText}}</p><h1 class=\"h1\">{{.plan.name}}</h1><p class=\"lede\">{{.plan.note}}</p>\n<p class=\"plan-meta big\">{{.plan.meals}} · {{.plan.days}} · {{.plan.perMeal}} {{.t.per_meal}}</p></div>\n<div class=\"price-blob\" aria-hidden=\"false\"><b>{{.plan.priceText}}</b><span>{{.t.per_week}}</span></div>\n</div><svg class=\"wave wave-bottom\" viewBox=\"0 0 1440 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C260,100 520,10 820,52 C1080,90 1280,20 1440,60 L1440,100 L0,100Z\"/></svg></section>\n<section class=\"form-sec\"><div class=\"wrap narrow\">\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n{{if .has}}<p class=\"note-box\">{{.t.has_plan}} <a href=\"/me{{.qs}}\">{{.t.my_plan}}</a></p>\n{{else if not .card}}<p class=\"note-box\">{{.t.card_off}}</p>\n{{else}}<form class=\"card-form\" method=\"post\" action=\"/plans/{{.plan.id}}\" id=\"start\" data-price=\"{{.plan.price}}\" data-money=\"{{.t.money}}\">\n<input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\">\n<fieldset><legend>{{.t.f_deliver}}</legend>\n<div class=\"two\"><label>{{.t.f_name}}<input name=\"name\" value=\"{{.name}}\" required maxlength=\"80\" autocomplete=\"name\"></label><label>{{.t.f_phone}}<input name=\"phone\" type=\"tel\" required maxlength=\"30\" autocomplete=\"tel\" placeholder=\"+971\"></label></div>\n<label>{{.t.f_zone}}<select name=\"zone\" id=\"zone\" required>{{range .zones}}<option value=\"{{.id}}\" data-fee=\"{{.fee}}\"{{if .first}} selected{{end}}>{{.name}} · {{.feeText}}</option>{{end}}</select></label>\n<label>{{.t.f_address}}<textarea name=\"address\" rows=\"2\" required maxlength=\"200\" placeholder=\"{{.t.f_address_ph}}\"></textarea></label>\n<p class=\"lbl\">{{.t.f_window}}</p><div class=\"pills\">{{range .windows}}<label class=\"pill\"><input type=\"radio\" name=\"window\" value=\"{{.value}}\"{{if .first}} checked{{end}}><span>{{.value}}</span></label>{{end}}</div>\n</fieldset>\n<fieldset><legend>{{.t.f_start}}</legend><p class=\"hint\">{{.cutoffNote}}</p>\n<div class=\"pills\">{{range .starts}}<label class=\"pill\"><input type=\"radio\" name=\"start\" value=\"{{.date}}\"{{if .first}} checked{{end}} required><span>{{.text}}</span></label>{{end}}</div></fieldset>\n<fieldset><legend>{{.t.f_avoid}}</legend><p class=\"hint\">{{.t.f_avoid_hint}}</p>\n<div class=\"pills\">{{range .allergens}}<label class=\"pill soft\"><input type=\"checkbox\" name=\"avoid\" value=\"{{.key}}\"><span>{{.text}}</span></label>{{end}}</div>\n<label>{{.t.f_notes}}<textarea name=\"notes\" rows=\"2\" maxlength=\"300\"></textarea></label></fieldset>\n<div class=\"sum\"><p>{{.plan.name}} <b>{{.plan.priceText}}</b></p><p>{{.t.delivery}} <b id=\"s-fee\">–</b></p><p class=\"sum-tot\">{{.t.weekly_total}} <b id=\"s-tot\">{{.plan.priceText}}</b></p><p class=\"hint\">{{.t.billing_note}}</p></div>\n{{if .user}}<button class=\"btn wide\" type=\"submit\">{{.t.pay_start}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></button>\n{{else}}<a class=\"btn wide\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in_start}}</a>{{end}}\n</form>{{end}}\n</div></section>\n{{template \"bottom\" .}}",
+    "staff_denied": "{{template \"top\" .}}<section class=\"wrap narrow center page-pad\"><h1 class=\"h1\">{{.t.kitchen_title}}</h1><p>{{if .user}}{{.t.staff_only}}{{else}}{{.t.staff_sign_in}}{{end}}</p>{{if not .user}}<a class=\"btn\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}</section>{{template \"bottom\" .}}",
+    "top": "<!doctype html><html lang=\"{{.lang}}\" dir=\"{{.dir}}\" style=\"--bg:{{.look.bg}};--accent:{{.look.accent}}\"><head>\n<title>{{if .title}}{{.title}}{{if ne .title .bizName}} · {{.bizName}}{{end}}{{else}}{{.bizName}}{{end}}</title>{{template \"head\" .}}</head>\n<body>{{template \"icons\" .}}\n<a class=\"skip\" href=\"#main\">{{.t.skip}}</a>\n<header class=\"hd\" id=\"hd\"><div class=\"wrap hd-in\">\n<a class=\"brand\" href=\"/{{.qs}}\">{{if .look.logo}}<img src=\"{{.look.logo}}?w=320\" alt=\"{{.bizName}}\" width=\"44\" height=\"44\">{{else}}<span class=\"brand-mark\" aria-hidden=\"true\"><svg><use href=\"#i-leaf\"/></svg></span>{{end}}<span class=\"brand-name\">{{.bizName}}</span></a>\n<nav class=\"nav\" aria-label=\"{{.t.menu}}\"><a href=\"/{{.qs}}#plans\">{{.t.plans_nav}}</a><a href=\"/menu{{.qs}}\">{{.t.menu_nav}}</a>{{if .user}}<a href=\"/me{{.qs}}\">{{.t.my_plan}}</a>{{end}}{{if .staff}}<a href=\"/kitchen{{.qs}}\">{{.t.kitchen_title}}</a>{{end}}</nav>\n<div class=\"hd-end\">{{if not .user}}<a class=\"hd-link\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}\n<a class=\"lang\" href=\"{{if eq .lang \"ar\"}}{{.langEn}}{{else}}{{.langAr}}{{end}}\" lang=\"{{if eq .lang \"ar\"}}en{{else}}ar{{end}}\">{{if eq .lang \"ar\"}}EN{{else}}ع{{end}}</a></div>\n</div></header>\n<main id=\"main\">"
+  },
+  "scripts": {
+    "admin_change": "// After the owner edits the admin panel: a plan set to cancelled stops its card subscription at once.\nfunction handle(req) {\n  const row = req.body.row, before = req.body.before || {};\n  if (!row || req.body.table !== 'subscriptions' || row.status !== 'cancelled' || before.status === 'cancelled') return {text: 'ok'};\n  try { payments.cancel_subscription({reference: 'sub-' + row.id, at_period_end: false}); } catch (e) { console.warn('cancel failed for ' + row.id + ': ' + e); }\n  return {text: 'cancelled'};\n}",
+    "expire_unpaid": "// Job every 30 minutes: a plan whose first payment never came stops waiting after two hours.\nfunction handle(req) {\n  const r = db.exec(\"UPDATE subscriptions SET status = 'failed' WHERE status = 'pending' AND created_at < datetime('now', '-2 hours')\");\n  return {text: r.rowsAffected + ' expired'};\n}",
+    "home": "// GET / : the home page: the hero bowl, how it works, the plans, the calorie guide, this week's bowls, the story and reviews.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const pl = plans(lang, t).map((p, i) => { p.tone = ['a', 'b', 'c'][i % 3]; return p; });\n  const bowls = db.query(\"SELECT * FROM meals WHERE active = 1 AND image != '' AND course != 'breakfast' ORDER BY coalesce(position, 99), id LIMIT 6\").map(m => mealView(m, lang, t, []));\n  bowls.forEach((m, i) => m.tone = ['a', 'b', 'c'][i % 3]);\n  const reviews = db.query('SELECT * FROM testimonials WHERE active = 1 ORDER BY coalesce(position, 99), id LIMIT 3').map(r => ({quote: pick(r, 'quote', lang), name: r.name, detail: pick(r, 'detail', lang) || ''}));\n  const from = pl.length ? Math.min.apply(null, pl.map(p => p.price)) : 0;\n  return {template: 'home', data: page(req, {title: '', plans: pl, bowls: bowls, reviews: reviews,\n    headline: pick(b, 'headline', lang) || '', scriptLine: pick(b, 'script_line', lang) || '', intro: pick(b, 'intro', lang) || '', story: pick(b, 'story', lang) || '',\n    labels: String(pick(b, 'labels', lang) || '').split('|').map(x => x.trim()).filter(x => x).slice(0, 4),\n    fromText: from ? fill(t.from_week, {amount: amount(from, t)}) : '',\n    planKcal: pl.map(p => ({id: p.id, kcal: p.kcal, name: p.name})),\n    stats: [{n: b.meals_served || 0, label: t.stat_meals}, {n: db.query('SELECT COUNT(*) AS n FROM meals WHERE active = 1')[0].n, label: t.stat_recipes}, {n: b.chefs || 0, label: t.stat_chefs}].filter(s => s.n > 0)})};\n}",
+    "kitchen": "// GET /kitchen?date= (staff): what to cook for a day (bowls with counts) and the delivery list by area and window.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  if (!isStaff(req.user)) return {template: 'staff_denied', data: page(req, {title: t.kitchen_title, seo: {noindex: true}}), status: req.user ? 403 : 200};\n  const tomorrow = addDays(dubaiNow().date, 1);\n  const date = /^\\d{4}-\\d{2}-\\d{2}$/.test(req.query.date || '') ? req.query.date : tomorrow;\n  const list = buildDay(date), counts = {}, order = [];\n  for (const x of list) for (const m of x.meals) { if (!counts[m.id]) { counts[m.id] = {name: m.name, course: t['course_' + m.course], n: 0}; order.push(m.id); } counts[m.id].n++; }\n  const nav = [-1, 0, 1, 2].map(i => { const d = addDays(tomorrow, i); return {date: d, text: dateText(d, t), on: d === date}; });\n  const runs = list.map(x => ({code: x.sub.code || codeOf(x.sub, b), name: x.sub.customer_name, phone: x.sub.phone, zone: x.sub.zone, address: x.sub.address, window: x.sub.delivery_window,\n    avoid: allergensOf(x.sub.exclude).map(a => t['al_' + a] || a).join(', '), notes: x.sub.notes || '', meals: x.meals.map(m => m.name).join(' · ')}));\n  return {template: 'kitchen', data: page(req, {title: t.kitchen_title, seo: {noindex: true}, date: date, dateText: dateText(date, t), nav: nav, runs: runs,\n    counts: order.map(id => counts[id]), total: list.reduce((n, x) => n + x.meals.length, 0), totalText: fill(t.n_bowls, {n: list.reduce((n, x) => n + x.meals.length, 0)}),\n    boxesText: fill(t.n_deliveries, {n: list.length}), locked: isLocked(date, b)})};\n}",
+    "mcp_info": "// MCP: how the plans work: billing, cutoff, skipping, pausing, delivery areas and windows, contact.\nfunction handle(req) {\n  const b = biz(), lang = req.params.lang === 'ar' ? 'ar' : 'en';\n  return {json: {business: pick(b, 'name', lang), billing: 'Weekly by card; the first week starts on the day chosen.', cutoff: 'Changes and skips for a day close at ' + hhmm((b.cutoff_hour || 20) * 60) + ' (UAE time) the evening before.',\n    skipping: \"Skipping a day before the cutoff refunds that day's share of the week to the card.\", pausing: 'Stopping takes effect at the end of the week already paid.',\n    delivery_windows: windowsOf(b), areas: db.query('SELECT name, fee FROM zones WHERE active = 1 ORDER BY coalesce(position, 99), id').map(z => ({area: z.name, fee_per_week: z.fee || 0})),\n    whatsapp: b.whatsapp || '', start_url: req.origin + '/'}};\n}",
+    "mcp_menu": "// MCP: the bowls served on a date (YYYY-MM-DD, default the first day that can still be ordered) with calories, macros and allergens.\nfunction handle(req) {\n  const t = texts('en'), b = biz(), date = /^\\d{4}-\\d{2}-\\d{2}$/.test(req.params.date || '') ? req.params.date : firstStart(b);\n  const out = {};\n  for (const c of ['breakfast', 'lunch', 'dinner']) out[c] = optionsFor(date, c).map(m => ({name: m.name, description: m.description || '', kcal: m.kcal, protein_g: m.protein, carbs_g: m.carbs, fat_g: m.fat, allergens: allergensOf(m.allergens), tags: String(m.tags || '').split(',').map(x => x.trim()).filter(x => x)}));\n  return {json: {date: date, menu: out, url: req.origin + '/menu?day=' + date}};\n}",
+    "mcp_plans": "// MCP: the weekly plans with prices (AED a week, VAT included), meals a day, days a week and calories.\nfunction handle(req) {\n  const lang = req.params.lang === 'ar' ? 'ar' : 'en', t = texts(lang);\n  return {json: {currency: 'AED', billing: 'weekly', plans: plans(lang, t).map(p => ({id: p.id, name: p.name, description: p.note, price_per_week: p.price, meals_per_day: p.meals, days: p.days, calories_per_day: p.kcal, url: req.origin + '/plans/' + p.id}))}};\n}",
+    "me": "// GET /me (signed in): the customer's plan: the coming deliveries with the bowls they get, changing a bowl, skipping a day, foods to avoid, pausing.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const s = db.query(\"SELECT * FROM subscriptions WHERE user_id = ? AND status != 'failed' ORDER BY id DESC LIMIT 1\", req.user.id)[0];\n  const base = {title: t.my_plan, seo: {noindex: true}, started: req.query.started === '1', saved: req.query.saved || '', error: req.query.error && t[req.query.error] ? t[req.query.error] : ''};\n  if (!s) return {template: 'me', data: page(req, base)};\n  const exclude = allergensOf(s.exclude), days = [];\n  const running = s.status === 'active' || s.status === 'past_due';\n  if (running) {\n    let d = s.start_date > lockedDate(b) ? s.start_date : lockedDate(b);\n    for (let i = 0; i < 14 && days.length < 7; i++, d = addDays(d, 1)) {\n      if (deliveryDays(s.days_per_week).indexOf(weekday(d)) < 0 || d < s.start_date) continue;\n      const inPeriod = s.status === 'active' && s.period_end && d < s.period_end;\n      if (!inPeriod && !(s.status === 'active' && !s.ending)) continue;\n      const sk = db.query('SELECT * FROM skips WHERE subscription_id = ? AND date = ?', s.id, d)[0];\n      const locked = isLocked(d, b);\n      days.push({date: d, text: dateText(d, t), locked: locked, skipped: !!sk, renewal: !inPeriod,\n        skipText: sk ? (sk.refunded > 0 ? fill(t.skipped_refund, {amount: amount(sk.refunded, t)}) : t.skipped) : '',\n        meals: sk ? [] : mealsFor(s, d).map(x => ({course: x.course, courseText: t['course_' + x.course], meal: x.meal ? mealView(x.meal, lang, t, exclude) : null, picked: x.picked,\n          options: x.options.map(o => { const v = mealView(o, lang, t, exclude); v.on = x.meal && o.id === x.meal.id; return v; })}))});\n    }\n  }\n  const v = {code: s.code || codeOf(s, b), plan: pick(s, 'plan_name', lang), status: s.status, statusText: t['sub_' + s.status] || s.status, price: amount(s.price, t),\n    running: running, ending: !!s.ending, address: s.address, zone: s.zone, window: s.delivery_window,\n    meals: fill(t['n_meals_' + s.meals_per_day] || t.n_meals_2, {n: s.meals_per_day}), daysText: t['days_' + s.days_per_week] || '', kcalText: s.kcal ? fill(t.kcal_day, {n: s.kcal}) : '',\n    renews: s.period_end ? fill(s.ending ? t.plan_ends : t.plan_renews, {date: dateText(s.period_end, t)}) : '', starts: s.start_date ? fill(t.plan_starts, {date: dateText(s.start_date, t)}) : '',\n    dayPrice: amount(dayPrice(s), t), skipNote: fill(t.skip_note, {amount: amount(dayPrice(s), t), time: hhmm((b.cutoff_hour || 20) * 60)})};\n  base.s = v; base.days = days; base.allergens = allergenList(t, exclude);\n  return {template: 'me', data: page(req, base)};\n}",
+    "me_avoid": "// POST /me/avoid (signed in): the foods the customer avoids; the chef's picks skip bowls with them.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', s = activeSub(req.user.id);\n  if (s) {\n    const raw = req.formAll && req.formAll.avoid ? [].concat(req.formAll.avoid) : String((req.form || {}).avoid || '').split(',');\n    db.exec('UPDATE subscriptions SET exclude = ? WHERE id = ?', raw.map(x => String(x).trim().toLowerCase()).filter(x => ALLERGENS.indexOf(x) >= 0).join(','), s.id);\n  }\n  return {redirect: '/me?saved=avoid' + qa};\n}",
+    "me_choose": "// POST /me/choose (signed in): changes the bowl of one course on a coming day, until the cutoff the evening before.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), f = req.form || {};\n  const s = activeSub(req.user.id), date = String(f.date || ''), course = String(f.course || '');\n  const back = e => ({redirect: '/me?' + (e ? 'error=' + e : 'saved=meal') + qa + '#d-' + date});\n  if (!s || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return back('error_day');\n  if (isLocked(date, b)) return back('error_locked');\n  if (slotsOf(s.meals_per_day).indexOf(course) < 0 || deliveryDays(s.days_per_week).indexOf(weekday(date)) < 0 || date < s.start_date) return back('error_day');\n  const m = optionsFor(date, course).find(o => o.id === Number(f.meal));\n  if (!m) return back('error_day');\n  if (allergensOf(m.allergens).some(a => allergensOf(s.exclude).indexOf(a) >= 0)) return back('error_avoid');\n  db.exec('DELETE FROM choices WHERE subscription_id = ? AND date = ? AND course = ?', s.id, date, course);\n  db.exec('INSERT INTO choices (subscription_id, date, course, meal_id, meal_name) VALUES (?, ?, ?, ?, ?)', s.id, date, course, m.id, m.name);\n  return back('');\n}",
+    "me_pause": "// POST /me/pause (signed in): stops the plan at the end of the week already paid; deliveries go on until then.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), s = activeSub(req.user.id);\n  if (!s || s.ending) return {redirect: '/me' + (lang === 'ar' ? '?lang=ar' : '')};\n  try {\n    payments.cancel_subscription({reference: 'sub-' + s.id, at_period_end: true});\n    db.exec('UPDATE subscriptions SET ending = 1 WHERE id = ?', s.id);\n    tellOwner('Plan stopping: ' + codeOf(s, b), (s.customer_name || '') + ', last delivery before ' + (s.period_end || ''));\n  } catch (e) { console.warn('cancel failed for ' + s.id + ': ' + e); return {redirect: '/me?error=error_payment' + qa}; }\n  return {redirect: '/me?saved=pause' + qa};\n}",
+    "me_skip": "// POST /me/skip (signed in): skips a coming delivery day before the cutoff; the day's share of the week comes back to the card.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), date = String((req.form || {}).date || '');\n  const s = activeSub(req.user.id);\n  const back = e => ({redirect: '/me?' + (e ? 'error=' + e : 'saved=skip') + qa});\n  if (!s || s.status !== 'active' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) return back('error_day');\n  if (isLocked(date, b)) return back('error_locked');\n  if (!delivers(s, date)) return back('error_day');\n  if (skipped(s, date)) return back('');\n  const amt = dayPrice(s);\n  let refunded = 0;\n  try { payments.refund({reference: 'sub-' + s.id, amount: amt, reason: 'Skipped ' + date}); refunded = amt; } catch (e) { console.warn('refund failed for ' + s.id + ' on ' + date + ': ' + e); }\n  db.exec('INSERT INTO skips (subscription_id, date, refunded) VALUES (?, ?, ?)', s.id, date, refunded);\n  db.exec('DELETE FROM choices WHERE subscription_id = ? AND date = ?', s.id, date);\n  tellOwner('Delivery skipped: ' + codeOf(s, b) + ' on ' + date, (s.customer_name || '') + (refunded ? ', AED ' + money(refunded) + ' refunded' : ', refund failed: refund it in the admin panel'));\n  return back('');\n}",
+    "menu_page": "// GET /menu?day=YYYY-MM-DD : the bowls of each day for the coming week, by course, with calories and macros.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz(), first = firstStart(b);\n  const days = [];\n  for (let i = 0; i < 7; i++) { const d = addDays(first, i); days.push({date: d, text: dateText(d, t), day: (t.weekdays || '').split(',')[weekday(d)] || '', num: Number(d.slice(8))}); }\n  const day = days.find(d => d.date === req.query.day) ? req.query.day : first;\n  days.forEach(d => d.on = d.date === day);\n  const courses = ['breakfast', 'lunch', 'dinner'].map(c => ({key: c, text: t['course_' + c], meals: optionsFor(day, c).map(m => mealView(m, lang, t, []))})).filter(c => c.meals.length);\n  return {template: 'menu', data: page(req, {title: t.menu_title, days: days, day: day, dayText: dateText(day, t), courses: courses})};\n}",
+    "nightly": "// Job every evening after the cutoff: tells the owner what to cook and deliver tomorrow; plans past their paid week stop.\nfunction handle(req) {\n  const b = biz(), today = dubaiNow().date, tomorrow = addDays(today, 1);\n  db.exec(\"UPDATE subscriptions SET status = 'cancelled' WHERE status = 'active' AND ending = 1 AND period_end <= ?\", today);\n  const list = buildDay(tomorrow), counts = {};\n  for (const x of list) for (const m of x.meals) counts[m.name] = (counts[m.name] || 0) + 1;\n  if (list.length) tellOwner('Tomorrow: ' + list.length + ' deliveries', Object.keys(counts).map(k => counts[k] + ' × ' + k).join('\\n') + '\\n\\n' + req.origin + '/kitchen');\n  return {text: list.length + ' deliveries tomorrow'};\n}",
+    "on_payment": "// Runs for each card payment event of a weekly plan (reference sub-<id>): \"paid\" starts it from the chosen day for a week,\n// \"renewed\" adds a week, \"renewal_failed\" pauses deliveries, \"subscription_cancelled\" ends it.\nfunction handle(req) {\n  const m = /^sub-(\\d+)$/.exec(String(req.body.reference || '')), event = req.body.event, b = biz();\n  if (!m) return {text: 'ignored'};\n  const s = subById(m[1]);\n  if (!s) return {text: 'ignored'};\n  if (event === 'paid' && s.status === 'pending') {\n    const start = s.start_date && s.start_date >= firstStart(b) ? s.start_date : startDays(s.days_per_week, b)[0];\n    db.exec(\"UPDATE subscriptions SET status = 'active', start_date = ?, period_end = ? WHERE id = ?\", start, addDays(start, 7), s.id);\n    const now = subById(s.id);\n    mailSub(now, 'started', req.origin);\n    tellOwner('New plan ' + codeOf(now, b) + ', first delivery ' + start, subSummary(now, b) + '\\n' + req.origin + '/kitchen');\n  } else if (event === 'renewed') {\n    const today = dubaiNow().date, from = s.period_end && s.period_end > today ? s.period_end : today;\n    db.exec(\"UPDATE subscriptions SET status = 'active', period_end = ? WHERE id = ?\", addDays(from, 7), s.id);\n  } else if (event === 'renewal_failed') {\n    db.exec(\"UPDATE subscriptions SET status = 'past_due' WHERE id = ? AND status = 'active'\", s.id);\n    mailSub(s, 'failed', req.origin);\n    tellOwner('Plan payment failed: ' + codeOf(s, b), subSummary(s, b) + '\\nNo deliveries until it is paid.');\n  } else if (event === 'subscription_cancelled') {\n    db.exec(\"UPDATE subscriptions SET status = 'cancelled', ending = 0 WHERE id = ?\", s.id);\n  } else if ((event === 'failed' || event === 'expired') && s.status === 'pending') {\n    db.exec(\"UPDATE subscriptions SET status = 'failed' WHERE id = ?\", s.id);\n  }\n  return {text: 'ok'};\n}",
+    "plan_page": "// GET /plans/:id : starting a weekly plan: area, address, delivery window, first day and foods to avoid.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const p = db.query('SELECT * FROM plans WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!p) return notFound(req);\n  const v = planView(p, lang, t), sub = req.user ? activeSub(req.user.id) : null;\n  const zones = db.query('SELECT * FROM zones WHERE active = 1 ORDER BY coalesce(position, 99), id').map((z, i) => ({id: z.id, name: pick(z, 'name', lang), fee: z.fee || 0,\n    feeText: (z.fee || 0) > 0 ? fill(t.fee_week, {amount: amount(z.fee, t)}) : t.free_delivery, first: i === 0}));\n  const starts = startDays(p.days_per_week, b).map((d, i) => ({date: d, text: dateText(d, t), first: i === 0}));\n  const windows = windowsOf(b).map((w, i) => ({value: w, first: i === 0}));\n  const err = req.query.error && t[req.query.error] ? t[req.query.error] : '';\n  return {template: 'plan', data: page(req, {title: v.name, plan: v, zones: zones, starts: starts, windows: windows, allergens: allergenList(t, []), has: !!sub,\n    card: !!b.card_enabled, error: err, cutoffNote: fill(t.start_note, {time: hhmm((b.cutoff_hour || 20) * 60)}),\n    name: req.user ? (req.user.name || '') : ''})};\n}",
+    "plan_start": "// POST /plans/:id (signed in): saves the plan and starts a weekly card subscription (reference sub-<id>); deliveries begin once it is paid.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), f = req.form || {};\n  const p = db.query('SELECT * FROM plans WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!p) return notFound(req);\n  const back = e => ({redirect: '/plans/' + p.id + '?error=' + e + qa});\n  if (!b.card_enabled) return back('error_payment');\n  if (activeSub(req.user.id)) return {redirect: '/me' + (lang === 'ar' ? '?lang=ar' : '')};\n  const z = db.query('SELECT * FROM zones WHERE id = ? AND active = 1', Number(f.zone))[0];\n  const name = String(f.name || '').trim().slice(0, 80), phone = String(f.phone || '').trim().slice(0, 30), address = String(f.address || '').trim().slice(0, 200);\n  if (!z || !name || !phone || !address) return back('error_details');\n  const win = windowsOf(b).indexOf(String(f.window || '')) >= 0 ? String(f.window) : windowsOf(b)[0];\n  const start = String(f.start || '');\n  if (startDays(p.days_per_week, b).indexOf(start) < 0) return back('error_start');\n  const raw = req.formAll && req.formAll.avoid ? [].concat(req.formAll.avoid) : String(f.avoid || '').split(',');\n  const avoid = raw.map(x => String(x).trim().toLowerCase()).filter(x => ALLERGENS.indexOf(x) >= 0).join(',');\n  const price = round2(p.price_per_week + (z.fee || 0));\n  db.exec(\"UPDATE subscriptions SET status = 'failed' WHERE user_id = ? AND status = 'pending'\", req.user.id);\n  const ins = db.exec(`INSERT INTO subscriptions (user_id, plan_id, plan_name, plan_name_ar, meals_per_day, days_per_week, kcal, price, delivery_fee, start_date, zone_id, zone, address,\n    delivery_window, exclude, notes, status, ending, customer_name, phone, email, lang) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, ?, ?, ?, ?)`,\n    req.user.id, p.id, p.name, p.name_ar || '', p.meals_per_day, p.days_per_week, p.kcal || 0, price, z.fee || 0, start, z.id, z.name, address, win, avoid,\n    String(f.notes || '').trim().slice(0, 300), name, phone, req.user.email || '', lang);\n  const id = ins.lastInsertId;\n  db.exec('UPDATE subscriptions SET code = ? WHERE id = ?', codeOf({id: id}, b), id);\n  try {\n    const items = [{name: p.name + ' (' + p.meals_per_day + ' meals a day, ' + p.days_per_week + ' days a week)', price: p.price_per_week, quantity: 1}];\n    if ((z.fee || 0) > 0) items.push({name: 'Delivery to ' + z.name, price: z.fee, quantity: 1});\n    const pay = payments.subscribe({items: items, interval: 'week', interval_count: 1, reference: 'sub-' + id, customer_email: req.user.email || '',\n      success_path: '/me?started=1' + qa, cancel_path: '/plans/' + p.id + (lang === 'ar' ? '?lang=ar' : '')});\n    return {redirect: pay.url};\n  } catch (e) {\n    console.error('subscribe failed for subscription ' + id + ': ' + e);\n    db.exec(\"UPDATE subscriptions SET status = 'failed' WHERE id = ?\", id);\n    return back('error_payment');\n  }\n}"
+  },
+  "lib": {
+    "common": "function langOf(req) { return (req.query.lang || (req.form && req.form.lang)) === 'ar' ? 'ar' : 'en'; }\nfunction texts(lang) {\n  const t = {};\n  for (const r of db.query('SELECT key, en, ar FROM texts')) t[r.key] = (lang === 'ar' ? r.ar : r.en) || r.en;\n  return t;\n}\nfunction biz() { return db.query('SELECT * FROM business ORDER BY id LIMIT 1')[0] || {}; }\nfunction money(n) { return (Math.round((n || 0) * 100) / 100).toFixed(2); }\nfunction round2(n) { return Math.round((n || 0) * 100) / 100; }\n// An amount with its currency in the page's language, from texts.money: \"AED 42.00\" or \"42.00 د.إ\".\nfunction price(n, t) { return (t.money || 'AED {n}').replace('{n}', money(n)); }\n// Whole amounts without decimals for sentences (\"AED 50\"), kept on one line.\nfunction amount(n, t) { const v = round2(n); return (t.money || 'AED {n}').replace('{n}', v % 1 === 0 ? String(v) : v.toFixed(2)).replace(/ /g, '\\u00a0'); }\nfunction pick(row, field, lang) { return lang === 'ar' && row[field + '_ar'] ? row[field + '_ar'] : row[field]; }\nfunction fill(s, vals) { s = String(s || ''); for (const k in vals) s = s.split('{' + k + '}').join(vals[k]); return s; }\nfunction langLink(req, lang) {\n  const q = [];\n  for (const k in req.query) if (k !== 'lang') q.push(encodeURIComponent(k) + '=' + encodeURIComponent(req.query[k]));\n  if (lang === 'ar') q.push('lang=ar');\n  return req.path + (q.length ? '?' + q.join('&') : '');\n}\n// UAE time (UTC+4, no daylight saving).\nfunction dubaiNow() {\n  const d = new Date(Date.now() + 4 * 3600 * 1000), iso = d.toISOString();\n  return {date: iso.slice(0, 10), minutes: d.getUTCHours() * 60 + d.getUTCMinutes(), weekday: d.getUTCDay()};\n}\nfunction addDays(date, n) { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }\nfunction weekday(date) { return new Date(date + 'T00:00:00Z').getUTCDay(); }\nfunction hhmm(min) { return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }\n// A date in words in the page's language: \"Sat 27 Dec\".\nfunction dateText(date, t) {\n  if (!date) return '';\n  const d = new Date(date + 'T00:00:00Z');\n  return (t.weekdays || 'Sun,Mon,Tue,Wed,Thu,Fri,Sat').split(',')[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + (t.months || 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec').split(',')[d.getUTCMonth()];\n}\n// Theme: brand_color is the page's light background (cream), accent_color the warm tone of buttons and badges.\n// A brand colour too dark for dark text falls back to the default cream.\nfunction hexOf(v) {\n  let s = String(v || '').trim().toLowerCase();\n  if (/^#?[0-9a-f]{3}$/.test(s)) s = s.replace('#', '').split('').map(c => c + c).join('');\n  s = s.replace('#', '');\n  return /^[0-9a-f]{6}$/.test(s) ? '#' + s : '';\n}\nfunction lumOf(hex) {\n  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));\n  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];\n}\nfunction looks(b) {\n  let bg = hexOf(b.brand_color);\n  if (!bg || lumOf(bg) < 0.6) bg = '#f5efb8';\n  let accent = hexOf(b.accent_color);\n  if (!accent || lumOf(accent) > 0.2) accent = '#1f4d1f';\n  return {bg: bg, accent: accent, logo: b.logo || ''};\n}\nfunction page(req, extra) {\n  const lang = langOf(req), b = biz(), t = texts(lang), qs = lang === 'ar' ? '?lang=ar' : '';\n  const base = {lang: lang, dir: lang === 'ar' ? 'rtl' : 'ltr', t: t, user: req.user, b: b, look: looks(b), staff: isStaff(req.user),\n    bizName: pick(b, 'name', lang) || '', tagline: pick(b, 'tagline', lang) || '', address: pick(b, 'address', lang) || '',\n    cutoffText: fill(t.cutoff_line, {time: hhmm((b.cutoff_hour || 20) * 60)}),\n    path: req.path, qs: qs, amp: lang === 'ar' ? '&lang=ar' : '', here: req.path + qs, langEn: langLink(req, 'en'), langAr: langLink(req, 'ar'),\n    wa: (b.whatsapp || '').replace(/[^0-9]/g, '')};\n  for (const k in extra) base[k] = extra[k];\n  base.seo = seoOf(req, base, b, base.seo);\n  return base;\n}\nfunction seoOf(req, d, b, opt) {\n  if (opt && opt.noindex) return {noindex: true};\n  const abs = u => !u ? '' : /^https?:\\/\\//.test(u) ? u : req.origin + u;\n  const out = {description: String(pick(b, 'intro', d.lang) || d.tagline || '').slice(0, 160), image: abs(b.hero_image || b.logo), icon: abs(b.logo)};\n  if (req.path === '/') out.jsonld = {'@context': 'https://schema.org', '@type': 'FoodEstablishment', name: d.bizName, url: req.origin + '/',\n    telephone: b.whatsapp || undefined, address: d.address || undefined, image: out.image || undefined, servesCuisine: 'Healthy, meal prep'};\n  return out;\n}\n// Staff are the visitor accounts whose email the owner listed in the staff table (\"*\" lets every signed-in visitor in, for trying it out).\nfunction isStaff(user) {\n  if (!user) return false;\n  const e = String(user.email || '').trim().toLowerCase();\n  return db.query(\"SELECT COUNT(*) AS n FROM staff WHERE active = 1 AND (lower(trim(email)) = ? OR trim(email) = '*')\", e || '-')[0].n > 0;\n}\nfunction notFound(req) { const t = texts(langOf(req)); return {template: 'not_found', data: page(req, {title: t.not_found_title, seo: {noindex: true}}), status: 404}; }",
+    "mealprep": "// Courses each plan delivers, by meals a day.\nvar SLOTS = {1: ['lunch'], 2: ['lunch', 'dinner'], 3: ['breakfast', 'lunch', 'dinner']};\nfunction slotsOf(n) { return SLOTS[n] || SLOTS[2]; }\n// Delivery weekdays by days a week: 5 is Monday to Friday, 6 adds Saturday, 7 is every day.\nfunction deliveryDays(n) { return n >= 7 ? [0, 1, 2, 3, 4, 5, 6] : n === 6 ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5]; }\nfunction allergensOf(s) { return String(s || '').split(',').map(x => x.trim().toLowerCase()).filter(x => x); }\nfunction windowsOf(b) { return String(b.delivery_windows || '06:00-08:00,08:00-10:00').split(',').map(x => x.trim()).filter(x => x); }\n// Choices for a day are locked from the cutoff (cutoff_hour, UAE time) the evening before.\nfunction lockedDate(b) { const now = dubaiNow(); return now.minutes >= (b.cutoff_hour || 20) * 60 ? addDays(now.date, 1) : now.date; }\nfunction isLocked(date, b) { return date <= lockedDate(b); }\nfunction firstStart(b) { return addDays(lockedDate(b), 1); }\nfunction mealView(m, lang, t, exclude) {\n  const al = allergensOf(m.allergens), bad = (exclude || []).filter(x => al.indexOf(x) >= 0);\n  return {id: m.id, name: pick(m, 'name', lang), note: pick(m, 'description', lang) || '', image: m.image || '', course: m.course, courseText: t['course_' + m.course] || m.course,\n    kcal: m.kcal || 0, protein: m.protein || 0, carbs: m.carbs || 0, fat: m.fat || 0,\n    tags: String(m.tags || '').split(',').map(x => x.trim()).filter(x => x).map(x => ({key: x, text: t['tag_' + x] || x})),\n    allergens: al.map(x => t['al_' + x] || x).join(', '), blocked: bad.length > 0, initial: String(pick(m, 'name', lang) || '?').slice(0, 1)};\n}\nfunction optionsFor(date, course) {\n  const wd = String(weekday(date));\n  return db.query('SELECT * FROM meals WHERE active = 1 AND course = ? ORDER BY coalesce(position, 99), id', course).filter(m => String(m.weekdays || '0,1,2,3,4,5,6').split(',').map(x => x.trim()).indexOf(wd) >= 0);\n}\n// The chef's pick: the meals of the day without an allergen the customer avoids, taken in turn day by day.\nfunction defaultMeal(opts, exclude, date) {\n  const ok = opts.filter(m => !allergensOf(m.allergens).some(a => exclude.indexOf(a) >= 0));\n  return ok.length ? ok[Math.floor(Date.parse(date + 'T00:00:00Z') / 86400000) % ok.length] : null;\n}\nfunction dayPrice(sub) { return round2(sub.price / Math.max(1, sub.days_per_week || 5)); }\n// Whether the subscription delivers on a date: a delivery weekday inside the paid period, not skipped.\nfunction delivers(sub, date) {\n  if (!(sub.status === 'active') || !sub.start_date || date < sub.start_date || !sub.period_end || date >= sub.period_end) return false;\n  return deliveryDays(sub.days_per_week).indexOf(weekday(date)) >= 0;\n}\nfunction skipped(sub, date) { return db.query('SELECT COUNT(*) AS n FROM skips WHERE subscription_id = ? AND date = ?', sub.id, date)[0].n > 0; }\n// The meals a subscription gets on a date: its choices, or the chef's pick for each course.\nfunction mealsFor(sub, date) {\n  const exclude = allergensOf(sub.exclude), chosen = {};\n  for (const c of db.query('SELECT course, meal_id FROM choices WHERE subscription_id = ? AND date = ?', sub.id, date)) chosen[c.course] = c.meal_id;\n  return slotsOf(sub.meals_per_day).map(course => {\n    const opts = optionsFor(date, course);\n    const m = opts.find(o => o.id === chosen[course]) || defaultMeal(opts, exclude, date);\n    return {course: course, options: opts, meal: m, picked: !!chosen[course] && !!opts.find(o => o.id === chosen[course])};\n  });\n}\nfunction activeSub(userId) {\n  if (!userId) return null;\n  return db.query(\"SELECT * FROM subscriptions WHERE user_id = ? AND status IN ('active', 'past_due') ORDER BY id DESC LIMIT 1\", userId)[0] || null;\n}\nfunction subById(id) { return db.query('SELECT * FROM subscriptions WHERE id = ?', Number(id))[0]; }\nfunction planView(p, lang, t) {\n  return {id: p.id, name: pick(p, 'name', lang), note: pick(p, 'description', lang) || '', price: p.price_per_week, priceText: amount(p.price_per_week, t),\n    perMeal: amount(round2(p.price_per_week / ((p.days_per_week || 5) * (p.meals_per_day || 2))), t), kcal: p.kcal || 0, kcalText: fill(t.kcal_day, {n: p.kcal || 0}),\n    meals: fill(t['n_meals_' + (p.meals_per_day || 2)] || t.n_meals_2, {n: p.meals_per_day}), days: t['days_' + (p.days_per_week || 5)] || '', highlight: !!p.highlight,\n    perks: String(pick(p, 'perks', lang) || '').split('\\n').map(x => x.trim()).filter(x => x)};\n}\nfunction plans(lang, t) { return db.query('SELECT * FROM plans WHERE active = 1 ORDER BY coalesce(position, 99), id').map(p => planView(p, lang, t)); }\n// Everything the kitchen sends out on a date: one line per delivery with its meals.\nfunction buildDay(date) {\n  const out = [];\n  for (const s of db.query(\"SELECT * FROM subscriptions WHERE status = 'active' ORDER BY zone, delivery_window, id\")) {\n    if (!delivers(s, date) || skipped(s, date)) continue;\n    out.push({sub: s, meals: mealsFor(s, date).filter(x => x.meal).map(x => ({course: x.course, id: x.meal.id, name: x.meal.name}))});\n  }\n  return out;\n}\nfunction tellOwner(subject, text) { try { notify.owner({subject: subject, text: text}); } catch (e) { console.warn('notify failed: ' + e); } }\nfunction mailSub(s, kind, origin) {\n  if (!s.email) return;\n  const lang = s.lang === 'ar' ? 'ar' : 'en', t = texts(lang), b = biz();\n  const vals = {name: s.customer_name, plan: s.plan_name, business: pick(b, 'name', lang) || b.name, start: dateText(s.start_date, t), until: dateText(s.period_end, t), link: origin + '/me', code: s.code || ''};\n  try { email.send({to: s.email, subject: fill(t['mail_' + kind + '_subject'], vals), text: fill(t['mail_' + kind + '_body'], vals)}); } catch (e) { console.warn('email failed: ' + e); }\n}\nfunction codeOf(s, b) { return (b.code_prefix || 'BB') + '-' + (1000 + s.id); }\nfunction subSummary(s, b) { return codeOf(s, b) + ' ' + (s.customer_name || '') + ', ' + (s.phone || '') + '\\n' + s.plan_name + ', ' + (s.zone || '') + ', ' + (s.address || '') + ' (' + (s.delivery_window || '') + ')' + (s.exclude ? '\\nAvoids: ' + s.exclude : ''); }\n// The days a customer can start on: delivery days after the cutoff, for the coming two weeks.\nfunction startDays(daysPerWeek, b) {\n  const out = [], first = firstStart(b), days = deliveryDays(daysPerWeek);\n  for (let i = 0; i < 14 && out.length < 6; i++) { const d = addDays(first, i); if (days.indexOf(weekday(d)) >= 0) out.push(d); }\n  return out;\n}\nconst ALLERGENS = ['gluten', 'dairy', 'nuts', 'egg', 'fish', 'shellfish', 'sesame', 'soy'];\nfunction allergenList(t, chosen) { return ALLERGENS.map(a => ({key: a, text: t['al_' + a] || a, on: (chosen || []).indexOf(a) >= 0})); }"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "script": "home"
+    },
+    {
+      "method": "GET",
+      "path": "/menu",
+      "script": "menu_page"
+    },
+    {
+      "method": "GET",
+      "path": "/plans/:id",
+      "script": "plan_page"
+    },
+    {
+      "method": "POST",
+      "path": "/plans/:id",
+      "script": "plan_start",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/me",
+      "script": "me",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/me/choose",
+      "script": "me_choose",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/me/skip",
+      "script": "me_skip",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/me/avoid",
+      "script": "me_avoid",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/me/pause",
+      "script": "me_pause",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/kitchen",
+      "script": "kitchen"
+    }
+  ],
+  "on_payment": "on_payment",
+  "on_admin_change": "admin_change",
+  "jobs": [
+    {
+      "name": "expire_unpaid",
+      "script": "expire_unpaid",
+      "every": "30m"
+    },
+    {
+      "name": "nightly",
+      "script": "nightly",
+      "daily_at": "20:05",
+      "timezone": "Asia/Dubai"
+    }
+  ],
+  "tools": [
+    {
+      "name": "meal_plans",
+      "description": "The weekly meal plans with the price a week (AED, VAT included), meals a day, delivery days and calories.",
+      "script": "mcp_plans",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    },
+    {
+      "name": "meal_menu",
+      "description": "The bowls served on a date (YYYY-MM-DD), by course, with calories, macros and allergens.",
+      "script": "mcp_menu",
+      "read_only": true,
+      "params": [
+        {
+          "name": "date",
+          "type": "string",
+          "description": "YYYY-MM-DD; empty for the next day that can still be ordered"
+        }
+      ]
+    },
+    {
+      "name": "meal_plan_info",
+      "description": "How the plans work: weekly billing, the cutoff, skipping with refunds, stopping, delivery areas with fees, delivery windows and contact.",
+      "script": "mcp_info",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "table": "business",
+    "name": "name",
+    "name_ar": "name_ar",
+    "color": "accent_color"
+  },
+  "seo": {
+    "languages": [
+      "en",
+      "ar"
+    ]
+  }
+}
