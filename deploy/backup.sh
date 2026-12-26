@@ -45,6 +45,13 @@ if [ -n "${RENOXIUM_BACKUP_REMOTE:-}" ]; then
     echo "RENOXIUM_BACKUP_REMOTE is set but rclone is not installed: sudo apt-get install -y rclone" >&2
     exit 1
   fi
+  # The copies hold every customer's data: they should be encrypted before
+  # they leave the server (a "crypt" remote, docs/deploy-ubuntu.md,
+  # "Encrypting the off-site copies"). Plain copies still work.
+  REMOTE_NAME="${REMOTE%%:*}"
+  if ! rclone config show "$REMOTE_NAME" 2>/dev/null | grep -q '^type = crypt'; then
+    echo "warning: $REMOTE_NAME is not an encrypted (crypt) remote: the off-site copies are readable by anyone with its keys" >&2
+  fi
   rclone copy --no-traverse "$ARCHIVE" "$REMOTE/db/"
   rclone delete --min-age 30d "$REMOTE/db/" || true
   if [ -d "$DATA/files" ]; then

@@ -782,8 +782,19 @@ func TestConsentWarnsAboutImpersonatingAgents(t *testing.T) {
 	if body := consent("Claude", "https://claude.ai/api/mcp/auth_callback"); strings.Contains(body, "Warning:") {
 		t.Fatal("warning for the real Claude")
 	}
-	if body := consent("My own agent", "https://agent.example/cb"); strings.Contains(body, "Warning:") {
-		t.Fatal("warning for an agent that claims no known name")
+	// An agent Renoxium does not know gets a caution; one that claims to be
+	// Renoxium gets a warning; one on this computer gets neither.
+	if body := consent("My own agent", "https://agent.example/cb"); !strings.Contains(body, "Renoxium does not know this assistant") {
+		t.Fatal("no caution for an unknown agent")
+	}
+	if body := consent("Renoxium Support", "https://agent.example/cb"); !strings.Contains(body, "Renoxium has no assistant of its own") {
+		t.Fatal("no warning for an agent that claims to be Renoxium")
+	}
+	if body := consent("My own agent", "http://localhost:3334/cb"); strings.Contains(body, "Warning:") {
+		t.Fatal("warning for an agent on this computer")
+	}
+	if body := consent("Muse", "https://muse.ai/oauth/callback"); strings.Contains(body, "Warning:") {
+		t.Fatal("warning for Muse")
 	}
 }
 

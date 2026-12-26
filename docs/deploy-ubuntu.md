@@ -885,6 +885,45 @@ From the next run, archives go to `<remote>/db` (kept 30 days there), images to 
 visitors upload to live apps to `<remote>/private`; stored files never change, so only new ones are sent. Run `sudo /opt/renoxium/backup.sh` once to check: it ends with
 `copied to r2:renoxium-backups`.
 
+### Encrypting the off-site copies (recommended)
+
+The off-site copies hold every account, order and customer upload. Encrypt them on the server with an rclone
+`crypt` remote, so the storage keys alone, if they ever leak, open nothing. Old plain copies stay where they are
+and keep restoring as before.
+
+1. Make two long random passwords and keep both in your password manager **before** going on. Without them the
+   encrypted copies cannot be restored by anyone, Renoxium included.
+2. Add a crypt remote that writes to a new folder of the same bucket (here `r2:renoxium-backups/encrypted`):
+
+```bash
+sudo rclone config create r2crypt crypt remote=r2:renoxium-backups/encrypted password=$(sudo rclone obscure 'PASSWORD-1') password2=$(sudo rclone obscure 'PASSWORD-2')
+```
+
+3. Point the backup at it:
+
+```bash
+sudo sed -i 's|^RENOXIUM_BACKUP_REMOTE=.*|RENOXIUM_BACKUP_REMOTE=r2crypt:renoxium|' /etc/renoxium/env && sudo /opt/renoxium/backup.sh
+```
+
+   The first run sends all images and uploads again, so it takes longer. It ends with `copied to r2crypt:renoxium` and no
+   `not an encrypted (crypt) remote` warning. Restoring works as before with `r2crypt:renoxium` in place of
+   `r2:renoxium-backups` (`restore-live.sh` reads the same setting); rclone decrypts on the way back.
+4. After 30 days the encrypted folder holds a full month of archives. Then delete the plain copies:
+   `sudo rclone purge r2:renoxium-backups/db r2:renoxium-backups/files r2:renoxium-backups/private`.
+
+### Protecting the copies from deletion (recommended)
+
+Someone who takes over the server also has the backup keys, and could delete the backups before anyone notices.
+Two settings in the Cloudflare dashboard (R2) make that much harder:
+
+- Give the daily-backup bucket its own API token, with **Object Read & Write** on that bucket only.
+- On the bucket, add a **bucket lock rule** for all objects with a retention of 30 days. Nothing can then be
+  deleted or overwritten for 30 days, by anyone. `backup.sh` only deletes archives older than 30 days, so it keeps
+  working.
+
+Leave the Litestream bucket without a lock rule: Litestream deletes its own older files as it goes. Litestream 0.5
+cannot encrypt its replica, so give it a separate bucket and a token for that bucket only.
+
 ### Continuous backup (recommended)
 
 The daily archive can lose up to a day of orders if the server's disk dies. [Litestream](https://litestream.io)
