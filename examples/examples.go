@@ -32,6 +32,8 @@ var (
 	restaurantUAE []byte
 	//go:embed gym-uae.json
 	gymUAE []byte
+	//go:embed catering-uae.json
+	cateringUAE []byte
 	//go:embed laundry-uae.json
 	laundryUAE []byte
 	//go:embed salon-uae.json
@@ -84,6 +86,9 @@ var gallery = map[string]GalleryInfo{
 	"restaurant-uae": {Order: 9, Title: "Restaurant and café ordering",
 		Summary: "Guests scan the QR code on their table or order pickup and delivery from your own site, with add-ons, live order status, a kitchen screen and loyalty stamps, and no commission to delivery apps.",
 		For:     []string{"Restaurants and cafés", "Cloud kitchens", "Bakeries and juice bars"}},
+	"catering-uae": {Order: 13, Title: "Catering menus and events",
+		Summary: "Customers build a menu per guest online, pay a deposit to hold the date and the balance before the event, book a tasting, and the kitchen sees every confirmed event with its dishes.",
+		For:     []string{"Caterers and event kitchens", "Office lunch services", "Home chefs who cater majlis nights and weddings"}},
 	"gym-uae": {Order: 12, Title: "Gym memberships and classes",
 		Summary: "Members join by card each month or year, book classes from a weekly timetable with a waitlist, and check in at the front desk with their member code.",
 		For:     []string{"Gyms and training clubs", "Boxing, HIIT and CrossFit-style boxes", "Yoga and boutique fitness studios"}},
@@ -223,6 +228,15 @@ var all = map[string]Example{
 		"nightly summary with best sellers. Its own dark, organic design (plates scattered across the hero, wave dividers, motion) follows the " +
 		"restaurant's background and accent colours. English and Arabic (right to left), read-only tools for guests' AI assistants. To " +
 		"customise, change the seed rows of restaurant, dishes, addons, dining_tables, delivery_areas, staff and texts, and keep the scripts.", JSON: restaurantUAE},
+	"catering-uae": {Name: "catering-uae", Description: "Catering for events and office lunches in the UAE, ready to customise, with its own warm, organic design " +
+		"(cream and terracotta, dishes seen from above sitting on slowly morphing blobs and turning as the page scrolls, wave dividers, a handwritten line, a moving strip of occasions). " +
+		"Menus (packages: price per guest, minimum and maximum guests, how many starters, mains and desserts to choose) are built at /menus/<id> from the dishes table " +
+		"(some with a supplement per guest) plus extras (per event or per guest) and a delivery area fee; prices always come from the database. Placing the request makes a quote " +
+		"(quotes, code MT-1001) that holds the date once the deposit (deposit_percent) is paid by card; the balance is paid by card before the event (reminder email balance_days before). " +
+		"Each day takes events_per_day events, booked min_days_notice ahead. Customers cancel online until cancel_days before (paid amounts refunded with payments.refund); the owner setting " +
+		"an event to cancelled refunds it too. Paid tastings for two (tastings, tasting_price) are credited against the next deposit. The quote page prints as a quote, or a tax invoice once paid " +
+		"with a TRN. Staff see the coming two weeks of events with their dishes at /kitchen. English and Arabic (right to left), read-only tools for AI assistants. " +
+		"To customise, change the seed rows of business, packages, dishes, extras, zones and texts, and keep the scripts.", JSON: cateringUAE},
 	"gym-uae": {Name: "gym-uae", Description: "Memberships and class booking for a UAE gym or studio, ready to customise, with its own dark, loud design " +
 		"(giant condensed words with a cut-out athlete standing in front of them, a red glow, a tilted moving strip, numbers that count up, programs that turn from grey to colour). " +
 		"Memberships (memberships table) are card subscriptions, monthly or yearly (payments.subscribe, reference member-<id>), with N classes a period or unlimited, " +
