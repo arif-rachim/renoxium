@@ -44,6 +44,8 @@ var (
 	kidsUAE []byte
 	//go:embed dental-uae.json
 	dentalUAE []byte
+	//go:embed florist-uae.json
+	floristUAE []byte
 	//go:embed wholesale-uae.json
 	wholesaleUAE []byte
 	//go:embed laundry-uae.json
@@ -101,6 +103,9 @@ var gallery = map[string]GalleryInfo{
 	"garage-uae": {Order: 15, Title: "Car wash, detailing and garage bookings",
 		Summary: "Drivers book a wash, detailing or a service by car size and time, follow their car on a live job card with before and after photos, approve extra work before it is done, and pay by card or at the garage; a monthly wash club brings them back.",
 		For:     []string{"Car wash and detailing studios", "Independent garages and service centres", "Tyre, AC and quick-service shops"}},
+	"florist-uae": {Order: 20, Title: "Florist and gift shop, same-day",
+		Summary: "Customers pick a gift by occasion, choose a size and a delivery slot today or later (each slot takes a set number of orders), write a card in English or Arabic, send it anonymously if they like, and pay by card; the studio works through the day by slot, and saved birthdays bring a reminder every year.",
+		For:     []string{"Florists and flower studios", "Gift and hamper shops", "Cake and dessert boutiques"}},
 	"wholesale-uae": {Order: 19, Title: "B2B wholesale ordering portal",
 		Summary: "Restaurants, cafés and shops apply for a trade account; once approved they see their own tier prices with volume breaks, order by the carton above a minimum, pick a delivery day, and pay by card or on account with net terms; invoices, one-tap reorder and a dispatch page for the warehouse.",
 		For:     []string{"Food and pantry wholesalers", "HORECA distributors", "Packaging and cleaning supply traders"}},
@@ -286,6 +291,14 @@ var all = map[string]Example{
 		"card subscription (reference club-<id>) with washes a month. Staff move jobs on and propose extra work at /garage; emails go out when extra work needs approval and when the car is ready, " +
 		"a day before, and reminder_months after a service. English and Arabic (right to left), read-only tools for AI assistants. " +
 		"To customise, change the seed rows of business, services, clubs and texts, and keep the scripts.", JSON: garageUAE},
+	"florist-uae": {Name: "florist-uae", Description: "Same-day flowers and gifts for a UAE florist, ready to customise, with its own soft lilac design (a giant serif occasion word " +
+		"behind a swaying cut-out bouquet that cycles Birthday, Romance, Thanks and more, violet petals that drift and float apart on scroll, occasion chips that filter the gifts and change the word, " +
+		"gift photos in morphing organic masks, a delivery van driving a dashed route, a handwritten card that writes itself, a studio photo in an arch, a bobbing calendar and wave dividers). " +
+		"Gifts (products: kind bouquet/box/plant/cake, occasions, price, grand_price, available) are ordered with a delivery day and slot (slots: start_time, end_time, capacity per day, fee; " +
+		"a slot today closes prep_minutes before it starts), the recipient, a card message (200 characters, English or Arabic, optionally anonymous) and the sender, and paid by card " +
+		"(reference ord-<id>, the slot is held for an hour). Customers follow each gift (confirmed, being arranged, on the way, delivered) with the card as it will be read, cancel until the day " +
+		"before for a refund, and save yearly dates (reminders) for an email remind_days before. /desk is the studio page by slot with each card to write. English and Arabic (right to left), " +
+		"read-only tools for AI assistants. To customise, change the seed rows of business, products, slots and texts, and keep the scripts.", JSON: floristUAE},
 	"wholesale-uae": {Name: "wholesale-uae", Description: "A B2B wholesale ordering portal for a UAE pantry supplier, ready to customise, with its own clean catalog design (warm paper " +
 		"background, thin ink borders, arched product photos in a three-column grid whose middle column is staggered, an add-to-cart line with an arrow that darts on hover, " +
 		"floating cut-out products bobbing over a morphing sand blob, a turning next-day-delivery stamp, a category ticker, a delivery truck that drives along a dashed road through the four steps, " +
