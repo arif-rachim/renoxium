@@ -76,3 +76,13 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | clinic-hero.webp | https://unsplash.com/photos/dentist-talking-to-patient-in-a-modern-dental-office-Bg81yWKZlMg (Harold Hisona; image https://images.unsplash.com/photo-1777331903190-341a3dd0441b) | Unsplash License | 1600 px wide |
 | clinic-story.webp | https://unsplash.com/photos/modern-dental-office-with-chair-and-equipment-e7MJLM5VGjY (Benyamin Bohlouli; image https://images.unsplash.com/photo-1629909613654-28e377c37b09) | Unsplash License | 1200 px wide |
 | clinic-interior.webp | https://unsplash.com/photos/blue-couch-beside-green-potted-plant-B_sK_xgzwVA (Benyamin Bohlouli; image https://images.unsplash.com/photo-1629909614456-6b1c5c94cecc) | Unsplash License | 1200 px wide |
+| restaurant-hummus.webp | https://www.pexels.com/photo/14930604/ (image https://images.pexels.com/photos/14930604/pexels-photo-14930604.jpeg) | Pexels License | square crop, 900 px |
+| restaurant-fattoush.webp | https://www.pexels.com/photo/36367569/ (image https://images.pexels.com/photos/36367569/pexels-photo-36367569.jpeg) | Pexels License | square crop, 900 px |
+| restaurant-falafel.webp | https://www.pexels.com/photo/38399755/ (image https://images.pexels.com/photos/38399755/pexels-photo-38399755.jpeg) | Pexels License | square crop, 900 px |
+| restaurant-mixed-grill.webp | https://www.pexels.com/photo/15058850/ (image https://images.pexels.com/photos/15058850/pexels-photo-15058850.jpeg) | Pexels License | square crop, 900 px |
+| restaurant-grilled-chicken.webp | https://www.pexels.com/photo/40758425/ (image https://images.pexels.com/photos/40758425/pexels-photo-40758425.jpeg) | Pexels License | square crop, 800 px |
+| restaurant-machboos.webp | https://www.pexels.com/photo/32986472/ (image https://images.pexels.com/photos/32986472/pexels-photo-32986472.jpeg) | Pexels License | square crop, 900 px |
+| restaurant-lamb-biryani.webp | https://www.pexels.com/photo/5410401/ (image https://images.pexels.com/photos/5410401/pexels-photo-5410401.jpeg) | Pexels License | square crop, 800 px |
+| restaurant-kunafa.webp | https://www.pexels.com/photo/36691305/ (image https://images.pexels.com/photos/36691305/pexels-photo-36691305.jpeg) | Pexels License | square crop, 900 px |
+| restaurant-mint-lemonade.webp | https://www.pexels.com/photo/15153423/ (image https://images.pexels.com/photos/15153423/pexels-photo-15153423.jpeg) | Pexels License | square crop, 900 px |
+| restaurant-story.webp | https://www.pexels.com/photo/37307269/ (image https://images.pexels.com/photos/37307269/pexels-photo-37307269.jpeg) | Pexels License | 4:5 crop, 1000 px wide |

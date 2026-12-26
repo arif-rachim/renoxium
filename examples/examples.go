@@ -28,6 +28,8 @@ var (
 	listingsUAE []byte
 	//go:embed clinic-queue-uae.json
 	clinicQueueUAE []byte
+	//go:embed restaurant-uae.json
+	restaurantUAE []byte
 	//go:embed agent-data.json
 	agentData []byte
 )
@@ -73,6 +75,9 @@ var gallery = map[string]GalleryInfo{
 	"clinic-queue-uae": {Order: 7, Title: "Walk-in queue",
 		Summary: "Patients take a number on their phone or at reception, follow their place live and get a WhatsApp message when two are ahead; a TV screen calls numbers to rooms. No payments: a work app.",
 		For:     []string{"GP, dental and physio clinics", "Barbers and walk-in salons", "Service counters and typing centres"}},
+	"restaurant-uae": {Order: 9, Title: "Restaurant and café ordering",
+		Summary: "Guests scan the QR code on their table or order pickup and delivery from your own site, with add-ons, live order status, a kitchen screen and loyalty stamps, and no commission to delivery apps.",
+		For:     []string{"Restaurants and cafés", "Cloud kitchens", "Bakeries and juice bars"}},
 	"delivery-tracking": {Order: 8, Title: "Live delivery tracking",
 		Summary: "Your courier shares their location from their phone and the customer follows the delivery on a live map.",
 		For:     []string{"Restaurants and grocers", "Couriers", "Any business that delivers"}},
@@ -189,6 +194,20 @@ var all = map[string]Example{
 		"read-only tools for patients' AI assistants. To customise, change the seed rows of clinic, services (one ticket letter each, minutes " +
 		"per patient, how many see them at once), rooms (the letters each room calls) and texts, and keep the scripts: a barber has one service " +
 		"per barber and one room (chair) each; a typing centre has counters as rooms.", JSON: clinicQueueUAE},
+	"restaurant-uae": {Name: "restaurant-uae", Description: "Direct ordering for a UAE restaurant, café or cloud kitchen, ready to customise, so guests order from the " +
+		"restaurant's own site instead of a delivery app: a menu by category (dishes with photo, price with VAT, vegetarian, spicy, calories, " +
+		"signature and new badges, sold out today), add-ons per dish or per category (pick-one groups such as size, and extras with a price), " +
+		"and an order kept in the browser until it is placed. Three ways to order: dine-in (each table has a QR code to /t/CODE, so the order " +
+		"goes to that table; /kitchen/tables prints the cards), pickup (as soon as possible or a 15-minute slot today, from preparation time and " +
+		"opening hours, including hours past midnight) and delivery (areas with a fee and minimum order). Card payment online or pay later at the " +
+		"counter or on delivery; promo codes; loyalty stamps (every Nth completed order gets a percent off). The guest's order page shows the " +
+		"status live (realtime channel order-<id>: received, preparing, ready, completed); staff whose email is in the staff table open " +
+		"/kitchen, a kitchen screen with New, Preparing and Ready columns that updates live (channel kitchen) with an optional sound, and move " +
+		"orders on with one tap or from the admin panel (on_admin_change sets the times, refunds cancelled card orders and updates both pages). " +
+		"Receipts become UAE tax invoices once the TRN is filled; unpaid card orders expire after 30 minutes; the owner gets each order and a " +
+		"nightly summary with best sellers. Its own dark, organic design (plates scattered across the hero, wave dividers, motion) follows the " +
+		"restaurant's background and accent colours. English and Arabic (right to left), read-only tools for guests' AI assistants. To " +
+		"customise, change the seed rows of restaurant, dishes, addons, dining_tables, delivery_areas, staff and texts, and keep the scripts.", JSON: restaurantUAE},
 	"tasks": {Name: "tasks", Description: "Create, edit, toggle and delete records: forms, path parameters, boolean columns, filters and counts.", JSON: tasks},
 }
 
