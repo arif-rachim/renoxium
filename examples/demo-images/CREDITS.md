@@ -29,11 +29,11 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | booking-facial.webp | https://images.unsplash.com/photo-1570172619644-dfd03ed5d881 | Unsplash License | resized |
 | booking-moroccan-bath.webp | https://images.unsplash.com/photo-1596178060671-7a80dc8059ea | Unsplash License | resized |
 | booking-makeup-class.webp | https://images.unsplash.com/photo-1596462502278-27bfdc403348 | Unsplash License | resized |
-| home-cleaning.webp | https://images.unsplash.com/photo-1563453392212-326f5e854473 | Unsplash License | resized |
+| home-cleaning.webp | https://www.pexels.com/photo/15073429/ (woman in a white headscarf wiping a marble kitchen counter) | Pexels License | 4:3 crop, 960 px wide; the bottle label blurred |
 | home-deep-cleaning.webp | https://images.unsplash.com/photo-1628177142898-93e36e4e3a50 | Unsplash License | resized |
 | home-sofa.webp | https://images.unsplash.com/photo-1555041469-a586c61ea9bc | Unsplash License | resized |
 | home-ac.webp | https://images.unsplash.com/photo-1621905251189-08b45d6a269e | Unsplash License | resized |
-| home-handyman.webp | https://stocksnap.io/photo/handyman-tools-UUUGZVEU0R ("Handyman Tools", via Openverse) | CC0 1.0 | resized |
+| home-handyman.webp | https://www.pexels.com/photo/834892/ (drill, screws and a floor plan on a wooden table) | Pexels License | 4:3 crop, 960 px wide |
 | home-pest-control.webp | https://images.unsplash.com/photo-1581578017093-cd30fce4eeb7 | Unsplash License | resized |
 | tour-safari.webp | https://images.unsplash.com/photo-1473580044384-7ba9967e16a0 | Unsplash License | resized |
 | tour-dhow.webp | https://www.rawpixel.com/image/8811907 (rawpixel, via Openverse) | CC0 1.0 | resized |
@@ -63,8 +63,8 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | tour-hero.webp | https://images.unsplash.com/photo-1489493585363-d69421e0edd3 (camel caravan on dunes) | Unsplash License | 2000 px wide, colour toned down |
 | tour-story.webp | https://images.unsplash.com/photo-1549944850-84e00be4203b (camels resting at a desert camp) | Unsplash License | 4:5 crop, colour toned down |
 | party-majlis-tent.webp | https://images.unsplash.com/photo-1784749464954-3603b21a7a0d (outdoor majlis lounge under a canopy) | Unsplash License | 4:5 crop, 960 px wide |
-| home-hero.webp | https://images.unsplash.com/photo-1600210492486-724fe5c67fb0 (sunlit living room) | Unsplash License | 2000 px wide; the book cover on the side table blurred |
-| home-story.webp | https://images.unsplash.com/photo-1584622650111-993a426fbf0a (bathroom vanity) | Unsplash License | 4:5 crop of the vanity, 960 px wide |
+| home-hero.webp | https://www.pexels.com/photo/32922275/ (beige sofa, cushions and flowers on a round side table) | Pexels License | 1200 px wide |
+| home-story.webp | https://www.pexels.com/photo/7302676/ (eucalyptus sprig in a ceramic vase with its shadow, Cup of Couple) | Pexels License | 4:5 crop, 960 px wide |
 | quote-hero.webp | https://commons.wikimedia.org/wiki/File:Dubai_skyline_unsplash.jpg (Business Bay at night, Robert Bock, first published on Unsplash) | CC0 1.0 | 2000 px wide, the sign on one tower blurred |
 | quote-story.webp | https://wordpress.org/photos/photo/468654c9a0/ (Skyscraper in Business Bay, Dubai; WordPress Photo Directory) | CC0 1.0 | resized to 900 x 1200 |
 | quote-mainland.webp | https://stocksnap.io/photo/table-chairs-7OPWOSQFXS (Benjamin Child, via Openverse) | CC0 1.0 | 3:2 crop |
