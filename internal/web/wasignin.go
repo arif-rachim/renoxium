@@ -165,7 +165,7 @@ func (s *Site) takeWhatsAppSignIn(ctx context.Context, m whatsapp.Incoming) bool
 			return false // an ordinary STOP: the agent's opt-out handles it
 		}
 		slog.Warn("whatsapp sign-in stopped by its number", "requests", n)
-		s.waSignInReply(ctx, m.From, "Done. That sign-in to Renoxium was stopped and the browser is signed out. If you did not send the sign-in message yourself, someone may have asked you to: never send it for anyone else.")
+		s.waSignInReply(ctx, m.From, "Done. That sign-in to Renoxium was stopped: the browser is signed out and every AI assistant connected to your account was disconnected (connect yours again from your assistant). If you did not send the sign-in message yourself, someone may have asked you to: never send it for anyone else.")
 		return true
 	}
 	code := accounts.FindWhatsAppSignInCode(m.Text)

@@ -45,7 +45,10 @@ func (s *Store) ensureWhatsAppSignIn() error {
 	if _, err := s.db.Exec(waSignInSchema); err != nil {
 		return err
 	}
-	_, err := s.db.Exec(`CREATE INDEX IF NOT EXISTS wa_signins_phone ON wa_signins (phone, confirmed_at)`)
+	if _, err := s.db.Exec(`CREATE INDEX IF NOT EXISTS wa_signins_phone ON wa_signins (phone, confirmed_at)`); err != nil {
+		return err
+	}
+	_, err := s.db.Exec(`CREATE INDEX IF NOT EXISTS wa_signins_session ON wa_signins (session_hash)`)
 	return err
 }
 
@@ -184,5 +187,35 @@ func (s *Store) StopWhatsAppSignIn(phone string) (int, error) {
 			return 0, err
 		}
 	}
+	// The browser may have connected an AI assistant while it was signed
+	// in, which would keep working without the session: disconnect every
+	// assistant of the account. The person connects their own again.
+	if len(found) > 0 {
+		var userID string
+		if err := tx.QueryRow(`SELECT id FROM users WHERE `+identColumn(KindWhatsApp)+` = ?`, phone).Scan(&userID); err == nil {
+			for _, q := range []string{`DELETE FROM tokens WHERE user_id = ?`, `DELETE FROM codes WHERE user_id = ?`, `DELETE FROM grants WHERE user_id = ?`} {
+				if _, err := tx.Exec(q, userID); err != nil {
+					return 0, err
+				}
+			}
+		} else if !errors.Is(err, sql.ErrNoRows) {
+			return 0, err
+		}
+	}
 	return len(found), tx.Commit()
+}
+
+// WhatsAppSignInHold says how long the session made by a WhatsApp sign-in
+// still lies in the time a STOP reply can end it (WhatsAppSignInStop), or 0
+// for any other session. Changes a STOP could not undo, such as adding a
+// way to sign in or giving an app away, wait until it has passed.
+func (s *Store) WhatsAppSignInHold(session string) time.Duration {
+	if session == "" {
+		return 0
+	}
+	var confirmed int64
+	if s.db.QueryRow(`SELECT confirmed_at FROM wa_signins WHERE session_hash = ? AND state = 'used'`, hash(session)).Scan(&confirmed) != nil {
+		return 0
+	}
+	return max(0, time.Unix(confirmed, 0).Add(WhatsAppSignInStop).Sub(s.now()))
 }

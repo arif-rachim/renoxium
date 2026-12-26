@@ -234,7 +234,7 @@ func (s *Site) ownerWhatsAppDataStore(w http.ResponseWriter, r *http.Request) {
 		business = prof.BusinessName
 	}
 	base := appAddress(business)
-	if len(base) < 3 {
+	if len(base) < 3 || platform.LookalikeName(base) {
 		base = "my-agent"
 	}
 	base = strings.TrimRight(base[:min(len(base), 34)], "-") + "-data"

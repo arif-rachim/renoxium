@@ -263,6 +263,9 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if c, err := r.Cookie(previewDataCookie); err == nil && c.Value == "preview" && strings.HasPrefix(r.URL.Path, "/apps/") {
 		r = r.WithContext(platform.WithPreviewData(r.Context()))
 	}
+	if s.waHold(w, r) {
+		return
+	}
 	s.mux.ServeHTTP(w, r)
 }
 

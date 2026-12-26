@@ -610,6 +610,9 @@ func (p *Platform) CreateApp(owner, name string) (AppInfo, error) {
 	if reserved[name] || strings.HasPrefix(name, DemoPrefix) {
 		return AppInfo{}, fmt.Errorf("app name %q is reserved; choose a name that includes the business name", name)
 	}
+	if LookalikeName(name) {
+		return AppInfo{}, errLookalike(name)
+	}
 	var count int
 	if err := p.db.QueryRow(`SELECT count(*) FROM apps WHERE owner = ?`, owner).Scan(&count); err != nil {
 		return AppInfo{}, err
@@ -737,7 +740,7 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	before, _, _ := p.Definition(name, 0)
 	schemaKept := keepColumnSchema(before, def)
 	fixed, styleProblems := def.FixStyleSlots()
-	problems := append(append(def.Validate(), styleProblems...), p.checkScripts(def)...)
+	problems := append(append(append(def.Validate(), styleProblems...), p.checkScripts(def)...), credentialFieldProblems(def)...)
 	raw, err := json.Marshal(def)
 	if err != nil {
 		return ApplyResult{}, err
