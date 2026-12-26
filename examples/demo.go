@@ -39,6 +39,19 @@ var demoImageSets = map[string][]DemoImageSet{
 		"Oil & filter service":  {"image": "garage-service.webp"},
 		"Brake check & pads":    {"image": "garage-brakes.webp"},
 	}}},
+	"florist-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Violette": {"hero_image": "fl-cut-bouquet.png", "story_image": "fl-studio.webp"},
+	}}, {Table: "products", Key: "name", Rows: map[string]map[string]string{
+		"Lilac Dream":         {"image": "fl-lilac.webp"},
+		"Blush Peonies":       {"image": "fl-peony.webp"},
+		"Cloud of Carnations": {"image": "fl-blush.webp"},
+		"Violet Tulips":       {"image": "fl-tulips.webp"},
+		"Garden Hatbox":       {"image": "fl-hatbox.webp"},
+		"Midnight Romance":    {"image": "fl-romance.webp"},
+		"White Orchid":        {"image": "fl-orchid.webp"},
+		"Rose Birthday Cake":  {"image": "fl-cake.webp"},
+		"Lavender Pot":        {"image": "fl-lavender.webp"},
+	}}},
 	"dental-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
 		"Lumen Clinic": {"hero_image": "lumen-hero.webp", "story_image": "lumen-room.webp"},
 	}}, {Table: "treatments", Key: "name", Rows: map[string]map[string]string{

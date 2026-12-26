@@ -1,0 +1,1749 @@
+{
+  "tables": [
+    {
+      "name": "business",
+      "label": "Shop settings",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Shop name",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Shop name (Arabic)"
+        },
+        {
+          "name": "tagline",
+          "type": "text",
+          "label": "Tagline"
+        },
+        {
+          "name": "tagline_ar",
+          "type": "text",
+          "label": "Tagline (Arabic)"
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "label": "Hero line",
+          "help": "A short line beside the tagline, e.g. Loud colour, no balloons required."
+        },
+        {
+          "name": "headline_ar",
+          "type": "text",
+          "label": "Hero line (Arabic)"
+        },
+        {
+          "name": "intro",
+          "type": "text",
+          "label": "Introduction"
+        },
+        {
+          "name": "intro_ar",
+          "type": "text",
+          "label": "Introduction (Arabic)"
+        },
+        {
+          "name": "story",
+          "type": "text",
+          "label": "About the studio"
+        },
+        {
+          "name": "story_ar",
+          "type": "text",
+          "label": "About the studio (Arabic)"
+        },
+        {
+          "name": "areas",
+          "type": "text",
+          "label": "Delivery areas",
+          "help": "Separated by commas."
+        },
+        {
+          "name": "areas_ar",
+          "type": "text",
+          "label": "Delivery areas (Arabic)"
+        },
+        {
+          "name": "logo",
+          "type": "image",
+          "label": "Logo"
+        },
+        {
+          "name": "hero_image",
+          "type": "image",
+          "label": "Hero bouquet",
+          "help": "A cut-out bouquet (transparent PNG), shown in front of the big occasion word."
+        },
+        {
+          "name": "story_image",
+          "type": "image",
+          "label": "Studio photo"
+        },
+        {
+          "name": "brand_color",
+          "type": "text",
+          "label": "Background colour",
+          "help": "Near white, e.g. #fbf9fc."
+        },
+        {
+          "name": "accent_color",
+          "type": "text",
+          "label": "Main colour",
+          "help": "A deep colour with white text on it, e.g. #4a2a6b (violet)."
+        },
+        {
+          "name": "soft_color",
+          "type": "text",
+          "label": "Petal colour",
+          "help": "A soft tint for petals and shapes, e.g. #cdb6e6 (lilac)."
+        },
+        {
+          "name": "whatsapp",
+          "type": "text",
+          "label": "WhatsApp number",
+          "help": "With country code, e.g. +971501234567"
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "label": "Studio address"
+        },
+        {
+          "name": "address_ar",
+          "type": "text",
+          "label": "Studio address (Arabic)"
+        },
+        {
+          "name": "open_time",
+          "type": "text",
+          "label": "Opens",
+          "help": "e.g. 08:00"
+        },
+        {
+          "name": "close_time",
+          "type": "text",
+          "label": "Closes",
+          "help": "e.g. 22:00"
+        },
+        {
+          "name": "same_day_until",
+          "type": "text",
+          "label": "Same-day until",
+          "help": "Shown to customers, e.g. 14:00"
+        },
+        {
+          "name": "prep_minutes",
+          "type": "integer",
+          "label": "Preparation time (minutes)",
+          "help": "A slot today can be booked until this long before it starts."
+        },
+        {
+          "name": "days_ahead",
+          "type": "integer",
+          "label": "Book up to (days ahead)"
+        },
+        {
+          "name": "delivery_fee",
+          "type": "real",
+          "label": "Delivery fee (AED)"
+        },
+        {
+          "name": "remind_days",
+          "type": "integer",
+          "label": "Remind customers (days before their dates)"
+        },
+        {
+          "name": "code_prefix",
+          "type": "text",
+          "label": "Order number prefix",
+          "help": "e.g. VF gives VF-1001"
+        }
+      ]
+    },
+    {
+      "name": "products",
+      "label": "Gifts",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Gift",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Gift (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "tag",
+          "type": "text",
+          "label": "Badge",
+          "help": "e.g. Bestseller"
+        },
+        {
+          "name": "tag_ar",
+          "type": "text",
+          "label": "Badge (Arabic)"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true,
+          "options": [
+            "bouquet",
+            "box",
+            "plant",
+            "cake"
+          ]
+        },
+        {
+          "name": "occasions",
+          "type": "text",
+          "label": "Occasions",
+          "help": "Any of birthday, love, thanks, sorry, newborn, sympathy, separated by commas."
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Photo"
+        },
+        {
+          "name": "price",
+          "type": "real",
+          "required": true,
+          "label": "Classic price (AED)"
+        },
+        {
+          "name": "grand_price",
+          "type": "real",
+          "label": "Grand price (AED)",
+          "help": "0: one size only."
+        },
+        {
+          "name": "available",
+          "type": "boolean",
+          "label": "Available today",
+          "help": "Off shows it as sold out."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Shown"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "slots",
+      "label": "Delivery slots",
+      "columns": [
+        {
+          "name": "label",
+          "type": "text",
+          "label": "Slot name",
+          "help": "e.g. Morning"
+        },
+        {
+          "name": "label_ar",
+          "type": "text",
+          "label": "Slot name (Arabic)"
+        },
+        {
+          "name": "start_time",
+          "type": "text",
+          "required": true,
+          "help": "e.g. 10:00"
+        },
+        {
+          "name": "end_time",
+          "type": "text",
+          "required": true,
+          "help": "e.g. 13:00"
+        },
+        {
+          "name": "capacity",
+          "type": "integer",
+          "required": true,
+          "label": "Gifts per day"
+        },
+        {
+          "name": "fee",
+          "type": "real",
+          "label": "Extra fee (AED)"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Open"
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "label": "Orders",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "label": "Number"
+        },
+        {
+          "name": "product_id",
+          "type": "integer",
+          "ref": "products",
+          "label": "Gift"
+        },
+        {
+          "name": "item_name",
+          "type": "text"
+        },
+        {
+          "name": "item_name_ar",
+          "type": "text"
+        },
+        {
+          "name": "item_image",
+          "type": "text"
+        },
+        {
+          "name": "size",
+          "type": "text",
+          "options": [
+            "classic",
+            "grand"
+          ]
+        },
+        {
+          "name": "price",
+          "type": "real"
+        },
+        {
+          "name": "delivery_fee",
+          "type": "real"
+        },
+        {
+          "name": "slot_fee",
+          "type": "real"
+        },
+        {
+          "name": "total",
+          "type": "real"
+        },
+        {
+          "name": "paid",
+          "type": "real"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "options": [
+            "pending",
+            "confirmed",
+            "preparing",
+            "out",
+            "delivered",
+            "cancelled",
+            "expired"
+          ],
+          "help": "Setting cancelled refunds the card payment."
+        },
+        {
+          "name": "delivery_date",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "slot_id",
+          "type": "integer",
+          "ref": "slots",
+          "label": "Slot"
+        },
+        {
+          "name": "recipient",
+          "type": "text"
+        },
+        {
+          "name": "recipient_phone",
+          "type": "text"
+        },
+        {
+          "name": "area",
+          "type": "text"
+        },
+        {
+          "name": "address",
+          "type": "text"
+        },
+        {
+          "name": "card_message",
+          "type": "text"
+        },
+        {
+          "name": "card_lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        },
+        {
+          "name": "anonymous",
+          "type": "boolean"
+        },
+        {
+          "name": "sender_name",
+          "type": "text"
+        },
+        {
+          "name": "sender_phone",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "order_payments",
+      "label": "Card payments",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "integer",
+          "required": true,
+          "ref": "orders"
+        },
+        {
+          "name": "reference",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "type": "real"
+        },
+        {
+          "name": "refunded",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "reminders",
+      "label": "Customer dates",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "occasion",
+          "type": "text",
+          "options": [
+            "birthday",
+            "love",
+            "thanks",
+            "sorry",
+            "newborn",
+            "sympathy"
+          ]
+        },
+        {
+          "name": "month",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "day",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        },
+        {
+          "name": "sent_year",
+          "type": "integer",
+          "label": "Last reminded (year)"
+        }
+      ]
+    },
+    {
+      "name": "staff",
+      "label": "Team",
+      "columns": [
+        {
+          "name": "email",
+          "type": "text",
+          "required": true,
+          "help": "They see the studio page at /desk. * lets anyone signed in (for trying it)."
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "texts",
+      "label": "Texts",
+      "columns": [
+        {
+          "name": "key",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "en",
+          "type": "text",
+          "label": "English"
+        },
+        {
+          "name": "ar",
+          "type": "text",
+          "label": "Arabic"
+        }
+      ]
+    }
+  ],
+  "seed": {
+    "business": [
+      {
+        "name": "Violette",
+        "name_ar": "فيوليت",
+        "tagline": "Same-day flowers, Dubai",
+        "tagline_ar": "زهور في اليوم نفسه، دبي",
+        "headline": "Loud colour, no balloons required.",
+        "headline_ar": "ألوان جريئة، دون الحاجة إلى بالونات.",
+        "intro": "Hand-tied bouquets, flower boxes, plants and cakes, delivered today in the slot you choose, with your words on a handwritten card.",
+        "intro_ar": "باقات منسقة يدوياً وصناديق زهور ونباتات وكعك، تصل اليوم في الفترة التي تختارها، مع كلماتك على بطاقة بخط اليد.",
+        "story": "Our flowers arrive from the market at dawn. By nine they are conditioned, by noon they are bouquets, and by evening they are on someone’s table. Nothing sits overnight.",
+        "story_ar": "تصل زهورنا من السوق فجراً. في التاسعة تكون جاهزة، وفي الظهيرة تصبح باقات، وفي المساء تكون على طاولة أحدهم. لا شيء يبيت عندنا.",
+        "areas": "Dubai Marina, JLT, Downtown, Business Bay, Jumeirah, Al Barsha, Deira, Mirdif",
+        "areas_ar": "دبي مارينا، أبراج بحيرات جميرا، وسط المدينة، الخليج التجاري، جميرا، البرشاء، ديرة، مردف",
+        "logo": "",
+        "hero_image": "",
+        "story_image": "",
+        "brand_color": "#fbf9fc",
+        "accent_color": "#4a2a6b",
+        "soft_color": "#cdb6e6",
+        "whatsapp": "+971501234567",
+        "address": "Shop 4, Al Wasl Square, Jumeirah, Dubai",
+        "address_ar": "محل 4، ساحة الوصل، جميرا، دبي",
+        "open_time": "08:00",
+        "close_time": "22:00",
+        "same_day_until": "14:00",
+        "prep_minutes": 120,
+        "days_ahead": 10,
+        "delivery_fee": 25,
+        "remind_days": 5,
+        "code_prefix": "VF"
+      }
+    ],
+    "products": [
+      {
+        "name": "Lilac Dream",
+        "name_ar": "حلم الليلك",
+        "description": "Tulips, nerines and baby breath wrapped in deep violet. Our signature.",
+        "description_ar": "توليب ونيرين وزهرة النفس ملفوفة بالبنفسجي الداكن. توقيعنا الخاص.",
+        "tag": "Bestseller",
+        "tag_ar": "الأكثر طلباً",
+        "kind": "bouquet",
+        "occasions": "birthday,love,thanks",
+        "image": "",
+        "price": 295,
+        "grand_price": 425,
+        "available": 1,
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Blush Peonies",
+        "name_ar": "فاوانيا وردية",
+        "description": "Five soft pink peonies in white paper. Simple, and impossible to forget.",
+        "description_ar": "خمس زهرات فاوانيا وردية في ورق أبيض. بسيطة ولا تُنسى.",
+        "tag": "",
+        "tag_ar": "",
+        "kind": "bouquet",
+        "occasions": "love,sorry,birthday",
+        "image": "",
+        "price": 260,
+        "grand_price": 390,
+        "available": 1,
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Cloud of Carnations",
+        "name_ar": "سحابة القرنفل",
+        "description": "A round, generous bouquet of pink carnations with white tulle.",
+        "description_ar": "باقة مستديرة سخية من القرنفل الوردي مع تول أبيض.",
+        "tag": "",
+        "tag_ar": "",
+        "kind": "bouquet",
+        "occasions": "birthday,newborn,thanks",
+        "image": "",
+        "price": 240,
+        "grand_price": 360,
+        "available": 1,
+        "active": 1,
+        "position": 3
+      },
+      {
+        "name": "Violet Tulips",
+        "name_ar": "توليب بنفسجي",
+        "description": "Twenty purple and white tulips, picked the morning they leave.",
+        "description_ar": "عشرون توليبة بنفسجية وبيضاء تُقطف صباح يوم التوصيل.",
+        "tag": "",
+        "tag_ar": "",
+        "kind": "bouquet",
+        "occasions": "thanks,birthday,sorry",
+        "image": "",
+        "price": 220,
+        "grand_price": 330,
+        "available": 1,
+        "active": 1,
+        "position": 4
+      },
+      {
+        "name": "Garden Hatbox",
+        "name_ar": "صندوق الحديقة",
+        "description": "Roses, lisianthus and greenery in a white hatbox with a satin ribbon.",
+        "description_ar": "ورد وليزيانثوس وأوراق خضراء في صندوق أبيض بشريطة ساتان.",
+        "tag": "New",
+        "tag_ar": "جديد",
+        "kind": "box",
+        "occasions": "newborn,birthday,thanks",
+        "image": "",
+        "price": 340,
+        "grand_price": 480,
+        "available": 1,
+        "active": 1,
+        "position": 5
+      },
+      {
+        "name": "Midnight Romance",
+        "name_ar": "رومانسية منتصف الليل",
+        "description": "Garden roses and berries wrapped in black and kraft. For the big nights.",
+        "description_ar": "ورد الحدائق والتوت ملفوفة بالأسود والكرافت. للأمسيات المميزة.",
+        "tag": "",
+        "tag_ar": "",
+        "kind": "bouquet",
+        "occasions": "love",
+        "image": "",
+        "price": 380,
+        "grand_price": 520,
+        "available": 1,
+        "active": 1,
+        "position": 6
+      },
+      {
+        "name": "White Orchid",
+        "name_ar": "أوركيد أبيض",
+        "description": "A two-stem phalaenopsis in a ceramic pot. Blooms for weeks.",
+        "description_ar": "أوركيد بساقين في أصيص خزفي. يزهر لأسابيع.",
+        "tag": "",
+        "tag_ar": "",
+        "kind": "plant",
+        "occasions": "thanks,sympathy,newborn",
+        "image": "",
+        "price": 280,
+        "grand_price": 0,
+        "available": 1,
+        "active": 1,
+        "position": 7
+      },
+      {
+        "name": "Rose Birthday Cake",
+        "name_ar": "كعكة الورد",
+        "description": "Vanilla and raspberry with buttercream roses and a happy birthday topper.",
+        "description_ar": "فانيليا وتوت مع ورود من الكريمة وزينة عيد ميلاد سعيد.",
+        "tag": "",
+        "tag_ar": "",
+        "kind": "cake",
+        "occasions": "birthday",
+        "image": "",
+        "price": 210,
+        "grand_price": 310,
+        "available": 1,
+        "active": 1,
+        "position": 8
+      },
+      {
+        "name": "Lavender Pot",
+        "name_ar": "أصيص اللافندر",
+        "description": "Fragrant lavender in a concrete pot, for a calm corner.",
+        "description_ar": "لافندر عطري في أصيص إسمنتي لزاوية هادئة.",
+        "tag": "",
+        "tag_ar": "",
+        "kind": "plant",
+        "occasions": "sympathy,thanks,sorry",
+        "image": "",
+        "price": 120,
+        "grand_price": 0,
+        "available": 1,
+        "active": 1,
+        "position": 9
+      }
+    ],
+    "slots": [
+      {
+        "label": "Morning",
+        "label_ar": "صباحاً",
+        "start_time": "10:00",
+        "end_time": "13:00",
+        "capacity": 12,
+        "fee": 0,
+        "active": 1
+      },
+      {
+        "label": "Afternoon",
+        "label_ar": "ظهراً",
+        "start_time": "13:00",
+        "end_time": "17:00",
+        "capacity": 15,
+        "fee": 0,
+        "active": 1
+      },
+      {
+        "label": "Evening",
+        "label_ar": "مساءً",
+        "start_time": "17:00",
+        "end_time": "21:00",
+        "capacity": 15,
+        "fee": 0,
+        "active": 1
+      },
+      {
+        "label": "Exact hour",
+        "label_ar": "ساعة محددة",
+        "start_time": "19:00",
+        "end_time": "20:00",
+        "capacity": 3,
+        "fee": 40,
+        "active": 1
+      }
+    ],
+    "orders": [],
+    "order_payments": [],
+    "reminders": [],
+    "staff": [
+      {
+        "email": "*",
+        "name": "Everyone (demo)",
+        "active": 1
+      }
+    ],
+    "texts": [
+      {
+        "key": "money",
+        "en": "AED {n}",
+        "ar": "{n} د.إ"
+      },
+      {
+        "key": "weekdays",
+        "en": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+        "ar": "الأحد,الإثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت"
+      },
+      {
+        "key": "months",
+        "en": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+        "ar": "يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر"
+      },
+      {
+        "key": "skip",
+        "en": "Skip to content",
+        "ar": "انتقل إلى المحتوى"
+      },
+      {
+        "key": "menu",
+        "en": "Menu",
+        "ar": "القائمة"
+      },
+      {
+        "key": "shop_nav",
+        "en": "Shop",
+        "ar": "المتجر"
+      },
+      {
+        "key": "story_nav",
+        "en": "Our studio",
+        "ar": "مشغلنا"
+      },
+      {
+        "key": "delivery_nav",
+        "en": "Delivery",
+        "ar": "التوصيل"
+      },
+      {
+        "key": "orders_nav",
+        "en": "My gifts",
+        "ar": "هداياي"
+      },
+      {
+        "key": "dates_nav",
+        "en": "My dates",
+        "ar": "مواعيدي"
+      },
+      {
+        "key": "sign_in",
+        "en": "Sign in",
+        "ar": "تسجيل الدخول"
+      },
+      {
+        "key": "desk_title",
+        "en": "Studio",
+        "ar": "المشغل"
+      },
+      {
+        "key": "hours_line",
+        "en": "Open {open} to {close}",
+        "ar": "مفتوح من {open} حتى {close}"
+      },
+      {
+        "key": "studio",
+        "en": "Studio",
+        "ar": "المشغل"
+      },
+      {
+        "key": "contact",
+        "en": "Contact",
+        "ar": "تواصل"
+      },
+      {
+        "key": "chat_whatsapp",
+        "en": "Chat on WhatsApp",
+        "ar": "تحدث على واتساب"
+      },
+      {
+        "key": "hero_alt",
+        "en": "A bouquet of lilac and white flowers wrapped in deep violet paper",
+        "ar": "باقة زهور ليلكية وبيضاء ملفوفة بورق بنفسجي داكن"
+      },
+      {
+        "key": "story_alt",
+        "en": "Our florist arranging a bouquet in the studio",
+        "ar": "منسقة الزهور تجهّز باقة في المشغل"
+      },
+      {
+        "key": "shop",
+        "en": "Shop",
+        "ar": "تسوّق"
+      },
+      {
+        "key": "moment_title",
+        "en": "What is the moment?",
+        "ar": "ما المناسبة؟"
+      },
+      {
+        "key": "moment_hint",
+        "en": "Pick one, and the gifts below follow.",
+        "ar": "اختر واحدة، وستتغير الهدايا أدناه."
+      },
+      {
+        "key": "occ_all",
+        "en": "Everything",
+        "ar": "الكل"
+      },
+      {
+        "key": "word_all",
+        "en": "Flowers",
+        "ar": "أزهار"
+      },
+      {
+        "key": "occ_birthday",
+        "en": "Birthday",
+        "ar": "عيد ميلاد"
+      },
+      {
+        "key": "occ_love",
+        "en": "Romance",
+        "ar": "رومانسية"
+      },
+      {
+        "key": "occ_thanks",
+        "en": "Thank you",
+        "ar": "شكراً"
+      },
+      {
+        "key": "occ_sorry",
+        "en": "I'm sorry",
+        "ar": "آسف"
+      },
+      {
+        "key": "occ_newborn",
+        "en": "New baby",
+        "ar": "مولود جديد"
+      },
+      {
+        "key": "occ_sympathy",
+        "en": "Sympathy",
+        "ar": "مواساة"
+      },
+      {
+        "key": "word_birthday",
+        "en": "Birthday",
+        "ar": "عيد ميلاد"
+      },
+      {
+        "key": "word_love",
+        "en": "Romance",
+        "ar": "رومانسية"
+      },
+      {
+        "key": "word_thanks",
+        "en": "Thanks",
+        "ar": "شكراً لك"
+      },
+      {
+        "key": "word_sorry",
+        "en": "Sorry",
+        "ar": "اعتذار"
+      },
+      {
+        "key": "word_newborn",
+        "en": "Welcome",
+        "ar": "مرحباً"
+      },
+      {
+        "key": "word_sympathy",
+        "en": "With love",
+        "ar": "بمحبة"
+      },
+      {
+        "key": "kind_bouquet",
+        "en": "Bouquet",
+        "ar": "باقة"
+      },
+      {
+        "key": "kind_box",
+        "en": "Flower box",
+        "ar": "صندوق زهور"
+      },
+      {
+        "key": "kind_plant",
+        "en": "Plant",
+        "ar": "نبتة"
+      },
+      {
+        "key": "kind_cake",
+        "en": "Cake",
+        "ar": "كعكة"
+      },
+      {
+        "key": "send_this",
+        "en": "Send this",
+        "ar": "أرسلها"
+      },
+      {
+        "key": "from",
+        "en": "from",
+        "ar": "من"
+      },
+      {
+        "key": "sold_out",
+        "en": "Sold out today",
+        "ar": "نفدت اليوم"
+      },
+      {
+        "key": "sold_out_text",
+        "en": "This one is sold out for now. Have a look at the others.",
+        "ar": "نفدت حالياً. ألقِ نظرة على غيرها."
+      },
+      {
+        "key": "next_slot",
+        "en": "Next delivery: {day}, {time}",
+        "ar": "أقرب توصيل: {day}، {time}"
+      },
+      {
+        "key": "today",
+        "en": "Today",
+        "ar": "اليوم"
+      },
+      {
+        "key": "tomorrow",
+        "en": "Tomorrow",
+        "ar": "غداً"
+      },
+      {
+        "key": "same_day_line",
+        "en": "Order by {time} and we deliver today, across Dubai, in the time slot you choose. Every slot takes a limited number of gifts, so each one leaves fresh.",
+        "ar": "اطلب قبل {time} ونوصلها اليوم في أنحاء دبي في الفترة التي تختارها. لكل فترة عدد محدود من الهدايا لتصل كل واحدة طازجة."
+      },
+      {
+        "key": "delivery_kicker",
+        "en": "Same-day delivery",
+        "ar": "توصيل في اليوم نفسه"
+      },
+      {
+        "key": "delivery_title",
+        "en": "From our bench to their door, today",
+        "ar": "من طاولتنا إلى بابهم، اليوم"
+      },
+      {
+        "key": "stop_order",
+        "en": "You order",
+        "ar": "تطلب"
+      },
+      {
+        "key": "stop_wrap",
+        "en": "We arrange & wrap",
+        "ar": "ننسّق ونغلّف"
+      },
+      {
+        "key": "stop_smile",
+        "en": "They smile",
+        "ar": "يبتسمون"
+      },
+      {
+        "key": "card_kicker",
+        "en": "The card",
+        "ar": "البطاقة"
+      },
+      {
+        "key": "card_title",
+        "en": "Your words, written by hand",
+        "ar": "كلماتك، بخط اليد"
+      },
+      {
+        "key": "card_p1",
+        "en": "A free card in English or Arabic, up to 200 characters",
+        "ar": "بطاقة مجانية بالعربية أو الإنجليزية حتى 200 حرف"
+      },
+      {
+        "key": "card_p2",
+        "en": "Send it anonymously if you like. We keep the secret.",
+        "ar": "أرسلها دون اسم إن أحببت. نحفظ السر."
+      },
+      {
+        "key": "card_p3",
+        "en": "Pick a slot today or any day in the next ten",
+        "ar": "اختر فترة اليوم أو أي يوم خلال الأيام العشرة القادمة"
+      },
+      {
+        "key": "sample_to",
+        "en": "Dear Noor,",
+        "ar": "عزيزتي نور،"
+      },
+      {
+        "key": "sample_msg",
+        "en": "Happy birthday to the brightest person I know. Lunch is on me.",
+        "ar": "عيد ميلاد سعيد لأجمل من عرفت. الغداء على حسابي."
+      },
+      {
+        "key": "sample_from",
+        "en": "— Sara",
+        "ar": "— سارة"
+      },
+      {
+        "key": "story_kicker",
+        "en": "Our studio",
+        "ar": "مشغلنا"
+      },
+      {
+        "key": "story_title",
+        "en": "Arranged by hand, every morning",
+        "ar": "تنسيق يدوي كل صباح"
+      },
+      {
+        "key": "gifts_from",
+        "en": "Gifts from",
+        "ar": "هدايا تبدأ من"
+      },
+      {
+        "key": "remind_title",
+        "en": "Never miss a date again",
+        "ar": "لن تنسى موعداً بعد اليوم"
+      },
+      {
+        "key": "remind_text",
+        "en": "Save birthdays and anniversaries once. We email you a few days before, every year.",
+        "ar": "احفظ أعياد الميلاد والذكريات مرة واحدة. نرسل لك تذكيراً قبلها بأيام، كل عام."
+      },
+      {
+        "key": "remind_cta",
+        "en": "Save my dates",
+        "ar": "احفظ مواعيدي"
+      },
+      {
+        "key": "cal_month",
+        "en": "Feb",
+        "ar": "فبراير"
+      },
+      {
+        "key": "f_size",
+        "en": "Size",
+        "ar": "الحجم"
+      },
+      {
+        "key": "size_classic",
+        "en": "Classic",
+        "ar": "كلاسيك"
+      },
+      {
+        "key": "size_grand",
+        "en": "Grand",
+        "ar": "كبير"
+      },
+      {
+        "key": "f_when",
+        "en": "Delivery",
+        "ar": "التوصيل"
+      },
+      {
+        "key": "full",
+        "en": "full",
+        "ar": "ممتلئة"
+      },
+      {
+        "key": "no_slots",
+        "en": "No delivery slots are open right now.",
+        "ar": "لا توجد فترات توصيل متاحة الآن."
+      },
+      {
+        "key": "f_to",
+        "en": "Recipient",
+        "ar": "المستلم"
+      },
+      {
+        "key": "f_recipient",
+        "en": "Their name",
+        "ar": "اسمه"
+      },
+      {
+        "key": "f_rphone",
+        "en": "Their phone",
+        "ar": "هاتفه"
+      },
+      {
+        "key": "f_area",
+        "en": "Area",
+        "ar": "المنطقة"
+      },
+      {
+        "key": "f_address",
+        "en": "Address",
+        "ar": "العنوان"
+      },
+      {
+        "key": "f_address_ph",
+        "en": "Building, flat, street",
+        "ar": "المبنى، الشقة، الشارع"
+      },
+      {
+        "key": "f_card",
+        "en": "Card message",
+        "ar": "رسالة البطاقة"
+      },
+      {
+        "key": "f_message",
+        "en": "Message",
+        "ar": "الرسالة"
+      },
+      {
+        "key": "f_message_ph",
+        "en": "Write something lovely…",
+        "ar": "اكتب شيئاً جميلاً…"
+      },
+      {
+        "key": "card_en",
+        "en": "English card",
+        "ar": "بطاقة بالإنجليزية"
+      },
+      {
+        "key": "card_ar",
+        "en": "Arabic card",
+        "ar": "بطاقة بالعربية"
+      },
+      {
+        "key": "f_anon",
+        "en": "Send anonymously",
+        "ar": "أرسل دون اسم"
+      },
+      {
+        "key": "anon_from",
+        "en": "Someone who cares",
+        "ar": "شخص يهتم بك"
+      },
+      {
+        "key": "anon_note",
+        "en": "Sent anonymously",
+        "ar": "أُرسلت دون اسم"
+      },
+      {
+        "key": "anon_short",
+        "en": "anonymous",
+        "ar": "دون اسم"
+      },
+      {
+        "key": "f_from",
+        "en": "From",
+        "ar": "من"
+      },
+      {
+        "key": "f_sender",
+        "en": "Your name",
+        "ar": "اسمك"
+      },
+      {
+        "key": "f_sphone",
+        "en": "Your phone",
+        "ar": "هاتفك"
+      },
+      {
+        "key": "f_notes",
+        "en": "Notes for the driver",
+        "ar": "ملاحظات للسائق"
+      },
+      {
+        "key": "f_notes_ph",
+        "en": "Call before, leave at reception…",
+        "ar": "اتصل قبل الوصول، اتركها في الاستقبال…"
+      },
+      {
+        "key": "pay_send",
+        "en": "Pay and send",
+        "ar": "ادفع وأرسل"
+      },
+      {
+        "key": "pay_note",
+        "en": "Secure card payment. Cancel until the day before for a full refund.",
+        "ar": "دفع آمن بالبطاقة. يمكنك الإلغاء حتى اليوم السابق واسترداد المبلغ كاملاً."
+      },
+      {
+        "key": "sign_in_order",
+        "en": "Sign in to send it. It takes a minute, and you can follow the delivery.",
+        "ar": "سجّل الدخول لإرسالها. يستغرق دقيقة ويمكنك متابعة التوصيل."
+      },
+      {
+        "key": "more_title",
+        "en": "You might also love",
+        "ar": "قد يعجبك أيضاً"
+      },
+      {
+        "key": "orders_kicker",
+        "en": "Sent with love",
+        "ar": "أُرسلت بحب"
+      },
+      {
+        "key": "orders_title",
+        "en": "My gifts",
+        "ar": "هداياي"
+      },
+      {
+        "key": "no_orders",
+        "en": "No gifts yet.",
+        "ar": "لا هدايا بعد."
+      },
+      {
+        "key": "for",
+        "en": "For",
+        "ar": "إلى"
+      },
+      {
+        "key": "dates_have",
+        "en": "Your dates are saved. We will remind you before each one.",
+        "ar": "مواعيدك محفوظة. سنذكّرك قبل كل واحد."
+      },
+      {
+        "key": "delivery",
+        "en": "Delivery",
+        "ar": "التوصيل"
+      },
+      {
+        "key": "total",
+        "en": "Total",
+        "ar": "الإجمالي"
+      },
+      {
+        "key": "cancel_order",
+        "en": "Cancel this gift",
+        "ar": "ألغِ هذه الهدية"
+      },
+      {
+        "key": "saved_placed",
+        "en": "Thank you! Your gift is confirmed. We will email you when it is delivered.",
+        "ar": "شكراً! تم تأكيد هديتك. سنرسل لك بريداً عند توصيلها."
+      },
+      {
+        "key": "saved_paying",
+        "en": "Your payment is being confirmed.",
+        "ar": "جارٍ تأكيد الدفع."
+      },
+      {
+        "key": "saved_cancelled",
+        "en": "The gift is cancelled and your payment is refunded.",
+        "ar": "تم إلغاء الهدية واسترداد المبلغ."
+      },
+      {
+        "key": "st_pending",
+        "en": "Awaiting payment",
+        "ar": "بانتظار الدفع"
+      },
+      {
+        "key": "st_confirmed",
+        "en": "Confirmed",
+        "ar": "مؤكد"
+      },
+      {
+        "key": "st_preparing",
+        "en": "Being arranged",
+        "ar": "قيد التنسيق"
+      },
+      {
+        "key": "st_out",
+        "en": "On the way",
+        "ar": "في الطريق"
+      },
+      {
+        "key": "st_delivered",
+        "en": "Delivered",
+        "ar": "تم التوصيل"
+      },
+      {
+        "key": "st_cancelled",
+        "en": "Cancelled",
+        "ar": "ملغى"
+      },
+      {
+        "key": "st_expired",
+        "en": "Not paid",
+        "ar": "لم يُدفع"
+      },
+      {
+        "key": "go_preparing",
+        "en": "Start arranging",
+        "ar": "ابدأ التنسيق"
+      },
+      {
+        "key": "go_out",
+        "en": "Out for delivery",
+        "ar": "خرج للتوصيل"
+      },
+      {
+        "key": "go_delivered",
+        "en": "Mark delivered",
+        "ar": "تم التوصيل"
+      },
+      {
+        "key": "dates_kicker",
+        "en": "Reminders",
+        "ar": "تذكيرات"
+      },
+      {
+        "key": "dates_title",
+        "en": "My dates",
+        "ar": "مواعيدي"
+      },
+      {
+        "key": "dates_text",
+        "en": "We email you {n} days before each date, every year, with gifts for the occasion.",
+        "ar": "نرسل لك بريداً قبل {n} أيام من كل موعد، كل عام، مع هدايا تناسب المناسبة."
+      },
+      {
+        "key": "no_dates",
+        "en": "No dates saved yet.",
+        "ar": "لا مواعيد محفوظة بعد."
+      },
+      {
+        "key": "add_date",
+        "en": "Add a date",
+        "ar": "أضف موعداً"
+      },
+      {
+        "key": "f_who",
+        "en": "Who",
+        "ar": "لمن"
+      },
+      {
+        "key": "f_who_ph",
+        "en": "Mum, Ahmed, our anniversary…",
+        "ar": "أمي، أحمد، ذكرى زواجنا…"
+      },
+      {
+        "key": "f_occasion",
+        "en": "Occasion",
+        "ar": "المناسبة"
+      },
+      {
+        "key": "f_day",
+        "en": "Day",
+        "ar": "اليوم"
+      },
+      {
+        "key": "f_month",
+        "en": "Month",
+        "ar": "الشهر"
+      },
+      {
+        "key": "save_date",
+        "en": "Save date",
+        "ar": "احفظ الموعد"
+      },
+      {
+        "key": "saved_date",
+        "en": "Saved. We will remind you.",
+        "ar": "تم الحفظ. سنذكّرك."
+      },
+      {
+        "key": "remove",
+        "en": "Remove",
+        "ar": "حذف"
+      },
+      {
+        "key": "desk_count",
+        "en": "{n} gifts",
+        "ar": "{n} هدايا"
+      },
+      {
+        "key": "desk_empty",
+        "en": "No gifts on this day.",
+        "ar": "لا هدايا في هذا اليوم."
+      },
+      {
+        "key": "prev_day",
+        "en": "Previous day",
+        "ar": "اليوم السابق"
+      },
+      {
+        "key": "next_day",
+        "en": "Next day",
+        "ar": "اليوم التالي"
+      },
+      {
+        "key": "error_slot",
+        "en": "That time slot is no longer available. Please pick another.",
+        "ar": "هذه الفترة لم تعد متاحة. يرجى اختيار أخرى."
+      },
+      {
+        "key": "error_details",
+        "en": "Please fill in the recipient, the address and your details.",
+        "ar": "يرجى إدخال بيانات المستلم والعنوان وبياناتك."
+      },
+      {
+        "key": "error_sold_out",
+        "en": "This gift is sold out.",
+        "ar": "نفدت هذه الهدية."
+      },
+      {
+        "key": "error_payment",
+        "en": "The payment page could not open. Please try again.",
+        "ar": "تعذر فتح صفحة الدفع. يرجى المحاولة مرة أخرى."
+      },
+      {
+        "key": "error_cancel",
+        "en": "This gift can no longer be cancelled online. Write to us on WhatsApp.",
+        "ar": "لم يعد بالإمكان إلغاء هذه الهدية عبر الإنترنت. راسلنا على واتساب."
+      },
+      {
+        "key": "error_date_details",
+        "en": "Please add a name, a day and a month.",
+        "ar": "يرجى إضافة اسم ويوم وشهر."
+      },
+      {
+        "key": "error_date_many",
+        "en": "You can save up to 30 dates.",
+        "ar": "يمكنك حفظ 30 موعداً كحد أقصى."
+      },
+      {
+        "key": "oops",
+        "en": "Oops",
+        "ar": "عذراً"
+      },
+      {
+        "key": "not_found_title",
+        "en": "Page not found",
+        "ar": "الصفحة غير موجودة"
+      },
+      {
+        "key": "not_found_text",
+        "en": "This page has moved or no longer exists.",
+        "ar": "هذه الصفحة نُقلت أو لم تعد موجودة."
+      },
+      {
+        "key": "back_home",
+        "en": "Back to the shop",
+        "ar": "العودة إلى المتجر"
+      },
+      {
+        "key": "staff_only",
+        "en": "For our team only",
+        "ar": "لفريقنا فقط"
+      },
+      {
+        "key": "staff_sign_in",
+        "en": "Sign in with your team email.",
+        "ar": "سجّل الدخول ببريد الفريق."
+      },
+      {
+        "key": "mail_confirmed_subject",
+        "en": "Your gift for {recipient} is confirmed",
+        "ar": "تم تأكيد هديتك إلى {recipient}"
+      },
+      {
+        "key": "mail_confirmed_body",
+        "en": "Hi {name},\n\nThank you. {item} for {recipient} is confirmed for {date} ({total}).\n\nFollow it here: {link}\n\n{business}",
+        "ar": "مرحباً {name}،\n\nشكراً لك. تم تأكيد {item} إلى {recipient} يوم {date} ({total}).\n\nتابعها هنا: {link}\n\n{business}"
+      },
+      {
+        "key": "mail_out_subject",
+        "en": "Your gift for {recipient} is on its way",
+        "ar": "هديتك إلى {recipient} في الطريق"
+      },
+      {
+        "key": "mail_out_body",
+        "en": "Hi {name},\n\n{item} has left our studio and is on its way to {recipient}.\n\n{link}\n\n{business}",
+        "ar": "مرحباً {name}،\n\nخرجت {item} من مشغلنا وهي في الطريق إلى {recipient}.\n\n{link}\n\n{business}"
+      },
+      {
+        "key": "mail_delivered_subject",
+        "en": "Delivered to {recipient}",
+        "ar": "تم التوصيل إلى {recipient}"
+      },
+      {
+        "key": "mail_delivered_body",
+        "en": "Hi {name},\n\n{item} was delivered to {recipient}. Thank you for sending something lovely.\n\n{business}",
+        "ar": "مرحباً {name}،\n\nتم توصيل {item} إلى {recipient}. شكراً لأنك أرسلت شيئاً جميلاً.\n\n{business}"
+      },
+      {
+        "key": "mail_remind_subject",
+        "en": "{name}: {occasion} on {date}",
+        "ar": "{name}: {occasion} في {date}"
+      },
+      {
+        "key": "mail_remind_body",
+        "en": "Hi,\n\nA little reminder: {name} ({occasion}) is in {days} days, on {date}. Here are gifts for it, delivered on the day:\n{link}\n\n{business}",
+        "ar": "مرحباً،\n\nتذكير لطيف: {name} ({occasion}) بعد {days} أيام، في {date}. إليك هدايا تناسبها، تصل في اليوم نفسه:\n{link}\n\n{business}"
+      }
+    ]
+  },
+  "templates": {
+    "bottom": "</main>\n<footer class=\"ft\"><svg class=\"ft-wave\" viewBox=\"0 0 1440 90\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0 50 C 260 0 460 90 760 46 S 1220 10 1440 50 V90 H0Z\"/></svg><div class=\"ft-body\"><div class=\"wrap ft-in\">\n<div><p class=\"ft-big\">{{.bizName}}</p><p class=\"ft-line\">{{.tagline}}</p></div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.studio}}</p>{{with .address}}<p>{{.}}</p>{{end}}<p>{{.hoursText}}</p></div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.contact}}</p>{{if .wa}}<p><a href=\"https://wa.me/{{.wa}}\" rel=\"noopener\">{{.t.chat_whatsapp}}</a></p>{{end}}{{if .user}}<p><a href=\"/orders{{.qs}}\">{{.t.orders_nav}}</a></p><p><a href=\"/dates{{.qs}}\">{{.t.dates_nav}}</a></p>{{else}}<p><a href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a></p>{{end}}</div>\n</div><p class=\"wrap ft-base\">© {{.bizName}}</p></div></footer>\n{{template \"page_js\" .}}</body></html>",
+    "css": "<style>\n:root{--line:color-mix(in srgb,var(--ink) 16%,transparent);--mute:color-mix(in srgb,var(--ink) 62%,#fff);--card:#fff;--lilac:color-mix(in srgb,var(--soft) 35%,#fff);--fd:'Playfair Display',Georgia,serif;--fb:'DM Sans',system-ui,sans-serif;--fh:'Caveat',cursive;--ease:cubic-bezier(.2,.8,.2,1);--r:26px}\nhtml[lang=ar]{--fd:'El Messiri',Georgia,serif;--fb:'IBM Plex Sans Arabic',system-ui,sans-serif;--fh:'Aref Ruqaa',serif}\n.ar-card{--fh:'Aref Ruqaa',serif}\n*{box-sizing:border-box}html,body{overflow-x:clip}html{scroll-behavior:smooth}\nbody{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--fb);-webkit-font-smoothing:antialiased}\nimg{max-width:100%;height:auto;display:block}a{color:inherit}svg{width:1em;height:1em}button{font:inherit;color:inherit}\n.wrap{width:min(1180px,100% - 48px);margin-inline:auto}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n.skip{position:absolute;inset-inline-start:12px;top:-60px;background:var(--ink);color:#fff;padding:8px 14px;border-radius:99px;z-index:50}.skip:focus{top:12px}\n:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:8px}\n.kicker{margin:0 0 12px;font:600 11.5px/1.3 var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}html[lang=ar] .kicker{letter-spacing:0;font-size:14px}\n.h1{margin:0 0 12px;font:600 clamp(34px,4.4vw,56px)/1.1 var(--fd)}.h2{margin:0 0 12px;font:600 clamp(28px,3.4vw,44px)/1.15 var(--fd)}.h3{margin:0 0 10px;font:600 20px/1.3 var(--fb)}\nhtml[lang=ar] .h1,html[lang=ar] .h2{line-height:1.4}\n.lede{font-size:17.5px;color:var(--mute);max-width:54ch;margin:16px auto 0}.muted{color:var(--mute)}.small{font-size:13px}\n.btn,.pill-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 26px;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:99px;text-decoration:none;font:600 15px/1 var(--fb);cursor:pointer;transition:transform .35s var(--ease),box-shadow .35s}\n.btn:hover,.pill-btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px -18px var(--ink)}.btn svg,.pill-btn svg{transition:transform .35s var(--ease)}.btn:hover svg,.pill-btn:hover svg{transform:translateX(4px)}\nhtml[dir=rtl] .btn svg,html[dir=rtl] .pill-btn svg{scale:-1 1}html[dir=rtl] .btn:hover svg,html[dir=rtl] .pill-btn:hover svg{transform:translateX(-4px)}\n.btn.ghost{background:transparent;color:var(--ink)}.btn.light{background:#fff;color:var(--ink);border-color:#fff}.btn.full{width:100%}.btn.small{padding:10px 16px;font-size:13.5px}.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}\n.link{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;font-size:14px}.bad-t{color:#a0283c}\n/* header */\n.hd{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);transition:box-shadow .3s}.hd.scrolled{box-shadow:0 1px 0 var(--line)}\n.hd-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;min-height:70px}\n.nav{display:flex;gap:24px}.nav a,.hd-link{text-decoration:none;font:500 14px/1 var(--fb)}.nav a{position:relative;padding:6px 0}.nav a::after{content:\"\";position:absolute;inset-inline:0;bottom:0;height:1.5px;border-radius:2px;background:var(--soft);transform:scaleX(0);transition:transform .35s var(--ease)}.nav a:hover::after{transform:scaleX(1)}\n.brand{display:flex;align-items:center;gap:8px;text-decoration:none;justify-self:center}.brand img{width:36px;height:36px;object-fit:contain}\n.brand-name{font:italic 600 26px/1 var(--fd)}html[lang=ar] .brand-name{font-style:normal}\n.hd-end{display:flex;align-items:center;justify-content:flex-end;gap:18px}\n.lang{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;text-decoration:none;font-size:13px}\n/* hero */\n.hero{position:relative;padding:22px 0 40px;text-align:center;overflow:hidden;background:radial-gradient(60% 50% at 50% 45%,var(--lilac),transparent 70%)}\n.hero-top{display:flex;justify-content:space-between;gap:20px;align-items:baseline}.hero-quip{margin:0;font:italic 500 17px/1.3 var(--fd);color:var(--ink)}html[lang=ar] .hero-quip{font-style:normal}\n.stage{position:relative;height:clamp(360px,48vw,560px);display:grid;place-items:center}\n.word{position:absolute;inset:auto 0;margin:0;top:50%;translate:0 -54%;font:700 clamp(96px,17vw,250px)/1 var(--fd);letter-spacing:-.03em;color:var(--ink);white-space:nowrap;pointer-events:none}\n.word::before{content:attr(data-w);display:inline-block;transition:opacity .45s,transform .6s var(--ease)}.word.swap::before{opacity:0;transform:translateY(24px) scale(.96)}\nhtml[lang=ar] .word{letter-spacing:0;font-size:clamp(100px,19vw,270px);line-height:1.2}\n.bouquet{position:relative;z-index:2;height:100%;width:auto;filter:drop-shadow(0 34px 34px rgba(60,30,90,.28));animation:sway 7s ease-in-out infinite;transform-origin:50% 95%}\n.stage-shadow{position:absolute;bottom:2%;width:300px;height:30px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,30,90,.18),transparent);z-index:1;animation:shadow 7s ease-in-out infinite}\n@keyframes sway{0%,100%{rotate:-2deg;translate:0 0}50%{rotate:2deg;translate:0 -10px}}@keyframes shadow{0%,100%{scale:1}50%{scale:.88}}\n.petals{position:absolute;inset:0;pointer-events:none;z-index:3}\n.pt{position:absolute;width:60px;height:90px;fill:color-mix(in srgb,var(--soft) 70%,var(--ink));opacity:.9;animation:drift 9s ease-in-out infinite}\n.pt.blur{filter:blur(5px);opacity:.75}\n.p1{top:22%;left:9%;width:70px;height:104px;rotate:-30deg}.p2{top:58%;left:3%;width:90px;height:130px;animation-delay:-3s}.p3{top:16%;left:63%;width:40px;height:60px;rotate:40deg;animation-delay:-5s}\n.p4{top:26%;right:2%;width:96px;height:140px;rotate:20deg;animation-delay:-2s}.p5{top:62%;right:12%;width:58px;height:86px;rotate:-50deg;animation-delay:-6s}.p6{top:72%;left:24%;width:44px;height:64px;rotate:70deg;animation-delay:-1s}\n.p7{top:8%;left:38%;width:52px;height:76px;rotate:-10deg;animation-delay:-4s}.p8{top:46%;left:30%;width:34px;height:50px;rotate:110deg;animation-delay:-7s}.p9{top:40%;right:30%;width:30px;height:44px;rotate:-80deg;animation-delay:-2.5s}\n@keyframes drift{0%,100%{transform:translate(0,0) rotate(0)}33%{transform:translate(10px,-16px) rotate(14deg)}66%{transform:translate(-8px,10px) rotate(-10deg)}}\n.hero-bottom{position:relative;z-index:4;margin-top:-26px}.pill-btn{padding:12px 22px;font-size:14px}\n.next{display:inline-flex;align-items:center;gap:8px;margin:14px 0 0;font-size:14px;color:var(--mute)}.dot{width:8px;height:8px;border-radius:50%;background:#3aa76d;box-shadow:0 0 0 0 rgba(58,167,109,.5);animation:ping 2s infinite}\n@keyframes ping{70%{box-shadow:0 0 0 8px rgba(58,167,109,0)}100%{box-shadow:0 0 0 0 rgba(58,167,109,0)}}\n/* gifts */\n.gifts{padding:60px 0 120px}.moment{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px}.moment .muted{margin:0;font-size:14px}\n.chips{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 40px}\n.chip{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--line);border-radius:99px;background:#fff;cursor:pointer;font:500 14px/1 var(--fb);transition:background .3s,color .3s,transform .3s var(--ease)}\n.chip:hover{transform:translateY(-2px)}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}.chip svg{font-size:16px}\n.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:34px 26px}.grid.three{grid-template-columns:repeat(3,1fr)}\n.gift{display:block;text-decoration:none}.gift.is-hidden{display:none}\n.gift-pic{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;border-radius:46% 54% 44% 56%/36% 38% 62% 64%;background:var(--lilac);transition:border-radius 1.2s var(--ease)}\n.grid .gift:nth-child(3n+2) .gift-pic{border-radius:56% 44% 58% 42%/40% 44% 56% 60%}.grid .gift:nth-child(3n) .gift-pic{border-radius:40% 60% 50% 50%/30% 40% 60% 70%}\n.gift:hover .gift-pic{border-radius:30px}\n.gift-pic img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}.gift:hover .gift-pic img{transform:scale(1.07)}\n.gift-tag{position:absolute;top:18px;inset-inline-start:50%;translate:-50% 0;background:#fff;padding:6px 12px;border-radius:99px;font:600 12px/1 var(--fb);white-space:nowrap}html[dir=rtl] .gift-tag{translate:50% 0}\n.gift-go{position:absolute;bottom:18px;left:50%;translate:-50% 20px;opacity:0;display:inline-flex;gap:8px;align-items:center;background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font:600 13px/1 var(--fb);white-space:nowrap;transition:opacity .4s,translate .5s var(--ease)}\n.gift:hover .gift-go,.gift:focus-visible .gift-go{opacity:1;translate:-50% 0}\n.gift-tx{display:grid;justify-items:center;text-align:center;gap:2px;padding-top:16px}.gift-kind{font:600 11px/1.3 var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}html[lang=ar] .gift-kind{letter-spacing:0;font-size:12.5px}\n.gift-name{font:600 21px/1.25 var(--fd)}.gift-price{font-weight:500}.gift-sold{font-size:13px;color:#a0283c}.gift.sold .gift-pic img{filter:grayscale(.6)}\n/* delivery */\n.delivery{position:relative;background:var(--ink);color:#fff;padding:120px 0 90px}.wave-top{position:absolute;top:-1px;left:0;width:100%;height:80px;fill:var(--bg)}\n.delivery .kicker,.delivery .muted{color:color-mix(in srgb,#fff 70%,var(--ink))}\n.del-in{display:grid;grid-template-columns:.9fr 1.1fr;gap:50px;align-items:center}\n.route{position:relative;height:260px}.route-line{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:color-mix(in srgb,#fff 40%,transparent);stroke-width:1.4;stroke-dasharray:5 8}\n.van{position:absolute;top:0;left:0;width:46px;height:46px;border-radius:50%;background:var(--soft);color:var(--ink);display:grid;place-items:center;font-size:22px;offset-path:path(\"M20 200 C 140 40 260 230 360 120 S 520 40 580 60\");animation:go 10s ease-in-out infinite;z-index:1}\n@keyframes go{0%{offset-distance:0%}80%,100%{offset-distance:100%}}\nhtml[dir=rtl] .route{transform:scaleX(-1)}html[dir=rtl] .stop{transform:scaleX(-1)}\n.stop{position:absolute;display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--ink);padding:8px 14px;border-radius:99px;font:600 13px/1 var(--fb);box-shadow:0 14px 30px -18px #000}.stop svg{font-size:16px}\n.s1{left:0;top:208px}.s2{left:46%;top:100px}.s3{right:0;top:16px}\n/* card */\n.card-sec{padding:120px 0 100px;overflow-x:clip}.card-in{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}\n.note-card,.big-card{position:relative;background:#fff;border-radius:6px;padding:46px 44px 40px;box-shadow:0 40px 70px -40px rgba(60,30,90,.45);rotate:-4deg;max-width:460px;justify-self:center;width:100%}\n.note-card::before,.big-card::before{content:\"\";position:absolute;inset:10px;border:1px dashed var(--line);border-radius:4px}\n.note-fold{position:absolute;top:0;inset-inline-end:0;width:46px;height:46px;background:linear-gradient(225deg,var(--bg) 50%,var(--lilac) 50%)}\n.note-to,.note-msg,.note-from{position:relative;font:500 30px/1.35 var(--fh);margin:0}.note-msg{min-height:3.6em;margin:10px 0}.note-from{text-align:end;color:var(--mute)}\n.ar-card .note-to,.ar-card .note-msg,.ar-card .note-from,.ar-card p{font-family:'Aref Ruqaa',serif}\n.note-msg.typing::after{content:\"|\";animation:blink 1s steps(1) infinite;margin-inline-start:2px}@keyframes blink{50%{opacity:0}}\n.note-petal{position:absolute;width:60px;height:90px;fill:var(--soft);bottom:-30px;inset-inline-start:-20px;rotate:-40deg;animation:drift 8s ease-in-out infinite}\n.ticks{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:14px}.ticks li{display:flex;gap:12px;align-items:center}.ticks svg{font-size:22px;flex:none;color:var(--ink)}\n/* story */\n.story{padding:40px 0 120px}.story-in{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}\n.story-pic{position:relative;margin:0}.arch{overflow:hidden;border-radius:999px 999px 30px 30px;aspect-ratio:4/5}.arch img{width:100%;height:116%;object-fit:cover;margin-top:-8%}\n.story-petal{position:absolute;width:80px;height:120px;fill:var(--soft);top:-24px;inset-inline-end:-18px;rotate:30deg;animation:drift 10s ease-in-out infinite}\n.from-line{margin-top:20px;font-size:18px}\n/* remind */\n.remind{padding:0 0 110px}.remind-in{display:grid;grid-template-columns:auto 1fr;gap:50px;align-items:center;background:linear-gradient(135deg,var(--ink),color-mix(in srgb,var(--ink) 70%,var(--soft)));color:#fff;border-radius:200px 40px 200px 40px;padding:50px clamp(24px,6vw,80px)}\n.remind-in p{opacity:.85;max-width:52ch}\n.cal{position:relative;width:150px;height:160px;background:#fff;color:var(--ink);border-radius:22px;display:grid;place-items:center;align-content:center;rotate:-6deg;box-shadow:0 30px 50px -30px #000;animation:bob 6s ease-in-out infinite}\n.cal-top{position:absolute;top:0;left:0;right:0;height:34px;background:var(--soft);border-radius:22px 22px 0 0}.cal-d{font:700 64px/1 var(--fd);margin-top:24px}.cal-m{font:600 13px/1 var(--fb);letter-spacing:.2em;text-transform:uppercase;margin-top:6px}.cal-d::before,.cal-m::before{content:attr(data-w)}\n.cal-heart{position:absolute;top:-14px;right:-14px;width:40px;height:40px;color:#e0567a;animation:beat 1.6s ease-in-out infinite}@keyframes beat{0%,100%{scale:1}30%{scale:1.18}}\n@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -10px}}\n/* footer */\n.ft-wave{display:block;width:100%;height:70px;fill:var(--lilac)}.ft-body{background:var(--lilac);padding:26px 0 24px}.ft-in{display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}\n.ft-big{margin:0;font:italic 600 34px/1.1 var(--fd)}html[lang=ar] .ft-big{font-style:normal}.ft-line{margin:6px 0 0;color:var(--mute)}\n.ft-h{margin:0 0 8px;font:600 12px/1 var(--fb);letter-spacing:.16em;text-transform:uppercase}html[lang=ar] .ft-h{letter-spacing:0;font-size:14px}.ft-col p{margin:0 0 6px;font-size:14.5px}\n.ft-base{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}\n/* inner pages */\n.page-head{padding:56px 0 24px}.page-head .lede{margin-inline:0}.desk-head{display:flex;justify-content:space-between;align-items:end;gap:20px}.daynav{display:flex;gap:8px}\n.note{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-radius:16px;padding:14px 18px;margin:0 0 20px;background:var(--lilac)}.note.good{background:#e6f4ea;color:#1f5a36}.note.bad{background:#fbe8ec;color:#8c1f33}\n.empty{text-align:center;padding:60px 20px;border:1px dashed var(--line);border-radius:var(--r)}.empty svg{font-size:40px}.empty p{color:var(--mute)}\n.tag{display:inline-block;padding:6px 12px;border-radius:99px;background:var(--lilac);font:600 12px/1 var(--fb);white-space:nowrap}.st-delivered{background:#e6f4ea}.st-cancelled,.st-expired{background:#eee;color:#666}.st-out{background:color-mix(in srgb,var(--soft) 70%,#fff)}\n.prod{padding:40px 0 80px}.prod-in{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:start}\n.prod-pic{position:sticky;top:96px;margin:0}.prod-pic img{position:relative;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:48% 52% 40% 60%/34% 36% 64% 66%;animation:morph 14s ease-in-out infinite alternate}\n@keyframes morph{to{border-radius:56% 44% 58% 42%/42% 48% 52% 58%}}\n.prod-blob{position:absolute;width:64%;aspect-ratio:1;border-radius:50%;background:var(--lilac);inset-inline-end:-10%;top:-6%;filter:blur(2px)}\n.pp1,.pp2{position:absolute;fill:var(--soft);animation:drift 9s ease-in-out infinite}.pp1{width:60px;height:90px;top:10%;inset-inline-start:-24px;rotate:-30deg}.pp2{width:40px;height:60px;bottom:8%;inset-inline-end:-12px;rotate:50deg;animation-delay:-4s;filter:blur(2px)}\n.crumbs{font-size:13px;color:var(--mute);margin:0 0 10px}.crumbs a{text-decoration:none}.prod-tx .lede{margin-inline:0}.occ-line{color:var(--mute);font-size:14px}\n.lock-box{display:flex;gap:16px;border-radius:var(--r);padding:24px;background:var(--lilac);margin-top:20px}.lock-box>svg{font-size:30px;flex:none}.lock-box p{margin:0 0 10px}.price-big{font:600 28px/1.1 var(--fd)}.price-big small{font:500 15px var(--fb);color:var(--mute)}\n.order-f{margin-top:24px}fieldset{border:0;padding:22px 0;margin:0;border-top:1px solid var(--line);min-width:0}legend{display:flex;align-items:center;gap:10px;font:600 17px/1 var(--fb);padding:0;margin-bottom:14px}\n.n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px}\n.sizes,.days,.slots,.row{display:flex;flex-wrap:wrap;gap:10px}.slots{margin-top:12px}.slots[hidden]{display:none}\n.opt,.day,.slot,.seg,.check{position:relative;cursor:pointer}.opt input,.day input,.slot input,.seg input,.check input{position:absolute;opacity:0}\n.opt span,.day span,.slot span{display:grid;gap:2px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:#fff;min-width:110px;transition:border-color .25s,box-shadow .25s}.opt em{font-style:normal;color:var(--mute);font-size:14px}.day small,.slot small{color:var(--mute);font-size:12.5px}\n.opt input:checked+span,.day input:checked+span,.slot input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--lilac)}\n.slot.full span{opacity:.5;cursor:not-allowed;text-decoration:line-through}\n.seg span{display:block;padding:9px 14px;border:1px solid var(--line);border-radius:99px;font-size:14px}.seg input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}\n.check span{display:inline-flex;gap:8px;align-items:center;padding:9px 14px;border:1px dashed var(--line);border-radius:99px;font-size:14px}.check input:checked+span{background:var(--lilac);border-style:solid;border-color:var(--ink)}\n.opt input:focus-visible+span,.day input:focus-visible+span,.slot input:focus-visible+span,.seg input:focus-visible+span,.check input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}\n.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}\n.fld{position:relative;display:grid;gap:6px;margin:0 0 12px;font-size:13px;color:var(--mute)}.fld input,.fld select,.fld textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-size:16px;color:var(--ink)}\n.count{position:absolute;bottom:8px;inset-inline-end:12px;font-size:12px}\n.card-edit{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start;margin-bottom:12px}\n.mini-card{background:#fff;border-radius:6px;padding:18px 18px 14px;box-shadow:0 20px 40px -28px rgba(60,30,90,.5);rotate:2deg;border:1px dashed var(--line)}.mini-card p{margin:0;font:500 22px/1.3 var(--fh);overflow-wrap:anywhere}.mini-card p.empty-msg{color:var(--mute)}.mini-from{text-align:end;color:var(--mute);margin-top:6px!important;min-height:1.3em}\n.more{padding:0 0 90px}\n.olist{display:grid;gap:12px;margin-bottom:30px}.orow{display:grid;grid-template-columns:80px 1fr auto auto;gap:18px;align-items:center;padding:12px;border-radius:22px;background:#fff;text-decoration:none;box-shadow:0 1px 0 var(--line);transition:transform .3s var(--ease)}.orow:hover{transform:translateY(-2px)}\n.orow img{width:80px;height:100px;object-fit:cover;border-radius:40px 40px 14px 14px}.o-tx{display:grid}.o-item{font:600 19px/1.3 var(--fd)}.o-tot{font-weight:600}\n.remind-mini{display:flex;flex-wrap:wrap;align-items:center;gap:14px;background:var(--lilac);border-radius:var(--r);padding:18px 22px;margin-bottom:90px}.remind-mini>svg{font-size:26px}.remind-mini p{margin:0;flex:1;min-width:200px}\n.order{padding-bottom:90px}.track{list-style:none;display:flex;padding:0;margin:0 0 30px;max-width:760px}.track li{flex:1;position:relative;display:grid;gap:8px;font-size:13px;color:var(--mute)}\n.track li span{width:26px;height:26px;display:grid;place-items:center;position:relative;z-index:1;color:var(--line)}.track li span svg{width:18px;height:26px;fill:currentColor}\n.track li::before{content:\"\";position:absolute;top:13px;inset-inline:26px 0;height:2px;background:var(--line)}.track li:last-child::before{display:none}\n.track li.done{color:var(--ink)}.track li.done span{color:var(--ink)}.track li.done::before{background:var(--soft)}.track li.now span{animation:beat 1.6s ease-in-out infinite}\n.order-in{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start}.det dl{margin:0 0 16px}.det dl div{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.det dt{color:var(--mute)}.det dd{margin:0}.tot{font-weight:700}\n.big-card{rotate:3deg}.anon-tag{position:relative;display:inline-flex;gap:6px;align-items:center;margin:16px 0 0;font-size:13px;color:var(--mute)}\n.dates-in{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:start;padding-bottom:90px}.dlist{display:grid;gap:10px}\n.drow{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;background:#fff;border-radius:20px;padding:12px 16px;box-shadow:0 1px 0 var(--line)}\n.dcal{display:grid;place-items:center;width:62px;height:62px;border-radius:16px;background:var(--lilac);font-size:11.5px;text-transform:uppercase;letter-spacing:.1em}.dcal b{font:700 24px/1 var(--fd);letter-spacing:0}.d-tx{display:grid}\n.icon-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center}\n.date-f{background:var(--lilac);border-radius:var(--r);padding:24px}\n.slot-h{display:flex;gap:8px;align-items:center;margin:26px 0 12px}.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}\n.dcard{background:#fff;border-radius:22px;padding:16px;display:grid;gap:12px;box-shadow:0 1px 0 var(--line)}.dcard header{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start}.dcard header img{width:64px;height:80px;object-fit:cover;border-radius:30px 30px 10px 10px}.dcard p{margin:0}\n.o-code{font-size:12.5px;letter-spacing:.06em;color:var(--mute)}.desk-card{background:var(--lilac);border-radius:12px;padding:12px 14px}.desk-card p{font:500 21px/1.3 var(--fh)}.dcard footer{display:flex;justify-content:space-between;gap:10px;align-items:center}\n.desk{padding-bottom:90px}\n[data-reveal]{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--i,0) % 3 * 90ms)}[data-reveal].in{opacity:1;transform:none}\n@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}[data-reveal]{opacity:1;transform:none}}\n@media(max-width:960px){.nav{display:none}.hd-in{grid-template-columns:auto 1fr}.brand{justify-self:start}}\n@media(max-width:860px){.del-in,.card-in,.story-in,.prod-in,.order-in,.dates-in{grid-template-columns:1fr}.grid,.grid.three{grid-template-columns:1fr 1fr;gap:26px 14px}.prod-pic{position:relative;top:0}\n.remind-in{grid-template-columns:1fr;border-radius:120px 30px 120px 30px;text-align:center;justify-items:center}.ft-in{grid-template-columns:1fr}.route{height:220px}}\n@media(max-width:560px){.wrap{width:calc(100% - 32px)}.hd-end{gap:12px}.hd-link{font-size:13px}.brand-name{font-size:21px}.hero-top{flex-direction:column;align-items:center;gap:4px}.stage{height:360px}.bouquet{height:auto;width:58vw;max-height:92%;object-fit:contain}\n.word{font-size:27vw;letter-spacing:-.04em}html[lang=ar] .word{font-size:25vw}.pt{scale:.6}.gift-name{font-size:17px}.two,.card-edit{grid-template-columns:1fr}.note-card,.big-card{padding:34px 26px 28px}.note-to,.note-msg,.note-from{font-size:25px}\n.orow{grid-template-columns:64px 1fr;gap:6px 14px}.orow img{width:64px;height:80px;grid-row:1/3}.o-tot{grid-column:2}.tag{justify-self:start}.track li{font-size:11px}.det dl div{grid-template-columns:1fr;gap:2px}\n.s2{left:30%}.stop{font-size:12px;padding:7px 11px}.cal{width:120px;height:130px}.cal-d{font-size:50px}}\n</style>",
+    "dates": "{{template \"top\" .}}\n<section class=\"page-head\"><div class=\"wrap\"><p class=\"kicker\">{{.t.dates_kicker}}</p><h1 class=\"h1\">{{.t.dates_title}}</h1><p class=\"lede\">{{.leadText}}</p></div></section>\n<section class=\"wrap dates\">{{if eq .saved \"added\"}}<p class=\"note good\" role=\"status\"><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.t.saved_date}}</p>{{end}}{{with .error}}<p class=\"note bad\" role=\"alert\">{{.}}</p>{{end}}\n<div class=\"dates-in\"><div class=\"dlist\">{{range .list}}<div class=\"drow\"><span class=\"dcal\"><b>{{.day}}</b>{{.month}}</span><span class=\"d-tx\"><strong>{{.name}}</strong><span class=\"muted\">{{.occ}}</span></span><form method=\"post\" action=\"/dates/{{.id}}/delete\">{{if eq $.lang \"ar\"}}<input type=\"hidden\" name=\"lang\" value=\"ar\">{{end}}<button class=\"icon-btn\" type=\"submit\" aria-label=\"{{$.t.remove}}\"><svg aria-hidden=\"true\"><use href=\"#i-x\"/></svg></button></form></div>{{else}}<div class=\"empty\"><svg aria-hidden=\"true\"><use href=\"#i-bell\"/></svg><p>{{.t.no_dates}}</p></div>{{end}}</div>\n<form class=\"date-f\" method=\"post\" action=\"/dates\">{{if eq .lang \"ar\"}}<input type=\"hidden\" name=\"lang\" value=\"ar\">{{end}}<h2 class=\"h3\">{{.t.add_date}}</h2>\n<label class=\"fld\"><span>{{.t.f_who}}</span><input name=\"name\" required maxlength=\"60\" placeholder=\"{{.t.f_who_ph}}\"></label>\n<label class=\"fld\"><span>{{.t.f_occasion}}</span><select name=\"occasion\">{{range .occs}}<option value=\"{{.key}}\">{{.text}}</option>{{end}}</select></label>\n<div class=\"two\"><label class=\"fld\"><span>{{.t.f_day}}</span><select name=\"day\">{{range .daysList}}<option>{{.}}</option>{{end}}</select></label><label class=\"fld\"><span>{{.t.f_month}}</span><select name=\"month\">{{range .months}}<option value=\"{{.n}}\">{{.text}}</option>{{end}}</select></label></div>\n<button class=\"btn full\" type=\"submit\">{{.t.save_date}}</button></form></div></section>\n{{template \"bottom\" .}}",
+    "desk": "{{template \"top\" .}}\n<section class=\"page-head\"><div class=\"wrap desk-head\"><div><p class=\"kicker\">{{.t.desk_title}}</p><h1 class=\"h1\">{{.dateText}}</h1><p class=\"muted\">{{.countText}}</p></div>\n<nav class=\"daynav\"><a class=\"btn ghost\" href=\"/desk?date={{.prev}}{{.amp}}\" aria-label=\"{{.t.prev_day}}\">‹</a><a class=\"btn ghost\" href=\"/desk?date={{.next}}{{.amp}}\" aria-label=\"{{.t.next_day}}\">›</a></nav></div></section>\n<section class=\"wrap desk\">{{range .groups}}<h2 class=\"h3 slot-h\"><svg aria-hidden=\"true\"><use href=\"#i-clock\"/></svg>{{.label}}</h2><div class=\"dgrid\">{{range .list}}<article class=\"dcard\" id=\"o-{{.id}}\"><header>{{if .image}}<img src=\"{{.image}}?w=200\" alt=\"\" width=\"64\" height=\"80\">{{end}}<div><p class=\"o-code\">{{.code}} · {{.size}}</p><p><strong>{{.item}}</strong></p><p class=\"muted\">{{$.t.for}} {{.recipient}} · <a href=\"tel:{{.phone}}\">{{.phone}}</a></p><p class=\"muted\">{{.area}}, {{.address}}</p></div><span class=\"tag st-{{.status}}\">{{.statusText}}</span></header>\n<div class=\"desk-card{{if .cardAr}} ar-card{{end}}\"{{if .cardAr}} dir=\"rtl\" lang=\"ar\"{{end}}><p>{{if .message}}{{.message}}{{else}}—{{end}}</p><p class=\"note-from\">{{if .from}}— {{.from}}{{end}}</p></div>{{with .notes}}<p class=\"muted small\">{{.}}</p>{{end}}\n<footer><span class=\"muted small\">{{$.t.f_from}}: {{.sender}} · {{.senderPhone}}{{if .anonymous}} · {{$.t.anon_short}}{{end}}</span>{{if .next}}<form method=\"post\" action=\"/desk/{{.id}}/status\">{{if eq $.lang \"ar\"}}<input type=\"hidden\" name=\"lang\" value=\"ar\">{{end}}<input type=\"hidden\" name=\"status\" value=\"{{.next}}\"><button class=\"btn small\" type=\"submit\">{{.nextText}}</button></form>{{end}}</footer></article>{{end}}</div>\n{{else}}<div class=\"empty\"><svg aria-hidden=\"true\"><use href=\"#i-truck\"/></svg><p>{{.t.desk_empty}}</p></div>{{end}}</section>\n{{template \"bottom\" .}}",
+    "head": "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"><meta name=\"theme-color\" content=\"{{.look.bg}}\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Caveat:wght@500&family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Aref+Ruqaa&display=swap\" rel=\"stylesheet\">\n{{template \"css\" .}}{{with .look.logo}}<link rel=\"apple-touch-icon\" href=\"{{.}}?w=320\">{{end}}\n{{with .seo}}{{if .noindex}}<meta name=\"robots\" content=\"noindex\">{{end}}{{with .description}}<meta name=\"description\" content=\"{{.}}\">{{end}}{{with .image}}<meta property=\"og:image\" content=\"{{.}}\">{{end}}{{with .icon}}<link rel=\"icon\" href=\"{{.}}\">{{end}}{{with .jsonld}}<script type=\"application/ld+json\">{{.}}</script>{{end}}{{end}}",
+    "home": "{{template \"top\" .}}\n<section class=\"hero\" id=\"top\"><div class=\"petals\" aria-hidden=\"true\">\n<svg class=\"pt p1\" data-d=\"0.10\"><use href=\"#i-petal\"/></svg><svg class=\"pt p2 blur\" data-d=\"0.22\"><use href=\"#i-petal\"/></svg><svg class=\"pt p3\" data-d=\"0.06\"><use href=\"#i-petal\"/></svg>\n<svg class=\"pt p4 blur\" data-d=\"0.18\"><use href=\"#i-petal\"/></svg><svg class=\"pt p5\" data-d=\"0.12\"><use href=\"#i-petal\"/></svg><svg class=\"pt p6\" data-d=\"0.08\"><use href=\"#i-petal\"/></svg>\n<svg class=\"pt p7 blur\" data-d=\"0.26\"><use href=\"#i-petal\"/></svg><svg class=\"pt p8\" data-d=\"0.14\"><use href=\"#i-petal\"/></svg><svg class=\"pt p9\" data-d=\"0.05\"><use href=\"#i-petal\"/></svg></div>\n<div class=\"wrap hero-top\"><p class=\"kicker\">{{.tagline}}</p><p class=\"hero-quip\">{{.head1}}</p></div>\n<div class=\"stage\"><p class=\"word\" id=\"word\" data-w=\"{{.firstWord}}\" aria-hidden=\"true\"></p>\n{{with .b.hero_image}}<img class=\"bouquet\" src=\"{{.}}?w=700\" alt=\"{{$.t.hero_alt}}\" width=\"560\" height=\"596\">{{end}}\n<span class=\"stage-shadow\" aria-hidden=\"true\"></span></div>\n<div class=\"wrap hero-bottom\"><h1 class=\"sr\">{{.bizName}}: {{.head1}}</h1><a class=\"pill-btn\" href=\"#gifts\" id=\"shop-word\">{{.t.shop}} <span id=\"shop-occ\">{{.firstWord}}</span> <svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a>\n<p class=\"lede\">{{.intro}}</p>{{with .nextText}}<p class=\"next\"><span class=\"dot\"></span>{{.}}</p>{{end}}</div>\n</section>\n<section class=\"gifts\" id=\"gifts\"><div class=\"wrap\">\n<div class=\"moment\"><h2 class=\"h2\">{{.t.moment_title}}</h2><p class=\"muted\">{{.t.moment_hint}}</p></div>\n<div class=\"chips\" role=\"tablist\" aria-label=\"{{.t.moment_title}}\"><button type=\"button\" class=\"chip on\" data-occ=\"\" data-word=\"{{.t.word_all}}\" role=\"tab\" aria-selected=\"true\"><svg aria-hidden=\"true\"><use href=\"#i-spark\"/></svg>{{.t.occ_all}}</button>{{range .occ}}<button type=\"button\" class=\"chip\" data-occ=\"{{.key}}\" data-word=\"{{.word}}\" role=\"tab\" aria-selected=\"false\"><svg aria-hidden=\"true\"><use href=\"#i-{{if eq .key \"birthday\"}}cake{{else if eq .key \"love\"}}heart{{else if eq .key \"newborn\"}}star{{else if eq .key \"sympathy\"}}leaf{{else if eq .key \"sorry\"}}note{{else}}flower{{end}}\"/></svg>{{.text}}</button>{{end}}</div>\n<div class=\"grid\" id=\"grid\">{{range $i, $p := .products}}\n<a class=\"gift{{if .soldOut}} sold{{end}}\" href=\"/products/{{.id}}{{$.qs}}\" data-occ=\"{{.occ}}\" data-reveal style=\"--i:{{$i}}\">\n<span class=\"gift-pic\">{{if .image}}<img src=\"{{.image}}?w=640\" alt=\"{{.name}}\" width=\"640\" height=\"800\" loading=\"lazy\">{{end}}{{with .tag}}<span class=\"gift-tag\">{{.}}</span>{{end}}<span class=\"gift-go\">{{$.t.send_this}} <svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></span></span>\n<span class=\"gift-tx\"><span class=\"gift-kind\">{{.kindText}}</span><span class=\"gift-name\">{{.name}}</span><span class=\"gift-price\">{{if .hasGrand}}{{$.t.from}} {{end}}{{.price}}</span>{{if .soldOut}}<span class=\"gift-sold\">{{$.t.sold_out}}</span>{{end}}</span></a>{{end}}</div>\n</div></section>\n<section class=\"delivery\" id=\"delivery\"><svg class=\"wave-top\" viewBox=\"0 0 1440 80\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0 50 C 300 0 520 80 820 36 S 1260 10 1440 46 V0 H0Z\"/></svg>\n<div class=\"wrap del-in\"><div class=\"del-tx\" data-reveal><p class=\"kicker\">{{.t.delivery_kicker}}</p><h2 class=\"h2\">{{.t.delivery_title}}</h2><p>{{.cutoff}}</p>{{with .areas}}<p class=\"muted\"><svg aria-hidden=\"true\"><use href=\"#i-pin\"/></svg> {{.}}</p>{{end}}</div>\n<div class=\"route\" data-reveal aria-hidden=\"true\"><svg class=\"route-line\" viewBox=\"0 0 600 240\" preserveAspectRatio=\"none\"><path id=\"rt\" d=\"M20 200 C 140 40 260 230 360 120 S 520 40 580 60\"/></svg>\n<span class=\"van\"><svg><use href=\"#i-truck\"/></svg></span>\n<span class=\"stop s1\"><svg><use href=\"#i-flower\"/></svg>{{.t.stop_order}}</span><span class=\"stop s2\"><svg><use href=\"#i-gift\"/></svg>{{.t.stop_wrap}}</span><span class=\"stop s3\"><svg><use href=\"#i-heart\"/></svg>{{.t.stop_smile}}</span></div>\n</div></section>\n<section class=\"card-sec\"><div class=\"wrap card-in\">\n<div class=\"note-card\" data-reveal aria-hidden=\"true\"><span class=\"note-fold\"></span><p class=\"note-to\">{{.t.sample_to}}</p><p class=\"note-msg\" id=\"typed\" data-text=\"{{.t.sample_msg}}\">{{.t.sample_msg}}</p><p class=\"note-from\">{{.t.sample_from}}</p><svg class=\"note-petal\"><use href=\"#i-petal\"/></svg></div>\n<div class=\"card-tx\" data-reveal><p class=\"kicker\">{{.t.card_kicker}}</p><h2 class=\"h2\">{{.t.card_title}}</h2>\n<ul class=\"ticks\"><li><svg aria-hidden=\"true\"><use href=\"#i-card\"/></svg>{{.t.card_p1}}</li><li><svg aria-hidden=\"true\"><use href=\"#i-mask\"/></svg>{{.t.card_p2}}</li><li><svg aria-hidden=\"true\"><use href=\"#i-clock\"/></svg>{{.t.card_p3}}</li></ul></div>\n</div></section>\n<section class=\"story\" id=\"story\"><div class=\"wrap story-in\">\n<figure class=\"story-pic\" data-reveal><div class=\"arch\">{{with .b.story_image}}<img src=\"{{.}}?w=1100\" data-depth=\"0.05\" alt=\"{{$.t.story_alt}}\" width=\"1100\" height=\"733\" loading=\"lazy\">{{end}}</div><svg class=\"story-petal\"><use href=\"#i-petal\"/></svg></figure>\n<div class=\"story-tx\" data-reveal><p class=\"kicker\">{{.t.story_kicker}}</p><h2 class=\"h2\">{{.t.story_title}}</h2><p>{{.story}}</p>{{with .fromPrice}}<p class=\"from-line\">{{$.t.gifts_from}} <strong>{{.}}</strong></p>{{end}}</div>\n</div></section>\n<section class=\"remind\"><div class=\"wrap\"><div class=\"remind-in\" data-reveal><div class=\"cal\" aria-hidden=\"true\"><span class=\"cal-top\"></span><span class=\"cal-d\" data-w=\"14\"></span><span class=\"cal-m\" data-w=\"{{.t.cal_month}}\"></span><svg class=\"cal-heart\"><use href=\"#i-heart\"/></svg></div>\n<div><h2 class=\"h2\">{{.t.remind_title}}</h2><p>{{.t.remind_text}}</p><a class=\"btn light\" href=\"/dates{{.qs}}\">{{.t.remind_cta}} <svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a></div></div></div></section>\n{{template \"bottom\" .}}",
+    "icons": "<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">\n<symbol id=\"i-heart\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\"><path d=\"M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z\"/></symbol>\n<symbol id=\"i-leaf\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20c6-1 12-6 14-15-7 1-13 5-14 15Z\"/><path d=\"M4 20c3-4 6-7 10-10\"/></symbol>\n<symbol id=\"i-sprig\" viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"><path d=\"M20 38V6\"/><path d=\"M20 30c-6-1-9-5-9-9 5 0 9 3 9 9Zm0-8c6-1 9-5 9-9-5 0-9 3-9 9Zm0-8c-5-1-7-4-7-7 4 0 7 2 7 7Z\"/></symbol>\n<symbol id=\"i-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></symbol>\n<symbol id=\"i-arrow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></symbol>\n<symbol id=\"i-clock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></symbol>\n<symbol id=\"i-pin\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11Z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/></symbol>\n<symbol id=\"i-star\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8Z\"/></symbol>\n<symbol id=\"i-plus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></symbol>\n<symbol id=\"i-print\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M7 8V3.5h10V8M7 17H4.5V9.5a1.5 1.5 0 0 1 1.5-1.5h12a1.5 1.5 0 0 1 1.5 1.5V17H17\"/><path d=\"M7 13.5h10v7H7z\"/></symbol>\n<symbol id=\"i-spark\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 1.5c.6 5.4 2.6 8.9 10.5 10.5-7.9 1.6-9.9 5.1-10.5 10.5C11.4 17.1 9.4 13.6 1.5 12 9.4 10.4 11.4 6.9 12 1.5Z\"/></symbol>\n<symbol id=\"i-truck\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7\"/><circle cx=\"6.5\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/></symbol>\n<symbol id=\"i-lock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5\"/></symbol>\n<symbol id=\"i-x\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"m6 6 12 12M18 6 6 18\"/></symbol>\n<symbol id=\"i-note\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 34V10l20-4v24\"/><circle cx=\"13\" cy=\"34\" r=\"5\"/><circle cx=\"33\" cy=\"30\" r=\"5\"/></symbol>\n<symbol id=\"i-calendar\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"8\" y=\"10\" width=\"32\" height=\"30\" rx=\"5\"/><path d=\"M8 19h32M16 6v8M32 6v8M15 26h4M22 26h4M29 26h4M15 33h4M22 33h4\"/></symbol>\n<symbol id=\"i-gift\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 11h16v9H4zM3 7.5h18V11H3zM12 7.5V20\"/><path d=\"M12 7.5C10.5 4 7 4 7 6s3 1.5 5 1.5c2 0 5 .5 5-1.5s-3.5-2-5 1.5\"/></symbol>\n<symbol id=\"i-flower\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"9\" r=\"2\"/><path d=\"M12 7c-1-3 2-4 2-1.5M14 9c3-1 4 2 1.5 2M12 11c1 3-2 4-2 1.5M10 9c-3 1-4-2-1.5-2\"/><path d=\"M12 11v10M12 17c-2-2-5-2-6-1 1 1.5 4 2 6 1M12 15c2-2 4-2 5-1-1 1.5-3 2-5 1\"/></symbol>\n<symbol id=\"i-card\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6h16v12H4z\"/><path d=\"m4 7 8 6 8-6\"/></symbol>\n<symbol id=\"i-bell\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z\"/><path d=\"M10 20a2 2 0 0 0 4 0\"/></symbol>\n<symbol id=\"i-mask\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9c3-1 6-1 9 1 3-2 6-2 9-1 0 4-2 7-5 7-2 0-3-2-4-2s-2 2-4 2c-3 0-5-3-5-7z\"/><circle cx=\"8\" cy=\"11\" r=\"1.2\"/><circle cx=\"16\" cy=\"11\" r=\"1.2\"/></symbol>\n<symbol id=\"i-cake\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20h16v-7H4zM6 13V9h12v4M12 9V6\"/><path d=\"M12 3.5c.8.8.8 1.7 0 2.5-.8-.8-.8-1.7 0-2.5zM4 16c2 1.5 3-1.5 5 0s3 1.5 5 0 3-1.5 6 0\"/></symbol>\n<symbol id=\"i-petal\" viewBox=\"0 0 40 60\"><path d=\"M20 2C34 14 38 34 28 50c-4 6-12 6-16 0C2 34 6 14 20 2Z\"/></symbol>\n</svg>",
+    "not_found": "{{template \"top\" .}}\n<section class=\"page-head center-head\"><div class=\"wrap narrow center\"><p class=\"kicker\">{{.t.oops}}</p><h1 class=\"h1\">{{.t.not_found_title}}</h1><p class=\"lede\">{{.t.not_found_text}}</p><div class=\"cta\"><a class=\"btn\" href=\"/{{.qs}}\">{{.t.back_home}}</a></div></div></section>\n{{template \"bottom\" .}}",
+    "order": "{{template \"top\" .}}\n<section class=\"page-head\"><div class=\"wrap\"><p class=\"kicker\">{{.o.code}}</p><h1 class=\"h1\">{{.o.item}}</h1><p class=\"muted\">{{.t.for}} {{.o.recipient}} · {{.o.date}}</p></div></section>\n<section class=\"wrap order\">{{if eq .saved \"placed\"}}<p class=\"note good\" role=\"status\"><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{if eq .o.status \"pending\"}}{{.t.saved_paying}}{{else}}{{.t.saved_placed}}{{end}}</p>{{end}}{{if eq .saved \"cancelled\"}}<p class=\"note\">{{.t.saved_cancelled}}</p>{{end}}{{with .error}}<p class=\"note bad\" role=\"alert\">{{.}}</p>{{end}}\n{{if .o.live}}<ol class=\"track\">{{range .o.steps}}<li class=\"{{if .done}}done{{end}}{{if .now}} now{{end}}\"><span><svg aria-hidden=\"true\"><use href=\"#i-petal\"/></svg></span>{{.text}}</li>{{end}}</ol>{{else}}<p class=\"tag st-{{.o.status}}\">{{.o.statusText}}</p>{{end}}\n<div class=\"order-in\"><div class=\"det\"><dl><div><dt>{{.t.f_when}}</dt><dd>{{.o.date}}<br>{{.o.slot}}</dd></div><div><dt>{{.t.f_to}}</dt><dd>{{.o.recipient}} · {{.o.phone}}<br>{{.o.area}}, {{.o.address}}</dd></div><div><dt>{{.t.f_size}}</dt><dd>{{.o.size}} · {{.price}}</dd></div><div><dt>{{.t.delivery}}</dt><dd>{{.fees}}</dd></div><div class=\"tot\"><dt>{{.t.total}}</dt><dd>{{.o.total}}</dd></div></dl>\n{{if .mine}}{{if .o.canCancel}}<form method=\"post\" action=\"/orders/{{.o.id}}/cancel\">{{if eq .lang \"ar\"}}<input type=\"hidden\" name=\"lang\" value=\"ar\">{{end}}<button class=\"link bad-t\" type=\"submit\">{{.t.cancel_order}}</button></form>{{end}}{{end}}</div>\n<div class=\"big-card{{if .o.cardAr}} ar-card{{end}}\"{{if .o.cardAr}} dir=\"rtl\" lang=\"ar\"{{end}}><span class=\"note-fold\"></span><p class=\"note-to\">{{.o.recipient}},</p><p class=\"note-msg\">{{if .o.message}}{{.o.message}}{{else}}♡{{end}}</p><p class=\"note-from\">{{if .o.from}}— {{.o.from}}{{end}}</p>{{if .o.anonymous}}<p class=\"anon-tag\"><svg aria-hidden=\"true\"><use href=\"#i-mask\"/></svg>{{.t.anon_note}}</p>{{end}}</div></div>\n</section>\n{{template \"bottom\" .}}",
+    "orders": "{{template \"top\" .}}\n<section class=\"page-head\"><div class=\"wrap\"><p class=\"kicker\">{{.t.orders_kicker}}</p><h1 class=\"h1\">{{.t.orders_title}}</h1></div></section>\n<section class=\"wrap orders\">{{if .list}}<div class=\"olist\">{{range .list}}<a class=\"orow\" href=\"/orders/{{.id}}{{$.qs}}\">{{if .image}}<img src=\"{{.image}}?w=200\" alt=\"\" width=\"80\" height=\"100\">{{end}}<span class=\"o-tx\"><span class=\"o-item\">{{.item}}</span><span class=\"muted\">{{$.t.for}} {{.recipient}} · {{.date}}</span></span><span class=\"tag st-{{.status}}\">{{.statusText}}</span><span class=\"o-tot\">{{.total}}</span></a>{{end}}</div>\n{{else}}<div class=\"empty\"><svg aria-hidden=\"true\"><use href=\"#i-gift\"/></svg><p>{{.t.no_orders}}</p><a class=\"btn\" href=\"/{{.qs}}#gifts\">{{.t.shop_nav}}</a></div>{{end}}\n<div class=\"remind-mini\"><svg aria-hidden=\"true\"><use href=\"#i-bell\"/></svg><p>{{if .dates}}{{.t.dates_have}}{{else}}{{.t.remind_text}}{{end}}</p><a class=\"btn ghost\" href=\"/dates{{.qs}}\">{{.t.dates_nav}}</a></div></section>\n{{template \"bottom\" .}}",
+    "page_js": "<script>\n(function(){\nvar d=document,w=window,reduce=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches;\nvar hd=d.getElementById('hd');function onScroll(){if(hd)hd.classList.toggle('scrolled',w.scrollY>20)}w.addEventListener('scroll',onScroll,{passive:true});onScroll();\nvar rv=[].slice.call(d.querySelectorAll('[data-reveal]'));\nif('IntersectionObserver' in w&&!reduce){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');if(e.target.classList.contains('note-card'))type();io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px'});rv.forEach(function(el){io.observe(el)})}else rv.forEach(function(el){el.classList.add('in')});\n/* Petals drift on their own and float apart as the page scrolls; the studio photo drifts in its arch. */\nvar pts=[].slice.call(d.querySelectorAll('[data-d]')),deep=[].slice.call(d.querySelectorAll('[data-depth]')),tick=false;\nfunction frame(){tick=false;var y=w.scrollY,vh=w.innerHeight;pts.forEach(function(p){p.style.translate='0 '+(-y*parseFloat(p.dataset.d)*3).toFixed(1)+'px'});\ndeep.forEach(function(el){var r=el.getBoundingClientRect();if(r.bottom<-200||r.top>vh+200)return;el.style.transform='translate3d(0,'+((r.top+r.height/2-vh/2)*-parseFloat(el.dataset.depth)).toFixed(1)+'px,0)'})}\nif(!reduce){w.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});frame()}\n/* Occasion chips: filter the gifts and change the big word behind the bouquet. */\nvar word=d.getElementById('word'),shop=d.getElementById('shop-occ'),grid=d.getElementById('grid');\nfunction choose(b){var occ=b.dataset.occ;[].slice.call(d.querySelectorAll('.chip')).forEach(function(c){c.classList.toggle('on',c===b);c.setAttribute('aria-selected',c===b)});\nif(grid)[].slice.call(grid.querySelectorAll('.gift')).forEach(function(g){var on=!occ||(' '+g.dataset.occ+' ').indexOf(' '+occ+' ')>=0;g.classList.toggle('is-hidden',!on);if(on)g.classList.add('in')});\nif(word&&occ){word.classList.add('swap');setTimeout(function(){word.dataset.w=b.dataset.word;if(shop)shop.textContent=b.dataset.word;word.classList.remove('swap')},reduce?0:380)}}\n[].slice.call(d.querySelectorAll('.chip')).forEach(function(b){b.addEventListener('click',function(){choose(b)})});\nvar q=(location.search.match(/[?&]occ=([a-z]+)/)||[])[1];if(q){var c=d.querySelector('.chip[data-occ=\"'+q+'\"]');if(c)choose(c)}\n/* The hero word cycles through the occasions until a chip is chosen. */\nif(word&&!reduce){var chips=[].slice.call(d.querySelectorAll('.chip[data-occ]:not([data-occ=\"\"])')),k=0,auto=setInterval(function(){if(d.querySelector('.chip.on[data-occ]:not([data-occ=\"\"])')){clearInterval(auto);return}k=(k+1)%chips.length;var b=chips[k];word.classList.add('swap');setTimeout(function(){word.dataset.w=b.dataset.word;if(shop)shop.textContent=b.dataset.word;word.classList.remove('swap')},380)},3200)}\n/* The sample card writes itself. */\nvar typed=d.getElementById('typed'),done=false;function type(){if(!typed||done||reduce)return;done=true;var s=typed.dataset.text,i=0;typed.textContent='';typed.classList.add('typing');(function next(){typed.textContent=s.slice(0,++i);if(i<s.length)setTimeout(next,38);else setTimeout(function(){typed.classList.remove('typing')},1200)})()}\n/* Order form: the slots of the chosen day, and a live preview of the card. */\nvar f=d.getElementById('orderf');\nif(f){function day(){var i=(f.querySelector('input[name=date]:checked')||{}).dataset;i=i?i.day:'0';[].slice.call(f.querySelectorAll('.slots')).forEach(function(s){var on=s.dataset.for===i;s.hidden=!on;if(on&&!s.querySelector('input:checked')){var x=s.querySelector('input:not([disabled])');if(x)x.checked=true}else if(!on)[].slice.call(s.querySelectorAll('input')).forEach(function(x){x.checked=false})})}\nf.addEventListener('change',function(e){if(e.target.name==='date')day();prev()});day();\nvar msg=d.getElementById('msg'),mp=d.getElementById('msgprev'),fp=d.getElementById('fromprev'),n=d.getElementById('msgn'),an=d.getElementById('anon'),snd=d.getElementById('sender');\nfunction prev(){if(!mp)return;var v=msg.value.trim();mp.textContent=v||mp.dataset.empty;mp.classList.toggle('empty-msg',!v);n.textContent=msg.value.length;fp.textContent=an.checked?'— '+fp.dataset.anon:(snd.value.trim()?'— '+snd.value.trim():'');var ar=(f.querySelector('input[name=card_lang]:checked')||{}).value==='ar';mp.parentNode.classList.toggle('ar-card',ar);mp.parentNode.dir=ar?'rtl':'ltr'}\n[msg,snd].forEach(function(x){if(x)x.addEventListener('input',prev)});prev()}\n})();\n</script>",
+    "product": "{{template \"top\" .}}\n<section class=\"prod\"><div class=\"wrap prod-in\">\n<figure class=\"prod-pic\" data-reveal><span class=\"prod-blob\" aria-hidden=\"true\"></span>{{if .p.image}}<img src=\"{{.p.image}}?w=1000\" alt=\"{{.p.name}}\" width=\"800\" height=\"1000\">{{end}}<svg class=\"pp1\" aria-hidden=\"true\"><use href=\"#i-petal\"/></svg><svg class=\"pp2\" aria-hidden=\"true\"><use href=\"#i-petal\"/></svg></figure>\n<div class=\"prod-tx\">\n<p class=\"crumbs\"><a href=\"/{{.qs}}#gifts\">{{.t.shop_nav}}</a> · {{.p.kindText}}</p><h1 class=\"h1\">{{.p.name}}</h1><p class=\"lede\">{{.p.note}}</p>{{with .occText}}<p class=\"occ-line\">{{.}}</p>{{end}}\n<div id=\"order\">{{with .error}}<p class=\"note bad\" role=\"alert\">{{.}}</p>{{end}}\n{{if .p.soldOut}}<p class=\"note\">{{.t.sold_out_text}}</p>\n{{else if not .user}}<div class=\"lock-box\"><svg aria-hidden=\"true\"><use href=\"#i-gift\"/></svg><div><p class=\"price-big\">{{.p.price}}{{with .p.grand}} <small>· {{$.t.size_grand}} {{.}}</small>{{end}}</p><p>{{.t.sign_in_order}}</p><a class=\"btn\" href=\"/_rx/auth/login?next=/products/{{.p.id}}{{.qs}}\">{{.t.sign_in}}</a></div></div>\n{{else}}<form class=\"order-f\" method=\"post\" action=\"/products/{{.p.id}}/order\" id=\"orderf\">{{if eq .lang \"ar\"}}<input type=\"hidden\" name=\"lang\" value=\"ar\">{{end}}\n<fieldset><legend><span class=\"n\">1</span>{{.t.f_size}}</legend><div class=\"sizes\"><label class=\"opt\"><input type=\"radio\" name=\"size\" value=\"classic\" checked><span><strong>{{.t.size_classic}}</strong><em>{{.p.price}}</em></span></label>{{if .p.hasGrand}}<label class=\"opt\"><input type=\"radio\" name=\"size\" value=\"grand\"><span><strong>{{.t.size_grand}}</strong><em>{{.p.grand}}</em></span></label>{{end}}</div></fieldset>\n<fieldset><legend><span class=\"n\">2</span>{{.t.f_when}}</legend>{{if .days}}<div class=\"days\">{{range $i, $d := .days}}<label class=\"day\"><input type=\"radio\" name=\"date\" value=\"{{$d.date}}\"{{if $d.first}} checked{{end}} data-day=\"{{$i}}\"><span><strong>{{$d.text}}</strong>{{with $d.sub}}<small>{{.}}</small>{{end}}</span></label>{{end}}</div>\n{{range $i, $d := .days}}<div class=\"slots\" data-for=\"{{$i}}\"{{if not $d.first}} hidden{{end}}>{{range $j, $s := $d.slots}}<label class=\"slot{{if $s.full}} full{{end}}\"><input type=\"radio\" name=\"slot\" value=\"{{$s.id}}\"{{if not $s.ok}} disabled{{end}}{{if and $d.first $s.ok}} data-first{{end}}><span><strong>{{$s.label}}</strong><small>{{$s.time}}{{with $s.feeText}} · {{.}}{{end}}{{if $s.full}} · {{$.t.full}}{{end}}</small></span></label>{{end}}</div>{{end}}{{else}}<p class=\"note\">{{.t.no_slots}}</p>{{end}}</fieldset>\n<fieldset><legend><span class=\"n\">3</span>{{.t.f_to}}</legend><div class=\"two\"><label class=\"fld\"><span>{{.t.f_recipient}}</span><input name=\"recipient\" required maxlength=\"80\"></label><label class=\"fld\"><span>{{.t.f_rphone}}</span><input name=\"recipient_phone\" type=\"tel\" required maxlength=\"30\" placeholder=\"+971\"></label></div>\n<div class=\"two\"><label class=\"fld\"><span>{{.t.f_area}}</span><select name=\"area\">{{range .areas}}<option>{{.}}</option>{{end}}</select></label><label class=\"fld\"><span>{{.t.f_address}}</span><input name=\"address\" required maxlength=\"240\" placeholder=\"{{.t.f_address_ph}}\"></label></div></fieldset>\n<fieldset><legend><span class=\"n\">4</span>{{.t.f_card}}</legend><div class=\"card-edit\"><label class=\"fld\"><span>{{.t.f_message}}</span><textarea name=\"message\" rows=\"3\" maxlength=\"200\" id=\"msg\" placeholder=\"{{.t.f_message_ph}}\"></textarea><small class=\"count\"><span id=\"msgn\">0</span>/200</small></label>\n<div class=\"mini-card\" aria-hidden=\"true\"><p id=\"msgprev\" data-empty=\"{{.t.f_message_ph}}\">{{.t.f_message_ph}}</p><p class=\"mini-from\" id=\"fromprev\" data-anon=\"{{.t.anon_from}}\"></p></div></div>\n<div class=\"row\"><label class=\"seg\"><input type=\"radio\" name=\"card_lang\" value=\"en\"{{if ne .lang \"ar\"}} checked{{end}}><span>{{.t.card_en}}</span></label><label class=\"seg\"><input type=\"radio\" name=\"card_lang\" value=\"ar\"{{if eq .lang \"ar\"}} checked{{end}}><span>{{.t.card_ar}}</span></label>\n<label class=\"check\"><input type=\"checkbox\" name=\"anonymous\" value=\"1\" id=\"anon\"><span><svg aria-hidden=\"true\"><use href=\"#i-mask\"/></svg>{{.t.f_anon}}</span></label></div></fieldset>\n<fieldset><legend><span class=\"n\">5</span>{{.t.f_from}}</legend><div class=\"two\"><label class=\"fld\"><span>{{.t.f_sender}}</span><input name=\"sender\" id=\"sender\" required maxlength=\"80\" value=\"{{.prev.sender}}\" autocomplete=\"name\"></label><label class=\"fld\"><span>{{.t.f_sphone}}</span><input name=\"sender_phone\" type=\"tel\" required maxlength=\"30\" value=\"{{.prev.senderPhone}}\" autocomplete=\"tel\" placeholder=\"+971\"></label></div>\n<label class=\"fld\"><span>{{.t.f_notes}}</span><input name=\"notes\" maxlength=\"300\" placeholder=\"{{.t.f_notes_ph}}\"></label></fieldset>\n<button class=\"btn full\" type=\"submit\"{{if not .days}} disabled{{end}}>{{.t.pay_send}} <svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></button><p class=\"muted small\">{{.t.pay_note}}</p></form>{{end}}</div>\n</div></div></section>\n{{if .others}}<section class=\"more\"><div class=\"wrap\"><h2 class=\"h2\">{{.t.more_title}}</h2><div class=\"grid three\">{{range .others}}<a class=\"gift\" href=\"/products/{{.id}}{{$.qs}}\"><span class=\"gift-pic\">{{if .image}}<img src=\"{{.image}}?w=500\" alt=\"\" width=\"500\" height=\"625\" loading=\"lazy\">{{end}}</span><span class=\"gift-tx\"><span class=\"gift-name\">{{.name}}</span><span class=\"gift-price\">{{.price}}</span></span></a>{{end}}</div></div></section>{{end}}\n{{template \"bottom\" .}}",
+    "staff_denied": "{{template \"top\" .}}\n<section class=\"page-head center-head\"><div class=\"wrap narrow center\"><h1 class=\"h1\">{{.t.staff_only}}</h1>{{if not .user}}<p class=\"lede\">{{.t.staff_sign_in}}</p><div class=\"cta\"><a class=\"btn\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a></div>{{end}}</div></section>\n{{template \"bottom\" .}}",
+    "top": "<!doctype html><html lang=\"{{.lang}}\" dir=\"{{.dir}}\" style=\"--bg:{{.look.bg}};--ink:{{.look.accent}};--soft:{{.look.soft}}\"><head>\n<title>{{if .title}}{{.title}}{{if ne .title .bizName}} · {{.bizName}}{{end}}{{else}}{{.bizName}}{{end}}</title>{{template \"head\" .}}</head>\n<body>{{template \"icons\" .}}\n<a class=\"skip\" href=\"#main\">{{.t.skip}}</a>\n<header class=\"hd\" id=\"hd\"><div class=\"wrap hd-in\">\n<nav class=\"nav\" aria-label=\"{{.t.menu}}\"><a href=\"/{{.qs}}#gifts\">{{.t.shop_nav}}</a><a href=\"/{{.qs}}#story\">{{.t.story_nav}}</a><a href=\"/{{.qs}}#delivery\">{{.t.delivery_nav}}</a></nav>\n<a class=\"brand\" href=\"/{{.qs}}\">{{if .look.logo}}<img src=\"{{.look.logo}}?w=320\" alt=\"\" width=\"36\" height=\"36\">{{end}}<span class=\"brand-name\">{{.bizName}}</span></a>\n<div class=\"hd-end\">{{if .staff}}<a class=\"hd-link\" href=\"/desk{{.qs}}\">{{.t.desk_title}}</a>{{end}}{{if .user}}<a class=\"hd-link\" href=\"/dates{{.qs}}\">{{.t.dates_nav}}</a><a class=\"hd-link\" href=\"/orders{{.qs}}\">{{.t.orders_nav}}</a>{{else}}<a class=\"hd-link\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}\n<a class=\"lang\" href=\"{{if eq .lang \"ar\"}}{{.langEn}}{{else}}{{.langAr}}{{end}}\" lang=\"{{if eq .lang \"ar\"}}en{{else}}ar{{end}}\">{{if eq .lang \"ar\"}}EN{{else}}ع{{end}}</a></div>\n</div></header>\n<main id=\"main\">"
+  },
+  "scripts": {
+    "admin_change": "// After the owner edits the admin panel: an order set to cancelled refunds its card payment.\nfunction handle(req) {\n  const row = req.body.row, before = req.body.before || {};\n  if (req.body.table === 'orders' && row && row.status === 'cancelled' && before.status && before.status !== 'cancelled' && before.status !== 'expired') {\n    refundOrder(orderById(row.id)); return {text: 'refunded'};\n  }\n  return {text: 'ok'};\n}",
+    "daily": "// Job every morning: emails each saved date remind_days before it (once a year), with a link to that occasion's gifts.\nfunction handle(req) {\n  const b = biz(), now = dubaiNow(), lead = Math.max(1, Math.min(30, b.remind_days || 5)), target = addDays(now.date, lead);\n  const year = Number(target.slice(0, 4)), month = Number(target.slice(5, 7)), day = Number(target.slice(8, 10));\n  let n = 0;\n  for (const r of db.query('SELECT * FROM reminders WHERE month = ? AND day = ? AND sent_year < ?', month, day, year)) {\n    db.exec('UPDATE reminders SET sent_year = ? WHERE id = ?', year, r.id);\n    if (!r.email) continue;\n    const lang = r.lang === 'ar' ? 'ar' : 'en', t = texts(lang);\n    const vals = {name: r.name, occasion: t['occ_' + r.occasion] || '', date: dateText(target, t), days: lead, business: pick(b, 'name', lang) || b.name,\n      link: req.origin + '/?occ=' + r.occasion + (lang === 'ar' ? '&lang=ar' : '') + '#gifts'};\n    try { email.send({to: r.email, subject: fill(t.mail_remind_subject, vals), text: fill(t.mail_remind_body, vals)}); n++; } catch (e) { console.warn('email failed: ' + e); }\n  }\n  return {text: n + ' reminders'};\n}",
+    "date_add": "// POST /dates (signed in): saves a yearly date (a name, the occasion, the day and month).\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', f = req.form || {};\n  const name = String(f.name || '').trim().slice(0, 60), m = Math.floor(Number(f.month)), d = Math.floor(Number(f.day));\n  if (!name || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return {redirect: '/dates?error=error_date_details' + qa};\n  if (db.query('SELECT COUNT(*) AS n FROM reminders WHERE user_id = ?', req.user.id)[0].n >= 30) return {redirect: '/dates?error=error_date_many' + qa};\n  db.exec('INSERT INTO reminders (user_id, email, name, occasion, month, day, lang, sent_year) VALUES (?, ?, ?, ?, ?, ?, ?, 0)', req.user.id, req.user.email || '', name,\n    OCCASIONS.indexOf(f.occasion) >= 0 ? f.occasion : 'birthday', m, d, lang);\n  return {redirect: '/dates?saved=added' + qa};\n}",
+    "date_delete": "// POST /dates/:id/delete (signed in): removes one of the customer's dates.\nfunction handle(req) {\n  const lang = langOf(req);\n  db.exec('DELETE FROM reminders WHERE id = ? AND user_id = ?', Number(req.params.id), req.user.id);\n  return {redirect: '/dates' + (lang === 'ar' ? '?lang=ar' : '')};\n}",
+    "dates": "// GET /dates (signed in): the dates the customer wants to be reminded of every year, and the form to add one.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const mon = (t.months || '').split(',');\n  const list = db.query('SELECT * FROM reminders WHERE user_id = ? ORDER BY month, day', req.user.id).map(r => ({id: r.id, name: r.name, occ: t['occ_' + r.occasion] || '', day: r.day, month: mon[r.month - 1] || r.month}));\n  return {template: 'dates', data: page(req, {title: t.dates_title, seo: {noindex: true}, list: list, occs: OCCASIONS.map(o => ({key: o, text: t['occ_' + o]})),\n    months: mon.map((m, i) => ({n: i + 1, text: m})), daysList: Array.from({length: 31}, (_, i) => i + 1), lead: b.remind_days || 5, saved: req.query.saved || '',\n    leadText: fill(t.dates_text, {n: b.remind_days || 5}), error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "desk": "// GET /desk?date= (staff): the day's gifts grouped by slot, with the card message to write, and buttons to move them on.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  if (!isStaff(req.user)) return {template: 'staff_denied', data: page(req, {title: t.desk_title, seo: {noindex: true}}), status: req.user ? 403 : 200};\n  const date = isDate(req.query.date) ? req.query.date : dubaiNow().date;\n  const groups = db.query('SELECT * FROM slots ORDER BY start_time, id').map(s => {\n    const list = db.query(\"SELECT * FROM orders WHERE delivery_date = ? AND slot_id = ? AND status IN ('confirmed', 'preparing', 'out', 'delivered') ORDER BY id\", date, s.id).map(o => {\n      const v = orderView(o, lang, t, b);\n      v.next = {confirmed: 'preparing', preparing: 'out', out: 'delivered'}[o.status] || '';\n      v.nextText = v.next ? t['go_' + v.next] : '';\n      return v;\n    });\n    return {label: (pick(s, 'label', lang) || '') + ' · ' + s.start_time + '–' + s.end_time, list: list};\n  }).filter(g => g.list.length);\n  const n = groups.reduce((s, g) => s + g.list.length, 0);\n  return {template: 'desk', data: page(req, {title: t.desk_title, seo: {noindex: true}, date: date, dateText: dateText(date, t), prev: addDays(date, -1), next: addDays(date, 1), groups: groups,\n    countText: fill(t.desk_count, {n: n})})};\n}",
+    "desk_status": "// POST /desk/:id/status (staff): moves a gift on: confirmed → preparing → out for delivery → delivered (the sender gets an email when it is delivered).\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', f = req.form || {};\n  if (!isStaff(req.user)) return {status: 403, text: 'Staff only'};\n  const o = orderById(req.params.id);\n  if (!o) return notFound(req);\n  const next = {confirmed: 'preparing', preparing: 'out', out: 'delivered'}[o.status];\n  if (next && f.status === next) {\n    db.exec('UPDATE orders SET status = ? WHERE id = ?', next, o.id);\n    if (next === 'delivered') mailOrder(orderById(o.id), 'delivered', req.origin);\n    if (next === 'out') mailOrder(orderById(o.id), 'out', req.origin);\n  }\n  return {redirect: '/desk?date=' + o.delivery_date + qa + '#o-' + o.id};\n}",
+    "home": "// GET / : the home page: the hero with the occasion word behind the bouquet and drifting petals, occasion chips that filter\n// the collection, same-day delivery, the card message, the studio and date reminders.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz(), list = products(lang, t);\n  const occ = OCCASIONS.filter(o => list.some(p => (' ' + p.occ + ' ').indexOf(' ' + o + ' ') >= 0)).map(o => ({key: o, text: t['occ_' + o], word: t['word_' + o]}));\n  const days = deliveryDays(b, t, lang), next = days[0] ? days[0].slots.filter(s => s.ok)[0] : null;\n  return {template: 'home', data: page(req, {title: '', products: list, occ: occ, head1: pick(b, 'headline', lang) || '', intro: pick(b, 'intro', lang) || '', story: pick(b, 'story', lang) || '',\n    firstWord: occ.length ? occ[0].word : t.word_birthday, nextText: next ? fill(t.next_slot, {day: days[0].text, time: next.time}) : '',\n    cutoff: fill(t.same_day_line, {time: b.same_day_until || '14:00'}), areas: pick(b, 'areas', lang) || '', fromPrice: list.length ? amount(Math.min.apply(null, db.query('SELECT price FROM products WHERE active = 1').map(r => r.price)), t) : ''})};\n}",
+    "hourly": "// Job every 15 minutes: a card order not paid within an hour lapses and frees its delivery slot.\nfunction handle(req) {\n  const r = db.exec(\"UPDATE orders SET status = 'expired' WHERE status = 'pending' AND created_at < datetime('now', '-1 hour')\");\n  return {text: (r.rowsAffected || 0) + ' expired'};\n}",
+    "mcp_catalog": "// Tool: the gifts with their occasions, sizes and prices (AED).\nfunction handle(req) {\n  const lang = req.body && req.body.lang === 'ar' ? 'ar' : 'en', t = texts(lang);\n  return {json: {products: db.query('SELECT * FROM products WHERE active = 1 ORDER BY coalesce(position, 99), id').map(p => ({id: p.id, name: pick(p, 'name', lang), kind: t['kind_' + p.kind] || p.kind,\n    occasions: occList(p).map(o => t['occ_' + o]), price_aed: p.price, grand_price_aed: p.grand_price || null, available: !!p.available, about: pick(p, 'description', lang), page: '/products/' + p.id}))}};\n}",
+    "mcp_info": "// Tool: where the shop delivers, same-day cut-off, the card message, anonymous gifts, cancelling and date reminders.\nfunction handle(req) {\n  const lang = req.body && req.body.lang === 'ar' ? 'ar' : 'en', b = biz();\n  return {json: {name: pick(b, 'name', lang), address: pick(b, 'address', lang), whatsapp: b.whatsapp || '', areas: pick(b, 'areas', lang),\n    same_day: 'Order by ' + (b.same_day_until || '14:00') + ' for delivery today; each delivery slot takes a limited number of gifts.',\n    card: 'Every gift has a free handwritten card (up to 200 characters) in English or Arabic; you can send it anonymously.',\n    payment: 'By card when ordering.', cancelling: 'Cancel online until the day before delivery for a full refund.',\n    reminders: 'Save birthdays and anniversaries at /dates and get an email ' + (b.remind_days || 5) + ' days before each one, every year.'}};\n}",
+    "mcp_slots": "// Tool: the delivery days and time slots that can still be booked, with their extra fee.\nfunction handle(req) {\n  const lang = req.body && req.body.lang === 'ar' ? 'ar' : 'en', t = texts(lang), b = biz();\n  return {json: {delivery_fee_aed: b.delivery_fee || 0, days: deliveryDays(b, t, lang).map(d => ({date: d.date, slots: d.slots.filter(s => s.ok).map(s => ({id: s.id, label: s.label, time: s.time, extra_fee_aed: s.fee}))}))}};\n}",
+    "on_payment": "// Runs for each card payment event (reference ord-<id>): a paid order is confirmed; a failed or expired one gives its slot back.\nfunction handle(req) {\n  const ref = String(req.body.reference || ''), event = req.body.event, amt = round2(req.body.amount || 0);\n  const m = /^ord-(\\d+)$/.exec(ref);\n  if (!m) return {text: 'ignored'};\n  const o = orderById(m[1]);\n  if (!o) return {text: 'ignored'};\n  if (event === 'paid') {\n    if (db.query('SELECT COUNT(*) AS n FROM order_payments WHERE reference = ?', ref)[0].n) return {text: 'already recorded'};\n    db.exec('INSERT INTO order_payments (order_id, reference, amount, refunded) VALUES (?, ?, ?, 0)', o.id, ref, amt);\n    db.exec('UPDATE orders SET paid = paid + ? WHERE id = ?', amt, o.id);\n    if (o.status === 'pending') { db.exec(\"UPDATE orders SET status = 'confirmed' WHERE id = ?\", o.id); confirmed(req, orderById(o.id)); }\n    else if (o.status === 'cancelled' || o.status === 'expired') refundOrder(orderById(o.id));\n  } else if ((event === 'failed' || event === 'expired') && o.status === 'pending') {\n    db.exec(\"UPDATE orders SET status = 'expired' WHERE id = ?\", o.id);\n  }\n  return {text: 'ok'};\n}",
+    "order": "// POST /products/:id/order (signed in): checks the slot is still free and the details, writes the order and opens the card payment\n// (reference ord-<id>); the slot is held while the customer pays.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', t = texts(lang), b = biz(), f = req.form || {};\n  const p = db.query('SELECT * FROM products WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!p) return notFound(req);\n  const back = e => ({redirect: '/products/' + p.id + '?error=' + e + qa + '#order'});\n  if (!p.available) return back('error_sold_out');\n  const size = f.size === 'grand' && p.grand_price > 0 ? 'grand' : 'classic';\n  const date = String(f.date || ''), slot = slotOk(b, t, date, f.slot);\n  if (!isDate(date) || !slot) return back('error_slot');\n  const recipient = String(f.recipient || '').trim().slice(0, 80), rphone = String(f.recipient_phone || '').trim().slice(0, 30), address = String(f.address || '').trim().slice(0, 240);\n  const sender = String(f.sender || '').trim().slice(0, 80), sphone = String(f.sender_phone || '').trim().slice(0, 30);\n  if (!recipient || !rphone || !address || !sender || !sphone) return back('error_details');\n  const msg = String(f.message || '').trim().slice(0, 200);\n  const itemPrice = size === 'grand' ? p.grand_price : p.price, fee = slot.fee || 0, area = String(f.area || '').slice(0, 60);\n  const total = round2(itemPrice + fee + (b.delivery_fee || 0));\n  const id = db.exec(`INSERT INTO orders (user_id, product_id, item_name, item_name_ar, item_image, size, price, delivery_fee, slot_fee, total, paid, status, delivery_date, slot_id,\n    recipient, recipient_phone, area, address, card_message, card_lang, anonymous, sender_name, sender_phone, email, lang, notes)\n    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, req.user.id, p.id, p.name, p.name_ar || '', p.image || '', size, itemPrice, b.delivery_fee || 0, fee, total,\n    date, slot.id, recipient, rphone, area, address, msg, f.card_lang === 'ar' ? 'ar' : 'en', f.anonymous ? 1 : 0, sender, sphone, req.user.email || '', lang, String(f.notes || '').trim().slice(0, 300)).lastInsertId;\n  db.exec('UPDATE orders SET code = ? WHERE id = ?', codeOf({id: id}, b), id);\n  try {\n    const pay = payments.checkout({items: [{name: p.name + (size === 'grand' ? ' (grand)' : '') + ' for ' + recipient, price: total, quantity: 1}], reference: 'ord-' + id, customer_email: req.user.email || '',\n      success_path: '/orders/' + id + '?saved=placed' + qa, cancel_path: '/products/' + p.id + (lang === 'ar' ? '?lang=ar' : '')});\n    return {redirect: pay.url};\n  } catch (e) {\n    console.error('checkout failed for order ' + id + ': ' + e);\n    db.exec(\"UPDATE orders SET status = 'cancelled' WHERE id = ?\", id);\n    return back('error_payment');\n  }\n}",
+    "order_cancel": "// POST /orders/:id/cancel (signed in): cancels a confirmed gift until the day before delivery; the card payment comes back.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', o = orderById(req.params.id);\n  if (!o || o.user_id !== req.user.id) return notFound(req);\n  if (o.status !== 'confirmed' || o.delivery_date <= dubaiNow().date) return {redirect: '/orders/' + o.id + '?error=error_cancel' + qa};\n  db.exec(\"UPDATE orders SET status = 'cancelled' WHERE id = ?\", o.id);\n  refundOrder(o);\n  tellOwner('Order cancelled: ' + o.code, o.item_name + ' for ' + o.recipient + ', ' + o.delivery_date);\n  return {redirect: '/orders/' + o.id + '?saved=cancelled' + qa};\n}",
+    "order_page": "// GET /orders/:id (signed in): one gift: the steps, the delivery, the card as the recipient will read it, and cancel.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz(), o = orderById(req.params.id);\n  if (!o || (o.user_id !== req.user.id && !isStaff(req.user))) return notFound(req);\n  return {template: 'order', data: page(req, {title: o.code || '', seo: {noindex: true}, o: orderView(o, lang, t, b), mine: o.user_id === req.user.id,\n    price: amount(o.price, t), fees: amount((o.delivery_fee || 0) + (o.slot_fee || 0), t), saved: req.query.saved || '', error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "orders": "// GET /orders (signed in): the customer's gifts with their status.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const list = db.query(\"SELECT * FROM orders WHERE user_id = ? AND status NOT IN ('expired') ORDER BY id DESC LIMIT 50\", req.user.id).map(o => orderView(o, lang, t, b));\n  return {template: 'orders', data: page(req, {title: t.orders_title, seo: {noindex: true}, list: list,\n    dates: db.query('SELECT COUNT(*) AS n FROM reminders WHERE user_id = ?', req.user.id)[0].n})};\n}",
+    "product_page": "// GET /products/:id : one gift with its sizes, and the order form: delivery day and slot, the recipient, the card message\n// (in English or Arabic, optionally anonymous) and the sender.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const p = db.query('SELECT * FROM products WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!p) return notFound(req);\n  const v = productView(p, lang, t), days = deliveryDays(b, t, lang);\n  const others = products(lang, t).filter(o => o.id !== v.id).slice(0, 3);\n  const last = req.user ? db.query('SELECT sender_name, sender_phone FROM orders WHERE user_id = ? ORDER BY id DESC LIMIT 1', req.user.id)[0] : null;\n  return {template: 'product', data: page(req, {title: v.name, p: v, days: days, others: others, occText: occList(p).map(o => t['occ_' + o]).join(' · '),\n    prev: {sender: last ? last.sender_name : (req.user ? req.user.name || '' : ''), senderPhone: last ? last.sender_phone : ''}, areas: (pick(b, 'areas', lang) || '').split(',').map(x => x.trim()).filter(x => x),\n    maxCard: 200, error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}"
+  },
+  "lib": {
+    "common": "function langOf(req) { return (req.query.lang || (req.form && req.form.lang)) === 'ar' ? 'ar' : 'en'; }\nfunction texts(lang) {\n  const t = {};\n  for (const r of db.query('SELECT key, en, ar FROM texts')) t[r.key] = (lang === 'ar' ? r.ar : r.en) || r.en;\n  return t;\n}\nfunction biz() { return db.query('SELECT * FROM business ORDER BY id LIMIT 1')[0] || {}; }\nfunction money(n) { return (Math.round((n || 0) * 100) / 100).toFixed(2); }\nfunction round2(n) { return Math.round((n || 0) * 100) / 100; }\n// An amount with its currency in the page's language, from texts.money: \"AED 42.00\" or \"42.00 د.إ\".\nfunction price(n, t) { return (t.money || 'AED {n}').replace('{n}', money(n)); }\n// Whole amounts without decimals for sentences (\"AED 50\"), kept on one line.\nfunction amount(n, t) { const v = round2(n); return (t.money || 'AED {n}').replace('{n}', v % 1 === 0 ? String(v) : v.toFixed(2)).replace(/ /g, '\\u00a0'); }\nfunction pick(row, field, lang) { return lang === 'ar' && row[field + '_ar'] ? row[field + '_ar'] : row[field]; }\nfunction fill(s, vals) { s = String(s || ''); for (const k in vals) s = s.split('{' + k + '}').join(vals[k]); return s; }\nfunction langLink(req, lang) {\n  const q = [];\n  for (const k in req.query) if (k !== 'lang') q.push(encodeURIComponent(k) + '=' + encodeURIComponent(req.query[k]));\n  if (lang === 'ar') q.push('lang=ar');\n  return req.path + (q.length ? '?' + q.join('&') : '');\n}\n// UAE time (UTC+4, no daylight saving).\nfunction dubaiNow() {\n  const d = new Date(Date.now() + 4 * 3600 * 1000), iso = d.toISOString();\n  return {date: iso.slice(0, 10), minutes: d.getUTCHours() * 60 + d.getUTCMinutes(), weekday: d.getUTCDay()};\n}\nfunction addDays(date, n) { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }\nfunction weekday(date) { return new Date(date + 'T00:00:00Z').getUTCDay(); }\nfunction hhmm(min) { return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }\n// A date in words in the page's language: \"Sat 27 Dec\".\nfunction dateText(date, t) {\n  if (!date) return '';\n  const d = new Date(date + 'T00:00:00Z');\n  return (t.weekdays || 'Sun,Mon,Tue,Wed,Thu,Fri,Sat').split(',')[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + (t.months || 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec').split(',')[d.getUTCMonth()];\n}\nfunction hexOf(v) {\n  let s = String(v || '').trim().toLowerCase();\n  if (/^#?[0-9a-f]{3}$/.test(s)) s = s.replace('#', '').split('').map(c => c + c).join('');\n  s = s.replace('#', '');\n  return /^[0-9a-f]{6}$/.test(s) ? '#' + s : '';\n}\nfunction lumOf(hex) {\n  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));\n  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];\n}\n// Theme: brand_color is the page background (near white), accent_color the deep violet of buttons and headings (white text on it),\n// soft_color the lilac of petals and shapes. Colours that would hurt contrast fall back to the defaults.\nfunction looks(b) {\n  let bg = hexOf(b.brand_color);\n  if (!bg || lumOf(bg) < 0.8) bg = '#fbf9fc';\n  let accent = hexOf(b.accent_color);\n  if (!accent || lumOf(accent) > 0.12) accent = '#4a2a6b';\n  let soft = hexOf(b.soft_color);\n  if (!soft || lumOf(soft) < 0.35) soft = '#cdb6e6';\n  return {bg: bg, accent: accent, soft: soft, logo: b.logo || ''};\n}\nfunction page(req, extra) {\n  const lang = langOf(req), b = biz(), t = texts(lang), qs = lang === 'ar' ? '?lang=ar' : '';\n  const base = {lang: lang, dir: lang === 'ar' ? 'rtl' : 'ltr', t: t, user: req.user, b: b, look: looks(b), staff: isStaff(req.user),\n    bizName: pick(b, 'name', lang) || '', tagline: pick(b, 'tagline', lang) || '', address: pick(b, 'address', lang) || '',\n    hoursText: fill(t.hours_line, {open: b.open_time || '08:00', close: b.close_time || '20:00'}),\n    path: req.path, qs: qs, amp: lang === 'ar' ? '&lang=ar' : '', here: req.path + qs, langEn: langLink(req, 'en'), langAr: langLink(req, 'ar'),\n    wa: (b.whatsapp || '').replace(/[^0-9]/g, '')};\n  for (const k in extra) base[k] = extra[k];\n  base.seo = seoOf(req, base, b, base.seo);\n  return base;\n}\nfunction seoOf(req, d, b, opt) {\n  if (opt && opt.noindex) return {noindex: true};\n  const abs = u => !u ? '' : /^https?:\\/\\//.test(u) ? u : req.origin + u;\n  const out = {description: String(pick(b, 'intro', d.lang) || d.tagline || '').slice(0, 160), image: abs(b.hero_image || b.logo), icon: abs(b.logo)};\n  if (req.path === '/') out.jsonld = {'@context': 'https://schema.org', '@type': 'Florist', name: d.bizName, url: req.origin + '/',\n    telephone: b.whatsapp || undefined, address: d.address || undefined, image: out.image || undefined, priceRange: 'AED'};\n  return out;\n}\n// Staff are the visitor accounts whose email the owner listed in the staff table (\"*\" lets every signed-in visitor in, for trying it out).\nfunction isStaff(user) {\n  if (!user) return false;\n  const e = String(user.email || '').trim().toLowerCase();\n  return db.query(\"SELECT COUNT(*) AS n FROM staff WHERE active = 1 AND (lower(trim(email)) = ? OR trim(email) = '*')\", e || '-')[0].n > 0;\n}\nfunction notFound(req) { const t = texts(langOf(req)); return {template: 'not_found', data: page(req, {title: t.not_found_title, seo: {noindex: true}}), status: 404}; }",
+    "florist": "// Florist logic shared by the pages: occasions, sizes, delivery days and slots with a daily capacity, gift orders with a card\n// message (optionally anonymous), card payments, refunds, the studio's steps, and yearly date reminders.\nfunction isDate(s) { return /^\\d{4}-\\d{2}-\\d{2}$/.test(String(s || '')); }\nfunction toMin(s) { const m = /^(\\d{1,2}):(\\d{2})$/.exec(String(s || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }\nconst OCCASIONS = ['birthday', 'love', 'thanks', 'sorry', 'newborn', 'sympathy'];\nfunction codeOf(row, b) { return (b.code_prefix || 'FL') + '-' + (1000 + row.id); }\nfunction orderById(id) { return db.query('SELECT * FROM orders WHERE id = ?', Number(id))[0]; }\nfunction occList(p) { return String(p.occasions || '').split(',').map(x => x.trim()).filter(x => OCCASIONS.indexOf(x) >= 0); }\nfunction productView(p, lang, t) {\n  return {id: p.id, name: pick(p, 'name', lang), note: pick(p, 'description', lang) || '', image: p.image || '', kind: p.kind, kindText: t['kind_' + p.kind] || '',\n    occ: occList(p).join(' '), price: amount(p.price, t), grand: p.grand_price > 0 ? amount(p.grand_price, t) : '', hasGrand: p.grand_price > 0,\n    tag: pick(p, 'tag', lang) || '', soldOut: !p.available};\n}\nfunction products(lang, t) { return db.query('SELECT * FROM products WHERE active = 1 ORDER BY coalesce(position, 99), id').map(p => productView(p, lang, t)); }\n// Orders that hold a slot: paid ones, and card orders still being paid (for an hour).\nfunction slotTaken(date, slotId) {\n  return db.query(\"SELECT COUNT(*) AS n FROM orders WHERE delivery_date = ? AND slot_id = ? AND status IN ('pending', 'confirmed', 'preparing', 'out', 'delivered')\", date, Number(slotId))[0].n;\n}\n// The next days that have at least one slot a customer can still pick, with each slot's state.\nfunction deliveryDays(b, t, lang) {\n  const now = dubaiNow(), prep = b.prep_minutes || 120, ahead = Math.max(1, Math.min(30, b.days_ahead || 10));\n  const slots = db.query('SELECT * FROM slots WHERE active = 1 ORDER BY start_time, id');\n  const out = [];\n  for (let i = 0; i < ahead; i++) {\n    const date = addDays(now.date, i);\n    const list = slots.map(s => {\n      const start = toMin(s.start_time) || 0, left = Math.max(0, (s.capacity || 0) - slotTaken(date, s.id));\n      const late = i === 0 && start - prep < now.minutes;\n      return {id: s.id, label: pick(s, 'label', lang) || (s.start_time + '–' + s.end_time), time: s.start_time + '–' + s.end_time, fee: s.fee || 0,\n        feeText: s.fee > 0 ? '+' + amount(s.fee, t) : '', ok: !late && left > 0, full: !late && left === 0};\n    }).filter(s => s.ok || s.full);\n    if (list.some(s => s.ok)) out.push({date: date, text: i === 0 ? t.today : i === 1 ? t.tomorrow : dateText(date, t), sub: i < 2 ? dateText(date, t) : '', slots: list, first: out.length === 0});\n  }\n  return out;\n}\nfunction slotOk(b, t, date, slotId) {\n  const d = deliveryDays(b, t, 'en').filter(x => x.date === date)[0];\n  return d ? d.slots.filter(s => s.id === Number(slotId) && s.ok)[0] || null : null;\n}\nfunction refundOrder(o) {\n  let back = 0;\n  for (const p of db.query('SELECT * FROM order_payments WHERE order_id = ? AND refunded = 0', o.id)) {\n    try { payments.refund({reference: p.reference, reason: 'Order cancelled'}); db.exec('UPDATE order_payments SET refunded = 1 WHERE id = ?', p.id); back += p.amount; } catch (e) { console.warn('refund failed for ' + p.reference + ': ' + e); }\n  }\n  if (back) db.exec('UPDATE orders SET paid = max(0, paid - ?) WHERE id = ?', back, o.id);\n  return back;\n}\nconst STEPS = ['confirmed', 'preparing', 'out', 'delivered'];\nfunction orderView(o, lang, t, b) {\n  const at = STEPS.indexOf(o.status), slot = o.slot_id ? db.query('SELECT * FROM slots WHERE id = ?', o.slot_id)[0] : null;\n  return {id: o.id, code: o.code || codeOf(o, b), status: o.status, statusText: t['st_' + o.status] || o.status, item: pick(o, 'item_name', lang), size: o.size === 'grand' ? t.size_grand : t.size_classic,\n    image: o.item_image || '', date: dateText(o.delivery_date, t), slot: slot ? (pick(slot, 'label', lang) || '') + ' · ' + slot.start_time + '–' + slot.end_time : '',\n    total: amount(o.total, t), recipient: o.recipient, phone: o.recipient_phone, area: o.area, address: o.address, message: o.card_message || '', cardAr: o.card_lang === 'ar',\n    from: o.anonymous ? t.anon_from : (o.sender_name || ''), anonymous: !!o.anonymous, sender: o.sender_name, senderPhone: o.sender_phone, notes: o.notes || '',\n    canCancel: (o.status === 'confirmed') && o.delivery_date > dubaiNow().date, live: at >= 0,\n    steps: STEPS.map((s, i) => ({text: t['st_' + s], done: at >= 0 && i <= at, now: i === at}))};\n}\nfunction tellOwner(subject, text) { try { notify.owner({subject: subject, text: text}); } catch (e) { console.warn('notify failed: ' + e); } }\nfunction mailOrder(o, kind, origin) {\n  if (!o.email) return;\n  const lang = o.lang === 'ar' ? 'ar' : 'en', t = texts(lang), b = biz();\n  const vals = {name: o.sender_name || '', recipient: o.recipient, code: o.code || codeOf(o, b), item: pick(o, 'item_name', lang), total: amount(o.total, t), date: dateText(o.delivery_date, t),\n    business: pick(b, 'name', lang) || b.name, link: origin + '/orders/' + o.id + (lang === 'ar' ? '?lang=ar' : '')};\n  try { email.send({to: o.email, subject: fill(t['mail_' + kind + '_subject'], vals), text: fill(t['mail_' + kind + '_body'], vals)}); } catch (e) { console.warn('email failed: ' + e); }\n}\nfunction confirmed(req, o) {\n  mailOrder(o, 'confirmed', req.origin);\n  tellOwner('New order ' + o.code + ': ' + o.item_name + ' for ' + o.recipient, o.delivery_date + ', ' + o.area + '\\n' + req.origin + '/desk?date=' + o.delivery_date);\n}"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "script": "home"
+    },
+    {
+      "method": "GET",
+      "path": "/products/:id",
+      "script": "product_page"
+    },
+    {
+      "method": "POST",
+      "path": "/products/:id/order",
+      "script": "order",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/orders",
+      "script": "orders",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/:id",
+      "script": "order_page",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/orders/:id/cancel",
+      "script": "order_cancel",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/dates",
+      "script": "dates",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/dates",
+      "script": "date_add",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/dates/:id/delete",
+      "script": "date_delete",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/desk",
+      "script": "desk"
+    },
+    {
+      "method": "POST",
+      "path": "/desk/:id/status",
+      "script": "desk_status",
+      "auth": "user"
+    }
+  ],
+  "on_payment": "on_payment",
+  "on_admin_change": "admin_change",
+  "jobs": [
+    {
+      "name": "hourly",
+      "script": "hourly",
+      "every": "15m"
+    },
+    {
+      "name": "daily",
+      "script": "daily",
+      "daily_at": "09:00",
+      "timezone": "Asia/Dubai"
+    }
+  ],
+  "tools": [
+    {
+      "name": "florist_gifts",
+      "description": "Bouquets, flower boxes, plants and cakes with their occasions, sizes and prices (AED).",
+      "script": "mcp_catalog",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    },
+    {
+      "name": "florist_delivery_slots",
+      "description": "Delivery days and time slots that can still be booked, with any extra fee.",
+      "script": "mcp_slots",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    },
+    {
+      "name": "florist_info",
+      "description": "Delivery areas, same-day cut-off, the card message, anonymous gifts, cancelling and date reminders.",
+      "script": "mcp_info",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "table": "business",
+    "name": "name",
+    "name_ar": "name_ar",
+    "color": "accent_color"
+  },
+  "seo": {
+    "languages": [
+      "en",
+      "ar"
+    ]
+  }
+}
