@@ -157,6 +157,18 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | lumen-skin.webp | https://www.pexels.com/photo/3865548/ (image https://images.pexels.com/photos/3865548/pexels-photo-3865548.jpeg) | Pexels License | 900 px wide |
 | lumen-laser.webp | https://www.pexels.com/photo/16032298/ (image https://images.pexels.com/photos/16032298/pexels-photo-16032298.jpeg) | Pexels License | 900 px wide |
 | lumen-room.webp | https://www.pexels.com/photo/7789602/ (image https://images.pexels.com/photos/7789602/pexels-photo-7789602.jpeg) | Pexels License | 900 px wide |
+| ws-olive-oil.webp | https://www.pexels.com/photo/7656594/ (image https://images.pexels.com/photos/7656594/pexels-photo-7656594.jpeg) | Pexels License | 900 px wide |
+| ws-dates.webp | https://www.pexels.com/photo/20632754/ (image https://images.pexels.com/photos/20632754/pexels-photo-20632754.jpeg) | Pexels License | 900 px wide |
+| ws-pepper.webp | https://www.pexels.com/photo/1287565/ (image https://images.pexels.com/photos/1287565/pexels-photo-1287565.jpeg) | Pexels License | 900 px wide |
+| ws-herbs.webp | https://www.pexels.com/photo/11882648/ (image https://images.pexels.com/photos/11882648/pexels-photo-11882648.jpeg) | Pexels License | 900 px wide |
+| ws-honey.webp | https://www.pexels.com/photo/5634205/ (image https://images.pexels.com/photos/5634205/pexels-photo-5634205.jpeg) | Pexels License | 900 px wide |
+| ws-rice.webp | https://www.pexels.com/photo/31555432/ (image https://images.pexels.com/photos/31555432/pexels-photo-31555432.jpeg) | Pexels License | 900 px wide |
+| ws-grains.webp | https://www.pexels.com/photo/8108069/ (image https://images.pexels.com/photos/8108069/pexels-photo-8108069.jpeg) | Pexels License | 900 px wide |
+| ws-coffee.webp | https://www.pexels.com/photo/29527499/ (image https://images.pexels.com/photos/29527499/pexels-photo-29527499.jpeg) | Pexels License | 900 px wide |
+| ws-warehouse.webp | https://www.pexels.com/photo/4483610/ (image https://images.pexels.com/photos/4483610/pexels-photo-4483610.jpeg) | Pexels License | 900 px wide |
+| ws-cut-oil.png | https://www.pexels.com/photo/7656594/ (image https://images.pexels.com/photos/7656594/pexels-photo-7656594.jpeg) | Pexels License | cut out (background removed), PNG |
+| ws-cut-honey.png | https://www.pexels.com/photo/35282122/ (image https://images.pexels.com/photos/35282122/pexels-photo-35282122.jpeg) | Pexels License | cut out (background removed), PNG |
+| ws-cut-dates.png | https://www.pexels.com/photo/20632754/ (image https://images.pexels.com/photos/20632754/pexels-photo-20632754.jpeg) | Pexels License | cut out (background removed), PNG |
 | fl-lilac.webp | https://www.pexels.com/photo/34990290/ (image https://images.pexels.com/photos/34990290/pexels-photo-34990290.jpeg) | Pexels License | cut out and placed on a lilac background; card text and ribbon print removed, 800 px wide |
 | fl-cut-bouquet.png | https://www.pexels.com/photo/34990290/ (image https://images.pexels.com/photos/34990290/pexels-photo-34990290.jpeg) | Pexels License | cut out (background removed), card text and ribbon print removed, PNG |
 | fl-peony.webp | https://www.pexels.com/photo/3392982/ (image https://images.pexels.com/photos/3392982/pexels-photo-3392982.jpeg) | Pexels License | 800 px wide |
