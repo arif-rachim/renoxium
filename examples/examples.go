@@ -36,6 +36,8 @@ var (
 	cateringUAE []byte
 	//go:embed mealprep-uae.json
 	mealprepUAE []byte
+	//go:embed garage-uae.json
+	garageUAE []byte
 	//go:embed laundry-uae.json
 	laundryUAE []byte
 	//go:embed salon-uae.json
@@ -88,6 +90,9 @@ var gallery = map[string]GalleryInfo{
 	"restaurant-uae": {Order: 9, Title: "Restaurant and café ordering",
 		Summary: "Guests scan the QR code on their table or order pickup and delivery from your own site, with add-ons, live order status, a kitchen screen and loyalty stamps, and no commission to delivery apps.",
 		For:     []string{"Restaurants and cafés", "Cloud kitchens", "Bakeries and juice bars"}},
+	"garage-uae": {Order: 15, Title: "Car wash, detailing and garage bookings",
+		Summary: "Drivers book a wash, detailing or a service by car size and time, follow their car on a live job card with before and after photos, approve extra work before it is done, and pay by card or at the garage; a monthly wash club brings them back.",
+		For:     []string{"Car wash and detailing studios", "Independent garages and service centres", "Tyre, AC and quick-service shops"}},
 	"mealprep-uae": {Order: 14, Title: "Meal plan subscriptions",
 		Summary: "Customers start a weekly meal plan by card, pick their bowls for each day or leave it to the chef, skip a day before the cutoff and get that day back, and the kitchen sees what to cook and where to deliver.",
 		For:     []string{"Meal prep and healthy food kitchens", "Diet and fitness meal services", "Cloud kitchens with weekly plans"}},
@@ -251,6 +256,16 @@ var all = map[string]Example{
 		"payments.refund) and stop at the end of the paid week; changes close at cutoff_hour the evening before. Staff see what to cook (counts per bowl) and the delivery list at /kitchen; " +
 		"a nightly job tells the owner tomorrow's numbers. English and Arabic (right to left), read-only tools for AI assistants. " +
 		"To customise, change the seed rows of business, plans, meals, zones and texts, and keep the scripts.", JSON: mealprepUAE},
+	"garage-uae": {Name: "garage-uae", Description: "Bookings and live job cards for a UAE car wash, detailing studio or garage, ready to customise, with its own dark, high-gloss design " +
+		"(a red glow, a giant chrome word with a cut-out car driving in and turning as the page scrolls, a half-circle dial of numbered services, photo cards that zoom, a tilted live job card). " +
+		"Services (services: category detail/service/repair, duration, price per car size sedan/suv/large, covered by the wash club or not) are booked at /services/<id>: car size, a day and a free time " +
+		"(slots from open_time to close_time every slot_minutes, bays cars at once, open_days), car and contact, then card now (payments.checkout, reference job-<id>-1), pay at the garage, or a club wash. " +
+		"Each booking (jobs, code RG-1001) has a job card at /jobs/<id> with status steps (booked, checked in, in progress, quality check, ready, collected), extra work the staff propose " +
+		"(job_items) that the customer approves or declines before it is added to the total, before and after photos (job_photos, added in the admin panel) and paying the balance by card. " +
+		"Customers cancel online until cancel_hours before (card payments refunded, a club wash returned); the owner setting a booking to cancelled refunds it too. The wash club (clubs) is a monthly " +
+		"card subscription (reference club-<id>) with washes a month. Staff move jobs on and propose extra work at /garage; emails go out when extra work needs approval and when the car is ready, " +
+		"a day before, and reminder_months after a service. English and Arabic (right to left), read-only tools for AI assistants. " +
+		"To customise, change the seed rows of business, services, clubs and texts, and keep the scripts.", JSON: garageUAE},
 	"gym-uae": {Name: "gym-uae", Description: "Memberships and class booking for a UAE gym or studio, ready to customise, with its own dark, loud design " +
 		"(giant condensed words with a cut-out athlete standing in front of them, a red glow, a tilted moving strip, numbers that count up, programs that turn from grey to colour). " +
 		"Memberships (memberships table) are card subscriptions, monthly or yearly (payments.subscribe, reference member-<id>), with N classes a period or unlimited, " +

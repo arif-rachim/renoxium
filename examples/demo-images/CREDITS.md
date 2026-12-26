@@ -123,3 +123,10 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | mealprep-bowl-poke.png | https://www.pexels.com/photo/20593400/ (image https://images.pexels.com/photos/20593400/pexels-photo-20593400.jpeg) | Pexels License | background removed with rembg (u2net), 420 px wide |
 | mealprep-bowl-salmon.png | https://www.pexels.com/photo/7788313/ (image https://images.pexels.com/photos/7788313/pexels-photo-7788313.jpeg) | Pexels License | background removed with rembg (u2net), 420 px wide |
 | mealprep-story.webp | https://www.pexels.com/photo/30635717/ (image https://images.pexels.com/photos/30635717/pexels-photo-30635717.jpeg) | Pexels License | 900 px wide |
+| garage-car.png | https://www.pexels.com/photo/15542921/ (image https://images.pexels.com/photos/15542921/pexels-photo-15542921.jpeg) | Pexels License | background removed with rembg (u2net), badges painted out, 640 px wide |
+| garage-wash.webp | https://www.pexels.com/photo/6872176/ (image https://images.pexels.com/photos/6872176/pexels-photo-6872176.jpeg) | Pexels License | 900 px wide |
+| garage-interior.webp | https://www.pexels.com/photo/6873185/ (image https://images.pexels.com/photos/6873185/pexels-photo-6873185.jpeg) | Pexels License | 900 px wide |
+| garage-polish.webp | https://www.pexels.com/photo/37809565/ (image https://images.pexels.com/photos/37809565/pexels-photo-37809565.jpeg) | Pexels License | 900 px wide |
+| garage-service.webp | https://www.pexels.com/photo/8478259/ (image https://images.pexels.com/photos/8478259/pexels-photo-8478259.jpeg) | Pexels License | 900 px wide |
+| garage-brakes.webp | https://www.pexels.com/photo/36044141/ (image https://images.pexels.com/photos/36044141/pexels-photo-36044141.jpeg) | Pexels License | 900 px wide |
+| garage-story.webp | https://www.pexels.com/photo/6873098/ (image https://images.pexels.com/photos/6873098/pexels-photo-6873098.jpeg) | Pexels License | 1000 px wide |

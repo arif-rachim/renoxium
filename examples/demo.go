@@ -30,6 +30,15 @@ var demoImageSets = map[string][]DemoImageSet{
 		"Majlis Gathering": {"image": "catering-plate-majlis.png"},
 		"Grand Feast":      {"image": "catering-plate-feast.png"},
 	}}},
+	"garage-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Redline Garage": {"hero_image": "garage-car.png", "story_image": "garage-story.webp"},
+	}}, {Table: "services", Key: "name", Rows: map[string]map[string]string{
+		"Foam wash":             {"image": "garage-wash.webp"},
+		"Interior deep clean":   {"image": "garage-interior.webp"},
+		"Polish & ceramic coat": {"image": "garage-polish.webp"},
+		"Oil & filter service":  {"image": "garage-service.webp"},
+		"Brake check & pads":    {"image": "garage-brakes.webp"},
+	}}},
 	"mealprep-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
 		"Basil Box": {"hero_image": "mealprep-hero.png", "story_image": "mealprep-story.webp"},
 	}}, {Table: "meals", Key: "name", Rows: map[string]map[string]string{
