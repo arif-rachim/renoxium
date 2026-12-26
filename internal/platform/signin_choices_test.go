@@ -115,10 +115,23 @@ func TestContinueWithWhatsAppForVisitors(t *testing.T) {
 	if c := newVisitor(t, p, "club.renoxium.test").submit("/_rx/auth/login", "/_rx/auth/whatsapp/finish", url.Values{}).Code; c != 400 {
 		t.Fatalf("another browser finished: %d", c)
 	}
-	if c := finish(); c != 303 {
-		t.Fatalf("finish: %d", c)
+	// A new visitor is asked their name once, like on Renoxium.
+	if w := v.submit("/_rx/auth/login", "/_rx/auth/whatsapp/finish", url.Values{"next": {"/account"}}); w.Code != 303 || w.Header().Get("Location") != "/_rx/auth/name?next=%2Faccount" {
+		t.Fatalf("finish: %d %s", w.Code, w.Header().Get("Location"))
 	}
-	if w := v.do("GET", "/account", nil); !strings.Contains(w.Body.String(), `"phone":"+971501112222"`) {
+	if w := v.do("GET", "/_rx/auth/name?next=/account", nil); w.Code != 200 || !strings.Contains(w.Body.String(), `action="/_rx/auth/name"`) {
+		t.Fatalf("name page: %d", w.Code)
+	}
+	if w := v.do("POST", "/_rx/auth/name", url.Values{"name": {"  "}, "next": {"/account"}}); w.Code != 400 {
+		t.Fatalf("empty name: %d", w.Code)
+	}
+	if w := v.do("POST", "/_rx/auth/name", url.Values{"name": {"Khalid"}, "next": {"/account"}}); w.Code != 303 || w.Header().Get("Location") != "/account" {
+		t.Fatalf("save name: %d", w.Code)
+	}
+	if w := v.do("GET", "/_rx/auth/name?next=/account", nil); w.Code != 303 {
+		t.Fatalf("asked again after giving a name: %d", w.Code)
+	}
+	if w := v.do("GET", "/account", nil); !strings.Contains(w.Body.String(), `"phone":"+971501112222"`) || !strings.Contains(w.Body.String(), `"name":"Khalid"`) {
 		t.Fatalf("account: %s", w.Body.String())
 	}
 	// STOP within 10 minutes signs that visitor out.

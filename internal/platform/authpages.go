@@ -160,6 +160,8 @@ var authText = map[string][2]string{
 	"wa_got":          {"Your WhatsApp message arrived.", "وصلت رسالتك عبر واتساب."},
 	"finish":          {"Finish signing in", "إكمال تسجيل الدخول"},
 	"i_sent":          {"I sent it", "أرسلتها"},
+	"name_title":      {"What's your name?", "ما اسمك؟"},
+	"name_lead":       {"So %s knows who you are. We ask only once.", "حتى يعرفك %s. نسأل مرة واحدة فقط."},
 }
 
 // authArabic translates the messages the handlers write in English.
@@ -191,7 +193,8 @@ var authArabic = map[string]string{
 	"Too many codes requested. Try again in 15 minutes.":                                        "طلبت رموزًا كثيرة. حاول مرة أخرى بعد 15 دقيقة.",
 	"That sign-in took too long or was stopped. Tap Continue with WhatsApp again.":              "استغرق تسجيل الدخول وقتًا طويلًا أو أُلغي. اضغط المتابعة عبر واتساب مرة أخرى.",
 	"That code is not right. Check the email and try again.":                                    "الرمز غير صحيح. تحقق من البريد وحاول مرة أخرى.",
-	"We could not send the email just now. Check the address and try again.":                    "تعذر إرسال البريد الآن. تحقق من العنوان وحاول مرة أخرى.",
+	"Please enter your name.": "يرجى إدخال اسمك.",
+	"We could not send the email just now. Check the address and try again.": "تعذر إرسال البريد الآن. تحقق من العنوان وحاول مرة أخرى.",
 }
 
 // signInCountry is one choice of the sign-in page's country picker.
@@ -349,13 +352,11 @@ setTimeout(tick,2000);document.addEventListener("visibilitychange",function(){if
 {{define "phone_code"}}{{template "top" .}}<h1>{{.t.enter_code}}</h1><p class="lead">{{if .preview}}{{fill .t.code_preview .phone}}{{else}}{{fill .t.code_sent .phone}}{{end}}</p>{{template "error" .}}
 <form method="post" action="/_rx/auth/phone/verify">{{template "hidden" .}}<input type="hidden" name="phone" value="{{.phone}}">
 <label for="code">{{.t.code}}</label><input id="code" class="code" name="code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus>
-<label for="name">{{.t.your_name_first}}</label><input id="name" name="name" autocomplete="name">
 <button>{{.t.sign_in}}</button></form><div class="links"><a href="/_rx/auth/login?next={{.next}}&amp;lang={{.lang}}&amp;tab=wa">{{.t.new_code}}</a></div>{{template "end" .}}{{end}}
 
 {{define "email_code"}}{{template "top" .}}<h1>{{.t.enter_code}}</h1><p class="lead">{{if .preview}}{{fill .t.email_preview .email}}{{else}}{{fill .t.email_sent .email}}{{end}}</p>{{template "error" .}}
 <form method="post" action="/_rx/auth/email/verify">{{template "hidden" .}}<input type="hidden" name="email" value="{{.email}}">
 <label for="code">{{.t.code}}</label><input id="code" class="code" name="code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus>
-<label for="name">{{.t.your_name_first}}</label><input id="name" name="name" autocomplete="name">
 <button>{{.t.sign_in}}</button></form><div class="links"><a href="/_rx/auth/login?next={{.next}}&amp;lang={{.lang}}&amp;tab=email">{{.t.new_code}}</a></div>{{template "end" .}}{{end}}
 
 {{define "signup"}}{{template "top" .}}<h1>{{.t.create_account}}</h1>{{template "error" .}}
@@ -376,6 +377,11 @@ setTimeout(tick,2000);document.addEventListener("visibilitychange",function(){if
 <form method="post" action="/_rx/auth/reset">{{template "hidden" .}}<input type="hidden" name="token" value="{{.token}}">
 <label for="password">{{.t.pw_new_field}}</label><input id="password" name="password" type="password" dir="ltr" autocomplete="new-password" minlength="10" required>
 <button>{{.t.save_sign_in}}</button></form>{{template "end" .}}{{end}}
+
+{{define "name"}}{{template "top" .}}<h1>{{.t.name_title}}</h1><p class="lead">{{fill .t.name_lead .brand}}</p>{{template "error" .}}
+<form method="post" action="/_rx/auth/name"><input type="hidden" name="next" value="{{.next}}"><input type="hidden" name="lang" value="{{.lang}}">
+<label for="name">{{.t.name}}</label><input id="name" name="name" autocomplete="name" maxlength="80" required autofocus>
+<button>{{.t.continue}}</button></form>{{template "end" .}}{{end}}
 
 {{define "logout"}}{{template "top" .}}<h1>{{.t.sign_out_q}}</h1>
 <form method="post" action="/_rx/auth/logout"><button>{{.t.sign_out}}</button></form>{{template "end" .}}{{end}}

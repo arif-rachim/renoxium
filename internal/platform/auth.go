@@ -536,12 +536,12 @@ func (p *Platform) authPage(w http.ResponseWriter, r *http.Request, st *stage, s
 	data["colorDark"], data["inkDark"] = darkVariant(color), inkOn(darkVariant(color))
 	data["initial"] = strings.ToUpper(string([]rune(initial)[:1]))
 	titles := map[string]string{"login": "sign_in", "phone_code": "enter_code", "email_code": "enter_code", "wa_wait": "continue_wa", "signup": "create_account",
-		"forgot": "forgot_title", "reset": "new_password", "logout": "sign_out"}
+		"forgot": "forgot_title", "reset": "new_password", "logout": "sign_out", "name": "name_title"}
 	data["pageTitle"] = data["t"].(map[string]string)[titles[page]]
 	if page == "message" {
 		data["pageTitle"] = data["title"]
 	}
-	if page != "logout" { // logout is served on the app's own host
+	if page != "logout" && page != "name" { // these are served on the app's own host
 		data["home"] = home
 		if st.name == Preview && p.IsDemo(st.app) {
 			data["demo"] = template.HTML(p.demoInboxBox(r, st.app))

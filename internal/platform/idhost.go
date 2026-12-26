@@ -77,6 +77,8 @@ func (p *Platform) serveAuthApp(w http.ResponseWriter, r *http.Request, st *stag
 	switch {
 	case page == "callback" && r.Method == http.MethodGet:
 		p.authCallback(w, r, st)
+	case page == "name":
+		p.askName(w, r, st)
 	case page == "logout" && r.Method == http.MethodGet:
 		p.authPage(w, r, st, http.StatusOK, "logout", authData{})
 	case page == "logout" && r.Method == http.MethodPost:
@@ -129,6 +131,12 @@ func (p *Platform) authCallback(w http.ResponseWriter, r *http.Request, st *stag
 	if err := p.startVisitorSession(r.Context(), w, st, userID); err != nil {
 		http.Error(w, "could not sign you in", http.StatusInternalServerError)
 		return
+	}
+	// Like Renoxium's own sign-in: a new visitor without a name (a
+	// WhatsApp message or a code made the account) is asked for it once.
+	var name string
+	if st.admin.QueryRowContext(r.Context(), `SELECT coalesce(name, '') FROM rx_users WHERE id = ?`, userID).Scan(&name) == nil && strings.TrimSpace(name) == "" {
+		next = AuthPrefix + "name?next=" + url.QueryEscape(next)
 	}
 	http.Redirect(w, r, next, http.StatusSeeOther)
 }
@@ -186,4 +194,38 @@ func (p *Platform) finishAuth(w http.ResponseWriter, r *http.Request, st *stage,
 // cleanAuthCodes deletes hand-over codes nobody collected.
 func cleanAuthCodes(ctx context.Context, st *stage) {
 	st.admin.ExecContext(ctx, `DELETE FROM rx_auth_codes WHERE expires_at < ?`, time.Now().Unix())
+}
+
+// askName handles /_rx/auth/name on the app host: the signed-in visitor's
+// name, asked once after the first sign-in.
+func (p *Platform) askName(w http.ResponseWriter, r *http.Request, st *stage) {
+	next := localPath(r.URL.Query().Get("next"))
+	if r.Method == http.MethodPost {
+		r.Body = http.MaxBytesReader(w, r.Body, 16<<10)
+		next = localPath(r.PostFormValue("next"))
+	}
+	v := p.visitor(st, r)
+	if v == nil {
+		http.Redirect(w, r, AuthPrefix+"login?next="+url.QueryEscape(next), http.StatusSeeOther)
+		return
+	}
+	if r.Method != http.MethodPost {
+		if strings.TrimSpace(v.Name) != "" {
+			http.Redirect(w, r, next, http.StatusSeeOther)
+			return
+		}
+		p.authPage(w, r, st, http.StatusOK, "name", authData{Next: next})
+		return
+	}
+	// No token needed: ServeApp already refuses POSTs from other origins.
+	name := trimName(r.PostFormValue("name"))
+	if name == "" {
+		p.authPage(w, r, st, http.StatusBadRequest, "name", authData{Next: next, Error: "Please enter your name."})
+		return
+	}
+	if _, err := st.admin.ExecContext(r.Context(), `UPDATE rx_users SET name = ? WHERE id = ?`, name, v.ID); err != nil {
+		http.Error(w, "could not save your name", http.StatusInternalServerError)
+		return
+	}
+	http.Redirect(w, r, next, http.StatusSeeOther)
 }
