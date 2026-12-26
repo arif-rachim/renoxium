@@ -166,9 +166,8 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | ws-grains.webp | https://www.pexels.com/photo/8108069/ (image https://images.pexels.com/photos/8108069/pexels-photo-8108069.jpeg) | Pexels License | 900 px wide |
 | ws-coffee.webp | https://www.pexels.com/photo/29527499/ (image https://images.pexels.com/photos/29527499/pexels-photo-29527499.jpeg) | Pexels License | 900 px wide |
 | ws-warehouse.webp | https://www.pexels.com/photo/4483610/ (image https://images.pexels.com/photos/4483610/pexels-photo-4483610.jpeg) | Pexels License | 900 px wide |
-| ws-cut-oil.png | https://www.pexels.com/photo/7656594/ (image https://images.pexels.com/photos/7656594/pexels-photo-7656594.jpeg) | Pexels License | cut out (background removed), PNG |
-| ws-cut-honey.png | https://www.pexels.com/photo/35282122/ (image https://images.pexels.com/photos/35282122/pexels-photo-35282122.jpeg) | Pexels License | cut out (background removed), PNG |
-| ws-cut-dates.png | https://www.pexels.com/photo/20632754/ (image https://images.pexels.com/photos/20632754/pexels-photo-20632754.jpeg) | Pexels License | cut out (background removed), PNG |
+| ws-hero.webp | https://www.pexels.com/photo/6279223/ (image https://images.pexels.com/photos/6279223/pexels-photo-6279223.jpeg) | Pexels License | 1400 px wide, placed on the right of a 1900 px black canvas |
+| ws-band.webp | https://www.pexels.com/photo/20701096/ (image https://images.pexels.com/photos/20701096/pexels-photo-20701096.jpeg) | Pexels License | 1400 px wide |
 | fl-lilac.webp | https://www.pexels.com/photo/34990290/ (image https://images.pexels.com/photos/34990290/pexels-photo-34990290.jpeg) | Pexels License | cut out and placed on a lilac background; card text and ribbon print removed, 800 px wide |
 | fl-cut-bouquet.png | https://www.pexels.com/photo/34990290/ (image https://images.pexels.com/photos/34990290/pexels-photo-34990290.jpeg) | Pexels License | cut out (background removed), card text and ribbon print removed, PNG |
 | fl-peony.webp | https://www.pexels.com/photo/3392982/ (image https://images.pexels.com/photos/3392982/pexels-photo-3392982.jpeg) | Pexels License | 800 px wide |

@@ -299,10 +299,10 @@ var all = map[string]Example{
 		"(reference ord-<id>, the slot is held for an hour). Customers follow each gift (confirmed, being arranged, on the way, delivered) with the card as it will be read, cancel until the day " +
 		"before for a refund, and save yearly dates (reminders) for an email remind_days before. /desk is the studio page by slot with each card to write. English and Arabic (right to left), " +
 		"read-only tools for AI assistants. To customise, change the seed rows of business, products, slots and texts, and keep the scripts.", JSON: floristUAE},
-	"wholesale-uae": {Name: "wholesale-uae", Description: "A B2B wholesale ordering portal for a UAE pantry supplier, ready to customise, with its own clean catalog design (warm paper " +
-		"background, thin ink borders, arched product photos in a three-column grid whose middle column is staggered, an add-to-cart line with an arrow that darts on hover, " +
-		"floating cut-out products bobbing over a morphing sand blob, a turning next-day-delivery stamp, a category ticker, a delivery truck that drives along a dashed road through the four steps, " +
-		"a warehouse photo in a wobbling organic mask and wave dividers). Trade accounts (accounts: status pending/approved/rejected, tier_id, credit_enabled, credit_limit, net_days) are approved " +
+	"wholesale-uae": {Name: "wholesale-uae", Description: "A B2B wholesale ordering portal for a UAE pantry supplier, ready to customise, with its own dark, rustic market design (a low-key produce photo (hero_image) that slowly zooms behind a serif " +
+		"headline with golden dust drifting up, a wave edge into warm cream, a delivery calendar of the next five delivery days that overlaps the hero, round aisle photos that open the " +
+		"catalog on their category, a sand shelf of product cards with an olive add button that turns, a dark banner (band_image) with a swaying pennant, line-icon steps, " +
+		"a warehouse photo in an arch and a wavy olive footer). Trade accounts (accounts: status pending/approved/rejected, tier_id, credit_enabled, credit_limit, net_days) are approved " +
 		"automatically (business.auto_approve, Standard tier, card only) or by the owner in the admin panel; prices stay hidden until then. Products (products: category, pack, unit_price per carton, volume_qty and volume_price, moq, stock) get the tier's " +
 		"discount (tiers.discount_pct). The cart (cart_items) checks the minimum order and stock, adds a delivery fee below free_delivery_from and VAT; orders are paid by card (reference ord-<id>) " +
 		"or on account within the credit limit with an invoice due net_days later, invoices on account are paid by card later (inv-<id>-<n>). Stock is held when ordering and released on cancel or " +

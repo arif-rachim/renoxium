@@ -53,7 +53,7 @@ var demoImageSets = map[string][]DemoImageSet{
 		"Lavender Pot":        {"image": "fl-lavender.webp"},
 	}}},
 	"wholesale-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
-		"Souq Supply Co.": {"float_1": "ws-cut-oil.png", "float_2": "ws-cut-honey.png", "float_3": "ws-cut-dates.png", "story_image": "ws-warehouse.webp"},
+		"Souq Supply Co.": {"hero_image": "ws-hero.webp", "band_image": "ws-band.webp", "story_image": "ws-warehouse.webp"},
 	}}, {Table: "products", Key: "name", Rows: map[string]map[string]string{
 		"Extra virgin olive oil":      {"image": "ws-olive-oil.webp"},
 		"Medjool dates":               {"image": "ws-dates.webp"},
