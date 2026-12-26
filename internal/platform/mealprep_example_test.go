@@ -57,7 +57,10 @@ func TestMealPrepPlanFlow(t *testing.T) {
 		t.Fatalf("pending plan: %v", s)
 	}
 	e.post(sub.Location, "", map[string]string{"decision": "pay"})
-	week := func(d string, n int) string { x, _ := time.Parse("2006-01-02", d); return x.AddDate(0, 0, n).Format("2006-01-02") }
+	week := func(d string, n int) string {
+		x, _ := time.Parse("2006-01-02", d)
+		return x.AddDate(0, 0, n).Format("2006-01-02")
+	}
 	if s := e.row(`SELECT status, start_date, period_end FROM subscriptions WHERE id = 1`); s["status"] != "active" || s["start_date"] != start || s["period_end"] != week(start, 7) {
 		t.Fatalf("paid plan: %v", s)
 	}
