@@ -88,6 +88,7 @@ var screens = map[string]screen{
 	"garage-uae":        phone("screen-garage.webp", "The home page of the Redline Garage demo: the word REDLINE in chrome letters over a red sports car on a dark dial of car care services with their prices"),
 	"pet-uae":           phone("screen-pet.webp", "The home page of the Sage & Paw pet spa demo: Pampered pets, happy humans beside a golden retriever on a sage green shape, with Book a groom and Book a stay buttons"),
 	"kids-uae":          phone("screen-kids.webp", "The home page of the Little Meadow nursery demo: Grow kind, curious little people beside a hand-drawn house, trees and children on green hills, with Find a programme and Book a free trial buttons"),
+	"florist-uae":       phone("screen-florist.webp", "The home page of the Violette florist demo: a giant serif occasion word behind a cut-out violet bouquet, drifting lilac petals and a Shop button for the occasion"),
 	"dental-uae":        phone("screen-dental.webp", "The home page of the Lumen Clinic dental and aesthetic clinic demo: Calm care for a confident smile beside a smiling woman in her forties in an arched photo on sage, with Book a visit and Plans buttons"),
 	"wholesale-uae":     phone("screen-wholesale.webp", "The home page of the Souq Supply Co. wholesale demo: The pantry behind Dubai kitchens in cream serif over a dark photo of fruit in a wooden bowl, with an Open a trade account button and a delivery calendar of the next delivery days"),
 	"admin-calendar": {File: "screen-admin-calendar.webp", W: 1400, H: 1055,
@@ -138,6 +139,7 @@ var screensWide = map[string]screen{
 	"garage-uae":        wide("wide-garage.webp", "The Redline Garage demo on a desktop"),
 	"pet-uae":           wide("wide-pet.webp", "The Sage & Paw pet spa demo on a desktop"),
 	"kids-uae":          wide("wide-kids.webp", "The Little Meadow nursery demo on a desktop"),
+	"florist-uae":       wide("wide-florist.webp", "The Violette florist demo on a desktop"),
 	"dental-uae":        wide("wide-dental.webp", "The Lumen Clinic dental and aesthetic clinic demo on a desktop"),
 	"wholesale-uae":     wide("wide-wholesale.webp", "The Souq Supply Co. wholesale demo on a desktop"),
 }

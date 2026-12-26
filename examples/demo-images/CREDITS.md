@@ -168,3 +168,14 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | ws-warehouse.webp | https://www.pexels.com/photo/4483610/ (image https://images.pexels.com/photos/4483610/pexels-photo-4483610.jpeg) | Pexels License | 900 px wide |
 | ws-hero.webp | https://www.pexels.com/photo/6279223/ (image https://images.pexels.com/photos/6279223/pexels-photo-6279223.jpeg) | Pexels License | 1400 px wide, placed on the right of a 1900 px black canvas |
 | ws-band.webp | https://www.pexels.com/photo/20701096/ (image https://images.pexels.com/photos/20701096/pexels-photo-20701096.jpeg) | Pexels License | 1400 px wide |
+| fl-lilac.webp | https://www.pexels.com/photo/34990290/ (image https://images.pexels.com/photos/34990290/pexels-photo-34990290.jpeg) | Pexels License | cut out and placed on a lilac background; card text and ribbon print removed, 800 px wide |
+| fl-cut-bouquet.png | https://www.pexels.com/photo/34990290/ (image https://images.pexels.com/photos/34990290/pexels-photo-34990290.jpeg) | Pexels License | cut out (background removed), card text and ribbon print removed, PNG |
+| fl-peony.webp | https://www.pexels.com/photo/3392982/ (image https://images.pexels.com/photos/3392982/pexels-photo-3392982.jpeg) | Pexels License | 800 px wide |
+| fl-blush.webp | https://www.pexels.com/photo/15801495/ (image https://images.pexels.com/photos/15801495/pexels-photo-15801495.jpeg) | Pexels License | 800 px wide |
+| fl-tulips.webp | https://www.pexels.com/photo/30786291/ (image https://images.pexels.com/photos/30786291/pexels-photo-30786291.jpeg) | Pexels License | 800 px wide |
+| fl-hatbox.webp | https://www.pexels.com/photo/31840047/ (image https://images.pexels.com/photos/31840047/pexels-photo-31840047.jpeg) | Pexels License | 800 px wide |
+| fl-romance.webp | https://www.pexels.com/photo/28460750/ (image https://images.pexels.com/photos/28460750/pexels-photo-28460750.jpeg) | Pexels License | 800 px wide |
+| fl-orchid.webp | https://www.pexels.com/photo/35531493/ (image https://images.pexels.com/photos/35531493/pexels-photo-35531493.jpeg) | Pexels License | 800 px wide |
+| fl-cake.webp | https://www.pexels.com/photo/14454566/ (image https://images.pexels.com/photos/14454566/pexels-photo-14454566.jpeg) | Pexels License | 800 px wide |
+| fl-lavender.webp | https://www.pexels.com/photo/2746155/ (image https://images.pexels.com/photos/2746155/pexels-photo-2746155.jpeg) | Pexels License | 800 px wide |
+| fl-studio.webp | https://www.pexels.com/photo/5894088/ (image https://images.pexels.com/photos/5894088/pexels-photo-5894088.jpeg) | Pexels License | 1100 px wide |
