@@ -149,3 +149,11 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | kids-montessori.webp | https://www.pexels.com/photo/31864451/ (image https://images.pexels.com/photos/31864451/pexels-photo-31864451.jpeg) | Pexels License | 900 px wide |
 | kids-tutoring.webp | https://www.pexels.com/photo/5621962/ (image https://images.pexels.com/photos/5621962/pexels-photo-5621962.jpeg) | Pexels License | 900 px wide |
 | kids-story.webp | https://www.pexels.com/photo/8535186/ (image https://images.pexels.com/photos/8535186/pexels-photo-8535186.jpeg) | Pexels License | 900 px wide |
+| lumen-hero.webp | https://www.pexels.com/photo/36838816/ (image https://images.pexels.com/photos/36838816/pexels-photo-36838816.jpeg) | Pexels License | 1000 px wide |
+| lumen-checkup.webp | https://www.pexels.com/photo/8413334/ (image https://images.pexels.com/photos/8413334/pexels-photo-8413334.jpeg) | Pexels License | 900 px wide |
+| lumen-whitening.webp | https://www.pexels.com/photo/5622257/ (image https://images.pexels.com/photos/5622257/pexels-photo-5622257.jpeg) | Pexels License | 900 px wide |
+| lumen-aligners.webp | https://www.pexels.com/photo/11887613/ (image https://images.pexels.com/photos/11887613/pexels-photo-11887613.jpeg) | Pexels License | 900 px wide |
+| lumen-facial.webp | https://www.pexels.com/photo/7581075/ (image https://images.pexels.com/photos/7581075/pexels-photo-7581075.jpeg) | Pexels License | 900 px wide |
+| lumen-skin.webp | https://www.pexels.com/photo/3865548/ (image https://images.pexels.com/photos/3865548/pexels-photo-3865548.jpeg) | Pexels License | 900 px wide |
+| lumen-laser.webp | https://www.pexels.com/photo/16032298/ (image https://images.pexels.com/photos/16032298/pexels-photo-16032298.jpeg) | Pexels License | 900 px wide |
+| lumen-room.webp | https://www.pexels.com/photo/7789602/ (image https://images.pexels.com/photos/7789602/pexels-photo-7789602.jpeg) | Pexels License | 900 px wide |
