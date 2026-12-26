@@ -39,6 +39,19 @@ var demoImageSets = map[string][]DemoImageSet{
 		"Oil & filter service":  {"image": "garage-service.webp"},
 		"Brake check & pads":    {"image": "garage-brakes.webp"},
 	}}},
+	"pet-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Sage & Paw": {"hero_image": "pet-hero-dog.png", "cat_image": "pet-cat.png", "puppy_image": "pet-puppy.png", "story_image": "pet-story.webp"},
+	}}, {Table: "services", Key: "name", Rows: map[string]map[string]string{
+		"Bath & blow-dry":   {"image": "pet-blowdry.webp"},
+		"Full groom":        {"image": "pet-trim.webp"},
+		"Puppy first groom": {"image": "pet-puppy-cut.webp"},
+		"Cat spa":           {"image": "pet-cat-spa.webp"},
+		"De-shed treatment": {"image": "pet-brush.webp"},
+	}}, {Table: "suites", Key: "name", Rows: map[string]map[string]string{
+		"Cosy room":    {"image": "pet-suite-cosy.webp"},
+		"Deluxe suite": {"image": "pet-suite-deluxe.webp"},
+		"Cat lounge":   {"image": "pet-suite-cat.webp"},
+	}}},
 	"mealprep-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
 		"Basil Box": {"hero_image": "mealprep-hero.png", "story_image": "mealprep-story.webp"},
 	}}, {Table: "meals", Key: "name", Rows: map[string]map[string]string{

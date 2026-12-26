@@ -1,0 +1,2391 @@
+{
+  "tables": [
+    {
+      "name": "business",
+      "label": "Business settings",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Business name",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Business name (Arabic)"
+        },
+        {
+          "name": "tagline",
+          "type": "text",
+          "label": "Tagline"
+        },
+        {
+          "name": "tagline_ar",
+          "type": "text",
+          "label": "Tagline (Arabic)"
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "label": "Headline",
+          "help": "The big line on the home page."
+        },
+        {
+          "name": "headline_ar",
+          "type": "text",
+          "label": "Headline (Arabic)"
+        },
+        {
+          "name": "headline_script",
+          "type": "text",
+          "label": "Handwritten words",
+          "help": "A few words written by hand under the headline."
+        },
+        {
+          "name": "headline_script_ar",
+          "type": "text",
+          "label": "Handwritten words (Arabic)"
+        },
+        {
+          "name": "intro",
+          "type": "text",
+          "label": "Introduction"
+        },
+        {
+          "name": "intro_ar",
+          "type": "text",
+          "label": "Introduction (Arabic)"
+        },
+        {
+          "name": "story",
+          "type": "text",
+          "label": "Your story"
+        },
+        {
+          "name": "story_ar",
+          "type": "text",
+          "label": "Your story (Arabic)"
+        },
+        {
+          "name": "logo",
+          "type": "image",
+          "label": "Logo"
+        },
+        {
+          "name": "hero_image",
+          "type": "image",
+          "label": "Hero pet",
+          "help": "A pet photo with the background removed (PNG). Shown breaking out of the green shape."
+        },
+        {
+          "name": "cat_image",
+          "type": "image",
+          "label": "Second pet",
+          "help": "PNG with the background removed, shown peeking over the hotel section."
+        },
+        {
+          "name": "puppy_image",
+          "type": "image",
+          "label": "Third pet",
+          "help": "PNG with the background removed, shown beside the grooming section."
+        },
+        {
+          "name": "story_image",
+          "type": "image",
+          "label": "Story photo",
+          "help": "Landscape. Shown in a soft blob shape."
+        },
+        {
+          "name": "brand_color",
+          "type": "text",
+          "label": "Background colour",
+          "help": "A light colour, e.g. #f6f0e4 (cream). Dark colours fall back to it."
+        },
+        {
+          "name": "accent_color",
+          "type": "text",
+          "label": "Button colour",
+          "help": "A dark warm colour with white text on it, e.g. #7b3f1e."
+        },
+        {
+          "name": "sage_color",
+          "type": "text",
+          "label": "Shape colour",
+          "help": "The soft colour of the shapes behind the pets, e.g. #8fa68c (sage)."
+        },
+        {
+          "name": "whatsapp",
+          "type": "text",
+          "label": "WhatsApp number",
+          "help": "With country code, e.g. +971501234567"
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "label": "Address"
+        },
+        {
+          "name": "address_ar",
+          "type": "text",
+          "label": "Address (Arabic)"
+        },
+        {
+          "name": "open_time",
+          "type": "text",
+          "label": "Opens",
+          "help": "e.g. 08:00"
+        },
+        {
+          "name": "close_time",
+          "type": "text",
+          "label": "Closes",
+          "help": "e.g. 20:00"
+        },
+        {
+          "name": "open_days",
+          "type": "text",
+          "label": "Grooming days",
+          "help": "0 Sunday … 6 Saturday, separated by commas. The hotel is open every day."
+        },
+        {
+          "name": "slot_minutes",
+          "type": "integer",
+          "label": "Time step (minutes)"
+        },
+        {
+          "name": "tables",
+          "type": "integer",
+          "label": "Grooming tables",
+          "help": "How many pets you groom at the same time."
+        },
+        {
+          "name": "checkin_time",
+          "type": "text",
+          "label": "Hotel check-in from",
+          "help": "e.g. 10:00"
+        },
+        {
+          "name": "checkout_time",
+          "type": "text",
+          "label": "Hotel check-out by",
+          "help": "e.g. 12:00"
+        },
+        {
+          "name": "max_nights",
+          "type": "integer",
+          "label": "Longest stay (nights)"
+        },
+        {
+          "name": "days_ahead",
+          "type": "integer",
+          "label": "Book up to (days ahead)"
+        },
+        {
+          "name": "notice_minutes",
+          "type": "integer",
+          "label": "Same-day notice (minutes)"
+        },
+        {
+          "name": "cancel_hours",
+          "type": "integer",
+          "label": "Free cancellation until (hours before)"
+        },
+        {
+          "name": "code_prefix",
+          "type": "text",
+          "label": "Booking number prefix",
+          "help": "e.g. SP gives SP-1001"
+        },
+        {
+          "name": "card_enabled",
+          "type": "boolean",
+          "label": "Card payments"
+        },
+        {
+          "name": "pets_served",
+          "type": "integer",
+          "label": "Pets pampered (shown)"
+        },
+        {
+          "name": "years",
+          "type": "integer",
+          "label": "Years (shown)"
+        },
+        {
+          "name": "groomers",
+          "type": "integer",
+          "label": "Team size (shown)"
+        }
+      ]
+    },
+    {
+      "name": "services",
+      "label": "Grooming",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Service",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Service (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Photo"
+        },
+        {
+          "name": "species",
+          "type": "text",
+          "required": true,
+          "options": [
+            "dog",
+            "cat",
+            "both"
+          ]
+        },
+        {
+          "name": "duration_min",
+          "type": "integer",
+          "label": "Duration (minutes)"
+        },
+        {
+          "name": "price_small",
+          "type": "real",
+          "required": true,
+          "label": "Price small pet (AED, VAT included)"
+        },
+        {
+          "name": "price_medium",
+          "type": "real",
+          "label": "Price medium (AED)"
+        },
+        {
+          "name": "price_large",
+          "type": "real",
+          "label": "Price large (AED)"
+        },
+        {
+          "name": "perks",
+          "type": "text",
+          "label": "Included",
+          "help": "One per line."
+        },
+        {
+          "name": "perks_ar",
+          "type": "text",
+          "label": "Included (Arabic)"
+        },
+        {
+          "name": "club",
+          "type": "boolean",
+          "label": "Covered by the grooming club"
+        },
+        {
+          "name": "highlight",
+          "type": "boolean"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Shown"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "suites",
+      "label": "Hotel suites",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Suite",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Suite (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Photo"
+        },
+        {
+          "name": "species",
+          "type": "text",
+          "required": true,
+          "options": [
+            "dog",
+            "cat",
+            "both"
+          ]
+        },
+        {
+          "name": "price_night",
+          "type": "real",
+          "required": true,
+          "label": "Price a night (AED, VAT included)"
+        },
+        {
+          "name": "capacity",
+          "type": "integer",
+          "required": true,
+          "label": "Places",
+          "help": "How many pets can stay in this kind of suite on the same night."
+        },
+        {
+          "name": "perks",
+          "type": "text",
+          "label": "Included",
+          "help": "One per line."
+        },
+        {
+          "name": "perks_ar",
+          "type": "text",
+          "label": "Included (Arabic)"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Shown"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "pets",
+      "label": "Pets",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Account"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "species",
+          "type": "text",
+          "options": [
+            "dog",
+            "cat"
+          ]
+        },
+        {
+          "name": "breed",
+          "type": "text"
+        },
+        {
+          "name": "size",
+          "type": "text",
+          "options": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        {
+          "name": "vaccine_until",
+          "type": "text",
+          "label": "Vaccines valid until",
+          "help": "YYYY-MM-DD"
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        },
+        {
+          "name": "vaccine_reminded",
+          "type": "boolean",
+          "label": "Vaccine reminder sent"
+        }
+      ]
+    },
+    {
+      "name": "bookings",
+      "label": "Bookings",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Account"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "label": "Number"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true,
+          "options": [
+            "groom",
+            "stay"
+          ]
+        },
+        {
+          "name": "service_id",
+          "type": "integer",
+          "ref": "services",
+          "label": "Grooming"
+        },
+        {
+          "name": "suite_id",
+          "type": "integer",
+          "ref": "suites",
+          "label": "Suite"
+        },
+        {
+          "name": "item_name",
+          "type": "text",
+          "label": "Booked"
+        },
+        {
+          "name": "item_name_ar",
+          "type": "text",
+          "label": "Booked (Arabic)"
+        },
+        {
+          "name": "pet_id",
+          "type": "integer",
+          "ref": "pets",
+          "label": "Pet"
+        },
+        {
+          "name": "pet_name",
+          "type": "text",
+          "label": "Pet name"
+        },
+        {
+          "name": "species",
+          "type": "text",
+          "options": [
+            "dog",
+            "cat"
+          ]
+        },
+        {
+          "name": "size",
+          "type": "text",
+          "options": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        {
+          "name": "date",
+          "type": "text",
+          "required": true,
+          "label": "Date or check-in"
+        },
+        {
+          "name": "time",
+          "type": "text"
+        },
+        {
+          "name": "end_date",
+          "type": "text",
+          "label": "Check-out"
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "label": "Minutes"
+        },
+        {
+          "name": "nights",
+          "type": "integer"
+        },
+        {
+          "name": "price",
+          "type": "real"
+        },
+        {
+          "name": "total",
+          "type": "real"
+        },
+        {
+          "name": "paid",
+          "type": "real",
+          "label": "Paid by card"
+        },
+        {
+          "name": "pay_method",
+          "type": "text",
+          "options": [
+            "card",
+            "desk",
+            "club"
+          ]
+        },
+        {
+          "name": "membership_id",
+          "type": "integer",
+          "ref": "memberships",
+          "label": "Club membership"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "options": [
+            "pending",
+            "booked",
+            "checked_in",
+            "in_care",
+            "ready",
+            "collected",
+            "cancelled",
+            "expired"
+          ],
+          "help": "Setting cancelled refunds card payments."
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Name"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "updates",
+      "label": "Report card",
+      "columns": [
+        {
+          "name": "booking_id",
+          "type": "integer",
+          "required": true,
+          "ref": "bookings",
+          "help": "The booking number without its prefix, e.g. 1 for SP-1001."
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "mood",
+          "type": "text",
+          "options": [
+            "happy",
+            "playful",
+            "sleepy",
+            "calm",
+            "cuddly"
+          ]
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Photo"
+        }
+      ]
+    },
+    {
+      "name": "booking_payments",
+      "label": "Card payments",
+      "columns": [
+        {
+          "name": "booking_id",
+          "type": "integer",
+          "required": true,
+          "ref": "bookings"
+        },
+        {
+          "name": "reference",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "type": "real"
+        },
+        {
+          "name": "refunded",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "clubs",
+      "label": "Grooming club plans",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Plan",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Plan (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "price_month",
+          "type": "real",
+          "required": true,
+          "label": "Price a month (AED)"
+        },
+        {
+          "name": "visits",
+          "type": "integer",
+          "required": true,
+          "label": "Grooms a month"
+        },
+        {
+          "name": "perks",
+          "type": "text",
+          "label": "Included",
+          "help": "One per line."
+        },
+        {
+          "name": "perks_ar",
+          "type": "text",
+          "label": "Included (Arabic)"
+        },
+        {
+          "name": "highlight",
+          "type": "boolean"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "memberships",
+      "label": "Club members",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Account"
+        },
+        {
+          "name": "club_id",
+          "type": "integer",
+          "ref": "clubs"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "name_ar",
+          "type": "text"
+        },
+        {
+          "name": "visits",
+          "type": "integer"
+        },
+        {
+          "name": "visits_left",
+          "type": "integer"
+        },
+        {
+          "name": "price",
+          "type": "real"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "options": [
+            "pending",
+            "active",
+            "past_due",
+            "cancelled",
+            "failed"
+          ],
+          "help": "Setting cancelled stops the subscription at once."
+        },
+        {
+          "name": "period_end",
+          "type": "text",
+          "label": "Paid until"
+        },
+        {
+          "name": "ending",
+          "type": "boolean",
+          "label": "Stops at month end"
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Name"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "staff",
+      "label": "Staff",
+      "columns": [
+        {
+          "name": "email",
+          "type": "text",
+          "required": true,
+          "help": "They see the front desk at /desk. * lets anyone signed in (for trying it)."
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "testimonials",
+      "label": "Reviews",
+      "columns": [
+        {
+          "name": "quote",
+          "type": "text",
+          "label": "Quote",
+          "required": true
+        },
+        {
+          "name": "quote_ar",
+          "type": "text",
+          "label": "Quote (Arabic)"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "pet",
+          "type": "text"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "texts",
+      "label": "Texts",
+      "columns": [
+        {
+          "name": "key",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "en",
+          "type": "text",
+          "label": "English"
+        },
+        {
+          "name": "ar",
+          "type": "text",
+          "label": "Arabic"
+        }
+      ]
+    }
+  ],
+  "seed": {
+    "business": [
+      {
+        "name": "Sage & Paw",
+        "name_ar": "ساج آند باو",
+        "tagline": "Pet spa and hotel, Al Barsha",
+        "tagline_ar": "سبا وفندق للحيوانات، البرشاء",
+        "headline": "Pampered pets, happy humans",
+        "headline_ar": "حيوانات مدللة وأصحاب سعداء",
+        "headline_script": "grooming & stays",
+        "headline_script_ar": "عناية وإقامة",
+        "intro": "Gentle grooming by the hour and a cosy hotel by the night, with a report card full of photos so you always know they are happy.",
+        "intro_ar": "عناية لطيفة بالساعة وفندق مريح بالليلة، مع تقرير مليء بالصور لتعرف دائماً أنهم سعداء.",
+        "story": "Sage & Paw started with two rescue retrievers and a backyard full of friends' dogs. Today our team grooms and cares for hundreds of pets a month, and we still learn every one of their names.",
+        "story_ar": "بدأت ساج آند باو بكلبين مُنقذين وحديقة مليئة بكلاب الأصدقاء. اليوم يعتني فريقنا بمئات الحيوانات شهرياً، وما زلنا نحفظ اسم كل واحد منها.",
+        "logo": "",
+        "hero_image": "",
+        "cat_image": "",
+        "puppy_image": "",
+        "story_image": "",
+        "brand_color": "#f6f0e4",
+        "accent_color": "#7b3f1e",
+        "sage_color": "#8fa68c",
+        "whatsapp": "+971501234567",
+        "address": "Villa 21, Street 4A, Al Barsha 2, Dubai",
+        "address_ar": "فيلا 21، شارع 4أ، البرشاء 2، دبي",
+        "open_time": "08:00",
+        "close_time": "20:00",
+        "open_days": "0,1,2,3,4,5,6",
+        "slot_minutes": 30,
+        "tables": 3,
+        "checkin_time": "10:00",
+        "checkout_time": "12:00",
+        "max_nights": 14,
+        "days_ahead": 30,
+        "notice_minutes": 90,
+        "cancel_hours": 24,
+        "code_prefix": "SP",
+        "card_enabled": 1,
+        "pets_served": 18600,
+        "years": 7,
+        "groomers": 14
+      }
+    ],
+    "services": [
+      {
+        "name": "Bath & blow-dry",
+        "name_ar": "استحمام وتجفيف",
+        "description": "Oatmeal shampoo, conditioner, a fluffy blow-dry, ears cleaned and nails clipped.",
+        "description_ar": "شامبو الشوفان وبلسم وتجفيف ناعم وتنظيف الأذنين وقص الأظافر.",
+        "image": "",
+        "species": "dog",
+        "duration_min": 60,
+        "price_small": 120,
+        "price_medium": 160,
+        "price_large": 210,
+        "perks": "Oatmeal shampoo and conditioner\nFluffy blow-dry\nEars and nails",
+        "perks_ar": "شامبو الشوفان والبلسم\nتجفيف ناعم\nالأذنان والأظافر",
+        "club": 1,
+        "highlight": 0,
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Full groom",
+        "name_ar": "عناية كاملة",
+        "description": "Everything in the bath, plus a breed-standard haircut, paw tidy and a bandana.",
+        "description_ar": "كل ما في الاستحمام مع قصة حسب السلالة وتهذيب الكفوف ومنديل.",
+        "image": "",
+        "species": "dog",
+        "duration_min": 120,
+        "price_small": 220,
+        "price_medium": 290,
+        "price_large": 360,
+        "perks": "Bath and blow-dry\nBreed-standard haircut\nPaw and face tidy",
+        "perks_ar": "استحمام وتجفيف\nقصة حسب السلالة\nتهذيب الكفوف والوجه",
+        "club": 1,
+        "highlight": 1,
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Puppy first groom",
+        "name_ar": "أول عناية للجرو",
+        "description": "A short, gentle first visit with lots of treats, so grooming feels like play.",
+        "description_ar": "زيارة أولى قصيرة ولطيفة مع كثير من المكافآت ليصبح الأمر لعباً.",
+        "image": "",
+        "species": "dog",
+        "duration_min": 45,
+        "price_small": 95,
+        "price_medium": 95,
+        "price_large": 95,
+        "perks": "Gentle bath\nFace and paw tidy\nTreats and cuddles",
+        "perks_ar": "استحمام لطيف\nتهذيب الوجه والكفوف\nمكافآت وعناق",
+        "club": 0,
+        "highlight": 0,
+        "active": 1,
+        "position": 3
+      },
+      {
+        "name": "Cat spa",
+        "name_ar": "سبا القطط",
+        "description": "A calm, quiet room just for cats: bath or dry clean, brush-out and nails.",
+        "description_ar": "غرفة هادئة للقطط فقط: استحمام أو تنظيف جاف وتمشيط وأظافر.",
+        "image": "",
+        "species": "cat",
+        "duration_min": 60,
+        "price_small": 180,
+        "price_medium": 210,
+        "price_large": 240,
+        "perks": "Quiet cat-only room\nBrush-out and de-shed\nNail trim",
+        "perks_ar": "غرفة هادئة للقطط فقط\nتمشيط وإزالة الشعر\nقص الأظافر",
+        "club": 0,
+        "highlight": 0,
+        "active": 1,
+        "position": 4
+      },
+      {
+        "name": "De-shed treatment",
+        "name_ar": "علاج تساقط الشعر",
+        "description": "A deep de-shedding wash and brush that removes the loose undercoat before summer.",
+        "description_ar": "غسيل وتمشيط عميق يزيل الشعر الكثيف المتساقط قبل الصيف.",
+        "image": "",
+        "species": "both",
+        "duration_min": 90,
+        "price_small": 160,
+        "price_medium": 220,
+        "price_large": 280,
+        "perks": "De-shedding shampoo\nUndercoat brush-out\nPaw balm",
+        "perks_ar": "شامبو ضد التساقط\nتمشيط الطبقة السفلية\nمرهم للكفوف",
+        "club": 0,
+        "highlight": 0,
+        "active": 1,
+        "position": 5
+      }
+    ],
+    "suites": [
+      {
+        "name": "Cosy room",
+        "name_ar": "غرفة مريحة",
+        "description": "A soft bed in a quiet air-conditioned room, three walks and playtime every day.",
+        "description_ar": "سرير ناعم في غرفة مكيفة هادئة، وثلاث نزهات ووقت لعب يومياً.",
+        "image": "",
+        "species": "dog",
+        "price_night": 140,
+        "capacity": 8,
+        "perks": "Three walks a day\nGroup playtime\nEvening report card",
+        "perks_ar": "ثلاث نزهات يومياً\nلعب جماعي\nتقرير مسائي",
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Deluxe suite",
+        "name_ar": "الجناح الفاخر",
+        "description": "A private suite with a raised bed, a webcam you can watch, and one-to-one garden time.",
+        "description_ar": "جناح خاص بسرير مرتفع وكاميرا يمكنك مشاهدتها ووقت فردي في الحديقة.",
+        "image": "",
+        "species": "dog",
+        "price_night": 240,
+        "capacity": 4,
+        "perks": "Private suite\nOne-to-one garden time\nBath on the last day",
+        "perks_ar": "جناح خاص\nوقت فردي في الحديقة\nاستحمام في اليوم الأخير",
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Cat lounge",
+        "name_ar": "صالة القطط",
+        "description": "A calm cat-only floor with climbing shelves, window views and no dogs in sight.",
+        "description_ar": "طابق هادئ للقطط فقط مع رفوف للتسلق ونوافذ ولا كلاب على الإطلاق.",
+        "image": "",
+        "species": "cat",
+        "price_night": 110,
+        "capacity": 6,
+        "perks": "Cat-only floor\nClimbing shelves\nDaily brushing",
+        "perks_ar": "طابق للقطط فقط\nرفوف تسلق\nتمشيط يومي",
+        "active": 1,
+        "position": 3
+      }
+    ],
+    "pets": [],
+    "bookings": [],
+    "updates": [],
+    "booking_payments": [],
+    "clubs": [
+      {
+        "name": "Fresh Every Week",
+        "name_ar": "منتعش كل أسبوع",
+        "description": "A bath and blow-dry every week, for dogs who love the park a little too much.",
+        "description_ar": "استحمام وتجفيف كل أسبوع للكلاب التي تحب الحديقة كثيراً.",
+        "price_month": 399,
+        "visits": 4,
+        "perks": "Four grooms a month\nPriority booking\n10% off hotel nights",
+        "perks_ar": "أربع جلسات شهرياً\nأولوية في الحجز\nخصم 10% على ليالي الفندق",
+        "highlight": 1,
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Monthly Pamper",
+        "name_ar": "دلال شهري",
+        "description": "One groom a month to keep the coat soft and the nails short.",
+        "description_ar": "جلسة شهرياً ليبقى الفرو ناعماً والأظافر قصيرة.",
+        "price_month": 189,
+        "visits": 1,
+        "perks": "One groom a month\nFree nail trims",
+        "perks_ar": "جلسة واحدة شهرياً\nقص أظافر مجاني",
+        "highlight": 0,
+        "active": 1,
+        "position": 2
+      }
+    ],
+    "memberships": [],
+    "staff": [
+      {
+        "email": "*",
+        "name": "Everyone (demo)",
+        "active": 1
+      }
+    ],
+    "testimonials": [
+      {
+        "quote": "The evening photos of Milo in the garden made our whole holiday. He came home happier than we did.",
+        "quote_ar": "صور ميلو المسائية في الحديقة جعلت عطلتنا كلها أجمل. عاد أسعد منا.",
+        "name": "Sara K.",
+        "pet": "Milo, labrador",
+        "active": 1,
+        "position": 1
+      },
+      {
+        "quote": "Our cat hates everyone. She purred at the groomer. I do not know what magic they use.",
+        "quote_ar": "قطتنا تكره الجميع. لكنها خرخرت عند المربية. لا أعرف أي سحر يستخدمون.",
+        "name": "Ahmed R.",
+        "pet": "Zaza, Persian",
+        "active": 1,
+        "position": 2
+      },
+      {
+        "quote": "Booking takes ten seconds now that Coco's profile is saved. The club pays for itself.",
+        "quote_ar": "الحجز يأخذ عشر ثوانٍ بعد حفظ ملف كوكو. النادي يستحق كل درهم.",
+        "name": "Priya N.",
+        "pet": "Coco, cockapoo",
+        "active": 1,
+        "position": 3
+      }
+    ],
+    "texts": [
+      {
+        "key": "money",
+        "en": "AED {n}",
+        "ar": "{n} د.إ"
+      },
+      {
+        "key": "weekdays",
+        "en": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+        "ar": "الأحد,الإثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت"
+      },
+      {
+        "key": "months",
+        "en": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+        "ar": "يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر"
+      },
+      {
+        "key": "skip",
+        "en": "Skip to content",
+        "ar": "انتقل إلى المحتوى"
+      },
+      {
+        "key": "menu",
+        "en": "Menu",
+        "ar": "القائمة"
+      },
+      {
+        "key": "groom_nav",
+        "en": "Grooming",
+        "ar": "العناية"
+      },
+      {
+        "key": "stay_nav",
+        "en": "Pet hotel",
+        "ar": "فندق الحيوانات"
+      },
+      {
+        "key": "club_nav",
+        "en": "Club",
+        "ar": "النادي"
+      },
+      {
+        "key": "my_bookings",
+        "en": "My pets",
+        "ar": "حيواناتي"
+      },
+      {
+        "key": "sign_in",
+        "en": "Sign in",
+        "ar": "تسجيل الدخول"
+      },
+      {
+        "key": "desk_title",
+        "en": "Front desk",
+        "ar": "الاستقبال"
+      },
+      {
+        "key": "desk_kicker",
+        "en": "For the team",
+        "ar": "للفريق"
+      },
+      {
+        "key": "hours_line",
+        "en": "Open {open} to {close}",
+        "ar": "مفتوح من {open} حتى {close}"
+      },
+      {
+        "key": "visit",
+        "en": "Visit",
+        "ar": "الزيارة"
+      },
+      {
+        "key": "contact",
+        "en": "Contact",
+        "ar": "تواصل"
+      },
+      {
+        "key": "chat_whatsapp",
+        "en": "Chat on WhatsApp",
+        "ar": "تحدث على واتساب"
+      },
+      {
+        "key": "hero_alt",
+        "en": "A happy golden retriever sitting",
+        "ar": "كلب جولدن ريتريفر سعيد جالس"
+      },
+      {
+        "key": "cat_alt",
+        "en": "A curious tabby cat",
+        "ar": "قطة مخططة فضولية"
+      },
+      {
+        "key": "puppy_alt",
+        "en": "A spaniel puppy lying down",
+        "ar": "جرو سبانيل مستلقٍ"
+      },
+      {
+        "key": "book_groom",
+        "en": "Book a groom",
+        "ar": "احجز جلسة عناية"
+      },
+      {
+        "key": "book_stay",
+        "en": "Book a stay",
+        "ar": "احجز إقامة"
+      },
+      {
+        "key": "hero_badge",
+        "en": "Fear-free certified groomers",
+        "ar": "مربّون معتمدون للتعامل بلا خوف"
+      },
+      {
+        "key": "hero_rating",
+        "en": "4.9 from 860 pet parents",
+        "ar": "4.9 من 860 من أصحاب الحيوانات"
+      },
+      {
+        "key": "groom_kicker",
+        "en": "Grooming",
+        "ar": "العناية"
+      },
+      {
+        "key": "groom_title",
+        "en": "Baths, cuts and the softest blow-dry in town",
+        "ar": "استحمام وقص وأنعم تجفيف في المدينة"
+      },
+      {
+        "key": "groom_text",
+        "en": "Calm tables, gentle hands and products made for sensitive skin. Prices follow your pet's size.",
+        "ar": "طاولات هادئة وأيدٍ لطيفة ومنتجات للبشرة الحساسة. الأسعار حسب حجم حيوانك."
+      },
+      {
+        "key": "stay_kicker",
+        "en": "Pet hotel",
+        "ar": "فندق الحيوانات"
+      },
+      {
+        "key": "stay_title",
+        "en": "A holiday for them while you travel",
+        "ar": "عطلة لهم أثناء سفرك"
+      },
+      {
+        "key": "stay_text",
+        "en": "Air-conditioned suites, three walks a day for dogs, a quiet cat lounge, and a report card with photos every evening.",
+        "ar": "أجنحة مكيفة، وثلاث نزهات يومياً للكلاب، وصالة هادئة للقطط، وتقرير بالصور كل مساء."
+      },
+      {
+        "key": "card_kicker",
+        "en": "Live report card",
+        "ar": "تقرير مباشر"
+      },
+      {
+        "key": "card_title",
+        "en": "See how they are, any time",
+        "ar": "اطمئن عليهم في أي وقت"
+      },
+      {
+        "key": "card_text",
+        "en": "Our team posts updates with a photo and their mood during every groom and stay. You see it on your phone and by email.",
+        "ar": "يرسل فريقنا تحديثات بصورة ومزاج حيوانك خلال كل جلسة وإقامة. تراها على هاتفك وفي بريدك."
+      },
+      {
+        "key": "demo_pet",
+        "en": "Luna · Deluxe suite",
+        "ar": "لونا · الجناح الفاخر"
+      },
+      {
+        "key": "demo_u1",
+        "en": "Ate all her breakfast and asked for more.",
+        "ar": "أكلت فطورها كله وطلبت المزيد."
+      },
+      {
+        "key": "demo_u2",
+        "en": "Played fetch in the garden for 20 minutes.",
+        "ar": "لعبت بالكرة في الحديقة 20 دقيقة."
+      },
+      {
+        "key": "demo_u3",
+        "en": "Nap time on her favourite blanket.",
+        "ar": "وقت القيلولة على بطانيتها المفضلة."
+      },
+      {
+        "key": "how_kicker",
+        "en": "How it works",
+        "ar": "كيف نعمل"
+      },
+      {
+        "key": "how_title",
+        "en": "Three steps to a happy pet",
+        "ar": "ثلاث خطوات لحيوان سعيد"
+      },
+      {
+        "key": "s1_title",
+        "en": "Add your pet",
+        "ar": "أضف حيوانك"
+      },
+      {
+        "key": "s1_text",
+        "en": "Name, size and vaccine date, once. We remember the rest.",
+        "ar": "الاسم والحجم وتاريخ التطعيم مرة واحدة. ونتذكر الباقي."
+      },
+      {
+        "key": "s2_title",
+        "en": "Pick a time or nights",
+        "ar": "اختر الوقت أو الليالي"
+      },
+      {
+        "key": "s2_text",
+        "en": "Grooming by the hour, hotel by the night. Pay now or at pick-up.",
+        "ar": "العناية بالساعة والفندق بالليلة. ادفع الآن أو عند الاستلام."
+      },
+      {
+        "key": "s3_title",
+        "en": "Follow the report card",
+        "ar": "تابع التقرير"
+      },
+      {
+        "key": "s3_text",
+        "en": "Photos and moods from the team until pick-up.",
+        "ar": "صور ومزاج من الفريق حتى الاستلام."
+      },
+      {
+        "key": "club_kicker",
+        "en": "Grooming club",
+        "ar": "نادي العناية"
+      },
+      {
+        "key": "club_title",
+        "en": "Always fresh, one price a month",
+        "ar": "منتعش دائماً بسعر شهري واحد"
+      },
+      {
+        "key": "club_text",
+        "en": "A monthly membership with grooms included. Book them like any other groom and pay nothing at the desk.",
+        "ar": "اشتراك شهري يشمل جلسات العناية. احجزها كأي جلسة ولا تدفع شيئاً عند الاستقبال."
+      },
+      {
+        "key": "club_covers",
+        "en": "Covers:",
+        "ar": "يشمل:"
+      },
+      {
+        "key": "club_has",
+        "en": "You are already in the club.",
+        "ar": "أنت عضو في النادي بالفعل."
+      },
+      {
+        "key": "join_club",
+        "en": "Join the club",
+        "ar": "انضم للنادي"
+      },
+      {
+        "key": "sign_in_join",
+        "en": "Sign in to join",
+        "ar": "سجل الدخول للانضمام"
+      },
+      {
+        "key": "per_month",
+        "en": "a month",
+        "ar": "شهرياً"
+      },
+      {
+        "key": "n_grooms",
+        "en": "{n} grooms a month",
+        "ar": "{n} جلسات شهرياً"
+      },
+      {
+        "key": "one_groom",
+        "en": "1 groom a month",
+        "ar": "جلسة واحدة شهرياً"
+      },
+      {
+        "key": "most_loved",
+        "en": "Most loved",
+        "ar": "الأكثر حباً"
+      },
+      {
+        "key": "club_left",
+        "en": "{n} grooms left this month",
+        "ar": "متبقي {n} جلسات هذا الشهر"
+      },
+      {
+        "key": "club_active",
+        "en": "Active",
+        "ar": "فعال"
+      },
+      {
+        "key": "club_past_due",
+        "en": "Payment failed: grooms paused",
+        "ar": "فشل الدفع: الجلسات متوقفة"
+      },
+      {
+        "key": "club_renews",
+        "en": "Renews on {date}",
+        "ar": "يتجدد في {date}"
+      },
+      {
+        "key": "club_ends",
+        "en": "Ends on {date}",
+        "ar": "ينتهي في {date}"
+      },
+      {
+        "key": "club_stop",
+        "en": "Stop at month end",
+        "ar": "أوقف في نهاية الشهر"
+      },
+      {
+        "key": "saved_club",
+        "en": "Welcome to the club! Your grooms are ready to book.",
+        "ar": "أهلاً بك في النادي! جلساتك جاهزة للحجز."
+      },
+      {
+        "key": "saved_club_stop",
+        "en": "Your club stops at the end of the month already paid.",
+        "ar": "يتوقف اشتراكك في نهاية الشهر المدفوع."
+      },
+      {
+        "key": "story_kicker",
+        "en": "Our story",
+        "ar": "قصتنا"
+      },
+      {
+        "key": "story_title",
+        "en": "Run by pet people, for pet people",
+        "ar": "يديره محبو الحيوانات لمحبيها"
+      },
+      {
+        "key": "story_alt",
+        "en": "Two golden retrievers sitting side by side",
+        "ar": "كلبا جولدن ريتريفر جالسان جنباً إلى جنب"
+      },
+      {
+        "key": "stat_pets",
+        "en": "Pets pampered",
+        "ar": "حيوان دلّلناه"
+      },
+      {
+        "key": "stat_years",
+        "en": "Years in Al Barsha",
+        "ar": "سنوات في البرشاء"
+      },
+      {
+        "key": "stat_team",
+        "en": "Groomers and carers",
+        "ar": "مربٍّ ومرافق"
+      },
+      {
+        "key": "reviews_kicker",
+        "en": "Reviews",
+        "ar": "آراء"
+      },
+      {
+        "key": "reviews_title",
+        "en": "Wagging tails, happy humans",
+        "ar": "ذيول تهتز وأصحاب سعداء"
+      },
+      {
+        "key": "for_dog",
+        "en": "Dogs",
+        "ar": "كلاب"
+      },
+      {
+        "key": "for_cat",
+        "en": "Cats",
+        "ar": "قطط"
+      },
+      {
+        "key": "for_both",
+        "en": "Dogs and cats",
+        "ar": "كلاب وقطط"
+      },
+      {
+        "key": "sp_dog",
+        "en": "Dog",
+        "ar": "كلب"
+      },
+      {
+        "key": "sp_cat",
+        "en": "Cat",
+        "ar": "قطة"
+      },
+      {
+        "key": "from_price",
+        "en": "From {amount}",
+        "ar": "ابتداءً من {amount}"
+      },
+      {
+        "key": "dur_h",
+        "en": "{h} h",
+        "ar": "{h} ساعة"
+      },
+      {
+        "key": "dur_hm",
+        "en": "{h} h {m} min",
+        "ar": "{h} ساعة {m} دقيقة"
+      },
+      {
+        "key": "dur_m",
+        "en": "{m} min",
+        "ar": "{m} دقيقة"
+      },
+      {
+        "key": "per_night",
+        "en": "{amount} a night",
+        "ar": "{amount} لليلة"
+      },
+      {
+        "key": "free_tonight",
+        "en": "{n} free tonight",
+        "ar": "{n} متاح الليلة"
+      },
+      {
+        "key": "full_tonight",
+        "en": "Full tonight",
+        "ar": "ممتلئ الليلة"
+      },
+      {
+        "key": "one_night",
+        "en": "1 night",
+        "ar": "ليلة واحدة"
+      },
+      {
+        "key": "n_nights",
+        "en": "{n} nights",
+        "ar": "{n} ليالٍ"
+      },
+      {
+        "key": "checkin_line",
+        "en": "Check-in from {in} · check-out by {out}",
+        "ar": "الدخول من {in} · الخروج حتى {out}"
+      },
+      {
+        "key": "size_small",
+        "en": "Small",
+        "ar": "صغير"
+      },
+      {
+        "key": "size_medium",
+        "en": "Medium",
+        "ar": "متوسط"
+      },
+      {
+        "key": "size_large",
+        "en": "Large",
+        "ar": "كبير"
+      },
+      {
+        "key": "size_small_hint",
+        "en": "Up to 10 kg",
+        "ar": "حتى 10 كغ"
+      },
+      {
+        "key": "size_medium_hint",
+        "en": "10 to 25 kg",
+        "ar": "من 10 إلى 25 كغ"
+      },
+      {
+        "key": "size_large_hint",
+        "en": "Over 25 kg",
+        "ar": "أكثر من 25 كغ"
+      },
+      {
+        "key": "f_pet",
+        "en": "Your pet",
+        "ar": "حيوانك"
+      },
+      {
+        "key": "f_new_pet",
+        "en": "A new pet",
+        "ar": "حيوان جديد"
+      },
+      {
+        "key": "f_pet_name",
+        "en": "Pet name",
+        "ar": "اسم الحيوان"
+      },
+      {
+        "key": "f_species",
+        "en": "Dog or cat",
+        "ar": "كلب أم قطة"
+      },
+      {
+        "key": "f_breed",
+        "en": "Breed",
+        "ar": "السلالة"
+      },
+      {
+        "key": "f_breed_ph",
+        "en": "e.g. Golden retriever",
+        "ar": "مثال: جولدن ريتريفر"
+      },
+      {
+        "key": "f_size",
+        "en": "Size",
+        "ar": "الحجم"
+      },
+      {
+        "key": "f_vaccine",
+        "en": "Vaccines valid until",
+        "ar": "التطعيمات صالحة حتى"
+      },
+      {
+        "key": "f_vaccine_hint",
+        "en": "From the vaccination card. Needed for the hotel.",
+        "ar": "من بطاقة التطعيم. مطلوب للفندق."
+      },
+      {
+        "key": "f_pet_notes",
+        "en": "Allergies, fears, habits",
+        "ar": "حساسية أو مخاوف أو عادات"
+      },
+      {
+        "key": "f_when",
+        "en": "Day and time",
+        "ar": "اليوم والوقت"
+      },
+      {
+        "key": "f_day",
+        "en": "Day",
+        "ar": "اليوم"
+      },
+      {
+        "key": "f_checkin",
+        "en": "Check-in day",
+        "ar": "يوم الدخول"
+      },
+      {
+        "key": "f_nights",
+        "en": "Nights",
+        "ar": "الليالي"
+      },
+      {
+        "key": "no_slots",
+        "en": "No free time on this day. Try another day.",
+        "ar": "لا يوجد وقت متاح في هذا اليوم. جرّب يوماً آخر."
+      },
+      {
+        "key": "f_contact",
+        "en": "Your details",
+        "ar": "بياناتك"
+      },
+      {
+        "key": "f_name",
+        "en": "Your name",
+        "ar": "اسمك"
+      },
+      {
+        "key": "f_phone",
+        "en": "Mobile",
+        "ar": "الجوال"
+      },
+      {
+        "key": "f_notes",
+        "en": "Anything for the team?",
+        "ar": "هل هناك ما يجب أن يعرفه الفريق؟"
+      },
+      {
+        "key": "f_notes_ph",
+        "en": "Feeding times, a favourite toy…",
+        "ar": "أوقات الطعام، لعبة مفضلة…"
+      },
+      {
+        "key": "f_pay",
+        "en": "How to pay",
+        "ar": "طريقة الدفع"
+      },
+      {
+        "key": "pay_card",
+        "en": "Card now",
+        "ar": "بالبطاقة الآن"
+      },
+      {
+        "key": "pay_card_note",
+        "en": "Secure checkout, refunded if you cancel in time",
+        "ar": "دفع آمن، يُسترد إذا ألغيت في الوقت"
+      },
+      {
+        "key": "pay_desk",
+        "en": "At pick-up",
+        "ar": "عند الاستلام"
+      },
+      {
+        "key": "pay_desk_note",
+        "en": "Pay at the desk when you collect",
+        "ar": "ادفع في الاستقبال عند الاستلام"
+      },
+      {
+        "key": "pay_club",
+        "en": "Grooming club",
+        "ar": "نادي العناية"
+      },
+      {
+        "key": "total",
+        "en": "Total",
+        "ar": "المجموع"
+      },
+      {
+        "key": "vat_note",
+        "en": "VAT included.",
+        "ar": "شامل الضريبة."
+      },
+      {
+        "key": "confirm_booking",
+        "en": "Confirm booking",
+        "ar": "أكد الحجز"
+      },
+      {
+        "key": "sign_in_book",
+        "en": "Sign in to book",
+        "ar": "سجل الدخول للحجز"
+      },
+      {
+        "key": "also_groom",
+        "en": "More grooming",
+        "ar": "المزيد من العناية"
+      },
+      {
+        "key": "also_stay",
+        "en": "Other suites",
+        "ar": "أجنحة أخرى"
+      },
+      {
+        "key": "full",
+        "en": "Full",
+        "ar": "ممتلئ"
+      },
+      {
+        "key": "error_details",
+        "en": "Please fill in your name and mobile.",
+        "ar": "يرجى إدخال اسمك وجوالك."
+      },
+      {
+        "key": "error_slot",
+        "en": "That time was just taken. Please pick another.",
+        "ar": "هذا الوقت حُجز للتو. اختر وقتاً آخر."
+      },
+      {
+        "key": "error_pet",
+        "en": "Please choose your pet or give the new pet a name.",
+        "ar": "يرجى اختيار حيوانك أو كتابة اسم الحيوان الجديد."
+      },
+      {
+        "key": "error_species",
+        "en": "This one is not for that kind of pet.",
+        "ar": "هذه الخدمة ليست لهذا النوع من الحيوانات."
+      },
+      {
+        "key": "error_dates",
+        "en": "Please pick a check-in day and the number of nights.",
+        "ar": "يرجى اختيار يوم الدخول وعدد الليالي."
+      },
+      {
+        "key": "error_full",
+        "en": "This suite is full on one of those nights. Try other dates or another suite.",
+        "ar": "هذا الجناح ممتلئ في إحدى تلك الليالي. جرّب تواريخ أخرى أو جناحاً آخر."
+      },
+      {
+        "key": "error_vaccine",
+        "en": "Vaccines must be valid until check-out. Update the date on your pet's profile.",
+        "ar": "يجب أن تكون التطعيمات صالحة حتى يوم الخروج. حدّث التاريخ في ملف حيوانك."
+      },
+      {
+        "key": "error_club",
+        "en": "Your club has no grooms left for this service.",
+        "ar": "لا توجد جلسات متبقية في اشتراكك لهذه الخدمة."
+      },
+      {
+        "key": "error_payment",
+        "en": "The card payment could not start. Please try again.",
+        "ar": "تعذر بدء الدفع بالبطاقة. حاول مرة أخرى."
+      },
+      {
+        "key": "error_cancel",
+        "en": "It is too late to cancel online. Please call us.",
+        "ar": "فات وقت الإلغاء أونلاين. يرجى الاتصال بنا."
+      },
+      {
+        "key": "my_pets",
+        "en": "Your pets",
+        "ar": "حيواناتك"
+      },
+      {
+        "key": "my_list",
+        "en": "Bookings",
+        "ar": "الحجوزات"
+      },
+      {
+        "key": "add_pet",
+        "en": "Add a pet",
+        "ar": "أضف حيواناً"
+      },
+      {
+        "key": "save_pet",
+        "en": "Save",
+        "ar": "حفظ"
+      },
+      {
+        "key": "edit",
+        "en": "Edit",
+        "ar": "تعديل"
+      },
+      {
+        "key": "vaccine_unknown",
+        "en": "Vaccine date missing",
+        "ar": "تاريخ التطعيم غير موجود"
+      },
+      {
+        "key": "vaccine_ok",
+        "en": "Vaccines until",
+        "ar": "التطعيمات حتى"
+      },
+      {
+        "key": "vaccine_soon",
+        "en": "Vaccines run out soon",
+        "ar": "التطعيمات تنتهي قريباً"
+      },
+      {
+        "key": "saved_pet",
+        "en": "Pet saved.",
+        "ar": "تم حفظ الحيوان."
+      },
+      {
+        "key": "no_bookings",
+        "en": "No bookings yet.",
+        "ar": "لا توجد حجوزات بعد."
+      },
+      {
+        "key": "no_pets",
+        "en": "Add your pet once, and booking takes seconds.",
+        "ar": "أضف حيوانك مرة واحدة، ويصبح الحجز في ثوانٍ."
+      },
+      {
+        "key": "st_pending",
+        "en": "Waiting for payment",
+        "ar": "بانتظار الدفع"
+      },
+      {
+        "key": "st_booked",
+        "en": "Booked",
+        "ar": "محجوز"
+      },
+      {
+        "key": "st_checked_in",
+        "en": "Checked in",
+        "ar": "وصل"
+      },
+      {
+        "key": "st_in_care_groom",
+        "en": "Being pampered",
+        "ar": "قيد الدلال"
+      },
+      {
+        "key": "st_in_care_stay",
+        "en": "Staying with us",
+        "ar": "يقيم معنا"
+      },
+      {
+        "key": "st_ready",
+        "en": "Ready to pick up",
+        "ar": "جاهز للاستلام"
+      },
+      {
+        "key": "st_collected",
+        "en": "Home again",
+        "ar": "عاد للبيت"
+      },
+      {
+        "key": "st_cancelled",
+        "en": "Cancelled",
+        "ar": "ملغى"
+      },
+      {
+        "key": "st_expired",
+        "en": "Not paid",
+        "ar": "لم يُدفع"
+      },
+      {
+        "key": "booked_note",
+        "en": "Booked! We cannot wait to meet them. Follow the report card here.",
+        "ar": "تم الحجز! لا نطيق الانتظار للقائه. تابع التقرير هنا."
+      },
+      {
+        "key": "saved_paid",
+        "en": "Paid, thank you! Your receipt is on its way.",
+        "ar": "تم الدفع، شكراً! الإيصال في الطريق."
+      },
+      {
+        "key": "saved_cancelled",
+        "en": "Booking cancelled. Any card payment is on its way back.",
+        "ar": "تم إلغاء الحجز. أي مبلغ مدفوع بالبطاقة في طريقه إليك."
+      },
+      {
+        "key": "report_card",
+        "en": "Report card",
+        "ar": "التقرير"
+      },
+      {
+        "key": "report_soon",
+        "en": "Updates and photos from the team appear here during the visit.",
+        "ar": "تظهر هنا تحديثات وصور الفريق أثناء الزيارة."
+      },
+      {
+        "key": "mood_happy",
+        "en": "Happy",
+        "ar": "سعيد"
+      },
+      {
+        "key": "mood_playful",
+        "en": "Playful",
+        "ar": "مرح"
+      },
+      {
+        "key": "mood_sleepy",
+        "en": "Sleepy",
+        "ar": "نعسان"
+      },
+      {
+        "key": "mood_calm",
+        "en": "Calm",
+        "ar": "هادئ"
+      },
+      {
+        "key": "mood_cuddly",
+        "en": "Cuddly",
+        "ar": "محب للعناق"
+      },
+      {
+        "key": "paid",
+        "en": "Paid",
+        "ar": "المدفوع"
+      },
+      {
+        "key": "to_pay",
+        "en": "To pay",
+        "ar": "المتبقي"
+      },
+      {
+        "key": "pay_now",
+        "en": "Pay by card",
+        "ar": "ادفع بالبطاقة"
+      },
+      {
+        "key": "cancel_booking",
+        "en": "Cancel booking",
+        "ar": "إلغاء الحجز"
+      },
+      {
+        "key": "cancel_note",
+        "en": "Free until {h} hours before.",
+        "ar": "مجاني حتى {h} ساعة قبل الموعد."
+      },
+      {
+        "key": "check_in",
+        "en": "Check-in",
+        "ar": "الدخول"
+      },
+      {
+        "key": "check_out",
+        "en": "Check-out",
+        "ar": "الخروج"
+      },
+      {
+        "key": "desk_count",
+        "en": "Grooms: {g} · In the hotel: {s}",
+        "ar": "جلسات العناية: {g} · في الفندق: {s}"
+      },
+      {
+        "key": "desk_grooms",
+        "en": "Grooming",
+        "ar": "العناية"
+      },
+      {
+        "key": "desk_stays",
+        "en": "In the hotel",
+        "ar": "في الفندق"
+      },
+      {
+        "key": "photos_admin",
+        "en": "Add photos to an update in the admin panel (Report card).",
+        "ar": "أضف صوراً للتحديث من لوحة الإدارة (التقرير)."
+      },
+      {
+        "key": "arrives",
+        "en": "Arrives today",
+        "ar": "يصل اليوم"
+      },
+      {
+        "key": "leaves",
+        "en": "Leaves today",
+        "ar": "يغادر اليوم"
+      },
+      {
+        "key": "move_to",
+        "en": "Move to",
+        "ar": "انقل إلى"
+      },
+      {
+        "key": "f_update",
+        "en": "Report card update",
+        "ar": "تحديث التقرير"
+      },
+      {
+        "key": "f_update_ph",
+        "en": "e.g. Loved the bath, now drying off",
+        "ar": "مثال: أحب الاستحمام والآن يجف"
+      },
+      {
+        "key": "f_mood",
+        "en": "Mood",
+        "ar": "المزاج"
+      },
+      {
+        "key": "post_update",
+        "en": "Send to owner",
+        "ar": "أرسل للمالك"
+      },
+      {
+        "key": "open_card",
+        "en": "Report card",
+        "ar": "التقرير"
+      },
+      {
+        "key": "no_grooms",
+        "en": "No grooms on this day.",
+        "ar": "لا جلسات عناية في هذا اليوم."
+      },
+      {
+        "key": "no_stays",
+        "en": "No pets in the hotel.",
+        "ar": "لا حيوانات في الفندق."
+      },
+      {
+        "key": "staff_only",
+        "en": "This page is for the team.",
+        "ar": "هذه الصفحة للفريق."
+      },
+      {
+        "key": "staff_sign_in",
+        "en": "Sign in with your team account.",
+        "ar": "سجل الدخول بحساب الفريق."
+      },
+      {
+        "key": "not_found_title",
+        "en": "Not found",
+        "ar": "غير موجود"
+      },
+      {
+        "key": "not_found_text",
+        "en": "This page does not exist.",
+        "ar": "هذه الصفحة غير موجودة."
+      },
+      {
+        "key": "back_home",
+        "en": "Back home",
+        "ar": "العودة للرئيسية"
+      },
+      {
+        "key": "oops",
+        "en": "Oops",
+        "ar": "عذراً"
+      },
+      {
+        "key": "mail_booked_subject",
+        "en": "Booked: {item} for {pet} on {date} at {time}",
+        "ar": "تم الحجز: {item} لـ{pet} في {date} الساعة {time}"
+      },
+      {
+        "key": "mail_booked_body",
+        "en": "Hi {name},\n\n{pet} is booked for {item} on {date} at {time}.\n{address}\n\nFollow the report card here: {link}\n\n{business} · {code}",
+        "ar": "مرحباً {name}،\n\nتم حجز {item} لـ{pet} في {date} الساعة {time}.\n{address}\n\nتابع التقرير هنا: {link}\n\n{business} · {code}"
+      },
+      {
+        "key": "mail_booked_stay_subject",
+        "en": "Booked: {pet} stays with us from {date}",
+        "ar": "تم الحجز: {pet} يقيم معنا من {date}"
+      },
+      {
+        "key": "mail_booked_stay_body",
+        "en": "Hi {name},\n\n{pet} is booked in our {item} from {date} (check-in from {time}) to {end}.\nPlease bring the vaccination card.\n{address}\n\nReport card: {link}\n\n{business} · {code}",
+        "ar": "مرحباً {name}،\n\nتم حجز {item} لـ{pet} من {date} (الدخول من {time}) حتى {end}.\nيرجى إحضار بطاقة التطعيم.\n{address}\n\nالتقرير: {link}\n\n{business} · {code}"
+      },
+      {
+        "key": "mail_ready_subject",
+        "en": "{pet} is ready to go home",
+        "ar": "{pet} جاهز للعودة للبيت"
+      },
+      {
+        "key": "mail_ready_body",
+        "en": "Hi {name},\n\n{pet} is ready to pick up. Total {total}. Pay by card on the report card or at the desk:\n{link}",
+        "ar": "مرحباً {name}،\n\n{pet} جاهز للاستلام. المجموع {total}. ادفع بالبطاقة من صفحة التقرير أو في الاستقبال:\n{link}"
+      },
+      {
+        "key": "mail_update_subject",
+        "en": "News from {pet}",
+        "ar": "أخبار من {pet}"
+      },
+      {
+        "key": "mail_update_body",
+        "en": "Hi {name},\n\n{note}\n\nSee the report card and photos: {link}",
+        "ar": "مرحباً {name}،\n\n{note}\n\nشاهد التقرير والصور: {link}"
+      },
+      {
+        "key": "mail_reminder_subject",
+        "en": "See you tomorrow, {pet}!",
+        "ar": "نراك غداً يا {pet}!"
+      },
+      {
+        "key": "mail_reminder_body",
+        "en": "Hi {name},\n\nA reminder: {item} for {pet} tomorrow, {date} at {time}.\n{address}\n{link}",
+        "ar": "مرحباً {name}،\n\nتذكير: {item} لـ{pet} غداً، {date} الساعة {time}.\n{address}\n{link}"
+      },
+      {
+        "key": "mail_vaccine_subject",
+        "en": "{pet}'s vaccines run out on {date}",
+        "ar": "تطعيمات {pet} تنتهي في {date}"
+      },
+      {
+        "key": "mail_vaccine_body",
+        "en": "Hi {name},\n\n{pet}'s vaccinations are valid until {date}. After the vet visit, update the date here so hotel stays stay bookable:\n{link}",
+        "ar": "مرحباً {name}،\n\nتطعيمات {pet} صالحة حتى {date}. بعد زيارة الطبيب البيطري حدّث التاريخ هنا لتبقى الإقامة متاحة:\n{link}"
+      }
+    ]
+  },
+  "templates": {
+    "booking": "{{template \"top\" .}}\n<section class=\"page-hero slim\"><div class=\"wrap ph-in\"><div class=\"ph-copy\">\n<p class=\"kicker\">{{.k.code}} · {{.k.date}}{{if .k.stay}} → {{.k.end}} · {{.k.nightsText}}{{else}} · {{.k.time}}{{end}}</p><h1 class=\"h1\">{{.k.pet}} <span class=\"script\">· {{.k.item}}</span></h1><p class=\"pill big st-{{.k.status}}\">{{.k.statusText}}</p>\n</div></div><svg class=\"wave\" viewBox=\"0 0 1440 80\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C300,90 600,0 900,40 C1150,72 1300,30 1440,50 L1440,80 L0,80 Z\"/></svg></section>\n<section class=\"card-sec\"><div class=\"wrap\">\n{{if .isNew}}<p class=\"note-box\" role=\"status\">{{.t.booked_note}}</p>{{end}}\n{{with .saved}}<p class=\"note-box\" role=\"status\">{{if eq . \"paid\"}}{{$.t.saved_paid}}{{else}}{{$.t.saved_cancelled}}{{end}}</p>{{end}}\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n{{if not .k.cancelled}}<div class=\"trail\" style=\"--p:{{.k.pct}}\"><ol>{{range .k.steps}}<li class=\"{{if .now}}now{{else if .done}}done{{end}}\"><span><svg aria-hidden=\"true\"><use href=\"#i-paw\"/></svg></span>{{.text}}</li>{{end}}</ol><div class=\"trail-bar\"><i></i></div></div>{{end}}\n<div class=\"jc-grid\">\n<div class=\"panel\"><h2 class=\"h3\">{{.t.report_card}}</h2>\n{{if .k.updates}}<ol class=\"tl\">{{range .k.updates}}<li><span class=\"tl-t\">{{.when}}<small>{{.day}}</small></span><div>{{with .image}}<img src=\"{{.}}?w=700\" alt=\"\" width=\"700\" height=\"466\" loading=\"lazy\">{{end}}{{with .note}}<p>{{.}}</p>{{end}}{{with .moodText}}<span class=\"mood\">{{.}}</span>{{end}}</div></li>{{end}}</ol>\n{{else}}<div class=\"muted\"><svg aria-hidden=\"true\"><use href=\"#i-camera\"/></svg><p>{{.t.report_soon}}</p></div>{{end}}\n</div>\n<aside class=\"panel jc-side\">\n<p class=\"jc-line\"><svg aria-hidden=\"true\"><use href=\"#i-paw\"/></svg><span><b>{{.k.pet}}</b><small>{{.k.speciesText}} · {{.k.size}}</small></span></p>\n<p class=\"jc-line\"><svg aria-hidden=\"true\"><use href=\"#i-pin\"/></svg><span>{{.address}}</span></p>\n{{with .k.notes}}<p class=\"hint\">{{.}}</p>{{end}}\n<dl class=\"money\"><div><dt>{{.k.item}}{{if .k.stay}} · {{.k.nightsText}}{{end}}</dt><dd>{{.k.price}}</dd></div><div class=\"tot\"><dt>{{.t.total}}</dt><dd>{{.k.total}}</dd></div><div><dt>{{.t.paid}}</dt><dd>{{.k.paid}}</dd></div><div class=\"tot\"><dt>{{.t.to_pay}}</dt><dd>{{.k.balanceText}}</dd></div></dl>\n<p class=\"hint\">{{.k.method}}</p>\n{{if .canPay}}<form method=\"post\" action=\"/bookings/{{.k.id}}/pay\"><input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\"><button class=\"btn wide\" type=\"submit\">{{.t.pay_now}} · {{.k.balanceText}}</button></form>{{end}}\n{{if .canCancel}}<form method=\"post\" action=\"/bookings/{{.k.id}}/cancel\" class=\"cancel-f\"><input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\"><button class=\"btn ghost wide\" type=\"submit\">{{.t.cancel_booking}}</button><p class=\"hint\">{{.cancelNote}}</p></form>{{end}}\n{{if .wa}}<a class=\"wa-link\" href=\"https://wa.me/{{.wa}}\" rel=\"noopener\">{{.t.chat_whatsapp}}</a>{{end}}\n</aside></div>\n</div></section>\n{{template \"bottom\" .}}",
+    "bookings": "{{template \"top\" .}}\n<section class=\"page-hero slim\"><div class=\"wrap ph-in\"><div class=\"ph-copy\"><p class=\"kicker\">{{.t.my_bookings}}</p><h1 class=\"h1\">{{.t.my_pets}}</h1></div></div>\n<svg class=\"wave\" viewBox=\"0 0 1440 80\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C300,90 600,0 900,40 C1150,72 1300,30 1440,50 L1440,80 L0,80 Z\"/></svg></section>\n<section class=\"list-sec\"><div class=\"wrap\">\n{{with .saved}}<p class=\"note-box\" role=\"status\">{{if eq . \"club\"}}{{$.t.saved_club}}{{else if eq . \"pet\"}}{{$.t.saved_pet}}{{else}}{{$.t.saved_club_stop}}{{end}}</p>{{end}}\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n{{with .club}}<div class=\"club-bar\"><div><p class=\"kicker\">{{$.t.club_nav}}</p><b>{{.name}}</b> · {{.left}}<p class=\"hint\">{{.statusText}}{{with .renews}} · {{.}}{{end}}</p></div>{{if not .ending}}<form method=\"post\" action=\"/club/cancel\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><button class=\"btn ghost sm\" type=\"submit\">{{$.t.club_stop}}</button></form>{{end}}</div>{{end}}\n<h2 class=\"h3\" id=\"pets\">{{.t.my_pets}}</h2>\n<div class=\"pet-grid\">{{range .pets}}<details class=\"pet-card\"><summary><span class=\"pet-ico\"><svg aria-hidden=\"true\"><use href=\"#i-paw\"/></svg></span><span><b>{{.name}}</b><small>{{.speciesText}}{{with .breed}} · {{.}}{{end}} · {{.sizeText}}</small>\n<small class=\"{{if not .vaccineOk}}warn{{else if .vaccineSoon}}soon{{end}}\">{{if .vaccine}}{{if .vaccineSoon}}{{$.t.vaccine_soon}}: {{.vaccineText}}{{else}}{{$.t.vaccine_ok}} {{.vaccineText}}{{end}}{{else}}{{$.t.vaccine_unknown}}{{end}}</small></span><span class=\"pill\">{{$.t.edit}}</span></summary>\n<form method=\"post\" action=\"/pets\" class=\"pet-form\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><input type=\"hidden\" name=\"id\" value=\"{{.id}}\">\n<div class=\"two\"><label>{{$.t.f_pet_name}}<input name=\"pet_name\" required maxlength=\"40\" value=\"{{.name}}\"></label><label>{{$.t.f_breed}}<input name=\"breed\" maxlength=\"60\" value=\"{{.breed}}\"></label></div>\n<div class=\"two\"><label>{{$.t.f_species}}<select name=\"species\"><option value=\"dog\"{{if eq .species \"dog\"}} selected{{end}}>{{$.t.sp_dog}}</option><option value=\"cat\"{{if eq .species \"cat\"}} selected{{end}}>{{$.t.sp_cat}}</option></select></label>\n<label>{{$.t.f_size}}<select name=\"size\"><option value=\"small\"{{if eq .size \"small\"}} selected{{end}}>{{$.t.size_small}}</option><option value=\"medium\"{{if eq .size \"medium\"}} selected{{end}}>{{$.t.size_medium}}</option><option value=\"large\"{{if eq .size \"large\"}} selected{{end}}>{{$.t.size_large}}</option></select></label></div>\n<div class=\"two\"><label>{{$.t.f_vaccine}}<input name=\"vaccine_until\" type=\"date\" value=\"{{.vaccine}}\"></label><label>{{$.t.f_pet_notes}}<input name=\"pet_notes\" maxlength=\"300\" value=\"{{.notes}}\"></label></div>\n<button class=\"btn sm\" type=\"submit\">{{$.t.save_pet}}</button></form></details>{{else}}<p class=\"empty\">{{.t.no_pets}}</p>{{end}}\n<details class=\"pet-card add\"><summary><span class=\"pet-ico\"><svg aria-hidden=\"true\"><use href=\"#i-plus\"/></svg></span><span><b>{{.t.add_pet}}</b></span></summary>\n<form method=\"post\" action=\"/pets\" class=\"pet-form\"><input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\">\n<div class=\"two\"><label>{{.t.f_pet_name}}<input name=\"pet_name\" required maxlength=\"40\"></label><label>{{.t.f_breed}}<input name=\"breed\" maxlength=\"60\" placeholder=\"{{.t.f_breed_ph}}\"></label></div>\n<div class=\"two\"><label>{{.t.f_species}}<select name=\"species\"><option value=\"dog\">{{.t.sp_dog}}</option><option value=\"cat\">{{.t.sp_cat}}</option></select></label>\n<label>{{.t.f_size}}<select name=\"size\"><option value=\"small\">{{.t.size_small}}</option><option value=\"medium\">{{.t.size_medium}}</option><option value=\"large\">{{.t.size_large}}</option></select></label></div>\n<div class=\"two\"><label>{{.t.f_vaccine}}<input name=\"vaccine_until\" type=\"date\"></label><label>{{.t.f_pet_notes}}<input name=\"pet_notes\" maxlength=\"300\"></label></div>\n<button class=\"btn sm\" type=\"submit\">{{.t.save_pet}}</button></form></details></div>\n<h2 class=\"h3\">{{.t.my_list}}</h2>\n{{range .list}}<a class=\"row-link\" href=\"/bookings/{{.id}}{{$.qs}}\"><span class=\"rl-ico\"><svg aria-hidden=\"true\"><use href=\"#i-{{if .stay}}moon{{else}}scissors{{end}}\"/></svg></span><span class=\"rl-main\"><b>{{.pet}} · {{.item}}</b><small>{{.code}} · {{.date}}{{if .stay}} → {{.end}}{{else}} · {{.time}}{{end}}</small></span><span class=\"pill st-{{.status}}\">{{.statusText}}</span></a>\n{{else}}<p class=\"empty\">{{.t.no_bookings}}</p><a class=\"btn\" href=\"/{{.qs}}#groom\">{{.t.book_groom}}</a>{{end}}\n</div></section>\n{{template \"bottom\" .}}",
+    "bottom": "</main>\n<footer class=\"ft\"><svg class=\"ft-wave\" viewBox=\"0 0 1440 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,64 C240,120 420,10 720,48 C1010,86 1200,8 1440,40 L1440,120 L0,120 Z\"/></svg>\n<div class=\"ft-body\"><div class=\"wrap ft-in\">\n<div><p class=\"ft-big\" data-w=\"{{.bizName}}\"></p><p class=\"ft-line\">{{.tagline}}</p></div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.visit}}</p><p>{{.hoursText}}</p>{{with .address}}<p>{{.}}</p>{{end}}</div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.contact}}</p>{{if .wa}}<p><a href=\"https://wa.me/{{.wa}}\" rel=\"noopener\">{{.t.chat_whatsapp}}</a></p>{{end}}<p><a href=\"/stay{{.qs}}\">{{.t.stay_nav}}</a></p>{{if .user}}<p><a href=\"/bookings{{.qs}}\">{{.t.my_bookings}}</a></p>{{else}}<p><a href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a></p>{{end}}</div>\n</div><p class=\"wrap ft-base\">© {{.bizName}}</p></div></footer>\n{{template \"page_js\" .}}</body></html>",
+    "club": "{{template \"top\" .}}\n<section class=\"page-hero slim\"><div class=\"wrap ph-in\"><div class=\"ph-copy\"><p class=\"kicker\">{{.t.club_kicker}}</p><h1 class=\"h1\">{{.t.club_title}}</h1><p class=\"lede\">{{.t.club_text}}</p>{{with .covers}}<p class=\"hint\">{{$.t.club_covers}} {{.}}</p>{{end}}</div></div>\n<svg class=\"wave\" viewBox=\"0 0 1440 80\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C300,90 600,0 900,40 C1150,72 1300,30 1440,50 L1440,80 L0,80 Z\"/></svg></section>\n<section class=\"clubs page\"><div class=\"wrap\">\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n{{if .has}}<p class=\"note-box\">{{.t.club_has}} <a href=\"/bookings{{.qs}}\">{{.t.my_bookings}}</a></p>{{end}}\n<div class=\"club-grid\">{{range $i, $c := .clubs}}<article class=\"club{{if .highlight}} hot{{end}}\">{{if .highlight}}<p class=\"badge\">{{$.t.most_loved}}</p>{{end}}\n<h2 class=\"h3\">{{.name}}</h2><p class=\"club-note\">{{.note}}</p><p class=\"club-price\"><b>{{.priceText}}</b><span>{{$.t.per_month}}</span></p><p class=\"club-meta\">{{.visitsText}}</p>\n{{if .perks}}<ul class=\"ticks\">{{range .perks}}<li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.}}</li>{{end}}</ul>{{end}}\n{{if and $.card (not $.has)}}{{if $.user}}<form method=\"post\" action=\"/club/{{.id}}\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><button class=\"btn{{if not .highlight}} ghost{{end}}\" type=\"submit\">{{$.t.join_club}}</button></form>{{else}}<a class=\"btn{{if not .highlight}} ghost{{end}}\" href=\"/_rx/auth/login?next={{$.here}}\">{{$.t.sign_in_join}}</a>{{end}}{{end}}\n</article>{{end}}</div>\n</div></section>\n{{template \"bottom\" .}}",
+    "contact": "<div class=\"two\"><label>{{.t.f_name}}<input name=\"name\" required maxlength=\"80\" value=\"{{.prev.customer_name}}\" autocomplete=\"name\"></label><label>{{.t.f_phone}}<input name=\"phone\" type=\"tel\" required maxlength=\"30\" value=\"{{.prev.phone}}\" autocomplete=\"tel\" placeholder=\"+971\"></label></div>\n<label>{{.t.f_notes}}<textarea name=\"notes\" rows=\"2\" maxlength=\"300\" placeholder=\"{{.t.f_notes_ph}}\"></textarea></label>",
+    "css": "<style>\n:root{--ink:#2b2118;--mute:#6f6354;--card:#fffaf1;--tan:#e8c9a0;--line:rgba(43,33,24,.12);--fd:'Bricolage Grotesque',system-ui,sans-serif;--fb:'Nunito',system-ui,sans-serif;--fs:'Caveat',cursive;--r:28px;--shadow:0 24px 60px -30px rgba(60,40,20,.35)}\nhtml[lang=ar]{--fd:'Baloo Bhaijaan 2',system-ui,sans-serif;--fb:'Tajawal',system-ui,sans-serif;--fs:'Baloo Bhaijaan 2',system-ui,sans-serif}\n*{box-sizing:border-box}html,body{overflow-x:clip}html{scroll-behavior:smooth}\nbody{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--fb);-webkit-font-smoothing:antialiased}\nimg{max-width:100%;height:auto;display:block}a{color:inherit}svg{width:1em;height:1em}\n.wrap{width:min(1200px,100% - 48px);margin-inline:auto}.narrow{width:min(820px,100% - 40px)}.center{text-align:center}.page-pad{padding:90px 0}\n.skip{position:absolute;inset-inline-start:12px;top:-60px;background:var(--accent);color:#fff;padding:8px 14px;border-radius:12px;z-index:50}.skip:focus{top:12px}\n:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:10px}\n.kicker{margin:0 0 10px;font:800 13px/1.2 var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}\nhtml[lang=ar] .kicker{letter-spacing:0;font-size:15px}\n.display{margin:0;font:800 clamp(44px,6.2vw,86px)/.98 var(--fd);letter-spacing:-.035em}\nhtml[lang=ar] .display{letter-spacing:0;line-height:1.25}\n.h1{margin:0 0 12px;font:800 clamp(36px,4.6vw,60px)/1.04 var(--fd);letter-spacing:-.03em}.h2{margin:0 0 14px;font:800 clamp(30px,3.6vw,48px)/1.06 var(--fd);letter-spacing:-.025em}\n.h3{margin:0 0 12px;font:700 24px/1.2 var(--fd)}html[lang=ar] .h1,html[lang=ar] .h2{letter-spacing:0;line-height:1.3}\n.script{font:700 30px/1.1 var(--fs);color:var(--accent)}.script.big{font-size:clamp(34px,3.6vw,48px);margin:10px 0 0;transform:rotate(-2deg);transform-origin:left}\nhtml[lang=ar] .script{font-weight:700;font-size:26px}html[lang=ar] .script.big{font-size:clamp(28px,3vw,38px)}\n.lede{margin:0;font-size:19px;color:var(--mute);max-width:56ch}.hint{margin:6px 0 0;font-size:14px;color:var(--mute)}\n.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;border:2px solid var(--accent);background:var(--accent);color:#fff;font:800 16px/1 var(--fb);text-decoration:none;cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}\n.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px -14px var(--accent)}.btn svg{transition:transform .3s}.btn:hover svg{transform:translateX(4px)}html[dir=rtl] .btn svg{transform:scaleX(-1)}html[dir=rtl] .btn:hover svg{transform:scaleX(-1) translateX(4px)}\n.btn.ghost{background:transparent;color:var(--accent)}.btn.sm{min-height:42px;padding:0 18px;font-size:14px}.btn.wide{width:100%}\n.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}\n.pill{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:rgba(43,33,24,.07);font:700 13px/1.2 var(--fb);white-space:nowrap}.pill.big{font-size:15px;padding:8px 16px;margin:6px 0 0}\n.pill.st-booked,.pill.st-checked_in{background:#efe2cf}.pill.st-in_care{background:color-mix(in srgb,var(--sage) 35%,#fff)}.pill.st-ready{background:var(--accent);color:#fff}.pill.st-collected{background:#e6efe4}\n.pill.st-cancelled,.pill.st-expired{background:#f3dcd6;color:#8a2a17}.pill.warn{background:#f8e0c9;color:#7a3c0b}.pill.soon{background:#fff;border:1px solid var(--line)}\n/* header */\n.hd{position:sticky;top:0;z-index:30;transition:background .3s,box-shadow .3s}.hd.scrolled{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--line)}\n.hd-in{display:flex;align-items:center;gap:24px;min-height:76px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 21px/1 var(--fd)}\n.brand img{border-radius:12px}.brand-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:46% 54% 42% 58%/55% 45% 55% 45%;background:var(--sage);color:#fff;font-size:22px}\n.nav{display:flex;gap:26px;margin-inline-start:auto}.nav a{text-decoration:none;font-weight:700;font-size:15px;position:relative}.nav a::after{content:\"\";position:absolute;inset-inline:0;bottom:-6px;height:3px;border-radius:3px;background:var(--accent);transform:scaleX(0);transition:transform .3s}.nav a:hover::after{transform:scaleX(1)}\n.hd-end{display:flex;align-items:center;gap:14px}.hd-link{font-weight:800;text-decoration:none;font-size:15px}\n.lang{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);text-decoration:none;font:800 14px/1 var(--fb)}\n/* blobs */\n.blob{position:absolute;border-radius:58% 42% 55% 45%/48% 58% 42% 52%;animation:morph 14s ease-in-out infinite}\n@keyframes morph{0%,100%{border-radius:58% 42% 55% 45%/48% 58% 42% 52%}33%{border-radius:44% 56% 40% 60%/58% 42% 58% 42%}66%{border-radius:52% 48% 62% 38%/40% 55% 45% 60%}}\n.b-sage{background:var(--sage)}.b-tan,.b-tan2{background:var(--tan)}\n/* hero */\n.hero{position:relative;padding:30px 0 120px;isolation:isolate}\n.hero-in{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}\n.hero-copy{position:relative;z-index:2}\n.rating{display:flex;align-items:center;gap:10px;margin:26px 0 0;font-weight:700;font-size:15px;color:var(--mute)}\n.stars{display:inline-flex;gap:2px;color:#d18b2c}.stars svg{width:16px;height:16px}\n.hero-art{position:relative;min-height:600px}\n.hero-art .b-sage{inset:12% 0 0 6%}.hero-art .b-tan{width:150px;height:150px;inset-inline-start:-4%;bottom:6%;animation-duration:10s;opacity:.9}\n.hero-pet{position:absolute;bottom:-4%;left:50%;width:min(420px,78%);translate:-50% 0;filter:drop-shadow(0 30px 30px rgba(43,33,24,.25));z-index:2;animation:bob 6s ease-in-out infinite}\n@keyframes bob{50%{translate:-50% -10px}}\n.seal{position:absolute;top:4%;inset-inline-end:2%;width:130px;height:130px;margin:0;z-index:3;display:grid;place-items:center;background:var(--bg);border-radius:50%;box-shadow:var(--shadow)}\n.seal svg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);animation:spin 22s linear infinite}.seal text{font:800 10.5px var(--fb);letter-spacing:.12em;text-transform:uppercase;fill:var(--ink)}\n.seal .seal-paw{position:static;width:34px;height:34px;color:var(--accent);animation:beat 1.8s ease-in-out infinite}\n@keyframes spin{to{transform:rotate(360deg)}}@keyframes beat{50%{transform:scale(1.15)}}\n.paws{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}\n.pw{position:absolute;width:26px;height:26px;color:var(--sage);opacity:0;animation:step 9s ease-in-out infinite;animation-delay:calc(var(--i)*1.2s)}\n.pw:nth-child(1){left:3%;top:90%;rotate:70deg}.pw:nth-child(2){left:8%;top:84%;rotate:80deg}.pw:nth-child(3){left:13%;top:90%;rotate:70deg}.pw:nth-child(4){left:18%;top:84%;rotate:80deg}.pw:nth-child(5){left:23%;top:90%;rotate:70deg}.pw:nth-child(6){left:28%;top:84%;rotate:80deg}\n@keyframes step{0%,100%{opacity:0;transform:scale(.6)}15%,55%{opacity:.55;transform:scale(1)}75%{opacity:0}}\n.wave{position:absolute;left:0;bottom:-1px;width:100%;height:90px;fill:var(--card)}\n.rise{animation:rise .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}@keyframes rise{from{opacity:0;transform:translateY(24px)}}\n[data-reveal]{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*.08s)}[data-reveal].in{opacity:1;transform:none}\n/* sections */\n.how{background:var(--card);padding:70px 0 90px}.sec-head{margin-bottom:40px}.sec-head.center{text-align:center}.sec-head.center .lede{margin-inline:auto}\n.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}\n.steps li{text-align:center;padding:10px 20px}.steps h3{margin:18px 0 6px;font:700 22px/1.2 var(--fd)}.steps p{margin:0;color:var(--mute)}\n.sn{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:55% 45% 60% 40%/50% 60% 40% 50%;background:color-mix(in srgb,var(--sage) 30%,#fff);color:var(--accent);font-size:32px;animation:morph 12s ease-in-out infinite}\n.steps li:nth-child(2) .sn{background:color-mix(in srgb,var(--tan) 60%,#fff);animation-delay:-4s}.steps li:nth-child(3) .sn{animation-delay:-8s}\n.groom{background:var(--card);padding:40px 0 140px}\n.feature{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:center;margin-bottom:60px}\n.feature-art{position:relative;min-height:440px}.feature-art .b-tan2{inset:10% 8% 4% 4%;animation-delay:-5s}\n.feature-pet{position:absolute;left:50%;bottom:0;width:min(360px,80%);translate:-50% 0;filter:drop-shadow(0 24px 24px rgba(43,33,24,.22))}\n.tag{display:inline-block;margin:20px 0 0;padding:10px 18px;border-radius:999px;background:var(--bg);font:800 16px/1 var(--fd)}\n.g-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}\n.g-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:22px 22px 24px;border-radius:var(--r);background:var(--bg);text-decoration:none;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s}\n.g-card:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:var(--shadow)}\n.g-card.hot{background:color-mix(in srgb,var(--sage) 26%,var(--bg))}\n.g-img{display:block;aspect-ratio:1.25;overflow:hidden;margin:-6px -6px 10px;border-radius:52% 48% 46% 54%/44% 50% 50% 56%;transition:border-radius .8s}\n.g-card:nth-child(3n+2) .g-img{border-radius:40% 60% 56% 44%/56% 42% 58% 44%}.g-card:nth-child(3n) .g-img{border-radius:60% 40% 44% 56%/48% 60% 40% 52%}\n.g-card:hover .g-img{border-radius:var(--r)}.g-img img{width:100%;height:100%;object-fit:cover;transition:transform .8s}.g-card:hover .g-img img{transform:scale(1.06)}\n.g-meta{font:800 12px/1.3 var(--fb);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}html[lang=ar] .g-meta{letter-spacing:0;font-size:14px}\n.g-name{font:700 23px/1.15 var(--fd)}.g-note{color:var(--mute);font-size:15px}.g-price{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px;font:800 16px/1 var(--fb);color:var(--accent)}\nhtml[dir=rtl] .g-price svg{transform:scaleX(-1)}\n.hotel{position:relative;margin-top:-60px}.hotel .wave{position:relative;display:block;height:90px;fill:color-mix(in srgb,var(--sage) 32%,var(--bg))}\n.hotel .wave.bot{fill:color-mix(in srgb,var(--sage) 32%,var(--bg));background:var(--bg);margin-top:-1px}\n.hotel-body{background:color-mix(in srgb,var(--sage) 32%,var(--bg));padding:30px 0 60px;margin-top:-1px}\n.hotel-body .wrap{position:relative}\n.peek{position:absolute;top:-200px;right:0;width:300px;z-index:0;filter:drop-shadow(0 10px 16px rgba(43,33,24,.18))}.hotel .wave.top,.hotel-body{position:relative;z-index:1}\n.s-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}\n.s-card{display:flex;flex-direction:column;border-radius:var(--r);background:var(--card);overflow:hidden;text-decoration:none;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s}\n.s-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}.s-img{display:block;aspect-ratio:1.2;overflow:hidden;border-radius:0 0 50% 50%/0 0 14% 14%}.s-img img{width:100%;height:100%;object-fit:cover;transition:transform .8s}.s-card:hover .s-img img{transform:scale(1.06)}\n.s-body{display:flex;flex-direction:column;gap:6px;padding:20px 24px 26px;flex:1}\n.report{padding:110px 0}.report-in{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}\n.phone{position:relative;max-width:420px;margin-inline:auto;width:100%;padding:24px;border-radius:40px;background:var(--card);box-shadow:var(--shadow);rotate:2deg}\n.phone::before{content:\"\";position:absolute;inset:-26px -30px auto auto;width:120px;height:120px;border-radius:50% 40% 55% 45%;background:var(--tan);z-index:-1;animation:morph 9s infinite}\n.ph-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 18px}\n.tl{list-style:none;margin:0;padding:0;display:grid;gap:16px}.tl li{display:grid;grid-template-columns:62px 1fr;gap:12px}\n.tl-t{font:800 14px/1.2 var(--fb);color:var(--mute)}.tl-t small{display:block;font-weight:600;font-size:12px}\n.tl li>div{position:relative;padding:12px 14px;border-radius:20px;background:var(--bg)}.tl p{margin:0 0 6px;font-size:15px}.tl img{border-radius:14px;margin-bottom:8px;width:100%;aspect-ratio:16/9;object-fit:cover}\n.mood{display:inline-block;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--sage) 35%,#fff);font:800 12px/1.3 var(--fb)}\n.clubs{padding:40px 0 110px}.clubs.page{padding-top:40px}.club-grid{display:grid;grid-template-columns:repeat(2,minmax(0,420px));justify-content:center;gap:28px}\n.club{position:relative;padding:34px 30px;border-radius:40px 40px 40px 12px;background:var(--card);display:flex;flex-direction:column;gap:6px}\n.club.hot{background:var(--accent);color:#fff}.club.hot .club-note,.club.hot .club-meta,.club.hot .club-price span{color:rgba(255,255,255,.82)}.club.hot .btn{background:#fff;color:var(--accent);border-color:#fff}\n.badge{position:absolute;top:-14px;inset-inline-end:26px;margin:0;padding:6px 14px;border-radius:999px;background:var(--sage);color:#1f2a1e;font:800 12px/1.2 var(--fb);letter-spacing:.06em;text-transform:uppercase}\n.club-note{margin:0;color:var(--mute)}.club-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin:10px 0 0}.club-price b{font:800 42px/1.1 var(--fd);white-space:nowrap}.club-price span{color:var(--mute);white-space:nowrap}\n.club-meta{margin:0 0 6px;font-weight:700}.club .btn{margin-top:auto;align-self:flex-start}\n.ticks{list-style:none;margin:10px 0 18px;padding:0;display:grid;gap:8px}.ticks li{display:flex;gap:10px;align-items:flex-start}.ticks svg{flex:none;margin-top:5px;width:16px;height:16px;color:var(--sage)}.club.hot .ticks svg{color:#fff}\n.story{padding:60px 0 110px}.story-in{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}.story-art{position:relative}\n.blobframe{margin:0;overflow:hidden;border-radius:58% 42% 55% 45%/48% 58% 42% 52%;animation:morph 16s ease-in-out infinite;aspect-ratio:1.1}.blobframe img{width:100%;height:100%;object-fit:cover}\n.story-paw{position:absolute;width:90px;height:90px;color:var(--sage);bottom:-10px;inset-inline-end:8px;rotate:20deg}\n.stats{display:flex;flex-wrap:wrap;gap:34px;margin:30px 0 0}.stats div{display:flex;flex-direction:column-reverse}.stats dt{color:var(--mute);font-size:14px}.stats dd{margin:0;font:800 42px/1 var(--fd);color:var(--accent)}\n.reviews{padding:40px 0 140px}.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}\n.quote{margin:0;padding:28px;border-radius:30px;background:var(--card);display:flex;flex-direction:column;gap:12px}.quote:nth-child(2){translate:0 26px;background:color-mix(in srgb,var(--sage) 22%,var(--card))}\n.quote blockquote{margin:0;font-size:17px}.quote figcaption{display:flex;flex-direction:column;margin-top:auto}.quote small{color:var(--mute)}\n/* footer */\n.ft{position:relative;margin-top:40px;color:#1f2a1e}.ft-wave{display:block;width:100%;height:100px;fill:var(--sage)}.ft-body{background:var(--sage);padding:20px 0 30px;margin-top:-1px}\n.ft-in{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}.ft-big{margin:0;font:800 clamp(34px,4vw,54px)/1 var(--fd);letter-spacing:-.03em}.ft-big::before{content:attr(data-w)}\nhtml[lang=ar] .ft-big{letter-spacing:0;line-height:1.3}.ft-line{margin:8px 0 0}.ft-h{margin:0 0 10px;font:800 13px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase}.ft-col p{margin:0 0 8px}\n.ft-col a{text-decoration:none;font-weight:700}.ft-base{margin-top:30px;font-size:14px;opacity:.8}\n/* inner pages */\n.page-hero{position:relative;padding:40px 0 120px;background:color-mix(in srgb,var(--sage) 22%,var(--bg))}.page-hero.slim{padding:30px 0 100px}\n.page-hero .wave{fill:var(--bg);height:70px}\n.ph-in{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}.ph-in .ticks{margin-top:18px}\n.ph-art{margin:0;aspect-ratio:1;overflow:hidden;border-radius:58% 42% 55% 45%/48% 58% 42% 52%;animation:morph 14s ease-in-out infinite;box-shadow:var(--shadow)}.ph-art img{width:100%;height:100%;object-fit:cover}\n.ph-pet{position:relative;margin:0;min-height:300px}.ph-pet .blob{inset:14% 6% 0 6%}.ph-pet img{position:relative;width:min(300px,80%);margin-inline:auto;filter:drop-shadow(0 16px 20px rgba(43,33,24,.2))}\n.book,.list-sec,.card-sec{padding:20px 0 90px}\n.card-form{display:grid;gap:26px;padding:32px;border-radius:36px;background:var(--card);box-shadow:var(--shadow)}\nfieldset{border:0;margin:0;padding:0;min-width:0}legend{display:flex;align-items:center;gap:10px;margin-bottom:14px;font:700 21px/1.2 var(--fd)}\n.ln{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50% 45% 55% 50%;background:var(--sage);color:#1f2a1e;font:800 13px/1 var(--fb)}\nlabel{display:grid;gap:6px;font-weight:700;font-size:14px;position:relative}\ninput:not([type=radio]),select,textarea{width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:16px;background:#fff;font:500 16px/1.4 var(--fb);color:var(--ink)}\ntextarea{min-height:76px;resize:vertical}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}\n.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two+.two,.two+label{margin-top:12px}.newpet{margin-top:14px}\n.pets,.sizes,.pays{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}\n.petc,.size,.pay,.dp,.tm{position:relative;cursor:pointer}\n.petc input,.size input,.pay input,.dp input,.tm input{position:absolute;opacity:0;width:1px;height:1px}\n.petc span,.size span,.pay span{display:grid;gap:3px;height:100%;padding:16px;border:2px solid var(--line);border-radius:22px;background:#fff;transition:border-color .2s,background .2s,transform .2s}\n.petc svg,.size svg{width:24px;height:24px;color:var(--sage)}.petc small,.size small,.pay small{color:var(--mute);font-weight:600}.size em{font-style:normal;font:800 16px/1.2 var(--fb);color:var(--accent)}\n.petc input:checked+span,.size input:checked+span,.pay input:checked+span{border-color:var(--accent);background:color-mix(in srgb,var(--sage) 14%,#fff);transform:translateY(-2px)}\n.petc input:focus-visible+span,.size input:focus-visible+span,.pay input:focus-visible+span,.dp input:focus-visible+span,.tm input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}\n.daypick{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin;mask-image:linear-gradient(90deg,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}\nhtml[dir=rtl] .daypick{mask-image:linear-gradient(270deg,#000 88%,transparent);-webkit-mask-image:linear-gradient(270deg,#000 88%,transparent)}\n.dp span{display:grid;justify-items:center;min-width:62px;padding:10px 6px;border-radius:999px;border:2px solid var(--line);background:#fff}.dp b{font:800 22px/1.1 var(--fd)}.dp small{font-size:11px;color:var(--mute);font-weight:700}\n.dp input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}.dp input:checked+span small{color:rgba(255,255,255,.85)}.dp.full span{opacity:.45;cursor:not-allowed}\n.times{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tm span{display:block;padding:9px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:14px}.tm input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}\n.nights{max-width:320px;margin-top:12px}\n.sum{padding:20px 22px;border-radius:24px;background:var(--bg)}.sum p{margin:0}.sum-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px !important}.sum-tot b{font:800 32px/1 var(--fd)}\n.alert{padding:14px 18px;border-radius:18px;background:#f8dfd8;color:#7d2412;font-weight:700}.note-box{padding:14px 18px;border-radius:18px;background:color-mix(in srgb,var(--sage) 26%,#fff);font-weight:700}\n.more-h{margin-top:50px}.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.mini{display:grid;gap:4px;text-decoration:none}.mini img{border-radius:24px;aspect-ratio:1;object-fit:cover;margin-bottom:6px}.mini small{color:var(--mute)}\n.empty{color:var(--mute)}\n.club-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 24px;border-radius:26px;background:var(--card);margin-bottom:26px}\n.pet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:40px}\n.pet-card{border-radius:24px;background:var(--card);padding:16px 18px}.pet-card summary{display:flex;align-items:center;gap:14px;cursor:pointer;list-style:none}.pet-card summary::-webkit-details-marker{display:none}\n.pet-card summary>span:nth-child(2){display:grid;flex:1}.pet-card small{color:var(--mute)}.pet-card small.warn{color:#9a3412;font-weight:700}.pet-card small.soon{color:#8a5a00;font-weight:700}\n.pet-ico{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50% 45% 55% 48%;background:color-mix(in srgb,var(--sage) 40%,#fff);color:var(--accent);font-size:22px}\n.pet-card.add{border:2px dashed var(--line);background:transparent}.pet-form{display:grid;gap:12px;margin-top:14px}.pet-form .two+.two{margin-top:0}.pet-form .btn{justify-self:start}\n.row-link{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:22px;background:var(--card);margin-bottom:10px;text-decoration:none;transition:transform .3s}.row-link:hover{transform:translateX(4px)}\n.rl-ico{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--bg);color:var(--accent)}.rl-main{display:grid;flex:1;min-width:0}.rl-main small{color:var(--mute)}\n.trail{position:relative;margin:10px 0 30px}.trail ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;position:relative;z-index:1}\n.trail li{display:grid;justify-items:center;gap:6px;text-align:center;font-weight:700;font-size:14px;color:var(--mute)}\n.trail li span{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--card);border:2px solid var(--line);color:var(--line);font-size:20px;transition:all .4s}\n.trail li.done span{background:color-mix(in srgb,var(--sage) 40%,#fff);border-color:var(--sage);color:var(--accent)}.trail li.now{color:var(--ink)}.trail li.now span{background:var(--accent);border-color:var(--accent);color:#fff;animation:beat 1.8s ease-in-out infinite}\n.trail-bar{position:absolute;top:22px;inset-inline:10%;height:3px;border-radius:3px;background:var(--line)}.trail-bar i{display:block;height:100%;width:calc(var(--p)*1%);background:var(--sage);border-radius:3px}\n.jc-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:24px;align-items:start}.panel{padding:26px;border-radius:30px;background:var(--card)}\n.muted{display:flex;gap:14px;align-items:center;color:var(--mute)}.muted svg{width:28px;height:28px;flex:none}.muted p{margin:0}\n.jc-line{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}.jc-line svg{flex:none;width:22px;height:22px;margin-top:2px;color:var(--sage)}.jc-line span{display:grid}.jc-line small{color:var(--mute)}\n.money{margin:16px 0 0}.money div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.money dd{margin:0;font-weight:800;white-space:nowrap}.money .tot{font-weight:800}\n.jc-side form{margin-top:14px}.cancel-f .hint{text-align:center}.wa-link{display:block;margin-top:16px;text-align:center;font-weight:700}\n.days{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.days a{padding:8px 14px;border-radius:999px;background:var(--card);text-decoration:none;font-weight:700;font-size:14px}.days a.on{background:var(--accent);color:#fff}\n.bj{padding:20px 22px;border-radius:26px;background:var(--card);margin-bottom:14px}.bj.off{opacity:.55}\n.bj-h{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.bj-h>div{display:grid;flex:1;min-width:200px}.bj-h small{color:var(--mute)}\n.bj-time{display:grid;place-items:center;min-width:64px;height:44px;border-radius:999px;background:var(--bg);font:800 15px/1 var(--fd)}.bj-time svg{width:20px;height:20px;color:var(--accent)}\n.bj-act{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:14px}.add-item{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;flex:1}.add-item label{flex:1;min-width:180px}.add-item label:nth-of-type(2){flex:0 0 150px;min-width:0}\n.link-arrow{display:inline-flex;align-items:center;gap:6px;font-weight:800;text-decoration:none;color:var(--accent)}html[dir=rtl] .link-arrow svg{transform:scaleX(-1)}\n@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}[data-reveal]{opacity:1;transform:none}}\n@media (max-width:980px){.nav{display:none}.hero-in,.feature,.report-in,.story-in,.ph-in{grid-template-columns:1fr}.hero-art{min-height:460px;max-width:520px;width:100%;margin-inline:auto}\n.g-grid,.s-grid,.quotes{grid-template-columns:1fr 1fr}.quote:nth-child(2){translate:none}.steps{grid-template-columns:1fr}.feature-art{min-height:360px;order:2}.jc-grid{grid-template-columns:1fr}.ft-in{grid-template-columns:1fr 1fr}.peek{width:220px;top:-110px}.ph-art{max-width:360px}}\n@media (max-width:600px){body{font-size:16px}.wrap{width:calc(100% - 36px)}.hd-in{min-height:64px;gap:12px}.brand{font-size:18px}.hero{padding-bottom:90px}.hero-art{min-height:400px}.seal{width:100px;height:100px}.seal text{font-size:9.5px}\n.g-grid,.s-grid,.quotes,.club-grid,.mini-grid{grid-template-columns:1fr}.two{grid-template-columns:1fr}.card-form{padding:22px 18px;border-radius:28px}.ft-in{grid-template-columns:1fr}.lede{font-size:17px}\n.trail li{font-size:12px}.trail li span{width:38px;height:38px;font-size:16px}.trail-bar{top:18px}.peek{width:170px;top:-84px}.club-bar{flex-direction:column;align-items:flex-start}.ph-pet{min-height:240px}}\n</style>",
+    "desk": "{{template \"top\" .}}\n<section class=\"page-hero slim\"><div class=\"wrap ph-in\"><div class=\"ph-copy\"><p class=\"kicker\">{{.t.desk_kicker}}</p><h1 class=\"h1\">{{.t.desk_title}}</h1>\n<nav class=\"days\" aria-label=\"{{.t.f_day}}\">{{range .nav}}<a href=\"/desk?date={{.date}}{{if eq $.lang \"ar\"}}&lang=ar{{end}}\"{{if .on}} class=\"on\" aria-current=\"page\"{{end}}>{{.text}}</a>{{end}}</nav></div></div>\n<svg class=\"wave\" viewBox=\"0 0 1440 80\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C300,90 600,0 900,40 C1150,72 1300,30 1440,50 L1440,80 L0,80 Z\"/></svg></section>\n<section class=\"list-sec\"><div class=\"wrap\">\n<h2 class=\"h2\">{{.dateText}}</h2><p class=\"lede\">{{.countText}} · {{.t.photos_admin}}</p>\n{{range .sections}}<h3 class=\"h3\">{{.title}}</h3>\n{{range .items}}<article class=\"bj{{if .cancelled}} off{{end}}\" id=\"b-{{.id}}\">\n<header class=\"bj-h\"><span class=\"bj-time\">{{if .stay}}<svg aria-hidden=\"true\"><use href=\"#i-moon\"/></svg>{{else}}{{.time}}{{end}}</span><div><b>{{.pet}} · {{.item}}</b><small>{{.code}} · {{.speciesText}} · {{.size}}{{if .stay}} · {{.date}} → {{.end}}{{end}} · {{.name}} <a href=\"tel:{{.phone}}\">{{.phone}}</a></small></div>\n{{if .inn}}<span class=\"pill soon\">{{$.t.arrives}}</span>{{end}}{{if .out}}<span class=\"pill soon\">{{$.t.leaves}}</span>{{end}}<span class=\"pill st-{{.status}}\">{{.statusText}}</span></header>\n{{with .notes}}<p class=\"hint\">{{.}}</p>{{end}}\n<div class=\"bj-act\">{{if .next}}<form method=\"post\" action=\"/desk/{{.id}}/next\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><input type=\"hidden\" name=\"date\" value=\"{{$.date}}\"><input type=\"hidden\" name=\"to\" value=\"{{.next}}\"><button class=\"btn sm\" type=\"submit\">{{$.t.move_to}} {{.nextText}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></button></form>{{end}}\n{{if .live}}<form method=\"post\" action=\"/desk/{{.id}}/update\" class=\"add-item\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><input type=\"hidden\" name=\"date\" value=\"{{$.date}}\"><label>{{$.t.f_update}}<input name=\"note\" required maxlength=\"400\" placeholder=\"{{$.t.f_update_ph}}\"></label><label>{{$.t.f_mood}}<select name=\"mood\">{{range $.moods}}<option value=\"{{.key}}\">{{.text}}</option>{{end}}</select></label><button class=\"btn ghost sm\" type=\"submit\">{{$.t.post_update}}</button></form>{{end}}\n<a class=\"link-arrow\" href=\"/bookings/{{.id}}{{$.qs}}\">{{$.t.open_card}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a>{{if .unpaid}}<span class=\"pill warn\">{{$.t.to_pay}} {{.balanceText}}</span>{{end}}</div>\n</article>{{else}}<p class=\"empty\">{{.empty}}</p>{{end}}{{end}}\n</div></section>\n{{template \"bottom\" .}}",
+    "groom": "{{template \"top\" .}}\n<section class=\"page-hero\"><div class=\"wrap ph-in\">\n<div class=\"ph-copy\"><p class=\"kicker\">{{.s.speciesText}} · {{.s.durationText}}</p><h1 class=\"h1\">{{.s.name}}</h1><p class=\"lede\">{{.s.note}}</p>\n{{if .s.perks}}<ul class=\"ticks\">{{range .s.perks}}<li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.}}</li>{{end}}</ul>{{end}}</div>\n{{with .s.image}}<figure class=\"ph-art\"><img src=\"{{.}}?w=800\" alt=\"\" width=\"600\" height=\"600\"></figure>{{end}}\n</div><svg class=\"wave\" viewBox=\"0 0 1440 80\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C300,90 600,0 900,40 C1150,72 1300,30 1440,50 L1440,80 L0,80 Z\"/></svg></section>\n<section class=\"book\"><div class=\"wrap narrow\">\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n<form class=\"card-form\" method=\"post\" action=\"/groom/{{.s.id}}\" id=\"book\" data-service=\"{{.s.id}}\">\n<input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\">\n{{template \"petpick\" .}}\n<fieldset><legend><span class=\"ln\">02</span>{{.t.f_size}}</legend>\n<div class=\"sizes\">{{range .s.prices}}<label class=\"size\"><input type=\"radio\" name=\"size\" value=\"{{.size}}\" data-price=\"{{.priceText}}\"{{if eq .size $.size}} checked{{end}}><span><svg aria-hidden=\"true\"><use href=\"#i-paw\"/></svg><b>{{.text}}</b><small>{{.hint}}</small><em>{{.priceText}}</em></span></label>{{end}}</div></fieldset>\n<fieldset><legend><span class=\"ln\">03</span>{{.t.f_when}}</legend>\n<div class=\"daypick\" role=\"radiogroup\" aria-label=\"{{.t.f_day}}\">{{range .days}}<label class=\"dp\"><input type=\"radio\" name=\"date\" value=\"{{.date}}\"{{if .on}} checked{{end}}><span><small>{{.day}}</small><b>{{.num}}</b><small>{{.month}}</small></span></label>{{end}}</div>\n<div class=\"times\" id=\"times\" aria-live=\"polite\">{{range $i, $x := .slots}}<label class=\"tm\"><input type=\"radio\" name=\"time\" value=\"{{$x}}\"{{if eq $i 0}} checked{{end}} required><span>{{$x}}</span></label>{{else}}<p class=\"hint\">{{.t.no_slots}}</p>{{end}}</div>\n<template id=\"tm-tpl\"><label class=\"tm\"><input type=\"radio\" name=\"time\" required><span></span></label></template><p class=\"hint\" id=\"no-slots\" hidden>{{.t.no_slots}}</p>\n</fieldset>\n<fieldset><legend><span class=\"ln\">04</span>{{.t.f_contact}}</legend>{{template \"contact\" .}}</fieldset>\n<fieldset><legend><span class=\"ln\">05</span>{{.t.f_pay}}</legend>\n<div class=\"pays\">{{if .card}}<label class=\"pay\"><input type=\"radio\" name=\"pay\" value=\"card\" checked><span><b>{{.t.pay_card}}</b><small>{{.t.pay_card_note}}</small></span></label>{{end}}\n<label class=\"pay\"><input type=\"radio\" name=\"pay\" value=\"desk\"{{if not .card}} checked{{end}}><span><b>{{.t.pay_desk}}</b><small>{{.t.pay_desk_note}}</small></span></label>\n{{if .clubOk}}<label class=\"pay\"><input type=\"radio\" name=\"pay\" value=\"club\"><span><b>{{.t.pay_club}}</b><small>{{.clubLeft}}</small></span></label>{{end}}</div></fieldset>\n<div class=\"sum\"><p>{{.s.name}}</p><p class=\"sum-tot\"><span>{{.t.total}}</span><b id=\"s-price\">{{range .s.prices}}{{if eq .size $.size}}{{.priceText}}{{end}}{{end}}</b></p><p class=\"hint\">{{.t.vat_note}}</p></div>\n{{if .user}}<button class=\"btn wide\" type=\"submit\">{{.t.confirm_booking}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></button>\n{{else}}<a class=\"btn wide\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in_book}}</a>{{end}}\n</form>\n{{if .others}}<h2 class=\"h3 more-h\">{{.t.also_groom}}</h2><div class=\"mini-grid\">{{range .others}}<a class=\"mini\" href=\"/groom/{{.id}}{{$.qs}}\">{{if .image}}<img src=\"{{.image}}?w=400\" alt=\"\" width=\"400\" height=\"400\" loading=\"lazy\">{{end}}<b>{{.name}}</b><small>{{.fromText}}</small></a>{{end}}</div>{{end}}\n</div></section>\n{{template \"bottom\" .}}",
+    "head": "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"><meta name=\"theme-color\" content=\"{{.look.bg}}\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap\" rel=\"stylesheet\">\n{{template \"css\" .}}{{with .look.logo}}<link rel=\"apple-touch-icon\" href=\"{{.}}?w=320\">{{end}}\n{{with .seo}}{{if .noindex}}<meta name=\"robots\" content=\"noindex\">{{end}}{{with .description}}<meta name=\"description\" content=\"{{.}}\">{{end}}{{with .image}}<meta property=\"og:image\" content=\"{{.}}\">{{end}}{{with .icon}}<link rel=\"icon\" href=\"{{.}}\">{{end}}{{with .jsonld}}<script type=\"application/ld+json\">{{.}}</script>{{end}}{{end}}",
+    "home": "{{template \"top\" .}}\n<section class=\"hero\" aria-labelledby=\"hero-h\">\n<div class=\"paws\" aria-hidden=\"true\">{{range $i, $x := .paws}}<svg class=\"pw\" style=\"--i:{{$i}}\"><use href=\"#i-paw\"/></svg>{{end}}</div>\n<div class=\"wrap hero-in\">\n<div class=\"hero-copy\">\n<p class=\"kicker rise\">{{.tagline}}</p>\n<h1 id=\"hero-h\" class=\"display rise\" style=\"--d:.1s\">{{.head1}}</h1>\n{{with .head2}}<p class=\"script big rise\" style=\"--d:.25s\">{{.}}</p>{{end}}\n<p class=\"lede rise\" style=\"--d:.35s\">{{.intro}}</p>\n<div class=\"cta rise\" style=\"--d:.45s\"><a class=\"btn\" href=\"#groom\">{{.t.book_groom}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a><a class=\"btn ghost\" href=\"/stay{{.qs}}\">{{.t.book_stay}}</a></div>\n<p class=\"rating rise\" style=\"--d:.55s\"><span class=\"stars\" aria-hidden=\"true\"><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg></span>{{.t.hero_rating}}</p>\n</div>\n<div class=\"hero-art\">\n<div class=\"blob b-sage\" aria-hidden=\"true\"></div><div class=\"blob b-tan\" aria-hidden=\"true\"></div>\n{{with .b.hero_image}}<img class=\"hero-pet\" src=\"{{.}}?w=900\" alt=\"{{$.t.hero_alt}}\" width=\"620\" height=\"941\" data-depth=\"-0.04\">{{end}}\n<p class=\"seal\" aria-hidden=\"true\"><svg viewBox=\"0 0 120 120\" dir=\"ltr\"><defs><path id=\"seal-c\" d=\"M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0\"/></defs><text><textPath href=\"#seal-c\">{{.t.hero_badge}} · {{.t.hero_badge}} ·</textPath></text></svg><svg class=\"seal-paw\"><use href=\"#i-heart\"/></svg></p>\n</div>\n</div>\n<svg class=\"wave\" viewBox=\"0 0 1440 110\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,70 C200,10 380,110 640,64 C900,18 1100,100 1440,46 L1440,110 L0,110 Z\"/></svg>\n</section>\n<section class=\"how\" aria-labelledby=\"how-h\"><div class=\"wrap\">\n<div class=\"sec-head center\"><p class=\"kicker\">{{.t.how_kicker}}</p><h2 id=\"how-h\" class=\"h2\">{{.t.how_title}}</h2></div>\n<ol class=\"steps\">\n<li data-reveal style=\"--i:0\"><span class=\"sn\"><svg aria-hidden=\"true\"><use href=\"#i-heart\"/></svg></span><h3>{{.t.s1_title}}</h3><p>{{.t.s1_text}}</p></li>\n<li data-reveal style=\"--i:1\"><span class=\"sn\"><svg aria-hidden=\"true\"><use href=\"#i-cal\"/></svg></span><h3>{{.t.s2_title}}</h3><p>{{.t.s2_text}}</p></li>\n<li data-reveal style=\"--i:2\"><span class=\"sn\"><svg aria-hidden=\"true\"><use href=\"#i-camera\"/></svg></span><h3>{{.t.s3_title}}</h3><p>{{.t.s3_text}}</p></li>\n</ol></div></section>\n<section class=\"groom\" id=\"groom\" aria-labelledby=\"gr-h\"><div class=\"wrap\">\n<div class=\"feature\">\n<div class=\"feature-art\">{{with .b.puppy_image}}<div class=\"blob b-tan2\" aria-hidden=\"true\"></div><img class=\"feature-pet\" src=\"{{.}}?w=700\" alt=\"{{$.t.puppy_alt}}\" width=\"520\" height=\"620\" loading=\"lazy\" data-depth=\"0.05\">{{end}}</div>\n<div class=\"feature-copy\" data-reveal><p class=\"kicker\">{{.t.groom_kicker}}</p><h2 id=\"gr-h\" class=\"h2\">{{.t.groom_title}}</h2><p class=\"lede\">{{.t.groom_text}}</p>{{with .fromText}}<p class=\"tag\">{{.}}</p>{{end}}</div>\n</div>\n<div class=\"g-grid\">{{range $i, $s := .groom}}<a class=\"g-card{{if .highlight}} hot{{end}}\" href=\"/groom/{{.id}}{{$.qs}}\" data-reveal style=\"--i:{{$i}}\">\n{{if .image}}<span class=\"g-img\" style=\"--r:{{$i}}\"><img src=\"{{.image}}?w=600\" alt=\"\" width=\"600\" height=\"600\" loading=\"lazy\"></span>{{end}}\n<span class=\"g-meta\">{{.speciesText}} · {{.durationText}}</span><b class=\"g-name\">{{.name}}</b><span class=\"g-note\">{{.note}}</span><span class=\"g-price\">{{.fromText}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></span></a>{{end}}</div>\n</div></section>\n<section class=\"hotel\" id=\"hotel\" aria-labelledby=\"ht-h\">\n{{with .b.cat_image}}<img class=\"peek\" src=\"{{.}}?w=600\" alt=\"{{$.t.cat_alt}}\" width=\"520\" height=\"536\" loading=\"lazy\">{{end}}\n<svg class=\"wave top\" viewBox=\"0 0 1440 110\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C260,100 520,0 780,40 C1040,80 1240,10 1440,60 L1440,110 L0,110 Z\"/></svg>\n<div class=\"hotel-body\"><div class=\"wrap\">\n<div class=\"sec-head\"><p class=\"kicker\">{{.t.stay_kicker}}</p><h2 id=\"ht-h\" class=\"h2\">{{.t.stay_title}}</h2><p class=\"lede\">{{.t.stay_text}}</p></div>\n<div class=\"s-grid\">{{range $i, $s := .suites}}<a class=\"s-card\" href=\"/stay/{{.id}}{{$.qs}}\" data-reveal style=\"--i:{{$i}}\">{{if .image}}<span class=\"s-img\"><img src=\"{{.image}}?w=700\" alt=\"\" width=\"700\" height=\"700\" loading=\"lazy\"></span>{{end}}\n<span class=\"s-body\"><span class=\"g-meta\">{{.speciesText}} · {{.freeText}}</span><b class=\"g-name\">{{.name}}</b><span class=\"g-note\">{{.note}}</span><span class=\"g-price\">{{.nightText}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></span></span></a>{{end}}</div>\n</div></div>\n<svg class=\"wave bot\" viewBox=\"0 0 1440 110\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,30 C300,90 560,0 860,50 C1100,90 1280,30 1440,60 L1440,0 L0,0 Z\"/></svg>\n</section>\n<section class=\"report\" aria-labelledby=\"rp-h\"><div class=\"wrap report-in\">\n<div class=\"report-copy\" data-reveal><p class=\"kicker\">{{.t.card_kicker}}</p><h2 id=\"rp-h\" class=\"h2\">{{.t.card_title}}</h2><p class=\"lede\">{{.t.card_text}}</p></div>\n<div class=\"phone\" data-reveal aria-hidden=\"true\">\n<p class=\"ph-top\"><b>{{.t.demo_pet}}</b><span class=\"pill st-in_care\">{{.t.st_in_care_stay}}</span></p>\n<ol class=\"tl\">\n<li><span class=\"tl-t\">18:40</span><div><p>{{.t.demo_u3}}</p><span class=\"mood\">{{.t.mood_sleepy}}</span></div></li>\n<li><span class=\"tl-t\">16:05</span><div>{{range .suites}}{{if eq .id 1}}{{with .image}}<img src=\"{{.}}?w=500\" alt=\"\" width=\"500\" height=\"280\" loading=\"lazy\">{{end}}{{end}}{{end}}<p>{{.t.demo_u2}}</p><span class=\"mood\">{{.t.mood_playful}}</span></div></li>\n<li><span class=\"tl-t\">08:20</span><div><p>{{.t.demo_u1}}</p><span class=\"mood\">{{.t.mood_happy}}</span></div></li>\n</ol></div>\n</div></section>\n{{if .clubs}}<section class=\"clubs\" aria-labelledby=\"cl-h\"><div class=\"wrap\">\n<div class=\"sec-head center\"><p class=\"kicker\">{{.t.club_kicker}}</p><h2 id=\"cl-h\" class=\"h2\">{{.t.club_title}}</h2></div>\n<div class=\"club-grid\">{{range $i, $c := .clubs}}<article class=\"club{{if .highlight}} hot{{end}}\" data-reveal style=\"--i:{{$i}}\">{{if .highlight}}<p class=\"badge\">{{$.t.most_loved}}</p>{{end}}\n<h3 class=\"h3\">{{.name}}</h3><p class=\"club-note\">{{.note}}</p><p class=\"club-price\"><b>{{.priceText}}</b><span>{{$.t.per_month}}</span></p><p class=\"club-meta\">{{.visitsText}}</p>\n{{if .perks}}<ul class=\"ticks\">{{range .perks}}<li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.}}</li>{{end}}</ul>{{end}}\n<a class=\"btn{{if not .highlight}} ghost{{end}}\" href=\"/club{{$.qs}}\">{{$.t.join_club}}</a></article>{{end}}</div>\n</div></section>{{end}}\n<section class=\"story\" aria-labelledby=\"st-h\"><div class=\"wrap story-in\">\n<div class=\"story-art\">{{with .b.story_image}}<figure class=\"blobframe\" data-depth=\"0.04\"><img src=\"{{.}}?w=1000\" alt=\"{{$.t.story_alt}}\" width=\"1000\" height=\"667\" loading=\"lazy\"></figure>{{end}}<svg class=\"story-paw\" aria-hidden=\"true\"><use href=\"#i-paw\"/></svg></div>\n<div class=\"story-copy\" data-reveal><p class=\"kicker\">{{.t.story_kicker}}</p><h2 id=\"st-h\" class=\"h2\">{{.t.story_title}}</h2><p class=\"lede\">{{.story}}</p>\n{{if .stats}}<dl class=\"stats\">{{range .stats}}<div><dt>{{.label}}</dt><dd data-count=\"{{.n}}\">{{.n}}</dd></div>{{end}}</dl>{{end}}</div>\n</div></section>\n{{if .reviews}}<section class=\"reviews\" aria-labelledby=\"rv-h\"><div class=\"wrap\"><div class=\"sec-head center\"><p class=\"kicker\">{{.t.reviews_kicker}}</p><h2 id=\"rv-h\" class=\"h2\">{{.t.reviews_title}}</h2></div>\n<div class=\"quotes\">{{range $i, $r := .reviews}}<figure class=\"quote\" data-reveal style=\"--i:{{$i}}\"><span class=\"stars\" aria-hidden=\"true\"><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg></span><blockquote>{{.quote}}</blockquote><figcaption><b>{{.name}}</b>{{with .pet}}<small>{{.}}</small>{{end}}</figcaption></figure>{{end}}</div></div></section>{{end}}\n{{template \"bottom\" .}}",
+    "icons": "<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">\n<symbol id=\"i-paw\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><ellipse cx=\"6\" cy=\"9.5\" rx=\"2.1\" ry=\"2.7\"/><ellipse cx=\"10\" cy=\"5.6\" rx=\"2.1\" ry=\"2.8\"/><ellipse cx=\"14.6\" cy=\"5.6\" rx=\"2.1\" ry=\"2.8\"/><ellipse cx=\"18.4\" cy=\"9.6\" rx=\"2.1\" ry=\"2.7\"/><path d=\"M12.3 11.2c2.6 0 5.6 3.6 5.6 6.2 0 1.8-1.4 2.6-3 2.6-1.1 0-1.8-.5-2.6-.5s-1.6.5-2.7.5c-1.6 0-3-.8-3-2.6 0-2.6 3-6.2 5.7-6.2Z\"/></symbol>\n<symbol id=\"i-heart\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\"><path d=\"M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z\"/></symbol>\n<symbol id=\"i-moon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\"><path d=\"M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z\"/></symbol>\n<symbol id=\"i-bath\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M3.5 12h17v2a6 6 0 0 1-6 6h-5a6 6 0 0 1-6-6v-2Z\"/><path d=\"M6 12V6.5A2.5 2.5 0 0 1 10.5 5\"/><path d=\"M7 20l-1 1.5M17 20l1 1.5\"/></symbol>\n<symbol id=\"i-scissors\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"6\" cy=\"7\" r=\"2.6\"/><circle cx=\"6\" cy=\"17\" r=\"2.6\"/><path d=\"M8.2 8.4 20 17M8.2 15.6 20 7\"/></symbol>\n<symbol id=\"i-blob\" viewBox=\"0 0 200 200\"><path fill=\"currentColor\" d=\"M44,-58C57,-49,67,-34,72,-17C77,0,77,19,68,33C59,47,41,57,22,64C3,71,-17,75,-35,68C-53,61,-69,43,-74,23C-79,3,-73,-19,-61,-35C-49,-51,-31,-61,-12,-65C7,-69,31,-67,44,-58Z\" transform=\"translate(100 100)\"/></symbol>\n<symbol id=\"i-leaf\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20c6-1 12-6 14-15-7 1-13 5-14 15Z\"/><path d=\"M4 20c3-4 6-7 10-10\"/></symbol>\n<symbol id=\"i-sprig\" viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"><path d=\"M20 38V6\"/><path d=\"M20 30c-6-1-9-5-9-9 5 0 9 3 9 9Zm0-8c6-1 9-5 9-9-5 0-9 3-9 9Zm0-8c-5-1-7-4-7-7 4 0 7 2 7 7Z\"/></symbol>\n<symbol id=\"i-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></symbol>\n<symbol id=\"i-arrow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></symbol>\n<symbol id=\"i-users\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.6-3.8 3.2-6 6.5-6s5.9 2.2 6.5 6\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2 .8 3.2 2.8 3.5 5.7\"/></symbol>\n<symbol id=\"i-cal\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"3\"/><path d=\"M3.5 10h17M8 3v4m8-4v4\"/></symbol>\n<symbol id=\"i-clock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></symbol>\n<symbol id=\"i-pin\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11Z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/></symbol>\n<symbol id=\"i-star\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8Z\"/></symbol>\n<symbol id=\"i-plus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></symbol>\n<symbol id=\"i-minus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M5 12h14\"/></symbol>\n<symbol id=\"i-print\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M7 8V3.5h10V8M7 17H4.5V9.5a1.5 1.5 0 0 1 1.5-1.5h12a1.5 1.5 0 0 1 1.5 1.5V17H17\"/><path d=\"M7 13.5h10v7H7z\"/></symbol>\n<symbol id=\"i-chef\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M7 14.5V20h10v-5.5\"/><path d=\"M7 14.5a4 4 0 0 1-1-7.8 4.5 4.5 0 0 1 8.4-2.4A4 4 0 1 1 17 14.5Z\"/><path d=\"M7 17h10\"/></symbol>\n<symbol id=\"i-spark\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 1.5c.6 5.4 2.6 8.9 10.5 10.5-7.9 1.6-9.9 5.1-10.5 10.5C11.4 17.1 9.4 13.6 1.5 12 9.4 10.4 11.4 6.9 12 1.5Z\"/></symbol>\n<symbol id=\"i-flame\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M12 21c4 0 6.5-2.6 6.5-6.2 0-3.9-3-6.3-4.2-10.3-1.6 1.6-2 3.4-1.8 5-1.5-1-2.5-2.6-2.6-4.2C7.6 7.5 5.5 10.3 5.5 14.8 5.5 18.4 8 21 12 21Z\"/></symbol>\n<symbol id=\"i-truck\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7\"/><circle cx=\"6.5\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/></symbol>\n<symbol id=\"i-pause\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M9 6v12M15 6v12\"/></symbol>\n<symbol id=\"i-skip\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 6l8 6-8 6zM17 6v12\"/></symbol>\n<symbol id=\"i-lock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5\"/></symbol>\n<symbol id=\"i-car\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 15.5V12l2-4.5h10.5L19 11l2 1v3.5H3Z\"/><circle cx=\"7.5\" cy=\"16\" r=\"1.8\"/><circle cx=\"16.5\" cy=\"16\" r=\"1.8\"/><path d=\"M6 11h11\"/></symbol>\n<symbol id=\"i-suv\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 15.5V10l2-4h12l2.5 4 2.5 1v4.5h-19Z\"/><circle cx=\"7\" cy=\"16\" r=\"1.8\"/><circle cx=\"17\" cy=\"16\" r=\"1.8\"/><path d=\"M5 10h14\"/></symbol>\n<symbol id=\"i-van\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 16V6.5h12.5l3 4 4 1.5v4H2Z\"/><circle cx=\"6.5\" cy=\"16.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"16.5\" r=\"1.8\"/><path d=\"M14.5 6.5v4H21\"/></symbol>\n<symbol id=\"i-drop\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3Z\"/></symbol>\n<symbol id=\"i-wrench\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-2-2Z\"/><path d=\"M14.5 6.5 17 4l3 3-2.5 2.5\"/></symbol>\n<symbol id=\"i-shine\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 2c.5 4.6 2.4 6.5 7 7-4.6.5-6.5 2.4-7 7-.5-4.6-2.4-6.5-7-7 4.6-.5 6.5-2.4 7-7Zm7 11c.3 2.2 1.1 3 3 3.2-1.9.3-2.7 1.1-3 3.3-.3-2.2-1.1-3-3-3.3 1.9-.2 2.7-1 3-3.2Z\"/></symbol>\n<symbol id=\"i-camera\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M3.5 8h4l1.5-2.5h6L16.5 8h4v11h-17Z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></symbol>\n<symbol id=\"i-x\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"m6 6 12 12M18 6 6 18\"/></symbol>\n</svg>",
+    "not_found": "{{template \"top\" .}}<section class=\"wrap narrow center page-pad\"><p class=\"script\">{{.t.oops}}</p><h1 class=\"h1\">{{.t.not_found_title}}</h1><p>{{.t.not_found_text}}</p><a class=\"btn\" href=\"/{{.qs}}\">{{.t.back_home}}</a></section>{{template \"bottom\" .}}",
+    "page_js": "<script>\n(function(){\nvar d=document,w=window,reduce=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches;\nvar hd=d.getElementById('hd');function onScroll(){if(hd)hd.classList.toggle('scrolled',w.scrollY>30)}w.addEventListener('scroll',onScroll,{passive:true});onScroll();\nvar rv=[].slice.call(d.querySelectorAll('[data-reveal]'));\nfunction count(el){var to=parseInt(el.dataset.count,10)||0,t0=null;if(reduce||!to){el.textContent=to.toLocaleString();return}function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1400);el.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}\nif('IntersectionObserver' in w&&!reduce){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-count]').forEach(count);io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});rv.forEach(function(el){io.observe(el)})}else rv.forEach(function(el){el.classList.add('in')});\n/* Pets and photos drift at their own depth as the page scrolls; the cat peeks up as the hotel comes into view. */\nvar deep=[].slice.call(d.querySelectorAll('[data-depth]')),peek=d.querySelector('.peek'),tick=false;\nfunction frame(){tick=false;var vh=w.innerHeight;deep.forEach(function(el){var r=el.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;el.style.transform='translate3d(0,'+((r.top+r.height/2-vh/2)*-parseFloat(el.dataset.depth)).toFixed(1)+'px,0)'});\nif(peek){var r=peek.parentNode.getBoundingClientRect(),p=Math.max(0,Math.min(1,(vh-r.top)/(vh*.7)));peek.style.transform='translate3d(0,'+((1-p)*40).toFixed(1)+'px,0)'}}\nif(!reduce){w.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});frame()}\n/* Booking forms: the new pet fields, the price by size or nights, and the free times of the chosen day (the server checks everything again). */\nfunction petPick(f){var np=d.getElementById('newpet');if(!np)return;f.addEventListener('change',function(e){var t=e.target;if(t.name!=='pet')return;var isNew=t.value==='new';np.hidden=!isNew;var nm=np.querySelector('[name=pet_name]');if(nm)nm.required=isNew;\nif(!isNew&&t.dataset.size){var s=f.querySelector('input[name=size][value='+t.dataset.size+']');if(s){s.checked=true;s.dispatchEvent(new Event('change',{bubbles:true}))}}})}\nvar bk=d.getElementById('book');\nif(bk){petPick(bk);var sp=d.getElementById('s-price'),times=d.getElementById('times'),tpl=d.getElementById('tm-tpl'),none=d.getElementById('no-slots');\nbk.addEventListener('change',function(e){var t=e.target;\nif(t.name==='size'&&sp)sp.textContent=t.dataset.price;\nif(t.name==='date'){fetch('/api/slots?service='+bk.dataset.service+'&date='+t.value).then(function(r){return r.json()}).then(function(j){times.innerHTML='';\n(j.slots||[]).forEach(function(x,i){var c=tpl.content.cloneNode(true),inp=c.querySelector('input');inp.value=x;if(i===0)inp.checked=true;c.querySelector('span').textContent=x;times.appendChild(c)});\nnone.hidden=(j.slots||[]).length>0;if(!none.hidden)times.appendChild(none.cloneNode(true)).hidden=false})}})}\nvar sf=d.getElementById('stayf');\nif(sf){petPick(sf);var nt=d.getElementById('nights'),tot=d.getElementById('s-price');if(nt)nt.addEventListener('change',function(){tot.textContent=nt.options[nt.selectedIndex].dataset.price})}\n})();\n</script>",
+    "petpick": "<fieldset><legend><span class=\"ln\">01</span>{{.t.f_pet}}</legend>\n{{if .pets}}<div class=\"pets\">{{range $i, $p := .pets}}<label class=\"petc\"><input type=\"radio\" name=\"pet\" value=\"{{.id}}\" data-size=\"{{.size}}\"{{if eq $i 0}} checked{{end}}><span><svg aria-hidden=\"true\"><use href=\"#i-paw\"/></svg><b>{{.name}}</b><small>{{.speciesText}} · {{.sizeText}}{{if .vaccine}} · {{$.t.vaccine_ok}} {{.vaccineText}}{{end}}</small></span></label>{{end}}\n<label class=\"petc\"><input type=\"radio\" name=\"pet\" value=\"new\"><span><svg aria-hidden=\"true\"><use href=\"#i-plus\"/></svg><b>{{.t.f_new_pet}}</b></span></label></div>{{else}}<input type=\"hidden\" name=\"pet\" value=\"new\">{{end}}\n<div class=\"newpet\" id=\"newpet\"{{if .pets}} hidden{{end}}>\n<div class=\"two\"><label>{{.t.f_pet_name}}<input name=\"pet_name\" maxlength=\"40\"{{if not .pets}} required{{end}}></label><label>{{.t.f_breed}}<input name=\"breed\" maxlength=\"60\" placeholder=\"{{.t.f_breed_ph}}\"></label></div>\n<div class=\"two\"><label>{{.t.f_species}}<select name=\"species\"><option value=\"dog\">{{.t.sp_dog}}</option><option value=\"cat\">{{.t.sp_cat}}</option></select></label>\n<label>{{.t.f_vaccine}}<input name=\"vaccine_until\" type=\"date\"><small class=\"hint\">{{.t.f_vaccine_hint}}</small></label></div>\n<label>{{.t.f_pet_notes}}<input name=\"pet_notes\" maxlength=\"300\"></label>\n</div>\n</fieldset>",
+    "staff_denied": "{{template \"top\" .}}<section class=\"wrap narrow center page-pad\"><h1 class=\"h1\">{{.t.desk_title}}</h1><p>{{if .user}}{{.t.staff_only}}{{else}}{{.t.staff_sign_in}}{{end}}</p>{{if not .user}}<a class=\"btn\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}</section>{{template \"bottom\" .}}",
+    "stay": "{{template \"top\" .}}\n<section class=\"page-hero\"><div class=\"wrap ph-in\">\n<div class=\"ph-copy\"><p class=\"kicker\">{{.s.speciesText}} · {{.s.freeText}}</p><h1 class=\"h1\">{{.s.name}}</h1><p class=\"lede\">{{.s.note}}</p>\n{{if .s.perks}}<ul class=\"ticks\">{{range .s.perks}}<li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.}}</li>{{end}}</ul>{{end}}\n<p class=\"tag\">{{.s.nightText}}</p></div>\n{{with .s.image}}<figure class=\"ph-art\"><img src=\"{{.}}?w=800\" alt=\"\" width=\"600\" height=\"600\"></figure>{{end}}\n</div><svg class=\"wave\" viewBox=\"0 0 1440 80\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C300,90 600,0 900,40 C1150,72 1300,30 1440,50 L1440,80 L0,80 Z\"/></svg></section>\n<section class=\"book\"><div class=\"wrap narrow\">\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n<form class=\"card-form\" method=\"post\" action=\"/stay/{{.s.id}}\" id=\"stayf\" data-night=\"{{.s.price}}\">\n<input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\">\n{{template \"petpick\" .}}\n<fieldset><legend><span class=\"ln\">02</span>{{.t.f_checkin}}</legend>\n<div class=\"daypick\" role=\"radiogroup\" aria-label=\"{{.t.f_checkin}}\">{{range .days}}<label class=\"dp{{if .full}} full{{end}}\"><input type=\"radio\" name=\"date\" value=\"{{.date}}\"{{if .on}} checked{{end}}{{if .full}} disabled{{end}}><span><small>{{.day}}</small><b>{{.num}}</b><small>{{if .full}}{{$.t.full}}{{else}}{{.month}}{{end}}</small></span></label>{{end}}</div>\n<label class=\"nights\">{{.t.f_nights}}<select name=\"nights\" id=\"nights\">{{range .nights}}<option value=\"{{.n}}\" data-price=\"{{.price}}\"{{if .on}} selected{{end}}>{{.text}} · {{.price}}</option>{{end}}</select></label>\n<p class=\"hint\">{{.checkinLine}}</p>\n</fieldset>\n<fieldset><legend><span class=\"ln\">03</span>{{.t.f_contact}}</legend>{{template \"contact\" .}}</fieldset>\n<fieldset><legend><span class=\"ln\">04</span>{{.t.f_pay}}</legend>\n<div class=\"pays\">{{if .card}}<label class=\"pay\"><input type=\"radio\" name=\"pay\" value=\"card\" checked><span><b>{{.t.pay_card}}</b><small>{{.t.pay_card_note}}</small></span></label>{{end}}\n<label class=\"pay\"><input type=\"radio\" name=\"pay\" value=\"desk\"{{if not .card}} checked{{end}}><span><b>{{.t.pay_desk}}</b><small>{{.t.pay_desk_note}}</small></span></label></div></fieldset>\n<div class=\"sum\"><p>{{.s.name}}</p><p class=\"sum-tot\"><span>{{.t.total}}</span><b id=\"s-price\">{{range .nights}}{{if .on}}{{.price}}{{end}}{{end}}</b></p><p class=\"hint\">{{.t.vat_note}} {{.t.f_vaccine_hint}}</p></div>\n{{if .user}}<button class=\"btn wide\" type=\"submit\">{{.t.confirm_booking}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></button>\n{{else}}<a class=\"btn wide\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in_book}}</a>{{end}}\n</form>\n{{if .others}}<h2 class=\"h3 more-h\">{{.t.also_stay}}</h2><div class=\"mini-grid\">{{range .others}}<a class=\"mini\" href=\"/stay/{{.id}}{{$.qs}}\">{{if .image}}<img src=\"{{.image}}?w=400\" alt=\"\" width=\"400\" height=\"400\" loading=\"lazy\">{{end}}<b>{{.name}}</b><small>{{.nightText}}</small></a>{{end}}</div>{{end}}\n</div></section>\n{{template \"bottom\" .}}",
+    "stays": "{{template \"top\" .}}\n<section class=\"page-hero\"><div class=\"wrap ph-in\"><div class=\"ph-copy\"><p class=\"kicker\">{{.t.stay_kicker}}</p><h1 class=\"h1\">{{.t.stay_title}}</h1><p class=\"lede\">{{.t.stay_text}}</p><p class=\"hint\">{{.checkinLine}}</p></div>\n{{with .b.cat_image}}<figure class=\"ph-pet\"><div class=\"blob b-sage sm\" aria-hidden=\"true\"></div><img src=\"{{.}}?w=600\" alt=\"{{$.t.cat_alt}}\" width=\"520\" height=\"536\"></figure>{{end}}</div>\n<svg class=\"wave\" viewBox=\"0 0 1440 80\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C300,90 600,0 900,40 C1150,72 1300,30 1440,50 L1440,80 L0,80 Z\"/></svg></section>\n<section class=\"list-sec\"><div class=\"wrap\"><div class=\"s-grid\">{{range $i, $s := .suites}}<a class=\"s-card\" href=\"/stay/{{.id}}{{$.qs}}\" data-reveal style=\"--i:{{$i}}\">{{if .image}}<span class=\"s-img\"><img src=\"{{.image}}?w=700\" alt=\"\" width=\"700\" height=\"700\" loading=\"lazy\"></span>{{end}}\n<span class=\"s-body\"><span class=\"g-meta\">{{.speciesText}} · {{.freeText}}</span><b class=\"g-name\">{{.name}}</b><span class=\"g-note\">{{.note}}</span>{{if .perks}}<ul class=\"ticks\">{{range .perks}}<li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.}}</li>{{end}}</ul>{{end}}<span class=\"g-price\">{{.nightText}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></span></span></a>{{end}}</div></div></section>\n{{template \"bottom\" .}}",
+    "top": "<!doctype html><html lang=\"{{.lang}}\" dir=\"{{.dir}}\" style=\"--bg:{{.look.bg}};--accent:{{.look.accent}};--sage:{{.look.sage}}\"><head>\n<title>{{if .title}}{{.title}}{{if ne .title .bizName}} · {{.bizName}}{{end}}{{else}}{{.bizName}}{{end}}</title>{{template \"head\" .}}</head>\n<body>{{template \"icons\" .}}\n<a class=\"skip\" href=\"#main\">{{.t.skip}}</a>\n<header class=\"hd\" id=\"hd\"><div class=\"wrap hd-in\">\n<a class=\"brand\" href=\"/{{.qs}}\">{{if .look.logo}}<img src=\"{{.look.logo}}?w=320\" alt=\"{{.bizName}}\" width=\"40\" height=\"40\">{{else}}<span class=\"brand-mark\" aria-hidden=\"true\"><svg><use href=\"#i-paw\"/></svg></span>{{end}}<span class=\"brand-name\">{{.bizName}}</span></a>\n<nav class=\"nav\" aria-label=\"{{.t.menu}}\"><a href=\"/{{.qs}}#groom\">{{.t.groom_nav}}</a><a href=\"/stay{{.qs}}\">{{.t.stay_nav}}</a><a href=\"/club{{.qs}}\">{{.t.club_nav}}</a>{{if .user}}<a href=\"/bookings{{.qs}}\">{{.t.my_bookings}}</a>{{end}}{{if .staff}}<a href=\"/desk{{.qs}}\">{{.t.desk_title}}</a>{{end}}</nav>\n<div class=\"hd-end\">{{if not .user}}<a class=\"hd-link\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}\n<a class=\"lang\" href=\"{{if eq .lang \"ar\"}}{{.langEn}}{{else}}{{.langAr}}{{end}}\" lang=\"{{if eq .lang \"ar\"}}en{{else}}ar{{end}}\">{{if eq .lang \"ar\"}}EN{{else}}ع{{end}}</a></div>\n</div></header>\n<main id=\"main\">"
+  },
+  "scripts": {
+    "admin_change": "// After the owner edits the admin panel: a booking set to cancelled gets its card payments back (and a club groom); a cancelled club membership stops its subscription.\nfunction handle(req) {\n  const row = req.body.row, before = req.body.before || {};\n  if (!row || row.status !== 'cancelled' || before.status === 'cancelled') return {text: 'ok'};\n  if (req.body.table === 'bookings') { refundBooking(bookingById(row.id)); return {text: 'refunded'}; }\n  if (req.body.table === 'memberships') { try { payments.cancel_subscription({reference: 'club-' + row.id, at_period_end: false}); } catch (e) { console.warn(e); } return {text: 'cancelled'}; }\n  return {text: 'ok'};\n}",
+    "api_slots": "// GET /api/slots?service=&date= : the free start times of a day for a grooming service.\nfunction handle(req) {\n  const b = biz(), s = db.query('SELECT * FROM services WHERE id = ? AND active = 1', Number(req.query.service))[0];\n  const date = isDate(req.query.date) ? req.query.date : '';\n  return {json: {date: date, slots: s && date ? slotsFor(date, s.duration_min || 60, b) : []}};\n}",
+    "booking": "// GET /bookings/:id (the customer or staff): the report card: steps, updates with photos and moods from the team, payment.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz(), k = bookingById(req.params.id);\n  if (!k || (k.user_id !== req.user.id && !isStaff(req.user))) return notFound(req);\n  const v = bookingView(k, lang, t, b), mine = k.user_id === req.user.id;\n  return {template: 'booking', data: page(req, {title: v.code, seo: {noindex: true}, k: v, mine: mine, isNew: req.query.new === '1',\n    canPay: mine && !!b.card_enabled && v.balance > 0 && v.live && k.status !== 'pending', canCancel: mine && canCancel(k, b), cancelNote: fill(t.cancel_note, {h: b.cancel_hours || 24}),\n    saved: req.query.saved || '', error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "booking_cancel": "// POST /bookings/:id/cancel (the customer): cancels until cancel_hours before; card payments come back, a club groom too.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), k = bookingById(req.params.id);\n  if (!k || k.user_id !== req.user.id) return notFound(req);\n  if (!canCancel(k, b)) return {redirect: '/bookings/' + k.id + '?error=error_cancel' + qa};\n  db.exec(\"UPDATE bookings SET status = 'cancelled' WHERE id = ?\", k.id);\n  refundBooking(k);\n  tellOwner('Booking cancelled: ' + (k.code || codeOf(k, b)), k.item_name + ' for ' + k.pet_name + ' on ' + k.date + ', ' + k.customer_name);\n  return {redirect: '/bookings/' + k.id + '?saved=cancelled' + qa};\n}",
+    "booking_pay": "// POST /bookings/:id/pay (the customer): pays what is left by card (a desk booking, or extra nights added by the team).\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), k = bookingById(req.params.id);\n  if (!k || k.user_id !== req.user.id) return notFound(req);\n  const due = balanceOf(k);\n  if (!b.card_enabled || due <= 0 || ACTIVE.indexOf(k.status) < 0 || k.status === 'pending') return {redirect: '/bookings/' + k.id + (lang === 'ar' ? '?lang=ar' : '')};\n  const n = db.query('SELECT COUNT(*) AS n FROM booking_payments WHERE booking_id = ?', k.id)[0].n + 2; // 1 is the booking's own payment\n  try {\n    const pay = payments.checkout({items: [{name: (k.code || codeOf(k, b)) + ' ' + k.item_name + ' · ' + k.pet_name, price: due, quantity: 1}], reference: 'bk-' + k.id + '-' + n, customer_email: req.user.email || '',\n      success_path: '/bookings/' + k.id + '?saved=paid' + qa, cancel_path: '/bookings/' + k.id + (lang === 'ar' ? '?lang=ar' : '')});\n    return {redirect: pay.url};\n  } catch (e) { console.error('checkout failed for booking ' + k.id + ': ' + e); return {redirect: '/bookings/' + k.id + '?error=error_payment' + qa}; }\n}",
+    "bookings": "// GET /bookings (signed in): the visitor's pets and bookings, newest first, and their club.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const list = db.query(\"SELECT * FROM bookings WHERE user_id = ? AND status != 'expired' ORDER BY date DESC, id DESC LIMIT 50\", req.user.id).map(k => bookingView(k, lang, t, b));\n  const club = activeClub(req.user.id);\n  return {template: 'bookings', data: page(req, {title: t.my_bookings, seo: {noindex: true}, list: list, pets: petsOf(req.user.id, lang, t),\n    club: club ? {name: pick(club, 'name', lang), left: fill(t.club_left, {n: club.visits_left}), status: club.status, statusText: t['club_' + club.status] || club.status,\n      renews: club.period_end ? fill(club.ending ? t.club_ends : t.club_renews, {date: dateText(club.period_end, t)}) : '', ending: !!club.ending} : null,\n    saved: req.query.saved || '', error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "club_cancel": "// POST /club/cancel (signed in): stops the club at the end of the month already paid; visits left stay usable until then.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', m = activeClub(req.user.id);\n  if (m && !m.ending) {\n    try { payments.cancel_subscription({reference: 'club-' + m.id, at_period_end: true}); db.exec('UPDATE memberships SET ending = 1 WHERE id = ?', m.id); }\n    catch (e) { console.warn('cancel failed for membership ' + m.id + ': ' + e); }\n  }\n  return {redirect: '/bookings?saved=club_stop' + qa};\n}",
+    "club_join": "// POST /club/:id (signed in): joins the grooming club with a monthly card subscription (reference club-<membership id>).\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '?lang=ar' : '', b = biz();\n  const c = db.query('SELECT * FROM clubs WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!c || !b.card_enabled) return {redirect: '/club' + qa};\n  if (activeClub(req.user.id)) return {redirect: '/bookings' + qa};\n  db.exec(\"UPDATE memberships SET status = 'failed' WHERE user_id = ? AND status = 'pending'\", req.user.id);\n  const id = db.exec(`INSERT INTO memberships (user_id, club_id, name, name_ar, visits, visits_left, price, status, ending, customer_name, email, lang) VALUES (?, ?, ?, ?, ?, 0, ?, 'pending', 0, ?, ?, ?)`,\n    req.user.id, c.id, c.name, c.name_ar || '', c.visits, c.price_month, req.user.name || '', req.user.email || '', lang).lastInsertId;\n  try {\n    const pay = payments.subscribe({items: [{name: c.name + ' (' + c.visits + ' grooms a month)', price: c.price_month, quantity: 1}], interval: 'month', interval_count: 1,\n      reference: 'club-' + id, customer_email: req.user.email || '', success_path: '/bookings?saved=club' + (lang === 'ar' ? '&lang=ar' : ''), cancel_path: '/club' + qa});\n    return {redirect: pay.url};\n  } catch (e) {\n    console.error('subscribe failed for membership ' + id + ': ' + e);\n    db.exec(\"UPDATE memberships SET status = 'failed' WHERE id = ?\", id);\n    return {redirect: '/club?error=error_payment' + (lang === 'ar' ? '&lang=ar' : '')};\n  }\n}",
+    "club_page": "// GET /club : the monthly grooming club plans.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const m = req.user ? activeClub(req.user.id) : null;\n  return {template: 'club', data: page(req, {title: t.club_title, clubs: clubs(lang, t), has: !!m, card: !!b.card_enabled,\n    covers: services(lang, t).filter(s => s.club).map(s => s.name).join(' · '), error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "daily": "// Job every morning: reminds tomorrow's grooms and check-ins, warns owners whose pet's vaccines run out within 14 days, and closes old picked-up bookings.\nfunction handle(req) {\n  const today = dubaiNow().date, tomorrow = addDays(today, 1);\n  let n = 0, vac = 0;\n  for (const k of db.query(\"SELECT * FROM bookings WHERE date = ? AND status = 'booked'\", tomorrow)) { mailBooking(k, 'reminder', req.origin); n++; }\n  for (const p of db.query(\"SELECT p.*, (SELECT email FROM bookings WHERE user_id = p.user_id AND email != '' ORDER BY id DESC LIMIT 1) AS email, (SELECT customer_name FROM bookings WHERE user_id = p.user_id ORDER BY id DESC LIMIT 1) AS owner, (SELECT lang FROM bookings WHERE user_id = p.user_id ORDER BY id DESC LIMIT 1) AS lang FROM pets p WHERE vaccine_reminded = 0 AND vaccine_until != '' AND vaccine_until <= ? AND vaccine_until >= ?\", addDays(today, 14), today)) {\n    db.exec('UPDATE pets SET vaccine_reminded = 1 WHERE id = ?', p.id);\n    if (!p.email) continue;\n    const t = texts(p.lang === 'ar' ? 'ar' : 'en'), vals = {name: p.owner || '', pet: p.name, date: dateText(p.vaccine_until, t), link: req.origin + '/bookings#pets'};\n    try { email.send({to: p.email, subject: fill(t.mail_vaccine_subject, vals), text: fill(t.mail_vaccine_body, vals)}); vac++; } catch (e) { console.warn('email failed: ' + e); }\n  }\n  db.exec(\"UPDATE bookings SET status = 'collected' WHERE status = 'ready' AND coalesce(end_date, date) < ? AND paid >= total\", addDays(today, -2));\n  return {text: n + ' reminders, ' + vac + ' vaccine reminders'};\n}",
+    "desk": "// GET /desk?date= (staff): the day's grooms in time order and the pets staying that night, each with the next step and a report card update form.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  if (!isStaff(req.user)) return {template: 'staff_denied', data: page(req, {title: t.desk_title, seo: {noindex: true}}), status: req.user ? 403 : 200};\n  const today = dubaiNow().date, date = isDate(req.query.date) ? req.query.date : today;\n  const view = k => { const v = bookingView(k, lang, t, b), i = STEPS.indexOf(k.status); v.next = i >= 0 && i < STEPS.length - 1 ? STEPS[i + 1] : ''; v.nextText = v.next ? stepText(v.next, k.kind, t) : ''; v.unpaid = v.balance > 0 && !v.cancelled; v.out = k.kind === 'stay' && k.end_date === date; v.inn = k.kind === 'stay' && k.date === date; return v; };\n  const grooms = db.query(\"SELECT * FROM bookings WHERE kind = 'groom' AND date = ? AND status NOT IN ('pending', 'expired') ORDER BY time, id\", date).map(view);\n  const stays = db.query(\"SELECT * FROM bookings WHERE kind = 'stay' AND date <= ? AND end_date >= ? AND status NOT IN ('pending', 'expired', 'cancelled') ORDER BY date, id\", date, date).map(view);\n  const nav = [-1, 0, 1, 2, 3].map(i => { const d = addDays(today, i); return {date: d, text: dateText(d, t), on: d === date}; });\n  return {template: 'desk', data: page(req, {title: t.desk_title, seo: {noindex: true}, date: date, dateText: dateText(date, t), nav: nav,\n    sections: [{title: t.desk_grooms, empty: t.no_grooms, items: grooms}, {title: t.desk_stays, empty: t.no_stays, items: stays}],\n    moods: MOODS.map(m => ({key: m, text: t['mood_' + m]})), countText: fill(t.desk_count, {g: grooms.filter(g => !g.cancelled).length, s: stays.length})})};\n}",
+    "desk_next": "// POST /desk/:id/next (staff): moves a booking to its next step; the owner gets an email when the pet is ready to pick up.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', k = bookingById(req.params.id);\n  if (!isStaff(req.user)) return {status: 403, text: 'Staff only'};\n  if (!k) return notFound(req);\n  const i = STEPS.indexOf(k.status), want = String((req.form || {}).to || '');\n  if (i >= 0 && i < STEPS.length - 1 && STEPS[i + 1] === want) {\n    db.exec('UPDATE bookings SET status = ? WHERE id = ?', want, k.id);\n    if (want === 'ready') mailBooking(bookingById(k.id), 'ready', req.origin);\n  }\n  return {redirect: '/desk?date=' + (isDate((req.form || {}).date) ? req.form.date : k.date) + qa + '#b-' + k.id};\n}",
+    "desk_update": "// POST /desk/:id/update (staff): adds a line to the pet's report card (how they are, their mood); the owner gets it by email.\n// Photos for an update are added in the admin panel (Report card), on the same booking.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', k = bookingById(req.params.id), f = req.form || {};\n  if (!isStaff(req.user)) return {status: 403, text: 'Staff only'};\n  if (!k) return notFound(req);\n  const note = String(f.note || '').trim().slice(0, 400), mood = MOODS.indexOf(f.mood) >= 0 ? f.mood : '';\n  if (note && ['booked', 'checked_in', 'in_care', 'ready'].indexOf(k.status) >= 0) {\n    db.exec(\"INSERT INTO updates (booking_id, note, mood, image) VALUES (?, ?, ?, '')\", k.id, note, mood);\n    const t = texts(k.lang === 'ar' ? 'ar' : 'en');\n    mailBooking(k, 'update', req.origin, {note: note + (mood ? ' (' + t['mood_' + mood] + ')' : '')});\n  }\n  return {redirect: '/desk?date=' + (isDate(f.date) ? f.date : k.date) + qa + '#b-' + k.id};\n}",
+    "expire_unpaid": "// Job every 15 minutes: a card booking not paid within an hour gives its time or its place in the suite back.\nfunction handle(req) {\n  const r = db.exec(\"UPDATE bookings SET status = 'expired' WHERE status = 'pending' AND created_at < datetime('now', '-1 hour')\");\n  db.exec(\"UPDATE memberships SET status = 'failed' WHERE status = 'pending' AND created_at < datetime('now', '-1 day')\");\n  return {text: r.rowsAffected + ' expired'};\n}",
+    "groom_book": "// POST /groom/:id (signed in): books a groom for one of the visitor's pets (or a new one). Card pays now (reference bk-<id>-1),\n// desk pays at pick-up, club uses a groom of the monthly club.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), f = req.form || {};\n  const s = db.query('SELECT * FROM services WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!s) return notFound(req);\n  const back = e => ({redirect: '/groom/' + s.id + '?error=' + e + (isDate(f.date) ? '&date=' + f.date : '') + qa});\n  const name = String(f.name || '').trim().slice(0, 80), phone = String(f.phone || '').trim().slice(0, 30);\n  if (!name || !phone) return back('error_details');\n  const date = String(f.date || ''), time = String(f.time || '');\n  if (slotsFor(date, s.duration_min || 60, b).indexOf(time) < 0) return back('error_slot');\n  if ((!f.pet || f.pet === 'new') && !speciesOk(s, SPECIES.indexOf(f.species) >= 0 ? f.species : 'dog')) return back('error_species');\n  const got = petFromForm(f, req.user);\n  if (got.error) return back(got.error);\n  const pet = got.pet;\n  if (!speciesOk(s, pet.species)) return back('error_species');\n  let method = ['card', 'desk', 'club'].indexOf(f.pay) >= 0 ? f.pay : 'desk';\n  if (method === 'card' && !b.card_enabled) method = 'desk';\n  const club = method === 'club' ? activeClub(req.user.id) : null;\n  if (method === 'club' && !(s.club && club && club.status === 'active' && club.visits_left > 0)) return back('error_club');\n  const price = method === 'club' ? 0 : priceFor(s, pet.size);\n  const id = db.exec(`INSERT INTO bookings (user_id, kind, service_id, item_name, item_name_ar, pet_id, pet_name, species, size, date, time, duration, nights, price, total, paid,\n    pay_method, membership_id, status, customer_name, phone, email, lang, notes) VALUES (?, 'groom', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?)`,\n    req.user.id, s.id, s.name, s.name_ar || '', pet.id, pet.name, pet.species, pet.size, date, time, s.duration_min || 60, price, price,\n    method, club ? club.id : null, method === 'card' ? 'pending' : 'booked', name, phone, req.user.email || '', lang, String(f.notes || '').trim().slice(0, 300)).lastInsertId;\n  db.exec('UPDATE bookings SET code = ? WHERE id = ?', codeOf({id: id}, b), id);\n  if (method === 'club') db.exec('UPDATE memberships SET visits_left = visits_left - 1 WHERE id = ?', club.id);\n  return afterBooking(req, bookingById(id), method, '/groom/' + s.id);\n}",
+    "groom_page": "// GET /groom/:id : one grooming service with its price by pet size and the booking form (pet, day, time, how to pay).\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const s = db.query('SELECT * FROM services WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!s) return notFound(req);\n  const v = serviceView(s, lang, t), days = bookDays(b, t, false);\n  const day = days.find(d => d.date === req.query.date) ? req.query.date : (days.find(d => slotsFor(d.date, v.duration, b).length) || days[0] || {}).date;\n  days.forEach(d => d.on = d.date === day);\n  const club = req.user ? activeClub(req.user.id) : null;\n  const pets = req.user ? petsOf(req.user.id, lang, t).filter(p => speciesOk(s, p.species)) : [];\n  const prev = req.user ? db.query('SELECT customer_name, phone FROM bookings WHERE user_id = ? ORDER BY id DESC LIMIT 1', req.user.id)[0] : null;\n  return {template: 'groom', data: page(req, {title: v.name, s: v, days: days, day: day, slots: day ? slotsFor(day, v.duration, b) : [], pets: pets, size: pets.length ? pets[0].size : 'small',\n    others: services(lang, t).filter(o => o.id !== v.id).slice(0, 3), card: !!b.card_enabled, clubOk: !!(v.club && club && club.status === 'active' && club.visits_left > 0),\n    clubLeft: club ? fill(t.club_left, {n: club.visits_left}) : '', prev: prev || {customer_name: req.user ? req.user.name || '' : '', phone: ''},\n    error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "home": "// GET / : the home page: the dog breaking out of its blob, grooming, the pet hotel, the live report card, the club, the story and reviews.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const sv = services(lang, t), st = suites(lang, t);\n  const reviews = db.query('SELECT * FROM testimonials WHERE active = 1 ORDER BY coalesce(position, 99), id LIMIT 3').map(r => ({quote: pick(r, 'quote', lang), name: r.name, pet: r.pet || ''}));\n  return {template: 'home', data: page(req, {title: '', paws: [0, 1, 2, 3, 4, 5], groom: sv.slice(0, 6), suites: st.slice(0, 3), clubs: clubs(lang, t), reviews: reviews, card: !!b.card_enabled,\n    head1: pick(b, 'headline', lang) || '', head2: pick(b, 'headline_script', lang) || '', intro: pick(b, 'intro', lang) || '', story: pick(b, 'story', lang) || '',\n    from: sv.length ? sv.reduce((m, s) => Math.min(m, s.from), 1e9) : 0, fromText: sv.length ? fill(t.from_price, {amount: amount(sv.reduce((m, s) => Math.min(m, s.from), 1e9), t)}) : '',\n    nightFrom: st.length ? fill(t.from_price, {amount: amount(st.reduce((m, s) => Math.min(m, s.price), 1e9), t)}) : '',\n    stats: [{n: b.pets_served || 0, label: t.stat_pets}, {n: b.years || 0, label: t.stat_years}, {n: b.groomers || 0, label: t.stat_team}].filter(s => s.n > 0)})};\n}",
+    "mcp_info": "// MCP: opening hours, address, check-in and check-out times, vaccine rule, paying, cancelling, report cards and the grooming club.\nfunction handle(req) {\n  const b = biz(), lang = req.params.lang === 'ar' ? 'ar' : 'en';\n  return {json: {business: pick(b, 'name', lang), address: pick(b, 'address', lang) || '', whatsapp: b.whatsapp || '', hours: (b.open_time || '08:00') + '-' + (b.close_time || '20:00'),\n    open_days: String(b.open_days || '').split(',').map(d => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][Number(d)]).join(', '),\n    hotel: 'Check-in from ' + (b.checkin_time || '10:00') + ', check-out by ' + (b.checkout_time || '12:00') + '. Up to ' + (b.max_nights || 14) + ' nights. Vaccinations must be valid until check-out.',\n    report_card: 'The team posts updates with the pet\\'s mood and photos on the booking page during the groom or stay.',\n    paying: 'By card when booking, or at the desk on pick-up. Grooming club members use a monthly groom.',\n    cancelling: 'Free online until ' + (b.cancel_hours || 24) + ' hours before; card payments are refunded.',\n    grooming_club: db.query('SELECT name, price_month, visits FROM clubs WHERE active = 1').map(c => c.name + ': AED ' + c.price_month + ' a month, ' + c.visits + ' grooms'), start: req.origin + '/'}};\n}",
+    "mcp_services": "// MCP: grooming services with prices by pet size (AED, VAT included), and the pet hotel suites with their nightly price.\nfunction handle(req) {\n  const lang = req.params.lang === 'ar' ? 'ar' : 'en', t = texts(lang);\n  return {json: {currency: 'AED (VAT included)', grooming: services(lang, t).map(s => ({id: s.id, name: s.name, for: s.species, description: s.note, minutes: s.duration,\n    prices: {small: s.prices[0].price, medium: s.prices[1].price, large: s.prices[2].price}, includes: s.perks, grooming_club: s.club, book: req.origin + '/groom/' + s.id})),\n    hotel: suites(lang, t).map(s => ({id: s.id, name: s.name, for: s.species, description: s.note, price_a_night: s.price, free_tonight: s.free, book: req.origin + '/stay/' + s.id}))}};\n}",
+    "mcp_slots": "// MCP: free grooming times on a date, or whether a suite has a place for some nights.\nfunction handle(req) {\n  const b = biz(), date = isDate(req.params.date) ? req.params.date : dubaiNow().date;\n  if (req.params.suite) {\n    const s = db.query('SELECT * FROM suites WHERE id = ? AND active = 1', Number(req.params.suite))[0];\n    if (!s) return {json: {error: 'unknown suite: use pet_services for the ids'}};\n    const nights = Math.max(1, Math.min(b.max_nights || 14, Math.floor(Number(req.params.nights) || 1)));\n    return {json: {suite: s.name, check_in: date, nights: nights, places_free: suiteFree(s, date, nights), book: req.origin + '/stay/' + s.id + '?date=' + date + '&nights=' + nights}};\n  }\n  const s = db.query('SELECT * FROM services WHERE id = ? AND active = 1', Number(req.params.service))[0];\n  if (!s) return {json: {error: 'give a grooming service id or a suite id from pet_services'}};\n  return {json: {service: s.name, date: date, free_times: slotsFor(date, s.duration_min || 60, b), book: req.origin + '/groom/' + s.id + '?date=' + date}};\n}",
+    "on_payment": "// Runs for each card payment event. References: bk-<id>-<n> (a payment for a booking: the first books it, later ones pay the balance),\n// club-<membership id> (monthly grooming club: \"paid\" starts it, \"renewed\" refills the grooms, \"renewal_failed\" pauses it, \"subscription_cancelled\" ends it).\nfunction handle(req) {\n  const ref = String(req.body.reference || ''), event = req.body.event;\n  let m = /^club-(\\d+)$/.exec(ref);\n  if (m) return clubEvent(req, Number(m[1]), event);\n  m = /^bk-(\\d+)-(\\d+)$/.exec(ref);\n  if (!m) return {text: 'ignored'};\n  const j = bookingById(m[1]);\n  if (!j) return {text: 'ignored'};\n  if (event === 'paid') {\n    if (db.query('SELECT COUNT(*) AS n FROM booking_payments WHERE reference = ?', ref)[0].n) return {text: 'already recorded'};\n    const amt = round2(req.body.amount || 0);\n    db.exec('INSERT INTO booking_payments (booking_id, reference, amount, refunded) VALUES (?, ?, ?, 0)', j.id, ref, amt);\n    db.exec('UPDATE bookings SET paid = paid + ? WHERE id = ?', amt, j.id);\n    if (j.status === 'pending') {\n      db.exec(\"UPDATE bookings SET status = 'booked' WHERE id = ?\", j.id);\n      confirmed(req, bookingById(j.id));\n    } else if (j.status === 'cancelled' || j.status === 'expired') {\n      refundBooking(bookingById(j.id)); // paid after it was cancelled: the money goes back\n    }\n  } else if ((event === 'failed' || event === 'expired') && j.status === 'pending' && m[2] === '1') {\n    db.exec(\"UPDATE bookings SET status = 'expired' WHERE id = ?\", j.id);\n  }\n  return {text: 'ok'};\n}\nfunction clubEvent(req, id, event) {\n  const s = db.query('SELECT * FROM memberships WHERE id = ?', id)[0];\n  if (!s) return {text: 'ignored'};\n  const end = addDays(dubaiNow().date, 30);\n  if (event === 'paid' && s.status === 'pending') {\n    db.exec(\"UPDATE memberships SET status = 'active', visits_left = visits, period_end = ? WHERE id = ?\", end, id);\n    tellOwner('New grooming club member: ' + (s.customer_name || s.email), s.name + ', AED ' + money(s.price) + ' a month');\n  } else if (event === 'renewed') {\n    db.exec(\"UPDATE memberships SET status = 'active', visits_left = visits, period_end = ? WHERE id = ?\", end, id);\n  } else if (event === 'renewal_failed') {\n    db.exec(\"UPDATE memberships SET status = 'past_due', visits_left = 0 WHERE id = ? AND status = 'active'\", id);\n  } else if (event === 'subscription_cancelled') {\n    db.exec(\"UPDATE memberships SET status = 'cancelled', visits_left = 0 WHERE id = ?\", id);\n  } else if ((event === 'failed' || event === 'expired') && s.status === 'pending') {\n    db.exec(\"UPDATE memberships SET status = 'failed' WHERE id = ?\", id);\n  }\n  return {text: 'ok'};\n}",
+    "pet_save": "// POST /pets (signed in): adds a pet, or with id updates one of the visitor's pets (breed, size, vaccine date, notes).\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', f = req.form || {};\n  const name = String(f.pet_name || '').trim().slice(0, 40);\n  if (!name) return {redirect: '/bookings?error=error_pet' + qa + '#pets'};\n  const species = SPECIES.indexOf(f.species) >= 0 ? f.species : 'dog', size = SIZES.indexOf(f.size) >= 0 ? f.size : 'small', vac = isDate(f.vaccine_until) ? f.vaccine_until : '';\n  const breed = String(f.breed || '').trim().slice(0, 60), notes = String(f.pet_notes || '').trim().slice(0, 300);\n  if (f.id) {\n    const p = db.query('SELECT * FROM pets WHERE id = ? AND user_id = ?', Number(f.id), req.user.id)[0];\n    if (!p) return notFound(req);\n    db.exec('UPDATE pets SET name = ?, species = ?, breed = ?, size = ?, vaccine_until = ?, notes = ?, vaccine_reminded = CASE WHEN ? != coalesce(vaccine_until, \\'\\') THEN 0 ELSE vaccine_reminded END WHERE id = ?',\n      name, species, breed, size, vac, notes, vac, p.id);\n  } else {\n    if (db.query('SELECT COUNT(*) AS n FROM pets WHERE user_id = ?', req.user.id)[0].n >= 12) return {redirect: '/bookings?error=error_pet' + qa + '#pets'};\n    db.exec('INSERT INTO pets (user_id, name, species, breed, size, vaccine_until, notes, vaccine_reminded) VALUES (?, ?, ?, ?, ?, ?, ?, 0)', req.user.id, name, species, breed, size, vac, notes);\n  }\n  return {redirect: '/bookings?saved=pet' + qa + '#pets'};\n}",
+    "stay_book": "// POST /stay/:id (signed in): books nights in a suite if every night has a place and the pet's vaccines are valid until check-out.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), f = req.form || {};\n  const s = db.query('SELECT * FROM suites WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!s) return notFound(req);\n  const date = String(f.date || ''), nights = Math.floor(Number(f.nights) || 0);\n  const back = e => ({redirect: '/stay/' + s.id + '?error=' + e + (isDate(date) ? '&date=' + date : '') + (nights ? '&nights=' + nights : '') + qa});\n  const name = String(f.name || '').trim().slice(0, 80), phone = String(f.phone || '').trim().slice(0, 30);\n  if (!name || !phone) return back('error_details');\n  const today = dubaiNow().date;\n  if (!isDate(date) || date < today || date > addDays(today, b.days_ahead || 30) || nights < 1 || nights > (b.max_nights || 14)) return back('error_dates');\n  if (suiteFree(s, date, nights) < 1) return back('error_full');\n  if ((!f.pet || f.pet === 'new') && !speciesOk(s, SPECIES.indexOf(f.species) >= 0 ? f.species : 'dog')) return back('error_species');\n  const got = petFromForm(f, req.user);\n  if (got.error) return back(got.error);\n  const pet = got.pet, end = addDays(date, nights);\n  if (!speciesOk(s, pet.species)) return back('error_species');\n  if (!pet.vaccine_until || pet.vaccine_until < end) return back('error_vaccine');\n  let method = f.pay === 'card' && b.card_enabled ? 'card' : 'desk';\n  const price = round2(s.price_night * nights);\n  const id = db.exec(`INSERT INTO bookings (user_id, kind, suite_id, item_name, item_name_ar, pet_id, pet_name, species, size, date, time, end_date, duration, nights, price, total, paid,\n    pay_method, status, customer_name, phone, email, lang, notes) VALUES (?, 'stay', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)`,\n    req.user.id, s.id, s.name, s.name_ar || '', pet.id, pet.name, pet.species, pet.size, date, b.checkin_time || '10:00', end, nights, price, price,\n    method, method === 'card' ? 'pending' : 'booked', name, phone, req.user.email || '', lang, String(f.notes || '').trim().slice(0, 300)).lastInsertId;\n  db.exec('UPDATE bookings SET code = ? WHERE id = ?', codeOf({id: id}, b), id);\n  return afterBooking(req, bookingById(id), method, '/stay/' + s.id);\n}",
+    "stay_list": "// GET /stay : the pet hotel's suites with tonight's free places.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  return {template: 'stays', data: page(req, {title: t.stay_title, suites: suites(lang, t), checkinLine: fill(t.checkin_line, {in: b.checkin_time || '10:00', out: b.checkout_time || '12:00'})})};\n}",
+    "stay_page": "// GET /stay/:id : one suite with the booking form (pet, check-in day, nights, how to pay). The vaccine date must cover the stay.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const s = db.query('SELECT * FROM suites WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!s) return notFound(req);\n  const days = bookDays(b, t, true), day = days.find(d => d.date === req.query.date) ? req.query.date : (days[0] || {}).date;\n  days.forEach(d => { d.on = d.date === day; d.full = suiteFree(s, d.date, 1) < 1; });\n  const nights = [];\n  for (let n = 1; n <= Math.min(30, b.max_nights || 14); n++) nights.push({n: n, text: fill(n === 1 ? t.one_night : t.n_nights, {n: n}), price: amount(round2(s.price_night * n), t), on: n === (Number(req.query.nights) || 3)});\n  const pets = req.user ? petsOf(req.user.id, lang, t).filter(p => speciesOk(s, p.species)) : [];\n  const prev = req.user ? db.query('SELECT customer_name, phone FROM bookings WHERE user_id = ? ORDER BY id DESC LIMIT 1', req.user.id)[0] : null;\n  return {template: 'stay', data: page(req, {title: pick(s, 'name', lang), s: suiteView(s, lang, t, day), days: days, nights: nights, pets: pets, card: !!b.card_enabled,\n    others: suites(lang, t).filter(o => o.id !== s.id), checkinLine: fill(t.checkin_line, {in: b.checkin_time || '10:00', out: b.checkout_time || '12:00'}),\n    prev: prev || {customer_name: req.user ? req.user.name || '' : '', phone: ''}, error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}"
+  },
+  "lib": {
+    "common": "function langOf(req) { return (req.query.lang || (req.form && req.form.lang)) === 'ar' ? 'ar' : 'en'; }\nfunction texts(lang) {\n  const t = {};\n  for (const r of db.query('SELECT key, en, ar FROM texts')) t[r.key] = (lang === 'ar' ? r.ar : r.en) || r.en;\n  return t;\n}\nfunction biz() { return db.query('SELECT * FROM business ORDER BY id LIMIT 1')[0] || {}; }\nfunction money(n) { return (Math.round((n || 0) * 100) / 100).toFixed(2); }\nfunction round2(n) { return Math.round((n || 0) * 100) / 100; }\n// An amount with its currency in the page's language, from texts.money: \"AED 42.00\" or \"42.00 د.إ\".\nfunction price(n, t) { return (t.money || 'AED {n}').replace('{n}', money(n)); }\n// Whole amounts without decimals for sentences (\"AED 50\"), kept on one line.\nfunction amount(n, t) { const v = round2(n); return (t.money || 'AED {n}').replace('{n}', v % 1 === 0 ? String(v) : v.toFixed(2)).replace(/ /g, '\\u00a0'); }\nfunction pick(row, field, lang) { return lang === 'ar' && row[field + '_ar'] ? row[field + '_ar'] : row[field]; }\nfunction fill(s, vals) { s = String(s || ''); for (const k in vals) s = s.split('{' + k + '}').join(vals[k]); return s; }\nfunction langLink(req, lang) {\n  const q = [];\n  for (const k in req.query) if (k !== 'lang') q.push(encodeURIComponent(k) + '=' + encodeURIComponent(req.query[k]));\n  if (lang === 'ar') q.push('lang=ar');\n  return req.path + (q.length ? '?' + q.join('&') : '');\n}\n// UAE time (UTC+4, no daylight saving).\nfunction dubaiNow() {\n  const d = new Date(Date.now() + 4 * 3600 * 1000), iso = d.toISOString();\n  return {date: iso.slice(0, 10), minutes: d.getUTCHours() * 60 + d.getUTCMinutes(), weekday: d.getUTCDay()};\n}\nfunction addDays(date, n) { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }\nfunction weekday(date) { return new Date(date + 'T00:00:00Z').getUTCDay(); }\nfunction hhmm(min) { return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }\n// A date in words in the page's language: \"Sat 27 Dec\".\nfunction dateText(date, t) {\n  if (!date) return '';\n  const d = new Date(date + 'T00:00:00Z');\n  return (t.weekdays || 'Sun,Mon,Tue,Wed,Thu,Fri,Sat').split(',')[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + (t.months || 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec').split(',')[d.getUTCMonth()];\n}\n// Theme: brand_color is the page's light background (cream), accent_color the dark warm tone of buttons (white text on it),\n// sage_color the soft colour of the blobs behind the pets. Colours that would hurt contrast fall back to the defaults.\nfunction hexOf(v) {\n  let s = String(v || '').trim().toLowerCase();\n  if (/^#?[0-9a-f]{3}$/.test(s)) s = s.replace('#', '').split('').map(c => c + c).join('');\n  s = s.replace('#', '');\n  return /^[0-9a-f]{6}$/.test(s) ? '#' + s : '';\n}\nfunction lumOf(hex) {\n  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));\n  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];\n}\nfunction looks(b) {\n  let bg = hexOf(b.brand_color);\n  if (!bg || lumOf(bg) < 0.7) bg = '#f6f0e4';\n  let accent = hexOf(b.accent_color);\n  if (!accent || lumOf(accent) > 0.16) accent = '#7b3f1e';\n  let sage = hexOf(b.sage_color);\n  if (!sage || lumOf(sage) < 0.15 || lumOf(sage) > 0.6) sage = '#8fa68c';\n  return {bg: bg, accent: accent, sage: sage, logo: b.logo || ''};\n}\nfunction page(req, extra) {\n  const lang = langOf(req), b = biz(), t = texts(lang), qs = lang === 'ar' ? '?lang=ar' : '';\n  const base = {lang: lang, dir: lang === 'ar' ? 'rtl' : 'ltr', t: t, user: req.user, b: b, look: looks(b), staff: isStaff(req.user),\n    bizName: pick(b, 'name', lang) || '', tagline: pick(b, 'tagline', lang) || '', address: pick(b, 'address', lang) || '',\n    hoursText: fill(t.hours_line, {open: b.open_time || '08:00', close: b.close_time || '20:00'}),\n    path: req.path, qs: qs, amp: lang === 'ar' ? '&lang=ar' : '', here: req.path + qs, langEn: langLink(req, 'en'), langAr: langLink(req, 'ar'),\n    wa: (b.whatsapp || '').replace(/[^0-9]/g, '')};\n  for (const k in extra) base[k] = extra[k];\n  base.seo = seoOf(req, base, b, base.seo);\n  return base;\n}\nfunction seoOf(req, d, b, opt) {\n  if (opt && opt.noindex) return {noindex: true};\n  const abs = u => !u ? '' : /^https?:\\/\\//.test(u) ? u : req.origin + u;\n  const out = {description: String(pick(b, 'intro', d.lang) || d.tagline || '').slice(0, 160), image: abs(b.hero_image || b.logo), icon: abs(b.logo)};\n  if (req.path === '/') out.jsonld = {'@context': 'https://schema.org', '@type': 'LocalBusiness', name: d.bizName, url: req.origin + '/',\n    telephone: b.whatsapp || undefined, address: d.address || undefined, image: out.image || undefined, priceRange: 'AED'};\n  return out;\n}\n// Staff are the visitor accounts whose email the owner listed in the staff table (\"*\" lets every signed-in visitor in, for trying it out).\nfunction isStaff(user) {\n  if (!user) return false;\n  const e = String(user.email || '').trim().toLowerCase();\n  return db.query(\"SELECT COUNT(*) AS n FROM staff WHERE active = 1 AND (lower(trim(email)) = ? OR trim(email) = '*')\", e || '-')[0].n > 0;\n}\nfunction notFound(req) { const t = texts(langOf(req)); return {template: 'not_found', data: page(req, {title: t.not_found_title, seo: {noindex: true}}), status: 404}; }",
+    "pet": "const SIZES = ['small', 'medium', 'large'];\nconst SPECIES = ['dog', 'cat'];\nconst ACTIVE = ['pending', 'booked', 'checked_in', 'in_care', 'ready'];\nconst STEPS = ['booked', 'checked_in', 'in_care', 'ready', 'collected'];\nconst MOODS = ['happy', 'playful', 'sleepy', 'calm', 'cuddly'];\nfunction toMin(s) { const m = /^(\\d{1,2}):(\\d{2})$/.exec(String(s || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }\nfunction isDate(s) { return /^\\d{4}-\\d{2}-\\d{2}$/.test(String(s || '')); }\nfunction priceFor(svc, size) { return round2(svc['price_' + (SIZES.indexOf(size) >= 0 ? size : 'small')] || svc.price_small || 0); }\nfunction bookingById(id) { return db.query('SELECT * FROM bookings WHERE id = ?', Number(id))[0]; }\nfunction codeOf(k, b) { return (b.code_prefix || 'SP') + '-' + (1000 + k.id); }\nfunction lines(s) { return String(s || '').split('\\n').map(x => x.trim()).filter(x => x); }\nfunction durationText(min, t) { return min >= 60 ? fill(min % 60 ? t.dur_hm : t.dur_h, {h: Math.floor(min / 60), m: min % 60}) : fill(t.dur_m, {m: min}); }\nfunction speciesOk(row, species) { return !row.species || row.species === 'both' || row.species === species; }\nfunction serviceView(s, lang, t) {\n  const prices = SIZES.map(z => ({size: z, text: t['size_' + z], hint: t['size_' + z + '_hint'], price: priceFor(s, z), priceText: amount(priceFor(s, z), t)}));\n  return {id: s.id, name: pick(s, 'name', lang), note: pick(s, 'description', lang) || '', image: s.image || '', species: s.species || 'both', speciesText: t['for_' + (s.species || 'both')],\n    duration: s.duration_min || 60, durationText: durationText(s.duration_min || 60, t), prices: prices, from: prices[0].price, fromText: fill(t.from_price, {amount: prices[0].priceText}),\n    club: !!s.club, highlight: !!s.highlight, perks: lines(pick(s, 'perks', lang))};\n}\nfunction services(lang, t) { return db.query('SELECT * FROM services WHERE active = 1 ORDER BY coalesce(position, 99), id').map(s => serviceView(s, lang, t)); }\nfunction suiteView(s, lang, t, date) {\n  const free = date ? suiteFree(s, date, 1) : s.capacity;\n  return {id: s.id, name: pick(s, 'name', lang), note: pick(s, 'description', lang) || '', image: s.image || '', species: s.species || 'both', speciesText: t['for_' + (s.species || 'both')],\n    price: round2(s.price_night), priceText: amount(s.price_night, t), nightText: fill(t.per_night, {amount: amount(s.price_night, t)}), capacity: s.capacity || 1,\n    free: free, freeText: free > 0 ? fill(t.free_tonight, {n: free}) : t.full_tonight, perks: lines(pick(s, 'perks', lang))};\n}\nfunction suites(lang, t) { const today = dubaiNow().date; return db.query('SELECT * FROM suites WHERE active = 1 ORDER BY coalesce(position, 99), id').map(s => suiteView(s, lang, t, today)); }\n// Bookings that hold a place: confirmed ones, and card bookings started in the last hour.\nconst HOLDS = \"(status IN ('booked', 'checked_in', 'in_care', 'ready') OR (status = 'pending' AND created_at > datetime('now', '-1 hour')))\";\n// Free start times on a date for a groom of `duration` minutes: every slot it covers must have a grooming table free.\nfunction slotsFor(date, duration, b) {\n  const open = toMin(b.open_time) || 480, close = toMin(b.close_time) || 1200, step = b.slot_minutes || 30, tables = b.tables || 2;\n  if (!isDate(date) || String(b.open_days || '0,1,2,3,4,5,6').split(',').map(Number).indexOf(weekday(date)) < 0) return [];\n  const now = dubaiNow(), earliest = date === now.date ? now.minutes + (b.notice_minutes || 60) : 0;\n  if (date < now.date) return [];\n  const taken = db.query(\"SELECT time, duration FROM bookings WHERE kind = 'groom' AND date = ? AND \" + HOLDS, date).map(j => ({start: toMin(j.time), end: toMin(j.time) + (j.duration || 60)}));\n  const out = [];\n  for (let m = open; m + duration <= close; m += step) {\n    if (m < earliest) continue;\n    let ok = true;\n    for (let s = m; s < m + duration && ok; s += step) if (taken.filter(j => j.start < s + step && j.end > s).length >= tables) ok = false;\n    if (ok) out.push(hhmm(m));\n  }\n  return out;\n}\n// Places left in a suite for every night from `from` for `nights` nights (the fewest of those nights).\nfunction suiteFree(s, from, nights) {\n  let least = s.capacity || 1;\n  for (let i = 0; i < nights; i++) {\n    const d = addDays(from, i);\n    const used = db.query(\"SELECT COUNT(*) AS n FROM bookings WHERE kind = 'stay' AND suite_id = ? AND date <= ? AND end_date > ? AND \" + HOLDS, s.id, d, d)[0].n;\n    least = Math.min(least, (s.capacity || 1) - used);\n  }\n  return Math.max(0, least);\n}\nfunction bookDays(b, t, every) {\n  const out = [], first = dubaiNow().date, days = String(b.open_days || '0,1,2,3,4,5,6').split(',').map(Number);\n  for (let i = 0; i < (b.days_ahead || 30) && out.length < 14; i++) {\n    const d = addDays(first, i);\n    if (every || days.indexOf(weekday(d)) >= 0) out.push({date: d, day: (t.weekdays || '').split(',')[weekday(d)], num: Number(d.slice(8)), month: (t.months || '').split(',')[Number(d.slice(5, 7)) - 1]});\n  }\n  return out;\n}\nfunction petsOf(userId, lang, t) {\n  const today = dubaiNow().date;\n  return db.query('SELECT * FROM pets WHERE user_id = ? ORDER BY id', userId).map(p => ({id: p.id, name: p.name, species: p.species, speciesText: t['sp_' + p.species] || p.species, breed: p.breed || '',\n    size: p.size || 'small', sizeText: t['size_' + (p.size || 'small')], vaccine: p.vaccine_until || '', vaccineText: p.vaccine_until ? dateText(p.vaccine_until, t) + ' ' + p.vaccine_until.slice(0, 4) : t.vaccine_unknown,\n    vaccineOk: !!p.vaccine_until && p.vaccine_until >= today, vaccineSoon: !!p.vaccine_until && p.vaccine_until >= today && p.vaccine_until <= addDays(today, 30), notes: p.notes || ''}));\n}\n// The pet a booking is for: one of the visitor's pets, or a new one from the form's pet fields. Returns {pet} or {error}.\nfunction petFromForm(f, user) {\n  if (f.pet && f.pet !== 'new') {\n    const p = db.query('SELECT * FROM pets WHERE id = ? AND user_id = ?', Number(f.pet), user.id)[0];\n    return p ? {pet: p} : {error: 'error_pet'};\n  }\n  const name = String(f.pet_name || '').trim().slice(0, 40);\n  if (!name) return {error: 'error_pet'};\n  const species = SPECIES.indexOf(f.species) >= 0 ? f.species : 'dog', size = SIZES.indexOf(f.size) >= 0 ? f.size : 'small';\n  const vac = isDate(f.vaccine_until) ? f.vaccine_until : '';\n  const id = db.exec('INSERT INTO pets (user_id, name, species, breed, size, vaccine_until, notes, vaccine_reminded) VALUES (?, ?, ?, ?, ?, ?, ?, 0)',\n    user.id, name, species, String(f.breed || '').trim().slice(0, 60), size, vac, String(f.pet_notes || '').trim().slice(0, 300)).lastInsertId;\n  return {pet: db.query('SELECT * FROM pets WHERE id = ?', id)[0]};\n}\nfunction activeClub(userId) { return userId ? db.query(\"SELECT * FROM memberships WHERE user_id = ? AND status IN ('active', 'past_due') ORDER BY id DESC LIMIT 1\", userId)[0] || null : null; }\nfunction balanceOf(k) { return round2((k.total || 0) - (k.paid || 0)); }\n// The customer can cancel online until cancel_hours before the groom time or the check-in time.\nfunction canCancel(k, b) {\n  if (k.status !== 'booked' && k.status !== 'pending') return false;\n  const now = dubaiNow(), at = k.kind === 'stay' ? toMin(b.checkin_time) || 600 : toMin(k.time);\n  const mins = (Date.parse(k.date + 'T00:00:00Z') - Date.parse(now.date + 'T00:00:00Z')) / 60000 + at - now.minutes;\n  return mins >= (b.cancel_hours || 24) * 60;\n}\n// Refunds every card payment of a booking not refunded yet, and gives a club groom back.\nfunction refundBooking(k) {\n  let back = 0;\n  for (const p of db.query('SELECT * FROM booking_payments WHERE booking_id = ? AND refunded = 0', k.id)) {\n    try { payments.refund({reference: p.reference, reason: 'Booking cancelled'}); db.exec('UPDATE booking_payments SET refunded = 1 WHERE id = ?', p.id); back += p.amount; } catch (e) { console.warn('refund failed for ' + p.reference + ': ' + e); }\n  }\n  if (back) db.exec('UPDATE bookings SET paid = max(0, paid - ?) WHERE id = ?', back, k.id);\n  if (k.pay_method === 'club' && k.membership_id) db.exec('UPDATE memberships SET visits_left = min(visits, visits_left + 1) WHERE id = ?', k.membership_id);\n  return back;\n}\nfunction stepText(s, kind, t) { return s === 'in_care' ? t['st_in_care_' + kind] : t['st_' + s]; }\nfunction bookingView(k, lang, t, b) {\n  const at = STEPS.indexOf(k.status);\n  const updates = db.query('SELECT * FROM updates WHERE booking_id = ? ORDER BY id DESC', k.id).map(u => ({note: u.note || '', mood: u.mood || '', moodText: t['mood_' + u.mood] || '', image: u.image || '',\n    when: String(u.created_at || '').slice(11, 16), day: dateText(String(u.created_at || '').slice(0, 10), t)}));\n  const stay = k.kind === 'stay';\n  return {id: k.id, code: k.code || codeOf(k, b), kind: k.kind, stay: stay, item: pick(k, 'item_name', lang), status: k.status, statusText: stepText(k.status, k.kind, t) || k.status,\n    date: dateText(k.date, t), time: stay ? (b.checkin_time || '10:00') : k.time, end: stay ? dateText(k.end_date, t) : '', nights: k.nights || 0, nightsText: stay ? fill(k.nights === 1 ? t.one_night : t.n_nights, {n: k.nights}) : '',\n    pet: k.pet_name, species: k.species, speciesText: t['sp_' + k.species] || '', size: t['size_' + k.size] || '', notes: k.notes || '', name: k.customer_name, phone: k.phone,\n    price: amount(k.price, t), total: amount(k.total, t), paid: amount(k.paid || 0, t), balance: balanceOf(k), balanceText: amount(balanceOf(k), t),\n    method: t['pay_' + k.pay_method] || k.pay_method, updates: updates,\n    steps: STEPS.map((s, i) => ({key: s, text: stepText(s, k.kind, t), done: at >= 0 && i <= at, now: i === at, n: String(i + 1).padStart(2, '0')})),\n    live: ACTIVE.indexOf(k.status) >= 0, cancelled: k.status === 'cancelled' || k.status === 'expired', pct: at < 0 ? 0 : Math.round(at / (STEPS.length - 1) * 100)};\n}\nfunction tellOwner(subject, text) { try { notify.owner({subject: subject, text: text}); } catch (e) { console.warn('notify failed: ' + e); } }\nfunction mailBooking(k, kind, origin, extra) {\n  if (!k.email) return;\n  const lang = k.lang === 'ar' ? 'ar' : 'en', t = texts(lang), b = biz();\n  const vals = {name: k.customer_name, code: k.code || codeOf(k, b), item: pick(k, 'item_name', lang), pet: k.pet_name, date: dateText(k.date, t), time: k.kind === 'stay' ? (b.checkin_time || '10:00') : k.time,\n    end: k.end_date ? dateText(k.end_date, t) : '', business: pick(b, 'name', lang) || b.name, address: pick(b, 'address', lang) || '', link: origin + '/bookings/' + k.id, total: amount(k.total, t), note: ''};\n  for (const x in extra || {}) vals[x] = extra[x];\n  const key = kind === 'booked' && k.kind === 'stay' ? 'booked_stay' : kind;\n  try { email.send({to: k.email, subject: fill(t['mail_' + key + '_subject'], vals), text: fill(t['mail_' + key + '_body'], vals)}); } catch (e) { console.warn('email failed: ' + e); }\n}\nfunction clubView(c, lang, t) {\n  return {id: c.id, name: pick(c, 'name', lang), note: pick(c, 'description', lang) || '', priceText: amount(c.price_month, t), visitsText: fill(c.visits === 1 ? t.one_groom : t.n_grooms, {n: c.visits}),\n    highlight: !!c.highlight, perks: lines(pick(c, 'perks', lang))};\n}\nfunction clubs(lang, t) { return db.query('SELECT * FROM clubs WHERE active = 1 ORDER BY coalesce(position, 99), id').map(c => clubView(c, lang, t)); }\n// After a booking row is written: desk and club bookings are confirmed at once; card bookings go to checkout.\nfunction afterBooking(req, k, method, formPath) {\n  const lang = k.lang, qa = lang === 'ar' ? '&lang=ar' : '';\n  if (method !== 'card') { confirmed(req, k); return {redirect: '/bookings/' + k.id + '?new=1' + qa}; }\n  try {\n    const pay = payments.checkout({items: [{name: k.item_name + ' · ' + k.pet_name, price: k.price, quantity: 1}], reference: 'bk-' + k.id + '-1', customer_email: req.user.email || '',\n      success_path: '/bookings/' + k.id + '?new=1' + qa, cancel_path: formPath + (lang === 'ar' ? '?lang=ar' : '')});\n    return {redirect: pay.url};\n  } catch (e) {\n    console.error('checkout failed for booking ' + k.id + ': ' + e);\n    db.exec(\"UPDATE bookings SET status = 'cancelled' WHERE id = ?\", k.id);\n    return {redirect: formPath + '?error=error_payment' + qa};\n  }\n}\nfunction confirmed(req, k) {\n  mailBooking(k, 'booked', req.origin);\n  const when = k.kind === 'stay' ? k.date + ' to ' + k.end_date : k.date + ' ' + k.time;\n  tellOwner('New booking ' + k.code + ': ' + k.item_name + ' for ' + k.pet_name + ', ' + when, k.customer_name + ', ' + k.phone + '\\n' + req.origin + '/desk?date=' + k.date);\n}"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "script": "home"
+    },
+    {
+      "method": "GET",
+      "path": "/groom/:id",
+      "script": "groom_page"
+    },
+    {
+      "method": "POST",
+      "path": "/groom/:id",
+      "script": "groom_book",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/stay",
+      "script": "stay_list"
+    },
+    {
+      "method": "GET",
+      "path": "/stay/:id",
+      "script": "stay_page"
+    },
+    {
+      "method": "POST",
+      "path": "/stay/:id",
+      "script": "stay_book",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/api/slots",
+      "script": "api_slots"
+    },
+    {
+      "method": "GET",
+      "path": "/bookings",
+      "script": "bookings",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/bookings/:id",
+      "script": "booking",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/bookings/:id/pay",
+      "script": "booking_pay",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/bookings/:id/cancel",
+      "script": "booking_cancel",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/pets",
+      "script": "pet_save",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/club",
+      "script": "club_page"
+    },
+    {
+      "method": "POST",
+      "path": "/club/cancel",
+      "script": "club_cancel",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/club/:id",
+      "script": "club_join",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/desk",
+      "script": "desk"
+    },
+    {
+      "method": "POST",
+      "path": "/desk/:id/next",
+      "script": "desk_next",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/desk/:id/update",
+      "script": "desk_update",
+      "auth": "user"
+    }
+  ],
+  "on_payment": "on_payment",
+  "on_admin_change": "admin_change",
+  "jobs": [
+    {
+      "name": "expire_unpaid",
+      "script": "expire_unpaid",
+      "every": "15m"
+    },
+    {
+      "name": "daily",
+      "script": "daily",
+      "daily_at": "09:00",
+      "timezone": "Asia/Dubai"
+    }
+  ],
+  "tools": [
+    {
+      "name": "pet_services",
+      "description": "Grooming services with prices by pet size (small, medium, large; AED, VAT included) and the pet hotel suites with their price a night and places free tonight.",
+      "script": "mcp_services",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    },
+    {
+      "name": "pet_availability",
+      "description": "Free grooming times on a date for a service, or whether a hotel suite has a place for some nights from a check-in date.",
+      "script": "mcp_slots",
+      "read_only": true,
+      "params": [
+        {
+          "name": "service",
+          "type": "number",
+          "description": "Grooming service id from pet_services"
+        },
+        {
+          "name": "suite",
+          "type": "number",
+          "description": "Suite id from pet_services (instead of service)"
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "description": "YYYY-MM-DD (the check-in day for a suite); empty for today"
+        },
+        {
+          "name": "nights",
+          "type": "number",
+          "description": "Nights for a suite; default 1"
+        }
+      ]
+    },
+    {
+      "name": "pet_info",
+      "description": "Opening hours, address, hotel check-in and check-out, the vaccine rule, report cards, paying, cancelling and the grooming club.",
+      "script": "mcp_info",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "table": "business",
+    "name": "name",
+    "name_ar": "name_ar",
+    "color": "accent_color"
+  },
+  "seo": {
+    "languages": [
+      "en",
+      "ar"
+    ]
+  }
+}
