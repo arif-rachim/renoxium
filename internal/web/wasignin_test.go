@@ -104,6 +104,17 @@ func TestContinueWithWhatsApp(t *testing.T) {
 	if read(t, r); r.StatusCode != 200 {
 		t.Fatalf("not signed in: %d", r.StatusCode)
 	}
+	// For the STOP window, nothing a STOP could not take back: no other way
+	// to sign in, no export of the data.
+	ac := e.csrf(c, "/account")
+	r, _ = c.PostForm(e.base+"/account/link", url.Values{"csrf": {ac}, "ident": {"thief@example.com"}})
+	if body := read(t, r); r.StatusCode != http.StatusForbidden || !strings.Contains(body, "For your safety") {
+		t.Fatalf("link during the STOP window: %d %s", r.StatusCode, body)
+	}
+	r, _ = c.Get(e.base + "/account/export")
+	if read(t, r); r.StatusCode != http.StatusForbidden {
+		t.Fatalf("export during the STOP window: %d", r.StatusCode)
+	}
 
 	// An old or unknown code gets told so.
 	post(waPayload("wamid.s2", "971501234567", "Sign me in to Renoxium: RX-2222-2222", time.Now()))

@@ -202,6 +202,24 @@ set. Without `STRIPE_SECRET_KEY`, live apps cannot take card payments; previews 
 Without the webhook secret, payments are taken but orders are not marked paid. Move to live keys only after
 testing a full payment in the sandbox, and create the live webhook the same way.
 
+### Card payments with Ziina (optional)
+
+Owners without a UAE trade licence can take one-off card payments with their own Ziina account. They paste
+an API key from [ziina.com/business/connect](https://ziina.com/business/connect) ("Other builder or custom")
+on their app's Payments page; Renoxium checks it, stores it encrypted and points the account's webhook at
+`https://<your site>/ziina/webhook`. Card holds and `payments.subscribe` still need Stripe.
+
+In shops, Renoxium's 2% fee on each paid Ziina payment is moved from the owner's Ziina wallet to Renoxium's
+own Ziina account, once at least AED 2 is owed (checked every hour). The fee is not returned on refunds. Set
+the account that receives it:
+
+```bash
+# Renoxium's own Ziina account: its ziiname (shown in the Ziina app, with or without @) or its account id
+ZIINA_FEE_ACCOUNT=renoxium
+```
+
+Without it, fees are recorded but not moved, and the log says so at start.
+
 ### Renoxium billing: cards on file, shops, work apps and grants (optional)
 
 Each app is paid for by what it does. A simple site is free. A shop pays a 2% Renoxium fee on its card
@@ -564,7 +582,9 @@ ANTHROPIC_API_KEY=...
 # agent replies one customer can trigger, and all accounts together per day
 # WA_CONTACT_PER_HOUR=20
 # WA_CONTACT_PER_DAY=60
-# WA_AGENT_GLOBAL_DAILY_CAP=2000
+# WA_AGENT_GLOBAL_DAILY_CAP=20000
+# WhatsApp jobs (agent replies) run at once over all accounts; one account uses at most a quarter of them
+# WA_AGENT_WORKERS=16
 # how long WhatsApp messages are kept (12 months); older ones are deleted once a day
 # WA_RETENTION=8760h
 # the "Chat with our agent on WhatsApp" link on /, /ar and /support (digits with country code; empty: no link)
@@ -882,6 +902,45 @@ echo 'RENOXIUM_BACKUP_REMOTE=r2:renoxium-backups' | sudo tee -a /etc/renoxium/en
 From the next run, archives go to `<remote>/db` (kept 30 days there), images to `<remote>/files` and files
 visitors upload to live apps to `<remote>/private`; stored files never change, so only new ones are sent. Run `sudo /opt/renoxium/backup.sh` once to check: it ends with
 `copied to r2:renoxium-backups`.
+
+### Encrypting the off-site copies (recommended)
+
+The off-site copies hold every account, order and customer upload. Encrypt them on the server with an rclone
+`crypt` remote, so the storage keys alone, if they ever leak, open nothing. Old plain copies stay where they are
+and keep restoring as before.
+
+1. Make two long random passwords and keep both in your password manager **before** going on. Without them the
+   encrypted copies cannot be restored by anyone, Renoxium included.
+2. Add a crypt remote that writes to a new folder of the same bucket (here `r2:renoxium-backups/encrypted`):
+
+```bash
+sudo rclone config create r2crypt crypt remote=r2:renoxium-backups/encrypted password=$(sudo rclone obscure 'PASSWORD-1') password2=$(sudo rclone obscure 'PASSWORD-2')
+```
+
+3. Point the backup at it:
+
+```bash
+sudo sed -i 's|^RENOXIUM_BACKUP_REMOTE=.*|RENOXIUM_BACKUP_REMOTE=r2crypt:renoxium|' /etc/renoxium/env && sudo /opt/renoxium/backup.sh
+```
+
+   The first run sends all images and uploads again, so it takes longer. It ends with `copied to r2crypt:renoxium` and no
+   `not an encrypted (crypt) remote` warning. Restoring works as before with `r2crypt:renoxium` in place of
+   `r2:renoxium-backups` (`restore-live.sh` reads the same setting); rclone decrypts on the way back.
+4. After 30 days the encrypted folder holds a full month of archives. Then delete the plain copies:
+   `sudo rclone purge r2:renoxium-backups/db r2:renoxium-backups/files r2:renoxium-backups/private`.
+
+### Protecting the copies from deletion (recommended)
+
+Someone who takes over the server also has the backup keys, and could delete the backups before anyone notices.
+Two settings in the Cloudflare dashboard (R2) make that much harder:
+
+- Give the daily-backup bucket its own API token, with **Object Read & Write** on that bucket only.
+- On the bucket, add a **bucket lock rule** for all objects with a retention of 30 days. Nothing can then be
+  deleted or overwritten for 30 days, by anyone. `backup.sh` only deletes archives older than 30 days, so it keeps
+  working.
+
+Leave the Litestream bucket without a lock rule: Litestream deletes its own older files as it goes. Litestream 0.5
+cannot encrypt its replica, so give it a separate bucket and a token for that bucket only.
 
 ### Continuous backup (recommended)
 

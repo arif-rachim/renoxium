@@ -69,6 +69,12 @@ type Config struct {
 	// Stripe takes payments for live apps on their owners' Stripe
 	// accounts. Nil turns live checkout off; previews always simulate it.
 	Stripe *stripe.Client
+	// ZiinaFeeAccount is Renoxium's own Ziina account, where the fee on
+	// Ziina payments of shops is moved: its ziiname or account id. Empty:
+	// fees are recorded, not moved.
+	ZiinaFeeAccount string
+	// ZiinaBaseURL replaces Ziina's API address. Tests only.
+	ZiinaBaseURL string
 	// WhatsApp sends sign-in codes from live. Nil turns phone sign-in off
 	// on live; preview always offers it, with codes in the app log.
 	WhatsApp whatsapp.Sender
@@ -513,6 +519,10 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		db.Close()
 		return nil, err
 	}
+	if err := pl.ensureZiinaTables(); err != nil {
+		db.Close()
+		return nil, err
+	}
 	if err := pl.ensurePaymentTables(); err != nil {
 		db.Close()
 		return nil, err
@@ -615,6 +625,9 @@ func (p *Platform) CreateApp(owner, name string) (AppInfo, error) {
 	}
 	if reserved[name] || strings.HasPrefix(name, DemoPrefix) {
 		return AppInfo{}, fmt.Errorf("app name %q is reserved; choose a name that includes the business name", name)
+	}
+	if LookalikeName(name) {
+		return AppInfo{}, errLookalike(name)
 	}
 	var count int
 	if err := p.db.QueryRow(`SELECT count(*) FROM apps WHERE owner = ?`, owner).Scan(&count); err != nil {
@@ -743,7 +756,7 @@ func (p *Platform) ApplyChange(ctx context.Context, name string, def *appdef.App
 	before, _, _ := p.Definition(name, 0)
 	schemaKept := keepColumnSchema(before, def)
 	fixed, styleProblems := def.FixStyleSlots()
-	problems := append(append(def.Validate(), styleProblems...), p.checkScripts(def)...)
+	problems := append(append(append(def.Validate(), styleProblems...), p.checkScripts(def)...), credentialFieldProblems(def)...)
 	raw, err := json.Marshal(def)
 	if err != nil {
 		return ApplyResult{}, err

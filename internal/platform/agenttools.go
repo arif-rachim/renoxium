@@ -474,6 +474,7 @@ func (p *Platform) previewPaymentNote(app, id string, decided bool) string {
 // PaymentStatus says whether an app can take card payments live.
 type PaymentStatus struct {
 	StripeConnected bool   `json:"stripe_connected" jsonschema:"the owner has linked a Stripe account to this app"`
+	ZiinaConnected  bool   `json:"ziina_connected" jsonschema:"the owner has linked an active Ziina account: one-off checkouts and refunds work, card holds and subscriptions still need Stripe"`
 	CanCharge       bool   `json:"can_charge" jsonschema:"live checkouts work: Stripe is connected and allowed to charge cards"`
 	SetupURL        string `json:"setup_url" jsonschema:"where the owner connects Stripe, signed in to Renoxium; give the user this full link"`
 	Note            string `json:"note"`
@@ -484,7 +485,14 @@ func (p *Platform) PaymentStatus(app string) PaymentStatus {
 	pa, _ := p.PaymentAccount(app)
 	st := PaymentStatus{StripeConnected: pa.StripeAccount != "", CanCharge: pa.StripeConfigured && pa.StripeAccount != "" && pa.ChargesEnabled,
 		SetupURL: p.cfg.SiteURL + "/apps/" + app + "/payments"}
+	za, _ := p.ZiinaAccount(app)
+	st.ZiinaConnected = za.Active()
 	switch {
+	case st.ZiinaConnected && st.CanCharge:
+		st.Note = "Live card payments work: one-off checkouts go to the owner's Ziina account; card holds and subscriptions go to their Stripe account."
+	case st.ZiinaConnected:
+		st.CanCharge = true
+		st.Note = "Live one-off card payments work through the owner's Ziina account. Card holds (hold: true) and payments.subscribe need Stripe, which is not connected: do not use them on the live app unless the owner connects Stripe at " + st.SetupURL + "."
 	case st.CanCharge:
 		st.Note = "Live card payments work: the owner's Stripe account is connected and can charge."
 	case !pa.StripeConfigured:

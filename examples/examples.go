@@ -28,6 +28,30 @@ var (
 	listingsUAE []byte
 	//go:embed clinic-queue-uae.json
 	clinicQueueUAE []byte
+	//go:embed restaurant-uae.json
+	restaurantUAE []byte
+	//go:embed gym-uae.json
+	gymUAE []byte
+	//go:embed catering-uae.json
+	cateringUAE []byte
+	//go:embed mealprep-uae.json
+	mealprepUAE []byte
+	//go:embed garage-uae.json
+	garageUAE []byte
+	//go:embed pet-uae.json
+	petUAE []byte
+	//go:embed kids-uae.json
+	kidsUAE []byte
+	//go:embed dental-uae.json
+	dentalUAE []byte
+	//go:embed florist-uae.json
+	floristUAE []byte
+	//go:embed wholesale-uae.json
+	wholesaleUAE []byte
+	//go:embed laundry-uae.json
+	laundryUAE []byte
+	//go:embed salon-uae.json
+	salonUAE []byte
 	//go:embed agent-data.json
 	agentData []byte
 )
@@ -73,6 +97,42 @@ var gallery = map[string]GalleryInfo{
 	"clinic-queue-uae": {Order: 7, Title: "Walk-in queue",
 		Summary: "Patients take a number on their phone or at reception, follow their place live and get a WhatsApp message when two are ahead; a TV screen calls numbers to rooms. No payments: a work app.",
 		For:     []string{"GP, dental and physio clinics", "Barbers and walk-in salons", "Service counters and typing centres"}},
+	"restaurant-uae": {Order: 9, Title: "Restaurant and café ordering",
+		Summary: "Guests scan the QR code on their table or order pickup and delivery from your own site, with add-ons, live order status, a kitchen screen and loyalty stamps, and no commission to delivery apps.",
+		For:     []string{"Restaurants and cafés", "Cloud kitchens", "Bakeries and juice bars"}},
+	"garage-uae": {Order: 15, Title: "Car wash, detailing and garage bookings",
+		Summary: "Drivers book a wash, detailing or a service by car size and time, follow their car on a live job card with before and after photos, approve extra work before it is done, and pay by card or at the garage; a monthly wash club brings them back.",
+		For:     []string{"Car wash and detailing studios", "Independent garages and service centres", "Tyre, AC and quick-service shops"}},
+	"florist-uae": {Order: 20, Title: "Florist and gift shop, same-day",
+		Summary: "Customers pick a gift by occasion, choose a size and a delivery slot today or later (each slot takes a set number of orders), write a card in English or Arabic, send it anonymously if they like, and pay by card; the studio works through the day by slot, and saved birthdays bring a reminder every year.",
+		For:     []string{"Florists and flower studios", "Gift and hamper shops", "Cake and dessert boutiques"}},
+	"wholesale-uae": {Order: 19, Title: "B2B wholesale ordering portal",
+		Summary: "Restaurants, cafés and shops apply for a trade account; once approved they see their own tier prices with volume breaks, order by the carton above a minimum, pick a delivery day, and pay by card or on account with net terms; invoices, one-tap reorder and a dispatch page for the warehouse.",
+		For:     []string{"Food and pantry wholesalers", "HORECA distributors", "Packaging and cleaning supply traders"}},
+	"dental-uae": {Order: 18, Title: "Dental and aesthetic clinic",
+		Summary: "Patients book a treatment and a free time online, pay a small card deposit (refunded if they cancel in time), accept a short consent note where needed, and buy treatment plans paid in full or monthly; the front desk marks arrivals, and patients get reminders and a check-up recall.",
+		For:     []string{"Dental clinics", "Aesthetic and skin clinics", "Laser and beauty clinics"}},
+	"kids-uae": {Order: 17, Title: "Nursery, kids clubs and tutoring",
+		Summary: "Parents save their child once, enrol for the term and pay in full or in monthly instalments, join a waitlist that offers freed places automatically, or book a trial class; teachers mark arrivals and pick-ups (only by listed people) and share moments, and parents follow it all in a parent app.",
+		For:     []string{"Nurseries and early learning centres", "After-school clubs and activity centres", "Tutoring centres"}},
+	"pet-uae": {Order: 16, Title: "Pet grooming, hotel and daycare",
+		Summary: "Pet parents save their pet's profile once, book grooming by size and time or nights in the pet hotel (only with vaccines valid until check-out), pay by card or at pick-up, and follow a live report card with photos and moods from the team; a monthly grooming club brings them back.",
+		For:     []string{"Pet groomers and pet spas", "Pet hotels, boarding and daycare", "Mobile grooming vans"}},
+	"mealprep-uae": {Order: 14, Title: "Meal plan subscriptions",
+		Summary: "Customers start a weekly meal plan by card, pick their bowls for each day or leave it to the chef, skip a day before the cutoff and get that day back, and the kitchen sees what to cook and where to deliver.",
+		For:     []string{"Meal prep and healthy food kitchens", "Diet and fitness meal services", "Cloud kitchens with weekly plans"}},
+	"catering-uae": {Order: 13, Title: "Catering menus and events",
+		Summary: "Customers build a menu per guest online, pay a deposit to hold the date and the balance before the event, book a tasting, and the kitchen sees every confirmed event with its dishes.",
+		For:     []string{"Caterers and event kitchens", "Office lunch services", "Home chefs who cater majlis nights and weddings"}},
+	"gym-uae": {Order: 12, Title: "Gym memberships and classes",
+		Summary: "Members join by card each month or year, book classes from a weekly timetable with a waitlist, and check in at the front desk with their member code.",
+		For:     []string{"Gyms and training clubs", "Boxing, HIIT and CrossFit-style boxes", "Yoga and boutique fitness studios"}},
+	"laundry-uae": {Order: 11, Title: "Laundry pickup and delivery",
+		Summary: "Customers fill a basket from the price list, book a pickup window and follow their bag live until it is back, with monthly bag plans.",
+		For:     []string{"Laundries and dry cleaners", "Laundry pickup services", "Ironing and pressing shops"}},
+	"salon-uae": {Order: 10, Title: "Spa and salon with packages",
+		Summary: "Clients book a treatment with their favourite therapist, pay a deposit or nothing, and buy packages of sessions that they use one booking at a time.",
+		For:     []string{"Spas and massage centres", "Hair and nail salons", "Aesthetic and skincare studios"}},
 	"delivery-tracking": {Order: 8, Title: "Live delivery tracking",
 		Summary: "Your courier shares their location from their phone and the customer follows the delivery on a live map.",
 		For:     []string{"Restaurants and grocers", "Couriers", "Any business that delivers"}},
@@ -189,6 +249,122 @@ var all = map[string]Example{
 		"read-only tools for patients' AI assistants. To customise, change the seed rows of clinic, services (one ticket letter each, minutes " +
 		"per patient, how many see them at once), rooms (the letters each room calls) and texts, and keep the scripts: a barber has one service " +
 		"per barber and one room (chair) each; a typing centre has counters as rooms.", JSON: clinicQueueUAE},
+	"restaurant-uae": {Name: "restaurant-uae", Description: "Direct ordering for a UAE restaurant, café or cloud kitchen, ready to customise, so guests order from the " +
+		"restaurant's own site instead of a delivery app: a menu by category (dishes with photo, price with VAT, vegetarian, spicy, calories, " +
+		"signature and new badges, sold out today), add-ons per dish or per category (pick-one groups such as size, and extras with a price), " +
+		"and an order kept in the browser until it is placed. Three ways to order: dine-in (each table has a QR code to /t/CODE, so the order " +
+		"goes to that table; /kitchen/tables prints the cards), pickup (as soon as possible or a 15-minute slot today, from preparation time and " +
+		"opening hours, including hours past midnight) and delivery (areas with a fee and minimum order). Card payment online or pay later at the " +
+		"counter or on delivery; promo codes; loyalty stamps (every Nth completed order gets a percent off). The guest's order page shows the " +
+		"status live (realtime channel order-<id>: received, preparing, ready, completed); staff whose email is in the staff table open " +
+		"/kitchen, a kitchen screen with New, Preparing and Ready columns that updates live (channel kitchen) with an optional sound, and move " +
+		"orders on with one tap or from the admin panel (on_admin_change sets the times, refunds cancelled card orders and updates both pages). " +
+		"Receipts become UAE tax invoices once the TRN is filled; unpaid card orders expire after 30 minutes; the owner gets each order and a " +
+		"nightly summary with best sellers. Its own dark, organic design (plates scattered across the hero, wave dividers, motion) follows the " +
+		"restaurant's background and accent colours. English and Arabic (right to left), read-only tools for guests' AI assistants. To " +
+		"customise, change the seed rows of restaurant, dishes, addons, dining_tables, delivery_areas, staff and texts, and keep the scripts.", JSON: restaurantUAE},
+	"catering-uae": {Name: "catering-uae", Description: "Catering for events and office lunches in the UAE, ready to customise, with its own warm, organic design " +
+		"(cream and terracotta, dishes seen from above sitting on slowly morphing blobs and turning as the page scrolls, wave dividers, a handwritten line, a moving strip of occasions). " +
+		"Menus (packages: price per guest, minimum and maximum guests, how many starters, mains and desserts to choose) are built at /menus/<id> from the dishes table " +
+		"(some with a supplement per guest) plus extras (per event or per guest) and a delivery area fee; prices always come from the database. Placing the request makes a quote " +
+		"(quotes, code MT-1001) that holds the date once the deposit (deposit_percent) is paid by card; the balance is paid by card before the event (reminder email balance_days before). " +
+		"Each day takes events_per_day events, booked min_days_notice ahead. Customers cancel online until cancel_days before (paid amounts refunded with payments.refund); the owner setting " +
+		"an event to cancelled refunds it too. Paid tastings for two (tastings, tasting_price) are credited against the next deposit. The quote page prints as a quote, or a tax invoice once paid " +
+		"with a TRN. Staff see the coming two weeks of events with their dishes at /kitchen. English and Arabic (right to left), read-only tools for AI assistants. " +
+		"To customise, change the seed rows of business, packages, dishes, extras, zones and texts, and keep the scripts.", JSON: cateringUAE},
+	"mealprep-uae": {Name: "mealprep-uae", Description: "Weekly meal plan subscriptions for a UAE healthy food kitchen, ready to customise, with its own bright, bold design " +
+		"(butter yellow and deep green, a giant headline with a cut-out bowl in front of it and a handwritten line over it, a rotating stamp, twinkling sparkles, a tilted moving strip, " +
+		"bowls on morphing blobs that turn as the page scrolls, a calorie guide that suggests a plan). Plans (plans: price a week, meals a day 1-3, days a week 5-7, calories) start at /plans/<id> " +
+		"with an area (zones, weekly fee), address, delivery window, first day and allergens to avoid, then a weekly card subscription (payments.subscribe, reference sub-<id>; renewed adds a week, " +
+		"renewal_failed pauses deliveries). Meals (meals: course breakfast/lunch/dinner, calories, macros, tags, allergens, weekdays served) form the daily menu at /menu. At /me customers change " +
+		"the bowl of each course for a coming day or keep the chef's pick (bowls without their allergens, in turn day by day), skip a day (its share of the week, price / days a week, is refunded with " +
+		"payments.refund) and stop at the end of the paid week; changes close at cutoff_hour the evening before. Staff see what to cook (counts per bowl) and the delivery list at /kitchen; " +
+		"a nightly job tells the owner tomorrow's numbers. English and Arabic (right to left), read-only tools for AI assistants. " +
+		"To customise, change the seed rows of business, plans, meals, zones and texts, and keep the scripts.", JSON: mealprepUAE},
+	"garage-uae": {Name: "garage-uae", Description: "Bookings and live job cards for a UAE car wash, detailing studio or garage, ready to customise, with its own dark, high-gloss design " +
+		"(a red glow, a giant chrome word with a cut-out car driving in and turning as the page scrolls, a half-circle dial of numbered services, photo cards that zoom, a tilted live job card). " +
+		"Services (services: category detail/service/repair, duration, price per car size sedan/suv/large, covered by the wash club or not) are booked at /services/<id>: car size, a day and a free time " +
+		"(slots from open_time to close_time every slot_minutes, bays cars at once, open_days), car and contact, then card now (payments.checkout, reference job-<id>-1), pay at the garage, or a club wash. " +
+		"Each booking (jobs, code RG-1001) has a job card at /jobs/<id> with status steps (booked, checked in, in progress, quality check, ready, collected), extra work the staff propose " +
+		"(job_items) that the customer approves or declines before it is added to the total, before and after photos (job_photos, added in the admin panel) and paying the balance by card. " +
+		"Customers cancel online until cancel_hours before (card payments refunded, a club wash returned); the owner setting a booking to cancelled refunds it too. The wash club (clubs) is a monthly " +
+		"card subscription (reference club-<id>) with washes a month. Staff move jobs on and propose extra work at /garage; emails go out when extra work needs approval and when the car is ready, " +
+		"a day before, and reminder_months after a service. English and Arabic (right to left), read-only tools for AI assistants. " +
+		"To customise, change the seed rows of business, services, clubs and texts, and keep the scripts.", JSON: garageUAE},
+	"florist-uae": {Name: "florist-uae", Description: "Same-day flowers and gifts for a UAE florist, ready to customise, with its own soft lilac design (a giant serif occasion word " +
+		"behind a swaying cut-out bouquet that cycles Birthday, Romance, Thanks and more, violet petals that drift and float apart on scroll, occasion chips that filter the gifts and change the word, " +
+		"gift photos in morphing organic masks, a delivery van driving a dashed route, a handwritten card that writes itself, a studio photo in an arch, a bobbing calendar and wave dividers). " +
+		"Gifts (products: kind bouquet/box/plant/cake, occasions, price, grand_price, available) are ordered with a delivery day and slot (slots: start_time, end_time, capacity per day, fee; " +
+		"a slot today closes prep_minutes before it starts), the recipient, a card message (200 characters, English or Arabic, optionally anonymous) and the sender, and paid by card " +
+		"(reference ord-<id>, the slot is held for an hour). Customers follow each gift (confirmed, being arranged, on the way, delivered) with the card as it will be read, cancel until the day " +
+		"before for a refund, and save yearly dates (reminders) for an email remind_days before. /desk is the studio page by slot with each card to write. English and Arabic (right to left), " +
+		"read-only tools for AI assistants. To customise, change the seed rows of business, products, slots and texts, and keep the scripts.", JSON: floristUAE},
+	"wholesale-uae": {Name: "wholesale-uae", Description: "A B2B wholesale ordering portal for a UAE pantry supplier, ready to customise, with its own dark, rustic market design (a low-key produce photo (hero_image) that slowly zooms behind a serif " +
+		"headline with golden dust drifting up, a wave edge into warm cream, a delivery calendar of the next five delivery days that overlaps the hero, round aisle photos that open the " +
+		"catalog on their category, a sand shelf of product cards with an olive add button that turns, a dark banner (band_image) with a swaying pennant, line-icon steps, " +
+		"a warehouse photo in an arch and a wavy olive footer). Trade accounts (accounts: status pending/approved/rejected, tier_id, credit_enabled, credit_limit, net_days) are approved " +
+		"automatically (business.auto_approve, Standard tier, card only) or by the owner in the admin panel; prices stay hidden until then. Products (products: category, pack, unit_price per carton, volume_qty and volume_price, moq, stock) get the tier's " +
+		"discount (tiers.discount_pct). The cart (cart_items) checks the minimum order and stock, adds a delivery fee below free_delivery_from and VAT; orders are paid by card (reference ord-<id>) " +
+		"or on account within the credit limit with an invoice due net_days later, invoices on account are paid by card later (inv-<id>-<n>). Stock is held when ordering and released on cancel or " +
+		"when an unpaid card order lapses (job every 15 minutes); daily reminders for invoices due and overdue; /desk is the dispatch page (placed, packed, out for delivery, delivered, with an email when it leaves). " +
+		"Setting an order to cancelled in the admin panel refunds card payments and restocks; approving an account emails a welcome. English and Arabic (right to left), read-only tools for AI assistants. " +
+		"To customise, change the seed rows of business, tiers, products and texts, and keep the scripts.", JSON: wholesaleUAE},
+	"dental-uae": {Name: "dental-uae", Description: "Online booking for a UAE dental and aesthetic clinic, ready to customise, with its own calm, organic design " +
+		"(a warm stone page, a portrait photo in a breathing arch with a drawn leaf sprig growing beside it, frosted cards overlapping the hero, a treatment list whose photo follows the pointer, " +
+		"a soft sage band with a four-step process that draws itself, plans, reviews, questions and a rounded call-to-action). Treatments (treatments: category dental/aesthetic, duration_min, price, " +
+		"deposit, an optional consent note the patient must tick, recall_months) are booked at /treatments/<id>: a day and a free time (open_time to close_time every slot_minutes, chairs at once, open_days); " +
+		"the deposit is paid by card (payments.checkout, reference dep-<id>) and the rest at the clinic. Treatment plans (plans: sessions of one treatment, price, instalments 1 to 3) are bought from the home page " +
+		"in full or in monthly parts (reference plan-<id>-<part>, parts due every 30 days, a reminder 3 days before) and each session is then booked with no payment. Patients see and cancel visits at /me " +
+		"until cancel_hours before (deposit refunded, plan session returned); the owner setting an appointment or a plan to cancelled refunds it too. The front desk (staff table) marks arrived, done or no-show " +
+		"at /desk (a no-show keeps the deposit). Emails: booked, the day before, plan parts, and a check-up recall recall_months after a done treatment. Bookings and payments only, no medical records. " +
+		"English and Arabic (right to left), read-only tools for AI assistants. To customise, change the seed rows of business, treatments, plans, testimonials, faqs and texts, and keep the scripts.", JSON: dentalUAE},
+	"kids-uae": {Name: "kids-uae", Description: "Term enrolment for a UAE nursery, kids' club or tutoring centre, ready to customise, with its own soft, hand-drawn design " +
+		"(a cream page with a pale blue cloud shape, a line-drawn house, trees, sun and children on layered green hills, a pond with a swimming duck, services in soft changing blobs, " +
+		"photos in organic shapes and reviews on hand-drawn cards). Parents keep their children (children: birth_date, allergies, pickup list of people allowed to collect them) at /family. " +
+		"Programmes (programs: kind nursery/class/tutoring, age_from to age_to at the term start, term_fee, instalments 1 to 3, capacity places, class days, trial_spots and trial_price) " +
+		"are enrolled at /programs/<id>: with a place, the term is paid by card in full or in monthly parts (payments.checkout, reference enr-<id>-<part>, parts due every 30 days from term_start, " +
+		"a reminder email 3 days before); when full, the child joins the waitlist, and a freed place (a cancel, or the owner raising capacity) is offered to the next child for offer_hours. " +
+		"Trial classes are booked on the class days (free or paid, reference trial-<id>). Each enrolment gets a number (LM-1001). Parents cancel before the term starts (card payments refunded); " +
+		"the owner setting an enrolment to cancelled refunds it too. Teachers (staff table) mark arrivals and pick-ups at /classroom (only by people on the child's pick-up list or the parent; " +
+		"the parent gets an email), mark trial children and share moments (photos added in the admin panel) that parents see in the parent app. English and Arabic (right to left), " +
+		"read-only tools for AI assistants. To customise, change the seed rows of business, programs, testimonials and texts, and keep the scripts.", JSON: kidsUAE},
+	"pet-uae": {Name: "pet-uae", Description: "Grooming and pet hotel bookings for a UAE pet spa, ready to customise, with its own soft, organic design " +
+		"(a cream page, a sage shape that keeps changing form with a cut-out dog breaking out of it, walking paw prints, a turning badge, photos in blob shapes, wavy section edges and a cat peeking over the hotel). " +
+		"Visitors keep their pets (pets: species dog/cat, breed, size small/medium/large, vaccine_until) at /bookings and pick one, or add a new one, in every booking form. " +
+		"Grooming (services: species dog/cat/both, duration, price per size, covered by the grooming club or not) is booked at /groom/<id>: a day and a free time (open_time to close_time every slot_minutes, " +
+		"tables pets at once, open_days). The hotel (suites: species, price_night, capacity places a night) is booked at /stay/<id>: a check-in day and nights, only if every night has a place and the pet's " +
+		"vaccines are valid until check-out. Card now (payments.checkout, reference bk-<id>-1), pay at pick-up, or a club groom. Each booking (bookings, code SP-1001) has a report card at /bookings/<id> " +
+		"with steps (booked, checked in, being pampered or staying, ready, home again), updates the team posts with a mood (updates; photos added in the admin panel) and paying the balance by card. " +
+		"Customers cancel online until cancel_hours before (card payments refunded, a club groom returned); the owner setting a booking to cancelled refunds it too. The grooming club (clubs) is a monthly " +
+		"card subscription (reference club-<id>) with grooms a month. Staff see the day's grooms and the pets in the hotel at /desk, move them on and post updates; emails go out for each update, " +
+		"when the pet is ready, a day before, and 14 days before a pet's vaccines run out. English and Arabic (right to left), read-only tools for AI assistants. " +
+		"To customise, change the seed rows of business, services, suites, clubs and texts, and keep the scripts.", JSON: petUAE},
+	"gym-uae": {Name: "gym-uae", Description: "Memberships and class booking for a UAE gym or studio, ready to customise, with its own dark, loud design " +
+		"(giant condensed words with a cut-out athlete standing in front of them, a red glow, a tilted moving strip, numbers that count up, programs that turn from grey to colour). " +
+		"Memberships (memberships table) are card subscriptions, monthly or yearly (payments.subscribe, reference member-<id>), with N classes a period or unlimited, " +
+		"refilled on each renewal; past-due members cannot book. The weekly timetable (classes: weekday, start, minutes, capacity, coach, intensity) shows the next seven days " +
+		"with places left; members book with their membership, others pay a drop-in (drop_in_price) by card; full classes have a waitlist that moves up when someone cancels " +
+		"(until cancel_hours before; drop-ins refunded, classes given back). Each member gets a code (GH-2001) on a member pass at /me; staff check members in at /desk, " +
+		"which marks today's class attended. Evening email of tomorrow's numbers, English and Arabic (right to left), read-only tools for AI assistants. " +
+		"To customise, change the seed rows of business, memberships, classes, coaches and texts, and keep the scripts.", JSON: gymUAE},
+	"laundry-uae": {Name: "laundry-uae", Description: "Laundry and dry cleaning with pickup and delivery for the UAE, ready to customise, with its own light, " +
+		"cream concierge design (huge serif headline, curved photo frame, a spinning free-pickup seal, soap bubbles, a van driving along the steps, swinging plan tags). " +
+		"The price list (items: per item, per kg, per bag or per m², in category tabs) fills a basket kept in the browser; /order picks the area (zones with fees), " +
+		"a day and a pickup window (first_slot to last_slot, slot_hours long, orders_per_slot each, from /api/slots), express (express_percent, back next day) and card " +
+		"or cash on delivery. Prices, fees, minimum and free delivery are always computed on the server. Each order gets a bag tag code and is followed live " +
+		"(scheduled, picked up, cleaning, ready, out for delivery, delivered; emails at ready and on the way). Staff listed in staff use /board to move orders on. " +
+		"Monthly bag plans (plans, payments.subscribe, reference plan-<id>) refill bags_left each month and pay bag items at checkout; cancelling gives bags and card " +
+		"payments back. Daily route email, expiry of unpaid card orders, receipts that become tax invoices with a TRN, English and Arabic (right to left), and " +
+		"read-only tools for AI assistants. To customise, change the seed rows of business, items, zones, plans and texts, and keep the scripts.", JSON: laundryUAE},
+	"salon-uae": {Name: "salon-uae", Description: "Bookings and session packages for a UAE spa or salon, ready to customise, with its own dark, calm design " +
+		"(organic photo shapes, round service photos, palm leaves, script headings, drifting light and slow motion). It books like booking-uae: a service, " +
+		"a staff member or anyone, a date and a free time from opening hours, durations and existing bookings; a deposit by card (deposit_percent) or pay at " +
+		"the venue; cancellation with automatic refunds until cancellation_hours before; reminders; optional weekly classes (workshops). On top it sells " +
+		"packages: N sessions of one service at a lower price (packages table), paid by card (reference package-<id>) and valid for valid_days; the " +
+		"client's packages are in client_packages (pending until paid, then active with sessions used). When booking that service the client picks " +
+		"Use my package: a session is taken at once and the booking is confirmed with nothing to pay; cancelling (by the client or in the admin panel) " +
+		"gives the session back. /packages sells them, /packages/mine shows sessions left as dots. English and Arabic (right to left), read-only tools " +
+		"for clients' AI assistants. To customise, change the seed rows of business, services, staff, packages and texts, and keep the scripts.", JSON: salonUAE},
 	"tasks": {Name: "tasks", Description: "Create, edit, toggle and delete records: forms, path parameters, boolean columns, filters and counts.", JSON: tasks},
 }
 

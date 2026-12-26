@@ -1,6 +1,8 @@
 package accounts
 
 import (
+	"crypto/sha256"
+	"encoding/base64"
 	"errors"
 	"strings"
 	"testing"
@@ -76,6 +78,23 @@ func TestWhatsAppSignInFlow(t *testing.T) {
 	if err := s.AttachWhatsAppSignInSession(browser, session); err != nil {
 		t.Fatal(err)
 	}
+	// The session waits for the STOP window before changes a STOP cannot undo.
+	if h := s.WhatsAppSignInHold(session); h <= WhatsAppSignInStop-time.Second || h > WhatsAppSignInStop {
+		t.Fatalf("hold %v", h)
+	}
+	other, _ := s.CreateSession(u.ID)
+	if h := s.WhatsAppSignInHold(other); h != 0 {
+		t.Fatalf("a session made another way waits %v", h)
+	}
+	// An assistant connected from that browser.
+	c, _ := s.RegisterClient("Helper", []string{"https://helper.example/cb"})
+	verifier := "0123456789012345678901234567890123456789abcdef"
+	sum := sha256.Sum256([]byte(verifier))
+	authCode, _ := s.CreateCode(c.ID, u.ID, "https://helper.example/cb", base64.RawURLEncoding.EncodeToString(sum[:]), "apps")
+	tok, err := s.ExchangeCode(authCode, c.ID, "https://helper.example/cb", verifier)
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	// STOP from another number does nothing; from the sender it ends the session.
 	if n, _ := s.StopWhatsAppSignIn("+971509999999"); n != 0 {
@@ -86,6 +105,16 @@ func TestWhatsAppSignInFlow(t *testing.T) {
 	}
 	if _, err := s.SessionUser(session); err == nil {
 		t.Fatal("session survived STOP")
+	}
+	if _, _, err := s.AccessToken(tok.AccessToken); err == nil {
+		t.Fatal("assistant still connected after STOP")
+	}
+	if list, _ := s.Connections(u.ID); len(list) != 0 {
+		t.Fatalf("connections after STOP: %+v", list)
+	}
+	now = now.Add(WhatsAppSignInStop)
+	if h := s.WhatsAppSignInHold(session); h != 0 {
+		t.Fatalf("hold after the window %v", h)
 	}
 }
 

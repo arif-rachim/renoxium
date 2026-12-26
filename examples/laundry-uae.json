@@ -1,0 +1,2232 @@
+{
+  "tables": [
+    {
+      "name": "business",
+      "label": "Business settings",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Business name",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Business name (Arabic)"
+        },
+        {
+          "name": "tagline",
+          "type": "text",
+          "label": "Tagline"
+        },
+        {
+          "name": "tagline_ar",
+          "type": "text",
+          "label": "Tagline (Arabic)"
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "label": "Big headline",
+          "help": "Shown very large on the home page, e.g. Laundry, handled."
+        },
+        {
+          "name": "headline_ar",
+          "type": "text",
+          "label": "Big headline (Arabic)"
+        },
+        {
+          "name": "script_line",
+          "type": "text",
+          "label": "Handwritten line",
+          "help": "e.g. We pick up. You relax."
+        },
+        {
+          "name": "script_line_ar",
+          "type": "text",
+          "label": "Handwritten line (Arabic)"
+        },
+        {
+          "name": "intro",
+          "type": "text",
+          "label": "Introduction"
+        },
+        {
+          "name": "intro_ar",
+          "type": "text",
+          "label": "Introduction (Arabic)"
+        },
+        {
+          "name": "story",
+          "type": "text",
+          "label": "Your story"
+        },
+        {
+          "name": "story_ar",
+          "type": "text",
+          "label": "Your story (Arabic)"
+        },
+        {
+          "name": "logo",
+          "type": "image",
+          "label": "Logo",
+          "help": "Square. Without one, a round stamp with your name is drawn."
+        },
+        {
+          "name": "hero_image",
+          "type": "image",
+          "label": "Home photo",
+          "help": "Folded laundry or towels, landscape. Shown in a tall curved frame."
+        },
+        {
+          "name": "story_image",
+          "type": "image",
+          "label": "Story photo",
+          "help": "Portrait. Shown in an organic shape."
+        },
+        {
+          "name": "hanging_image",
+          "type": "image",
+          "label": "Price list photo",
+          "help": "Portrait, e.g. clothes on hangers."
+        },
+        {
+          "name": "brand_color",
+          "type": "text",
+          "label": "Background colour",
+          "help": "A light colour, e.g. #efe9e1 (cream). Dark colours fall back to cream."
+        },
+        {
+          "name": "accent_color",
+          "type": "text",
+          "label": "Accent colour",
+          "help": "A warm, darker tone, e.g. #8b7563 (taupe)."
+        },
+        {
+          "name": "whatsapp",
+          "type": "text",
+          "label": "WhatsApp number",
+          "help": "With country code, e.g. +971501234567"
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "label": "Address"
+        },
+        {
+          "name": "address_ar",
+          "type": "text",
+          "label": "Address (Arabic)"
+        },
+        {
+          "name": "legal_name",
+          "type": "text",
+          "label": "Legal name"
+        },
+        {
+          "name": "legal_name_ar",
+          "type": "text",
+          "label": "Legal name (Arabic)"
+        },
+        {
+          "name": "trn",
+          "type": "text",
+          "label": "TRN",
+          "help": "Your VAT number; receipts become tax invoices once it is set."
+        },
+        {
+          "name": "code_prefix",
+          "type": "text",
+          "label": "Bag tag prefix",
+          "help": "Letters before each order number on the bag tag, e.g. FC for FC-1042."
+        },
+        {
+          "name": "first_slot",
+          "type": "integer",
+          "label": "First pickup hour",
+          "help": "24-hour clock, e.g. 8"
+        },
+        {
+          "name": "last_slot",
+          "type": "integer",
+          "label": "Last pickup ends at",
+          "help": "e.g. 20"
+        },
+        {
+          "name": "slot_hours",
+          "type": "integer",
+          "label": "Pickup window (hours)",
+          "help": "e.g. 2 gives 08:00–10:00, 10:00–12:00, ..."
+        },
+        {
+          "name": "orders_per_slot",
+          "type": "integer",
+          "label": "Pickups per window",
+          "help": "How many pickups your drivers can do in one window."
+        },
+        {
+          "name": "days_ahead",
+          "type": "integer",
+          "label": "Days ahead",
+          "help": "How far ahead customers can book a pickup."
+        },
+        {
+          "name": "closed_weekday",
+          "type": "integer",
+          "label": "Closed weekday",
+          "help": "0 Sunday … 6 Saturday; leave empty to work every day."
+        },
+        {
+          "name": "turnaround_days",
+          "type": "integer",
+          "label": "Back in (days)",
+          "help": "Days from pickup to delivery."
+        },
+        {
+          "name": "express_percent",
+          "type": "integer",
+          "label": "Express surcharge (%)",
+          "help": "Next-day return for this extra percentage; 0 turns express off."
+        },
+        {
+          "name": "min_order",
+          "type": "real",
+          "label": "Minimum order (AED)"
+        },
+        {
+          "name": "free_delivery_over",
+          "type": "real",
+          "label": "Free pickup & delivery over (AED)",
+          "help": "0 for never."
+        },
+        {
+          "name": "card_enabled",
+          "type": "boolean",
+          "label": "Card payments"
+        },
+        {
+          "name": "cash_enabled",
+          "type": "boolean",
+          "label": "Cash on delivery"
+        },
+        {
+          "name": "rating",
+          "type": "real",
+          "label": "Rating",
+          "help": "e.g. 4.9"
+        },
+        {
+          "name": "review_count",
+          "type": "integer",
+          "label": "Number of reviews"
+        }
+      ]
+    },
+    {
+      "name": "items",
+      "label": "Price list",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Item",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Item (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Note"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Note (Arabic)"
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "label": "Category",
+          "help": "Items with the same category share a tab."
+        },
+        {
+          "name": "category_ar",
+          "type": "text",
+          "label": "Category (Arabic)"
+        },
+        {
+          "name": "price",
+          "type": "real",
+          "required": true,
+          "label": "Price (AED, VAT included)"
+        },
+        {
+          "name": "unit",
+          "type": "text",
+          "label": "Priced per",
+          "options": [
+            "item",
+            "kg",
+            "bag",
+            "sqm"
+          ],
+          "help": "bag items can be paid with a monthly plan."
+        },
+        {
+          "name": "icon",
+          "type": "text",
+          "label": "Icon",
+          "options": [
+            "shirt",
+            "trousers",
+            "suit",
+            "kandura",
+            "abaya",
+            "dress",
+            "duvet",
+            "curtain",
+            "bag",
+            "iron",
+            "washer",
+            "fold"
+          ]
+        },
+        {
+          "name": "popular",
+          "type": "boolean",
+          "label": "Popular"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "On the list"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "zones",
+      "label": "Areas",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Area",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Area (Arabic)"
+        },
+        {
+          "name": "fee",
+          "type": "real",
+          "label": "Pickup & delivery fee (AED)"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Served"
+        }
+      ]
+    },
+    {
+      "name": "plans",
+      "label": "Monthly plans",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Plan",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Plan (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "bags",
+          "type": "integer",
+          "required": true,
+          "label": "Bags a month",
+          "help": "Each covers one item priced per bag."
+        },
+        {
+          "name": "price",
+          "type": "real",
+          "required": true,
+          "label": "Price a month (AED)"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "On sale"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "subscriptions",
+      "label": "Plan subscribers",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Customer account"
+        },
+        {
+          "name": "plan_id",
+          "type": "integer",
+          "label": "Plan",
+          "ref": "plans"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "label": "Plan"
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Plan (Arabic)"
+        },
+        {
+          "name": "bags",
+          "type": "integer",
+          "label": "Bags a month"
+        },
+        {
+          "name": "bags_left",
+          "type": "integer",
+          "label": "Bags left this month"
+        },
+        {
+          "name": "price",
+          "type": "real",
+          "label": "Price a month (AED)"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "label": "Status",
+          "options": [
+            "pending",
+            "active",
+            "past_due",
+            "cancelled",
+            "failed"
+          ]
+        },
+        {
+          "name": "period_end",
+          "type": "text",
+          "label": "Paid until (YYYY-MM-DD)"
+        },
+        {
+          "name": "ending",
+          "type": "boolean",
+          "label": "Stops at the end of the month"
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Customer"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "label": "Orders",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Customer account"
+        },
+        {
+          "name": "bag_code",
+          "type": "text",
+          "label": "Bag tag"
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Customer"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "zone_id",
+          "type": "integer",
+          "label": "Area",
+          "ref": "zones"
+        },
+        {
+          "name": "zone",
+          "type": "text",
+          "label": "Area name"
+        },
+        {
+          "name": "address",
+          "type": "text"
+        },
+        {
+          "name": "flat",
+          "type": "text",
+          "label": "Flat / villa"
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        },
+        {
+          "name": "pickup_date",
+          "type": "text",
+          "label": "Pickup date"
+        },
+        {
+          "name": "pickup_slot",
+          "type": "text",
+          "label": "Pickup from"
+        },
+        {
+          "name": "pickup_end",
+          "type": "text",
+          "label": "Pickup until"
+        },
+        {
+          "name": "delivery_date",
+          "type": "text",
+          "label": "Delivery date"
+        },
+        {
+          "name": "express",
+          "type": "boolean"
+        },
+        {
+          "name": "lines",
+          "type": "text",
+          "label": "Items (JSON)"
+        },
+        {
+          "name": "items_count",
+          "type": "integer",
+          "label": "Pieces"
+        },
+        {
+          "name": "bags_used",
+          "type": "integer",
+          "label": "Plan bags used"
+        },
+        {
+          "name": "subscription_id",
+          "type": "integer",
+          "label": "Plan",
+          "ref": "subscriptions"
+        },
+        {
+          "name": "subtotal",
+          "type": "real"
+        },
+        {
+          "name": "express_fee",
+          "type": "real",
+          "label": "Express fee"
+        },
+        {
+          "name": "delivery_fee",
+          "type": "real",
+          "label": "Pickup & delivery fee"
+        },
+        {
+          "name": "vat",
+          "type": "real",
+          "label": "VAT included"
+        },
+        {
+          "name": "total",
+          "type": "real"
+        },
+        {
+          "name": "payment_method",
+          "type": "text",
+          "label": "Payment",
+          "options": [
+            "card",
+            "cash",
+            "plan"
+          ]
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "label": "Status",
+          "options": [
+            "pending",
+            "scheduled",
+            "picked_up",
+            "cleaning",
+            "ready",
+            "out_for_delivery",
+            "delivered",
+            "cancelled",
+            "failed",
+            "expired",
+            "refunded"
+          ],
+          "help": "scheduled → picked_up → cleaning → ready → out_for_delivery → delivered. The customer sees every change live; cancelling refunds a card payment."
+        },
+        {
+          "name": "paid",
+          "type": "boolean"
+        },
+        {
+          "name": "refunded",
+          "type": "real",
+          "label": "Refunded (AED)"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "staff",
+      "label": "Staff",
+      "columns": [
+        {
+          "name": "email",
+          "type": "text",
+          "required": true,
+          "label": "Email",
+          "help": "The email they sign in with; they get the order board at /board. * lets anyone signed in (for trying it)."
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "testimonials",
+      "label": "Reviews",
+      "columns": [
+        {
+          "name": "quote",
+          "type": "text",
+          "label": "Quote",
+          "required": true
+        },
+        {
+          "name": "quote_ar",
+          "type": "text",
+          "label": "Quote (Arabic)"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Name"
+        },
+        {
+          "name": "area",
+          "type": "text",
+          "label": "Area"
+        },
+        {
+          "name": "area_ar",
+          "type": "text",
+          "label": "Area (Arabic)"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "texts",
+      "label": "Texts",
+      "columns": [
+        {
+          "name": "key",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "en",
+          "type": "text",
+          "label": "English"
+        },
+        {
+          "name": "ar",
+          "type": "text",
+          "label": "Arabic"
+        }
+      ]
+    }
+  ],
+  "seed": {
+    "business": [
+      {
+        "name": "Fold & Co.",
+        "name_ar": "فولد آند كو",
+        "tagline": "Laundry and dry cleaning, picked up and delivered",
+        "tagline_ar": "غسيل وتنظيف جاف مع الاستلام والتوصيل",
+        "headline": "Laundry, handled.",
+        "headline_ar": "غسيلك، علينا.",
+        "script_line": "We pick up. You relax.",
+        "script_line_ar": "نستلم، وأنت ترتاح.",
+        "intro": "Fresh, folded laundry back at your door in 48 hours. Book a pickup window, leave the bag outside, and we do the rest.",
+        "intro_ar": "غسيل نظيف ومطوي يعود إلى بابك خلال 48 ساعة. احجز موعد الاستلام، اترك الكيس عند الباب، ونحن نتولى الباقي.",
+        "story": "We started Fold & Co. for busy homes in Dubai: one bag, one tag, and everything comes back washed, pressed and folded the way you like it. Kanduras and abayas are hand-finished by our pressing team.",
+        "story_ar": "أسسنا فولد آند كو للبيوت المشغولة في دبي: كيس واحد ورقم واحد، وكل شيء يعود مغسولاً ومكوياً ومطوياً كما تحب. نكوي الكنادير والعبايات يدوياً.",
+        "logo": "",
+        "hero_image": "",
+        "story_image": "",
+        "hanging_image": "",
+        "brand_color": "#efe9e1",
+        "accent_color": "#8b7563",
+        "whatsapp": "+971501234567",
+        "address": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+        "address_ar": "مستودع 7، القوز الصناعية 3، دبي",
+        "legal_name": "Fold and Co Laundry LLC",
+        "legal_name_ar": "فولد آند كو لخدمات الغسيل ذ.م.م",
+        "trn": "",
+        "code_prefix": "FC",
+        "first_slot": 8,
+        "last_slot": 22,
+        "slot_hours": 2,
+        "orders_per_slot": 6,
+        "days_ahead": 7,
+        "closed_weekday": null,
+        "turnaround_days": 2,
+        "express_percent": 50,
+        "min_order": 50,
+        "free_delivery_over": 150,
+        "card_enabled": 1,
+        "cash_enabled": 1,
+        "rating": 4.9,
+        "review_count": 318
+      }
+    ],
+    "items": [
+      {
+        "name": "Wash & fold bag",
+        "name_ar": "كيس غسيل وطي",
+        "description": "Up to 6 kg, washed, dried and folded",
+        "description_ar": "حتى 6 كغ، غسيل وتجفيف وطي",
+        "category": "Wash & fold",
+        "category_ar": "غسيل وطي",
+        "price": 75,
+        "unit": "bag",
+        "icon": "bag",
+        "popular": 1,
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Wash & fold by weight",
+        "name_ar": "غسيل وطي بالوزن",
+        "description": "Everyday clothes, sorted by colour",
+        "description_ar": "ملابس يومية مفروزة حسب اللون",
+        "category": "Wash & fold",
+        "category_ar": "غسيل وطي",
+        "price": 14,
+        "unit": "kg",
+        "icon": "washer",
+        "popular": 0,
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Wash & iron bag",
+        "name_ar": "كيس غسيل وكي",
+        "description": "Up to 6 kg, everything pressed on hangers",
+        "description_ar": "حتى 6 كغ، كل القطع مكوية على شماعات",
+        "category": "Wash & fold",
+        "category_ar": "غسيل وطي",
+        "price": 110,
+        "unit": "bag",
+        "icon": "fold",
+        "popular": 0,
+        "active": 1,
+        "position": 3
+      },
+      {
+        "name": "Shirt",
+        "name_ar": "قميص",
+        "description": "On a hanger",
+        "description_ar": "على شماعة",
+        "category": "Dry cleaning",
+        "category_ar": "تنظيف جاف",
+        "price": 12,
+        "unit": "item",
+        "icon": "shirt",
+        "popular": 1,
+        "active": 1,
+        "position": 4
+      },
+      {
+        "name": "Trousers",
+        "name_ar": "بنطال",
+        "description": "",
+        "description_ar": "",
+        "category": "Dry cleaning",
+        "category_ar": "تنظيف جاف",
+        "price": 15,
+        "unit": "item",
+        "icon": "trousers",
+        "popular": 0,
+        "active": 1,
+        "position": 5
+      },
+      {
+        "name": "Kandura",
+        "name_ar": "كندورة",
+        "description": "Hand-finished collar",
+        "description_ar": "ياقة مكوية يدوياً",
+        "category": "Dry cleaning",
+        "category_ar": "تنظيف جاف",
+        "price": 18,
+        "unit": "item",
+        "icon": "kandura",
+        "popular": 1,
+        "active": 1,
+        "position": 6
+      },
+      {
+        "name": "Abaya",
+        "name_ar": "عباية",
+        "description": "Gentle clean, steamed",
+        "description_ar": "تنظيف لطيف وتبخير",
+        "category": "Dry cleaning",
+        "category_ar": "تنظيف جاف",
+        "price": 25,
+        "unit": "item",
+        "icon": "abaya",
+        "popular": 0,
+        "active": 1,
+        "position": 7
+      },
+      {
+        "name": "Two-piece suit",
+        "name_ar": "بدلة قطعتين",
+        "description": "",
+        "description_ar": "",
+        "category": "Dry cleaning",
+        "category_ar": "تنظيف جاف",
+        "price": 45,
+        "unit": "item",
+        "icon": "suit",
+        "popular": 0,
+        "active": 1,
+        "position": 8
+      },
+      {
+        "name": "Dress",
+        "name_ar": "فستان",
+        "description": "",
+        "description_ar": "",
+        "category": "Dry cleaning",
+        "category_ar": "تنظيف جاف",
+        "price": 35,
+        "unit": "item",
+        "icon": "dress",
+        "popular": 0,
+        "active": 1,
+        "position": 9
+      },
+      {
+        "name": "Shirt, pressed only",
+        "name_ar": "كي قميص",
+        "description": "",
+        "description_ar": "",
+        "category": "Pressing",
+        "category_ar": "كي",
+        "price": 6,
+        "unit": "item",
+        "icon": "iron",
+        "popular": 0,
+        "active": 1,
+        "position": 10
+      },
+      {
+        "name": "Kandura, pressed only",
+        "name_ar": "كي كندورة",
+        "description": "",
+        "description_ar": "",
+        "category": "Pressing",
+        "category_ar": "كي",
+        "price": 9,
+        "unit": "item",
+        "icon": "iron",
+        "popular": 0,
+        "active": 1,
+        "position": 11
+      },
+      {
+        "name": "Duvet (king)",
+        "name_ar": "لحاف (كبير)",
+        "description": "Washed and fluffed",
+        "description_ar": "غسيل ونفش",
+        "category": "Home",
+        "category_ar": "المنزل",
+        "price": 65,
+        "unit": "item",
+        "icon": "duvet",
+        "popular": 0,
+        "active": 1,
+        "position": 12
+      },
+      {
+        "name": "Bed sheet set",
+        "name_ar": "طقم شراشف",
+        "description": "",
+        "description_ar": "",
+        "category": "Home",
+        "category_ar": "المنزل",
+        "price": 30,
+        "unit": "item",
+        "icon": "fold",
+        "popular": 0,
+        "active": 1,
+        "position": 13
+      },
+      {
+        "name": "Curtains",
+        "name_ar": "ستائر",
+        "description": "Taken down and rehung on request",
+        "description_ar": "فك وتركيب عند الطلب",
+        "category": "Home",
+        "category_ar": "المنزل",
+        "price": 18,
+        "unit": "sqm",
+        "icon": "curtain",
+        "popular": 0,
+        "active": 1,
+        "position": 14
+      }
+    ],
+    "zones": [
+      {
+        "name": "Dubai Marina",
+        "name_ar": "دبي مارينا",
+        "fee": 10,
+        "active": 1
+      },
+      {
+        "name": "JLT",
+        "name_ar": "أبراج بحيرات جميرا",
+        "fee": 10,
+        "active": 1
+      },
+      {
+        "name": "Downtown Dubai",
+        "name_ar": "وسط مدينة دبي",
+        "fee": 10,
+        "active": 1
+      },
+      {
+        "name": "Business Bay",
+        "name_ar": "الخليج التجاري",
+        "fee": 10,
+        "active": 1
+      },
+      {
+        "name": "Jumeirah",
+        "name_ar": "جميرا",
+        "fee": 15,
+        "active": 1
+      },
+      {
+        "name": "Arabian Ranches",
+        "name_ar": "المرابع العربية",
+        "fee": 20,
+        "active": 1
+      }
+    ],
+    "plans": [
+      {
+        "name": "Essentials",
+        "name_ar": "الأساسية",
+        "description": "One bag a week for a couple.",
+        "description_ar": "كيس واحد أسبوعياً لشخصين.",
+        "bags": 4,
+        "price": 259,
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Family",
+        "name_ar": "العائلة",
+        "description": "Two bags a week, free pickup.",
+        "description_ar": "كيسان أسبوعياً مع استلام مجاني.",
+        "bags": 8,
+        "price": 479,
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Household",
+        "name_ar": "المنزل الكبير",
+        "description": "For big homes and villas.",
+        "description_ar": "للبيوت الكبيرة والفلل.",
+        "bags": 12,
+        "price": 659,
+        "active": 1,
+        "position": 3
+      }
+    ],
+    "subscriptions": [],
+    "orders": [],
+    "staff": [
+      {
+        "email": "*",
+        "name": "Everyone (demo)",
+        "active": 1
+      }
+    ],
+    "testimonials": [
+      {
+        "quote": "The kanduras come back better pressed than from the shop downstairs, and I never have to leave the flat.",
+        "quote_ar": "الكنادير ترجع مكوية أحسن من المحل تحت البيت، وما أحتاج أطلع من الشقة.",
+        "name": "Omar K.",
+        "area": "Dubai Marina",
+        "area_ar": "دبي مارينا",
+        "active": 1,
+        "position": 1
+      },
+      {
+        "quote": "Two kids, one tag, zero laundry weekends. The family plan pays for itself.",
+        "quote_ar": "طفلان وكيس واحد وعطلات بلا غسيل. باقة العائلة تستحق.",
+        "name": "Priya S.",
+        "area": "Arabian Ranches",
+        "area_ar": "المرابع العربية",
+        "active": 1,
+        "position": 2
+      },
+      {
+        "quote": "I love seeing every step on my phone. Picked up at 8, folded and back two days later.",
+        "quote_ar": "أحب أن أرى كل خطوة على الهاتف. استلموا الساعة 8 ورجع مطوياً بعد يومين.",
+        "name": "Layla H.",
+        "area": "JLT",
+        "area_ar": "أبراج بحيرات جميرا",
+        "active": 1,
+        "position": 3
+      }
+    ],
+    "texts": [
+      {
+        "key": "money",
+        "en": "AED {n}",
+        "ar": "{n} د.إ"
+      },
+      {
+        "key": "weekdays",
+        "en": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+        "ar": "الأحد,الإثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت"
+      },
+      {
+        "key": "months",
+        "en": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+        "ar": "يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر"
+      },
+      {
+        "key": "skip",
+        "en": "Skip to content",
+        "ar": "انتقل إلى المحتوى"
+      },
+      {
+        "key": "menu",
+        "en": "Menu",
+        "ar": "القائمة"
+      },
+      {
+        "key": "prices",
+        "en": "Prices",
+        "ar": "الأسعار"
+      },
+      {
+        "key": "plans",
+        "en": "Monthly plans",
+        "ar": "الباقات الشهرية"
+      },
+      {
+        "key": "my_orders",
+        "en": "My orders",
+        "ar": "طلباتي"
+      },
+      {
+        "key": "sign_in",
+        "en": "Sign in",
+        "ar": "تسجيل الدخول"
+      },
+      {
+        "key": "your_basket",
+        "en": "Your basket",
+        "ar": "سلتك"
+      },
+      {
+        "key": "stamp_ring",
+        "en": "Laundry concierge",
+        "ar": "خدمة الغسيل"
+      },
+      {
+        "key": "hours_line",
+        "en": "Pickups {open} – {close}, every day",
+        "ar": "الاستلام من {open} إلى {close} يومياً"
+      },
+      {
+        "key": "pickup_hours",
+        "en": "Pickup hours",
+        "ar": "أوقات الاستلام"
+      },
+      {
+        "key": "contact",
+        "en": "Contact",
+        "ar": "تواصل معنا"
+      },
+      {
+        "key": "chat_whatsapp",
+        "en": "Chat on WhatsApp",
+        "ar": "راسلنا على واتساب"
+      },
+      {
+        "key": "busy_life",
+        "en": "busy life?",
+        "ar": "حياتك مزدحمة؟"
+      },
+      {
+        "key": "let_us",
+        "en": "Let us handle the laundry.",
+        "ar": "دع الغسيل علينا."
+      },
+      {
+        "key": "flat_rate",
+        "en": "Flat-rate laundry bags",
+        "ar": "أكياس غسيل بسعر ثابت"
+      },
+      {
+        "key": "how_title",
+        "en": "How it works",
+        "ar": "كيف نعمل"
+      },
+      {
+        "key": "how_kicker",
+        "en": "Four easy steps",
+        "ar": "أربع خطوات سهلة"
+      },
+      {
+        "key": "j_pickup",
+        "en": "Pickup",
+        "ar": "استلام"
+      },
+      {
+        "key": "j_wash",
+        "en": "Wash",
+        "ar": "غسيل"
+      },
+      {
+        "key": "j_fold",
+        "en": "Fold",
+        "ar": "طي"
+      },
+      {
+        "key": "j_deliver",
+        "en": "Delivery",
+        "ar": "توصيل"
+      },
+      {
+        "key": "start_order",
+        "en": "Start an order",
+        "ar": "ابدأ طلبك"
+      },
+      {
+        "key": "reviews",
+        "en": "reviews",
+        "ar": "تقييم"
+      },
+      {
+        "key": "hero_alt",
+        "en": "A stack of freshly folded knitwear",
+        "ar": "كومة من الملابس المطوية حديثاً"
+      },
+      {
+        "key": "seal_ring",
+        "en": "Free pickup · Free delivery · ",
+        "ar": "استلام مجاني · توصيل مجاني · "
+      },
+      {
+        "key": "s1_title",
+        "en": "Book a window",
+        "ar": "احجز موعداً"
+      },
+      {
+        "key": "s1_text",
+        "en": "Choose a two-hour pickup window that suits you, seven days a week.",
+        "ar": "اختر فترة استلام من ساعتين تناسبك، طوال أيام الأسبوع."
+      },
+      {
+        "key": "s2_title",
+        "en": "We collect",
+        "ar": "نستلم منك"
+      },
+      {
+        "key": "s2_text",
+        "en": "Leave your bag at the door. Our driver tags it with your order number.",
+        "ar": "اترك الكيس عند الباب، ويضع السائق عليه رقم طلبك."
+      },
+      {
+        "key": "s3_title",
+        "en": "We clean",
+        "ar": "ننظف"
+      },
+      {
+        "key": "turnaround",
+        "en": "Washed, pressed and folded with care, back in {n} days.",
+        "ar": "غسيل وكي وطي بعناية، ويعود خلال {n} أيام."
+      },
+      {
+        "key": "s4_title",
+        "en": "We deliver",
+        "ar": "نوصل إليك"
+      },
+      {
+        "key": "s4_text",
+        "en": "Fresh and folded, at your door. Follow every step live on your phone.",
+        "ar": "نظيف ومطوي عند بابك، وتابع كل خطوة مباشرة على هاتفك."
+      },
+      {
+        "key": "prices_kicker",
+        "en": "Simple pricing",
+        "ar": "أسعار واضحة"
+      },
+      {
+        "key": "prices_title",
+        "en": "The price list",
+        "ar": "قائمة الأسعار"
+      },
+      {
+        "key": "prices_intro",
+        "en": "No weighing surprises. Add what you are sending, and pay only for what we clean.",
+        "ar": "بلا مفاجآت. أضف ما سترسله، وادفع فقط مقابل ما ننظفه."
+      },
+      {
+        "key": "express_line",
+        "en": "Express: back the next day for +{n}%",
+        "ar": "خدمة سريعة: يعود في اليوم التالي مقابل {n}% إضافية"
+      },
+      {
+        "key": "free_over",
+        "en": "Free pickup and delivery over {amount}",
+        "ar": "استلام وتوصيل مجاني للطلبات فوق {amount}"
+      },
+      {
+        "key": "min_line",
+        "en": "Minimum order {amount}",
+        "ar": "الحد الأدنى للطلب {amount}"
+      },
+      {
+        "key": "hanging_alt",
+        "en": "Clean clothes on hangers",
+        "ar": "ملابس نظيفة على الشماعات"
+      },
+      {
+        "key": "popular",
+        "en": "Popular",
+        "ar": "الأكثر طلباً"
+      },
+      {
+        "key": "less",
+        "en": "One less",
+        "ar": "أنقص واحدة"
+      },
+      {
+        "key": "more",
+        "en": "One more",
+        "ar": "أضف واحدة"
+      },
+      {
+        "key": "unit_item",
+        "en": "per item",
+        "ar": "للقطعة"
+      },
+      {
+        "key": "unit_kg",
+        "en": "per kg",
+        "ar": "للكيلو"
+      },
+      {
+        "key": "unit_bag",
+        "en": "per bag",
+        "ar": "للكيس"
+      },
+      {
+        "key": "unit_sqm",
+        "en": "per m²",
+        "ar": "للمتر المربع"
+      },
+      {
+        "key": "story_script",
+        "en": "busy life?",
+        "ar": "حياتك مزدحمة؟"
+      },
+      {
+        "key": "story_title",
+        "en": "One bag. One tag. Done.",
+        "ar": "كيس واحد. رقم واحد. انتهى."
+      },
+      {
+        "key": "story_alt",
+        "en": "Carrying a basket of clean laundry",
+        "ar": "سلة غسيل نظيفة"
+      },
+      {
+        "key": "tick1",
+        "en": "Kanduras and abayas hand-finished",
+        "ar": "كي يدوي للكنادير والعبايات"
+      },
+      {
+        "key": "tick2",
+        "en": "Gentle, skin-friendly detergents",
+        "ar": "منظفات لطيفة على البشرة"
+      },
+      {
+        "key": "tick3",
+        "en": "Every step tracked live",
+        "ar": "متابعة كل خطوة مباشرة"
+      },
+      {
+        "key": "plans_kicker",
+        "en": "Save every month",
+        "ar": "وفّر كل شهر"
+      },
+      {
+        "key": "plans_title",
+        "en": "Monthly bag plans",
+        "ar": "باقات الأكياس الشهرية"
+      },
+      {
+        "key": "plans_intro",
+        "en": "A set number of wash & fold bags each month, charged to your card automatically. Stop any time.",
+        "ar": "عدد ثابت من أكياس الغسيل والطي كل شهر، يُخصم تلقائياً من بطاقتك. أوقفها متى شئت."
+      },
+      {
+        "key": "per_month",
+        "en": "/ month",
+        "ar": "/ شهرياً"
+      },
+      {
+        "key": "per_bag",
+        "en": "{amount} a bag",
+        "ar": "{amount} للكيس"
+      },
+      {
+        "key": "n_bags_month",
+        "en": "{n} bags a month",
+        "ar": "{n} أكياس شهرياً"
+      },
+      {
+        "key": "see_plans",
+        "en": "See plans",
+        "ar": "عرض الباقات"
+      },
+      {
+        "key": "reviews_kicker",
+        "en": "Kind words",
+        "ar": "آراء عملائنا"
+      },
+      {
+        "key": "reviews_title",
+        "en": "Loved across Dubai",
+        "ar": "محبوبون في كل دبي"
+      },
+      {
+        "key": "areas_kicker",
+        "en": "Where we go",
+        "ar": "مناطق الخدمة"
+      },
+      {
+        "key": "areas_title",
+        "en": "Areas we serve",
+        "ar": "المناطق التي نخدمها"
+      },
+      {
+        "key": "items_word",
+        "en": "items",
+        "ar": "قطع"
+      },
+      {
+        "key": "schedule_pickup",
+        "en": "Schedule pickup",
+        "ar": "احجز الاستلام"
+      },
+      {
+        "key": "order_script",
+        "en": "almost there",
+        "ar": "اقتربنا"
+      },
+      {
+        "key": "basket_empty",
+        "en": "Your basket is empty. Add a bag or a few items from the price list.",
+        "ar": "سلتك فارغة. أضف كيساً أو بعض القطع من قائمة الأسعار."
+      },
+      {
+        "key": "see_prices",
+        "en": "See prices",
+        "ar": "عرض الأسعار"
+      },
+      {
+        "key": "step_items",
+        "en": "What we collect",
+        "ar": "ما سنستلمه"
+      },
+      {
+        "key": "add_more",
+        "en": "Add more items",
+        "ar": "أضف قطعاً أخرى"
+      },
+      {
+        "key": "remove",
+        "en": "Remove",
+        "ar": "إزالة"
+      },
+      {
+        "key": "step_pickup",
+        "en": "When and where",
+        "ar": "متى وأين"
+      },
+      {
+        "key": "area",
+        "en": "Area",
+        "ar": "المنطقة"
+      },
+      {
+        "key": "choose_area",
+        "en": "Choose your area",
+        "ar": "اختر منطقتك"
+      },
+      {
+        "key": "pickup_day",
+        "en": "Pickup day",
+        "ar": "يوم الاستلام"
+      },
+      {
+        "key": "pickup_window",
+        "en": "Pickup window",
+        "ar": "فترة الاستلام"
+      },
+      {
+        "key": "choose_day_first",
+        "en": "Choose a day first.",
+        "ar": "اختر اليوم أولاً."
+      },
+      {
+        "key": "no_windows",
+        "en": "No pickups left that day.",
+        "ar": "لا توجد مواعيد متاحة في هذا اليوم."
+      },
+      {
+        "key": "window_full",
+        "en": "Full",
+        "ar": "محجوز"
+      },
+      {
+        "key": "places_left",
+        "en": "{n} left",
+        "ar": "متبقٍ {n}"
+      },
+      {
+        "key": "express",
+        "en": "Express",
+        "ar": "سريع"
+      },
+      {
+        "key": "use_plan",
+        "en": "Use my plan bags",
+        "ar": "استخدم أكياس باقتي"
+      },
+      {
+        "key": "step_details",
+        "en": "Your details",
+        "ar": "بياناتك"
+      },
+      {
+        "key": "name",
+        "en": "Name",
+        "ar": "الاسم"
+      },
+      {
+        "key": "phone",
+        "en": "Mobile",
+        "ar": "رقم الجوال"
+      },
+      {
+        "key": "address",
+        "en": "Address",
+        "ar": "العنوان"
+      },
+      {
+        "key": "address_ph",
+        "en": "Building, street",
+        "ar": "المبنى، الشارع"
+      },
+      {
+        "key": "flat",
+        "en": "Flat / villa",
+        "ar": "الشقة / الفيلا"
+      },
+      {
+        "key": "notes",
+        "en": "Notes for the driver",
+        "ar": "ملاحظات للسائق"
+      },
+      {
+        "key": "notes_ph",
+        "en": "e.g. leave with the concierge",
+        "ar": "مثلاً: اتركه عند الاستقبال"
+      },
+      {
+        "key": "payment",
+        "en": "Payment",
+        "ar": "الدفع"
+      },
+      {
+        "key": "pay_card",
+        "en": "Card now",
+        "ar": "بطاقة الآن"
+      },
+      {
+        "key": "pay_cash",
+        "en": "Cash on delivery",
+        "ar": "نقداً عند التوصيل"
+      },
+      {
+        "key": "summary",
+        "en": "Summary",
+        "ar": "الملخص"
+      },
+      {
+        "key": "subtotal",
+        "en": "Subtotal",
+        "ar": "المجموع الفرعي"
+      },
+      {
+        "key": "from_plan",
+        "en": "From your plan",
+        "ar": "من باقتك"
+      },
+      {
+        "key": "pickup_delivery",
+        "en": "Pickup & delivery",
+        "ar": "الاستلام والتوصيل"
+      },
+      {
+        "key": "total",
+        "en": "Total",
+        "ar": "الإجمالي"
+      },
+      {
+        "key": "free",
+        "en": "Free",
+        "ar": "مجاني"
+      },
+      {
+        "key": "vat_incl",
+        "en": "Prices include 5% VAT.",
+        "ar": "الأسعار تشمل ضريبة القيمة المضافة 5%."
+      },
+      {
+        "key": "vat_5",
+        "en": "VAT 5% included",
+        "ar": "ضريبة القيمة المضافة 5% مشمولة"
+      },
+      {
+        "key": "book_pickup",
+        "en": "Book pickup",
+        "ar": "احجز الاستلام"
+      },
+      {
+        "key": "sign_in_to_order",
+        "en": "Sign in to book",
+        "ar": "سجّل الدخول للحجز"
+      },
+      {
+        "key": "basket_kept",
+        "en": "Your basket stays here while you sign in.",
+        "ar": "تبقى سلتك محفوظة أثناء تسجيل الدخول."
+      },
+      {
+        "key": "error_basket",
+        "en": "Something in your basket is no longer on the price list. Please check it.",
+        "ar": "بعض القطع لم تعد في قائمة الأسعار. يرجى مراجعة السلة."
+      },
+      {
+        "key": "error_zone",
+        "en": "Please choose your area.",
+        "ar": "يرجى اختيار منطقتك."
+      },
+      {
+        "key": "error_slot",
+        "en": "That pickup window was just taken. Please choose another.",
+        "ar": "تم حجز هذه الفترة للتو. يرجى اختيار فترة أخرى."
+      },
+      {
+        "key": "error_fields",
+        "en": "Please fill in your name, mobile and address.",
+        "ar": "يرجى إدخال الاسم والجوال والعنوان."
+      },
+      {
+        "key": "error_plan",
+        "en": "Your plan has no bags left this month.",
+        "ar": "لا توجد أكياس متبقية في باقتك هذا الشهر."
+      },
+      {
+        "key": "error_minimum",
+        "en": "Add a little more to reach the minimum order.",
+        "ar": "أضف المزيد للوصول إلى الحد الأدنى للطلب."
+      },
+      {
+        "key": "error_payment",
+        "en": "The card payment could not start. Please try again.",
+        "ar": "تعذر بدء الدفع بالبطاقة. حاول مرة أخرى."
+      },
+      {
+        "key": "orders_script",
+        "en": "fresh & folded",
+        "ar": "نظيف ومطوي"
+      },
+      {
+        "key": "no_orders",
+        "en": "No orders yet.",
+        "ar": "لا توجد طلبات بعد."
+      },
+      {
+        "key": "back_on",
+        "en": "Back on",
+        "ar": "يعود في"
+      },
+      {
+        "key": "order_no",
+        "en": "Order {id}",
+        "ar": "الطلب {id}"
+      },
+      {
+        "key": "thank_you",
+        "en": "thank you",
+        "ar": "شكراً لك"
+      },
+      {
+        "key": "placed_text",
+        "en": "Your pickup is booked. Leave your bag at the door in your window; we will tag it with the code below.",
+        "ar": "تم حجز الاستلام. اترك الكيس عند الباب في الموعد، وسنضع عليه الرقم أدناه."
+      },
+      {
+        "key": "placed_pending",
+        "en": "We are waiting for the card payment to confirm your pickup.",
+        "ar": "بانتظار تأكيد الدفع بالبطاقة لتثبيت موعد الاستلام."
+      },
+      {
+        "key": "bag_tag",
+        "en": "Bag tag",
+        "ar": "رقم الكيس"
+      },
+      {
+        "key": "pickup",
+        "en": "Pickup",
+        "ar": "الاستلام"
+      },
+      {
+        "key": "pay_now",
+        "en": "Pay now",
+        "ar": "ادفع الآن"
+      },
+      {
+        "key": "cancel_pickup",
+        "en": "Cancel pickup",
+        "ar": "إلغاء الاستلام"
+      },
+      {
+        "key": "receipt",
+        "en": "Receipt",
+        "ar": "الإيصال"
+      },
+      {
+        "key": "receipt_no",
+        "en": "Receipt {id}",
+        "ar": "إيصال {id}"
+      },
+      {
+        "key": "paid_card",
+        "en": "Paid by card",
+        "ar": "مدفوع بالبطاقة"
+      },
+      {
+        "key": "pay_waiting",
+        "en": "Waiting for card payment",
+        "ar": "بانتظار الدفع بالبطاقة"
+      },
+      {
+        "key": "paid_plan",
+        "en": "Covered by your monthly plan",
+        "ar": "مغطى بباقتك الشهرية"
+      },
+      {
+        "key": "pay_on_delivery",
+        "en": "Pay cash on delivery",
+        "ar": "الدفع نقداً عند التوصيل"
+      },
+      {
+        "key": "plan_bags_used",
+        "en": "{n} from plan",
+        "ar": "{n} من الباقة"
+      },
+      {
+        "key": "st_pending",
+        "en": "Awaiting payment",
+        "ar": "بانتظار الدفع"
+      },
+      {
+        "key": "st_scheduled",
+        "en": "Pickup booked",
+        "ar": "تم حجز الاستلام"
+      },
+      {
+        "key": "st_picked_up",
+        "en": "Picked up",
+        "ar": "تم الاستلام"
+      },
+      {
+        "key": "st_cleaning",
+        "en": "Cleaning",
+        "ar": "قيد التنظيف"
+      },
+      {
+        "key": "st_ready",
+        "en": "Folded & ready",
+        "ar": "مطوي وجاهز"
+      },
+      {
+        "key": "st_out_for_delivery",
+        "en": "On the way",
+        "ar": "في الطريق"
+      },
+      {
+        "key": "st_delivered",
+        "en": "Delivered",
+        "ar": "تم التوصيل"
+      },
+      {
+        "key": "st_cancelled",
+        "en": "Cancelled",
+        "ar": "ملغى"
+      },
+      {
+        "key": "st_failed",
+        "en": "Not placed",
+        "ar": "لم يتم"
+      },
+      {
+        "key": "st_expired",
+        "en": "Payment expired",
+        "ar": "انتهت مهلة الدفع"
+      },
+      {
+        "key": "st_refunded",
+        "en": "Refunded",
+        "ar": "مسترد"
+      },
+      {
+        "key": "tax_invoice",
+        "en": "Tax invoice",
+        "ar": "فاتورة ضريبية"
+      },
+      {
+        "key": "receipt_number",
+        "en": "Number",
+        "ar": "الرقم"
+      },
+      {
+        "key": "date",
+        "en": "Date",
+        "ar": "التاريخ"
+      },
+      {
+        "key": "customer",
+        "en": "Customer",
+        "ar": "العميل"
+      },
+      {
+        "key": "print",
+        "en": "Print",
+        "ar": "طباعة"
+      },
+      {
+        "key": "plans_off",
+        "en": "Plans need card payments, which are off right now.",
+        "ar": "الباقات تحتاج الدفع بالبطاقة، وهو غير متاح حالياً."
+      },
+      {
+        "key": "subscribe",
+        "en": "Start plan",
+        "ar": "ابدأ الباقة"
+      },
+      {
+        "key": "sign_in_to_subscribe",
+        "en": "Sign in to start",
+        "ar": "سجّل الدخول للبدء"
+      },
+      {
+        "key": "no_plans",
+        "en": "No plans on offer right now.",
+        "ar": "لا توجد باقات حالياً."
+      },
+      {
+        "key": "plans_note",
+        "en": "Unused bags do not roll over. Charged monthly by card; stop any time from My plan.",
+        "ar": "الأكياس غير المستخدمة لا تُرحّل. يُخصم شهرياً من البطاقة، ويمكنك الإيقاف من صفحة باقتي."
+      },
+      {
+        "key": "my_plan",
+        "en": "My plan",
+        "ar": "باقتي"
+      },
+      {
+        "key": "plan_script",
+        "en": "every month",
+        "ar": "كل شهر"
+      },
+      {
+        "key": "plan_started",
+        "en": "Your plan is ready. Book your first pickup and tick Use my plan bags.",
+        "ar": "باقتك جاهزة. احجز أول استلام واختر استخدام أكياس باقتي."
+      },
+      {
+        "key": "plan_left",
+        "en": "{n} of {total} bags left this month",
+        "ar": "متبقٍ {n} من {total} أكياس هذا الشهر"
+      },
+      {
+        "key": "plan_renews",
+        "en": "Renews on {date}",
+        "ar": "تتجدد في {date}"
+      },
+      {
+        "key": "plan_ends",
+        "en": "Ends on {date}",
+        "ar": "تنتهي في {date}"
+      },
+      {
+        "key": "plan_pending",
+        "en": "Waiting for payment",
+        "ar": "بانتظار الدفع"
+      },
+      {
+        "key": "plan_active",
+        "en": "Active",
+        "ar": "فعّالة"
+      },
+      {
+        "key": "plan_past_due",
+        "en": "Payment due",
+        "ar": "الدفع مستحق"
+      },
+      {
+        "key": "plan_cancelled",
+        "en": "Stopped",
+        "ar": "متوقفة"
+      },
+      {
+        "key": "stop_plan",
+        "en": "Stop at the end of this month",
+        "ar": "أوقف في نهاية هذا الشهر"
+      },
+      {
+        "key": "no_plan",
+        "en": "You do not have a monthly plan.",
+        "ar": "ليس لديك باقة شهرية."
+      },
+      {
+        "key": "board_title",
+        "en": "Order board",
+        "ar": "لوحة الطلبات"
+      },
+      {
+        "key": "board_intro",
+        "en": "Every open order by step. Updates live.",
+        "ar": "كل الطلبات المفتوحة حسب المرحلة، وتتحدث مباشرة."
+      },
+      {
+        "key": "next_scheduled",
+        "en": "Picked up",
+        "ar": "تم الاستلام"
+      },
+      {
+        "key": "next_picked_up",
+        "en": "Start cleaning",
+        "ar": "بدء التنظيف"
+      },
+      {
+        "key": "next_cleaning",
+        "en": "Ready",
+        "ar": "جاهز"
+      },
+      {
+        "key": "next_ready",
+        "en": "Out for delivery",
+        "ar": "خرج للتوصيل"
+      },
+      {
+        "key": "next_out_for_delivery",
+        "en": "Delivered",
+        "ar": "تم التوصيل"
+      },
+      {
+        "key": "n_pieces",
+        "en": "{n} pieces",
+        "ar": "{n} قطع"
+      },
+      {
+        "key": "collect",
+        "en": "Collect",
+        "ar": "تحصيل"
+      },
+      {
+        "key": "staff_only",
+        "en": "This page is for staff. Ask the owner to add your email to the staff list.",
+        "ar": "هذه الصفحة للموظفين. اطلب من المالك إضافة بريدك إلى قائمة الموظفين."
+      },
+      {
+        "key": "staff_sign_in",
+        "en": "Staff, please sign in.",
+        "ar": "للموظفين: يرجى تسجيل الدخول."
+      },
+      {
+        "key": "oops",
+        "en": "oops",
+        "ar": "عذراً"
+      },
+      {
+        "key": "not_found_title",
+        "en": "Page not found",
+        "ar": "الصفحة غير موجودة"
+      },
+      {
+        "key": "not_found_text",
+        "en": "This page has been folded away.",
+        "ar": "يبدو أن هذه الصفحة طُويت بعيداً."
+      },
+      {
+        "key": "back_home",
+        "en": "Back home",
+        "ar": "العودة للرئيسية"
+      },
+      {
+        "key": "mail_booked_subject",
+        "en": "Pickup booked: {code}, {pickup}",
+        "ar": "تم حجز الاستلام: {code}، {pickup}"
+      },
+      {
+        "key": "mail_booked_body",
+        "en": "Hello {name},\n\nYour pickup with {business} is booked for {pickup}. Leave your bag at the door; it will be tagged {code}.\nExpected back: {delivery}. Total: {total}.\n\nFollow it live: {link}",
+        "ar": "مرحباً {name}،\n\nتم حجز الاستلام مع {business} في {pickup}. اترك الكيس عند الباب وسيحمل الرقم {code}.\nموعد العودة المتوقع: {delivery}. الإجمالي: {total}.\n\nتابعه مباشرة: {link}"
+      },
+      {
+        "key": "mail_ready_subject",
+        "en": "{code} is folded and ready",
+        "ar": "{code} مطوي وجاهز"
+      },
+      {
+        "key": "mail_ready_body",
+        "en": "Hello {name},\n\nYour laundry is clean, folded and ready. We will bring it on {delivery}.\n\n{link}",
+        "ar": "مرحباً {name}،\n\nغسيلك نظيف ومطوي وجاهز، وسنوصله في {delivery}.\n\n{link}"
+      },
+      {
+        "key": "mail_out_for_delivery_subject",
+        "en": "{code} is on the way",
+        "ar": "{code} في الطريق إليك"
+      },
+      {
+        "key": "mail_out_for_delivery_body",
+        "en": "Hello {name},\n\nOur driver is on the way with your laundry.\n\n{link}",
+        "ar": "مرحباً {name}،\n\nالسائق في الطريق إليك بغسيلك.\n\n{link}"
+      },
+      {
+        "key": "mail_plan_subject",
+        "en": "Your {name} plan at {business}",
+        "ar": "باقتك {name} في {business}"
+      },
+      {
+        "key": "mail_plan_body",
+        "en": "Thank you. Your {bags} bags for this month are ready.\n\nBook a pickup: {link}",
+        "ar": "شكراً لك. أكياسك الـ {bags} لهذا الشهر جاهزة.\n\nاحجز الاستلام: {link}"
+      }
+    ]
+  },
+  "templates": {
+    "board": "{{template \"top\" .}}\n<section class=\"board-pg page-pad\"><div class=\"wrap\"><header class=\"pg-head\"><h1 class=\"h1\">{{.t.board_title}}</h1><p class=\"muted\">{{.t.board_intro}}</p></header></div>\n<div class=\"board\">{{range $c := .cols}}<section class=\"col\"><h2 class=\"col-h\">{{$c.label}} <span>{{len $c.orders}}</span></h2>\n{{range $c.orders}}<article class=\"bcard{{if .express}} exp{{end}}\"><p class=\"b-top\"><b>{{.code}}</b>{{if .express}}<em class=\"pop\">{{$.t.express}}</em>{{end}}<span>{{.when}}</span></p><p class=\"b-name\">{{.name}} · <a href=\"tel:{{.phone}}\">{{.phone}}</a></p><p class=\"muted small\">{{.address}}, {{.zone}} · {{.count}}</p>{{with .cash}}<p class=\"small\">{{$.t.collect}} <b>{{.}}</b></p>{{end}}<form method=\"post\" action=\"/board/{{.id}}/next{{$.qs}}\"><input type=\"hidden\" name=\"from\" value=\"{{$c.key}}\"><button class=\"btn sm\">{{$c.nextText}}</button></form></article>\n{{end}}</section>{{end}}</div></section>\n<script>(function(){var es=new EventSource('/_rx/live/board?token={{.token}}');var tm;es.onmessage=function(){clearTimeout(tm);tm=setTimeout(function(){location.reload()},400)};})();</script>\n{{template \"bottom\" .}}",
+    "bottom": "</main>\n<footer class=\"ft\"><svg class=\"ft-wave\" viewBox=\"0 0 1440 90\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,40 C240,90 480,0 720,36 C960,72 1200,10 1440,44 L1440,90 L0,90Z\"/></svg>\n<div class=\"wrap ft-in\">\n<div><p class=\"ft-script\">{{.t.busy_life}}</p><p class=\"ft-big\">{{.t.let_us}}</p></div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.pickup_hours}}</p><p>{{.hoursText}}</p>{{with .address}}<p>{{.}}</p>{{end}}</div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.contact}}</p>{{if .wa}}<p><a href=\"https://wa.me/{{.wa}}\" rel=\"noopener\">{{.t.chat_whatsapp}}</a></p>{{end}}<p><a href=\"/plans{{.qs}}\">{{.t.plans}}</a></p>{{if .user}}<p><a href=\"/orders{{.qs}}\">{{.t.my_orders}}</a></p>{{else}}<p><a href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a></p>{{end}}</div>\n</div><p class=\"wrap ft-base\">© {{.bizName}}</p></footer>\n{{template \"page_js\" .}}</body></html>",
+    "css": "<style>\n:root{--ink:#2b2622;--ink-2:#5d544c;--muted:#8a7f75;--line:color-mix(in srgb,var(--ink) 16%,transparent);--soft:color-mix(in srgb,var(--bg) 70%,#fff);--sand:color-mix(in srgb,var(--bg) 82%,var(--accent));--dark:#2e2a27;--on-dark:#efe9e1;\n--serif:'Bodoni Moda','Didot',Georgia,serif;--sans:'Jost',system-ui,sans-serif;--script:'Mrs Saint Delafield',cursive;--ease:cubic-bezier(.22,.8,.24,1)}\nhtml[lang=ar]{--serif:'Amiri',Georgia,serif;--sans:'IBM Plex Sans Arabic','Jost',sans-serif;--script:'Aref Ruqaa',serif}\n*,*:before,*:after{box-sizing:border-box}\nhtml{background:var(--bg);overflow-x:clip;scroll-behavior:smooth}\nbody{margin:0;color:var(--ink);background:var(--bg);font:300 16px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}\n@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}\nimg{max-width:100%;height:auto;display:block}svg{width:1em;height:1em}a{color:inherit}\n.wrap{width:min(1200px,100% - 40px);margin-inline:auto}.narrow{width:min(780px,100% - 32px)}.center{text-align:center}.page-pad{padding-block:130px 90px}\n.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.skip{position:absolute;top:-99px;inset-inline-start:12px}.skip:focus{top:12px;z-index:99;background:var(--ink);color:var(--bg);padding:8px 14px}\n.muted{color:var(--muted)}.small{font-size:13px}\n.kicker{font:400 12px/1.4 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}\nhtml[lang=ar] .kicker{letter-spacing:0;font-size:14px}\n.h1{font:400 clamp(40px,6vw,76px)/1.02 var(--serif);margin:0 0 18px;letter-spacing:.01em}\n.h2{font:400 clamp(32px,4.4vw,56px)/1.06 var(--serif);margin:0 0 16px}\n.script{font:400 clamp(34px,4.2vw,52px)/1 var(--script);color:var(--accent);margin:0 0 6px}\nhtml[lang=ar] .script{font-size:clamp(26px,3vw,38px)}\n.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:400 13px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;padding:18px 30px;text-decoration:none;border-radius:99px;white-space:nowrap;transition:all .5s var(--ease);position:relative;overflow:hidden;isolation:isolate}\nhtml[lang=ar] .btn{letter-spacing:0;font-size:15px}\n.btn:before{content:\"\";position:absolute;inset:0;background:var(--accent);border-radius:inherit;transform:scale(0);transition:transform .6s var(--ease);z-index:-1}\n.btn:hover:before{transform:scale(1.05)}.btn:hover{border-color:var(--accent)}.btn svg{width:18px;height:18px;transition:transform .4s var(--ease)}.btn:hover svg{transform:translateX(5px)}\nhtml[dir=rtl] .btn svg{transform:scaleX(-1)}html[dir=rtl] .btn:hover svg{transform:scaleX(-1) translateX(5px)}\n.btn.line{background:transparent;color:var(--ink)}.btn.line:hover{color:var(--bg)}.btn.wide{width:100%}.btn.sm{padding:10px 16px;font-size:11px}.btn:disabled{opacity:.4;cursor:not-allowed}\n.linkbtn{background:none;border:0;color:var(--ink-2);font:inherit;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}\n.rule{display:block;width:min(260px,60%);height:1px;background:var(--ink);opacity:.35;margin:22px 0}\n/* Soap bubbles drifting up through the page. */\n.bubbles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}\n.bubbles i{position:absolute;bottom:-60px;border-radius:50%;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.9),rgba(255,255,255,.08) 40%,transparent 70%);animation:rise 22s linear infinite;opacity:0}\n.bubbles i:nth-child(1){left:8%;width:26px;height:26px;animation-delay:0s}.bubbles i:nth-child(2){left:22%;width:12px;height:12px;animation-delay:4s;animation-duration:17s}\n.bubbles i:nth-child(3){left:41%;width:18px;height:18px;animation-delay:9s}.bubbles i:nth-child(4){left:63%;width:34px;height:34px;animation-delay:2s;animation-duration:26s}\n.bubbles i:nth-child(5){left:78%;width:14px;height:14px;animation-delay:12s}.bubbles i:nth-child(6){left:90%;width:22px;height:22px;animation-delay:6s;animation-duration:19s}\n.bubbles i:nth-child(7){left:55%;width:10px;height:10px;animation-delay:15s}.bubbles i:nth-child(8){left:32%;width:30px;height:30px;animation-delay:18s;animation-duration:28s}\n@keyframes rise{0%{transform:translate(0,0) scale(.6);opacity:0}10%{opacity:.8}50%{transform:translate(30px,-55vh) scale(1)}90%{opacity:.6}100%{transform:translate(-20px,-110vh) scale(1.1);opacity:0}}\nmain,.ft{position:relative;z-index:1}\n/* Header */\n.hd{position:absolute;inset-inline:0;z-index:30;padding:18px 0;transition:padding .4s,background .4s}\n.hd.scrolled{position:fixed;top:0;padding:8px 0;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line);animation:hdin .5s var(--ease)}\n@keyframes hdin{from{transform:translateY(-100%)}}\n.hd-in{display:flex;align-items:center;gap:28px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none}\n.stamp{width:62px;height:62px;display:block;transition:transform .8s var(--ease)}.stamp svg{width:100%;height:100%;animation:spin 40s linear infinite}.stamp text{font:500 9.2px var(--sans);letter-spacing:.28em;text-transform:uppercase;fill:currentColor}\n.brand:hover .stamp{transform:rotate(-20deg)}.brand-name{font:400 22px/1 var(--serif);letter-spacing:.06em;white-space:nowrap}.brand img{width:54px;height:54px;object-fit:contain}\n.hd.scrolled .stamp{width:46px;height:46px}\n@keyframes spin{to{transform:rotate(360deg)}}\n.nav{display:flex;gap:26px;margin-inline-start:auto;font-size:13px;letter-spacing:.16em;text-transform:uppercase}.nav a{text-decoration:none;position:relative;padding:4px 0}\nhtml[lang=ar] .nav{letter-spacing:0;font-size:15px}\n.nav a:after{content:\"\";position:absolute;inset-inline:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transition:transform .4s var(--ease)}.nav a:hover:after{transform:scaleX(1)}\n.hd-end{display:flex;align-items:center;gap:14px}.hd-link{font-size:13px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;white-space:nowrap}@media (max-width:480px){.brand-name{display:none}.stamp{width:54px;height:54px}}\n.lang{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;text-decoration:none;font-size:14px}\n.basket-link{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg)}.basket-link svg{width:22px;height:22px}\n.basket-link b{position:absolute;top:-4px;inset-inline-end:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--accent);color:#fff;font:500 11px/20px var(--sans);text-align:center}\n.basket-link.bump{animation:bump .6s var(--ease)}@keyframes bump{40%{transform:scale(1.25) rotate(-8deg)}}\n@media (max-width:860px){.nav{display:none}.hd-end{margin-inline-start:auto}.brand-name{font-size:18px}}\n/* Hero */\n.hero{position:relative;padding:130px 0 0;overflow:hidden}\n.hero-in{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,60px);align-items:center}\n.mega{font:400 clamp(52px,8.4vw,118px)/.95 var(--serif);text-transform:uppercase;letter-spacing:.04em;margin:0}\nhtml[lang=ar] .mega{text-transform:none;letter-spacing:0;font-size:clamp(48px,7vw,96px);line-height:1.15}\n.mega .w{display:inline-block;overflow:hidden;vertical-align:top}.mega .w>span{display:inline-block;transform:translateY(105%);animation:up 1.1s var(--ease) forwards;animation-delay:calc(var(--i)*.12s + .1s)}\n@keyframes up{to{transform:none}}\n.flat{margin:0 0 26px}.flat-k{font-size:13px;letter-spacing:.28em;text-transform:uppercase;margin:0 0 16px}\n.flat-row{display:flex;align-items:center;gap:22px}.flat-n{font:400 clamp(44px,5.4vw,70px)/1.1 var(--serif);margin:0;padding-inline-end:22px;border-inline-end:1px solid var(--line)}.flat-note{margin:0;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);line-height:1.6}\nhtml[lang=ar] .flat-k,html[lang=ar] .flat-note{letter-spacing:0}\n.journey{position:relative;list-style:none;margin:0 0 26px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);max-width:460px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;text-align:center}\nhtml[lang=ar] .journey{letter-spacing:0;font-size:13px}\n.journey li{display:grid;justify-items:center;gap:10px;position:relative;z-index:1}\n.j-ic{width:56px;height:56px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;background:var(--bg);transition:transform .5s var(--ease),background .5s}.j-ic svg{width:26px;height:26px}\n.journey li:hover .j-ic{transform:translateY(-4px);background:var(--sand)}\n.j-path{position:absolute;top:8px;left:12%;width:76%;height:40px;fill:none;stroke:var(--ink);stroke-width:1;stroke-dasharray:3 5;opacity:.4;z-index:0}\n.j-van{position:absolute;top:-14px;left:12%;width:22px;height:22px;color:var(--accent);offset-path:path(\"M0,22 C60,2 100,42 180,22 S300,2 350,22\");animation:drive 9s var(--ease) infinite;z-index:2}\n@keyframes drive{0%{offset-distance:0%;opacity:0}8%{opacity:1}85%{opacity:1}100%{offset-distance:100%;opacity:0}}\nhtml[dir=rtl] .j-van{display:none}\n.hero-script{margin-top:6px}.lead{max-width:470px;color:var(--ink-2);margin:0 0 26px}\n.cta-row{display:flex;flex-wrap:wrap;gap:12px}.rating{display:flex;align-items:center;gap:10px;margin:22px 0 0;font-size:13px;color:var(--ink-2)}.stars{display:flex;gap:2px;color:var(--accent)}.stars svg{width:14px;height:14px}\n.hero-art{position:relative;align-self:stretch;min-height:560px}\n.hero-img{position:absolute;inset:0 -8vw 40px 0;margin:0;border-radius:320px 0 0 320px / 420px 0 0 420px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(60,45,30,.45);animation:melt 14s ease-in-out infinite alternate}\nhtml[dir=rtl] .hero-img{inset:0 0 40px -8vw;border-radius:0 320px 320px 0 / 0 420px 420px 0}\n.hero-img img{width:100%;height:100%;object-fit:cover;transform:scale(1.08);animation:breathe 18s ease-in-out infinite alternate}\n@keyframes melt{50%{border-radius:280px 0 0 380px / 380px 0 0 460px}}@keyframes breathe{to{transform:scale(1.16) translateX(-2%)}}\n.ph{display:grid;place-items:center;width:100%;height:100%;background:var(--sand);color:var(--accent)}.ph svg{width:30%;height:30%}\n.seal{position:absolute;inset-inline-start:-58px;bottom:10px;width:150px;height:150px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;box-shadow:0 20px 40px -18px rgba(60,40,20,.6);z-index:2}\n.seal>svg:first-child{position:absolute;inset:0;width:100%;height:100%;animation:spin 22s linear infinite}.seal text{font:400 10.5px var(--sans);letter-spacing:.3em;text-transform:uppercase;fill:#fff}\nhtml[lang=ar] .seal text{letter-spacing:.05em;font-size:12px}\n.seal-ic{width:40px;height:40px}\n@media (max-width:900px){.hero-in{grid-template-columns:1fr}.hero-art{min-height:420px;order:-1;margin-inline:-20px 0}.hero-img{inset:0 0 30px 14%;border-radius:260px 0 0 260px/300px 0 0 300px}\nhtml[dir=rtl] .hero-img{inset:0 14% 30px 0}.seal{inset-inline-start:24px;bottom:0;width:120px;height:120px}.hero{padding-top:100px}}\n.fold-wave{display:block;width:100%;height:90px;margin-top:40px}.fw1{fill:var(--sand);opacity:.6;animation:wave 10s ease-in-out infinite alternate}.fw2{fill:var(--soft)}\n@keyframes wave{to{transform:translateX(-30px) scaleY(1.15)}}\n/* Bands */\n.band{background:var(--soft);position:relative}\n.sec-head{text-align:center;max-width:640px;margin:0 auto 50px}.sec-head p:not(.kicker){color:var(--ink-2)}\n.how{padding:60px 0 110px}\n.steps{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}\n.steps-line{position:absolute;inset:10px 0 auto;width:100%;height:200px;fill:none;stroke:var(--accent);stroke-width:1.2;opacity:.45;stroke-dasharray:1600;stroke-dashoffset:calc(1600px - var(--draw,0)*1600px);pointer-events:none}\n.step{position:relative;text-align:center;padding:20px 10px}.step:nth-child(odd){transform:translateY(40px)}\n.step-n{display:block;font:italic 400 15px var(--serif);color:var(--accent)}\n.step-ic{width:96px;height:96px;margin:12px auto 18px;display:grid;place-items:center;background:var(--bg);border-radius:48% 52% 46% 54%/55% 45% 55% 45%;box-shadow:0 0 0 1px var(--line),0 18px 30px -20px rgba(60,40,20,.4);animation:blob 9s ease-in-out infinite alternate}.step-ic svg{width:40px;height:40px}\n.step:nth-child(3) .step-ic{animation-delay:-3s}.step:nth-child(4) .step-ic{animation-delay:-6s}\n@keyframes blob{50%{border-radius:58% 42% 54% 46%/42% 58% 42% 58%}}\n.step h3{font:400 24px/1.2 var(--serif);margin:0 0 8px}.step p{margin:0;color:var(--ink-2);font-size:15px}\n@media (max-width:860px){.steps{grid-template-columns:1fr 1fr}.step:nth-child(odd){transform:none}.steps-line{display:none}}\n/* Prices */\n.prices{padding:110px 0;position:relative}\n.prices-in{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(30px,6vw,90px);align-items:start}\n.prices-side{position:sticky;top:110px}.prices-side>p{color:var(--ink-2)}\n.facts{list-style:none;padding:0;margin:20px 0;display:grid;gap:10px;font-size:15px}.facts li{display:flex;gap:12px;align-items:center}.facts svg{width:20px;height:20px;color:var(--accent);flex:none}\n.hang{margin:30px 0 0;width:78%;aspect-ratio:4/5;border-radius:999px 999px 30px 30px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(60,40,20,.45)}.hang img{width:100%;height:100%;object-fit:cover}\n.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}\n.tab{text-decoration:none;font:400 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;padding:11px 20px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;transition:all .35s}\nhtml[lang=ar] .tab{letter-spacing:0;font-size:14px}\n.tab[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tab:hover{border-color:var(--ink)}\n.group{scroll-margin-top:100px;margin-bottom:34px}.group-h{font:italic 400 26px var(--serif);margin:0 0 4px;color:var(--accent)}\n.tabs{position:sticky;top:76px;z-index:5;padding:10px 0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}@keyframes fadein{from{opacity:0;transform:translateY(12px)}}\n.row{display:grid;grid-template-columns:52px auto 1fr auto auto;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}\n.row-ic{width:52px;height:52px;border-radius:50%;background:var(--soft);display:grid;place-items:center;transition:transform .5s var(--ease),background .5s}.row-ic svg{width:26px;height:26px}\n.row:hover .row-ic{transform:rotate(-8deg) scale(1.06);background:var(--sand)}\n.row-name b{font:400 20px/1.2 var(--serif)}.row-name small{display:block;color:var(--muted);font-size:13px}\n.row-dots{height:1px;border-bottom:1px dotted color-mix(in srgb,var(--ink) 35%,transparent);align-self:center;min-width:20px}\n.row-price{font:400 19px var(--serif);white-space:nowrap;text-align:end}.row-price small{display:block;font:300 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}\n.pop{font:400 10px var(--sans);font-style:normal;letter-spacing:.18em;text-transform:uppercase;background:var(--sand);color:var(--ink);padding:3px 9px;border-radius:99px;vertical-align:middle}\n.stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px;transition:border-color .3s,background .3s}\n.stepper.on{border-color:var(--ink);background:var(--bg)}\n.st-btn{width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--ink);font:400 18px/1 var(--sans);cursor:pointer;transition:background .25s}.st-btn:hover{background:var(--sand)}\n.st-n{min-width:20px;text-align:center;font:500 14px var(--sans)}.st-n.pop-n{animation:popn .4s var(--ease)}@keyframes popn{50%{transform:scale(1.5)}}\n@media (max-width:860px){.prices-in{grid-template-columns:1fr}.prices-side{position:static}.hang{display:none}}\n@media (max-width:560px){.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px;top:66px}.tab{flex:none;padding:9px 16px}.row{grid-template-columns:44px 1fr auto;row-gap:6px}.row-ic{width:44px;height:44px}.row-dots{display:none}.row-price{grid-column:2;text-align:start}.row-price small{display:inline;margin-inline-start:6px}.stepper{grid-column:3;grid-row:1/3}}\n/* Story */\n.story{padding:100px 0}.story-in{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(30px,6vw,90px);align-items:center}\n.story-img{margin:0;aspect-ratio:4/5;border-radius:58% 42% 50% 50%/46% 46% 54% 54%;overflow:hidden;box-shadow:0 40px 70px -40px rgba(60,40,20,.5);animation:blob 12s ease-in-out infinite alternate}.story-img img{width:100%;height:100%;object-fit:cover}\n.story-copy>p{color:var(--ink-2)}.ticks{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:12px}.ticks li{display:flex;gap:12px;align-items:center}.ticks svg{width:22px;height:22px;padding:4px;border-radius:50%;background:var(--accent);color:#fff;flex:none}\n@media (max-width:860px){.story-in{grid-template-columns:1fr}.story-img{width:80%;margin:0 auto}}\n/* Plan tags */\n.plans{padding:100px 0}\n.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:34px;margin-bottom:40px}\n.tag{position:relative;flex:1 1 260px;max-width:320px;padding:62px 30px 34px;text-align:center;background:var(--bg);clip-path:polygon(18% 0,82% 0,100% 12%,100% 100%,0 100%,0 12%);transform:rotate(calc((var(--i) - 1)*2.2deg));transform-origin:50% -40px;animation:sway 6s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-1.4s);box-shadow:inset 0 0 0 1px var(--line);transition:background .4s}\n.tag:hover{background:color-mix(in srgb,var(--bg) 80%,#fff)}\n@keyframes sway{to{transform:rotate(calc((var(--i) - 1)*-2.2deg))}}\n.tag-hole{position:absolute;top:18px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--ink);background:var(--soft)}\n.tag-k{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}.tag h3,.tag-h{font:400 28px/1.15 var(--serif);margin:0 0 14px}\n.tag-price{font:400 46px/1 var(--serif);margin:0}.tag-price small{font:300 13px var(--sans);color:var(--muted);margin-inline-start:6px}.tag-each{color:var(--ink-2);font-size:14px;margin:8px 0 0}.tag-note{font-size:14px;color:var(--muted);margin:10px 0 18px}\nhtml[lang=ar] .tag-k{letter-spacing:0}\n/* Reviews */\n.reviews{padding:100px 0}.quotes{display:flex;flex-wrap:wrap;justify-content:center;gap:26px}\n.quote{flex:1 1 280px;max-width:360px;margin:0;padding:34px 30px;background:var(--soft);border-radius:30px 30px 30px 4px;position:relative}.quote:nth-child(2){transform:translateY(30px);border-radius:30px 4px 30px 30px}\n.quote:before{content:\"\\201C\";position:absolute;top:-18px;inset-inline-start:22px;font:400 120px/1 Georgia,serif;color:var(--accent);opacity:.35;height:60px;overflow:hidden}\n.quote blockquote{margin:0 0 16px;font:italic 400 20px/1.5 var(--serif)}.quote figcaption{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}\n/* Areas */\n.areas{padding:30px 0 120px}.areas-in{display:grid;grid-template-columns:.7fr 1.3fr;gap:40px;align-items:center}\n.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}.chips li{display:flex;align-items:center;gap:8px;padding:10px 18px;border:1px solid var(--line);border-radius:99px;transition:all .35s}.chips li:hover{background:var(--ink);color:var(--bg)}.chips svg{width:16px;height:16px}\n@media (max-width:760px){.areas-in{grid-template-columns:1fr}}\n/* Basket bar */\n.basketbar{position:fixed;z-index:40;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:10px 10px 10px 26px;border-radius:99px;background:var(--dark);color:var(--on-dark);box-shadow:0 20px 50px -18px rgba(30,20,10,.6);animation:barin .6s var(--ease);white-space:nowrap}\nhtml[dir=rtl] .basketbar{padding:10px 26px 10px 10px}\n.basketbar .btn{background:var(--on-dark);color:var(--dark);border-color:var(--on-dark)}.basketbar b{font-weight:500}\n@keyframes barin{from{transform:translate(-50%,140%)}}\n@media (max-width:480px){.basketbar{left:12px;right:12px;transform:none;justify-content:space-between;padding-inline-start:20px}.basketbar .btn{padding:14px 18px}@keyframes barin{from{transform:translateY(140%)}}}\n/* Footer */\n.ft{background:var(--dark);color:var(--on-dark);padding:30px 0 30px;margin-top:40px}.ft-wave{position:absolute;top:-89px;left:0;width:100%;height:90px;fill:var(--dark)}\n.ft-in{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;padding-top:40px}.ft-script{font:400 46px/1 var(--script);color:color-mix(in srgb,var(--accent) 50%,#fff);margin:0}\n.ft-big{font:400 clamp(26px,3vw,38px)/1.15 var(--serif);text-transform:uppercase;letter-spacing:.06em;margin:4px 0 0}html[lang=ar] .ft-big{text-transform:none;letter-spacing:0}\n.ft-h{font-size:12px;letter-spacing:.26em;text-transform:uppercase;opacity:.6;margin:0 0 10px}.ft-col p{margin:0 0 6px}.ft .ft-base{margin:40px auto 0;font-size:12px;opacity:.5}\n@media (max-width:760px){.ft-in{grid-template-columns:1fr}}\n/* Forms and pages */\n.pg-head{margin-bottom:30px}.alert{padding:14px 20px;border-radius:16px;background:#f3d9cf;color:#6b2c18}.ok{padding:14px 20px;border-radius:16px;background:#dfe9da;color:#2d4a26}\n.card{border:0;margin:0 0 22px;padding:28px;background:var(--soft);border-radius:28px;min-width:0}\n.card legend{float:left;width:100%;display:flex;align-items:center;gap:12px;font:400 26px var(--serif);margin:0 0 18px;padding:0}.card legend+*{clear:both}\n.n{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:400 15px var(--sans)}\n.order-grid{display:grid;grid-template-columns:1.4fr .8fr;gap:28px;align-items:start}.o-main{min-width:0}.o-sum{position:sticky;top:96px}\n.sum-card{padding:28px;border-radius:28px;background:var(--dark);color:var(--on-dark)}.sum-card .muted{color:color-mix(in srgb,var(--on-dark) 60%,transparent)}.sum-h{font:400 24px var(--serif);margin:0 0 14px}\n.sum-card .btn{background:var(--on-dark);color:var(--dark);border-color:var(--on-dark)}.warn{color:#f0b9a5;font-size:14px}\n.sum{margin:0}.sum div{display:flex;justify-content:space-between;gap:12px;padding:6px 0}.sum dt,.sum dd{margin:0}.sum .tot{border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);margin-top:8px;padding-top:12px;font:400 24px var(--serif)}\n@media (max-width:900px){.order-grid{grid-template-columns:1fr}.o-sum{position:static}}\n.lines{list-style:none;margin:0;padding:0}.oline{display:grid;grid-template-columns:40px 1fr auto auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);animation:fadein .4s var(--ease)}\n.oline .row-ic{width:40px;height:40px;background:var(--bg)}.oline .row-ic svg{width:20px;height:20px}.oline b{font:400 18px var(--serif)}.oline small{display:block;color:var(--muted);font-size:12px}.l-sum{font:400 17px var(--serif);min-width:84px;text-align:end}\n.add-more{display:inline-block;margin-top:14px;font-size:14px}\n.fld{display:grid;gap:6px;margin-bottom:16px}.fld span,.lbl{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);margin:6px 0 8px}\nhtml[lang=ar] .fld span,html[lang=ar] .lbl{letter-spacing:0;font-size:14px}\n.fld input,.fld select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px 16px;transition:border-color .3s}.fld input:focus,.fld select:focus{outline:0;border-color:var(--ink)}\n.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:560px){.two{grid-template-columns:1fr}}\n.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}\n.day{position:relative;flex:none;display:grid;justify-items:center;width:66px;padding:10px 0;border:1px solid var(--line);border-radius:40px;cursor:pointer;background:var(--bg);transition:all .3s}\n.day input,.pay input,.win input{position:absolute;opacity:0;inset:0;width:1px;height:1px}\n.d-wd,.d-m{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.d-n{font:400 24px/1.1 var(--serif)}\n.day:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}.day:has(input:checked) span{color:inherit}.day:has(input:disabled){opacity:.35;cursor:not-allowed}\n.day:has(input:focus-visible),.win:has(input:focus-visible),.pay:has(input:focus-visible){outline:2px solid var(--accent)}\n.wins{display:flex;flex-wrap:wrap;gap:8px;min-height:46px;margin-bottom:16px}\n.win{position:relative;padding:10px 16px;border:1px solid var(--line);border-radius:99px;cursor:pointer;background:var(--bg);display:grid;animation:fadein .4s var(--ease) both;animation-delay:calc(var(--i)*40ms)}.win small{font-size:11px;color:var(--muted)}\n.win:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}.win:has(input:checked) small{color:inherit}.win:has(input:disabled){opacity:.35;cursor:not-allowed}\n.toggle{display:flex;align-items:center;gap:14px;padding:14px 0;cursor:pointer}.toggle input{position:absolute;opacity:0}.toggle b{display:block;font-weight:500}.toggle small{color:var(--muted)}\n.tg{flex:none;width:46px;height:26px;border-radius:99px;background:var(--line);position:relative;transition:background .3s}.tg:after{content:\"\";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .35s var(--ease)}\n.toggle input:checked+.tg{background:var(--accent)}.toggle input:checked+.tg:after{transform:translateX(20px)}html[dir=rtl] .toggle input:checked+.tg:after{transform:translateX(-20px)}.toggle input:focus-visible+.tg{outline:2px solid var(--accent)}\n.pays{display:flex;flex-wrap:wrap;gap:10px}.pay{position:relative;cursor:pointer}.pay span{display:block;padding:12px 20px;border:1px solid var(--line);border-radius:99px;background:var(--bg)}.pay input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}\n.empty-basket{text-align:center;padding:60px 20px}.empty-basket svg{width:70px;height:70px;color:var(--accent);animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}\n/* Order view */\n.placed{text-align:center;margin-bottom:30px}.burst{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;animation:burst .8s var(--ease)}.burst svg{width:40px;height:40px}\n@keyframes burst{0%{transform:scale(0)}60%{transform:scale(1.15)}}\n.code{font:500 14px var(--sans);letter-spacing:.1em;background:var(--ink);color:var(--bg);padding:3px 10px;border-radius:6px;margin-inline-start:6px}\n.o-status{display:inline-block;font-size:13px;letter-spacing:.16em;text-transform:uppercase;padding:6px 14px;border-radius:99px;background:var(--sand)}\n.track{position:relative;list-style:none;margin:20px 0 34px;padding:0;display:grid;grid-template-columns:repeat(6,1fr);text-align:center}\n.track li{position:relative;z-index:1;display:grid;justify-items:center;gap:8px;font-size:12px;color:var(--muted)}\n.t-ic{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--bg);box-shadow:0 0 0 1px var(--line);transition:all .5s}.t-ic svg{width:22px;height:22px}\n.track li.done .t-ic{background:var(--ink);color:var(--bg)}.track li.now .t-ic{background:var(--accent);color:#fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 25%,transparent);animation:pulse 2s infinite}.track li.done,.track li.now{color:var(--ink)}\n@keyframes pulse{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--accent) 0%,transparent)}}\n.t-bar{position:absolute;top:25px;left:8%;right:8%;height:2px;background:var(--line)}.t-bar i{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(calc(var(--step)/5));transition:transform 1s var(--ease)}\nhtml[dir=rtl] .t-bar i{transform-origin:right}\n@media (max-width:620px){.track{grid-template-columns:1fr;gap:12px;text-align:start}.track li{grid-template-columns:50px 1fr;align-items:center;justify-items:start}.t-bar{display:none}}\n.ov-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}@media (max-width:760px){.ov-grid{grid-template-columns:1fr}}\n.kv{margin:0 0 16px}.kv div{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.kv dt{color:var(--muted);font-size:13px}.kv dd{margin:0}\n.rlines{list-style:none;padding:0;margin:0 0 12px}.rlines li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}\n.card .sum .tot{border-color:var(--line)}.cancel-f{margin-top:14px}.back{font-size:14px}\n.olist{list-style:none;padding:0;margin:0;display:grid;gap:12px}.orow{display:grid;grid-template-columns:auto 1fr auto auto;gap:18px;align-items:center;padding:18px 22px;background:var(--soft);border-radius:22px;text-decoration:none;transition:transform .4s var(--ease)}.orow:hover{transform:translateX(6px)}\n.o-code{font:500 13px var(--sans);letter-spacing:.1em}.o-when small{display:block;color:var(--muted)}.o-st{font-size:12px;padding:4px 12px;border-radius:99px;background:var(--sand)}.o-tot{font:400 18px var(--serif)}\n@media (max-width:560px){.orow{grid-template-columns:1fr auto}.o-code{grid-column:1/-1}}\n.plan-strip{display:flex;gap:12px;align-items:center;padding:14px 20px;border-radius:99px;border:1px dashed var(--accent);margin-bottom:20px;text-decoration:none}.plan-strip svg{width:20px;height:20px;color:var(--accent)}\n.plan-card{text-align:center}.bagdots{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:20px 0}.bagdots span{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}.bagdots span.full{background:var(--accent);color:#fff;box-shadow:none}.bagdots svg{width:24px;height:24px}\n.receipt .rc-head{text-align:center;margin-bottom:20px}@media print{.hd,.ft,.noprint,.bubbles{display:none}.page-pad{padding:0}}\n/* Board */\n.board{display:grid;grid-template-columns:repeat(5,minmax(240px,1fr));gap:16px;overflow-x:auto;padding:0 20px 20px}\n.col{background:var(--soft);border-radius:24px;padding:16px;min-height:300px}.col-h{font:400 20px var(--serif);margin:0 0 12px;display:flex;justify-content:space-between}.col-h span{font:500 13px var(--sans);background:var(--bg);border-radius:99px;padding:2px 10px}\n.bcard{background:var(--bg);border-radius:18px;padding:14px;margin-bottom:10px;animation:fadein .5s var(--ease)}.bcard.exp{box-shadow:inset 3px 0 0 var(--accent)}.bcard p{margin:0 0 6px}.b-top{display:flex;gap:8px;align-items:center}.b-top span{margin-inline-start:auto;font-size:13px;color:var(--muted)}\n/* Reveal on scroll */\n[data-reveal]{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease),transform 1s var(--ease)}[data-reveal].in{opacity:1;transform:none}\n.step[data-reveal].in:nth-child(odd){transform:translateY(40px)}@media (max-width:860px){.step[data-reveal].in:nth-child(odd){transform:none}}\n.no-js [data-reveal]{opacity:1;transform:none}\n</style>",
+    "head": "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"><meta name=\"theme-color\" content=\"{{.look.bg}}\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@300;400;500&family=Mrs+Saint+Delafield&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500&family=Aref+Ruqaa&display=swap\" rel=\"stylesheet\">\n{{template \"css\" .}}{{with .look.logo}}<link rel=\"apple-touch-icon\" href=\"{{.}}?w=320\">{{end}}\n{{with .seo}}{{if .noindex}}<meta name=\"robots\" content=\"noindex\">{{end}}{{with .description}}<meta name=\"description\" content=\"{{.}}\">{{end}}{{with .image}}<meta property=\"og:image\" content=\"{{.}}\">{{end}}{{with .icon}}<link rel=\"icon\" href=\"{{.}}\">{{end}}{{with .jsonld}}<script type=\"application/ld+json\">{{.}}</script>{{end}}{{end}}",
+    "home": "{{template \"top\" .}}\n<section class=\"hero\" aria-labelledby=\"hero-h\">\n<div class=\"wrap hero-in\">\n<div class=\"hero-copy\">\n<span class=\"rule\" aria-hidden=\"true\"></span>\n<h1 id=\"hero-h\" class=\"mega\" data-split>{{.headline}}</h1>\n<span class=\"rule\" aria-hidden=\"true\"></span>\n{{with .bag}}<div class=\"flat\"><p class=\"flat-k\">{{$.t.flat_rate}}</p><div class=\"flat-row\"><p class=\"flat-n\">{{.price}}</p><p class=\"flat-note\">{{.name}}<br>{{.note}}</p></div></div>{{end}}\n<ol class=\"journey\" aria-label=\"{{.t.how_title}}\">\n<li><span class=\"j-ic\"><svg aria-hidden=\"true\"><use href=\"#i-van\"/></svg></span>{{.t.j_pickup}}</li>\n<li><span class=\"j-ic\"><svg aria-hidden=\"true\"><use href=\"#i-washer\"/></svg></span>{{.t.j_wash}}</li>\n<li><span class=\"j-ic\"><svg aria-hidden=\"true\"><use href=\"#i-fold\"/></svg></span>{{.t.j_fold}}</li>\n<li><span class=\"j-ic\"><svg aria-hidden=\"true\"><use href=\"#i-home\"/></svg></span>{{.t.j_deliver}}</li>\n<svg class=\"j-path\" viewBox=\"0 0 400 40\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M20,20 C80,0 120,40 200,20 S320,0 380,20\"/></svg><svg class=\"j-van\" aria-hidden=\"true\"><use href=\"#i-van\"/></svg>\n</ol>\n<p class=\"script hero-script\">{{.script}}</p>\n<p class=\"lead\">{{.intro}}</p>\n<div class=\"cta-row\"><a class=\"btn\" href=\"#prices\">{{.t.start_order}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a>{{if .wa}}<a class=\"btn line\" href=\"https://wa.me/{{.wa}}\" rel=\"noopener\">{{.t.chat_whatsapp}}</a>{{end}}</div>\n{{if .rating}}<p class=\"rating\"><span class=\"stars\" aria-hidden=\"true\"><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg></span>{{.rating}} · {{.reviewCount}} {{.t.reviews}}</p>{{end}}\n</div>\n<div class=\"hero-art\" data-depth=\"0.06\">\n<figure class=\"hero-img\">{{if .heroImage}}<img src=\"{{.heroImage}}?w=1100\" alt=\"{{.t.hero_alt}}\" width=\"1100\" height=\"734\" fetchpriority=\"high\">{{else}}<span class=\"ph\"><svg aria-hidden=\"true\"><use href=\"#i-fold\"/></svg></span>{{end}}</figure>\n<div class=\"seal\" aria-hidden=\"true\"><svg viewBox=\"0 0 120 120\"><defs><path id=\"seal-ring\" d=\"M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0\"/></defs><text><textPath href=\"#seal-ring\">{{.t.seal_ring}}</textPath></text></svg><svg class=\"seal-ic\"><use href=\"#i-van\"/></svg></div>\n<p class=\"seal-sr sr\">{{.t.seal_ring}}</p>\n</div>\n</div>\n<svg class=\"fold-wave\" viewBox=\"0 0 1440 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path class=\"fw1\" d=\"M0,70 C220,20 420,110 720,60 C1010,12 1230,100 1440,50 L1440,120 L0,120Z\"/><path class=\"fw2\" d=\"M0,92 C260,52 480,122 760,86 C1040,50 1240,112 1440,80 L1440,120 L0,120Z\"/></svg>\n</section>\n\n<section class=\"how band\" aria-labelledby=\"how-h\">\n<div class=\"wrap\">\n<header class=\"sec-head\" data-reveal><p class=\"kicker\">{{.t.how_kicker}}</p><h2 id=\"how-h\" class=\"h2\">{{.t.how_title}}</h2></header>\n<div class=\"steps\">\n<svg class=\"steps-line\" viewBox=\"0 0 1000 200\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M30,120 C150,10 260,190 380,100 S600,10 700,110 S900,170 980,60\"/></svg>\n<div class=\"step\" data-reveal><span class=\"step-n\">01</span><span class=\"step-ic\"><svg aria-hidden=\"true\"><use href=\"#i-scheduled\"/></svg></span><h3>{{.t.s1_title}}</h3><p>{{.t.s1_text}}</p></div>\n<div class=\"step\" data-reveal><span class=\"step-n\">02</span><span class=\"step-ic\"><svg aria-hidden=\"true\"><use href=\"#i-van\"/></svg></span><h3>{{.t.s2_title}}</h3><p>{{.t.s2_text}}</p></div>\n<div class=\"step\" data-reveal><span class=\"step-n\">03</span><span class=\"step-ic\"><svg aria-hidden=\"true\"><use href=\"#i-washer\"/></svg></span><h3>{{.t.s3_title}}</h3><p>{{.turnText}}</p></div>\n<div class=\"step\" data-reveal><span class=\"step-n\">04</span><span class=\"step-ic\"><svg aria-hidden=\"true\"><use href=\"#i-home\"/></svg></span><h3>{{.t.s4_title}}</h3><p>{{.t.s4_text}}</p></div>\n</div>\n</div>\n</section>\n\n<section class=\"prices\" id=\"prices\" aria-labelledby=\"prices-h\">\n<div class=\"wrap prices-in\">\n<div class=\"prices-side\" data-reveal>\n<p class=\"kicker\">{{.t.prices_kicker}}</p><h2 id=\"prices-h\" class=\"h2\">{{.t.prices_title}}</h2><p>{{.t.prices_intro}}</p>\n<ul class=\"facts\">{{with .expressText}}<li><svg aria-hidden=\"true\"><use href=\"#i-sparkle\"/></svg>{{.}}</li>{{end}}{{with .freeText}}<li><svg aria-hidden=\"true\"><use href=\"#i-van\"/></svg>{{.}}</li>{{end}}{{with .minText}}<li><svg aria-hidden=\"true\"><use href=\"#i-tag\"/></svg>{{.}}</li>{{end}}</ul>\n{{if .hangingImage}}<figure class=\"hang\" data-depth=\"-0.05\"><img src=\"{{.hangingImage}}?w=700\" alt=\"{{.t.hanging_alt}}\" width=\"700\" height=\"875\" loading=\"lazy\"></figure>{{end}}\n</div>\n<div class=\"list\">\n<nav class=\"tabs\" aria-label=\"{{.t.prices_title}}\">{{range $i, $g := .groups}}<a class=\"tab\" href=\"#{{$g.slug}}\" aria-current=\"{{if eq $i 0}}true{{else}}false{{end}}\">{{$g.name}}</a>{{end}}</nav>\n{{range $i, $g := .groups}}<div class=\"group\" id=\"{{$g.slug}}\"><h3 class=\"group-h\">{{$g.name}}</h3>\n{{range $g.items}}<div class=\"row\" data-item=\"{{.id}}\" data-price=\"{{.price}}\">\n<span class=\"row-ic\"><svg aria-hidden=\"true\"><use href=\"#i-{{.icon}}\"/></svg></span>\n<span class=\"row-name\"><b>{{.name}}</b>{{if .popular}} <em class=\"pop\">{{$.t.popular}}</em>{{end}}{{with .note}}<small>{{.}}</small>{{end}}</span>\n<span class=\"row-dots\" aria-hidden=\"true\"></span>\n<span class=\"row-price\">{{.priceText}}<small>{{.unit}}</small></span>\n<span class=\"stepper\"><button type=\"button\" class=\"st-btn\" data-step=\"-1\" aria-label=\"{{$.t.less}} {{.name}}\">−</button><output class=\"st-n\" aria-live=\"polite\">0</output><button type=\"button\" class=\"st-btn\" data-step=\"1\" aria-label=\"{{$.t.more}} {{.name}}\">+</button></span>\n</div>{{end}}\n</div>{{end}}\n</div>\n</div>\n</section>\n\n<section class=\"story\" aria-labelledby=\"story-h\">\n<div class=\"wrap story-in\">\n<figure class=\"story-img\" data-reveal data-depth=\"0.05\">{{if .storyImage}}<img src=\"{{.storyImage}}?w=900\" alt=\"{{.t.story_alt}}\" width=\"853\" height=\"1066\" loading=\"lazy\">{{else}}<span class=\"ph\"><svg aria-hidden=\"true\"><use href=\"#i-bag\"/></svg></span>{{end}}</figure>\n<div class=\"story-copy\" data-reveal><p class=\"script\">{{.t.story_script}}</p><h2 id=\"story-h\" class=\"h2\">{{.t.story_title}}</h2><p>{{.story}}</p>\n<ul class=\"ticks\"><li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.t.tick1}}</li><li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.t.tick2}}</li><li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.t.tick3}}</li></ul></div>\n</div>\n</section>\n\n{{if .plans}}<section class=\"plans band\" aria-labelledby=\"plans-h\">\n<div class=\"wrap\">\n<header class=\"sec-head\" data-reveal><p class=\"kicker\">{{.t.plans_kicker}}</p><h2 id=\"plans-h\" class=\"h2\">{{.t.plans_title}}</h2><p>{{.t.plans_intro}}</p></header>\n<div class=\"tags\">{{range $i, $p := .plans}}<article class=\"tag\" data-reveal style=\"--i:{{$i}}\"><span class=\"tag-hole\" aria-hidden=\"true\"></span><p class=\"tag-k\">{{$p.bagsText}}</p><h3>{{$p.name}}</h3><p class=\"tag-price\">{{$p.price}}<small>{{$.t.per_month}}</small></p><p class=\"tag-each\">{{$p.each}}</p>{{with $p.note}}<p class=\"tag-note\">{{.}}</p>{{end}}</article>{{end}}</div>\n<p class=\"center\"><a class=\"btn line\" href=\"/plans{{.qs}}\">{{.t.see_plans}}</a></p>\n</div>\n</section>{{end}}\n\n{{if .reviews}}<section class=\"reviews\" aria-labelledby=\"rev-h\"><div class=\"wrap\">\n<header class=\"sec-head\" data-reveal><p class=\"kicker\">{{.t.reviews_kicker}}</p><h2 id=\"rev-h\" class=\"h2\">{{.t.reviews_title}}</h2></header>\n<div class=\"quotes\">{{range .reviews}}<figure class=\"quote\" data-reveal><blockquote>{{.quote}}</blockquote><figcaption>{{.name}}{{with .area}} · {{.}}{{end}}</figcaption></figure>{{end}}</div>\n</div></section>{{end}}\n\n<section class=\"areas\" aria-labelledby=\"areas-h\"><div class=\"wrap areas-in\" data-reveal>\n<div><p class=\"kicker\">{{.t.areas_kicker}}</p><h2 id=\"areas-h\" class=\"h2\">{{.t.areas_title}}</h2></div>\n<ul class=\"chips\">{{range .zones}}<li><svg aria-hidden=\"true\"><use href=\"#i-pin\"/></svg>{{.}}</li>{{end}}</ul>\n</div></section>\n\n<div class=\"basketbar\" id=\"basketbar\" hidden><span><b data-count>0</b> {{.t.items_word}} · <span data-sum></span></span><a class=\"btn\" href=\"/order{{.qs}}\">{{.t.schedule_pickup}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a></div>\n<script type=\"application/json\" id=\"cfg\">{\"money\":{{.t.money}}}</script>\n{{template \"bottom\" .}}",
+    "icons": "<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<symbol id=\"i-washer\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"4\" y=\"2.5\" width=\"16\" height=\"19\" rx=\"2\"/><path d=\"M4 7h16\"/><circle cx=\"7\" cy=\"4.8\" r=\".5\"/><circle cx=\"9.2\" cy=\"4.8\" r=\".5\"/><circle cx=\"12\" cy=\"14\" r=\"5\"/><path d=\"M8.6 14.6c1.2-1 2.2 1 3.4 0s2.2 1 3.4 0\"/></symbol>\n<symbol id=\"i-van\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 16.5V7.5a1 1 0 0 1 1-1h10v10\"/><path d=\"M13.5 9.5h4l3 3.5v3.5h-1.5\"/><path d=\"M2.5 16.5h1.5M9 16.5h6\"/><circle cx=\"6.5\" cy=\"17\" r=\"1.8\"/><circle cx=\"17\" cy=\"17\" r=\"1.8\"/></symbol>\n<symbol id=\"i-fold\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 17.5h17v3h-17z\"/><path d=\"M4.5 17.5v-3h15v3\"/><path d=\"M5.5 14.5v-3h13v3\"/><path d=\"M9 11.5 10.5 8h3L15 11.5\"/><path d=\"M10.5 8c.4 1 2.6 1 3 0\"/></symbol>\n<symbol id=\"i-home\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 11 12 4l8.5 7\"/><path d=\"M5.5 9.5v10h13v-10\"/><path d=\"M10 19.5v-5h4v5\"/></symbol>\n<symbol id=\"i-shirt\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8.5 3.5 4 5.5 2.5 10l3 1.2V20.5h13v-9.3l3-1.2L20 5.5l-4.5-2\"/><path d=\"M8.5 3.5 12 7l3.5-3.5\"/><path d=\"M12 7v13.5\"/><circle cx=\"12\" cy=\"10.5\" r=\".4\"/><circle cx=\"12\" cy=\"14\" r=\".4\"/></symbol>\n<symbol id=\"i-trousers\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6.5 3.5h11l1.5 17h-4.5L12 9l-2.5 11.5H5z\"/><path d=\"M6.5 6h11\"/></symbol>\n<symbol id=\"i-suit\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3.5 3.5 6v14.5h17V6L16 3.5\"/><path d=\"M8 3.5 12 12l4-8.5\"/><path d=\"M8 3.5 10 9l-1 1.5L12 12M16 3.5 14 9l1 1.5L12 12\"/><path d=\"M12 12v8.5\"/><path d=\"M6 15h2.5\"/></symbol>\n<symbol id=\"i-kandura\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 3h6l4.5 3-1.5 4-1.5-.6.5 11.1h-10l.5-11.1L6 10 4.5 6z\"/><path d=\"M10.5 3c.3 1.2 2.7 1.2 3 0\"/><path d=\"M12 4.4v6\"/><path d=\"M12 10.4c-.6.4-.6 1.2 0 1.6\"/></symbol>\n<symbol id=\"i-abaya\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9.5 3h5l2 2.5 4 7.5-2.5 1.2-1.5-3 1.5 9.8h-12L7.5 11.2 6 14.2 3.5 13l4-7.5z\"/><path d=\"M12 5v15\"/><path d=\"M10 3.2c.6 1.2 3.4 1.2 4 0\"/></symbol>\n<symbol id=\"i-dress\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 3v3.5L7.5 10 4.5 20.5h15L16.5 10 15 6.5V3\"/><path d=\"M9 6.5c1.5 1 4.5 1 6 0\"/><path d=\"M7.5 10h9\"/></symbol>\n<symbol id=\"i-duvet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7.5c3-1.5 6 1.5 9 0s6-1.5 9 0v10c-3-1.5-6 1.5-9 0s-6 1.5-9 0z\"/><path d=\"M7.5 7.8v9.6M12 7.5v10M16.5 7.2v9.6\" stroke-dasharray=\"1.5 1.8\"/></symbol>\n<symbol id=\"i-curtain\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 3.5h19\"/><path d=\"M4 3.5c0 6 1 11 4.5 17H4zM20 3.5c0 6-1 11-4.5 17H20z\"/><path d=\"M6 3.5c.4 5 1.4 10 3 13M18 3.5c-.4 5-1.4 10-3 13\"/></symbol>\n<symbol id=\"i-bag\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 8.5h14l-1.2 12H6.2z\"/><path d=\"M8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5\"/><path d=\"M9 13.5c1 .8 2 .8 3 0s2-.8 3 0\"/></symbol>\n<symbol id=\"i-iron\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 17.5h17.5c0-4.5-2.5-8-7-8H9\"/><path d=\"M6.5 13.5c1-2.5 2.5-4 5.5-4\"/><path d=\"M9 9.5V6.5h8\"/><path d=\"M6 20h.01M10 20h.01M14 20h.01\"/></symbol>\n<symbol id=\"i-basket\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 9.5h17l-1.8 10.5H5.3z\"/><path d=\"M7 9.5 10 4M17 9.5 14 4\"/><path d=\"M8 13v3.5M12 13v3.5M16 13v3.5\"/></symbol>\n<symbol id=\"i-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></symbol>\n<symbol id=\"i-sparkle\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z\"/><path d=\"M19 16c.2 1.4.8 2 2.2 2.2-1.4.2-2 .8-2.2 2.2-.2-1.4-.8-2-2.2-2.2 1.4-.2 2-.8 2.2-2.2z\"/></symbol>\n<symbol id=\"i-arrow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h16M14 6l6 6-6 6\"/></symbol>\n<symbol id=\"i-clock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></symbol>\n<symbol id=\"i-pin\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/></symbol>\n<symbol id=\"i-tag\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z\"/><circle cx=\"8\" cy=\"8\" r=\"1.4\"/></symbol>\n<symbol id=\"i-star\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z\"/></symbol>\n<symbol id=\"i-scheduled\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"2\"/><path d=\"M3.5 9.5h17M8 3v4M16 3v4\"/><path d=\"m9 14.5 2 2 4-4\"/></symbol>\n<symbol id=\"i-picked_up\" viewBox=\"0 0 24 24\"><use href=\"#i-van\"/></symbol>\n<symbol id=\"i-cleaning\" viewBox=\"0 0 24 24\"><use href=\"#i-washer\"/></symbol>\n<symbol id=\"i-ready\" viewBox=\"0 0 24 24\"><use href=\"#i-fold\"/></symbol>\n<symbol id=\"i-out_for_delivery\" viewBox=\"0 0 24 24\"><use href=\"#i-van\"/></symbol>\n<symbol id=\"i-delivered\" viewBox=\"0 0 24 24\"><use href=\"#i-home\"/></symbol>\n</defs></svg>",
+    "not_found": "{{template \"top\" .}}<section class=\"wrap narrow center page-pad\"><p class=\"script\">{{.t.oops}}</p><h1 class=\"h1\">{{.t.not_found_title}}</h1><p>{{.t.not_found_text}}</p><a class=\"btn\" href=\"/{{.qs}}\">{{.t.back_home}}</a></section>{{template \"bottom\" .}}",
+    "order": "{{template \"top\" .}}\n<section class=\"wrap page-pad order-view\">\n{{if .placed}}<div class=\"placed\" role=\"status\"><span class=\"burst\" aria-hidden=\"true\"><svg><use href=\"#i-check\"/></svg></span><p class=\"script\">{{.t.thank_you}}</p><p>{{if eq .o.status \"pending\"}}{{.t.placed_pending}}{{else}}{{.t.placed_text}}{{end}}</p></div>{{end}}\n<header class=\"pg-head\"><p class=\"kicker\">{{.t.bag_tag}} <b class=\"code\">{{.o.code}}</b></p><h1 class=\"h1\">{{.title}}</h1><p class=\"o-status st-{{.o.status}}\" id=\"status\">{{.o.statusText}}</p></header>\n{{if .o.tracking}}<ol class=\"track\" id=\"track\" data-step=\"{{.o.step}}\" style=\"--step:{{.o.step}}\">{{range .o.steps}}<li class=\"{{if .done}}done{{end}}{{if .now}} now{{end}}\"><span class=\"t-ic\"><svg aria-hidden=\"true\"><use href=\"#i-{{.icon}}\"/></svg></span><span class=\"t-l\">{{.label}}</span></li>{{end}}<span class=\"t-bar\" aria-hidden=\"true\"><i></i></span></ol>{{end}}\n<div class=\"ov-grid\">\n<div class=\"card\">\n<dl class=\"kv\"><div><dt>{{.t.pickup}}</dt><dd>{{.o.pickup}}</dd></div><div><dt>{{.t.back_on}}</dt><dd>{{.o.delivery}}{{if .o.express}} · <em class=\"pop\">{{.t.express}}</em>{{end}}</dd></div><div><dt>{{.t.address}}</dt><dd>{{.o.address}}</dd></div>{{with .o.notes}}<div><dt>{{$.t.notes}}</dt><dd>{{.}}</dd></div>{{end}}</dl>\n{{if .o.canPay}}<form method=\"post\" action=\"/orders/{{.o.id}}/pay{{.qs}}\"><button class=\"btn\">{{.t.pay_now}}</button></form>{{end}}\n{{if .o.canCancel}}<form method=\"post\" action=\"/orders/{{.o.id}}/cancel{{.qs}}\" class=\"cancel-f\"><button class=\"linkbtn\">{{.t.cancel_pickup}}</button></form>{{end}}\n</div>\n<div class=\"card\">\n<ul class=\"rlines\">{{range .o.lines}}<li><span>{{.qty}} × {{.name}}</span><span>{{.line}}</span></li>{{end}}</ul>\n<dl class=\"sum\"><div><dt>{{.t.subtotal}}</dt><dd>{{.o.subtotal}}</dd></div>{{with .o.expressFee}}<div><dt>{{$.t.express}}</dt><dd>{{.}}</dd></div>{{end}}<div><dt>{{.t.pickup_delivery}}</dt><dd>{{.o.fee}}</dd></div><div class=\"tot\"><dt>{{.t.total}}</dt><dd>{{.o.total}}</dd></div></dl>\n<p class=\"muted small\">{{.o.payText}} · {{.t.vat_incl}}</p>\n{{if and (ne .o.status \"pending\") (ne .o.status \"expired\")}}<a class=\"linkbtn\" href=\"/orders/{{.o.id}}/receipt{{.qs}}\">{{.t.receipt}}</a>{{end}}\n</div>\n</div>\n<p><a class=\"back\" href=\"/orders{{.qs}}\">← {{.t.my_orders}}</a></p>\n</section>\n{{if .token}}<script>(function(){var es=new EventSource('/_rx/live/order-{{.o.id}}?token={{.token}}');es.onmessage=function(){location.reload()};})();</script>{{end}}\n{{template \"bottom\" .}}",
+    "order_page": "{{template \"top\" .}}\n<section class=\"wrap page-pad order-pg\">\n<header class=\"pg-head\"><p class=\"script\">{{.t.order_script}}</p><h1 class=\"h1\">{{.t.your_basket}}</h1></header>\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n<div class=\"empty-basket\" id=\"empty\" hidden><svg aria-hidden=\"true\"><use href=\"#i-basket\"/></svg><p>{{.t.basket_empty}}</p><a class=\"btn\" href=\"/{{.qs}}#prices\">{{.t.see_prices}}</a></div>\n<form class=\"order-grid\" id=\"orderform\" method=\"post\" action=\"/order\" hidden>\n<input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\"><input type=\"hidden\" name=\"basket\" id=\"basket-in\">\n<div class=\"o-main\">\n<fieldset class=\"card\"><legend><span class=\"n\">1</span>{{.t.step_items}}</legend><ul class=\"lines\" id=\"lines\"></ul><a class=\"add-more\" href=\"/{{.qs}}#prices\">+ {{.t.add_more}}</a></fieldset>\n<fieldset class=\"card\"><legend><span class=\"n\">2</span>{{.t.step_pickup}}</legend>\n<label class=\"fld\"><span>{{.t.area}}</span><select name=\"zone\" id=\"zone\" required><option value=\"\">{{.t.choose_area}}</option>{{range .zones}}<option value=\"{{.id}}\" data-fee=\"{{.fee}}\"{{if eq .id $.prev.zone}} selected{{end}}>{{.name}} · {{.feeText}}</option>{{end}}</select></label>\n<p class=\"lbl\">{{.t.pickup_day}}</p>\n<div class=\"days\" role=\"radiogroup\" aria-label=\"{{.t.pickup_day}}\">{{range $i, $d := .days}}<label class=\"day\"><input type=\"radio\" name=\"date\" value=\"{{$d.date}}\"{{if not $d.open}} disabled{{end}}><span class=\"d-wd\">{{$d.wd}}</span><span class=\"d-n\">{{$d.n}}</span><span class=\"d-m\">{{$d.mon}}</span></label>{{end}}</div>\n<p class=\"lbl\">{{.t.pickup_window}}</p>\n<div class=\"wins\" id=\"wins\" role=\"radiogroup\" aria-label=\"{{.t.pickup_window}}\"><p class=\"muted\">{{.t.choose_day_first}}</p></div>\n<input type=\"hidden\" name=\"slot\" id=\"slot\">\n{{with .expressText}}<label class=\"toggle\"><input type=\"checkbox\" name=\"express\" value=\"1\" id=\"express\"><span class=\"tg\"></span><span><b>{{$.t.express}}</b><small>{{.}}</small></span></label>{{end}}\n{{with .plan}}<label class=\"toggle\"><input type=\"checkbox\" name=\"plan\" value=\"1\" id=\"useplan\" checked><span class=\"tg\"></span><span><b>{{$.t.use_plan}}</b><small>{{.text}}</small></span></label>{{end}}\n</fieldset>\n<fieldset class=\"card\"><legend><span class=\"n\">3</span>{{.t.step_details}}</legend>\n<div class=\"two\"><label class=\"fld\"><span>{{.t.name}}</span><input name=\"name\" required autocomplete=\"name\" value=\"{{.prev.name}}\"></label>\n<label class=\"fld\"><span>{{.t.phone}}</span><input name=\"phone\" type=\"tel\" required autocomplete=\"tel\" value=\"{{.prev.phone}}\" placeholder=\"+971\"></label></div>\n<label class=\"fld\"><span>{{.t.address}}</span><input name=\"address\" required autocomplete=\"street-address\" value=\"{{.prev.address}}\" placeholder=\"{{.t.address_ph}}\"></label>\n<div class=\"two\"><label class=\"fld\"><span>{{.t.flat}}</span><input name=\"flat\" value=\"{{.prev.flat}}\"></label>\n<label class=\"fld\"><span>{{.t.notes}}</span><input name=\"notes\" placeholder=\"{{.t.notes_ph}}\"></label></div>\n<p class=\"lbl\">{{.t.payment}}</p>\n<div class=\"pays\">{{if .card}}<label class=\"pay\"><input type=\"radio\" name=\"payment\" value=\"card\" checked><span>{{.t.pay_card}}</span></label>{{end}}{{if .cash}}<label class=\"pay\"><input type=\"radio\" name=\"payment\" value=\"cash\"{{if not .card}} checked{{end}}><span>{{.t.pay_cash}}</span></label>{{end}}</div>\n</fieldset>\n</div>\n<aside class=\"o-sum\"><div class=\"sum-card\">\n<p class=\"sum-h\">{{.t.summary}}</p>\n<dl class=\"sum\"><div><dt>{{.t.subtotal}}</dt><dd id=\"s-sub\">–</dd></div><div id=\"r-plan\" hidden><dt>{{.t.from_plan}}</dt><dd id=\"s-plan\"></dd></div><div id=\"r-exp\" hidden><dt>{{.t.express}}</dt><dd id=\"s-exp\"></dd></div><div><dt>{{.t.pickup_delivery}}</dt><dd id=\"s-fee\">–</dd></div><div class=\"tot\"><dt>{{.t.total}}</dt><dd id=\"s-tot\">–</dd></div></dl>\n<p class=\"muted small\">{{.t.vat_incl}}</p>\n<p class=\"warn\" id=\"minwarn\" hidden>{{.t.error_minimum}}</p>\n{{if .user}}<button class=\"btn wide\" id=\"go\">{{.t.book_pickup}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></button>{{else}}<a class=\"btn wide\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in_to_order}}</a><p class=\"muted small\">{{.t.basket_kept}}</p>{{end}}\n</div></aside>\n</form>\n</section>\n<script type=\"application/json\" id=\"order-data\">{\"items\":{{.items}},\"cfg\":{{.cfg}},\"less\":{{.t.less}},\"more\":{{.t.more}},\"remove\":{{.t.remove}},\"full\":{{.t.window_full}},\"left\":{{.t.places_left}},\"none\":{{.t.no_windows}}}</script>\n{{template \"bottom\" .}}",
+    "orders": "{{template \"top\" .}}\n<section class=\"wrap narrow page-pad\">\n<header class=\"pg-head\"><p class=\"script\">{{.t.orders_script}}</p><h1 class=\"h1\">{{.t.my_orders}}</h1></header>\n{{with .plan}}<a class=\"plan-strip\" href=\"/plans/mine{{$.qs}}\"><svg aria-hidden=\"true\"><use href=\"#i-tag\"/></svg><span><b>{{.name}}</b> · {{.text}}</span></a>{{end}}\n{{if .orders}}<ul class=\"olist\">{{range .orders}}<li><a href=\"/orders/{{.id}}{{$.qs}}\" class=\"orow\"><span class=\"o-code\">{{.code}}</span><span class=\"o-when\"><b>{{.pickup}}</b><small>{{$.t.back_on}} {{.delivery}}</small></span><span class=\"o-st st-{{.status}}\">{{.statusText}}</span><span class=\"o-tot\">{{.total}}</span></a></li>{{end}}</ul>\n{{else}}<div class=\"empty-basket\"><svg aria-hidden=\"true\"><use href=\"#i-basket\"/></svg><p>{{.t.no_orders}}</p><a class=\"btn\" href=\"/{{.qs}}#prices\">{{.t.start_order}}</a></div>{{end}}\n</section>\n{{template \"bottom\" .}}",
+    "page_js": "<script>\n(function(){\nvar d=document,w=window,KEY='rx-basket';\nvar reduce=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches;\n/* Header turns solid once the page scrolls. */\nvar hd=d.getElementById('hd');\nfunction onScroll(){if(hd)hd.classList.toggle('scrolled',w.scrollY>140)}\nw.addEventListener('scroll',onScroll,{passive:true});onScroll();\n/* Headline rises word by word. */\nvar m=d.querySelector('[data-split]');\nif(m&&!reduce){var words=m.textContent.trim().split(/\\s+/);m.setAttribute('aria-label',m.textContent.trim());m.innerHTML='';words.forEach(function(x,i){var o=d.createElement('span');o.className='w';o.setAttribute('aria-hidden','true');var n=d.createElement('span');n.textContent=x;n.style.setProperty('--i',i);o.appendChild(n);m.appendChild(o);m.appendChild(d.createTextNode(' '))})}\n/* Sections slide in as they come into view. */\nvar rv=[].slice.call(d.querySelectorAll('[data-reveal]'));\nif('IntersectionObserver' in w&&!reduce){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});rv.forEach(function(el){io.observe(el)})}else rv.forEach(function(el){el.classList.add('in')});\n/* Photos drift at their own depth; the how-it-works line draws itself with the scroll. */\nvar deep=[].slice.call(d.querySelectorAll('[data-depth]')),steps=d.querySelector('.steps'),tick=false;\nfunction frame(){tick=false;var vh=w.innerHeight;deep.forEach(function(el){var r=el.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;el.style.transform='translate3d(0,'+((r.top+r.height/2-vh/2)*-parseFloat(el.dataset.depth)).toFixed(1)+'px,0)'});\nif(steps){var r=steps.getBoundingClientRect(),p=Math.min(1,Math.max(0,(vh-r.top)/(vh*0.5+r.height*0.6)));steps.style.setProperty('--draw',p.toFixed(3))}}\nif(!reduce){w.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});frame()}else if(steps)steps.style.setProperty('--draw',1);\n/* Price list tabs. */\nvar tabs=[].slice.call(d.querySelectorAll('.tab'));\nfunction mark(id){tabs.forEach(function(x){x.setAttribute('aria-current',x.getAttribute('href')==='#'+id?'true':'false')})}\ntabs.forEach(function(tb){tb.addEventListener('click',function(){mark(tb.getAttribute('href').slice(1))})});\nif(tabs.length&&'IntersectionObserver' in w){var go2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)mark(e.target.id)})},{rootMargin:'-30% 0px -60% 0px'});d.querySelectorAll('.group').forEach(function(g){go2.observe(g)})}\nd.querySelectorAll('[data-print]').forEach(function(b){b.addEventListener('click',function(){w.print()})});\n/* The basket lives in this browser until the order is placed: {item id: quantity}. */\nfunction load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}}\nfunction save(b){try{localStorage.setItem(KEY,JSON.stringify(b))}catch(e){}}\nvar basket=load();\nvar cfgEl=d.getElementById('cfg'),money='AED {n}';try{if(cfgEl)money=JSON.parse(cfgEl.textContent).money||money}catch(e){}\nfunction fmt(n){return money.replace('{n}',(Math.round(n*100)/100).toFixed(2))}\nvar rows=[].slice.call(d.querySelectorAll('.row[data-item]')),bar=d.getElementById('basketbar');\nfunction count(){var n=0;for(var k in basket)n+=basket[k];return n}\nfunction paint(bump){var n=count(),sum=0;\nrows.forEach(function(r){var q=basket[r.dataset.item]||0;var o=r.querySelector('.st-n');if(o.textContent!=String(q)){o.textContent=q;o.classList.remove('pop-n');void o.offsetWidth;o.classList.add('pop-n')}r.querySelector('.stepper').classList.toggle('on',q>0);sum+=q*parseFloat(r.dataset.price)});\nd.querySelectorAll('[data-count]').forEach(function(b){b.textContent=n;if(b.closest('.basket-link'))b.hidden=!n});\nd.querySelectorAll('[data-sum]').forEach(function(b){b.textContent=fmt(sum)});\nif(bar)bar.hidden=!n;\nif(bump){var bl=d.querySelector('.basket-link');if(bl){bl.classList.remove('bump');void bl.offsetWidth;bl.classList.add('bump')}}}\nrows.forEach(function(r){r.querySelectorAll('.st-btn').forEach(function(btn){btn.addEventListener('click',function(){var id=r.dataset.item,q=Math.max(0,Math.min(50,(basket[id]||0)+Number(btn.dataset.step)));if(q)basket[id]=q;else delete basket[id];save(basket);paint(Number(btn.dataset.step)>0)})})});\npaint(false);\n/* The order page: lines from the basket, pickup windows of the chosen day, and a running total (the server prices it again). */\nvar od=d.getElementById('order-data');\nif(od){var D=JSON.parse(od.textContent),items={},C=D.cfg;money=C.money||money;D.items.forEach(function(it){items[it.id]=it});\nfor(var k in basket)if(!items[k])delete basket[k];save(basket);\nvar form=d.getElementById('orderform'),empty=d.getElementById('empty'),lines=d.getElementById('lines'),bin=d.getElementById('basket-in');\nvar zone=d.getElementById('zone'),exp=d.getElementById('express'),usep=d.getElementById('useplan'),go=d.getElementById('go'),slot=d.getElementById('slot'),wins=d.getElementById('wins');\nfunction esc(s){var x=d.createElement('span');x.textContent=s;return x.innerHTML}\nfunction draw(){var keys=Object.keys(basket);form.hidden=!keys.length;empty.hidden=!!keys.length;\nlines.innerHTML=keys.map(function(k){var it=items[k],q=basket[k];return '<li class=\"oline\"><span class=\"row-ic\"><svg aria-hidden=\"true\"><use href=\"#i-'+esc(it.icon)+'\"/></svg></span><span><b>'+esc(it.name)+'</b><small>'+esc(fmt(it.price))+' '+esc(it.unit)+'</small></span><span class=\"stepper on\"><button type=\"button\" class=\"st-btn\" data-id=\"'+k+'\" data-step=\"-1\" aria-label=\"'+esc(D.less+' '+it.name)+'\">−</button><output class=\"st-n\">'+q+'</output><button type=\"button\" class=\"st-btn\" data-id=\"'+k+'\" data-step=\"1\" aria-label=\"'+esc(D.more+' '+it.name)+'\">+</button></span><span class=\"l-sum\">'+esc(fmt(q*it.price))+'</span></li>'}).join('');\nbin.value=JSON.stringify(keys.map(function(k){return {id:Number(k),qty:basket[k]}}));total();paint(false)}\nlines.addEventListener('click',function(e){var b=e.target.closest('.st-btn');if(!b)return;var id=b.dataset.id,q=Math.max(0,Math.min(50,(basket[id]||0)+Number(b.dataset.step)));if(q)basket[id]=q;else delete basket[id];save(basket);draw()});\nfunction total(){var sub=0,bags=0,left=usep&&usep.checked?C.planLeft:0;\nObject.keys(basket).forEach(function(k){var it=items[k],q=basket[k],free=0;if(it.bag&&left>0){free=Math.min(q,left);left-=free;bags+=free}sub+=it.price*(q-free)});\nvar ex=exp&&exp.checked?Math.round(sub*C.express)/100:0,opt=zone.options[zone.selectedIndex],fee=opt&&opt.value?parseFloat(opt.dataset.fee||0):0;\nif((C.freeOver&&sub>=C.freeOver)||(bags&&!sub))fee=0;\nd.getElementById('s-sub').textContent=fmt(sub);d.getElementById('r-plan').hidden=!bags;d.getElementById('s-plan').textContent=bags+' ×';\nd.getElementById('r-exp').hidden=!ex;d.getElementById('s-exp').textContent=fmt(ex);d.getElementById('s-fee').textContent=opt&&opt.value?fmt(fee):'–';d.getElementById('s-tot').textContent=fmt(sub+ex+fee);\nvar low=!bags&&sub<C.min;d.getElementById('minwarn').hidden=!low;if(go)go.disabled=low||!slot.value}\n[zone,exp,usep].forEach(function(x){if(x)x.addEventListener('change',total)});\nd.querySelectorAll('.day input').forEach(function(r){r.addEventListener('change',function(){slot.value='';total();wins.innerHTML='<p class=\"muted\">…</p>';\nfetch('/api/slots?date='+r.value).then(function(x){return x.json()}).then(function(j){if(!j.windows.length){wins.innerHTML='<p class=\"muted\">'+esc(D.none)+'</p>';return}\nwins.innerHTML=j.windows.map(function(s,i){return '<label class=\"win\" style=\"--i:'+i+'\"><input type=\"radio\" name=\"win\" value=\"'+s.start+'\"'+(s.left<1?' disabled':'')+'><span>'+s.start+'–'+s.end+'</span><small>'+esc(s.left<1?D.full:D.left.replace('{n}',s.left))+'</small></label>'}).join('');\nwins.querySelectorAll('input').forEach(function(x){x.addEventListener('change',function(){slot.value=x.value;total()})})})})});\nvar first=d.querySelector('.day input:not(:disabled)');if(first){first.checked=true;first.dispatchEvent(new Event('change'))}\nform.addEventListener('submit',function(){bin.value=JSON.stringify(Object.keys(basket).map(function(k){return {id:Number(k),qty:basket[k]}}))});\ndraw()}\n/* After an order is placed the basket starts empty again. */\nif(/^\\/orders\\/\\d+$/.test(location.pathname)&&/placed=1/.test(location.search)){save({});basket={};paint(false)}\n})();\n</script>",
+    "plans": "{{template \"top\" .}}\n<section class=\"wrap page-pad plans-pg\">\n<header class=\"sec-head\"><p class=\"kicker\">{{.t.plans_kicker}}</p><h1 class=\"h1\">{{.t.plans_title}}</h1><p>{{.t.plans_intro}}</p></header>\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n{{if .plans}}<div class=\"tags\">{{range $i, $p := .plans}}<article class=\"tag\" style=\"--i:{{$i}}\"><span class=\"tag-hole\" aria-hidden=\"true\"></span><p class=\"tag-k\">{{$p.bagsText}}</p><h2 class=\"tag-h\">{{$p.name}}</h2><p class=\"tag-price\">{{$p.price}}<small>{{$.t.per_month}}</small></p><p class=\"tag-each\">{{$p.each}}</p>{{with $p.note}}<p class=\"tag-note\">{{.}}</p>{{end}}\n{{if $.has}}<a class=\"btn line\" href=\"/plans/mine{{$.qs}}\">{{$.t.my_plan}}</a>{{else if not $.card}}<p class=\"muted small\">{{$.t.plans_off}}</p>{{else if $.user}}<form method=\"post\" action=\"/plans/{{$p.id}}/subscribe{{$.qs}}\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><button class=\"btn\">{{$.t.subscribe}}</button></form>{{else}}<a class=\"btn\" href=\"/_rx/auth/login?next={{$.here}}\">{{$.t.sign_in_to_subscribe}}</a>{{end}}\n</article>{{end}}</div>\n<p class=\"center muted small\">{{.t.plans_note}}</p>{{else}}<p class=\"center\">{{.t.no_plans}}</p>{{end}}\n</section>\n{{template \"bottom\" .}}",
+    "plans_mine": "{{template \"top\" .}}\n<section class=\"wrap narrow page-pad\">\n<header class=\"pg-head\"><p class=\"script\">{{.t.plan_script}}</p><h1 class=\"h1\">{{.t.my_plan}}</h1></header>\n{{if .started}}<p class=\"ok\" role=\"status\">{{.t.plan_started}}</p>{{end}}\n{{with .s}}<div class=\"card plan-card\"><p class=\"kicker\">{{.statusText}}</p><h2 class=\"h2\">{{.name}}</h2><p>{{.price}} {{$.t.per_month}}</p>\n<div class=\"bagdots\" aria-label=\"{{.text}}\">{{range .dots}}<span class=\"{{if .}}full{{end}}\"><svg aria-hidden=\"true\"><use href=\"#i-bag\"/></svg></span>{{end}}</div>\n<p><b>{{.text}}</b></p>{{with .renews}}<p class=\"muted\">{{.}}</p>{{end}}\n{{if .running}}<a class=\"btn\" href=\"/order{{$.qs}}\">{{$.t.schedule_pickup}}</a>{{if not .ending}}<form method=\"post\" action=\"/plans/mine/cancel{{$.qs}}\" class=\"cancel-f\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><button class=\"linkbtn\">{{$.t.stop_plan}}</button></form>{{end}}{{end}}\n</div>{{else}}<div class=\"empty-basket\"><svg aria-hidden=\"true\"><use href=\"#i-tag\"/></svg><p>{{.t.no_plan}}</p><a class=\"btn\" href=\"/plans{{.qs}}\">{{.t.see_plans}}</a></div>{{end}}\n</section>\n{{template \"bottom\" .}}",
+    "receipt": "{{template \"top\" .}}\n<section class=\"wrap narrow page-pad\"><div class=\"card receipt\">\n<header class=\"rc-head\"><p class=\"kicker\">{{if .invoice}}{{.t.tax_invoice}}{{else}}{{.t.receipt}}{{end}}</p><h1 class=\"h2\">{{.legal}}</h1>{{if .invoice}}<p class=\"muted\">TRN {{.trn}}</p>{{end}}<p class=\"muted\">{{.address}}</p></header>\n<dl class=\"kv\"><div><dt>{{.t.receipt_number}}</dt><dd>{{.o.id}} · {{.o.code}}</dd></div><div><dt>{{.t.date}}</dt><dd>{{.issued}}</dd></div><div><dt>{{.t.customer}}</dt><dd>{{.customer}}</dd></div></dl>\n<ul class=\"rlines\">{{range .o.lines}}<li><span>{{.qty}} × {{.name}}</span><span>{{.line}}</span></li>{{end}}</ul>\n<dl class=\"sum\"><div><dt>{{.t.subtotal}}</dt><dd>{{.o.subtotal}}</dd></div>{{with .o.expressFee}}<div><dt>{{$.t.express}}</dt><dd>{{.}}</dd></div>{{end}}<div><dt>{{.t.pickup_delivery}}</dt><dd>{{.o.fee}}</dd></div><div><dt>{{.t.vat_5}}</dt><dd>{{.o.vat}}</dd></div><div class=\"tot\"><dt>{{.t.total}}</dt><dd>{{.o.total}}</dd></div></dl>\n<p class=\"muted small\">{{.o.payText}}</p><button class=\"btn line noprint\" type=\"button\" data-print>{{.t.print}}</button>\n</div></section>\n{{template \"bottom\" .}}",
+    "staff_denied": "{{template \"top\" .}}<section class=\"wrap narrow center page-pad\"><h1 class=\"h1\">{{.t.board_title}}</h1><p>{{if .user}}{{.t.staff_only}}{{else}}{{.t.staff_sign_in}}{{end}}</p>{{if not .user}}<a class=\"btn\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}</section>{{template \"bottom\" .}}",
+    "top": "<!doctype html><html lang=\"{{.lang}}\" dir=\"{{.dir}}\" style=\"--bg:{{.look.bg}};--accent:{{.look.accent}}\"><head>\n<title>{{if .title}}{{.title}}{{if ne .title .bizName}} · {{.bizName}}{{end}}{{else}}{{.bizName}}{{end}}</title>{{template \"head\" .}}</head>\n<body>{{template \"icons\" .}}\n<a class=\"skip\" href=\"#main\">{{.t.skip}}</a>\n<div class=\"bubbles\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>\n<header class=\"hd\" id=\"hd\"><div class=\"wrap hd-in\">\n<a class=\"brand\" href=\"/{{.qs}}\">{{if .look.logo}}<img src=\"{{.look.logo}}?w=320\" alt=\"{{.bizName}}\" width=\"54\" height=\"54\">{{else}}<span class=\"stamp\" aria-hidden=\"true\"><svg viewBox=\"0 0 100 100\"><defs><path id=\"stamp-ring\" d=\"M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0\"/></defs><circle cx=\"50\" cy=\"50\" r=\"48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/><text><textPath href=\"#stamp-ring\">{{.bizName}} · {{.t.stamp_ring}} ·</textPath></text><use href=\"#i-washer\" x=\"34\" y=\"34\" width=\"32\" height=\"32\"/></svg></span><span class=\"brand-name\">{{.bizName}}</span>{{end}}</a>\n<nav class=\"nav\" aria-label=\"{{.t.menu}}\"><a href=\"/{{.qs}}#prices\">{{.t.prices}}</a><a href=\"/plans{{.qs}}\">{{.t.plans}}</a>{{if .user}}<a href=\"/orders{{.qs}}\">{{.t.my_orders}}</a>{{end}}{{if .staff}}<a href=\"/board{{.qs}}\">{{.t.board_title}}</a>{{end}}</nav>\n<div class=\"hd-end\">{{if not .user}}<a class=\"hd-link\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}\n<a class=\"lang\" href=\"{{if eq .lang \"ar\"}}{{.langEn}}{{else}}{{.langAr}}{{end}}\" lang=\"{{if eq .lang \"ar\"}}en{{else}}ar{{end}}\">{{if eq .lang \"ar\"}}EN{{else}}ع{{end}}</a>\n<a class=\"basket-link\" href=\"/order{{.qs}}\" aria-label=\"{{.t.your_basket}}\"><svg aria-hidden=\"true\"><use href=\"#i-basket\"/></svg><b data-count hidden>0</b></a></div>\n</div></header>\n<main id=\"main\">"
+  },
+  "scripts": {
+    "admin_change": "// After the owner edits an order in the admin panel: the customer and the board see the new step at once; a cancelled\n// order gets its card payment refunded and its plan bags back.\nfunction handle(req) {\n  if (req.body.table !== 'orders' || !req.body.row) return {text: 'ignored'};\n  const o = byId(req.body.row.id);\n  if (!o) return {text: 'gone'};\n  if (o.status === 'cancelled') { returnBags(o); refundOrder(o); }\n  publishOrder(o);\n  return {text: 'ok'};\n}",
+    "api_slots": "// GET /api/slots?date=YYYY-MM-DD: the pickup windows of that day with the places left.\nfunction handle(req) {\n  return {json: {date: req.query.date || '', windows: windowsOf(req.query.date, biz())}};\n}",
+    "board": "// GET /board (staff): today's and upcoming orders by step, updated live, with a button for each one's next step.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang);\n  if (!isStaff(req.user)) return {template: 'staff_denied', data: page(req, {title: t.board_title, seo: {noindex: true}}), status: req.user ? 403 : 200};\n  const cols = STEPS.slice(0, 5).map(s => ({key: s, label: statusText(s, t), next: STEPS[STEPS.indexOf(s) + 1], nextText: t['next_' + s] || '', orders: []}));\n  const by = {};\n  for (const c of cols) by[c.key] = c;\n  const rows = db.query(\"SELECT * FROM orders WHERE status IN ('scheduled', 'picked_up', 'cleaning', 'ready', 'out_for_delivery') ORDER BY pickup_date, pickup_slot, id LIMIT 200\");\n  for (const o of rows) {\n    by[o.status].orders.push({id: o.id, code: o.bag_code, name: o.customer_name, phone: o.phone, zone: o.zone, address: [o.address, o.flat].filter(x => x).join(', '),\n      when: o.status === 'scheduled' ? dateText(o.pickup_date, t) + ' ' + o.pickup_slot : dateText(o.delivery_date, t), express: !!o.express,\n      count: fill(t.n_pieces, {n: o.items_count || 0}), cash: o.payment_method === 'cash' && !o.paid ? price(o.total, t) : ''});\n  }\n  return {template: 'board', data: page(req, {title: t.board_title, seo: {noindex: true}, cols: cols, token: realtime.token('board')})};\n}",
+    "board_next": "// POST /board/:id/next (staff)  form: from (the step the screen showed). Moves an order one step on and tells the customer.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '?lang=ar' : '';\n  if (!isStaff(req.user)) return {status: 403, text: 'not on the staff list'};\n  const o = byId(req.params.id), from = String(req.form.from || '');\n  const i = STEPS.indexOf(from);\n  if (!o || i < 0 || i >= STEPS.length - 1 || o.status !== from) return {redirect: '/board' + qa};\n  const to = STEPS[i + 1];\n  db.exec('UPDATE orders SET status = ?, paid = CASE WHEN ? = \\'delivered\\' THEN 1 ELSE paid END WHERE id = ? AND status = ?', to, to, o.id, from);\n  o.status = to;\n  publishOrder(o);\n  if (to === 'ready' || to === 'out_for_delivery') mailCustomer(o, to, req.origin + '/orders/' + o.id);\n  return {redirect: '/board' + qa};\n}",
+    "cancel": "// POST /orders/:id/cancel (signed in): cancels a pickup up to an hour before its window. Card payments are refunded, plan bags given back.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '?lang=ar' : '';\n  const o = db.query('SELECT * FROM orders WHERE id = ? AND user_id = ?', Number(req.params.id), req.user.id)[0];\n  if (!o) return notFound(req);\n  if (!orderView(o, lang, texts(lang)).canCancel) return {redirect: '/orders/' + o.id + qa};\n  const r = db.exec(\"UPDATE orders SET status = 'cancelled' WHERE id = ? AND status IN ('pending', 'scheduled')\", o.id);\n  if (!r.rowsAffected) return {redirect: '/orders/' + o.id + qa};\n  returnBags(o);\n  const refunded = refundOrder(o);\n  o.status = 'cancelled';\n  publishOrder(o);\n  if (o.paid || o.payment_method !== 'card') tellOwner('Pickup #' + o.id + ' (' + o.bag_code + ') cancelled by the customer', o.customer_name + ', ' + o.phone + '\\n' + o.pickup_date + ' ' + o.pickup_slot + (refunded ? '\\nThe card payment was refunded.' : ''));\n  return {redirect: '/orders/' + o.id + qa};\n}",
+    "daily": "// Job every evening: tomorrow's pickups and deliveries for the owner, so drivers can plan the route.\nfunction handle(req) {\n  const day = addDays(dubaiNow().date, 1);\n  const ups = db.query(\"SELECT * FROM orders WHERE pickup_date = ? AND status = 'scheduled' ORDER BY pickup_slot, zone\", day);\n  const downs = db.query(\"SELECT * FROM orders WHERE delivery_date = ? AND status IN ('picked_up', 'cleaning', 'ready') ORDER BY zone\", day);\n  if (!ups.length && !downs.length) return {text: 'nothing tomorrow'};\n  const line = o => o.pickup_slot + '  ' + o.bag_code + '  ' + o.customer_name + ', ' + o.phone + ', ' + [o.address, o.flat, o.zone].filter(x => x).join(', ') + (o.express ? '  EXPRESS' : '');\n  tellOwner('Tomorrow: ' + ups.length + ' pickups, ' + downs.length + ' deliveries',\n    'PICKUPS\\n' + (ups.map(line).join('\\n') || '-') + '\\n\\nDELIVERIES\\n' + (downs.map(o => o.bag_code + '  ' + o.customer_name + ', ' + o.phone + ', ' + [o.address, o.flat, o.zone].filter(x => x).join(', ') + (o.payment_method === 'cash' && !o.paid ? '  collect AED ' + money(o.total) : '')).join('\\n') || '-'));\n  return {text: 'sent'};\n}",
+    "expire_unpaid": "// Job every 15 minutes: card orders still unpaid after 30 minutes stop holding their pickup window.\nfunction handle(req) {\n  const rows = db.query(\"SELECT * FROM orders WHERE status = 'pending' AND created_at < datetime('now', '-30 minutes')\");\n  for (const o of rows) { db.exec(\"UPDATE orders SET status = 'expired' WHERE id = ? AND status = 'pending'\", o.id); returnBags(o); }\n  db.exec(\"UPDATE subscriptions SET status = 'failed' WHERE status = 'pending' AND created_at < datetime('now', '-1 day')\");\n  return {text: rows.length + ' expired'};\n}",
+    "home": "// GET /: the laundry's home page with the price list; items go into a basket kept in the browser until the order is placed.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const groups = priceList(lang, t);\n  const plans = db.query('SELECT * FROM plans WHERE active = 1 ORDER BY coalesce(position, 99), id LIMIT 3').map(p => planView(p, lang, t));\n  const reviews = db.query('SELECT * FROM testimonials WHERE active = 1 ORDER BY coalesce(position, 99), id LIMIT 3')\n    .map(r => ({quote: pick(r, 'quote', lang), name: r.name, area: pick(r, 'area', lang) || ''}));\n  const zones = db.query('SELECT * FROM zones WHERE active = 1 ORDER BY id').map(z => pick(z, 'name', lang));\n  const bag = db.query(\"SELECT * FROM items WHERE active = 1 AND unit = 'bag' ORDER BY coalesce(position, 99), id LIMIT 1\")[0];\n  return {template: 'home', data: page(req, {title: pick(b, 'name', lang), groups: groups, plans: plans, reviews: reviews, zones: zones,\n    headline: pick(b, 'headline', lang) || '', script: pick(b, 'script_line', lang) || '', intro: pick(b, 'intro', lang) || '',\n    story: pick(b, 'story', lang) || '', heroImage: b.hero_image || '', storyImage: b.story_image || '', hangingImage: b.hanging_image || '',\n    bag: bag ? {name: pick(bag, 'name', lang), price: amount(bag.price, t), note: pick(bag, 'description', lang) || ''} : null,\n    turnText: fill(t.turnaround, {n: b.turnaround_days || 2}), expressText: b.express_percent > 0 ? fill(t.express_line, {n: b.express_percent}) : '',\n    minText: b.min_order > 0 ? fill(t.min_line, {amount: amount(b.min_order, t)}) : '',\n    freeText: b.free_delivery_over > 0 ? fill(t.free_over, {amount: amount(b.free_delivery_over, t)}) : '',\n    rating: b.rating || 0, reviewCount: b.review_count || 0})};\n}\nfunction planView(p, lang, t) {\n  return {id: p.id, name: pick(p, 'name', lang), note: pick(p, 'description', lang) || '', bags: p.bags, price: amount(p.price, t),\n    each: fill(t.per_bag, {amount: amount(p.price / Math.max(1, p.bags), t)}), bagsText: fill(t.n_bags_month, {n: p.bags})};\n}",
+    "mcp_availability": "// Tool: free pickup windows for a date (or the next days with any).\nfunction handle(req) {\n  const b = biz(), out = [];\n  const dates = req.params.date ? [req.params.date] : Array.from({length: Math.min(7, (b.days_ahead || 7) + 1)}, (_, i) => addDays(dubaiNow().date, i));\n  for (const d of dates) out.push({date: d, windows: windowsOf(d, b).filter(w => w.left > 0).map(w => w.start + '-' + w.end)});\n  return {json: {days: out, book_at: req.origin + '/order'}};\n}",
+    "mcp_info": "// Tool: how the service works, areas and fees, turnaround, plans and contact.\nfunction handle(req) {\n  const lang = req.params.lang === 'ar' ? 'ar' : 'en', t = texts(lang), b = biz();\n  return {json: {name: pick(b, 'name', lang), about: pick(b, 'intro', lang), address: pick(b, 'address', lang), whatsapp: b.whatsapp,\n    pickup_hours: hhmm((b.first_slot || 8) * 60) + '-' + hhmm((b.last_slot || 20) * 60), turnaround_days: b.turnaround_days || 2,\n    express: b.express_percent > 0 ? 'Next-day return for +' + b.express_percent + '%' : 'not offered', minimum_order: 'AED ' + money(b.min_order),\n    free_delivery_over: b.free_delivery_over > 0 ? 'AED ' + money(b.free_delivery_over) : null,\n    areas: db.query('SELECT * FROM zones WHERE active = 1').map(z => ({area: pick(z, 'name', lang), fee: 'AED ' + money(z.fee)})),\n    plans: db.query('SELECT * FROM plans WHERE active = 1').map(p => ({name: pick(p, 'name', lang), bags_a_month: p.bags, price: 'AED ' + money(p.price) + ' a month'})),\n    payment: [b.card_enabled ? 'card online' : '', b.cash_enabled ? 'cash on delivery' : ''].filter(x => x), order_page: req.origin + '/order'}};\n}",
+    "mcp_prices": "// Tool: the price list, optionally filtered by words.\nfunction handle(req) {\n  const lang = req.params.lang === 'ar' ? 'ar' : 'en', t = texts(lang), q = String(req.params.query || '').toLowerCase().trim();\n  const items = db.query('SELECT * FROM items WHERE active = 1 ORDER BY coalesce(position, 99), id').map(it => itemView(it, lang, t))\n    .filter(v => !q || (v.name + ' ' + v.category + ' ' + v.note).toLowerCase().indexOf(q) >= 0)\n    .map(v => ({name: v.name, category: v.category, price: v.priceText, per: v.unit, note: v.note}));\n  return {json: {items: items, order_page: req.origin + '/order', vat: 'Prices include 5% VAT'}};\n}",
+    "on_payment": "// Runs for each card payment event. References: order-<id> (one order), plan-<subscription id> (monthly plan: \"paid\" starts it,\n// \"renewed\" refills the bags for the next month, \"renewal_failed\" marks it past due, \"subscription_cancelled\" ends it).\nfunction handle(req) {\n  const ref = String(req.body.reference || ''), event = req.body.event;\n  if (ref.indexOf('plan-') === 0) return planEvent(req, Number(ref.slice(5)), event);\n  const o = byId(ref.replace('order-', ''));\n  if (!o) return {text: 'ignored'};\n  if (event === 'paid') {\n    if (o.paid) return {text: 'already paid'};\n    if (o.status === 'pending') {\n      db.exec(\"UPDATE orders SET status = 'scheduled', paid = 1 WHERE id = ?\", o.id);\n      const now = byId(o.id);\n      mailCustomer(now, 'booked', req.origin + '/orders/' + o.id);\n      newOrderNotice(now, req.origin);\n      publishOrder(now);\n    } else {\n      // Paid after the order expired or was cancelled: give the money back.\n      db.exec('UPDATE orders SET paid = 1 WHERE id = ?', o.id);\n      o.paid = 1;\n      if (o.status !== 'scheduled') refundOrder(o);\n    }\n  } else if ((event === 'failed' || event === 'expired') && o.status === 'pending') {\n    db.exec('UPDATE orders SET status = ? WHERE id = ?', event, o.id);\n    returnBags(o);\n  } else if (event === 'refunded') {\n    db.exec(\"UPDATE orders SET paid = 0, refunded = ?, status = CASE WHEN status IN ('delivered', 'cancelled') THEN status ELSE 'refunded' END WHERE id = ?\", req.body.refunded_amount || o.total, o.id);\n  }\n  return {text: 'ok'};\n}\nfunction planEvent(req, id, event) {\n  const s = db.query('SELECT * FROM subscriptions WHERE id = ?', id)[0];\n  if (!s) return {text: 'ignored'};\n  const nextEnd = addDays(dubaiNow().date, 30);\n  const t = texts(s.lang === 'ar' ? 'ar' : 'en'), b = biz();\n  if (event === 'paid' && s.status === 'pending') {\n    db.exec(\"UPDATE subscriptions SET status = 'active', bags_left = bags, period_end = ? WHERE id = ?\", nextEnd, id);\n    if (s.email) try { email.send({to: s.email, subject: fill(t.mail_plan_subject, {name: s.name, business: b.name}), text: fill(t.mail_plan_body, {bags: s.bags, link: req.origin + '/order'})}); } catch (e) { console.warn(e); }\n    tellOwner('New monthly plan: ' + s.name + ' (' + (s.customer_name || s.email) + ')', 'AED ' + money(s.price) + ' a month, ' + s.bags + ' bags.');\n  } else if (event === 'renewed') {\n    // A new month: the bags fill up again (unused ones do not carry over).\n    db.exec(\"UPDATE subscriptions SET status = 'active', bags_left = bags, period_end = ? WHERE id = ?\", nextEnd, id);\n  } else if (event === 'renewal_failed') {\n    db.exec(\"UPDATE subscriptions SET status = 'past_due', bags_left = 0 WHERE id = ? AND status = 'active'\", id);\n    tellOwner('Plan payment failed: ' + s.name + ' (' + (s.customer_name || s.email) + ')', 'The card will be retried. No bags until it is paid.');\n  } else if (event === 'subscription_cancelled') {\n    db.exec(\"UPDATE subscriptions SET status = 'cancelled', bags_left = 0 WHERE id = ?\", id);\n  } else if ((event === 'failed' || event === 'expired') && s.status === 'pending') {\n    db.exec(\"UPDATE subscriptions SET status = 'failed' WHERE id = ?\", id);\n  }\n  return {text: 'ok'};\n}",
+    "order": "// GET /orders/:id (signed in; only the customer's own): the order with its live progress.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang);\n  const o = db.query('SELECT * FROM orders WHERE id = ? AND user_id = ?', Number(req.params.id), req.user.id)[0];\n  if (!o) return notFound(req);\n  const v = orderView(o, lang, t);\n  return {template: 'order', data: page(req, {title: fill(t.order_no, {id: o.id}), seo: {noindex: true}, placed: req.query.placed === '1', o: v,\n    token: v.tracking && o.status !== 'delivered' ? realtime.token('order-' + o.id) : ''})};\n}",
+    "order_page": "// GET /order: the basket (kept in the browser) with the pickup form. Anyone can look; placing it needs an account.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const err = String(req.query.error || '');\n  const plan = req.user ? activePlan(req.user.id) : null;\n  const items = db.query('SELECT * FROM items WHERE active = 1').map(it => ({id: it.id, name: pick(it, 'name', lang), price: it.price, unit: t['unit_' + (it.unit || 'item')] || '', bag: it.unit === 'bag', icon: it.icon || 'shirt'}));\n  const zones = db.query('SELECT * FROM zones WHERE active = 1 ORDER BY id').map(z => ({id: z.id, name: pick(z, 'name', lang), fee: z.fee || 0, feeText: z.fee > 0 ? amount(z.fee, t) : t.free}));\n  const last = req.user ? db.query(\"SELECT * FROM orders WHERE user_id = ? AND status NOT IN ('failed', 'expired') ORDER BY id DESC LIMIT 1\", req.user.id)[0] : null;\n  return {template: 'order_page', data: page(req, {title: t.your_basket, seo: {noindex: true}, error: err.indexOf('error_') === 0 && t[err] ? t[err] : '',\n    items: items, zones: zones, days: daysOf(b, t), plan: plan ? {name: pick(plan, 'name', lang), left: plan.bags_left, text: fill(t.plan_left, {n: plan.bags_left, total: plan.bags})} : null,\n    cfg: {min: b.min_order || 0, express: b.express_percent || 0, freeOver: b.free_delivery_over || 0, money: t.money || 'AED {n}', planLeft: plan ? plan.bags_left : 0},\n    expressText: b.express_percent > 0 ? fill(t.express_line, {n: b.express_percent}) : '', card: !!b.card_enabled, cash: !!b.cash_enabled,\n    prev: last ? {name: last.customer_name, phone: last.phone, address: last.address, flat: last.flat || '', zone: last.zone_id} : {name: '', phone: '', address: '', flat: '', zone: 0}})};\n}",
+    "orders": "// GET /orders (signed in): the customer's orders, newest first.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang);\n  const rows = db.query(\"SELECT * FROM orders WHERE user_id = ? AND status NOT IN ('failed') ORDER BY id DESC LIMIT 50\", req.user.id).map(o => orderView(o, lang, t));\n  const plan = activePlan(req.user.id);\n  return {template: 'orders', data: page(req, {title: t.my_orders, seo: {noindex: true}, orders: rows,\n    plan: plan ? {name: pick(plan, 'name', lang), text: fill(t.plan_left, {n: plan.bags_left, total: plan.bags})} : null})};\n}",
+    "pay_again": "// POST /orders/:id/pay (signed in): a new card checkout for an order still waiting for its payment.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '?lang=ar' : '';\n  const o = db.query(\"SELECT * FROM orders WHERE id = ? AND user_id = ? AND status = 'pending' AND payment_method = 'card'\", Number(req.params.id), req.user.id)[0];\n  if (!o) return {redirect: '/orders/' + req.params.id + qa};\n  try {\n    const pay = payments.checkout({items: [{name: 'Laundry order ' + o.bag_code, price: o.total, quantity: 1}], reference: 'order-' + o.id,\n      customer_email: req.user.email || '', success_path: '/orders/' + o.id + '?placed=1' + (lang === 'ar' ? '&lang=ar' : ''), cancel_path: '/orders/' + o.id + qa});\n    return {redirect: pay.url};\n  } catch (e) {\n    console.error('checkout failed for order ' + o.id + ': ' + e);\n    return {redirect: '/orders/' + o.id + qa};\n  }\n}",
+    "place": "// POST /order (signed in)  form: basket (JSON [{id, qty}]), zone, date, slot, express, plan, name, phone, address, flat, notes, payment (card | cash), lang\n// Prices, the area fee and the free window always come from the database, never from the browser.\nfunction handle(req) {\n  const f = req.form, b = biz(), lang = f.lang === 'ar' ? 'ar' : 'en', qa = lang === 'ar' ? '&lang=ar' : '';\n  const back = e => ({redirect: '/order?error=' + e + qa});\n  let basket;\n  try { basket = JSON.parse(f.basket || '[]'); } catch (e) { return back('error_basket'); }\n  const zone = db.query('SELECT * FROM zones WHERE id = ? AND active = 1', Number(f.zone))[0];\n  if (!zone) return back('error_zone');\n  const win = windowsOf(f.date, b).find(w => w.start === f.slot);\n  if (!win || win.left < 1) return back('error_slot');\n  const name = String(f.name || '').trim().slice(0, 80), phone = String(f.phone || '').trim().slice(0, 30), address = String(f.address || '').trim().slice(0, 200);\n  if (!name || !phone || !address) return back('error_fields');\n  const express = f.express === '1' && b.express_percent > 0;\n  const plan = f.plan === '1' ? activePlan(req.user.id) : null;\n  const q = quote(basket, zone, express, !!plan, plan, b);\n  if (q.error) return back(q.error);\n  let method = q.total === 0 ? 'plan' : f.payment === 'card' && b.card_enabled ? 'card' : 'cash';\n  if (method === 'cash' && !b.cash_enabled) { if (!b.card_enabled) return back('error_payment'); method = 'card'; }\n  // Plan bags are taken at once and only while some are left, so two orders can never spend the same bag.\n  if (q.bags) {\n    const r = db.exec('UPDATE subscriptions SET bags_left = bags_left - ? WHERE id = ? AND bags_left >= ?', q.bags, plan.id, q.bags);\n    if (!r.rowsAffected) return back('error_plan');\n  }\n  const ins = db.exec(`INSERT INTO orders (user_id, customer_name, phone, email, zone_id, zone, address, flat, notes, pickup_date, pickup_slot, pickup_end,\n      delivery_date, express, lines, items_count, bags_used, subscription_id, subtotal, express_fee, delivery_fee, vat, total, payment_method, status, paid, lang)\n    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`,\n    req.user.id, name, phone, req.user.email || '', zone.id, zone.name, address, String(f.flat || '').trim().slice(0, 60), String(f.notes || '').trim().slice(0, 400),\n    f.date, win.start, win.end, deliveryDate(f.date, express, b), express ? 1 : 0, JSON.stringify(q.lines), q.count, q.bags, plan ? plan.id : null,\n    q.subtotal, q.expressFee, q.fee, q.vat, q.total, method, method === 'card' ? 'pending' : 'scheduled', lang);\n  const id = ins.lastInsertId;\n  // The tag on the customer's bag: a short code the driver writes on it and the customer sees on the order page.\n  db.exec('UPDATE orders SET bag_code = ? WHERE id = ?', (b.code_prefix || 'FC') + '-' + (1000 + Number(id)), id);\n  // Another order may have taken the last place in the window at the same moment: the later one gives way.\n  const n = db.query(\"SELECT COUNT(*) AS n FROM orders WHERE pickup_date = ? AND pickup_slot = ? AND status IN ('pending', 'scheduled') AND id <= ?\", f.date, win.start, id)[0].n;\n  if (n > Math.max(1, b.orders_per_slot || 6)) {\n    db.exec(\"UPDATE orders SET status = 'failed' WHERE id = ?\", id);\n    returnBags(byId(id));\n    return back('error_slot');\n  }\n  const o = byId(id), link = req.origin + '/orders/' + id;\n  if (method !== 'card') {\n    mailCustomer(o, 'booked', link);\n    newOrderNotice(o, req.origin);\n    publishOrder(o);\n    return {redirect: '/orders/' + id + '?placed=1' + qa};\n  }\n  const items = q.lines.filter(l => l.qty > (l.planQty || 0)).map(l => ({name: l.name, price: l.price, quantity: l.qty - (l.planQty || 0)}));\n  if (q.expressFee > 0) items.push({name: 'Express service', price: q.expressFee, quantity: 1});\n  if (q.fee > 0) items.push({name: 'Pickup & delivery: ' + zone.name, price: q.fee, quantity: 1});\n  try {\n    const pay = payments.checkout({items: items, reference: 'order-' + id, customer_email: req.user.email || '',\n      success_path: '/orders/' + id + '?placed=1' + qa, cancel_path: '/orders/' + id + (lang === 'ar' ? '?lang=ar' : '')});\n    return {redirect: pay.url};\n  } catch (e) {\n    console.error('checkout failed for order ' + id + ': ' + e);\n    db.exec(\"UPDATE orders SET status = 'failed' WHERE id = ?\", id);\n    returnBags(o);\n    return back('error_payment');\n  }\n}",
+    "plan_cancel": "// POST /plans/mine/cancel (signed in): stops the plan at the end of the month already paid; its bags stay usable until then.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '?lang=ar' : '';\n  const s = activePlan(req.user.id);\n  if (!s || s.ending) return {redirect: '/plans/mine' + qa};\n  try {\n    payments.cancel_subscription({reference: 'plan-' + s.id, at_period_end: true});\n    db.exec('UPDATE subscriptions SET ending = 1 WHERE id = ?', s.id);\n    tellOwner('Plan ending: ' + s.name + ' (' + s.customer_name + ')', 'It stops at the end of the paid month (' + (s.period_end || '') + ').');\n  } catch (e) { console.warn('cancel failed for plan ' + s.id + ': ' + e); }\n  return {redirect: '/plans/mine' + qa};\n}",
+    "plan_subscribe": "// POST /plans/:id/subscribe (signed in): starts a monthly card subscription (reference plan-<subscription id>); bags are ready once paid.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '?lang=ar' : '', b = biz();\n  const p = db.query('SELECT * FROM plans WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!p || !b.card_enabled) return {redirect: '/plans' + qa};\n  if (activePlan(req.user.id)) return {redirect: '/plans/mine' + qa};\n  const ins = db.exec(`INSERT INTO subscriptions (user_id, plan_id, name, name_ar, bags, bags_left, price, status, customer_name, email, lang)\n    VALUES (?, ?, ?, ?, ?, 0, ?, 'pending', ?, ?, ?)`, req.user.id, p.id, p.name, p.name_ar || '', p.bags, p.price, String(req.form.name || '').trim().slice(0, 80), req.user.email || '', lang);\n  const id = ins.lastInsertId;\n  try {\n    const pay = payments.subscribe({items: [{name: p.name + ' (' + p.bags + ' bags a month)', price: p.price, quantity: 1}], interval: 'month', interval_count: 1,\n      reference: 'plan-' + id, customer_email: req.user.email || '', success_path: '/plans/mine?started=1' + (lang === 'ar' ? '&lang=ar' : ''), cancel_path: '/plans' + qa});\n    return {redirect: pay.url};\n  } catch (e) {\n    console.error('subscribe failed for plan ' + id + ': ' + e);\n    db.exec(\"UPDATE subscriptions SET status = 'failed' WHERE id = ?\", id);\n    return {redirect: '/plans?error=error_payment' + (lang === 'ar' ? '&lang=ar' : '')};\n  }\n}",
+    "plans": "// GET /plans: the monthly bag plans.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const plans = db.query('SELECT * FROM plans WHERE active = 1 ORDER BY coalesce(position, 99), id').map(p => ({id: p.id, name: pick(p, 'name', lang),\n    note: pick(p, 'description', lang) || '', price: amount(p.price, t), bagsText: fill(t.n_bags_month, {n: p.bags}), each: fill(t.per_bag, {amount: amount(p.price / Math.max(1, p.bags), t)})}));\n  const plan = req.user ? activePlan(req.user.id) : null;\n  return {template: 'plans', data: page(req, {title: t.plans_title, plans: plans, card: !!b.card_enabled, has: !!plan, error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "plans_mine": "// GET /plans/mine (signed in): the customer's plan with bags left this month.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang);\n  const s = db.query(\"SELECT * FROM subscriptions WHERE user_id = ? AND status NOT IN ('failed') ORDER BY id DESC LIMIT 1\", req.user.id)[0];\n  const v = s ? {name: pick(s, 'name', lang), status: s.status, statusText: t['plan_' + s.status] || s.status, left: s.bags_left, bags: s.bags,\n    dots: Array.from({length: s.bags}, (_, i) => i < s.bags_left), text: fill(t.plan_left, {n: s.bags_left, total: s.bags}),\n    renews: s.period_end ? fill(s.ending ? t.plan_ends : t.plan_renews, {date: dateText(s.period_end, t)}) : '', price: amount(s.price, t),\n    running: s.status === 'active' || s.status === 'past_due', ending: !!s.ending} : null;\n  return {template: 'plans_mine', data: page(req, {title: t.my_plan, seo: {noindex: true}, s: v, started: req.query.started === '1'})};\n}",
+    "receipt": "// GET /orders/:id/receipt (signed in): a printable receipt, a tax invoice once the business has a TRN.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const o = db.query(\"SELECT * FROM orders WHERE id = ? AND user_id = ? AND status NOT IN ('pending', 'failed', 'expired')\", Number(req.params.id), req.user.id)[0];\n  if (!o) return notFound(req);\n  return {template: 'receipt', data: page(req, {title: fill(t.receipt_no, {id: o.id}), seo: {noindex: true}, o: orderView(o, lang, t),\n    invoice: !!b.trn, trn: b.trn || '', legal: pick(b, 'legal_name', lang) || pick(b, 'name', lang), customer: o.customer_name,\n    issued: dateText(String(o.created_at || '').slice(0, 10), t)})};\n}"
+  },
+  "lib": {
+    "common": "function langOf(req) { return (req.query.lang || (req.form && req.form.lang)) === 'ar' ? 'ar' : 'en'; }\nfunction texts(lang) {\n  const t = {};\n  for (const r of db.query('SELECT key, en, ar FROM texts')) t[r.key] = (lang === 'ar' ? r.ar : r.en) || r.en;\n  return t;\n}\nfunction biz() { return db.query('SELECT * FROM business ORDER BY id LIMIT 1')[0] || {}; }\nfunction money(n) { return (Math.round((n || 0) * 100) / 100).toFixed(2); }\nfunction round2(n) { return Math.round((n || 0) * 100) / 100; }\n// An amount with its currency in the page's language, from texts.money: \"AED 42.00\" or \"42.00 د.إ\".\nfunction price(n, t) { return (t.money || 'AED {n}').replace('{n}', money(n)); }\n// Whole amounts without decimals for sentences (\"AED 50\"), kept on one line.\nfunction amount(n, t) { const v = round2(n); return (t.money || 'AED {n}').replace('{n}', v % 1 === 0 ? String(v) : v.toFixed(2)).replace(/ /g, '\\u00a0'); }\nfunction pick(row, field, lang) { return lang === 'ar' && row[field + '_ar'] ? row[field + '_ar'] : row[field]; }\nfunction fill(s, vals) { s = String(s || ''); for (const k in vals) s = s.split('{' + k + '}').join(vals[k]); return s; }\nfunction langLink(req, lang) {\n  const q = [];\n  for (const k in req.query) if (k !== 'lang') q.push(encodeURIComponent(k) + '=' + encodeURIComponent(req.query[k]));\n  if (lang === 'ar') q.push('lang=ar');\n  return req.path + (q.length ? '?' + q.join('&') : '');\n}\n// UAE time (UTC+4, no daylight saving).\nfunction dubaiNow() {\n  const d = new Date(Date.now() + 4 * 3600 * 1000), iso = d.toISOString();\n  return {date: iso.slice(0, 10), minutes: d.getUTCHours() * 60 + d.getUTCMinutes(), weekday: d.getUTCDay()};\n}\nfunction addDays(date, n) { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }\nfunction weekday(date) { return new Date(date + 'T00:00:00Z').getUTCDay(); }\nfunction hhmm(min) { return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }\n// A date in words in the page's language: \"Sat 27 Dec\".\nfunction dateText(date, t) {\n  if (!date) return '';\n  const d = new Date(date + 'T00:00:00Z');\n  return (t.weekdays || 'Sun,Mon,Tue,Wed,Thu,Fri,Sat').split(',')[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + (t.months || 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec').split(',')[d.getUTCMonth()];\n}\n// Theme: brand_color is the page's light background (cream), accent_color the warm tone of buttons and badges.\n// A brand colour too dark for dark text falls back to the default cream.\nfunction hexOf(v) {\n  let s = String(v || '').trim().toLowerCase();\n  if (/^#?[0-9a-f]{3}$/.test(s)) s = s.replace('#', '').split('').map(c => c + c).join('');\n  s = s.replace('#', '');\n  return /^[0-9a-f]{6}$/.test(s) ? '#' + s : '';\n}\nfunction lumOf(hex) {\n  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));\n  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];\n}\nfunction looks(b) {\n  let bg = hexOf(b.brand_color);\n  if (!bg || lumOf(bg) < 0.6) bg = '#efe9e1';\n  let accent = hexOf(b.accent_color);\n  if (!accent || lumOf(accent) > 0.35) accent = '#8b7563';\n  return {bg: bg, accent: accent, logo: b.logo || ''};\n}\nfunction page(req, extra) {\n  const lang = langOf(req), b = biz(), t = texts(lang), qs = lang === 'ar' ? '?lang=ar' : '';\n  const base = {lang: lang, dir: lang === 'ar' ? 'rtl' : 'ltr', t: t, user: req.user, b: b, look: looks(b), staff: isStaff(req.user),\n    bizName: pick(b, 'name', lang) || '', tagline: pick(b, 'tagline', lang) || '', address: pick(b, 'address', lang) || '',\n    hoursText: fill(t.hours_line, {open: hhmm((b.first_slot || 8) * 60), close: hhmm((b.last_slot || 20) * 60)}),\n    path: req.path, qs: qs, amp: lang === 'ar' ? '&lang=ar' : '', here: req.path + qs, langEn: langLink(req, 'en'), langAr: langLink(req, 'ar'),\n    wa: (b.whatsapp || '').replace(/[^0-9]/g, '')};\n  for (const k in extra) base[k] = extra[k];\n  base.seo = seoOf(req, base, b, base.seo);\n  return base;\n}\nfunction seoOf(req, d, b, opt) {\n  if (opt && opt.noindex) return {noindex: true};\n  const abs = u => !u ? '' : /^https?:\\/\\//.test(u) ? u : req.origin + u;\n  const out = {description: String(pick(b, 'intro', d.lang) || d.tagline || '').slice(0, 160), image: abs(b.hero_image || b.logo), icon: abs(b.logo)};\n  if (req.path === '/') out.jsonld = {'@context': 'https://schema.org', '@type': 'DryCleaningOrLaundry', name: d.bizName, url: req.origin + '/',\n    telephone: b.whatsapp || undefined, address: d.address || undefined, image: out.image || undefined,\n    openingHours: 'Mo-Su ' + hhmm((b.first_slot || 8) * 60) + '-' + hhmm((b.last_slot || 20) * 60)};\n  return out;\n}\n// Staff are the visitor accounts whose email the owner listed in the staff table (\"*\" lets every signed-in visitor in, for trying it out).\nfunction isStaff(user) {\n  if (!user) return false;\n  const e = String(user.email || '').trim().toLowerCase();\n  return db.query(\"SELECT COUNT(*) AS n FROM staff WHERE active = 1 AND (lower(trim(email)) = ? OR trim(email) = '*')\", e || '-')[0].n > 0;\n}\nfunction notFound(req) { const t = texts(langOf(req)); return {template: 'not_found', data: page(req, {title: t.not_found_title, seo: {noindex: true}}), status: 404}; }",
+    "laundry": "// The steps an order goes through after it is booked; the customer sees each one live.\nvar STEPS = ['scheduled', 'picked_up', 'cleaning', 'ready', 'out_for_delivery', 'delivered'];\nvar OPEN = \"('pending', 'scheduled', 'picked_up', 'cleaning', 'ready', 'out_for_delivery', 'delivered')\";\nfunction itemView(it, lang, t) {\n  return {id: it.id, name: pick(it, 'name', lang), note: pick(it, 'description', lang) || '', category: pick(it, 'category', lang) || '', icon: it.icon || 'shirt',\n    price: it.price, priceText: price(it.price, t), unit: t['unit_' + (it.unit || 'item')] || '', popular: !!it.popular};\n}\n// The price list by category, in the order the owner set.\nfunction priceList(lang, t) {\n  const out = [], by = {};\n  for (const it of db.query('SELECT * FROM items WHERE active = 1 ORDER BY coalesce(position, 99), id')) {\n    const v = itemView(it, lang, t), key = it.category || '';\n    if (!by[key]) { by[key] = {name: v.category, slug: 'c' + (out.length + 1), items: []}; out.push(by[key]); }\n    by[key].items.push(v);\n  }\n  return out;\n}\n// Pickup windows of a day: from first_slot to last_slot, slot_hours long, each taking orders_per_slot pickups.\n// Today's windows start at least an hour from now; the closed weekday has none.\nfunction windowsOf(date, b) {\n  const now = dubaiNow();\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(date || ''))) return [];\n  const ahead = (Date.parse(date) - Date.parse(now.date)) / 86400000;\n  if (ahead < 0 || ahead > (b.days_ahead || 7)) return [];\n  if (b.closed_weekday !== null && b.closed_weekday !== undefined && b.closed_weekday !== '' && Number(b.closed_weekday) === weekday(date)) return [];\n  const step = Math.max(1, b.slot_hours || 2), cap = Math.max(1, b.orders_per_slot || 6), out = [];\n  const taken = {};\n  for (const r of db.query(\"SELECT pickup_slot, COUNT(*) AS n FROM orders WHERE pickup_date = ? AND status IN ('pending', 'scheduled') GROUP BY pickup_slot\", date)) taken[r.pickup_slot] = r.n;\n  for (let h = b.first_slot || 8; h + step <= (b.last_slot || 20); h += step) {\n    if (ahead === 0 && h * 60 < now.minutes + 60) continue;\n    const start = hhmm(h * 60);\n    out.push({start: start, end: hhmm((h + step) * 60), left: Math.max(0, cap - (taken[start] || 0))});\n  }\n  return out;\n}\n// The days a pickup can be booked, for the date picker.\nfunction daysOf(b, t) {\n  const now = dubaiNow(), out = [];\n  for (let i = 0; i <= (b.days_ahead || 7); i++) {\n    const d = addDays(now.date, i), w = windowsOf(d, b);\n    const parts = dateText(d, t).split(' ');\n    out.push({date: d, wd: parts[0], n: parts[1], mon: parts[2], open: w.some(x => x.left > 0)});\n  }\n  return out;\n}\n// When the clean laundry comes back: turnaround_days after pickup, or the next day with express.\nfunction deliveryDate(pickup, express, b) {\n  let d = addDays(pickup, express ? 1 : Math.max(1, b.turnaround_days || 2));\n  if (b.closed_weekday !== null && b.closed_weekday !== undefined && b.closed_weekday !== '' && Number(b.closed_weekday) === weekday(d)) d = addDays(d, 1);\n  return d;\n}\n// The customer's running bag plan, or null.\nfunction activePlan(userId) {\n  if (!userId) return null;\n  return db.query(\"SELECT * FROM subscriptions WHERE user_id = ? AND status IN ('active', 'past_due') ORDER BY id DESC LIMIT 1\", userId)[0] || null;\n}\n// The order priced from the database. basket: [{id, qty}]; bags: bags taken from the plan (each covers one bag item).\n// Prices never come from the browser. Returns {error} or the lines and totals.\nfunction quote(basket, zone, express, usePlan, plan, b) {\n  const lines = [];\n  let subtotal = 0, count = 0;\n  if (!Array.isArray(basket)) return {error: 'error_basket'};\n  const seen = {};\n  for (const c of basket.slice(0, 40)) {\n    const it = db.query('SELECT * FROM items WHERE id = ? AND active = 1', Number(c && c.id))[0];\n    const qty = Math.floor(Number(c && c.qty));\n    if (!it || !(qty >= 1 && qty <= 50) || seen[it.id]) return {error: 'error_basket'};\n    seen[it.id] = 1;\n    lines.push({id: it.id, name: it.name, name_ar: it.name_ar || '', unit: it.unit || 'item', price: it.price, qty: qty, bag: it.unit === 'bag'});\n    count += qty;\n  }\n  if (!lines.length) return {error: 'error_basket'};\n  // Plan bags pay for bag items first: those lines cost nothing.\n  let bags = 0;\n  if (usePlan) {\n    if (!plan || plan.bags_left < 1) return {error: 'error_plan'};\n    for (const l of lines) if (l.bag && bags < plan.bags_left) { const n = Math.min(l.qty, plan.bags_left - bags); bags += n; l.planQty = n; }\n    if (!bags) return {error: 'error_plan'};\n  }\n  for (const l of lines) subtotal += l.price * (l.qty - (l.planQty || 0));\n  subtotal = round2(subtotal);\n  if (!bags && subtotal < (b.min_order || 0)) return {error: 'error_minimum'};\n  const expressFee = express ? round2(subtotal * (b.express_percent || 0) / 100) : 0;\n  const fee = subtotal >= (b.free_delivery_over || 1e9) || (bags && !subtotal) ? 0 : (zone.fee || 0);\n  const total = round2(subtotal + expressFee + fee);\n  return {lines: lines, count: count, bags: bags, subtotal: subtotal, expressFee: expressFee, fee: fee, total: total, vat: round2(total * 5 / 105)};\n}\nfunction lineName(l, lang) { return lang === 'ar' && l.name_ar ? l.name_ar : l.name; }\nfunction statusText(status, t) { return t['st_' + status] || status; }\n// The order as its pages show it.\nfunction orderView(o, lang, t) {\n  const step = STEPS.indexOf(o.status);\n  const lines = JSON.parse(o.lines || '[]').map(l => ({name: lineName(l, lang), qty: l.qty, unit: t['unit_' + l.unit] || '',\n    line: l.planQty ? (l.planQty < l.qty ? price(l.price * (l.qty - l.planQty), t) + ' · ' + fill(t.plan_bags_used, {n: l.planQty}) : t.from_plan) : price(l.price * l.qty, t)}));\n  return {id: o.id, code: o.bag_code || '', status: o.status, statusText: statusText(o.status, t), step: step, tracking: step >= 0,\n    steps: STEPS.map((s, i) => ({label: statusText(s, t), done: step > i, now: step === i, icon: s})),\n    pickup: dateText(o.pickup_date, t) + ', ' + o.pickup_slot + '–' + o.pickup_end, delivery: dateText(o.delivery_date, t), express: !!o.express,\n    address: [o.address, o.flat, o.zone].filter(x => x).join(', '), notes: o.notes || '', lines: lines,\n    subtotal: price(o.subtotal, t), expressFee: o.express_fee > 0 ? price(o.express_fee, t) : '', fee: o.delivery_fee > 0 ? price(o.delivery_fee, t) : t.free,\n    vat: price(o.vat, t), total: price(o.total, t), method: o.payment_method, paid: !!o.paid,\n    payText: o.payment_method === 'card' ? (o.paid ? t.paid_card : t.pay_waiting) : o.payment_method === 'plan' ? t.paid_plan : t.pay_on_delivery,\n    canCancel: (o.status === 'scheduled' || o.status === 'pending') && !pickupStarted(o), canPay: o.status === 'pending' && o.payment_method === 'card'};\n}\n// A pickup can be cancelled until an hour before its window starts.\nfunction pickupStarted(o) {\n  const now = dubaiNow();\n  if (o.pickup_date > now.date) return false;\n  if (o.pickup_date < now.date) return true;\n  const p = o.pickup_slot.split(':');\n  return Number(p[0]) * 60 + Number(p[1]) - 60 <= now.minutes;\n}\nfunction byId(id) { return db.query('SELECT * FROM orders WHERE id = ?', Number(id))[0]; }\nfunction publishOrder(o) {\n  realtime.publish({channel: 'order-' + o.id, data: {status: o.status}});\n  realtime.publish({channel: 'board', data: {id: o.id, status: o.status}});\n}\n// Gives back the plan bags an order used (cancelled before pickup).\nfunction returnBags(o) {\n  if (!o.bags_used || !o.subscription_id) return;\n  db.exec('UPDATE subscriptions SET bags_left = MIN(bags, bags_left + ?) WHERE id = ?', o.bags_used, o.subscription_id);\n  db.exec('UPDATE orders SET bags_used = 0 WHERE id = ?', o.id);\n}\n// A card order that is cancelled gets its money back.\nfunction refundOrder(o) {\n  if (o.payment_method !== 'card' || !o.paid) return false;\n  try { payments.refund({reference: 'order-' + o.id}); db.exec(\"UPDATE orders SET refunded = total, paid = 0 WHERE id = ?\", o.id); return true; }\n  catch (e) { console.warn('refund failed for order ' + o.id + ': ' + e); return false; }\n}\nfunction mailCustomer(o, kind, link) {\n  if (!o.email) return;\n  const t = texts(o.lang === 'ar' ? 'ar' : 'en'), b = biz();\n  const vals = {name: o.customer_name, id: o.id, code: o.bag_code || '', business: pick(b, 'name', o.lang) || b.name, link: link,\n    pickup: dateText(o.pickup_date, t) + ' ' + o.pickup_slot + '–' + o.pickup_end, delivery: dateText(o.delivery_date, t), total: price(o.total, t)};\n  try { email.send({to: o.email, subject: fill(t['mail_' + kind + '_subject'], vals), text: fill(t['mail_' + kind + '_body'], vals)}); }\n  catch (e) { console.warn('email failed for order ' + o.id + ': ' + e); }\n}\nfunction tellOwner(subject, text) { try { notify.owner({subject: subject, text: text}); } catch (e) { console.warn('notify failed: ' + e); } }\nfunction newOrderNotice(o, origin) {\n  const lines = JSON.parse(o.lines || '[]').map(l => l.qty + ' x ' + l.name).join('\\n');\n  tellOwner('New pickup #' + o.id + ' (' + o.bag_code + '): ' + o.pickup_date + ' ' + o.pickup_slot + (o.express ? ', EXPRESS' : ''),\n    o.customer_name + ', ' + o.phone + '\\n' + [o.address, o.flat, o.zone].filter(x => x).join(', ') + '\\n\\n' + lines +\n    '\\n\\nTotal AED ' + money(o.total) + ' (' + (o.payment_method === 'card' ? 'paid by card' : o.payment_method === 'plan' ? 'monthly plan' : 'cash on delivery') + ')\\n' + origin + '/board');\n}"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "script": "home"
+    },
+    {
+      "method": "GET",
+      "path": "/order",
+      "script": "order_page"
+    },
+    {
+      "method": "POST",
+      "path": "/order",
+      "script": "place",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/api/slots",
+      "script": "api_slots"
+    },
+    {
+      "method": "GET",
+      "path": "/orders",
+      "script": "orders",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/:id",
+      "script": "order",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/orders/:id/cancel",
+      "script": "cancel",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/orders/:id/pay",
+      "script": "pay_again",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/:id/receipt",
+      "script": "receipt",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/plans",
+      "script": "plans"
+    },
+    {
+      "method": "GET",
+      "path": "/plans/mine",
+      "script": "plans_mine",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/plans/mine/cancel",
+      "script": "plan_cancel",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/plans/:id/subscribe",
+      "script": "plan_subscribe",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/board",
+      "script": "board"
+    },
+    {
+      "method": "POST",
+      "path": "/board/:id/next",
+      "script": "board_next",
+      "auth": "user"
+    }
+  ],
+  "on_payment": "on_payment",
+  "on_admin_change": "admin_change",
+  "jobs": [
+    {
+      "name": "expire_unpaid",
+      "script": "expire_unpaid",
+      "every": "15m"
+    },
+    {
+      "name": "daily",
+      "script": "daily",
+      "daily_at": "19:00",
+      "timezone": "Asia/Dubai"
+    }
+  ],
+  "tools": [
+    {
+      "name": "laundry_prices",
+      "description": "Search the price list of this laundry (wash & fold bags, dry cleaning per item, pressing, home items). Prices in AED with VAT. Empty query lists everything.",
+      "script": "mcp_prices",
+      "read_only": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "e.g. kandura, duvet; empty for all"
+        },
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    },
+    {
+      "name": "pickup_availability",
+      "description": "Free pickup windows for a date (YYYY-MM-DD), or for the coming days when no date is given.",
+      "script": "mcp_availability",
+      "read_only": true,
+      "params": [
+        {
+          "name": "date",
+          "type": "string",
+          "description": "YYYY-MM-DD, optional"
+        }
+      ]
+    },
+    {
+      "name": "laundry_info",
+      "description": "How the service works: pickup hours, turnaround, express, areas with fees, minimum order, monthly plans, payment and contact.",
+      "script": "mcp_info",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "table": "business",
+    "name": "name",
+    "name_ar": "name_ar",
+    "color": "accent_color"
+  },
+  "seo": {
+    "languages": [
+      "en",
+      "ar"
+    ]
+  }
+}

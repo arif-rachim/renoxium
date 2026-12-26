@@ -20,6 +20,7 @@ func (s *Site) registerAccount() {
 	s.mux.HandleFunc("GET /account/export", s.exportAccount)
 	s.mux.HandleFunc("POST /account/delete", s.deleteAccount)
 	s.mux.HandleFunc("POST /account/assistants/disconnect", s.disconnectAssistant)
+	s.mux.HandleFunc("POST /account/sessions/end", s.endOtherSessions)
 }
 
 // disconnectAssistant ends one connected agent's access to the account.
@@ -46,6 +47,30 @@ func (s *Site) disconnectAssistant(w http.ResponseWriter, r *http.Request) {
 	}
 	slog.Info("agent disconnected", "user", u.ID, "client", client)
 	s.renderAccount(w, r, u, http.StatusOK, map[string]any{"Disconnected": name})
+}
+
+// endOtherSessions signs the account out of every other browser, and
+// disconnects its AI assistants when asked: for a lost phone or a sign-in
+// the owner does not recognise.
+func (s *Site) endOtherSessions(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.currentUser(r)
+	if !ok || !s.checkCSRF(r) {
+		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
+		return
+	}
+	c, err := r.Cookie(s.cookieName(sessionCookie))
+	if err != nil {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+	assistants := r.PostFormValue("assistants") == "1"
+	n, err := s.accounts.EndOtherSessions(u.ID, c.Value, assistants)
+	if err != nil {
+		serverError(w, err)
+		return
+	}
+	slog.Info("signed out of other browsers", "user", u.ID, "browsers", n, "assistants", assistants)
+	s.renderAccount(w, r, u, http.StatusOK, map[string]any{"SignedOutDone": true, "SignedOut": n, "SignedOutAssistants": assistants})
 }
 
 func (s *Site) connections(userID string) []accounts.Connection {
@@ -80,7 +105,7 @@ func (s *Site) renderAccount(w http.ResponseWriter, r *http.Request, u accounts.
 			workApps++
 		}
 	}
-	data := map[string]any{"User": u, "CSRF": csrf, "Apps": apps, "Billing": b, "PlanName": planName(b.Plan), "Connections": s.connections(u.ID), "WorkApps": workApps,
+	data := map[string]any{"User": u, "CSRF": csrf, "Apps": apps, "Billing": b, "PlanName": planName(b.Plan), "Connections": s.connections(u.ID), "WorkApps": workApps, "Sessions": s.accounts.SessionCount(u.ID),
 		"Shell": s.ownerShell(u, "Account", "/account", csrf), "LinkField": s.identField("l", nil, linkMethod(u)), "Change": ""}
 	for k, v := range extra {
 		data[k] = v

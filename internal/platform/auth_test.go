@@ -156,7 +156,7 @@ func membersApp() *appdef.App {
 		Tables: []appdef.Table{{Name: "notes", Columns: []appdef.Column{{Name: "user_id", Type: "integer"}, {Name: "body", Type: "text"}}}},
 		Templates: map[string]string{
 			"home":       `<!doctype html><html><head></head><body>{{if .user}}Hi {{.user.name}}{{else}}Welcome, guest{{end}}</body></html>`,
-			"auth_login": `<!doctype html><html><head></head><body><h1>Members sign in</h1>{{with .error}}<p>{{.}}</p>{{end}}<form method="post" action="/_rx/auth/login"><input type="hidden" name="csrf" value="{{.csrf}}"><input type="hidden" name="next" value="{{.next}}"><input name="email"><input name="password"></form></body></html>`,
+			"auth_login": `<!doctype html><html><head></head><body><h1>Members sign in</h1>{{with .error}}<p>{{.}}</p>{{end}}<form method="post" action="/_rx/auth/login"><input type="hidden" name="csrf" value="{{.csrf}}"><input type="hidden" name="next" value="{{.next}}"><input name="email"><input name="pass"></form></body></html>`,
 		},
 		Scripts: map[string]string{
 			"account": `function handle(req) { return {json: req.user} }`,

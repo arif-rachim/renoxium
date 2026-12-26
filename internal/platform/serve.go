@@ -160,6 +160,10 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 		p.servePay(w, r, st)
 		return true
 	}
+	if strings.HasPrefix(r.URL.Path, ZiinaPrefix) {
+		p.serveZiinaReturn(w, r, st)
+		return true
+	}
 	if strings.HasPrefix(r.URL.Path, LivePrefix) {
 		p.serveLive(w, r, st)
 		return true
@@ -217,6 +221,10 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 		*sink = append(*sink, handled.warnings...)
 	}
 	out := browserPage(r, handled, "/")
+	if r.Method != http.MethodGet && r.Method != http.MethodHead && out.location != "" && submittedByBrowser(r) &&
+		!p.formTargetAllowed(app, stageName, r, out.location) {
+		out = leavePage(out.location)
+	}
 	if stageName == Preview && !demo {
 		out = p.withVisitorBar(st, r, out)
 		if p.pickerOn(st, r) {
@@ -244,6 +252,9 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 	}
 	if out.contentType != "" {
 		h.Set("Content-Type", out.contentType)
+	}
+	if strings.HasPrefix(out.contentType, "text/html") {
+		h.Set("Content-Security-Policy", p.formActionPolicy(app, stageName))
 	}
 	// Search engines and link previews only ever see live, public pages.
 	if stageName == Live && r.Method == http.MethodGet && out.status == http.StatusOK && strings.HasPrefix(out.contentType, "text/html") {

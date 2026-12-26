@@ -263,6 +263,9 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if c, err := r.Cookie(previewDataCookie); err == nil && c.Value == "preview" && strings.HasPrefix(r.URL.Path, "/apps/") {
 		r = r.WithContext(platform.WithPreviewData(r.Context()))
 	}
+	if s.waHold(w, r) {
+		return
+	}
 	s.mux.ServeHTTP(w, r)
 }
 
@@ -636,7 +639,7 @@ func (s *Site) authorize(w http.ResponseWriter, r *http.Request) {
 	render(w, http.StatusOK, "consent", map[string]any{
 		"User": u, "Client": req.client.Name, "RedirectHost": redirect.Host, "CSRF": s.csrfToken(w, r),
 		"Plan": planName(s.accounts.Plan(u.ID)), "Apps": len(apps),
-		"Warning": impersonation(req.client.Name, redirect.Hostname()),
+		"Warning": impersonation(req.client.Name, redirect),
 		"Params":  authorizeParams(r.URL.Query()), "Switch": "/login?next=" + url.QueryEscape(r.URL.RequestURI()),
 	})
 }
@@ -647,29 +650,54 @@ var knownAgents = map[string][]string{
 	"claude":  {"claude.ai", "claude.com", "anthropic.com"},
 	"chatgpt": {"chatgpt.com", "openai.com"},
 	"openai":  {"chatgpt.com", "openai.com"},
+	"muse":    {"muse.ai"},
 }
 
-// impersonation returns a warning when a client's name claims a well-known
-// agent but its redirect goes to a host that agent does not use.
-func impersonation(name, host string) string {
-	host = strings.ToLower(host)
+// onDomain reports whether host is one of domains or below one.
+func onDomain(host string, domains []string) bool {
+	for _, d := range domains {
+		if host == d || strings.HasSuffix(host, "."+d) {
+			return true
+		}
+	}
+	return false
+}
+
+// impersonation returns a warning for the consent page: when a client's
+// name claims a well-known agent, or Renoxium itself, but its redirect goes
+// to a host that does not belong to it, and a milder one when the redirect
+// goes to a site Renoxium does not know. Someone who sends the owner a link
+// to this page gets what the owner connects.
+func impersonation(name string, redirect *url.URL) string {
+	host := strings.ToLower(redirect.Hostname())
 	if host == "localhost" || host == "127.0.0.1" || host == "::1" {
-		return ""
+		return "" // an assistant on this computer
+	}
+	if redirect.Scheme != "https" && redirect.Scheme != "http" {
+		return "" // an app installed on this device
 	}
 	lower := strings.ToLower(name)
+	if strings.Contains(lower, "renoxium") {
+		return "This assistant calls itself \"" + name + "\", but Renoxium has no assistant of its own and never asks you to connect one. " +
+			"It returns to " + host + ". Someone may be pretending. Choose Don't connect."
+	}
 	for word, domains := range knownAgents {
 		if !strings.Contains(lower, word) {
 			continue
 		}
-		for _, d := range domains {
-			if host == d || strings.HasSuffix(host, "."+d) {
-				return ""
-			}
+		if onDomain(host, domains) {
+			return ""
 		}
 		return "This agent calls itself \"" + name + "\", but it returns to " + host +
 			", which does not belong to it. It may be someone pretending. Choose Cancel unless you are sure."
 	}
-	return ""
+	for _, domains := range knownAgents {
+		if onDomain(host, domains) {
+			return ""
+		}
+	}
+	return "Renoxium does not know this assistant. Connect it only if you just added Renoxium to it yourself, " +
+		"never because someone sent you this link: it could then change your apps and read their data."
 }
 
 // authorizeParams keeps only the OAuth parameters, so a crafted link cannot
@@ -1501,6 +1529,12 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <form method="post" action="/account/assistants/disconnect"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="client" value="{{.ClientID}}"><button class="secondary" style="margin:0;white-space:nowrap">Disconnect</button></form></li>{{end}}</ul>
 <p class="fine">An assistant you disconnect must be connected again, and approved by you, before it can work on your apps.</p>
 {{else}}<p class="muted">No AI assistant is connected. Add Renoxium to ChatGPT or Claude: <a href="/connect">how to connect</a>.</p>{{end}}</section>
+<section class="panel bcell" id="sessions"><div class="ph"><h2>Signed-in browsers</h2></div>
+{{if .SignedOutDone}}<p class="flash ok">Signed out of {{.SignedOut}} other {{if eq .SignedOut 1}}browser{{else}}browsers{{end}}{{if .SignedOutAssistants}}, and every AI assistant was disconnected{{end}}. This browser stays signed in.</p>{{end}}
+<p class="muted">Your account is signed in on {{.Sessions}} {{if eq .Sessions 1}}browser{{else}}browsers{{end}}, this one included. Lost a phone, or see something you did not do? Sign out everywhere else.</p>
+<form method="post" action="/account/sessions/end"><input type="hidden" name="csrf" value="{{.CSRF}}">
+<label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input type="checkbox" name="assistants" value="1" style="width:auto;margin:0"> Also disconnect every AI assistant</label>
+<button class="secondary">Sign out of other browsers</button></form></section>
 <section class="panel bcell"><div class="ph"><h2>Export your data</h2></div><p class="muted">A zip file with your account details and, for each app, its definition, its live data and its uploaded photos and files.</p>
 <a class="button secondary" href="/account/export" style="margin-top:4px">Download export</a></section>
 <form class="panel danger-zone bcell" method="post" action="/account/delete"><div class="ph"><h2>Delete account</h2></div>
@@ -1766,7 +1800,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{range .Entries}}<tr><td>{{.Time}}</td><td>{{.ActorLabel}}</td><td>{{.Channel}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>{{end}}</tbody></table></div>
 {{else}}<p class="muted">Nothing yet.</p>{{end}}</section>{{template "appbottom"}}{{end}}
 
-{{define "admin_payments"}}{{template "apptop" .}}<div class="pagehead"><div><h1>Payments</h1><p class="sub">Card payments through your Stripe account.</p></div></div>
+{{define "admin_payments"}}{{template "apptop" .}}<div class="pagehead"><div><h1>Payments</h1><p class="sub">Card payments through your Stripe or Ziina account.</p></div></div>
 <div class="bento fill" style="grid-template-columns:minmax(280px,1fr) minmax(0,2.4fr)">
 <section class="panel bcell"><div class="ph"><h2>Stripe</h2></div>
 {{if not .Account.StripeConfigured}}<p>Card payments are not available on this Renoxium server yet.</p>
@@ -1779,6 +1813,17 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{else if .Account.ChargesEnabled}}<p class="ok">Stripe is connected and ready to take payments.</p><p class="muted">Account {{.Account.StripeAccount}}. Refund payments and take card holds below; manage payouts and disputes in your Stripe Dashboard.</p>
 {{else}}<p>Your Stripe account is connected but not ready to take payments yet{{if .Account.DetailsSubmitted}}: Stripe is reviewing your details{{end}}.</p>
 <form method="post" action="/apps/{{.App}}/payments/connect"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Continue Stripe setup</button></form>{{end}}
+<div class="ph" style="margin-top:24px"><h2>Ziina</h2></div>
+{{if .Ziina.Connected}}<p class="ok">Ziina is connected{{with .Ziina.DisplayName}} ({{.}}{{with $.Ziina.Ziiname}}, @{{.}}{{end}}){{end}}.</p>
+<p class="muted">One-off card payments on your live app go to your Ziina account. Card holds and subscriptions still use Stripe. Key {{.Ziina.KeyHint}}.{{if not .Ziina.WebhookOK}} Payments are confirmed when the shopper returns to your site.{{end}}{{if gt .Ziina.FeesOwed 0.0}} Renoxium fee waiting to be moved: AED {{printf "%.2f" .Ziina.FeesOwed}}.{{end}}</p>
+<form method="post" action="/apps/{{.App}}/payments/ziina/disconnect" onsubmit="return confirm('Disconnect Ziina? Live payments go back to Stripe.')"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="secondary">Disconnect Ziina</button></form>
+{{else}}<p>No trade licence? Take one-off card payments with your <a href="https://ziina.com" target="_blank" rel="noopener noreferrer">Ziina</a> account instead. Subscriptions and card holds still need Stripe.</p>
+<ol class="muted"><li>Finish the sign-up in the Ziina app (Emirates ID, about 4 minutes).</li><li>Open <a href="https://ziina.com/business/connect" target="_blank" rel="noopener noreferrer">ziina.com/business/connect</a>, choose <strong>Other builder or custom</strong> and copy the API key. Ziina shows it only once.</li><li>Paste it here.</li></ol>
+<form method="post" action="/apps/{{.App}}/payments/ziina"><input type="hidden" name="csrf" value="{{.CSRF}}">
+<label for="ziina-key">Ziina API key</label><input id="ziina-key" name="key" type="text" autocomplete="off" spellcheck="false" required>
+{{if .Fee}}<label class="check"><input type="checkbox" name="agree_fee" value="1" required> I agree that Renoxium moves its {{.Fee}}% fee on each Ziina payment from my Ziina account to Renoxium's. The fee is not returned when I refund a shopper. (<a href="/apps/{{.App}}/plan">see Plan</a>)</label>{{end}}
+<p class="muted">The key is stored encrypted. Renoxium uses it only to create payments and refunds for this app{{if .Fee}} and to move its fee{{end}}.</p>
+<button>Connect Ziina</button></form>{{end}}
 {{with .Notice}}<p class="ok" role="status">{{.}}</p>{{end}}{{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
 </section>
 <section class="panel bcell" data-long><div class="ph" style="align-items:center"><h2 style="margin:0">All payments <span class="muted" style="font-weight:400">({{.Total}})</span></h2><nav class="seg" aria-label="Status">{{range .Filters}}<a href="{{.Href}}"{{if .Current}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav></div>

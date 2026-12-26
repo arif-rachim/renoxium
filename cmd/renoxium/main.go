@@ -175,6 +175,13 @@ func main() {
 	} else {
 		slog.Warn("STRIPE_SECRET_KEY is not set: live apps cannot take card payments; previews simulate checkout")
 	}
+	// Ziina: owners paste their own API key; this is only where Renoxium's
+	// fee on their Ziina payments goes: Renoxium's ziiname or account id.
+	cfg.ZiinaFeeAccount = strings.TrimSpace(os.Getenv("ZIINA_FEE_ACCOUNT"))
+	cfg.ZiinaBaseURL = os.Getenv("ZIINA_API_BASE")
+	if cfg.ZiinaFeeAccount == "" {
+		slog.Warn("ZIINA_FEE_ACCOUNT is not set: fees on Ziina payments are recorded but not moved")
+	}
 	if base := os.Getenv("FETCH_API_BASE"); base != "" {
 		// End-to-end tests only: every http.fetch goes to <base>/<host>/<path>
 		// instead of the internet. Never set this in production.
@@ -371,7 +378,17 @@ func main() {
 	go p.RunJobs(context.Background(), jobsEvery)
 	go p.RunTraffic(context.Background(), time.Minute)
 	go p.RunStageEviction(context.Background())
-	go p.RunWhatsAppJobs(context.Background(), platform.WhatsAppWorkers, platform.WhatsAppPoll)
+	go p.RunZiinaFees(context.Background(), time.Hour)
+	waWorkers := platform.WhatsAppWorkers
+	if v := strings.TrimSpace(os.Getenv("WA_AGENT_WORKERS")); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n <= 0 || n > 200 {
+			slog.Error("WA_AGENT_WORKERS must be a number from 1 to 200", "value", v)
+			os.Exit(1)
+		}
+		waWorkers = n
+	}
+	go p.RunWhatsAppJobs(context.Background(), waWorkers, platform.WhatsAppPoll)
 	go func() { // photos stored before uploads were shrunk; a one-off pass, a few a second at most
 		if n := p.FitStoredPhotos(context.Background(), 300*time.Millisecond); n > 0 {
 			slog.Info("stored photos made to fit", "files", n)

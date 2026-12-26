@@ -1,0 +1,2028 @@
+{
+  "tables": [
+    {
+      "name": "business",
+      "label": "Business settings",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Business name",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Business name (Arabic)"
+        },
+        {
+          "name": "tagline",
+          "type": "text",
+          "label": "Tagline"
+        },
+        {
+          "name": "tagline_ar",
+          "type": "text",
+          "label": "Tagline (Arabic)"
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "label": "Headline"
+        },
+        {
+          "name": "headline_ar",
+          "type": "text",
+          "label": "Headline (Arabic)"
+        },
+        {
+          "name": "intro",
+          "type": "text",
+          "label": "Introduction"
+        },
+        {
+          "name": "intro_ar",
+          "type": "text",
+          "label": "Introduction (Arabic)"
+        },
+        {
+          "name": "story",
+          "type": "text",
+          "label": "About the warehouse"
+        },
+        {
+          "name": "story_ar",
+          "type": "text",
+          "label": "About the warehouse (Arabic)"
+        },
+        {
+          "name": "logo",
+          "type": "image",
+          "label": "Logo"
+        },
+        {
+          "name": "hero_image",
+          "type": "image",
+          "label": "Hero photo",
+          "help": "A dark, low-key photo with the produce on the right; the headline sits on the left."
+        },
+        {
+          "name": "band_image",
+          "type": "image",
+          "label": "Trade account banner photo",
+          "help": "A dark photo behind the open-an-account banner."
+        },
+        {
+          "name": "story_image",
+          "type": "image",
+          "label": "Warehouse photo"
+        },
+        {
+          "name": "brand_color",
+          "type": "text",
+          "label": "Background colour",
+          "help": "A light warm colour, e.g. #efe9df. Dark colours fall back to it."
+        },
+        {
+          "name": "accent_color",
+          "type": "text",
+          "label": "Ink colour",
+          "help": "The dark colour of lines, text and buttons, e.g. #2e2822."
+        },
+        {
+          "name": "soft_color",
+          "type": "text",
+          "label": "Soft colour",
+          "help": "A sand tone for shapes, e.g. #dccfbb."
+        },
+        {
+          "name": "whatsapp",
+          "type": "text",
+          "label": "WhatsApp number",
+          "help": "With country code, e.g. +971501234567"
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "label": "Warehouse address"
+        },
+        {
+          "name": "address_ar",
+          "type": "text",
+          "label": "Warehouse address (Arabic)"
+        },
+        {
+          "name": "trn",
+          "type": "text",
+          "label": "TRN",
+          "help": "Shown on invoices once you add it."
+        },
+        {
+          "name": "min_order",
+          "type": "real",
+          "label": "Minimum order (AED, before VAT)"
+        },
+        {
+          "name": "delivery_fee",
+          "type": "real",
+          "label": "Delivery fee (AED)"
+        },
+        {
+          "name": "free_delivery_from",
+          "type": "real",
+          "label": "Free delivery from (AED)"
+        },
+        {
+          "name": "vat_pct",
+          "type": "real",
+          "label": "VAT %"
+        },
+        {
+          "name": "cutoff_time",
+          "type": "text",
+          "label": "Order cut-off",
+          "help": "Orders before it go out the next delivery day, e.g. 16:00"
+        },
+        {
+          "name": "delivery_days",
+          "type": "text",
+          "label": "Delivery days",
+          "help": "0 Sunday … 6 Saturday, separated by commas."
+        },
+        {
+          "name": "net_days",
+          "type": "integer",
+          "label": "Default payment terms (days)"
+        },
+        {
+          "name": "auto_approve",
+          "type": "boolean",
+          "label": "Approve new accounts automatically",
+          "help": "On: new accounts see Standard prices at once (card only until you give credit). Off: you approve each one."
+        },
+        {
+          "name": "code_prefix",
+          "type": "text",
+          "label": "Order number prefix",
+          "help": "e.g. SS gives SS-1001"
+        },
+        {
+          "name": "card_enabled",
+          "type": "boolean",
+          "label": "Card payments"
+        },
+        {
+          "name": "clients",
+          "type": "integer",
+          "label": "Kitchens supplied (shown)"
+        },
+        {
+          "name": "emirates",
+          "type": "integer",
+          "label": "Emirates served (shown)"
+        }
+      ]
+    },
+    {
+      "name": "tiers",
+      "label": "Price tiers",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Tier",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Tier (Arabic)"
+        },
+        {
+          "name": "discount_pct",
+          "type": "real",
+          "label": "Discount %",
+          "help": "Off every carton price."
+        }
+      ]
+    },
+    {
+      "name": "products",
+      "label": "Products",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Product",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Product (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "pack",
+          "type": "text",
+          "label": "Pack",
+          "help": "e.g. 4 × 5 L tins"
+        },
+        {
+          "name": "pack_ar",
+          "type": "text",
+          "label": "Pack (Arabic)"
+        },
+        {
+          "name": "sku",
+          "type": "text",
+          "label": "Code"
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "required": true,
+          "options": [
+            "oils",
+            "dates",
+            "spices",
+            "grains",
+            "coffee",
+            "honey"
+          ]
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Photo"
+        },
+        {
+          "name": "unit_price",
+          "type": "real",
+          "required": true,
+          "label": "Carton price (AED)"
+        },
+        {
+          "name": "volume_qty",
+          "type": "integer",
+          "label": "Volume price from (cartons)"
+        },
+        {
+          "name": "volume_price",
+          "type": "real",
+          "label": "Volume carton price (AED)"
+        },
+        {
+          "name": "moq",
+          "type": "integer",
+          "label": "Minimum cartons"
+        },
+        {
+          "name": "stock",
+          "type": "integer",
+          "label": "Cartons in stock"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Shown"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "accounts",
+      "label": "Trade accounts",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "User"
+        },
+        {
+          "name": "company",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "options": [
+            "restaurant",
+            "cafe",
+            "hotel",
+            "catering",
+            "retail"
+          ]
+        },
+        {
+          "name": "emirate",
+          "type": "text"
+        },
+        {
+          "name": "contact",
+          "type": "text"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "address",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "options": [
+            "pending",
+            "approved",
+            "rejected"
+          ],
+          "help": "Approved shows them their prices (they get an email)."
+        },
+        {
+          "name": "tier_id",
+          "type": "integer",
+          "ref": "tiers",
+          "label": "Price tier"
+        },
+        {
+          "name": "credit_enabled",
+          "type": "boolean",
+          "label": "May order on account"
+        },
+        {
+          "name": "credit_limit",
+          "type": "real",
+          "label": "Credit limit (AED)"
+        },
+        {
+          "name": "net_days",
+          "type": "integer",
+          "label": "Payment terms (days)",
+          "help": "0: the default."
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cart_items",
+      "label": "Carts",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "product_id",
+          "type": "integer",
+          "required": true,
+          "ref": "products"
+        },
+        {
+          "name": "qty",
+          "type": "integer",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "label": "Orders",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "integer",
+          "ref": "accounts",
+          "label": "Account"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "label": "Number"
+        },
+        {
+          "name": "company",
+          "type": "text"
+        },
+        {
+          "name": "contact",
+          "type": "text"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        },
+        {
+          "name": "subtotal",
+          "type": "real"
+        },
+        {
+          "name": "delivery",
+          "type": "real"
+        },
+        {
+          "name": "vat",
+          "type": "real"
+        },
+        {
+          "name": "total",
+          "type": "real"
+        },
+        {
+          "name": "paid",
+          "type": "real"
+        },
+        {
+          "name": "pay_method",
+          "type": "text",
+          "options": [
+            "card",
+            "account"
+          ]
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "options": [
+            "pending",
+            "placed",
+            "packed",
+            "out",
+            "delivered",
+            "cancelled",
+            "expired"
+          ],
+          "help": "Setting cancelled puts the stock back and refunds card payments."
+        },
+        {
+          "name": "delivery_date",
+          "type": "text"
+        },
+        {
+          "name": "due_date",
+          "type": "text",
+          "label": "Invoice due"
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        },
+        {
+          "name": "reminded",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "order_items",
+      "label": "Order lines",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "integer",
+          "required": true,
+          "ref": "orders"
+        },
+        {
+          "name": "product_id",
+          "type": "integer",
+          "ref": "products"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "name_ar",
+          "type": "text"
+        },
+        {
+          "name": "pack",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "type": "integer"
+        },
+        {
+          "name": "unit_price",
+          "type": "real"
+        },
+        {
+          "name": "line_total",
+          "type": "real"
+        }
+      ]
+    },
+    {
+      "name": "order_payments",
+      "label": "Card payments",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "integer",
+          "required": true,
+          "ref": "orders"
+        },
+        {
+          "name": "reference",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "type": "real"
+        },
+        {
+          "name": "refunded",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "staff",
+      "label": "Team",
+      "columns": [
+        {
+          "name": "email",
+          "type": "text",
+          "required": true,
+          "help": "They see the dispatch page at /desk. * lets anyone signed in (for trying it)."
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "texts",
+      "label": "Texts",
+      "columns": [
+        {
+          "name": "key",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "en",
+          "type": "text",
+          "label": "English"
+        },
+        {
+          "name": "ar",
+          "type": "text",
+          "label": "Arabic"
+        }
+      ]
+    }
+  ],
+  "seed": {
+    "business": [
+      {
+        "name": "Souq Supply Co.",
+        "name_ar": "سوق للتوريد",
+        "tagline": "Wholesale pantry for UAE kitchens",
+        "tagline_ar": "مخزن جملة لمطابخ الإمارات",
+        "headline": "The pantry behind Dubai kitchens",
+        "headline_ar": "المخزن الذي تعتمد عليه مطابخ دبي",
+        "intro": "Olive oil, dates, spices, rice, coffee and honey by the carton for restaurants, cafés and hotels. Your own prices, next-day delivery, pay on account.",
+        "intro_ar": "زيت زيتون وتمور وبهارات وأرز وقهوة وعسل بالكرتون للمطاعم والمقاهي والفنادق. أسعار خاصة بك وتوصيل في اليوم التالي ودفع على الحساب.",
+        "story": "We buy direct from growers and roasters, keep deep stock in our Al Quoz warehouse and pack every order by hand the evening before it leaves. One account, one invoice, one call if you ever need it.",
+        "story_ar": "نشتري مباشرة من المزارعين والمحامص، ونحتفظ بمخزون وافر في مستودعنا في القوز، ونجهّز كل طلب يدوياً في المساء السابق لخروجه. حساب واحد وفاتورة واحدة ومكالمة واحدة عند الحاجة.",
+        "logo": "",
+        "hero_image": "",
+        "band_image": "",
+        "story_image": "",
+        "brand_color": "#f4efe6",
+        "accent_color": "#3f4326",
+        "soft_color": "#e7dcc8",
+        "whatsapp": "+971501234567",
+        "address": "Warehouse 14, Street 8, Al Quoz Industrial 3, Dubai",
+        "address_ar": "مستودع 14، شارع 8، القوز الصناعية 3، دبي",
+        "trn": "100123456700003",
+        "min_order": 500,
+        "delivery_fee": 45,
+        "free_delivery_from": 1500,
+        "vat_pct": 5,
+        "cutoff_time": "16:00",
+        "delivery_days": "0,1,2,3,4,6",
+        "net_days": 30,
+        "auto_approve": 1,
+        "code_prefix": "SS",
+        "card_enabled": 1,
+        "clients": 340,
+        "emirates": 7
+      }
+    ],
+    "tiers": [
+      {
+        "name": "Standard",
+        "name_ar": "عادي",
+        "discount_pct": 0
+      },
+      {
+        "name": "Silver",
+        "name_ar": "فضي",
+        "discount_pct": 4
+      },
+      {
+        "name": "Gold",
+        "name_ar": "ذهبي",
+        "discount_pct": 8
+      }
+    ],
+    "products": [
+      {
+        "name": "Extra virgin olive oil",
+        "name_ar": "زيت زيتون بكر ممتاز",
+        "description": "Cold-pressed, peppery and green. For dressings, mezze and finishing.",
+        "description_ar": "معصور على البارد بنكهة خضراء لاذعة. للسلطات والمقبلات واللمسة الأخيرة.",
+        "pack": "4 × 5 L tins",
+        "pack_ar": "4 × 5 لتر",
+        "sku": "OL-05",
+        "category": "oils",
+        "image": "",
+        "unit_price": 420,
+        "volume_qty": 10,
+        "volume_price": 395,
+        "moq": 1,
+        "stock": 120,
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Medjool dates",
+        "name_ar": "تمر مجدول",
+        "description": "Large, soft and caramel-sweet, sorted by hand. For coffee service and desserts.",
+        "description_ar": "تمر كبير وطري بحلاوة الكراميل، مفروز يدوياً. للقهوة والحلويات.",
+        "pack": "6 × 1 kg boxes",
+        "pack_ar": "6 × 1 كغ",
+        "sku": "DT-01",
+        "category": "dates",
+        "image": "",
+        "unit_price": 260,
+        "volume_qty": 8,
+        "volume_price": 240,
+        "moq": 2,
+        "stock": 90,
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Black pepper, whole",
+        "name_ar": "فلفل أسود حب",
+        "description": "Bold Tellicherry peppercorns for grinders and stocks.",
+        "description_ar": "حبوب فلفل تيليتشيري قوية للمطاحن والمرق.",
+        "pack": "10 × 500 g",
+        "pack_ar": "10 × 500 غ",
+        "sku": "SP-11",
+        "category": "spices",
+        "image": "",
+        "unit_price": 185,
+        "volume_qty": 10,
+        "volume_price": 170,
+        "moq": 1,
+        "stock": 60,
+        "active": 1,
+        "position": 3
+      },
+      {
+        "name": "Seven spice blend",
+        "name_ar": "بهارات سبعة",
+        "description": "Our house blend of allspice, cinnamon, clove and more, ground weekly.",
+        "description_ar": "خلطتنا الخاصة من البهار الحلو والقرفة والقرنفل وغيرها، تُطحن أسبوعياً.",
+        "pack": "10 × 400 g jars",
+        "pack_ar": "10 × 400 غ",
+        "sku": "SP-07",
+        "category": "spices",
+        "image": "",
+        "unit_price": 210,
+        "volume_qty": 10,
+        "volume_price": 190,
+        "moq": 1,
+        "stock": 18,
+        "active": 1,
+        "position": 4
+      },
+      {
+        "name": "Sidr honey",
+        "name_ar": "عسل سدر",
+        "description": "Thick, rich mountain honey for breakfast service and desserts.",
+        "description_ar": "عسل جبلي كثيف وغني للفطور والحلويات.",
+        "pack": "12 × 500 g jars",
+        "pack_ar": "12 × 500 غ",
+        "sku": "HN-03",
+        "category": "honey",
+        "image": "",
+        "unit_price": 540,
+        "volume_qty": 6,
+        "volume_price": 510,
+        "moq": 1,
+        "stock": 40,
+        "active": 1,
+        "position": 5
+      },
+      {
+        "name": "Aged basmati rice",
+        "name_ar": "أرز بسمتي معتّق",
+        "description": "Extra-long grains aged two years, for biryani and machboos that stay separate.",
+        "description_ar": "حبوب طويلة جداً معتّقة سنتين للبرياني والمجبوس.",
+        "pack": "4 × 10 kg bags",
+        "pack_ar": "4 × 10 كغ",
+        "sku": "GR-10",
+        "category": "grains",
+        "image": "",
+        "unit_price": 330,
+        "volume_qty": 10,
+        "volume_price": 305,
+        "moq": 2,
+        "stock": 200,
+        "active": 1,
+        "position": 6
+      },
+      {
+        "name": "Pulses & grains mix",
+        "name_ar": "تشكيلة بقوليات وحبوب",
+        "description": "Freekeh, bulgur, red lentils and quinoa in one carton for soups and salads.",
+        "description_ar": "فريكة وبرغل وعدس أحمر وكينوا في كرتون واحد للشوربات والسلطات.",
+        "pack": "8 × 1 kg",
+        "pack_ar": "8 × 1 كغ",
+        "sku": "GR-08",
+        "category": "grains",
+        "image": "",
+        "unit_price": 150,
+        "volume_qty": 10,
+        "volume_price": 138,
+        "moq": 1,
+        "stock": 75,
+        "active": 1,
+        "position": 7
+      },
+      {
+        "name": "Arabica beans, medium roast",
+        "name_ar": "قهوة أرابيكا محمصة وسط",
+        "description": "Roasted every Monday. Chocolate and stone fruit, great for espresso and filter.",
+        "description_ar": "تُحمّص كل إثنين. نكهة الشوكولاتة والفواكه، رائعة للإسبريسو والتقطير.",
+        "pack": "6 × 1 kg bags",
+        "pack_ar": "6 × 1 كغ",
+        "sku": "CF-06",
+        "category": "coffee",
+        "image": "",
+        "unit_price": 480,
+        "volume_qty": 5,
+        "volume_price": 450,
+        "moq": 1,
+        "stock": 55,
+        "active": 1,
+        "position": 8
+      }
+    ],
+    "accounts": [],
+    "cart_items": [],
+    "orders": [],
+    "order_items": [],
+    "order_payments": [],
+    "staff": [
+      {
+        "email": "*",
+        "name": "Everyone (demo)",
+        "active": 1
+      }
+    ],
+    "texts": [
+      {
+        "key": "cal_title",
+        "en": "Delivery calendar",
+        "ar": "تقويم التوصيل"
+      },
+      {
+        "key": "cal_next",
+        "en": "Next drop",
+        "ar": "أقرب توصيل"
+      },
+      {
+        "key": "cal_note",
+        "en": "Order before {time} and it arrives on the first day shown. We deliver six days a week.",
+        "ar": "اطلب قبل {time} ويصلك في أول يوم ظاهر. نوصل ستة أيام في الأسبوع."
+      },
+      {
+        "key": "aisle_title",
+        "en": "Shop by aisle",
+        "ar": "تسوّق حسب القسم"
+      },
+      {
+        "key": "ribbon1",
+        "en": "Next-day",
+        "ar": "اليوم التالي"
+      },
+      {
+        "key": "ribbon2",
+        "en": "Always fresh",
+        "ar": "طازج دائماً"
+      },
+      {
+        "key": "money",
+        "en": "AED {n}",
+        "ar": "{n} د.إ"
+      },
+      {
+        "key": "weekdays",
+        "en": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+        "ar": "الأحد,الإثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت"
+      },
+      {
+        "key": "months",
+        "en": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+        "ar": "يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر"
+      },
+      {
+        "key": "skip",
+        "en": "Skip to content",
+        "ar": "انتقل إلى المحتوى"
+      },
+      {
+        "key": "menu",
+        "en": "Menu",
+        "ar": "القائمة"
+      },
+      {
+        "key": "catalog_nav",
+        "en": "Catalog",
+        "ar": "الكتالوج"
+      },
+      {
+        "key": "how_nav",
+        "en": "How it works",
+        "ar": "طريقة الطلب"
+      },
+      {
+        "key": "about_nav",
+        "en": "About",
+        "ar": "من نحن"
+      },
+      {
+        "key": "orders_nav",
+        "en": "Orders",
+        "ar": "الطلبات"
+      },
+      {
+        "key": "cart_nav",
+        "en": "Cart",
+        "ar": "السلة"
+      },
+      {
+        "key": "sign_in",
+        "en": "Log in",
+        "ar": "تسجيل الدخول"
+      },
+      {
+        "key": "desk_title",
+        "en": "Dispatch",
+        "ar": "التجهيز"
+      },
+      {
+        "key": "hours_line",
+        "en": "Open {open} to {close}",
+        "ar": "مفتوح من {open} حتى {close}"
+      },
+      {
+        "key": "warehouse",
+        "en": "Warehouse",
+        "ar": "المستودع"
+      },
+      {
+        "key": "footer_hours",
+        "en": "Order online any time. Deliveries Saturday to Thursday.",
+        "ar": "اطلب عبر الإنترنت في أي وقت. التوصيل من السبت إلى الخميس."
+      },
+      {
+        "key": "contact",
+        "en": "Contact",
+        "ar": "تواصل"
+      },
+      {
+        "key": "chat_whatsapp",
+        "en": "Chat on WhatsApp",
+        "ar": "تحدث على واتساب"
+      },
+      {
+        "key": "open_account",
+        "en": "Open a trade account",
+        "ar": "افتح حساباً تجارياً"
+      },
+      {
+        "key": "order_now",
+        "en": "Order now",
+        "ar": "اطلب الآن"
+      },
+      {
+        "key": "browse",
+        "en": "Browse the catalog",
+        "ar": "تصفح الكتالوج"
+      },
+      {
+        "key": "term_min",
+        "en": "Minimum order {min}",
+        "ar": "الحد الأدنى للطلب {min}"
+      },
+      {
+        "key": "term_free",
+        "en": "Free delivery from {free}",
+        "ar": "توصيل مجاني من {free}"
+      },
+      {
+        "key": "term_cutoff",
+        "en": "Order by {time}, delivered next day",
+        "ar": "اطلب قبل {time} ويصلك في اليوم التالي"
+      },
+      {
+        "key": "stamp",
+        "en": "Next-day delivery · All emirates · ",
+        "ar": "توصيل في اليوم التالي · إلى كل الإمارات السبع · "
+      },
+      {
+        "key": "catalog",
+        "en": "Catalog",
+        "ar": "الكتالوج"
+      },
+      {
+        "key": "all",
+        "en": "All",
+        "ar": "الكل"
+      },
+      {
+        "key": "your_prices",
+        "en": "Your trade prices, VAT not included",
+        "ar": "أسعارك التجارية، دون ضريبة القيمة المضافة"
+      },
+      {
+        "key": "prices_locked",
+        "en": "Trade prices are shown after your account is approved",
+        "ar": "تظهر الأسعار التجارية بعد اعتماد حسابك"
+      },
+      {
+        "key": "cat_oils",
+        "en": "Oils",
+        "ar": "الزيوت"
+      },
+      {
+        "key": "cat_dates",
+        "en": "Dates",
+        "ar": "التمور"
+      },
+      {
+        "key": "cat_spices",
+        "en": "Spices",
+        "ar": "البهارات"
+      },
+      {
+        "key": "cat_grains",
+        "en": "Rice & grains",
+        "ar": "الأرز والحبوب"
+      },
+      {
+        "key": "cat_coffee",
+        "en": "Coffee",
+        "ar": "القهوة"
+      },
+      {
+        "key": "cat_honey",
+        "en": "Honey",
+        "ar": "العسل"
+      },
+      {
+        "key": "trade_price",
+        "en": "Trade price",
+        "ar": "سعر الجملة"
+      },
+      {
+        "key": "see_prices",
+        "en": "See prices",
+        "ar": "اعرض الأسعار"
+      },
+      {
+        "key": "details",
+        "en": "Details",
+        "ar": "التفاصيل"
+      },
+      {
+        "key": "add_to_cart",
+        "en": "Add to cart",
+        "ar": "أضف إلى السلة"
+      },
+      {
+        "key": "added",
+        "en": "Added ✓",
+        "ar": "أُضيف ✓"
+      },
+      {
+        "key": "moq",
+        "en": "Min. {n} ctn",
+        "ar": "الحد الأدنى {n} كرتون"
+      },
+      {
+        "key": "in_stock",
+        "en": "In stock",
+        "ar": "متوفر"
+      },
+      {
+        "key": "low_stock",
+        "en": "Only {n} left",
+        "ar": "تبقّى {n} فقط"
+      },
+      {
+        "key": "out_of_stock",
+        "en": "Out of stock",
+        "ar": "غير متوفر"
+      },
+      {
+        "key": "volume_line",
+        "en": "{price} each from {n} cartons",
+        "ar": "{price} للكرتون من {n} كراتين"
+      },
+      {
+        "key": "volume_hint",
+        "en": "Add {n} more for {price} a carton",
+        "ar": "أضف {n} أخرى ليصبح السعر {price} للكرتون"
+      },
+      {
+        "key": "how_kicker",
+        "en": "How it works",
+        "ar": "طريقة الطلب"
+      },
+      {
+        "key": "how_title",
+        "en": "From approval to your back door, without a phone call",
+        "ar": "من اعتماد الحساب حتى باب مطبخك، دون مكالمة واحدة"
+      },
+      {
+        "key": "step1",
+        "en": "Apply once",
+        "ar": "سجّل مرة واحدة"
+      },
+      {
+        "key": "step1_text",
+        "en": "Tell us about your kitchen or shop. It takes a minute.",
+        "ar": "أخبرنا عن مطبخك أو متجرك. يستغرق الأمر دقيقة."
+      },
+      {
+        "key": "step2",
+        "en": "Get your prices",
+        "ar": "احصل على أسعارك"
+      },
+      {
+        "key": "step2_text",
+        "en": "We approve your account and set your price tier, often the same day.",
+        "ar": "نعتمد حسابك ونحدد فئة أسعارك، غالباً في اليوم نفسه."
+      },
+      {
+        "key": "step3",
+        "en": "Order by the carton",
+        "ar": "اطلب بالكرتون"
+      },
+      {
+        "key": "step3_text",
+        "en": "Cheaper from bigger quantities. Order before the cut-off for next-day delivery.",
+        "ar": "أرخص مع الكميات الأكبر. اطلب قبل الموعد النهائي ليصلك في اليوم التالي."
+      },
+      {
+        "key": "step4",
+        "en": "Pay your way",
+        "ar": "ادفع بطريقتك"
+      },
+      {
+        "key": "step4_text",
+        "en": "By card, or on account with 30-day terms once you have credit.",
+        "ar": "بالبطاقة، أو على الحساب بمهلة 30 يوماً عند منحك ائتماناً."
+      },
+      {
+        "key": "about_kicker",
+        "en": "Our warehouse",
+        "ar": "مستودعنا"
+      },
+      {
+        "key": "about_title",
+        "en": "Stocked deep, packed by hand",
+        "ar": "مخزون وافر وتعبئة يدوية"
+      },
+      {
+        "key": "warehouse_alt",
+        "en": "Tall shelves of cartons in our warehouse",
+        "ar": "رفوف عالية من الكراتين في مستودعنا"
+      },
+      {
+        "key": "cutoff_chip",
+        "en": "Order by 4 pm, delivered tomorrow",
+        "ar": "اطلب قبل 4 مساءً ويصلك غداً"
+      },
+      {
+        "key": "stat_clients",
+        "en": "Kitchens supplied",
+        "ar": "مطبخ نورّد له"
+      },
+      {
+        "key": "stat_products",
+        "en": "Products",
+        "ar": "منتج"
+      },
+      {
+        "key": "stat_emirates",
+        "en": "Emirates",
+        "ar": "إمارات"
+      },
+      {
+        "key": "band_title",
+        "en": "Supply your kitchen for less",
+        "ar": "زوّد مطبخك بتكلفة أقل"
+      },
+      {
+        "key": "band_text",
+        "en": "Open a trade account to see your prices, order by the carton and pay on account.",
+        "ar": "افتح حساباً تجارياً لترى أسعارك وتطلب بالكرتون وتدفع على الحساب."
+      },
+      {
+        "key": "band_ok",
+        "en": "Ready for tomorrow?",
+        "ar": "جاهز لطلب الغد؟"
+      },
+      {
+        "key": "band_ok_text",
+        "en": "Your cart keeps today's prices for your tier. Reorder a past order in one tap.",
+        "ar": "سلتك بأسعار اليوم لفئتك. أعد طلباً سابقاً بضغطة واحدة."
+      },
+      {
+        "key": "per_carton",
+        "en": "per carton",
+        "ar": "للكرتون"
+      },
+      {
+        "key": "sku",
+        "en": "Code",
+        "ar": "الرمز"
+      },
+      {
+        "key": "next_day",
+        "en": "Next-day delivery across the UAE",
+        "ar": "توصيل في اليوم التالي في كل الإمارات"
+      },
+      {
+        "key": "cartons",
+        "en": "Cartons",
+        "ar": "الكراتين"
+      },
+      {
+        "key": "less",
+        "en": "Fewer",
+        "ar": "أقل"
+      },
+      {
+        "key": "more",
+        "en": "More",
+        "ar": "أكثر"
+      },
+      {
+        "key": "in_cart",
+        "en": "{n} cartons in your cart",
+        "ar": "{n} كراتين في سلتك"
+      },
+      {
+        "key": "go_cart",
+        "en": "Go to cart",
+        "ar": "اذهب إلى السلة"
+      },
+      {
+        "key": "pending_note",
+        "en": "Your trade account is waiting for approval. We will email you as soon as it is ready.",
+        "ar": "حسابك التجاري بانتظار الاعتماد. سنرسل لك بريداً فور جاهزيته."
+      },
+      {
+        "key": "lock_text",
+        "en": "Prices depend on your account tier. Apply once and order by the carton.",
+        "ar": "تعتمد الأسعار على فئة حسابك. سجّل مرة واحدة واطلب بالكرتون."
+      },
+      {
+        "key": "more_title",
+        "en": "Often ordered with it",
+        "ar": "غالباً يُطلب معه"
+      },
+      {
+        "key": "cart_title",
+        "en": "Your cart",
+        "ar": "سلتك"
+      },
+      {
+        "key": "below_moq",
+        "en": "Minimum cartons:",
+        "ar": "الحد الأدنى من الكراتين:"
+      },
+      {
+        "key": "update",
+        "en": "Update",
+        "ar": "تحديث"
+      },
+      {
+        "key": "subtotal",
+        "en": "Subtotal",
+        "ar": "المجموع الفرعي"
+      },
+      {
+        "key": "delivery",
+        "en": "Delivery",
+        "ar": "التوصيل"
+      },
+      {
+        "key": "vat",
+        "en": "VAT",
+        "ar": "ضريبة القيمة المضافة"
+      },
+      {
+        "key": "total",
+        "en": "Total",
+        "ar": "الإجمالي"
+      },
+      {
+        "key": "free",
+        "en": "Free",
+        "ar": "مجاني"
+      },
+      {
+        "key": "min_order_line",
+        "en": "The minimum order is {min} before VAT.",
+        "ar": "الحد الأدنى للطلب {min} قبل الضريبة."
+      },
+      {
+        "key": "free_from_line",
+        "en": "Add {more} more for free delivery.",
+        "ar": "أضف {more} للحصول على توصيل مجاني."
+      },
+      {
+        "key": "delivery_day",
+        "en": "Delivery day",
+        "ar": "يوم التوصيل"
+      },
+      {
+        "key": "pay_how",
+        "en": "Payment",
+        "ar": "الدفع"
+      },
+      {
+        "key": "pay_card",
+        "en": "Pay by card now",
+        "ar": "ادفع بالبطاقة الآن"
+      },
+      {
+        "key": "pay_card_note",
+        "en": "Secure card payment page.",
+        "ar": "صفحة دفع آمنة بالبطاقة."
+      },
+      {
+        "key": "pay_account",
+        "en": "On account",
+        "ar": "على الحساب"
+      },
+      {
+        "key": "no_credit",
+        "en": "Ask us for credit terms after your first orders.",
+        "ar": "اطلب منا مهلة الدفع بعد طلباتك الأولى."
+      },
+      {
+        "key": "credit_line",
+        "en": "Net {days} days · {left} available",
+        "ar": "خلال {days} يوماً · المتاح {left}"
+      },
+      {
+        "key": "notes",
+        "en": "Notes",
+        "ar": "ملاحظات"
+      },
+      {
+        "key": "notes_ph",
+        "en": "Gate code, receiving hours…",
+        "ar": "رمز البوابة، ساعات الاستلام…"
+      },
+      {
+        "key": "place_order",
+        "en": "Place order",
+        "ar": "أكّد الطلب"
+      },
+      {
+        "key": "cart_empty",
+        "en": "Your cart is empty.",
+        "ar": "سلتك فارغة."
+      },
+      {
+        "key": "orders_title",
+        "en": "Orders & invoices",
+        "ar": "الطلبات والفواتير"
+      },
+      {
+        "key": "account",
+        "en": "Account",
+        "ar": "الحساب"
+      },
+      {
+        "key": "tier",
+        "en": "Price tier",
+        "ar": "فئة الأسعار"
+      },
+      {
+        "key": "credit_limit",
+        "en": "Credit limit",
+        "ar": "حد الائتمان"
+      },
+      {
+        "key": "owed",
+        "en": "Open invoices",
+        "ar": "فواتير مفتوحة"
+      },
+      {
+        "key": "terms",
+        "en": "Terms",
+        "ar": "المهلة"
+      },
+      {
+        "key": "days",
+        "en": "days",
+        "ar": "يوماً"
+      },
+      {
+        "key": "no_account",
+        "en": "You do not have a trade account yet.",
+        "ar": "ليس لديك حساب تجاري بعد."
+      },
+      {
+        "key": "no_orders",
+        "en": "No orders yet.",
+        "ar": "لا طلبات بعد."
+      },
+      {
+        "key": "overdue",
+        "en": "Overdue",
+        "ar": "متأخرة"
+      },
+      {
+        "key": "due_by",
+        "en": "Due",
+        "ar": "تستحق"
+      },
+      {
+        "key": "invoice",
+        "en": "Tax invoice",
+        "ar": "فاتورة ضريبية"
+      },
+      {
+        "key": "deliver_on",
+        "en": "Delivery",
+        "ar": "التوصيل"
+      },
+      {
+        "key": "payment",
+        "en": "Payment",
+        "ar": "الدفع"
+      },
+      {
+        "key": "item",
+        "en": "Item",
+        "ar": "الصنف"
+      },
+      {
+        "key": "unit",
+        "en": "Per carton",
+        "ar": "للكرتون"
+      },
+      {
+        "key": "amount",
+        "en": "Amount",
+        "ar": "المبلغ"
+      },
+      {
+        "key": "paid",
+        "en": "Paid",
+        "ar": "المدفوع"
+      },
+      {
+        "key": "due",
+        "en": "To pay",
+        "ar": "المستحق"
+      },
+      {
+        "key": "pay_now",
+        "en": "Pay by card",
+        "ar": "ادفع بالبطاقة"
+      },
+      {
+        "key": "reorder",
+        "en": "Order again",
+        "ar": "اطلب مجدداً"
+      },
+      {
+        "key": "print",
+        "en": "Print",
+        "ar": "اطبع"
+      },
+      {
+        "key": "cancel_order",
+        "en": "Cancel this order",
+        "ar": "ألغِ هذا الطلب"
+      },
+      {
+        "key": "saved_placed",
+        "en": "Thank you, your order is confirmed. We will email you when it leaves the warehouse.",
+        "ar": "شكراً، تم تأكيد طلبك. سنرسل لك بريداً عند خروجه من المستودع."
+      },
+      {
+        "key": "saved_paying",
+        "en": "Your card payment is being confirmed. This page shows the order once it is paid.",
+        "ar": "جارٍ تأكيد دفعتك بالبطاقة. ستظهر هنا حالة الطلب بعد الدفع."
+      },
+      {
+        "key": "saved_paid",
+        "en": "Thank you, the payment is received.",
+        "ar": "شكراً، تم استلام الدفعة."
+      },
+      {
+        "key": "saved_cancelled",
+        "en": "The order is cancelled. Any card payment is refunded.",
+        "ar": "تم إلغاء الطلب. تُسترد أي دفعة بالبطاقة."
+      },
+      {
+        "key": "st_pending",
+        "en": "Awaiting payment",
+        "ar": "بانتظار الدفع"
+      },
+      {
+        "key": "st_placed",
+        "en": "Confirmed",
+        "ar": "مؤكد"
+      },
+      {
+        "key": "st_packed",
+        "en": "Packed",
+        "ar": "مُجهّز"
+      },
+      {
+        "key": "st_out",
+        "en": "Out for delivery",
+        "ar": "في الطريق"
+      },
+      {
+        "key": "st_delivered",
+        "en": "Delivered",
+        "ar": "تم التوصيل"
+      },
+      {
+        "key": "st_cancelled",
+        "en": "Cancelled",
+        "ar": "ملغى"
+      },
+      {
+        "key": "st_expired",
+        "en": "Not paid",
+        "ar": "لم يُدفع"
+      },
+      {
+        "key": "go_packed",
+        "en": "Mark packed",
+        "ar": "تم التجهيز"
+      },
+      {
+        "key": "go_out",
+        "en": "Out for delivery",
+        "ar": "خرج للتوصيل"
+      },
+      {
+        "key": "go_delivered",
+        "en": "Mark delivered",
+        "ar": "تم التوصيل"
+      },
+      {
+        "key": "pay_card_m",
+        "en": "Card",
+        "ar": "بطاقة"
+      },
+      {
+        "key": "pay_account_m",
+        "en": "On account",
+        "ar": "على الحساب"
+      },
+      {
+        "key": "acc_pending",
+        "en": "Waiting for approval",
+        "ar": "بانتظار الاعتماد"
+      },
+      {
+        "key": "acc_approved",
+        "en": "Approved",
+        "ar": "معتمد"
+      },
+      {
+        "key": "acc_rejected",
+        "en": "Not approved",
+        "ar": "غير معتمد"
+      },
+      {
+        "key": "apply_kicker",
+        "en": "Trade account",
+        "ar": "حساب تجاري"
+      },
+      {
+        "key": "apply_title",
+        "en": "Wholesale prices for your kitchen",
+        "ar": "أسعار الجملة لمطبخك"
+      },
+      {
+        "key": "apply_text",
+        "en": "For restaurants, cafés, hotels, caterers and shops in the UAE.",
+        "ar": "للمطاعم والمقاهي والفنادق ومتعهدي الطعام والمتاجر في الإمارات."
+      },
+      {
+        "key": "perk1",
+        "en": "Your own price tier, with lower prices by volume",
+        "ar": "فئة أسعار خاصة بك مع أسعار أقل للكميات"
+      },
+      {
+        "key": "perk2",
+        "en": "Pay on account with monthly terms",
+        "ar": "ادفع على الحساب بمهلة شهرية"
+      },
+      {
+        "key": "perk3",
+        "en": "Next-day delivery to your back door",
+        "ar": "توصيل في اليوم التالي إلى بابك"
+      },
+      {
+        "key": "perk4",
+        "en": "Reorder in one tap",
+        "ar": "أعد الطلب بضغطة واحدة"
+      },
+      {
+        "key": "apply_sign_in",
+        "en": "Log in first, then send your details.",
+        "ar": "سجّل الدخول أولاً ثم أرسل بياناتك."
+      },
+      {
+        "key": "f_company",
+        "en": "Business name",
+        "ar": "اسم المنشأة"
+      },
+      {
+        "key": "f_kind",
+        "en": "Type of business",
+        "ar": "نوع النشاط"
+      },
+      {
+        "key": "f_emirate",
+        "en": "Emirate",
+        "ar": "الإمارة"
+      },
+      {
+        "key": "f_contact",
+        "en": "Your name",
+        "ar": "اسمك"
+      },
+      {
+        "key": "f_phone",
+        "en": "Phone",
+        "ar": "الهاتف"
+      },
+      {
+        "key": "f_address",
+        "en": "Delivery address",
+        "ar": "عنوان التوصيل"
+      },
+      {
+        "key": "send_apply",
+        "en": "Send",
+        "ar": "أرسل"
+      },
+      {
+        "key": "apply_small",
+        "en": "We review every account by hand and reply by email.",
+        "ar": "نراجع كل حساب يدوياً ونرد بالبريد الإلكتروني."
+      },
+      {
+        "key": "approved_text",
+        "en": "Your account is approved. Your prices are in the catalog.",
+        "ar": "تم اعتماد حسابك. أسعارك ظاهرة في الكتالوج."
+      },
+      {
+        "key": "rejected_text",
+        "en": "We could not approve this account. Write to us on WhatsApp to talk about it.",
+        "ar": "لم نتمكن من اعتماد هذا الحساب. راسلنا على واتساب للتحدث."
+      },
+      {
+        "key": "kind_restaurant",
+        "en": "Restaurant",
+        "ar": "مطعم"
+      },
+      {
+        "key": "kind_cafe",
+        "en": "Café",
+        "ar": "مقهى"
+      },
+      {
+        "key": "kind_hotel",
+        "en": "Hotel",
+        "ar": "فندق"
+      },
+      {
+        "key": "kind_catering",
+        "en": "Catering",
+        "ar": "خدمات طعام"
+      },
+      {
+        "key": "kind_retail",
+        "en": "Shop",
+        "ar": "متجر"
+      },
+      {
+        "key": "emirates_list",
+        "en": "Dubai,Abu Dhabi,Sharjah,Ajman,Ras Al Khaimah,Fujairah,Umm Al Quwain",
+        "ar": "دبي,أبوظبي,الشارقة,عجمان,رأس الخيمة,الفجيرة,أم القيوين"
+      },
+      {
+        "key": "desk_count",
+        "en": "{n} orders · {cartons} cartons",
+        "ar": "{n} طلبات · {cartons} كرتون"
+      },
+      {
+        "key": "desk_empty",
+        "en": "No deliveries on this day.",
+        "ar": "لا توصيلات في هذا اليوم."
+      },
+      {
+        "key": "prev_day",
+        "en": "Previous day",
+        "ar": "اليوم السابق"
+      },
+      {
+        "key": "next_day_btn",
+        "en": "Next day",
+        "ar": "اليوم التالي"
+      },
+      {
+        "key": "error_stock",
+        "en": "Not enough stock for that quantity.",
+        "ar": "المخزون لا يكفي لهذه الكمية."
+      },
+      {
+        "key": "error_empty",
+        "en": "Your cart is empty.",
+        "ar": "سلتك فارغة."
+      },
+      {
+        "key": "error_min",
+        "en": "Your order is below the minimum.",
+        "ar": "طلبك أقل من الحد الأدنى."
+      },
+      {
+        "key": "error_date",
+        "en": "Please choose a delivery day.",
+        "ar": "يرجى اختيار يوم التوصيل."
+      },
+      {
+        "key": "error_credit",
+        "en": "This order is above your available credit. Please pay by card.",
+        "ar": "هذا الطلب يتجاوز الائتمان المتاح. يرجى الدفع بالبطاقة."
+      },
+      {
+        "key": "error_card_off",
+        "en": "Card payments are off. Please order on account.",
+        "ar": "الدفع بالبطاقة متوقف. يرجى الطلب على الحساب."
+      },
+      {
+        "key": "error_payment",
+        "en": "The payment page could not open. Please try again.",
+        "ar": "تعذر فتح صفحة الدفع. يرجى المحاولة مرة أخرى."
+      },
+      {
+        "key": "error_cancel",
+        "en": "This order is already being packed. Write to us on WhatsApp.",
+        "ar": "يجري تجهيز هذا الطلب بالفعل. راسلنا على واتساب."
+      },
+      {
+        "key": "error_details",
+        "en": "Please fill in the business name, your name and phone.",
+        "ar": "يرجى إدخال اسم المنشأة واسمك ورقم الهاتف."
+      },
+      {
+        "key": "oops",
+        "en": "Oops",
+        "ar": "عذراً"
+      },
+      {
+        "key": "not_found_title",
+        "en": "Page not found",
+        "ar": "الصفحة غير موجودة"
+      },
+      {
+        "key": "not_found_text",
+        "en": "This page has moved or no longer exists.",
+        "ar": "هذه الصفحة نُقلت أو لم تعد موجودة."
+      },
+      {
+        "key": "back_home",
+        "en": "Back to the catalog",
+        "ar": "العودة إلى الكتالوج"
+      },
+      {
+        "key": "staff_only",
+        "en": "For our team only",
+        "ar": "لفريقنا فقط"
+      },
+      {
+        "key": "staff_sign_in",
+        "en": "Log in with your team email.",
+        "ar": "سجّل الدخول ببريد الفريق."
+      },
+      {
+        "key": "mail_placed_subject",
+        "en": "Order {code} confirmed",
+        "ar": "تم تأكيد الطلب {code}"
+      },
+      {
+        "key": "mail_placed_body",
+        "en": "Hi {name},\n\nThank you. Order {code} for {company} is confirmed: {total}, delivery on {delivery}.\n\nSee the invoice: {link}\n\n{business}",
+        "ar": "مرحباً {name}،\n\nشكراً لك. تم تأكيد الطلب {code} لـ {company}: {total}، والتوصيل يوم {delivery}.\n\nالفاتورة: {link}\n\n{business}"
+      },
+      {
+        "key": "mail_out_subject",
+        "en": "Order {code} is on its way",
+        "ar": "الطلب {code} في الطريق"
+      },
+      {
+        "key": "mail_out_body",
+        "en": "Hi {name},\n\nOrder {code} has left our warehouse and arrives today.\n\n{link}\n\n{business}",
+        "ar": "مرحباً {name}،\n\nخرج الطلب {code} من مستودعنا ويصلك اليوم.\n\n{link}\n\n{business}"
+      },
+      {
+        "key": "mail_due_subject",
+        "en": "Invoice {code} is due on {due}",
+        "ar": "الفاتورة {code} تستحق في {due}"
+      },
+      {
+        "key": "mail_due_body",
+        "en": "Hi {name},\n\nA reminder that invoice {code} ({total}) is due on {due}. Pay by card here:\n{link}\n\n{business}",
+        "ar": "مرحباً {name}،\n\nتذكير بأن الفاتورة {code} ({total}) تستحق في {due}. ادفع بالبطاقة هنا:\n{link}\n\n{business}"
+      },
+      {
+        "key": "mail_overdue_subject",
+        "en": "Invoice {code} is overdue",
+        "ar": "الفاتورة {code} متأخرة"
+      },
+      {
+        "key": "mail_overdue_body",
+        "en": "Hi {name},\n\nInvoice {code} ({total}) was due on {due}. Please pay it here:\n{link}\n\nThank you,\n{business}",
+        "ar": "مرحباً {name}،\n\nكانت الفاتورة {code} ({total}) مستحقة في {due}. يرجى دفعها هنا:\n{link}\n\nشكراً،\n{business}"
+      },
+      {
+        "key": "mail_approved_subject",
+        "en": "Your trade account at {business} is ready",
+        "ar": "حسابك التجاري لدى {business} جاهز"
+      },
+      {
+        "key": "mail_approved_body",
+        "en": "Hi {name},\n\nThe trade account for {company} is approved. Log in to see your prices and order:\n{link}\n\n{business}",
+        "ar": "مرحباً {name}،\n\nتم اعتماد الحساب التجاري لـ {company}. سجّل الدخول لترى أسعارك وتطلب:\n{link}\n\n{business}"
+      }
+    ]
+  },
+  "templates": {
+    "apply": "{{template \"top\" .}}\n<section class=\"apply\"><div class=\"wrap apply-in\">\n<div class=\"apply-side\" data-reveal><p class=\"kicker\">{{.t.apply_kicker}}</p><h1 class=\"h1\">{{.t.apply_title}}</h1><p class=\"lede\">{{.t.apply_text}}</p>\n<ul class=\"perks\"><li><svg aria-hidden=\"true\"><use href=\"#i-tag\"/></svg>{{.t.perk1}}</li><li><svg aria-hidden=\"true\"><use href=\"#i-credit\"/></svg>{{.t.perk2}}</li><li><svg aria-hidden=\"true\"><use href=\"#i-truck\"/></svg>{{.t.perk3}}</li><li><svg aria-hidden=\"true\"><use href=\"#i-refresh\"/></svg>{{.t.perk4}}</li></ul></div>\n<div class=\"apply-card\" data-reveal>\n{{if .acc}}<div class=\"state\"><svg aria-hidden=\"true\"><use href=\"#i-{{if eq .acc.status \"approved\"}}check{{else}}clock{{end}}\"/></svg><h2 class=\"h3\">{{.acc.company}}</h2><p class=\"pill st-{{.acc.status}}\">{{.acc.statusText}}</p><p>{{if eq .acc.status \"approved\"}}{{.t.approved_text}}{{else if eq .acc.status \"rejected\"}}{{.t.rejected_text}}{{else}}{{.t.pending_note}}{{end}}</p>{{if eq .acc.status \"approved\"}}<a class=\"btn\" href=\"/{{.qs}}#catalog\">{{.t.order_now}}</a>{{end}}</div>\n{{else if not .user}}<div class=\"state\"><svg aria-hidden=\"true\"><use href=\"#i-lock\"/></svg><p>{{.t.apply_sign_in}}</p><a class=\"btn\" href=\"/_rx/auth/login?next=/apply{{.qs}}\">{{.t.sign_in}}</a></div>\n{{else}}{{with .error}}<p class=\"note bad\" role=\"alert\">{{.}}</p>{{end}}\n<form method=\"post\" action=\"/apply\" class=\"form\">{{if eq .lang \"ar\"}}<input type=\"hidden\" name=\"lang\" value=\"ar\">{{end}}\n<label class=\"fld\"><span>{{.t.f_company}}</span><input name=\"company\" required maxlength=\"100\" value=\"{{.prev.company}}\" autocomplete=\"organization\"></label>\n<div class=\"two\"><label class=\"fld\"><span>{{.t.f_kind}}</span><select name=\"kind\">{{range .kinds}}<option value=\"{{.key}}\">{{.text}}</option>{{end}}</select></label>\n<label class=\"fld\"><span>{{.t.f_emirate}}</span><select name=\"emirate\">{{range .emirates}}<option>{{.}}</option>{{end}}</select></label></div>\n<div class=\"two\"><label class=\"fld\"><span>{{.t.f_contact}}</span><input name=\"contact\" required maxlength=\"80\" value=\"{{.prev.contact}}\" autocomplete=\"name\"></label>\n<label class=\"fld\"><span>{{.t.f_phone}}</span><input name=\"phone\" type=\"tel\" required maxlength=\"30\" value=\"{{.prev.phone}}\" autocomplete=\"tel\" placeholder=\"+971\"></label></div>\n<label class=\"fld\"><span>{{.t.f_address}}</span><input name=\"address\" maxlength=\"200\" value=\"{{.prev.address}}\" autocomplete=\"street-address\"></label>\n<button class=\"btn full\" type=\"submit\">{{.t.send_apply}} <svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></button><p class=\"muted small\">{{.t.apply_small}}</p></form>{{end}}\n</div></div></section>\n{{template \"bottom\" .}}",
+    "bottom": "</main>\n<footer class=\"ft\"><svg class=\"ft-wave\" viewBox=\"0 0 1440 90\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0 60 C 240 10 420 90 720 50 S 1200 0 1440 40 V90 H0Z\"/></svg><div class=\"ft-body\"><div class=\"wrap ft-in\">\n<div><p class=\"ft-big\">{{.bizName}}</p><p class=\"ft-line\">{{.tagline}}</p></div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.warehouse}}</p>{{with .address}}<p>{{.}}</p>{{end}}<p>{{.t.footer_hours}}</p></div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.contact}}</p>{{if .wa}}<p><a href=\"https://wa.me/{{.wa}}\" rel=\"noopener\">{{.t.chat_whatsapp}}</a></p>{{end}}{{if .user}}<p><a href=\"/orders{{.qs}}\">{{.t.orders_nav}}</a></p>{{else}}<p><a href=\"/apply{{.qs}}\">{{.t.open_account}}</a></p>{{end}}</div>\n</div><p class=\"wrap ft-base\">© {{.bizName}}</p></div></footer>\n{{template \"page_js\" .}}</body></html>",
+    "cart": "{{template \"top\" .}}\n<section class=\"page-head\"><div class=\"wrap\"><p class=\"kicker\">{{.company}}{{with .tier}} · {{.}}{{end}}</p><h1 class=\"h1\">{{.t.cart_title}}</h1></div></section>\n<section class=\"wrap cart\">{{with .error}}<p class=\"note bad\" role=\"alert\">{{.}}</p>{{end}}\n{{if .cart.items}}<div class=\"cart-in\"><div class=\"lines\">{{range .cart.items}}\n<div class=\"line\">{{if .image}}<img src=\"{{.image}}?w=200\" alt=\"\" width=\"96\" height=\"120\">{{end}}<div class=\"line-tx\"><p class=\"line-name\">{{.name}}</p><p class=\"muted\">{{.pack}} · {{.unitText}} {{$.t.per_carton}}</p>{{with .volumeHint}}<p class=\"hint\"><svg aria-hidden=\"true\"><use href=\"#i-tag\"/></svg>{{.}}</p>{{end}}{{if .short}}<p class=\"bad-t\">{{$.t.below_moq}} {{.moq}}</p>{{end}}{{if .noStock}}<p class=\"bad-t\">{{$.t.error_stock}}</p>{{end}}</div>\n<form class=\"line-q\" method=\"post\" action=\"/cart/{{.id}}\">{{if eq $.lang \"ar\"}}<input type=\"hidden\" name=\"lang\" value=\"ar\">{{end}}<label><span class=\"sr\">{{$.t.cartons}}</span><input type=\"number\" name=\"qty\" value=\"{{.qty}}\" min=\"0\" max=\"999\" inputmode=\"numeric\"></label><button class=\"link\" type=\"submit\">{{$.t.update}}</button></form>\n<p class=\"line-total\">{{.lineText}}</p></div>{{end}}</div>\n<form class=\"sum\" method=\"post\" action=\"/checkout\">{{if eq .lang \"ar\"}}<input type=\"hidden\" name=\"lang\" value=\"ar\">{{end}}\n<dl><div><dt>{{.t.subtotal}}</dt><dd>{{.cart.subText}}</dd></div><div><dt>{{.t.delivery}}</dt><dd>{{.cart.deliveryText}}</dd></div><div><dt>{{.t.vat}}</dt><dd>{{.cart.vatText}}</dd></div><div class=\"tot\"><dt>{{.t.total}}</dt><dd>{{.cart.totalText}}</dd></div></dl>\n{{with .cart.freeHint}}<p class=\"hint\">{{.}}</p>{{end}}{{if .cart.belowMin}}<p class=\"bad-t\">{{.cart.minText}}</p>{{end}}\n<fieldset><legend>{{.t.delivery_day}}</legend><div class=\"days\">{{range $i, $d := .days}}<label class=\"chip\"><input type=\"radio\" name=\"date\" value=\"{{$d.date}}\"{{if eq $i 0}} checked{{end}}><span>{{$d.text}}</span></label>{{end}}</div></fieldset>\n<fieldset><legend>{{.t.pay_how}}</legend><div class=\"pays\">{{if .card}}<label class=\"pay\"><input type=\"radio\" name=\"pay\" value=\"card\" checked><span><strong>{{.t.pay_card}}</strong><small>{{.t.pay_card_note}}</small></span></label>{{end}}\n<label class=\"pay{{if not .credit}} off{{end}}\"><input type=\"radio\" name=\"pay\" value=\"account\"{{if not .credit}} disabled{{else if not .card}} checked{{end}}><span><strong>{{.t.pay_account}}</strong><small>{{if .creditLine}}{{.creditLine}}{{else}}{{.t.no_credit}}{{end}}</small></span></label></div></fieldset>\n<label class=\"fld\"><span>{{.t.notes}}</span><textarea name=\"notes\" rows=\"2\" maxlength=\"400\" placeholder=\"{{.t.notes_ph}}\"></textarea></label>\n<button class=\"btn full\" type=\"submit\"{{if or .cart.belowMin .cart.problem}} disabled{{end}}>{{.t.place_order}} <svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></button></form></div>\n{{else}}<div class=\"empty\"><svg aria-hidden=\"true\"><use href=\"#i-crate\"/></svg><p>{{.t.cart_empty}}</p><a class=\"btn\" href=\"/{{.qs}}#catalog\">{{.t.browse}}</a></div>{{end}}\n</section>\n{{template \"bottom\" .}}",
+    "css": "<style>\n:root{--dark:#14120d;--olive2:color-mix(in srgb,var(--ink) 82%,#000);--gold:#b8914f;--tx:#2b2720;--line:color-mix(in srgb,var(--tx) 22%,transparent);--hair:color-mix(in srgb,var(--tx) 12%,transparent);--mute:color-mix(in srgb,var(--tx) 68%,var(--bg));--card:#fffdf8;--fd:'Cormorant Garamond',Georgia,serif;--fb:'Jost',system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}\nhtml[lang=ar]{--fd:'Amiri',Georgia,serif;--fb:'IBM Plex Sans Arabic',system-ui,sans-serif}\n*{box-sizing:border-box}html,body{overflow-x:clip}html{scroll-behavior:smooth}\nbody{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.65 var(--fb);-webkit-font-smoothing:antialiased}\nimg{max-width:100%;height:auto;display:block}a{color:inherit}svg{width:1em;height:1em}button{font:inherit;color:inherit}\n.wrap{width:min(1200px,100% - 48px);margin-inline:auto}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}\n.skip{position:absolute;inset-inline-start:12px;top:-60px;background:var(--ink);color:#fff;padding:8px 14px;z-index:50}.skip:focus{top:12px}\n:focus-visible{outline:2px solid var(--gold);outline-offset:3px}\n.kicker{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:500 12px/1.3 var(--fb);letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}html[lang=ar] .kicker{letter-spacing:0;font-size:14px}\n.display{margin:0;font:500 clamp(46px,6vw,86px)/1.02 var(--fd);letter-spacing:-.01em}html[lang=ar] .display{line-height:1.4;font-size:clamp(38px,4.8vw,66px);font-weight:700}\n.h1{margin:0 0 14px;font:500 clamp(38px,4.4vw,60px)/1.08 var(--fd)}.h2{margin:0 0 14px;font:500 clamp(32px,3.4vw,46px)/1.12 var(--fd)}.h3{margin:0 0 8px;font:500 20px/1.3 var(--fb)}\nhtml[lang=ar] .h1,html[lang=ar] .h2{line-height:1.45;font-weight:700}\n.big{margin:0;font:500 clamp(44px,6vw,80px)/1.05 var(--fd)}html[lang=ar] .big{line-height:1.4;font-weight:700}\n.lede{font-size:18px;color:var(--mute);max-width:46ch;margin:22px 0 0}.muted{color:var(--mute)}.small{font-size:13px}\n.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 26px;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:6px;text-decoration:none;font:500 13px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:transform .3s var(--ease),background .3s,box-shadow .3s}\nhtml[lang=ar] .btn{letter-spacing:0;font-size:15px}\n.btn:hover{transform:translateY(-2px);box-shadow:0 14px 26px -16px rgba(0,0,0,.6)}.btn svg{transition:transform .3s var(--ease)}.btn:hover svg{transform:translateX(4px)}html[dir=rtl] .btn svg{scale:-1 1}html[dir=rtl] .btn:hover svg{transform:translateX(-4px)}\n.btn.ghost{background:transparent;color:inherit;border-color:currentColor}.btn.full{width:100%}.btn.small{padding:10px 16px}.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}\n.btn.gold{background:var(--gold);border-color:var(--gold);color:#1a1610}.btn.light{background:var(--bg);color:var(--tx);border-color:var(--bg)}.btn.light-ghost{color:var(--bg);border-color:var(--bg)}\n.link{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;font-size:14px}\n.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}\n.orn{display:block;width:46px;height:14px;color:var(--gold);margin:2px auto 0}\n.sec-c{text-align:center;max-width:720px;margin:0 auto}.sec-c .kicker{justify-content:center}.sec-c .h2{margin:0}\n/* header */\n.hd{position:sticky;top:0;z-index:30;background:var(--dark);color:#f3ecdf;transition:box-shadow .3s}\n.hd.scrolled{box-shadow:0 10px 30px -20px #000}\n.hd-in{display:flex;align-items:center;gap:28px;min-height:74px}\n.brand{display:flex;align-items:center;gap:10px;text-decoration:none}.brand img{width:40px;height:40px;object-fit:contain}\n.brand-name{font:600 25px/1 var(--fd);letter-spacing:.08em;text-transform:uppercase}html[lang=ar] .brand-name{letter-spacing:0;text-transform:none;font-weight:700}\n.nav{display:flex;gap:28px;margin-inline:auto}.nav a,.hd-link{text-decoration:none;font:500 12px/1 var(--fb);letter-spacing:.16em;text-transform:uppercase}html[lang=ar] .nav a,html[lang=ar] .hd-link{letter-spacing:0;font-size:14px}\n.nav a{position:relative;padding:6px 0;opacity:.86}.nav a::after{content:\"\";position:absolute;inset-inline:0;bottom:0;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .35s var(--ease)}.nav a:hover{opacity:1}.nav a:hover::after{transform:scaleX(1)}\n.hd-end{display:flex;align-items:center;gap:16px;margin-inline-start:auto}.nav+.hd-end{margin-inline-start:0}.cart-link{display:inline-flex;gap:6px;align-items:center}.cart-link svg{font-size:18px;color:var(--gold)}\n.lang{display:grid;place-items:center;width:34px;height:34px;border:1px solid color-mix(in srgb,#f3ecdf 40%,transparent);border-radius:50%;text-decoration:none;font-size:13px}\n/* hero */\n.hero{position:relative;background:#050504;color:#f3ecdf;overflow:hidden;isolation:isolate}\n.hero-photo{position:absolute;inset:0 0 0 auto;width:76%;z-index:-1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}\nhtml[dir=rtl] .hero-photo{inset:0 auto 0 0;-webkit-mask-image:linear-gradient(270deg,transparent,#000 34%);mask-image:linear-gradient(270deg,transparent,#000 34%)}html[dir=rtl] .hero-photo img{scale:-1 1}\n.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:80% 50%;transition:translate 1.2s var(--ease);animation:kb 26s ease-in-out infinite alternate}\n@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.1)}}\n.motes{position:absolute;inset:0;pointer-events:none;z-index:-1}.motes i{position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:0;box-shadow:0 0 10px var(--gold);animation:mote 14s linear infinite}\n.motes i:nth-child(1){left:8%;animation-delay:-2s}.motes i:nth-child(2){left:22%;animation-delay:-7s;width:3px;height:3px}.motes i:nth-child(3){left:38%;animation-delay:-4s}.motes i:nth-child(4){left:52%;animation-delay:-10s;width:3px;height:3px}\n.motes i:nth-child(5){left:63%;animation-delay:-1s}.motes i:nth-child(6){left:74%;animation-delay:-12s;width:4px;height:4px}.motes i:nth-child(7){left:86%;animation-delay:-6s;width:3px;height:3px}.motes i:nth-child(8){left:94%;animation-delay:-9s}\n@keyframes mote{0%{transform:translate(0,0);opacity:0}15%{opacity:.7}100%{transform:translate(40px,-640px);opacity:0}}\n.hero-in{display:flex;align-items:center;min-height:min(680px,calc(100svh - 74px));padding:70px 0 150px}\n.hero-copy{max-width:560px}.hero .kicker{color:var(--gold)}.leaf{width:22px;height:22px}\n.hero .lede{color:color-mix(in srgb,#f3ecdf 78%,transparent)}\n.hero .btn.ghost{color:#f3ecdf;border-color:color-mix(in srgb,#f3ecdf 55%,transparent)}\n.terms{list-style:none;padding:0;margin:34px 0 0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:color-mix(in srgb,#f3ecdf 75%,transparent)}.terms li{display:flex;gap:8px;align-items:center}.terms svg{color:var(--gold)}\n.hero-wave{position:absolute;left:0;bottom:-1px;width:100%;height:110px;fill:var(--bg)}\n.wv{animation:wave 12s ease-in-out infinite alternate}\n@keyframes wave{to{d:path(\"M0 56 C 300 110 520 16 780 60 S 1220 96 1440 40 V120 H0Z\")}}\n/* delivery calendar */\n.cal-wrap{position:relative;z-index:3;margin-top:-118px}\n.cal{display:grid;grid-template-columns:170px 1fr 230px;align-items:stretch;background-color:var(--ink);background-image:linear-gradient(rgba(0,0,0,.32),rgba(0,0,0,.32));color:#f3ecdf;border-radius:26px 26px 26px 96px;box-shadow:0 40px 60px -40px rgba(0,0,0,.6);overflow:hidden}\n.cal-title{display:grid;place-content:center;justify-items:center;padding:26px 18px;text-align:center}.cal-title p{margin:0;font:600 24px/1.1 var(--fd);letter-spacing:.06em;text-transform:uppercase}html[lang=ar] .cal-title p{letter-spacing:0;font-weight:700}.cal-title svg{width:40px;height:12px;color:var(--gold);margin-top:8px}\n.cal-days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr)}\n.cal-days li{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;padding:22px 8px;border-inline-start:1px solid color-mix(in srgb,#f3ecdf 16%,transparent);text-align:center;transition:background .4s}\n\n.cal-mon{font:500 12px/1 var(--fb);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}html[lang=ar] .cal-mon{letter-spacing:0;font-size:13px}\n.cal-num{font:600 40px/1.05 var(--fd)}.cal-day{font-size:13px;opacity:.8}\n.cal-days li.is-next{background:transparent;background-image:linear-gradient(rgba(184,145,79,.16),rgba(184,145,79,.16));box-shadow:inset 0 0 0 1px var(--gold)}\n.cal-tag{white-space:nowrap;margin-top:6px;padding:4px 10px;border-radius:99px;background:var(--gold);color:#1a1610;font:600 10.5px/1 var(--fb);letter-spacing:.1em;text-transform:uppercase}html[lang=ar] .cal-tag{letter-spacing:0;font-size:12px}\n.cal-days li.is-next .cal-num{animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{50%{color:var(--gold)}}\n.cal-note{display:grid;align-content:center;gap:10px;padding:22px 26px;border-inline-start:1px solid color-mix(in srgb,#f3ecdf 16%,transparent);font-size:14px}.cal-note p{margin:0;opacity:.85}\n.cal-note a{display:inline-flex;gap:8px;align-items:center;color:var(--gold);text-decoration:none;font:500 12px/1 var(--fb);letter-spacing:.16em;text-transform:uppercase}html[lang=ar] .cal-note a{letter-spacing:0;font-size:14px}html[dir=rtl] .cal-note a svg{scale:-1 1}\n/* aisles */\n.aisles{padding:90px 0 40px}\n.aisle-list{list-style:none;padding:0;margin:40px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:26px 34px}\n.aisle{display:grid;justify-items:center;gap:12px;text-decoration:none;width:150px}\n.aisle-pic{position:relative;width:140px;height:140px;border-radius:50%;background:var(--soft);display:block;transition:transform .5s var(--ease)}\n.aisle-pic img{width:100%;height:100%;object-fit:cover;border-radius:50%;transition:transform .8s var(--ease)}\n.aisle-pic::after{content:\"\";position:absolute;inset:-8px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--gold) 70%,transparent);opacity:0;transition:opacity .4s;animation:spin 18s linear infinite}\n.aisle:hover .aisle-pic{transform:translateY(-6px)}.aisle:hover .aisle-pic::after{opacity:1}.aisle:hover img{transform:scale(1.07)}\n.aisle-tx{font:500 15px/1.3 var(--fb);text-align:center}\n@keyframes spin{to{rotate:360deg}}\n/* catalog */\n.catalog{padding:50px 0 90px}\n.shelf{background:var(--soft);border-radius:40px 40px 40px 140px;padding:48px clamp(18px,4vw,52px) 56px}\n.shelf-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px}.shelf-head .h2{margin:0}.shelf-head .orn{margin:4px 0 0}\n.cat-note{display:flex;gap:8px;align-items:center;margin:0;font-size:14px;color:var(--mute)}\n.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 32px}\n.tab{background:transparent;border:1px solid var(--line);border-radius:99px;padding:9px 16px;font:500 13px/1 var(--fb);color:var(--tx);cursor:pointer;transition:background .3s,color .3s,border-color .3s}\n.tab.on,.tab:hover{background:var(--ink);border-color:var(--ink);color:#fff}\n.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;align-items:stretch}\n.card{display:flex;flex-direction:column;background:var(--card);border-radius:18px;padding:10px;box-shadow:0 1px 0 var(--hair);transition:transform .5s var(--ease),box-shadow .5s}\n.card.is-hidden{display:none}\n.card:hover{transform:translateY(-6px);box-shadow:0 30px 44px -30px rgba(40,30,15,.45)}\n.card-pic{position:relative;display:block;aspect-ratio:8/7;overflow:hidden;border-radius:12px 60px 12px 12px;background:var(--soft)}html[dir=rtl] .card-pic{border-radius:60px 12px 12px 12px}\n.card-pic img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease)}.card:hover .card-pic img{transform:scale(1.06)}\n.card-cat{position:absolute;inset-inline-start:10px;bottom:10px;background:var(--dark);color:#f3ecdf;padding:5px 10px;border-radius:99px;font:500 11px/1 var(--fb);letter-spacing:.08em}\n.card-tx{display:flex;flex-direction:column;flex:1;padding:14px 6px 4px}\n.card-name{margin:0;font:600 21px/1.2 var(--fd)}.card-name a{text-decoration:none}html[lang=ar] .card-name{font-weight:700;font-size:19px;line-height:1.5}\n.card-pack{margin:2px 0 0;font-size:13px;color:var(--mute)}\n.card-moq{margin:6px 0 0;font-size:12.5px;color:var(--mute)}.st-out{color:#9b2c1f}\n.card-foot{display:flex;align-items:end;justify-content:space-between;gap:10px;margin-top:auto;padding-top:14px}\n.card-price{margin:0;font:600 19px/1 var(--fb)}.card-price s{font-size:13px;color:var(--mute);font-weight:400}\n.card-vol{margin:5px 0 0;font-size:12px;color:var(--mute)}\n.card-lock{display:flex;align-items:center;gap:6px;margin:0;font-size:13.5px;color:var(--mute)}\n.card-add{margin:0;flex:none}.card-add button,a.card-add{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:var(--ink);color:#fff;border:0;cursor:pointer;font-size:18px;text-decoration:none;transition:transform .35s var(--ease),background .3s}\n.card-add button:hover,a.card-add:hover{transform:rotate(90deg) scale(1.06);background:var(--olive2)}html[dir=rtl] a.card-add svg{scale:-1 1}a.card-add:hover{transform:translateX(3px)}\n.card.is-out{opacity:.75}\n/* trade band */\n.band{padding:40px 0 30px}\n.band-in{position:relative;border-radius:28px 28px 120px 28px;background:var(--dark);color:#f3ecdf;min-height:300px;display:flex;align-items:center;isolation:isolate}\nhtml[dir=rtl] .band-in{border-radius:28px 28px 28px 120px}\n.band-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;border-radius:inherit;opacity:.85}\n.band-in::before{content:\"\";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:linear-gradient(90deg,rgba(15,13,9,.95) 30%,rgba(15,13,9,.35))}html[dir=rtl] .band-in::before{background:linear-gradient(270deg,rgba(15,13,9,.95) 30%,rgba(15,13,9,.35))}\n.band-tx{display:flex;gap:26px;align-items:flex-start;padding:54px clamp(24px,5vw,64px);max-width:720px}\n.band-i{flex:none;width:64px;height:64px;padding:14px;border:1px solid color-mix(in srgb,var(--gold) 70%,transparent);border-radius:50% 50% 50% 10px;color:var(--gold)}\n.band-in p{margin:0;opacity:.82;max-width:52ch}\n.ribbon{position:absolute;top:-16px;inset-inline-end:7%;margin:0;width:128px;padding:22px 12px 40px;display:grid;justify-items:center;gap:6px;text-align:center;background:var(--ink);color:#f3ecdf;font:600 15px/1.15 var(--fd);letter-spacing:.12em;text-transform:uppercase;clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%);transform-origin:50% 0;animation:sway 6s ease-in-out infinite;border-top:3px solid var(--gold)}\nhtml[lang=ar] .ribbon{letter-spacing:0;font-weight:700}.ribbon svg{width:34px;height:12px;color:var(--gold)}.ribbon i{font-style:normal;color:var(--gold)}\n@keyframes sway{0%,100%{rotate:-2deg}50%{rotate:2deg}}\n/* how */\n.how{padding:80px 0 40px}\n.steps{list-style:none;padding:0;margin:44px 0 0;display:grid;grid-template-columns:repeat(4,1fr)}\n.steps li{display:flex;gap:16px;align-items:flex-start;padding:6px 26px;border-inline-start:1px solid var(--line)}.steps li:first-child{border-inline-start:0;padding-inline-start:0}\n.step-i{flex:none;width:44px;height:44px;color:var(--ink);transition:transform .5s var(--ease)}.steps li:hover .step-i{transform:translateY(-4px) rotate(-6deg)}\n.steps h3{margin:0 0 4px;font:600 22px/1.2 var(--fd)}html[lang=ar] .steps h3{font-weight:700}.steps p{margin:0;color:var(--mute);font-size:14.5px}\n/* about */\n.about{padding:110px 0 110px;overflow-x:clip}\n.about-in{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}\n.about-pic{position:relative;margin:0}\n.about-mask{overflow:hidden;border-radius:999px 999px 28px 28px;aspect-ratio:5/6;max-width:470px}\n.about-mask img{width:100%;height:118%;object-fit:cover;margin-top:-9%}\n.about-pic::before{content:\"\";position:absolute;inset:-18px auto auto -18px;width:120px;height:120px;border-radius:50%;border:1px dashed var(--gold);animation:spin 30s linear infinite}\nhtml[dir=rtl] .about-pic::before{inset:-18px -18px auto auto}\n@keyframes wob{to{border-radius:44% 56% 58% 42%/46% 58% 42% 54%}}\n.about-chip{position:absolute;bottom:10%;inset-inline-end:-2%;display:flex;gap:8px;align-items:center;background:var(--dark);color:#f3ecdf;padding:12px 16px;border-radius:14px;font-size:14px;box-shadow:0 20px 40px -24px #000}.about-chip svg{color:var(--gold)}\n.stats{display:flex;flex-wrap:wrap;gap:36px;margin:34px 0 0}.stats div{border-top:1px solid var(--gold);padding-top:12px;min-width:110px}\n.stats dt{font:600 48px/1 var(--fd)}.stats dd{margin:6px 0 0;font-size:13px;color:var(--mute);letter-spacing:.1em;text-transform:uppercase}html[lang=ar] .stats dd{letter-spacing:0}\n/* footer */\n.ft{position:relative;margin-top:40px;color:#efe7d8}.ft-wave{display:block;width:100%;height:70px;fill:color-mix(in srgb,var(--ink) 70%,#000)}\n.ft-body{background-color:var(--ink);background-image:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3));padding:30px 0 26px}.ft-in{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px}\n.ft-big{margin:0;font:600 34px/1.1 var(--fd);letter-spacing:.06em;text-transform:uppercase}html[lang=ar] .ft-big{letter-spacing:0}.ft-line{margin:6px 0 0;opacity:.75}\n.ft-h{margin:0 0 8px;font:500 12px/1 var(--fb);letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}html[lang=ar] .ft-h{letter-spacing:0;font-size:14px}.ft-col p{margin:0 0 6px;font-size:14px}\n.ft-base{margin-top:30px;padding-top:16px;border-top:1px solid color-mix(in srgb,#efe7d8 18%,transparent);font-size:13px;opacity:.7}\n/* inner pages */\n.page-head{padding:60px 0 26px}.desk-head{display:flex;justify-content:space-between;align-items:end;gap:20px}.daynav{display:flex;gap:8px}\n.note{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);padding:14px 18px;margin:0 0 22px;background:var(--card)}.note.good{border-color:#3d6b4a;color:#2c5537}.note.bad,.bad-t{color:#9b2c1f}.note.bad{border-color:#9b2c1f}\n.hint{display:flex;gap:6px;align-items:center;font-size:13.5px;color:#5a4a2a;margin:6px 0 0}\n.empty{text-align:center;padding:70px 20px;border:1px dashed var(--line)}.empty svg{font-size:44px}.empty p{color:var(--mute)}\n.pill{display:inline-block;padding:5px 12px;border:1px solid var(--line);border-radius:99px;font:500 11.5px/1 var(--fb);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}html[lang=ar] .pill{letter-spacing:0;font-size:13px}\n.st-delivered,.st-approved,.st-placed{background:var(--soft)}.st-cancelled,.st-rejected,.st-expired{opacity:.6}.st-out{}\n.prod{padding:50px 0 80px}.prod-in{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start}\n.prod-pic{position:relative;margin:0}.prod-pic img{position:relative;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:300px 300px 0 0;border:1px solid var(--line);padding:12px;background:var(--card)}\n.prod-blob{position:absolute;width:70%;aspect-ratio:1;background:var(--soft);border-radius:50%;inset-inline-end:-12%;top:-6%;animation:wob 12s ease-in-out infinite alternate}\n.crumbs{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 16px}.crumbs a{text-decoration:none}html[lang=ar] .crumbs{letter-spacing:0}\n.prod-pack{color:var(--mute);margin:0}\n.price-box{border-block:1px solid var(--line);padding:18px 0;margin:26px 0 0}.prod-price{margin:0;font:500 34px/1 var(--fb)}.prod-price small{font-size:14px;color:var(--mute);font-weight:400}.prod-price s{font-size:16px;color:var(--mute)}\n.prod-vol{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:15px}\n.facts{list-style:none;padding:0;margin:22px 0;display:grid;gap:10px}.facts li{display:flex;gap:10px;align-items:center}\n.add-f{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-top:10px}\n.qty{display:grid;gap:6px;font-size:13px;color:var(--mute)}.stepper{display:flex;border:1px solid var(--line)}.stepper button{width:44px;background:none;border:0;cursor:pointer;display:grid;place-items:center}\n.stepper input{width:70px;text-align:center;border:0;border-inline:1px solid var(--line);background:transparent;font:500 17px var(--fb);padding:12px 0;-moz-appearance:textfield}.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}\n.lock-box{display:flex;gap:16px;border:1px solid var(--line);padding:22px;background:var(--card)}.lock-box>svg{font-size:28px;flex:none}.lock-box p{margin:0 0 8px}\n.more{padding:0 0 90px}.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.mini-c{text-decoration:none;display:grid;gap:4px}.mini-c img{aspect-ratio:4/5;object-fit:cover;border-radius:160px 160px 0 0}.mini-c span{font-weight:500;margin-top:8px}.mini-c small{color:var(--mute)}\n.cart{padding-bottom:90px}.cart-in{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:start}\n.lines{border-top:1px solid var(--line)}.line{display:grid;grid-template-columns:96px 1fr auto auto;gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid var(--hair)}\n.line img{width:96px;height:120px;object-fit:cover;border-radius:80px 80px 0 0}.line-name{margin:0;font-weight:500}.line-tx p{margin:2px 0 0;font-size:14px}\n.line-q{display:flex;gap:8px;align-items:center}.line-q input{width:72px;padding:9px;border:1px solid var(--line);background:var(--card);font:inherit;text-align:center}\n.line-total{font-weight:500;margin:0;min-width:96px;text-align:end}\n.sum{position:sticky;top:96px;border:1px solid var(--line);background:var(--card);padding:24px}\n.sum dl,.inv-sum{margin:0 0 12px}.sum dl div,.inv-sum div{display:flex;justify-content:space-between;padding:6px 0}.sum dd,.inv-sum dd{margin:0}.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:12px!important;font:500 20px/1 var(--fb)}\nfieldset{border:0;padding:0;margin:18px 0 0;min-width:0}legend{font:500 12px/1 var(--fb);letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px}html[lang=ar] legend{letter-spacing:0;font-size:14px}\n.days{display:flex;flex-wrap:wrap;gap:8px}.chip,.pay{position:relative;cursor:pointer}.chip input,.pay input{position:absolute;opacity:0}\n.chip span{display:block;padding:9px 14px;border:1px solid var(--line);font-size:14px}.chip input:checked+span{background:var(--ink);color:#fff}\n.pays{display:grid;gap:8px}.pay span{display:grid;gap:2px;padding:12px 14px;border:1px solid var(--line)}.pay small{color:var(--mute)}.pay input:checked+span{outline:2px solid var(--ink);outline-offset:-2px}.pay.off{opacity:.5;cursor:not-allowed}\n.chip input:focus-visible+span,.pay input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}\n.fld{display:grid;gap:6px;margin:16px 0 0;font-size:13px;color:var(--mute)}.fld input,.fld select,.fld textarea{width:100%;padding:12px 14px;border:1px solid var(--line);background:var(--bg);font:inherit;font-size:16px;color:var(--ink)}\n.sum .btn{margin-top:18px}\n.acc-strip{display:flex;flex-wrap:wrap;gap:12px 36px;border:1px solid var(--line);background:var(--card);padding:18px 22px;margin-bottom:22px}.acc-strip div{display:grid;gap:2px}.acc-strip span{font-size:12px;letter-spacing:.12em;text-transform:uppercase}html[lang=ar] .acc-strip span{letter-spacing:0}\n.olist{border-top:1px solid var(--line);margin-bottom:90px}.orow{display:grid;grid-template-columns:1fr 1fr 1.3fr auto 1fr;gap:16px;align-items:center;padding:18px 6px;border-bottom:1px solid var(--hair);text-decoration:none;transition:background .3s}.orow:hover{background:var(--card)}\n.o-code{font-weight:600;letter-spacing:.06em;margin:0}.o-del{display:flex;gap:6px;align-items:center}.o-tot{text-align:end;font-weight:500;display:grid}.o-tot small{font-weight:400;font-size:12.5px;color:var(--mute)}.orow.overdue .o-tot small{color:#9b2c1f}\n.order{padding-bottom:90px}.track{list-style:none;display:flex;padding:0;margin:0 0 28px;max-width:720px}.track li{flex:1;position:relative;display:grid;gap:8px;font-size:13px;color:var(--mute)}\n.track li span{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);background:var(--bg);position:relative;z-index:1}.track li::before{content:\"\";position:absolute;top:8px;inset-inline:16px -0px;height:1px;background:var(--line)}.track li:last-child::before{display:none}\n.track li.done{color:var(--ink)}.track li.done span{background:var(--ink)}\n.inv{border:1px solid var(--line);background:var(--card);padding:26px;max-width:860px}.inv-top{display:flex;flex-wrap:wrap;gap:30px;margin-bottom:18px}.inv-top p{margin:0}\n.inv table{width:100%;border-collapse:collapse;margin-bottom:18px}.inv th{text-align:start;font:500 11.5px/1 var(--fb);letter-spacing:.14em;text-transform:uppercase;padding:10px 6px;border-bottom:1px solid var(--line)}html[lang=ar] .inv th{letter-spacing:0;font-size:13px}\n.inv td{padding:12px 6px;border-bottom:1px solid var(--hair);vertical-align:top}.inv td small{display:block;color:var(--mute);font-size:12.5px}.inv td:not(:first-child),.inv th:not(:first-child){text-align:end}\n.inv-sum{max-width:340px;margin-inline-start:auto}.due{font-weight:600}\n.o-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}\n.apply{padding:60px 0 100px}.apply-in{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}\n.perks{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:14px}.perks li{display:flex;gap:12px;align-items:center}.perks svg{font-size:22px;flex:none}\n.apply-card{border:1px solid var(--line);background:var(--card);padding:30px;border-radius:220px 220px 0 0;padding-top:90px}\n.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form .btn{margin-top:22px}\n.state{text-align:center;display:grid;justify-items:center;gap:8px}.state>svg{font-size:40px}\n.dlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;padding-bottom:90px}\n.dcard{border:1px solid var(--line);background:var(--card);padding:18px;display:grid;gap:12px}.dcard header,.dcard footer{display:flex;justify-content:space-between;gap:12px;align-items:start}.dcard p{margin:0}.dcard footer{align-items:center}\n.pick{list-style:none;margin:0;padding:10px 0;border-block:1px solid var(--hair);display:grid;gap:6px}.pick small{color:var(--mute);margin-inline-start:6px}.pq{display:inline-block;min-width:38px;font-weight:600}\n.sum,.inv,.lock-box,.acc-strip,.dcard,.note,.empty{border-radius:18px}.chip span,.pay span,.fld input,.fld select,.fld textarea,.stepper,.line-q input{border-radius:8px}.prod-pic img{border-radius:300px 300px 18px 18px}\n/* reveal */\n[data-reveal]{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}[data-reveal].in{opacity:1;transform:none}\n@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}[data-reveal]{opacity:1;transform:none}}\n@media print{.hd,.ft,.o-acts,.track{display:none}.inv{border:0}}\n@media(max-width:1000px){.nav{display:none}.grid{grid-template-columns:repeat(3,1fr)}.cal{grid-template-columns:1fr;border-radius:26px 26px 26px 70px}.cal-title{padding:18px 18px 6px}.cal-days li:first-child{border-inline-start:0}.cal-note{border-inline-start:0;border-top:1px solid color-mix(in srgb,#f3ecdf 16%,transparent);padding:16px 22px 22px}}\n@media(max-width:860px){.about-in,.prod-in,.cart-in,.apply-in{grid-template-columns:1fr}.hero-photo{width:100%;opacity:.55;-webkit-mask-image:linear-gradient(180deg,transparent,#000 40%);mask-image:linear-gradient(180deg,transparent,#000 40%)}\n.grid{grid-template-columns:repeat(2,1fr);gap:12px}.steps{grid-template-columns:1fr 1fr;gap:26px 0}.steps li:nth-child(3){border-inline-start:0;padding-inline-start:0}\n.mini{grid-template-columns:repeat(2,1fr)}.ft-in{grid-template-columns:1fr}.about-chip{inset-inline-end:2%}.sum{position:static}.orow{grid-template-columns:1fr 1fr;gap:6px 16px}.ribbon{inset-inline-end:5%;width:104px;font-size:13px}.band-tx{padding-top:120px}}\n@media(max-width:560px){.wrap{width:calc(100% - 32px)}.hd-in{gap:12px}.brand-name{font-size:19px}.hero-in{padding:44px 0 140px;min-height:0}.aisle{width:96px}.aisle-pic{width:88px;height:88px}.aisle-list{gap:18px 14px}.aisle-tx{font-size:13px}\n.cal-days{overflow-x:auto}.cal-days li{padding:16px 4px}.cal-num{font-size:30px}.cal-tag{font-size:9.5px;padding:3px 7px}.shelf{border-radius:28px 28px 28px 70px;padding:30px 12px 34px}\n.card{padding:7px;border-radius:14px}.card-tx{padding:10px 3px 2px}.card-name{font-size:17px}.card-price{font-size:16px}.card-add button,a.card-add{width:36px;height:36px;font-size:15px}.card-foot{flex-wrap:wrap}\n.steps{grid-template-columns:1fr}.steps li{border-inline-start:0;padding-inline-start:0}.two{grid-template-columns:1fr}.line{grid-template-columns:70px 1fr;gap:10px 14px}.line img{width:70px;height:88px}.line-q,.line-total{grid-column:2}\n.band-tx{flex-direction:column;gap:16px}.inv th:nth-child(3),.inv td:nth-child(3){display:none}.track li{font-size:11.5px}.apply-card{border-radius:140px 140px 0 0;padding-top:70px}}\n</style>",
+    "desk": "{{template \"top\" .}}\n<section class=\"page-head\"><div class=\"wrap desk-head\"><div><p class=\"kicker\">{{.t.desk_title}}</p><h1 class=\"h1\">{{.dateText}}</h1><p class=\"muted\">{{.countText}}</p></div>\n<nav class=\"daynav\"><a class=\"btn ghost\" href=\"/desk?date={{.prev}}{{.amp}}\" aria-label=\"{{.t.prev_day}}\">‹</a><a class=\"btn ghost\" href=\"/desk?date={{.next}}{{.amp}}\" aria-label=\"{{.t.next_day_btn}}\">›</a></nav></div></section>\n<section class=\"wrap desk\">{{if .list}}<div class=\"dlist\">{{range .list}}<article class=\"dcard\" id=\"o-{{.id}}\"><header><div><p class=\"o-code\">{{.code}}</p><p><strong>{{.company}}</strong></p><p class=\"muted\">{{.contact}} · <a href=\"tel:{{.phone}}\">{{.phone}}</a></p></div><span class=\"pill st-{{.status}}\">{{.statusText}}</span></header>\n<ul class=\"pick\">{{range .items}}<li><span class=\"pq\">{{.qty}}×</span>{{.name}}<small>{{.pack}}</small></li>{{end}}</ul>\n<footer><span class=\"muted\">{{.method}} · {{.total}}</span>{{if .next}}<form method=\"post\" action=\"/desk/{{.id}}/status\">{{if eq $.lang \"ar\"}}<input type=\"hidden\" name=\"lang\" value=\"ar\">{{end}}<input type=\"hidden\" name=\"status\" value=\"{{.next}}\"><button class=\"btn small\" type=\"submit\">{{.nextText}}</button></form>{{end}}</footer></article>{{end}}</div>\n{{else}}<div class=\"empty\"><svg aria-hidden=\"true\"><use href=\"#i-truck\"/></svg><p>{{.t.desk_empty}}</p></div>{{end}}</section>\n{{template \"bottom\" .}}",
+    "head": "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"><meta name=\"theme-color\" content=\"{{.look.bg}}\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap\" rel=\"stylesheet\">\n{{template \"css\" .}}{{with .look.logo}}<link rel=\"apple-touch-icon\" href=\"{{.}}?w=320\">{{end}}\n{{with .seo}}{{if .noindex}}<meta name=\"robots\" content=\"noindex\">{{end}}{{with .description}}<meta name=\"description\" content=\"{{.}}\">{{end}}{{with .image}}<meta property=\"og:image\" content=\"{{.}}\">{{end}}{{with .icon}}<link rel=\"icon\" href=\"{{.}}\">{{end}}{{with .jsonld}}<script type=\"application/ld+json\">{{.}}</script>{{end}}{{end}}",
+    "home": "{{template \"top\" .}}\n<section class=\"hero\">\n<div class=\"hero-photo\" aria-hidden=\"true\">{{with .b.hero_image}}<img src=\"{{.}}?w=1900\" alt=\"\" width=\"1900\" height=\"995\" fetchpriority=\"high\">{{end}}</div>\n<div class=\"motes\" aria-hidden=\"true\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>\n<div class=\"wrap hero-in\">\n<div class=\"hero-copy\">\n<p class=\"kicker\"><svg class=\"leaf\" aria-hidden=\"true\"><use href=\"#i-leaf\"/></svg>{{.tagline}}</p>\n<h1 class=\"display\">{{.head1}}</h1>\n<p class=\"lede\">{{.intro}}</p>\n<div class=\"cta\">{{if .ok}}<a class=\"btn\" href=\"#catalog\">{{.t.order_now}} <svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a><a class=\"btn ghost\" href=\"/orders{{.qs}}\">{{.t.orders_nav}}</a>{{else}}<a class=\"btn\" href=\"/apply{{.qs}}\">{{.t.open_account}} <svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a><a class=\"btn ghost\" href=\"#catalog\">{{.t.browse}}</a>{{end}}</div>\n<ul class=\"terms\">{{range .terms}}<li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.}}</li>{{end}}</ul>\n</div></div>\n<svg class=\"hero-wave\" viewBox=\"0 0 1440 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path class=\"wv\" d=\"M0 70 C 240 20 420 110 720 66 S 1180 10 1440 58 V120 H0Z\"/></svg>\n</section>\n{{if .cal}}<section class=\"cal-wrap\"><div class=\"wrap\"><div class=\"cal\" data-reveal>\n<div class=\"cal-title\"><p>{{.t.cal_title}}</p><svg aria-hidden=\"true\"><use href=\"#i-sprig\"/></svg></div>\n<ol class=\"cal-days\">{{range .cal}}<li class=\"{{if .first}}is-next{{end}}\"><span class=\"cal-mon\">{{.mon}}</span><span class=\"cal-num\">{{.num}}</span><span class=\"cal-day\">{{.day}}</span>{{if .first}}<span class=\"cal-tag\">{{$.t.cal_next}}</span>{{end}}</li>{{end}}</ol>\n<div class=\"cal-note\"><p>{{.calNote}}</p><a href=\"#catalog\">{{.t.browse}} <svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a></div>\n</div></div></section>{{end}}\n<section class=\"aisles\"><div class=\"wrap\">\n<div class=\"sec-c\" data-reveal><h2 class=\"h2\">{{.t.aisle_title}}</h2><svg class=\"orn\" aria-hidden=\"true\"><use href=\"#i-sprig\"/></svg></div>\n<ul class=\"aisle-list\">{{range .cats}}<li data-reveal><a class=\"aisle\" href=\"#catalog\" data-cat=\"{{.key}}\"><span class=\"aisle-pic\">{{if .image}}<img src=\"{{.image}}?w=320\" alt=\"\" width=\"160\" height=\"160\" loading=\"lazy\">{{end}}</span><span class=\"aisle-tx\">{{.text}}</span></a></li>{{end}}</ul>\n</div></section>\n<section class=\"catalog\" id=\"catalog\"><div class=\"wrap\"><div class=\"shelf\">\n<div class=\"shelf-head\" data-reveal><div><h2 class=\"h2\">{{.t.catalog}}</h2><svg class=\"orn\" aria-hidden=\"true\"><use href=\"#i-sprig\"/></svg></div>\n<p class=\"cat-note\">{{if .ok}}<svg aria-hidden=\"true\"><use href=\"#i-tag\"/></svg>{{.t.your_prices}}{{else}}<svg aria-hidden=\"true\"><use href=\"#i-lock\"/></svg>{{.t.prices_locked}}{{end}}</p></div>\n<div class=\"tabs\" role=\"tablist\" aria-label=\"{{.t.catalog}}\"><button type=\"button\" class=\"tab on\" data-cat=\"\" role=\"tab\" aria-selected=\"true\">{{.t.all}}</button>{{range .cats}}<button type=\"button\" class=\"tab\" data-cat=\"{{.key}}\" role=\"tab\" aria-selected=\"false\">{{.text}}</button>{{end}}</div>\n<div class=\"grid\" id=\"grid\">{{range .products}}\n<article class=\"card{{if .out}} is-out{{end}}\" data-cat=\"{{.category}}\" data-reveal{{if eq (print .id) $.added}} id=\"added\"{{end}}>\n<a class=\"card-pic\" href=\"/products/{{.id}}{{$.qs}}\">{{if .image}}<img src=\"{{.image}}?w=640\" alt=\"{{.name}}\" width=\"640\" height=\"560\" loading=\"lazy\">{{end}}<span class=\"card-cat\">{{.catText}}</span></a>\n<div class=\"card-tx\"><h3 class=\"card-name\"><a href=\"/products/{{.id}}{{$.qs}}\">{{.name}}</a></h3><p class=\"card-pack\">{{.pack}}</p>\n<p class=\"card-moq\">{{.moqText}} · <span class=\"{{if .out}}st-out{{end}}\">{{.stockText}}</span></p>\n<div class=\"card-foot\">{{if .showPrice}}<div><p class=\"card-price\">{{.priceText}}{{with .listText}} <s>{{.}}</s>{{end}}</p>{{with .volumeText}}<p class=\"card-vol\">{{.}}</p>{{end}}</div>{{else}}<p class=\"card-lock\"><svg aria-hidden=\"true\"><use href=\"#i-lock\"/></svg>{{$.t.trade_price}}</p>{{end}}\n{{if and $.ok (not .out)}}<form class=\"card-add\" method=\"post\" action=\"/cart/add\"><input type=\"hidden\" name=\"product\" value=\"{{.id}}\"><input type=\"hidden\" name=\"back\" value=\"home\">{{if eq $.lang \"ar\"}}<input type=\"hidden\" name=\"lang\" value=\"ar\">{{end}}<button type=\"submit\" aria-label=\"{{if eq (print .id) $.added}}{{$.t.added}}{{else}}{{$.t.add_to_cart}}{{end}}: {{.name}}\" title=\"{{$.t.add_to_cart}}\"><svg aria-hidden=\"true\"><use href=\"#i-{{if eq (print .id) $.added}}check{{else}}plus{{end}}\"/></svg></button></form>\n{{else}}<a class=\"card-add\" href=\"{{if $.ok}}/products/{{.id}}{{$.qs}}{{else}}/apply{{$.qs}}{{end}}\" aria-label=\"{{if $.ok}}{{$.t.details}}{{else}}{{$.t.see_prices}}{{end}}: {{.name}}\" title=\"{{if $.ok}}{{$.t.details}}{{else}}{{$.t.see_prices}}{{end}}\"><svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a>{{end}}</div></div>\n</article>{{end}}</div>\n</div></div></section>\n<section class=\"band\"><div class=\"wrap\"><div class=\"band-in\" data-reveal>\n{{with .b.band_image}}<img class=\"band-pic\" src=\"{{.}}?w=1400\" alt=\"\" width=\"1400\" height=\"933\"loading=\"lazy\">{{end}}\n<div class=\"band-tx\"><svg class=\"band-i\" aria-hidden=\"true\"><use href=\"#i-crate\"/></svg><div><h2 class=\"h2\">{{if .ok}}{{.t.band_ok}}{{else}}{{.t.band_title}}{{end}}</h2><p>{{if .ok}}{{.t.band_ok_text}}{{else}}{{.t.band_text}}{{end}}</p>\n<div class=\"cta\">{{if .ok}}<a class=\"btn gold\" href=\"/cart{{.qs}}\">{{.t.cart_nav}}</a>{{else}}<a class=\"btn gold\" href=\"/apply{{.qs}}\">{{.t.open_account}}</a>{{end}}{{if .wa}}<a class=\"btn ghost\" href=\"https://wa.me/{{.wa}}\" rel=\"noopener\">{{.t.chat_whatsapp}}</a>{{end}}</div></div></div>\n<p class=\"ribbon\" aria-hidden=\"true\"><svg><use href=\"#i-sprig\"/></svg><span>{{.t.ribbon1}}</span><i>·</i><span>{{.t.ribbon2}}</span></p>\n</div></div></section>\n<section class=\"how\" id=\"how\"><div class=\"wrap\">\n<div class=\"sec-c\" data-reveal><p class=\"kicker\">{{.t.how_kicker}}</p><h2 class=\"h2\">{{.t.how_title}}</h2></div>\n<ol class=\"steps\" data-reveal>\n<li><svg class=\"step-i\" aria-hidden=\"true\"><use href=\"#i-store\"/></svg><div><h3>{{.t.step1}}</h3><p>{{.t.step1_text}}</p></div></li>\n<li><svg class=\"step-i\" aria-hidden=\"true\"><use href=\"#i-tag\"/></svg><div><h3>{{.t.step2}}</h3><p>{{.t.step2_text}}</p></div></li>\n<li><svg class=\"step-i\" aria-hidden=\"true\"><use href=\"#i-truck\"/></svg><div><h3>{{.t.step3}}</h3><p>{{.t.step3_text}}</p></div></li>\n<li><svg class=\"step-i\" aria-hidden=\"true\"><use href=\"#i-invoice\"/></svg><div><h3>{{.t.step4}}</h3><p>{{.t.step4_text}}</p></div></li>\n</ol></div></section>\n<section class=\"about\" id=\"about\"><div class=\"wrap about-in\">\n<figure class=\"about-pic\" data-reveal><div class=\"about-mask\">{{with .b.story_image}}<img src=\"{{.}}?w=1100\" data-depth=\"0.05\" alt=\"{{$.t.warehouse_alt}}\" width=\"900\" height=\"599\" loading=\"lazy\">{{end}}</div><figcaption class=\"about-chip\"><svg aria-hidden=\"true\"><use href=\"#i-clock\"/></svg>{{.t.cutoff_chip}}</figcaption></figure>\n<div class=\"about-tx\" data-reveal><p class=\"kicker\">{{.t.about_kicker}}</p><h2 class=\"h2\">{{.t.about_title}}</h2><p>{{.story}}</p>\n<dl class=\"stats\">{{range .stats}}<div><dt data-count=\"{{.n}}\">{{.n}}</dt><dd>{{.label}}</dd></div>{{end}}</dl></div>\n</div></section>\n{{template \"bottom\" .}}",
+    "icons": "<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">\n<symbol id=\"i-leaf\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20c6-1 12-6 14-15-7 1-13 5-14 15Z\"/><path d=\"M4 20c3-4 6-7 10-10\"/></symbol>\n<symbol id=\"i-sprig\" viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"><path d=\"M20 38V6\"/><path d=\"M20 30c-6-1-9-5-9-9 5 0 9 3 9 9Zm0-8c6-1 9-5 9-9-5 0-9 3-9 9Zm0-8c-5-1-7-4-7-7 4 0 7 2 7 7Z\"/></symbol>\n<symbol id=\"i-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></symbol>\n<symbol id=\"i-arrow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></symbol>\n<symbol id=\"i-clock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></symbol>\n<symbol id=\"i-pin\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11Z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/></symbol>\n<symbol id=\"i-star\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8Z\"/></symbol>\n<symbol id=\"i-plus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></symbol>\n<symbol id=\"i-minus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M5 12h14\"/></symbol>\n<symbol id=\"i-print\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M7 8V3.5h10V8M7 17H4.5V9.5a1.5 1.5 0 0 1 1.5-1.5h12a1.5 1.5 0 0 1 1.5 1.5V17H17\"/><path d=\"M7 13.5h10v7H7z\"/></symbol>\n<symbol id=\"i-truck\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7\"/><circle cx=\"6.5\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/></symbol>\n<symbol id=\"i-lock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5\"/></symbol>\n<symbol id=\"i-x\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"m6 6 12 12M18 6 6 18\"/></symbol>\n<symbol id=\"i-calendar\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"8\" y=\"10\" width=\"32\" height=\"30\" rx=\"5\"/><path d=\"M8 19h32M16 6v8M32 6v8M15 26h4M22 26h4M29 26h4M15 33h4M22 33h4\"/></symbol>\n<symbol id=\"i-clipboard\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"11\" y=\"9\" width=\"26\" height=\"33\" rx=\"4\"/><path d=\"M18 9V6h12v3M17 20h3M23 20h9M17 28h3M23 28h9M17 35h3M23 35h6\"/></symbol>\n<symbol id=\"i-crate\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 8.5 12 4l8.5 4.5v7L12 20l-8.5-4.5z\"/><path d=\"M3.5 8.5 12 13l8.5-4.5M12 13v7\"/></symbol>\n<symbol id=\"i-tag\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5z\"/><circle cx=\"8\" cy=\"8.5\" r=\"1.4\"/></symbol>\n<symbol id=\"i-invoice\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6M9 16h3\"/></symbol>\n<symbol id=\"i-store\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9.5 5.5 4h13L20 9.5M4 9.5h16v1a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0zM5.5 13v7h13v-7M10 20v-4h4v4\"/></symbol>\n<symbol id=\"i-credit\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 18V9l8-5 8 5v9\"/><path d=\"M8 18v-5M12 18v-5M16 18v-5M3 20h18\"/></symbol>\n<symbol id=\"i-refresh\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 11a8 8 0 0 0-14.6-4.5M4 4v3.5h3.5M4 13a8 8 0 0 0 14.6 4.5M20 20v-3.5h-3.5\"/></symbol>\n</svg>",
+    "not_found": "{{template \"top\" .}}\n<section class=\"page-head center-head\"><div class=\"wrap narrow center\"><p class=\"kicker\">{{.t.oops}}</p><h1 class=\"h1\">{{.t.not_found_title}}</h1><p class=\"lede\">{{.t.not_found_text}}</p><div class=\"cta\"><a class=\"btn\" href=\"/{{.qs}}\">{{.t.back_home}}</a></div></div></section>\n{{template \"bottom\" .}}",
+    "order": "{{template \"top\" .}}\n<section class=\"page-head\"><div class=\"wrap\"><p class=\"kicker\">{{.t.invoice}}</p><h1 class=\"h1\">{{.o.code}}</h1><p class=\"muted\">{{.o.company}} · {{.o.date}}</p></div></section>\n<section class=\"wrap order\">\n{{if eq .saved \"placed\"}}<p class=\"note good\" role=\"status\"><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{if eq .o.status \"pending\"}}{{.t.saved_paying}}{{else}}{{.t.saved_placed}}{{end}}</p>{{end}}{{if eq .saved \"paid\"}}<p class=\"note good\" role=\"status\">{{.t.saved_paid}}</p>{{end}}{{if eq .saved \"cancelled\"}}<p class=\"note\">{{.t.saved_cancelled}}</p>{{end}}{{with .error}}<p class=\"note bad\" role=\"alert\">{{.}}</p>{{end}}\n{{if .o.live}}<ol class=\"track\">{{range .o.steps}}<li class=\"{{if .done}}done{{end}}\"><span></span>{{.text}}</li>{{end}}</ol>{{else}}<p class=\"pill st-{{.o.status}}\">{{.o.statusText}}</p>{{end}}\n<div class=\"inv\"><div class=\"inv-top\"><div><p class=\"muted\">{{.t.deliver_on}}</p><p><strong>{{.o.delivery}}</strong></p></div><div><p class=\"muted\">{{.t.payment}}</p><p><strong>{{.o.method}}</strong>{{if .o.onAccount}}{{with .o.dueDate}} · {{$.t.due_by}} {{.}}{{end}}{{end}}</p></div>{{with .trn}}<div><p class=\"muted\">TRN</p><p>{{.}}</p></div>{{end}}</div>\n<table><thead><tr><th>{{.t.item}}</th><th>{{.t.cartons}}</th><th>{{.t.unit}}</th><th>{{.t.amount}}</th></tr></thead><tbody>{{range .items}}<tr><td>{{.name}}<small>{{.pack}}</small></td><td>{{.qty}}</td><td>{{.unit}}</td><td>{{.line}}</td></tr>{{end}}</tbody></table>\n<dl class=\"inv-sum\"><div><dt>{{.t.subtotal}}</dt><dd>{{.sub}}</dd></div><div><dt>{{.t.delivery}}</dt><dd>{{.delivery}}</dd></div><div><dt>{{.t.vat}} ({{.vatPct}}%)</dt><dd>{{.vat}}</dd></div><div class=\"tot\"><dt>{{.t.total}}</dt><dd>{{.o.total}}</dd></div><div><dt>{{.t.paid}}</dt><dd>{{.o.paid}}</dd></div>{{if .o.hasDue}}<div class=\"due{{if .o.overdue}} bad-t{{end}}\"><dt>{{.t.due}}</dt><dd>{{.o.dueText}}</dd></div>{{end}}</dl>\n{{with .o.notes}}<p class=\"muted\">{{$.t.notes}}: {{.}}</p>{{end}}</div>\n{{if .mine}}<div class=\"o-acts\">{{if .o.canPay}}<form method=\"post\" action=\"/orders/{{.o.id}}/pay\">{{if eq .lang \"ar\"}}<input type=\"hidden\" name=\"lang\" value=\"ar\">{{end}}<button class=\"btn\" type=\"submit\">{{.t.pay_now}} {{.o.dueText}}</button></form>{{end}}\n<form method=\"post\" action=\"/orders/{{.o.id}}/reorder\">{{if eq .lang \"ar\"}}<input type=\"hidden\" name=\"lang\" value=\"ar\">{{end}}<button class=\"btn ghost\" type=\"submit\"><svg aria-hidden=\"true\"><use href=\"#i-refresh\"/></svg>{{.t.reorder}}</button></form>\n<button class=\"btn ghost\" type=\"button\" data-print><svg aria-hidden=\"true\"><use href=\"#i-print\"/></svg>{{.t.print}}</button>\n{{if eq .o.status \"placed\"}}<form method=\"post\" action=\"/orders/{{.o.id}}/cancel\">{{if eq .lang \"ar\"}}<input type=\"hidden\" name=\"lang\" value=\"ar\">{{end}}<button class=\"link bad-t\" type=\"submit\">{{.t.cancel_order}}</button></form>{{end}}</div>{{end}}\n</section>\n{{template \"bottom\" .}}",
+    "orders": "{{template \"top\" .}}\n<section class=\"page-head\"><div class=\"wrap\"><p class=\"kicker\">{{with .acc}}{{.company}}{{end}}</p><h1 class=\"h1\">{{.t.orders_title}}</h1></div></section>\n<section class=\"wrap orders\">\n{{with .acc}}<div class=\"acc-strip\"><div><span class=\"muted\">{{$.t.account}}</span><strong>{{.statusText}}</strong></div>{{with .tier}}<div><span class=\"muted\">{{$.t.tier}}</span><strong>{{.}}</strong></div>{{end}}{{if .credit}}<div><span class=\"muted\">{{$.t.credit_limit}}</span><strong>{{.limit}}</strong></div><div><span class=\"muted\">{{$.t.owed}}</span><strong>{{.owed}}</strong></div><div><span class=\"muted\">{{$.t.terms}}</span><strong>{{.net}} {{$.t.days}}</strong></div>{{end}}</div>\n{{if ne .status \"approved\"}}<p class=\"note\"><svg aria-hidden=\"true\"><use href=\"#i-clock\"/></svg>{{$.t.pending_note}}</p>{{end}}{{else}}<p class=\"note\">{{.t.no_account}} <a href=\"/apply{{.qs}}\">{{.t.open_account}}</a></p>{{end}}\n{{if .list}}<div class=\"olist\">{{range .list}}<a class=\"orow{{if .overdue}} overdue{{end}}\" href=\"/orders/{{.id}}{{$.qs}}\"><span class=\"o-code\">{{.code}}</span><span class=\"o-date\">{{.date}}</span><span class=\"o-del\"><svg aria-hidden=\"true\"><use href=\"#i-truck\"/></svg>{{.delivery}}</span><span class=\"pill st-{{.status}}\">{{.statusText}}</span><span class=\"o-tot\">{{.total}}{{if .overdue}}<small class=\"bad-t\">{{$.t.overdue}}</small>{{else if .hasDue}}{{if .onAccount}}<small>{{$.t.due_by}} {{.dueDate}}</small>{{end}}{{end}}</span></a>{{end}}</div>\n{{else}}<div class=\"empty\"><svg aria-hidden=\"true\"><use href=\"#i-invoice\"/></svg><p>{{.t.no_orders}}</p><a class=\"btn\" href=\"/{{.qs}}#catalog\">{{.t.browse}}</a></div>{{end}}\n</section>\n{{template \"bottom\" .}}",
+    "page_js": "<script>\n(function(){\nvar d=document,w=window,reduce=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches;\nvar hd=d.getElementById('hd');function onScroll(){if(hd)hd.classList.toggle('scrolled',w.scrollY>30)}w.addEventListener('scroll',onScroll,{passive:true});onScroll();\nvar rv=[].slice.call(d.querySelectorAll('[data-reveal]'));\nfunction count(el){var to=parseInt(el.dataset.count,10)||0,t0=null;if(reduce||!to){el.textContent=to.toLocaleString();return}function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1600);el.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}\nif('IntersectionObserver' in w&&!reduce){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-count]').forEach(count);io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px'});rv.forEach(function(el){io.observe(el)})}else rv.forEach(function(el){el.classList.add('in')});\n/* Parallax: the warehouse photo drifts in its blob, and the floating jars follow the pointer a little. */\nvar deep=[].slice.call(d.querySelectorAll('[data-depth]')),tick=false;\nfunction frame(){tick=false;var vh=w.innerHeight;deep.forEach(function(el){var r=el.getBoundingClientRect();if(r.bottom<-200||r.top>vh+200)return;el.style.transform='translate3d(0,'+((r.top+r.height/2-vh/2)*-parseFloat(el.dataset.depth)).toFixed(1)+'px,0)'})}\nif(!reduce){w.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});frame()}\n/* The hero photo leans toward the pointer a little. */\nvar hp=d.querySelector('.hero-photo img');\nif(hp&&!reduce&&w.matchMedia('(pointer:fine)').matches){d.querySelector('.hero').addEventListener('mousemove',function(e){var x=e.clientX/w.innerWidth-.5,y=e.clientY/w.innerHeight-.5;hp.style.translate=(x*-18).toFixed(1)+'px '+(y*-12).toFixed(1)+'px'})}\n/* Catalog tabs filter the cards (the staggered middle column flattens while filtered). */\nvar grid=d.getElementById('grid');\n[].slice.call(d.querySelectorAll('.tab')).forEach(function(b,_,all){b.addEventListener('click',function(){var c=b.dataset.cat;all.forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});\n[].slice.call(grid.querySelectorAll('.card')).forEach(function(card){card.classList.toggle('is-hidden',!!c&&card.dataset.cat!==c);card.classList.add('in')});grid.classList.toggle('filtered',!!c)})});\n/* An aisle opens the catalog on its tab. */\n[].slice.call(d.querySelectorAll('.aisle')).forEach(function(a){a.addEventListener('click',function(){var t=d.querySelector('.tab[data-cat=\"'+a.dataset.cat+'\"]');if(t)t.click()})});\n/* Quantity stepper. */\n[].slice.call(d.querySelectorAll('.stepper')).forEach(function(s){var i=s.querySelector('input');function set(n){var mn=+i.min||1,mx=+i.max||999;i.value=Math.max(mn,Math.min(mx,n))}\ns.querySelector('.qminus').addEventListener('click',function(){set((+i.value||0)-1)});s.querySelector('.qplus').addEventListener('click',function(){set((+i.value||0)+1)})});\n[].slice.call(d.querySelectorAll('[data-print]')).forEach(function(b){b.addEventListener('click',function(){w.print()})});\nvar added=d.getElementById('added');if(added&&added.scrollIntoView)added.scrollIntoView({block:'center'});\n})();\n</script>",
+    "product": "{{template \"top\" .}}\n<section class=\"prod\"><div class=\"wrap prod-in\">\n<figure class=\"prod-pic\" data-reveal><span class=\"prod-blob\" aria-hidden=\"true\"></span>{{if .p.image}}<img src=\"{{.p.image}}?w=1000\" alt=\"{{.p.name}}\" width=\"900\" height=\"1125\">{{end}}</figure>\n<div class=\"prod-tx\" data-reveal>\n<p class=\"crumbs\"><a href=\"/{{.qs}}#catalog\">{{.t.catalog_nav}}</a> / {{.p.catText}}</p>\n<h1 class=\"h1\">{{.p.name}}</h1><p class=\"prod-pack\">{{.p.pack}}{{with .p.sku}} · {{$.t.sku}} {{.}}{{end}}</p>\n<p class=\"lede\">{{.p.note}}</p>\n{{if .p.showPrice}}<div class=\"price-box\"><p class=\"prod-price\">{{.p.priceText}} <small>{{.t.per_carton}}</small>{{with .p.listText}} <s>{{.}}</s>{{end}}</p>{{with .p.volumeText}}<p class=\"prod-vol\"><svg aria-hidden=\"true\"><use href=\"#i-tag\"/></svg>{{.}}</p>{{end}}</div>{{end}}\n<ul class=\"facts\"><li><svg aria-hidden=\"true\"><use href=\"#i-crate\"/></svg>{{.p.moqText}}</li><li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg><span class=\"{{if .p.out}}st-out{{end}}\">{{.p.stockText}}</span></li><li><svg aria-hidden=\"true\"><use href=\"#i-truck\"/></svg>{{.t.next_day}}</li></ul>\n<div id=\"add\">{{with .error}}<p class=\"note bad\" role=\"alert\">{{.}}</p>{{end}}{{if .added}}<p class=\"note good\" role=\"status\"><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.inCartText}} <a href=\"/cart{{.qs}}\">{{.t.go_cart}}</a></p>{{end}}\n{{if .ok}}{{if not .p.out}}<form class=\"add-f\" method=\"post\" action=\"/cart/add\">{{if eq .lang \"ar\"}}<input type=\"hidden\" name=\"lang\" value=\"ar\">{{end}}<input type=\"hidden\" name=\"product\" value=\"{{.p.id}}\">\n<label class=\"qty\"><span>{{.t.cartons}}</span><span class=\"stepper\"><button type=\"button\" class=\"qminus\" aria-label=\"{{.t.less}}\"><svg aria-hidden=\"true\"><use href=\"#i-minus\"/></svg></button><input type=\"number\" name=\"qty\" value=\"{{.p.moq}}\" min=\"{{.p.moq}}\" max=\"{{.p.stock}}\" inputmode=\"numeric\"><button type=\"button\" class=\"qplus\" aria-label=\"{{.t.more}}\"><svg aria-hidden=\"true\"><use href=\"#i-plus\"/></svg></button></span></label>\n<button class=\"btn\" type=\"submit\">{{.t.add_to_cart}} <svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></button></form>{{if and .inCart (not .added)}}<p class=\"muted\">{{.inCartText}} · <a href=\"/cart{{.qs}}\">{{.t.go_cart}}</a></p>{{end}}{{end}}\n{{else if .acc}}<p class=\"note\"><svg aria-hidden=\"true\"><use href=\"#i-clock\"/></svg>{{.t.pending_note}}</p>\n{{else}}<div class=\"lock-box\"><svg aria-hidden=\"true\"><use href=\"#i-lock\"/></svg><div><p><strong>{{.t.trade_price}}</strong></p><p>{{.t.lock_text}}</p><a class=\"btn\" href=\"/apply{{.qs}}\">{{.t.open_account}}</a></div></div>{{end}}</div>\n</div></div></section>\n{{if .others}}<section class=\"more\"><div class=\"wrap\"><h2 class=\"h2\">{{.t.more_title}}</h2><div class=\"mini\">{{range .others}}<a class=\"mini-c\" href=\"/products/{{.id}}{{$.qs}}\">{{if .image}}<img src=\"{{.image}}?w=400\" alt=\"\" width=\"400\" height=\"500\" loading=\"lazy\">{{end}}<span>{{.name}}</span><small>{{.pack}}</small></a>{{end}}</div></div></section>{{end}}\n{{template \"bottom\" .}}",
+    "staff_denied": "{{template \"top\" .}}\n<section class=\"page-head center-head\"><div class=\"wrap narrow center\"><h1 class=\"h1\">{{.t.staff_only}}</h1>{{if not .user}}<p class=\"lede\">{{.t.staff_sign_in}}</p><div class=\"cta\"><a class=\"btn\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a></div>{{end}}</div></section>\n{{template \"bottom\" .}}",
+    "top": "<!doctype html><html lang=\"{{.lang}}\" dir=\"{{.dir}}\" style=\"--bg:{{.look.bg}};--ink:{{.look.accent}};--soft:{{.look.soft}}\"><head>\n<title>{{if .title}}{{.title}}{{if ne .title .bizName}} · {{.bizName}}{{end}}{{else}}{{.bizName}}{{end}}</title>{{template \"head\" .}}</head>\n<body>{{template \"icons\" .}}\n<a class=\"skip\" href=\"#main\">{{.t.skip}}</a>\n<header class=\"hd\" id=\"hd\"><div class=\"wrap hd-in\">\n<a class=\"brand\" href=\"/{{.qs}}\">{{if .look.logo}}<img src=\"{{.look.logo}}?w=320\" alt=\"{{.bizName}}\" width=\"40\" height=\"40\">{{end}}<span class=\"brand-name\">{{.bizName}}</span></a>\n<nav class=\"nav\" aria-label=\"{{.t.menu}}\"><a href=\"/{{.qs}}#catalog\">{{.t.catalog_nav}}</a><a href=\"/{{.qs}}#how\">{{.t.how_nav}}</a><a href=\"/{{.qs}}#about\">{{.t.about_nav}}</a>{{if .user}}<a href=\"/orders{{.qs}}\">{{.t.orders_nav}}</a>{{end}}{{if .staff}}<a href=\"/desk{{.qs}}\">{{.t.desk_title}}</a>{{end}}</nav>\n<div class=\"hd-end\">{{if .user}}<a class=\"hd-link cart-link\" href=\"/cart{{.qs}}\"><svg aria-hidden=\"true\"><use href=\"#i-crate\"/></svg>{{.t.cart_nav}}</a>{{else}}<a class=\"hd-link\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}\n<a class=\"lang\" href=\"{{if eq .lang \"ar\"}}{{.langEn}}{{else}}{{.langAr}}{{end}}\" lang=\"{{if eq .lang \"ar\"}}en{{else}}ar{{end}}\">{{if eq .lang \"ar\"}}EN{{else}}ع{{end}}</a></div>\n</div></header>\n<main id=\"main\">"
+  },
+  "scripts": {
+    "admin_change": "// After the owner edits the admin panel: an order set to cancelled releases its stock and refunds card payments;\n// a trade account set to approved gets a welcome email.\nfunction handle(req) {\n  const row = req.body.row, before = req.body.before || {};\n  if (!row) return {text: 'ok'};\n  if (req.body.table === 'orders' && row.status === 'cancelled' && before.status && before.status !== 'cancelled' && before.status !== 'expired') {\n    const o = orderById(row.id); restock(o); refundOrder(o); return {text: 'refunded'};\n  }\n  if (req.body.table === 'accounts' && row.status === 'approved' && before.status !== 'approved' && row.email) {\n    const lang = row.lang === 'ar' ? 'ar' : 'en', t = texts(lang), b = biz(), vals = {name: row.contact, company: row.company, business: pick(b, 'name', lang) || b.name, link: req.origin + '/#catalog'};\n    try { email.send({to: row.email, subject: fill(t.mail_approved_subject, vals), text: fill(t.mail_approved_body, vals)}); } catch (e) { console.warn('email failed: ' + e); }\n    return {text: 'welcomed'};\n  }\n  return {text: 'ok'};\n}",
+    "apply": "// POST /apply (signed in): asks for a trade account; the owner approves it and sets the price tier and credit in the admin panel.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', f = req.form || {}, acc = accountOf(req.user);\n  if (acc && acc.status !== 'rejected') return {redirect: '/apply?x=1' + qa};\n  const company = String(f.company || '').trim().slice(0, 100), contact = String(f.contact || '').trim().slice(0, 80), phone = String(f.phone || '').trim().slice(0, 30);\n  if (!company || !contact || !phone) return {redirect: '/apply?error=error_details' + qa};\n  const kind = ['restaurant', 'cafe', 'hotel', 'catering', 'retail'].indexOf(f.kind) >= 0 ? f.kind : 'restaurant';\n  const tier = db.query('SELECT id FROM tiers ORDER BY discount_pct, id LIMIT 1')[0];\n  const auto = !!biz().auto_approve;\n  db.exec(`INSERT INTO accounts (user_id, company, kind, emirate, contact, phone, email, address, status, tier_id, credit_enabled, credit_limit, net_days, lang)\n    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, ?)`, req.user.id, company, kind, String(f.emirate || '').slice(0, 40), contact, phone, req.user.email || '', String(f.address || '').trim().slice(0, 200),\n    auto ? 'approved' : 'pending', tier ? tier.id : null, lang);\n  tellOwner((auto ? 'New trade account: ' : 'Trade account request: ') + company, contact + ', ' + phone + ' (' + kind + ', ' + (f.emirate || '') + ')\\n' +\n    (auto ? 'It sees Standard prices and pays by card. Give it a tier or credit in the admin panel (Trade accounts).' : 'Approve it in the admin panel (Trade accounts).'));\n  return {redirect: auto ? '/?lang=' + lang + '#catalog' : '/apply?saved=sent' + qa};\n}",
+    "apply_page": "// GET /apply : the trade account form (or its status once sent).\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), acc = accountOf(req.user);\n  return {template: 'apply', data: page(req, {title: t.apply_title, acc: acc ? {status: acc.status, statusText: t['acc_' + acc.status] || acc.status, company: acc.company} : null,\n    kinds: ['restaurant', 'cafe', 'hotel', 'catering', 'retail'].map(k => ({key: k, text: t['kind_' + k]})), emirates: (t.emirates_list || '').split(','),\n    prev: {company: '', contact: req.user ? req.user.name || '' : '', phone: '', address: ''}, saved: req.query.saved || '', error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "cart_add": "// POST /cart/add (signed in, approved account): adds cartons of a product to the cart, at least the minimum order.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', f = req.form || {}, acc = accountOf(req.user);\n  const p = db.query('SELECT * FROM products WHERE id = ? AND active = 1', Number(f.product))[0];\n  if (!p) return notFound(req);\n  const back = f.back === 'home' ? '/?x=1' : '/products/' + p.id + '?x=1';\n  if (!approved(acc)) return {redirect: '/apply' + (lang === 'ar' ? '?lang=ar' : '')};\n  const have = (db.query('SELECT qty FROM cart_items WHERE user_id = ? AND product_id = ?', req.user.id, p.id)[0] || {}).qty || 0;\n  const qty = Math.max(1, Math.min(999, Math.floor(Number(f.qty) || 0) || Math.max(1, p.moq || 1)));\n  const next = Math.max(have + qty, Math.max(1, p.moq || 1));\n  if (next > (p.stock || 0)) return {redirect: back + '&error=error_stock' + qa + '#add'};\n  if (have) db.exec('UPDATE cart_items SET qty = ? WHERE user_id = ? AND product_id = ?', next, req.user.id, p.id);\n  else db.exec('INSERT INTO cart_items (user_id, product_id, qty) VALUES (?, ?, ?)', req.user.id, p.id, next);\n  return {redirect: back + '&added=' + p.id + qa + (f.back === 'home' ? '#catalog' : '#add')};\n}",
+    "cart_page": "// GET /cart (signed in): the cart with the account's prices, the minimum order, delivery fee and VAT, a delivery day,\n// and paying by card or on account (when the account has credit and the order fits the limit).\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz(), acc = accountOf(req.user);\n  if (!approved(acc)) return {redirect: '/apply' + (lang === 'ar' ? '?lang=ar' : '')};\n  const cart = cartOf(req.user, acc, lang, t, b), credit = creditOk(acc, cart.total), days = deliveryDays(b, t);\n  return {template: 'cart', data: page(req, {title: t.cart_title, seo: {noindex: true}, cart: cart, days: days, card: !!b.card_enabled, credit: credit,\n    creditLine: acc.credit_enabled ? fill(t.credit_line, {days: acc.net_days || b.net_days || 30, left: amount(Math.max(0, (acc.credit_limit || 0) - owed(acc)), t)}) : '',\n    tier: tierName(acc, lang), company: acc.company, error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "cart_set": "// POST /cart/:id (signed in): sets the cartons of a product in the cart (0 removes it).\nfunction handle(req) {\n  const lang = langOf(req), f = req.form || {}, qty = Math.max(0, Math.min(999, Math.floor(Number(f.qty) || 0)));\n  const pid = Number(req.params.id);\n  if (!qty) db.exec('DELETE FROM cart_items WHERE user_id = ? AND product_id = ?', req.user.id, pid);\n  else db.exec('UPDATE cart_items SET qty = ? WHERE user_id = ? AND product_id = ?', qty, req.user.id, pid);\n  return {redirect: '/cart' + (lang === 'ar' ? '?lang=ar' : '')};\n}",
+    "checkout": "// POST /checkout (signed in, approved): places the order at today's prices. Card: paid now (reference ord-<id>);\n// on account: confirmed at once with an invoice due net_days later. Stock is held when the order is written.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', t = texts(lang), b = biz(), f = req.form || {}, acc = accountOf(req.user);\n  if (!approved(acc)) return {redirect: '/apply' + (lang === 'ar' ? '?lang=ar' : '')};\n  const back = e => ({redirect: '/cart?error=' + e + qa});\n  const cart = cartOf(req.user, acc, lang, t, b);\n  if (!cart.items.length) return back('error_empty');\n  if (cart.belowMin) return back('error_min');\n  if (cart.problem) return back('error_stock');\n  const date = String(f.date || '');\n  if (!deliveryDays(b, t).some(d => d.date === date)) return back('error_date');\n  let method = f.pay === 'account' ? 'account' : 'card';\n  if (method === 'account' && !creditOk(acc, cart.total)) return back('error_credit');\n  if (method === 'card' && !b.card_enabled) return back('error_card_off');\n  const net = acc.net_days || b.net_days || 30;\n  const id = db.exec(`INSERT INTO orders (user_id, account_id, company, contact, phone, email, lang, subtotal, delivery, vat, total, paid, pay_method, status, delivery_date, due_date, notes, reminded)\n    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, 0)`, req.user.id, acc.id, acc.company, acc.contact, acc.phone, req.user.email || acc.email || '', lang,\n    cart.sub, cart.delivery, cart.vat, cart.total, method, method === 'card' ? 'pending' : 'placed', date, method === 'account' ? addDays(dubaiNow().date, net) : '', String(f.notes || '').trim().slice(0, 400)).lastInsertId;\n  db.exec('UPDATE orders SET code = ? WHERE id = ?', codeOf({id: id}, b), id);\n  for (const i of cart.items) {\n    db.exec('INSERT INTO order_items (order_id, product_id, name, name_ar, pack, qty, unit_price, line_total) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', id, i.id, i.nameEn, i.nameAr, i.pack, i.qty, i.unit, i.line);\n    db.exec('UPDATE products SET stock = stock - ? WHERE id = ?', i.qty, i.id);\n  }\n  db.exec('DELETE FROM cart_items WHERE user_id = ?', req.user.id);\n  const o = orderById(id);\n  if (method === 'account') { placed(req, o); return {redirect: '/orders/' + id + '?saved=placed' + qa}; }\n  try {\n    const pay = payments.checkout({items: [{name: 'Order ' + o.code + ' (' + cart.count + ' cartons, VAT incl.)', price: o.total, quantity: 1}], reference: 'ord-' + id, customer_email: req.user.email || '',\n      success_path: '/orders/' + id + '?saved=placed' + qa, cancel_path: '/cart' + (lang === 'ar' ? '?lang=ar' : '')});\n    return {redirect: pay.url};\n  } catch (e) {\n    console.error('checkout failed for order ' + id + ': ' + e);\n    db.exec(\"UPDATE orders SET status = 'cancelled' WHERE id = ?\", id); restock(o);\n    return back('error_payment');\n  }\n}",
+    "daily": "// Job every morning: reminds invoices on account due within 3 days (once), and overdue ones (once more), and tells the owner what is overdue.\nfunction handle(req) {\n  const today = dubaiNow().date;\n  let soon = 0, late = 0;\n  for (const o of db.query(\"SELECT * FROM orders WHERE pay_method = 'account' AND status NOT IN ('cancelled', 'expired') AND paid < total AND due_date != ''\")) {\n    if (o.due_date < today && (o.reminded || 0) < 2) { db.exec('UPDATE orders SET reminded = 2 WHERE id = ?', o.id); mailOrder(o, 'overdue', req.origin); late++; }\n    else if (o.due_date >= today && o.due_date <= addDays(today, 3) && (o.reminded || 0) < 1) { db.exec('UPDATE orders SET reminded = 1 WHERE id = ?', o.id); mailOrder(o, 'due', req.origin); soon++; }\n  }\n  if (late) tellOwner(late + ' invoice(s) overdue', req.origin + '/_rx/admin');\n  return {text: soon + ' due soon, ' + late + ' overdue'};\n}",
+    "desk": "// GET /desk?date= (staff): the orders to deliver on a day, with their lines for picking, and buttons to move them on.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  if (!isStaff(req.user)) return {template: 'staff_denied', data: page(req, {title: t.desk_title, seo: {noindex: true}}), status: req.user ? 403 : 200};\n  const date = isDate(req.query.date) ? req.query.date : (deliveryDays(b, t)[0] || {}).date || dubaiNow().date;\n  const list = db.query(\"SELECT * FROM orders WHERE delivery_date = ? AND status IN ('placed', 'packed', 'out', 'delivered') ORDER BY id\", date).map(o => {\n    const v = orderView(o, lang, t, b);\n    v.items = db.query('SELECT * FROM order_items WHERE order_id = ? ORDER BY id', o.id).map(i => ({name: pick(i, 'name', lang), pack: i.pack, qty: i.qty}));\n    v.next = {placed: 'packed', packed: 'out', out: 'delivered'}[o.status] || '';\n    v.nextText = v.next ? t['go_' + v.next] : '';\n    return v;\n  });\n  return {template: 'desk', data: page(req, {title: t.desk_title, seo: {noindex: true}, date: date, dateText: dateText(date, t), prev: addDays(date, -1), next: addDays(date, 1), list: list,\n    countText: fill(t.desk_count, {n: list.length, cartons: list.reduce((s, o) => s + o.count, 0)})})};\n}",
+    "desk_status": "// POST /desk/:id/status (staff): moves an order on: placed → packed → out for delivery → delivered (the customer gets an email when it leaves).\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', f = req.form || {};\n  if (!isStaff(req.user)) return {status: 403, text: 'Staff only'};\n  const o = orderById(req.params.id);\n  if (!o) return notFound(req);\n  const next = {placed: 'packed', packed: 'out', out: 'delivered'}[o.status];\n  if (next && f.status === next) {\n    db.exec('UPDATE orders SET status = ? WHERE id = ?', next, o.id);\n    if (next === 'out') mailOrder(orderById(o.id), 'out', req.origin);\n  }\n  return {redirect: '/desk?date=' + o.delivery_date + qa + '#o-' + o.id};\n}",
+    "home": "// GET / : the home page: the hero with floating products, the catalog with category tabs (prices only for approved trade accounts),\n// how ordering works, the story and the call to open an account.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz(), acc = accountOf(req.user);\n  const list = products(lang, t, acc);\n  const cats = CATS.filter(c => list.some(p => p.category === c)).map(c => ({key: c, text: t['cat_' + c], image: (list.find(p => p.category === c && p.image) || {}).image || ''}));\n  // The delivery calendar: the next five delivery days, the first is the one an order placed now arrives on.\n  const cal = deliveryDays(b, t).slice(0, 5).map((d, i) => { const p = d.text.split(' '); return {date: d.date, day: p[0], num: p[1], mon: p[2], first: i === 0}; });\n  return {template: 'home', data: page(req, {title: '', products: list, cats: cats, acc: acc ? {status: acc.status, company: acc.company} : null, ok: approved(acc), cal: cal, calNote: fill(t.cal_note, {time: b.cutoff_time || '16:00'}),\n    head1: pick(b, 'headline', lang) || '', intro: pick(b, 'intro', lang) || '', story: pick(b, 'story', lang) || '', added: req.query.added || '',\n    terms: [fill(t.term_min, {min: amount(b.min_order || 0, t)}), fill(t.term_free, {free: amount(b.free_delivery_from || 0, t)}), fill(t.term_cutoff, {time: b.cutoff_time || '16:00'})],\n    stats: [{n: b.clients || 0, label: t.stat_clients}, {n: list.length, label: t.stat_products}, {n: b.emirates || 0, label: t.stat_emirates}].filter(s => s.n > 0)})};\n}",
+    "hourly": "// Job every 15 minutes: a card order not paid within an hour lapses and its stock goes back on the shelf.\nfunction handle(req) {\n  let n = 0;\n  for (const o of db.query(\"SELECT * FROM orders WHERE status = 'pending' AND created_at < datetime('now', '-1 hour')\")) { db.exec(\"UPDATE orders SET status = 'expired' WHERE id = ?\", o.id); restock(o); n++; }\n  return {text: n + ' expired'};\n}",
+    "mcp_catalog": "// Tool: the catalog: products with category, pack, minimum order and stock. Trade prices are shown only to approved accounts on the site.\nfunction handle(req) {\n  const lang = req.body && req.body.lang === 'ar' ? 'ar' : 'en', t = texts(lang);\n  return {json: {note: 'Trade prices are shown to approved trade accounts after signing in; apply at /apply.',\n    products: products(lang, t, null).map(p => ({id: p.id, name: p.name, category: p.catText, pack: p.pack, min_cartons: p.moq, in_stock: !p.out, about: p.note, page: '/products/' + p.id}))}};\n}",
+    "mcp_info": "// Tool: who can buy, delivery days and cutoff, minimum order, delivery fee, VAT, payment and credit terms.\nfunction handle(req) {\n  const lang = req.body && req.body.lang === 'ar' ? 'ar' : 'en', b = biz();\n  return {json: {name: pick(b, 'name', lang), address: pick(b, 'address', lang), whatsapp: b.whatsapp || '',\n    who: 'Restaurants, cafés, hotels, caterers and shops with a trade account (apply at /apply; the team approves it and sets a price tier).',\n    delivery_days: String(b.delivery_days || '0,1,2,3,4,6').split(',').map(d => 'Sun,Mon,Tue,Wed,Thu,Fri,Sat'.split(',')[Number(d)]),\n    cutoff: 'Orders before ' + (b.cutoff_time || '16:00') + ' go out on the next delivery day.', min_order_aed: b.min_order || 0, delivery_fee_aed: b.delivery_fee || 0, free_delivery_from_aed: b.free_delivery_from || 0,\n    vat_pct: b.vat_pct == null ? 5 : b.vat_pct, payment: 'By card at checkout, or on account (net ' + (b.net_days || 30) + ' days) for accounts with credit. Invoices on account can be paid by card online.',\n    pricing: 'Prices are per carton; some products have a lower price from a number of cartons, and each account tier has its own discount.'}};\n}",
+    "on_payment": "// Runs for each card payment event. References: ord-<id> (an order paid at checkout) and inv-<id>-<n> (paying an order on account).\nfunction handle(req) {\n  const ref = String(req.body.reference || ''), event = req.body.event, amt = round2(req.body.amount || 0);\n  const m = /^(ord|inv)-(\\d+)(?:-\\d+)?$/.exec(ref);\n  if (!m) return {text: 'ignored'};\n  const o = orderById(m[2]);\n  if (!o) return {text: 'ignored'};\n  if (event === 'paid') {\n    if (db.query('SELECT COUNT(*) AS n FROM order_payments WHERE reference = ?', ref)[0].n) return {text: 'already recorded'};\n    db.exec('INSERT INTO order_payments (order_id, reference, amount, refunded) VALUES (?, ?, ?, 0)', o.id, ref, amt);\n    db.exec('UPDATE orders SET paid = paid + ? WHERE id = ?', amt, o.id);\n    if (o.status === 'pending') { db.exec(\"UPDATE orders SET status = 'placed' WHERE id = ?\", o.id); placed(req, orderById(o.id)); }\n    else if (o.status === 'cancelled' || o.status === 'expired') refundOrder(orderById(o.id)); // paid after the order lapsed\n    else if (m[1] === 'inv') tellOwner('Invoice paid: ' + o.code, o.company + ', AED ' + amt);\n  } else if ((event === 'failed' || event === 'expired') && o.status === 'pending' && m[1] === 'ord') {\n    db.exec(\"UPDATE orders SET status = 'expired' WHERE id = ?\", o.id); restock(o);\n  }\n  return {text: 'ok'};\n}",
+    "order_cancel": "// POST /orders/:id/cancel (signed in): cancels an order not packed yet; card payments come back and the stock is released.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', o = orderById(req.params.id);\n  if (!o || o.user_id !== req.user.id) return notFound(req);\n  if (o.status !== 'placed') return {redirect: '/orders/' + o.id + '?error=error_cancel' + qa};\n  db.exec(\"UPDATE orders SET status = 'cancelled' WHERE id = ?\", o.id);\n  restock(o); refundOrder(o);\n  tellOwner('Order cancelled: ' + o.code, o.company + ', AED ' + o.total);\n  return {redirect: '/orders/' + o.id + '?saved=cancelled' + qa};\n}",
+    "order_page": "// GET /orders/:id (signed in): the order as an invoice: lines, delivery, VAT, total, paid and due, with pay, cancel and reorder.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz(), o = orderById(req.params.id);\n  if (!o || (o.user_id !== req.user.id && !isStaff(req.user))) return notFound(req);\n  const items = db.query('SELECT * FROM order_items WHERE order_id = ? ORDER BY id', o.id).map(i => ({name: pick(i, 'name', lang), pack: i.pack || '', qty: i.qty, unit: amount(i.unit_price, t), line: amount(i.line_total, t)}));\n  return {template: 'order', data: page(req, {title: (o.code || ''), seo: {noindex: true}, o: orderView(o, lang, t, b), items: items, sub: amount(o.subtotal, t), delivery: o.delivery ? amount(o.delivery, t) : t.free,\n    vat: amount(o.vat, t), vatPct: b.vat_pct == null ? 5 : b.vat_pct, address: pick(b, 'address', lang) || '', trn: b.trn || '', mine: o.user_id === req.user.id,\n    saved: req.query.saved || '', error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "order_pay": "// POST /orders/:id/pay (signed in): pays what is still due on an order on account by card (reference inv-<id>-<n>).\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), o = orderById(req.params.id);\n  if (!o || o.user_id !== req.user.id) return notFound(req);\n  const due = round2(o.total - (o.paid || 0));\n  if (!b.card_enabled || o.pay_method !== 'account' || due <= 0 || o.status === 'cancelled') return {redirect: '/orders/' + o.id + (lang === 'ar' ? '?lang=ar' : '')};\n  const n = db.query('SELECT COUNT(*) AS n FROM order_payments WHERE order_id = ?', o.id)[0].n + 1;\n  try {\n    const pay = payments.checkout({items: [{name: 'Invoice ' + o.code, price: due, quantity: 1}], reference: 'inv-' + o.id + '-' + n, customer_email: req.user.email || '',\n      success_path: '/orders/' + o.id + '?saved=paid' + qa, cancel_path: '/orders/' + o.id + (lang === 'ar' ? '?lang=ar' : '')});\n    return {redirect: pay.url};\n  } catch (e) { console.error('checkout failed for invoice ' + o.id + ': ' + e); return {redirect: '/orders/' + o.id + '?error=error_payment' + qa}; }\n}",
+    "orders": "// GET /orders (signed in): the account's orders with their status, invoices on account still to pay, and reorder.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz(), acc = accountOf(req.user);\n  const list = db.query(\"SELECT * FROM orders WHERE user_id = ? AND status != 'expired' ORDER BY id DESC LIMIT 50\", req.user.id).map(o => orderView(o, lang, t, b));\n  return {template: 'orders', data: page(req, {title: t.orders_title, seo: {noindex: true}, list: list, acc: acc ? {status: acc.status, statusText: t['acc_' + acc.status] || acc.status, company: acc.company,\n    tier: tierName(acc, lang), credit: !!acc.credit_enabled, limit: amount(acc.credit_limit || 0, t), owed: amount(owed(acc), t), net: acc.net_days || b.net_days || 30} : null,\n    saved: req.query.saved || ''})};\n}",
+    "product_page": "// GET /products/:id : one product with its pack, minimum order, stock and, for approved accounts, the carton and volume prices and the add-to-cart form.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), acc = accountOf(req.user);\n  const p = db.query('SELECT * FROM products WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!p) return notFound(req);\n  const v = productView(p, lang, t, acc), inCart = req.user ? (db.query('SELECT qty FROM cart_items WHERE user_id = ? AND product_id = ?', req.user.id, p.id)[0] || {}).qty || 0 : 0;\n  const others = products(lang, t, acc).filter(o => o.id !== v.id && o.category === v.category).concat(products(lang, t, acc).filter(o => o.id !== v.id && o.category !== v.category)).slice(0, 4);\n  return {template: 'product', data: page(req, {title: v.name, p: v, ok: approved(acc), acc: acc ? {status: acc.status} : null, inCart: inCart, inCartText: inCart ? fill(t.in_cart, {n: inCart}) : '',\n    others: others, added: req.query.added || '', error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "reorder": "// POST /orders/:id/reorder (signed in): puts the order's products back in the cart (at today's prices; out-of-stock ones skipped).\nfunction handle(req) {\n  const lang = langOf(req), o = orderById(req.params.id);\n  if (!o || o.user_id !== req.user.id) return notFound(req);\n  for (const i of db.query('SELECT oi.*, p.stock, p.active FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id = ?', o.id)) {\n    if (!i.active || (i.stock || 0) < 1) continue;\n    const qty = Math.min(i.qty, i.stock);\n    if (db.query('SELECT COUNT(*) AS n FROM cart_items WHERE user_id = ? AND product_id = ?', req.user.id, i.product_id)[0].n) db.exec('UPDATE cart_items SET qty = ? WHERE user_id = ? AND product_id = ?', qty, req.user.id, i.product_id);\n    else db.exec('INSERT INTO cart_items (user_id, product_id, qty) VALUES (?, ?, ?)', req.user.id, i.product_id, qty);\n  }\n  return {redirect: '/cart' + (lang === 'ar' ? '?lang=ar' : '')};\n}"
+  },
+  "lib": {
+    "common": "function langOf(req) { return (req.query.lang || (req.form && req.form.lang)) === 'ar' ? 'ar' : 'en'; }\nfunction texts(lang) {\n  const t = {};\n  for (const r of db.query('SELECT key, en, ar FROM texts')) t[r.key] = (lang === 'ar' ? r.ar : r.en) || r.en;\n  return t;\n}\nfunction biz() { return db.query('SELECT * FROM business ORDER BY id LIMIT 1')[0] || {}; }\nfunction money(n) { return (Math.round((n || 0) * 100) / 100).toFixed(2); }\nfunction round2(n) { return Math.round((n || 0) * 100) / 100; }\n// An amount with its currency in the page's language, from texts.money: \"AED 42.00\" or \"42.00 د.إ\".\nfunction price(n, t) { return (t.money || 'AED {n}').replace('{n}', money(n)); }\n// Whole amounts without decimals for sentences (\"AED 50\"), kept on one line.\nfunction amount(n, t) { const v = round2(n); return (t.money || 'AED {n}').replace('{n}', v % 1 === 0 ? String(v) : v.toFixed(2)).replace(/ /g, '\\u00a0'); }\nfunction pick(row, field, lang) { return lang === 'ar' && row[field + '_ar'] ? row[field + '_ar'] : row[field]; }\nfunction fill(s, vals) { s = String(s || ''); for (const k in vals) s = s.split('{' + k + '}').join(vals[k]); return s; }\nfunction langLink(req, lang) {\n  const q = [];\n  for (const k in req.query) if (k !== 'lang') q.push(encodeURIComponent(k) + '=' + encodeURIComponent(req.query[k]));\n  if (lang === 'ar') q.push('lang=ar');\n  return req.path + (q.length ? '?' + q.join('&') : '');\n}\n// UAE time (UTC+4, no daylight saving).\nfunction dubaiNow() {\n  const d = new Date(Date.now() + 4 * 3600 * 1000), iso = d.toISOString();\n  return {date: iso.slice(0, 10), minutes: d.getUTCHours() * 60 + d.getUTCMinutes(), weekday: d.getUTCDay()};\n}\nfunction addDays(date, n) { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }\nfunction weekday(date) { return new Date(date + 'T00:00:00Z').getUTCDay(); }\nfunction hhmm(min) { return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }\n// A date in words in the page's language: \"Sat 27 Dec\".\nfunction dateText(date, t) {\n  if (!date) return '';\n  const d = new Date(date + 'T00:00:00Z');\n  return (t.weekdays || 'Sun,Mon,Tue,Wed,Thu,Fri,Sat').split(',')[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + (t.months || 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec').split(',')[d.getUTCMonth()];\n}\n// Theme: brand_color is the page's light background (warm paper), accent_color the dark ink of lines and buttons (white text on it),\n// soft_color the sand tone of shapes. Colours that would hurt contrast fall back to the defaults.\nfunction hexOf(v) {\n  let s = String(v || '').trim().toLowerCase();\n  if (/^#?[0-9a-f]{3}$/.test(s)) s = s.replace('#', '').split('').map(c => c + c).join('');\n  s = s.replace('#', '');\n  return /^[0-9a-f]{6}$/.test(s) ? '#' + s : '';\n}\nfunction lumOf(hex) {\n  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));\n  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];\n}\nfunction looks(b) {\n  let bg = hexOf(b.brand_color);\n  if (!bg || lumOf(bg) < 0.7) bg = '#f4efe6';\n  let accent = hexOf(b.accent_color);\n  if (!accent || lumOf(accent) > 0.1) accent = '#3f4326';\n  let soft = hexOf(b.soft_color);\n  if (!soft || lumOf(soft) < 0.4) soft = '#e7dcc8';\n  return {bg: bg, accent: accent, soft: soft, logo: b.logo || ''};\n}\nfunction page(req, extra) {\n  const lang = langOf(req), b = biz(), t = texts(lang), qs = lang === 'ar' ? '?lang=ar' : '';\n  const base = {lang: lang, dir: lang === 'ar' ? 'rtl' : 'ltr', t: t, user: req.user, b: b, look: looks(b), staff: isStaff(req.user),\n    bizName: pick(b, 'name', lang) || '', tagline: pick(b, 'tagline', lang) || '', address: pick(b, 'address', lang) || '',\n    hoursText: fill(t.hours_line, {open: b.open_time || '08:00', close: b.close_time || '20:00'}),\n    path: req.path, qs: qs, amp: lang === 'ar' ? '&lang=ar' : '', here: req.path + qs, langEn: langLink(req, 'en'), langAr: langLink(req, 'ar'),\n    wa: (b.whatsapp || '').replace(/[^0-9]/g, '')};\n  for (const k in extra) base[k] = extra[k];\n  base.seo = seoOf(req, base, b, base.seo);\n  return base;\n}\nfunction seoOf(req, d, b, opt) {\n  if (opt && opt.noindex) return {noindex: true};\n  const abs = u => !u ? '' : /^https?:\\/\\//.test(u) ? u : req.origin + u;\n  const out = {description: String(pick(b, 'intro', d.lang) || d.tagline || '').slice(0, 160), image: abs(b.hero_image || b.story_image || b.logo), icon: abs(b.logo)};\n  if (req.path === '/') out.jsonld = {'@context': 'https://schema.org', '@type': 'WholesaleStore', name: d.bizName, url: req.origin + '/',\n    telephone: b.whatsapp || undefined, address: d.address || undefined, image: out.image || undefined, priceRange: 'AED'};\n  return out;\n}\n// Staff are the visitor accounts whose email the owner listed in the staff table (\"*\" lets every signed-in visitor in, for trying it out).\nfunction isStaff(user) {\n  if (!user) return false;\n  const e = String(user.email || '').trim().toLowerCase();\n  return db.query(\"SELECT COUNT(*) AS n FROM staff WHERE active = 1 AND (lower(trim(email)) = ? OR trim(email) = '*')\", e || '-')[0].n > 0;\n}\nfunction notFound(req) { const t = texts(langOf(req)); return {template: 'not_found', data: page(req, {title: t.not_found_title, seo: {noindex: true}}), status: 404}; }",
+    "wholesale": "// Wholesale logic shared by the pages: trade accounts and their price tier, carton and volume prices, the cart,\n// delivery days, orders paid by card or on account (credit terms), stock, refunds and emails.\nfunction isDate(s) { return /^\\d{4}-\\d{2}-\\d{2}$/.test(String(s || '')); }\nfunction toMin(s) { const m = /^(\\d{1,2}):(\\d{2})$/.exec(String(s || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }\nfunction lines(s) { return String(s || '').split('\\n').map(x => x.trim()).filter(x => x); }\nconst CATS = ['oils', 'dates', 'spices', 'grains', 'coffee', 'honey'];\nfunction codeOf(row, b) { return (b.code_prefix || 'SQ') + '-' + (1000 + row.id); }\nfunction orderById(id) { return db.query('SELECT * FROM orders WHERE id = ?', Number(id))[0]; }\n// The visitor's trade account (any status), and whether it may see prices and order.\nfunction accountOf(user) { return user ? db.query('SELECT * FROM accounts WHERE user_id = ? ORDER BY id DESC LIMIT 1', user.id)[0] || null : null; }\nfunction approved(acc) { return !!(acc && acc.status === 'approved'); }\nfunction discountOf(acc) {\n  if (!acc || !acc.tier_id) return 0;\n  const tr = db.query('SELECT discount_pct FROM tiers WHERE id = ?', acc.tier_id)[0];\n  return tr ? Math.max(0, Math.min(50, tr.discount_pct || 0)) : 0;\n}\nfunction tierName(acc, lang) { const tr = acc && acc.tier_id ? db.query('SELECT * FROM tiers WHERE id = ?', acc.tier_id)[0] : null; return tr ? pick(tr, 'name', lang) : ''; }\n// Price of one carton for a quantity: the volume price from volume_qty cartons, less the account's tier discount.\nfunction unitPrice(p, qty, disc) {\n  const base = p.volume_qty > 0 && p.volume_price > 0 && qty >= p.volume_qty ? p.volume_price : p.unit_price;\n  return round2(base * (1 - (disc || 0) / 100));\n}\nfunction productView(p, lang, t, acc) {\n  const ok = approved(acc), disc = discountOf(acc);\n  return {id: p.id, name: pick(p, 'name', lang), note: pick(p, 'description', lang) || '', category: p.category, catText: t['cat_' + p.category] || p.category, image: p.image || '',\n    pack: pick(p, 'pack', lang) || '', sku: p.sku || '', moq: Math.max(1, p.moq || 1), moqText: fill(t.moq, {n: Math.max(1, p.moq || 1)}), stock: p.stock || 0, out: (p.stock || 0) < Math.max(1, p.moq || 1),\n    stockText: (p.stock || 0) < Math.max(1, p.moq || 1) ? t.out_of_stock : (p.stock || 0) <= 20 ? fill(t.low_stock, {n: p.stock}) : t.in_stock,\n    showPrice: ok, priceText: ok ? amount(unitPrice(p, 1, disc), t) : '', listText: ok && disc > 0 ? amount(p.unit_price, t) : '',\n    volumeText: ok && p.volume_qty > 0 && p.volume_price > 0 ? fill(t.volume_line, {n: p.volume_qty, price: amount(unitPrice(p, p.volume_qty, disc), t)}) : ''};\n}\nfunction products(lang, t, acc) { return db.query('SELECT * FROM products WHERE active = 1 ORDER BY coalesce(position, 99), id').map(p => productView(p, lang, t, acc)); }\n// The cart with today's prices for the account: lines, subtotal, delivery fee, VAT and total.\nfunction cartOf(user, acc, lang, t, b) {\n  const disc = discountOf(acc);\n  const rows = db.query('SELECT c.qty, p.* FROM cart_items c JOIN products p ON p.id = c.product_id WHERE c.user_id = ? AND p.active = 1 ORDER BY c.id', user.id);\n  const items = rows.map(p => {\n    const unit = unitPrice(p, p.qty, disc), moq = Math.max(1, p.moq || 1);\n    return {id: p.id, name: pick(p, 'name', lang), nameEn: p.name, nameAr: p.name_ar || '', pack: pick(p, 'pack', lang) || '', image: p.image || '', qty: p.qty, moq: moq, unit: unit, unitText: amount(unit, t),\n      line: round2(unit * p.qty), lineText: amount(unit * p.qty, t), short: p.qty < moq, noStock: p.qty > (p.stock || 0),\n      volumeHint: p.volume_qty > 0 && p.volume_price > 0 && p.qty < p.volume_qty ? fill(t.volume_hint, {n: p.volume_qty - p.qty, price: amount(unitPrice(p, p.volume_qty, disc), t)}) : ''};\n  });\n  const sub = round2(items.reduce((s, i) => s + i.line, 0));\n  const delivery = sub > 0 && sub < (b.free_delivery_from || 0) ? round2(b.delivery_fee || 0) : 0;\n  const vat = round2((sub + delivery) * (b.vat_pct == null ? 5 : b.vat_pct) / 100), total = round2(sub + delivery + vat);\n  return {items: items, count: items.reduce((s, i) => s + i.qty, 0), sub: sub, subText: amount(sub, t), delivery: delivery, deliveryText: delivery ? amount(delivery, t) : t.free,\n    vat: vat, vatText: amount(vat, t), total: total, totalText: amount(total, t), belowMin: sub < (b.min_order || 0), minText: fill(t.min_order_line, {min: amount(b.min_order || 0, t)}),\n    freeHint: delivery ? fill(t.free_from_line, {more: amount((b.free_delivery_from || 0) - sub, t)}) : '', problem: items.some(i => i.short || i.noStock)};\n}\n// Unpaid orders on account, and whether a new order of `total` fits the credit limit.\nfunction owed(acc) { return acc ? round2(db.query(\"SELECT coalesce(sum(total - paid), 0) AS n FROM orders WHERE account_id = ? AND pay_method = 'account' AND status NOT IN ('cancelled', 'expired') AND paid < total\", acc.id)[0].n) : 0; }\nfunction creditOk(acc, total) { return !!(acc && acc.credit_enabled && acc.credit_limit > 0 && owed(acc) + total <= acc.credit_limit); }\n// The next delivery days: orders before cutoff_time go out the next delivery day, later ones the day after.\nfunction deliveryDays(b, t) {\n  const now = dubaiNow(), days = String(b.delivery_days || '0,1,2,3,4,6').split(',').map(Number), out = [];\n  let d = addDays(now.date, now.minutes < (toMin(b.cutoff_time) || 960) ? 1 : 2);\n  for (let i = 0; i < 21 && out.length < 6; i++, d = addDays(d, 1)) {\n    if (days.indexOf(weekday(d)) >= 0) out.push({date: d, text: dateText(d, t)});\n  }\n  return out;\n}\nfunction restock(o) { for (const i of db.query('SELECT * FROM order_items WHERE order_id = ?', o.id)) db.exec('UPDATE products SET stock = stock + ? WHERE id = ?', i.qty, i.product_id); }\nfunction refundOrder(o) {\n  let back = 0;\n  for (const p of db.query('SELECT * FROM order_payments WHERE order_id = ? AND refunded = 0', o.id)) {\n    try { payments.refund({reference: p.reference, reason: 'Order cancelled'}); db.exec('UPDATE order_payments SET refunded = 1 WHERE id = ?', p.id); back += p.amount; } catch (e) { console.warn('refund failed for ' + p.reference + ': ' + e); }\n  }\n  if (back) db.exec('UPDATE orders SET paid = max(0, paid - ?) WHERE id = ?', back, o.id);\n  return back;\n}\nconst STEPS = ['placed', 'packed', 'out', 'delivered'];\nfunction orderView(o, lang, t, b) {\n  const at = STEPS.indexOf(o.status), due = round2((o.total || 0) - (o.paid || 0));\n  return {id: o.id, code: o.code || codeOf(o, b), status: o.status, statusText: t['st_' + o.status] || o.status, date: dateText(String(o.created_at || '').slice(0, 10), t),\n    delivery: dateText(o.delivery_date, t), total: amount(o.total, t), paid: amount(o.paid || 0, t), due: due, hasDue: due > 0, dueText: amount(due, t), method: t['pay_' + o.pay_method + '_m'] || o.pay_method,\n    onAccount: o.pay_method === 'account', dueDate: o.due_date ? dateText(o.due_date, t) : '', overdue: o.pay_method === 'account' && due > 0 && o.due_date && o.due_date < dubaiNow().date,\n    canPay: !!b.card_enabled && o.pay_method === 'account' && due > 0 && o.status !== 'cancelled', canCancel: o.status === 'placed' || o.status === 'pending',\n    company: o.company, contact: o.contact, phone: o.phone, notes: o.notes || '', count: db.query('SELECT coalesce(sum(qty), 0) AS n FROM order_items WHERE order_id = ?', o.id)[0].n,\n    steps: STEPS.map((s, i) => ({text: t['st_' + s], done: at >= 0 && i <= at})), live: at >= 0};\n}\nfunction tellOwner(subject, text) { try { notify.owner({subject: subject, text: text}); } catch (e) { console.warn('notify failed: ' + e); } }\nfunction mailOrder(o, kind, origin, extra) {\n  if (!o.email) return;\n  const lang = o.lang === 'ar' ? 'ar' : 'en', t = texts(lang), b = biz();\n  const vals = {name: o.contact, company: o.company, code: o.code || codeOf(o, b), total: amount(o.total, t), delivery: dateText(o.delivery_date, t), due: o.due_date ? dateText(o.due_date, t) : '',\n    business: pick(b, 'name', lang) || b.name, link: origin + '/orders/' + o.id};\n  for (const x in extra || {}) vals[x] = extra[x];\n  try { email.send({to: o.email, subject: fill(t['mail_' + kind + '_subject'], vals), text: fill(t['mail_' + kind + '_body'], vals)}); } catch (e) { console.warn('email failed: ' + e); }\n}\nfunction placed(req, o) {\n  mailOrder(o, 'placed', req.origin);\n  tellOwner('New order ' + o.code + ' from ' + o.company + ': AED ' + o.total, 'Delivery ' + o.delivery_date + ', ' + (o.pay_method === 'account' ? 'on account' : 'paid by card') + '\\n' + req.origin + '/desk?date=' + o.delivery_date);\n}"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "script": "home"
+    },
+    {
+      "method": "GET",
+      "path": "/products/:id",
+      "script": "product_page"
+    },
+    {
+      "method": "GET",
+      "path": "/apply",
+      "script": "apply_page"
+    },
+    {
+      "method": "POST",
+      "path": "/apply",
+      "script": "apply",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/cart/add",
+      "script": "cart_add",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/cart",
+      "script": "cart_page",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/cart/:id",
+      "script": "cart_set",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/checkout",
+      "script": "checkout",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/orders",
+      "script": "orders",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/:id",
+      "script": "order_page",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/orders/:id/reorder",
+      "script": "reorder",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/orders/:id/pay",
+      "script": "order_pay",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/orders/:id/cancel",
+      "script": "order_cancel",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/desk",
+      "script": "desk"
+    },
+    {
+      "method": "POST",
+      "path": "/desk/:id/status",
+      "script": "desk_status",
+      "auth": "user"
+    }
+  ],
+  "on_payment": "on_payment",
+  "on_admin_change": "admin_change",
+  "jobs": [
+    {
+      "name": "hourly",
+      "script": "hourly",
+      "every": "15m"
+    },
+    {
+      "name": "daily",
+      "script": "daily",
+      "daily_at": "09:00",
+      "timezone": "Asia/Dubai"
+    }
+  ],
+  "tools": [
+    {
+      "name": "wholesale_catalog",
+      "description": "Products by the carton with category, pack, minimum cartons and stock. Trade prices are shown only to approved accounts on the site.",
+      "script": "mcp_catalog",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    },
+    {
+      "name": "wholesale_info",
+      "description": "Who can buy, delivery days and cut-off, minimum order, delivery fee, VAT, and payment and credit terms.",
+      "script": "mcp_info",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "table": "business",
+    "name": "name",
+    "name_ar": "name_ar",
+    "color": "accent_color"
+  },
+  "seo": {
+    "languages": [
+      "en",
+      "ar"
+    ]
+  }
+}

@@ -23,6 +23,127 @@ type DemoImageSet struct {
 }
 
 var demoImageSets = map[string][]DemoImageSet{
+	"catering-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Majlis Table": {"hero_image": "catering-hero.png", "dessert_image": "catering-plate-dessert.png", "mezze_image": "catering-plate-mezze.png", "story_image": "catering-story.webp"},
+	}}, {Table: "packages", Key: "name", Rows: map[string]map[string]string{
+		"Office Lunch":     {"image": "catering-plate-office.png"},
+		"Majlis Gathering": {"image": "catering-plate-majlis.png"},
+		"Grand Feast":      {"image": "catering-plate-feast.png"},
+	}}},
+	"garage-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Redline Garage": {"hero_image": "garage-car.png", "story_image": "garage-story.webp"},
+	}}, {Table: "services", Key: "name", Rows: map[string]map[string]string{
+		"Foam wash":             {"image": "garage-wash.webp"},
+		"Interior deep clean":   {"image": "garage-interior.webp"},
+		"Polish & ceramic coat": {"image": "garage-polish.webp"},
+		"Oil & filter service":  {"image": "garage-service.webp"},
+		"Brake check & pads":    {"image": "garage-brakes.webp"},
+	}}},
+	"florist-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Violette": {"hero_image": "fl-cut-bouquet.png", "story_image": "fl-studio.webp"},
+	}}, {Table: "products", Key: "name", Rows: map[string]map[string]string{
+		"Lilac Dream":         {"image": "fl-lilac.webp"},
+		"Blush Peonies":       {"image": "fl-peony.webp"},
+		"Cloud of Carnations": {"image": "fl-blush.webp"},
+		"Violet Tulips":       {"image": "fl-tulips.webp"},
+		"Garden Hatbox":       {"image": "fl-hatbox.webp"},
+		"Midnight Romance":    {"image": "fl-romance.webp"},
+		"White Orchid":        {"image": "fl-orchid.webp"},
+		"Rose Birthday Cake":  {"image": "fl-cake.webp"},
+		"Lavender Pot":        {"image": "fl-lavender.webp"},
+	}}},
+	"wholesale-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Souq Supply Co.": {"hero_image": "ws-hero.webp", "band_image": "ws-band.webp", "story_image": "ws-warehouse.webp"},
+	}}, {Table: "products", Key: "name", Rows: map[string]map[string]string{
+		"Extra virgin olive oil":      {"image": "ws-olive-oil.webp"},
+		"Medjool dates":               {"image": "ws-dates.webp"},
+		"Black pepper, whole":         {"image": "ws-pepper.webp"},
+		"Seven spice blend":           {"image": "ws-herbs.webp"},
+		"Sidr honey":                  {"image": "ws-honey.webp"},
+		"Aged basmati rice":           {"image": "ws-rice.webp"},
+		"Pulses & grains mix":         {"image": "ws-grains.webp"},
+		"Arabica beans, medium roast": {"image": "ws-coffee.webp"},
+	}}},
+	"dental-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Lumen Clinic": {"hero_image": "lumen-hero.webp", "story_image": "lumen-room.webp"},
+	}}, {Table: "treatments", Key: "name", Rows: map[string]map[string]string{
+		"Check-up & hygiene clean":    {"image": "lumen-checkup.webp"},
+		"Teeth whitening":             {"image": "lumen-whitening.webp"},
+		"Clear aligners consultation": {"image": "lumen-aligners.webp"},
+		"Signature hydrating facial":  {"image": "lumen-facial.webp"},
+		"Skin renewal peel":           {"image": "lumen-skin.webp"},
+		"Laser hair removal":          {"image": "lumen-laser.webp"},
+	}}},
+	"kids-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Little Meadow": {"story_image": "kids-story.webp"},
+	}}, {Table: "programs", Key: "name", Rows: map[string]map[string]string{
+		"Little Sprouts nursery":       {"image": "kids-nursery.webp"},
+		"Seedlings pre-KG":             {"image": "kids-phonics.webp"},
+		"Messy art club":               {"image": "kids-art.webp"},
+		"Little explorers garden club": {"image": "kids-nature.webp"},
+		"Montessori maths & STEM":      {"image": "kids-montessori.webp"},
+		"Homework & reading club":      {"image": "kids-tutoring.webp"},
+	}}},
+	"pet-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Sage & Paw": {"hero_image": "pet-hero-dog.png", "cat_image": "pet-cat.png", "puppy_image": "pet-puppy.png", "story_image": "pet-story.webp"},
+	}}, {Table: "services", Key: "name", Rows: map[string]map[string]string{
+		"Bath & blow-dry":   {"image": "pet-blowdry.webp"},
+		"Full groom":        {"image": "pet-trim.webp"},
+		"Puppy first groom": {"image": "pet-puppy-cut.webp"},
+		"Cat spa":           {"image": "pet-cat-spa.webp"},
+		"De-shed treatment": {"image": "pet-brush.webp"},
+	}}, {Table: "suites", Key: "name", Rows: map[string]map[string]string{
+		"Cosy room":    {"image": "pet-suite-cosy.webp"},
+		"Deluxe suite": {"image": "pet-suite-deluxe.webp"},
+		"Cat lounge":   {"image": "pet-suite-cat.webp"},
+	}}},
+	"mealprep-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Basil Box": {"hero_image": "mealprep-hero.png", "story_image": "mealprep-story.webp"},
+	}}, {Table: "meals", Key: "name", Rows: map[string]map[string]string{
+		"Pineapple chicken bowl":    {"image": "mealprep-bowl-pineapple.png"},
+		"Spicy chicken crunch":      {"image": "mealprep-bowl-chicken.png"},
+		"Chicken caesar lite":       {"image": "mealprep-bowl-caesar.png"},
+		"Falafel & beetroot hummus": {"image": "mealprep-bowl-falafel.png"},
+		"Salmon poke":               {"image": "mealprep-bowl-poke.png"},
+		"Sesame salmon salad":       {"image": "mealprep-bowl-salmon.png"},
+	}}},
+	"gym-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Grit House": {"hero_image": "gym-floor.webp", "athlete_image": "gym-athlete.png", "story_image": "gym-story.webp"},
+	}}, {Table: "programs", Key: "name", Rows: map[string]map[string]string{
+		"Strength Club":   {"image": "gym-strength.webp"},
+		"HIIT 45":         {"image": "gym-hiit.webp"},
+		"Boxing Basics":   {"image": "gym-boxing.webp"},
+		"Lower Body Burn": {"image": "gym-legs.webp"},
+		"Mobility Flow":   {"image": "gym-mobility.webp"},
+	}}},
+	"laundry-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Fold & Co.": {"hero_image": "laundry-hero.webp", "story_image": "laundry-story.webp", "hanging_image": "laundry-hanging.webp"},
+	}}},
+	"salon-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Reyan Spa": {"hero_image": "salon-hero.webp", "story_image": "salon-story.webp", "interior_image": "salon-interior.webp"},
+	}}, {Table: "services", Key: "name", Rows: map[string]map[string]string{
+		"Blow-dry":             {"image": "salon-blow-dry.webp"},
+		"Haircut & styling":    {"image": "salon-haircut.webp"},
+		"Root colour":          {"image": "salon-hair-colour.webp"},
+		"Signature facial":     {"image": "salon-facial.webp"},
+		"Face & scalp massage": {"image": "salon-face-massage.webp"},
+		"Gel manicure":         {"image": "salon-gel-manicure.webp"},
+		"Nail art":             {"image": "salon-nail-art.webp"},
+		"Hot stone massage":    {"image": "salon-hot-stone.webp"},
+	}}},
+	"restaurant-uae": {{Table: "restaurant", Key: "name", Rows: map[string]map[string]string{
+		"Sumac House": {"hero_image": "restaurant-mixed-grill.webp", "story_image": "restaurant-story.webp"},
+	}}, {Table: "dishes", Key: "name", Rows: map[string]map[string]string{
+		"Hummus with warm bread": {"image": "restaurant-hummus.webp"},
+		"Fattoush":               {"image": "restaurant-fattoush.webp"},
+		"Falafel plate":          {"image": "restaurant-falafel.webp"},
+		"Charcoal mixed grill":   {"image": "restaurant-mixed-grill.webp"},
+		"Half grilled chicken":   {"image": "restaurant-grilled-chicken.webp"},
+		"Chicken machboos":       {"image": "restaurant-machboos.webp"},
+		"Lamb biryani":           {"image": "restaurant-lamb-biryani.webp"},
+		"Kunafa":                 {"image": "restaurant-kunafa.webp"},
+		"Mint lemonade":          {"image": "restaurant-mint-lemonade.webp"},
+	}}},
 	"store-uae": {{Table: "store", Key: "name", Rows: map[string]map[string]string{
 		"Al Noor Perfumes": {"hero_image": "store-hero.webp", "story_image": "store-story.webp", "decor_image": "store-flower-frangipani.png"},
 	}}, {Table: "products", Key: "name", Rows: map[string]map[string]string{

@@ -74,6 +74,9 @@ func (p *Platform) checkName(name string) error {
 	if reserved[name] || strings.HasPrefix(name, DemoPrefix) {
 		return fmt.Errorf("app name %q is reserved; choose a name that includes the business name", name)
 	}
+	if LookalikeName(name) {
+		return errLookalike(name)
+	}
 	return nil
 }
 

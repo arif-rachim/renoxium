@@ -824,14 +824,14 @@ func TestSaveThatShowsNothingIsReported(t *testing.T) {
 func TestSignInNoteWhenSignInIsAdded(t *testing.T) {
 	p := newPlatform(t)
 	ctx := context.Background()
-	p.CreateApp("usr_test", "waha-signin")
+	p.CreateApp("usr_test", "waha-members")
 	def := catalog(t)
-	if res, _ := p.ApplyChange(ctx, "waha-signin", def); res.SignInNote != "" {
+	if res, _ := p.ApplyChange(ctx, "waha-members", def); res.SignInNote != "" {
 		t.Fatalf("no sign-in yet: %q", res.SignInNote)
 	}
 	def.Templates["mine"] = `<p>Mine</p><a href="/_rx/auth/phone?next=/mine">Sign in with WhatsApp</a>`
 	def.Routes = append(def.Routes, appdef.Route{Method: "GET", Path: "/mine", Template: "mine", Auth: "user"})
-	res, err := p.ApplyChange(ctx, "waha-signin", def)
+	res, err := p.ApplyChange(ctx, "waha-members", def)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -839,7 +839,7 @@ func TestSignInNoteWhenSignInIsAdded(t *testing.T) {
 		t.Fatalf("sign-in note: %q %v %q", res.SignInNote, res.OK, res.Problems)
 	}
 	def.Templates["mine"] += "<!-- v3 -->"
-	if res, _ := p.ApplyChange(ctx, "waha-signin", def); res.SignInNote != "" {
+	if res, _ := p.ApplyChange(ctx, "waha-members", def); res.SignInNote != "" {
 		t.Fatalf("repeated: %q", res.SignInNote)
 	}
 }

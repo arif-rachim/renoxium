@@ -27,7 +27,7 @@ From the code (`internal/platform/plans.go`, `appplan.go`):
 | Shop app | 2% of each card payment (`ShopFeePercent`) |
 | Work app | AED 99 a month, 5 staff included, AED 25 per extra staff, at most 10 (`WorkAppPriceAED`) |
 | Granted account | nothing |
-| WhatsApp agent | no price yet; capped at 500 replies a day per merchant (`DefaultAgentDailyCap`) and 2,000 a day for the whole server (`DefaultAgentGlobalDailyCap`) |
+| WhatsApp agent | no price yet; capped at 500 replies a day per merchant (`DefaultAgentDailyCap`) and 20,000 a day for the whole server (`DefaultAgentGlobalDailyCap`) |
 
 The agent belongs to a Renoxium account (tenant), not to one app, so it is priced as an **add-on per connected
 WhatsApp number**, separate from the shop fee and the work app subscription.

@@ -1,0 +1,2043 @@
+{
+  "tables": [
+    {
+      "name": "restaurant",
+      "label": "Restaurant",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "label": "Restaurant name"
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Restaurant name (Arabic)"
+        },
+        {
+          "name": "tagline",
+          "type": "text",
+          "label": "Headline",
+          "help": "The big line on the home page, e.g. Charcoal, spice and slow-cooked rice."
+        },
+        {
+          "name": "tagline_ar",
+          "type": "text",
+          "label": "Headline (Arabic)"
+        },
+        {
+          "name": "script_line",
+          "type": "text",
+          "label": "Small handwritten line",
+          "help": "Above the headline in a script font, e.g. welcome to."
+        },
+        {
+          "name": "script_line_ar",
+          "type": "text",
+          "label": "Small handwritten line (Arabic)"
+        },
+        {
+          "name": "story",
+          "type": "text",
+          "label": "About the restaurant",
+          "help": "Two or three sentences: who you are and what you cook."
+        },
+        {
+          "name": "story_ar",
+          "type": "text",
+          "label": "About the restaurant (Arabic)"
+        },
+        {
+          "name": "logo",
+          "type": "image",
+          "label": "Logo",
+          "help": "Optional. A light logo on a transparent background; it replaces the name in the header."
+        },
+        {
+          "name": "hero_image",
+          "type": "image",
+          "label": "Sharing photo",
+          "help": "Optional. Shown when the site is shared on WhatsApp or social media."
+        },
+        {
+          "name": "story_image",
+          "type": "image",
+          "label": "Story photo",
+          "help": "Your dining room or kitchen, portrait."
+        },
+        {
+          "name": "brand_color",
+          "type": "text",
+          "label": "Background colour",
+          "help": "A dark colour, e.g. #1c3328 (forest green). Light colours fall back to forest green."
+        },
+        {
+          "name": "accent_color",
+          "type": "text",
+          "label": "Accent colour",
+          "help": "Buttons and highlights, e.g. #e9a23b (saffron)."
+        },
+        {
+          "name": "cuisine",
+          "type": "text",
+          "label": "Cuisine",
+          "help": "e.g. Emirati, Lebanese, Indian. Search engines read it."
+        },
+        {
+          "name": "whatsapp",
+          "type": "text",
+          "label": "WhatsApp number",
+          "help": "e.g. +971501234567"
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "label": "Phone"
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "label": "Address"
+        },
+        {
+          "name": "address_ar",
+          "type": "text",
+          "label": "Address (Arabic)"
+        },
+        {
+          "name": "opens_at",
+          "type": "text",
+          "label": "Opens at",
+          "help": "24-hour time, e.g. 11:00"
+        },
+        {
+          "name": "closes_at",
+          "type": "text",
+          "label": "Closes at",
+          "help": "e.g. 23:30; after midnight is fine, e.g. 01:00"
+        },
+        {
+          "name": "accepting_orders",
+          "type": "boolean",
+          "label": "Taking orders",
+          "help": "Untick to pause all online orders, e.g. on a very busy night."
+        },
+        {
+          "name": "prep_minutes",
+          "type": "integer",
+          "label": "Preparation time (minutes)",
+          "help": "How long an order usually takes; the earliest pickup time follows it."
+        },
+        {
+          "name": "dine_in",
+          "type": "boolean",
+          "label": "Dine-in orders (table QR codes)"
+        },
+        {
+          "name": "pickup",
+          "type": "boolean",
+          "label": "Pickup orders"
+        },
+        {
+          "name": "delivery",
+          "type": "boolean",
+          "label": "Delivery orders"
+        },
+        {
+          "name": "card_enabled",
+          "type": "boolean",
+          "label": "Card payment online"
+        },
+        {
+          "name": "cash_enabled",
+          "type": "boolean",
+          "label": "Pay later (cash or card at the counter or on delivery)"
+        },
+        {
+          "name": "stamps_needed",
+          "type": "integer",
+          "label": "Loyalty: orders for a reward",
+          "help": "e.g. 6: every 6th order gets the reward. 0 turns stamps off."
+        },
+        {
+          "name": "stamp_reward_percent",
+          "type": "integer",
+          "label": "Loyalty: reward discount (%)"
+        },
+        {
+          "name": "legal_name",
+          "type": "text",
+          "label": "Legal name on receipts"
+        },
+        {
+          "name": "legal_name_ar",
+          "type": "text",
+          "label": "Legal name on receipts (Arabic)"
+        },
+        {
+          "name": "trn",
+          "type": "text",
+          "label": "VAT TRN",
+          "help": "Receipts become tax invoices once this is filled."
+        }
+      ]
+    },
+    {
+      "name": "dishes",
+      "label": "Menu",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "label": "Dish"
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Dish (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "required": true,
+          "label": "Category",
+          "help": "e.g. Starters, Grills, Desserts. Dishes of a category show together, in the order of their position."
+        },
+        {
+          "name": "category_ar",
+          "type": "text",
+          "label": "Category (Arabic)"
+        },
+        {
+          "name": "price",
+          "type": "real",
+          "required": true,
+          "label": "Price (AED, VAT included)"
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Photo",
+          "help": "Square, seen from above, works best."
+        },
+        {
+          "name": "vegetarian",
+          "type": "boolean",
+          "label": "Vegetarian"
+        },
+        {
+          "name": "spicy",
+          "type": "boolean",
+          "label": "Spicy"
+        },
+        {
+          "name": "badge",
+          "type": "text",
+          "label": "Badge",
+          "options": [
+            "",
+            "signature",
+            "new"
+          ],
+          "help": "signature dishes lead the home page."
+        },
+        {
+          "name": "calories",
+          "type": "integer",
+          "label": "Calories (kcal)"
+        },
+        {
+          "name": "available",
+          "type": "boolean",
+          "label": "Available today",
+          "help": "Untick when it runs out; it shows as sold out."
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "On the menu"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "addons",
+      "label": "Add-ons and choices",
+      "columns": [
+        {
+          "name": "dish_id",
+          "type": "integer",
+          "label": "For dish",
+          "ref": "dishes",
+          "help": "Leave empty and fill Category to offer it with every dish of a category."
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "label": "For category"
+        },
+        {
+          "name": "group_name",
+          "type": "text",
+          "label": "Group",
+          "help": "e.g. Size, Sauce, Extras. Choices of one group show together."
+        },
+        {
+          "name": "group_name_ar",
+          "type": "text",
+          "label": "Group (Arabic)"
+        },
+        {
+          "name": "pick_one",
+          "type": "boolean",
+          "label": "Pick exactly one",
+          "help": "Tick for a size or a side the guest must choose."
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "label": "Choice"
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Choice (Arabic)"
+        },
+        {
+          "name": "price",
+          "type": "real",
+          "label": "Extra price (AED)"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Offered"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "dining_tables",
+      "label": "Tables",
+      "columns": [
+        {
+          "name": "label",
+          "type": "text",
+          "required": true,
+          "label": "Table",
+          "help": "As guests see it, e.g. Table 4 or Terrace 2."
+        },
+        {
+          "name": "label_ar",
+          "type": "text",
+          "label": "Table (Arabic)"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "required": true,
+          "unique": true,
+          "label": "QR code",
+          "help": "Short letters or numbers in the table QR link (/t/CODE). Print the cards at /kitchen/tables."
+        },
+        {
+          "name": "seats",
+          "type": "integer",
+          "label": "Seats"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "In use"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "delivery_areas",
+      "label": "Delivery areas",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true,
+          "label": "Area"
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Area (Arabic)"
+        },
+        {
+          "name": "fee",
+          "type": "real",
+          "label": "Delivery fee (AED)"
+        },
+        {
+          "name": "min_order",
+          "type": "real",
+          "label": "Minimum order (AED)"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Delivering"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "label": "Orders",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Guest account"
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "required": true,
+          "label": "Guest"
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true,
+          "label": "Type",
+          "options": [
+            "dine_in",
+            "pickup",
+            "delivery"
+          ]
+        },
+        {
+          "name": "table_label",
+          "type": "text",
+          "label": "Table"
+        },
+        {
+          "name": "pickup_time",
+          "type": "text",
+          "label": "Wanted at",
+          "help": "HH:MM; empty means as soon as possible."
+        },
+        {
+          "name": "area",
+          "type": "text",
+          "label": "Area"
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "label": "Address"
+        },
+        {
+          "name": "payment_method",
+          "type": "text",
+          "required": true,
+          "label": "Payment",
+          "options": [
+            "cash",
+            "card"
+          ]
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "label": "Status",
+          "help": "new → preparing → ready → completed. The guest sees every change live.",
+          "options": [
+            "pending",
+            "new",
+            "preparing",
+            "ready",
+            "completed",
+            "cancelled",
+            "refunded",
+            "failed",
+            "expired"
+          ]
+        },
+        {
+          "name": "items",
+          "type": "json",
+          "required": true
+        },
+        {
+          "name": "subtotal",
+          "type": "real",
+          "required": true,
+          "label": "Subtotal (AED)"
+        },
+        {
+          "name": "delivery",
+          "type": "real",
+          "label": "Delivery (AED)"
+        },
+        {
+          "name": "discount",
+          "type": "real",
+          "label": "Discount (AED)"
+        },
+        {
+          "name": "coupon",
+          "type": "text"
+        },
+        {
+          "name": "stamp_reward",
+          "type": "boolean",
+          "label": "Loyalty reward used"
+        },
+        {
+          "name": "vat",
+          "type": "real",
+          "required": true,
+          "label": "VAT (AED)"
+        },
+        {
+          "name": "total",
+          "type": "real",
+          "required": true,
+          "label": "Total (AED)"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "label": "Note for the kitchen"
+        },
+        {
+          "name": "ready_at",
+          "type": "datetime",
+          "label": "Ready at"
+        },
+        {
+          "name": "completed_at",
+          "type": "datetime",
+          "label": "Completed at"
+        }
+      ]
+    },
+    {
+      "name": "coupons",
+      "label": "Promo codes",
+      "columns": [
+        {
+          "name": "code",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true,
+          "options": [
+            "percent",
+            "amount"
+          ]
+        },
+        {
+          "name": "value",
+          "type": "real",
+          "required": true
+        },
+        {
+          "name": "min_total",
+          "type": "real",
+          "label": "Minimum order (AED)"
+        },
+        {
+          "name": "expires",
+          "type": "text",
+          "label": "Expires (YYYY-MM-DD)"
+        },
+        {
+          "name": "max_uses",
+          "type": "integer",
+          "label": "Maximum uses"
+        },
+        {
+          "name": "uses",
+          "type": "integer",
+          "label": "Used"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "staff",
+      "label": "Kitchen screen access",
+      "columns": [
+        {
+          "name": "email",
+          "type": "text",
+          "required": true,
+          "label": "Email",
+          "help": "The email a team member signs in with; they then open /kitchen. * lets anyone signed in, only for trying it out."
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Name"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Allowed"
+        }
+      ]
+    },
+    {
+      "name": "texts",
+      "label": "Site texts",
+      "columns": [
+        {
+          "name": "key",
+          "type": "text",
+          "required": true,
+          "unique": true
+        },
+        {
+          "name": "en",
+          "type": "text",
+          "label": "English"
+        },
+        {
+          "name": "ar",
+          "type": "text",
+          "label": "Arabic"
+        }
+      ]
+    }
+  ],
+  "seed": {
+    "restaurant": [
+      {
+        "name": "Sumac House",
+        "name_ar": "بيت السماق",
+        "tagline": "Charcoal, spice and slow-cooked rice",
+        "tagline_ar": "فحم وبهارات وأرز مطهو على مهل",
+        "script_line": "welcome to Sumac House",
+        "script_line_ar": "أهلاً بكم في بيت السماق",
+        "story": "A family kitchen in Al Barsha cooking the dishes we grew up with: Emirati machboos, Levantine mezze and grills straight off the charcoal.",
+        "story_ar": "مطبخ عائلي في البرشاء يطبخ الأطباق التي كبرنا عليها: المچبوس الإماراتي والمقبلات الشامية والمشاوي على الفحم.",
+        "logo": "",
+        "hero_image": "",
+        "story_image": "",
+        "brand_color": "#1c3328",
+        "accent_color": "#e9a23b",
+        "cuisine": "Emirati, Levantine",
+        "whatsapp": "+971500000000",
+        "phone": "+97140000000",
+        "address": "Al Barsha 1, Dubai",
+        "address_ar": "البرشاء 1، دبي",
+        "opens_at": "11:00",
+        "closes_at": "01:00",
+        "accepting_orders": true,
+        "prep_minutes": 20,
+        "dine_in": true,
+        "pickup": true,
+        "delivery": true,
+        "card_enabled": true,
+        "cash_enabled": true,
+        "stamps_needed": 6,
+        "stamp_reward_percent": 20,
+        "legal_name": "Sumac House Restaurant L.L.C.",
+        "legal_name_ar": "",
+        "trn": ""
+      }
+    ],
+    "dishes": [
+      {
+        "image": "",
+        "vegetarian": true,
+        "spicy": false,
+        "badge": "",
+        "available": true,
+        "active": true,
+        "name": "Hummus with warm bread",
+        "name_ar": "حمص مع خبز دافئ",
+        "description": "Silky chickpeas, tahini and lemon, finished with olive oil and paprika.",
+        "description_ar": "حمص ناعم بالطحينة والليمون مع زيت الزيتون والبابريكا.",
+        "category": "Starters",
+        "category_ar": "مقبلات",
+        "price": 24,
+        "calories": 380,
+        "position": 1
+      },
+      {
+        "image": "",
+        "vegetarian": true,
+        "spicy": false,
+        "badge": "",
+        "available": true,
+        "active": true,
+        "name": "Fattoush",
+        "name_ar": "فتوش",
+        "description": "Crisp greens, radish and toasted bread with sumac and pomegranate dressing.",
+        "description_ar": "خضار طازجة وفجل وخبز محمص مع السماق ودبس الرمان.",
+        "category": "Starters",
+        "category_ar": "مقبلات",
+        "price": 28,
+        "calories": 290,
+        "position": 2
+      },
+      {
+        "image": "",
+        "vegetarian": true,
+        "spicy": false,
+        "badge": "new",
+        "available": true,
+        "active": true,
+        "name": "Falafel plate",
+        "name_ar": "طبق فلافل",
+        "description": "Six crisp falafel with tahini, pickles and herbs.",
+        "description_ar": "ست حبات فلافل مقرمشة مع الطحينة والمخللات.",
+        "category": "Starters",
+        "category_ar": "مقبلات",
+        "price": 26,
+        "calories": 450,
+        "position": 3
+      },
+      {
+        "image": "",
+        "vegetarian": false,
+        "spicy": false,
+        "badge": "signature",
+        "available": true,
+        "active": true,
+        "name": "Charcoal mixed grill",
+        "name_ar": "مشاوي مشكلة على الفحم",
+        "description": "Lamb kofta, shish tawook and lamb chops off the charcoal, with grilled tomato and garlic sauce.",
+        "description_ar": "كفتة لحم وشيش طاووق وريش غنم على الفحم مع الطماطم المشوية وصوص الثوم.",
+        "category": "Grills",
+        "category_ar": "مشاوي",
+        "price": 78,
+        "calories": 920,
+        "position": 4
+      },
+      {
+        "image": "",
+        "vegetarian": false,
+        "spicy": true,
+        "badge": "",
+        "available": true,
+        "active": true,
+        "name": "Half grilled chicken",
+        "name_ar": "نصف دجاجة مشوية",
+        "description": "Marinated overnight in garlic, lemon and seven spices.",
+        "description_ar": "متبلة طوال الليل بالثوم والليمون والبهارات السبع.",
+        "category": "Grills",
+        "category_ar": "مشاوي",
+        "price": 46,
+        "calories": 640,
+        "position": 5
+      },
+      {
+        "image": "",
+        "vegetarian": false,
+        "spicy": false,
+        "badge": "signature",
+        "available": true,
+        "active": true,
+        "name": "Chicken machboos",
+        "name_ar": "مچبوس دجاج",
+        "description": "Slow-cooked spiced rice with chicken, loomi and fried onions. An Emirati classic.",
+        "description_ar": "أرز متبل مطهو ببطء مع الدجاج واللومي والبصل المقرمش. طبق إماراتي أصيل.",
+        "category": "Rice",
+        "category_ar": "أرز",
+        "price": 48,
+        "calories": 780,
+        "position": 6
+      },
+      {
+        "image": "",
+        "vegetarian": false,
+        "spicy": true,
+        "badge": "",
+        "available": true,
+        "active": true,
+        "name": "Lamb biryani",
+        "name_ar": "برياني لحم",
+        "description": "Fragrant basmati layered with tender lamb, saffron and fresh mint.",
+        "description_ar": "أرز بسمتي عطري مع لحم طري والزعفران والنعناع.",
+        "category": "Rice",
+        "category_ar": "أرز",
+        "price": 58,
+        "calories": 860,
+        "position": 7
+      },
+      {
+        "image": "",
+        "vegetarian": true,
+        "spicy": false,
+        "badge": "signature",
+        "available": true,
+        "active": true,
+        "name": "Kunafa",
+        "name_ar": "كنافة",
+        "description": "Warm, crisp and cheesy, soaked in orange-blossom syrup.",
+        "description_ar": "كنافة ساخنة مقرمشة بالجبن مع قطر ماء الزهر.",
+        "category": "Desserts",
+        "category_ar": "حلويات",
+        "price": 32,
+        "calories": 540,
+        "position": 8
+      },
+      {
+        "image": "",
+        "vegetarian": true,
+        "spicy": false,
+        "badge": "",
+        "available": true,
+        "active": true,
+        "name": "Mint lemonade",
+        "name_ar": "ليمون بالنعناع",
+        "description": "Fresh lemons and mint, blended with ice.",
+        "description_ar": "ليمون طازج ونعناع مع الثلج.",
+        "category": "Drinks",
+        "category_ar": "مشروبات",
+        "price": 18,
+        "calories": 120,
+        "position": 9
+      }
+    ],
+    "addons": [
+      {
+        "active": true,
+        "pick_one": true,
+        "price": 0,
+        "dish_id": 4,
+        "group_name": "Bread",
+        "group_name_ar": "الخبز",
+        "name": "Arabic bread",
+        "name_ar": "خبز عربي",
+        "position": 1
+      },
+      {
+        "active": true,
+        "pick_one": true,
+        "price": 3,
+        "dish_id": 4,
+        "group_name": "Bread",
+        "group_name_ar": "الخبز",
+        "name": "Saj bread",
+        "name_ar": "خبز صاج",
+        "position": 2
+      },
+      {
+        "active": true,
+        "pick_one": false,
+        "price": 4,
+        "dish_id": 4,
+        "group_name": "Extras",
+        "group_name_ar": "إضافات",
+        "name": "Extra garlic sauce",
+        "name_ar": "ثومية إضافية",
+        "position": 3
+      },
+      {
+        "active": true,
+        "pick_one": false,
+        "price": 12,
+        "dish_id": 4,
+        "group_name": "Extras",
+        "group_name_ar": "إضافات",
+        "name": "Grilled halloumi",
+        "name_ar": "حلوم مشوي",
+        "position": 4
+      },
+      {
+        "active": true,
+        "pick_one": true,
+        "price": 0,
+        "dish_id": 6,
+        "group_name": "Portion",
+        "group_name_ar": "الحصة",
+        "name": "Regular",
+        "name_ar": "عادي",
+        "position": 1
+      },
+      {
+        "active": true,
+        "pick_one": true,
+        "price": 70,
+        "dish_id": 6,
+        "group_name": "Portion",
+        "group_name_ar": "الحصة",
+        "name": "Family (serves 3)",
+        "name_ar": "عائلي (لثلاثة)",
+        "position": 2
+      },
+      {
+        "active": true,
+        "pick_one": false,
+        "price": 4,
+        "dish_id": 6,
+        "group_name": "Extras",
+        "group_name_ar": "إضافات",
+        "name": "Daqoos tomato sauce",
+        "name_ar": "دقوس",
+        "position": 3
+      },
+      {
+        "active": true,
+        "pick_one": true,
+        "price": 0,
+        "category": "Drinks",
+        "group_name": "Size",
+        "group_name_ar": "الحجم",
+        "name": "Regular",
+        "name_ar": "عادي",
+        "position": 1
+      },
+      {
+        "active": true,
+        "pick_one": true,
+        "price": 6,
+        "category": "Drinks",
+        "group_name": "Size",
+        "group_name_ar": "الحجم",
+        "name": "Large",
+        "name_ar": "كبير",
+        "position": 2
+      }
+    ],
+    "dining_tables": [
+      {
+        "label": "Table 1",
+        "label_ar": "طاولة 1",
+        "code": "T1",
+        "seats": 4,
+        "active": true,
+        "position": 1
+      },
+      {
+        "label": "Table 2",
+        "label_ar": "طاولة 2",
+        "code": "T2",
+        "seats": 4,
+        "active": true,
+        "position": 2
+      },
+      {
+        "label": "Table 3",
+        "label_ar": "طاولة 3",
+        "code": "T3",
+        "seats": 4,
+        "active": true,
+        "position": 3
+      },
+      {
+        "label": "Table 4",
+        "label_ar": "طاولة 4",
+        "code": "T4",
+        "seats": 4,
+        "active": true,
+        "position": 4
+      },
+      {
+        "label": "Table 5",
+        "label_ar": "طاولة 5",
+        "code": "T5",
+        "seats": 6,
+        "active": true,
+        "position": 5
+      },
+      {
+        "label": "Table 6",
+        "label_ar": "طاولة 6",
+        "code": "T6",
+        "seats": 6,
+        "active": true,
+        "position": 6
+      }
+    ],
+    "delivery_areas": [
+      {
+        "name": "Al Barsha",
+        "name_ar": "البرشاء",
+        "fee": 0,
+        "min_order": 40,
+        "active": true,
+        "position": 1
+      },
+      {
+        "name": "Dubai Marina",
+        "name_ar": "دبي مارينا",
+        "fee": 10,
+        "min_order": 60,
+        "active": true,
+        "position": 2
+      },
+      {
+        "name": "JLT",
+        "name_ar": "أبراج بحيرات جميرا",
+        "fee": 10,
+        "min_order": 60,
+        "active": true,
+        "position": 3
+      },
+      {
+        "name": "Al Quoz",
+        "name_ar": "القوز",
+        "fee": 8,
+        "min_order": 50,
+        "active": true,
+        "position": 4
+      }
+    ],
+    "coupons": [
+      {
+        "code": "WELCOME10",
+        "kind": "percent",
+        "value": 10,
+        "min_total": 50,
+        "expires": "",
+        "max_uses": 0,
+        "uses": 0,
+        "active": true
+      }
+    ],
+    "staff": [
+      {
+        "email": "*",
+        "name": "Anyone signed in (for trying it out; replace with your team)",
+        "active": true
+      }
+    ],
+    "texts": [
+      {
+        "key": "money",
+        "en": "AED {n}",
+        "ar": "{n} د.إ"
+      },
+      {
+        "key": "skip",
+        "en": "Skip to the menu",
+        "ar": "انتقل إلى القائمة"
+      },
+      {
+        "key": "main_nav",
+        "en": "Main",
+        "ar": "الرئيسية"
+      },
+      {
+        "key": "menu",
+        "en": "Menu",
+        "ar": "القائمة"
+      },
+      {
+        "key": "my_orders",
+        "en": "My orders",
+        "ar": "طلباتي"
+      },
+      {
+        "key": "sign_in",
+        "en": "Sign in",
+        "ar": "تسجيل الدخول"
+      },
+      {
+        "key": "sign_out",
+        "en": "Sign out",
+        "ar": "تسجيل الخروج"
+      },
+      {
+        "key": "your_order",
+        "en": "Your order",
+        "ar": "طلبك"
+      },
+      {
+        "key": "view_order",
+        "en": "View your order",
+        "ar": "عرض طلبك"
+      },
+      {
+        "key": "visit_us",
+        "en": "Visit us",
+        "ar": "زورونا"
+      },
+      {
+        "key": "contact",
+        "en": "Contact",
+        "ar": "تواصل معنا"
+      },
+      {
+        "key": "whatsapp_us",
+        "en": "Message us on WhatsApp",
+        "ar": "راسلنا على واتساب"
+      },
+      {
+        "key": "hours_line",
+        "en": "Open daily {open} – {close}",
+        "ar": "مفتوح يومياً {open} – {close}"
+      },
+      {
+        "key": "ordering_to",
+        "en": "You are ordering to",
+        "ar": "طلبك إلى"
+      },
+      {
+        "key": "order_now",
+        "en": "Order now",
+        "ar": "اطلب الآن"
+      },
+      {
+        "key": "open_now",
+        "en": "Open now",
+        "ar": "مفتوح الآن"
+      },
+      {
+        "key": "opens_later",
+        "en": "Opens today at {time}. Order ahead now.",
+        "ar": "نفتح اليوم الساعة {time}. اطلب مسبقاً الآن."
+      },
+      {
+        "key": "closed_now",
+        "en": "Closed now. We open at {time}.",
+        "ar": "مغلق الآن. نفتح الساعة {time}."
+      },
+      {
+        "key": "closed_paused",
+        "en": "We are not taking orders right now.",
+        "ar": "لا نستقبل الطلبات حالياً."
+      },
+      {
+        "key": "closed_schedule",
+        "en": "We are closed now. Choose a time from {time}.",
+        "ar": "نحن مغلقون الآن. اختر وقتاً من الساعة {time}."
+      },
+      {
+        "key": "ring_text",
+        "en": "Made fresh to order",
+        "ar": "يُحضَّر طازجاً عند الطلب"
+      },
+      {
+        "key": "ways_to_order",
+        "en": "Ways to order",
+        "ar": "طرق الطلب"
+      },
+      {
+        "key": "kind_dine_in",
+        "en": "Dine in",
+        "ar": "في المطعم"
+      },
+      {
+        "key": "kind_pickup",
+        "en": "Pickup",
+        "ar": "استلام"
+      },
+      {
+        "key": "kind_delivery",
+        "en": "Delivery",
+        "ar": "توصيل"
+      },
+      {
+        "key": "mode_dine_in",
+        "en": "Scan the code on your table and order from your phone.",
+        "ar": "امسح الرمز على طاولتك واطلب من هاتفك."
+      },
+      {
+        "key": "mode_pickup",
+        "en": "Ready in about {n} minutes. No queue.",
+        "ar": "جاهز خلال {n} دقيقة تقريباً. بلا انتظار."
+      },
+      {
+        "key": "mode_delivery",
+        "en": "To {n} areas, from {fee}.",
+        "ar": "إلى {n} مناطق، ابتداءً من {fee}."
+      },
+      {
+        "key": "mode_delivery_some_free",
+        "en": "To {n} areas, free delivery nearby.",
+        "ar": "إلى {n} مناطق، والتوصيل مجاني للقريبة."
+      },
+      {
+        "key": "mode_delivery_free",
+        "en": "Free delivery to {n} areas.",
+        "ar": "توصيل مجاني إلى {n} مناطق."
+      },
+      {
+        "key": "signature_script",
+        "en": "from our kitchen",
+        "ar": "من مطبخنا"
+      },
+      {
+        "key": "signature_title",
+        "en": "Signature dishes",
+        "ar": "أطباقنا المميزة"
+      },
+      {
+        "key": "menu_script",
+        "en": "taste the day",
+        "ar": "تذوّق اليوم"
+      },
+      {
+        "key": "menu_title",
+        "en": "Our menu",
+        "ar": "قائمتنا"
+      },
+      {
+        "key": "categories",
+        "en": "Categories",
+        "ar": "الأقسام"
+      },
+      {
+        "key": "menu_empty",
+        "en": "The menu is being prepared. Please check back soon.",
+        "ar": "نُحضّر القائمة الآن. عد قريباً."
+      },
+      {
+        "key": "story_script",
+        "en": "our story",
+        "ar": "حكايتنا"
+      },
+      {
+        "key": "vegetarian",
+        "en": "Vegetarian",
+        "ar": "نباتي"
+      },
+      {
+        "key": "spicy",
+        "en": "Spicy",
+        "ar": "حار"
+      },
+      {
+        "key": "badge_signature",
+        "en": "Signature",
+        "ar": "مميز"
+      },
+      {
+        "key": "badge_new",
+        "en": "New",
+        "ar": "جديد"
+      },
+      {
+        "key": "sold_out",
+        "en": "Sold out today",
+        "ar": "نفد اليوم"
+      },
+      {
+        "key": "add",
+        "en": "Add",
+        "ar": "أضف"
+      },
+      {
+        "key": "choose",
+        "en": "Choose",
+        "ar": "اختر"
+      },
+      {
+        "key": "back_to_menu",
+        "en": "Back to the menu",
+        "ar": "العودة إلى القائمة"
+      },
+      {
+        "key": "pick_one",
+        "en": "pick one",
+        "ar": "اختر واحداً"
+      },
+      {
+        "key": "extras",
+        "en": "Extras",
+        "ar": "إضافات"
+      },
+      {
+        "key": "no_charge",
+        "en": "Free",
+        "ar": "مجاناً"
+      },
+      {
+        "key": "quantity",
+        "en": "Quantity",
+        "ar": "الكمية"
+      },
+      {
+        "key": "less",
+        "en": "One less",
+        "ar": "أقل"
+      },
+      {
+        "key": "more",
+        "en": "One more",
+        "ar": "أكثر"
+      },
+      {
+        "key": "add_to_order",
+        "en": "Add to order",
+        "ar": "أضف إلى الطلب"
+      },
+      {
+        "key": "goes_well",
+        "en": "Goes well with",
+        "ar": "يناسبه أيضاً"
+      },
+      {
+        "key": "cart_script",
+        "en": "almost there",
+        "ar": "اقتربنا"
+      },
+      {
+        "key": "cart_empty",
+        "en": "Your order is empty. Pick something you like from the menu.",
+        "ar": "طلبك فارغ. اختر ما يعجبك من القائمة."
+      },
+      {
+        "key": "see_menu",
+        "en": "See the menu",
+        "ar": "تصفح القائمة"
+      },
+      {
+        "key": "remove",
+        "en": "Remove",
+        "ar": "إزالة"
+      },
+      {
+        "key": "stamps_title",
+        "en": "Your loyalty stamps",
+        "ar": "طوابع الولاء"
+      },
+      {
+        "key": "stamps_left",
+        "en": "{n} more orders and you get {p}% off.",
+        "ar": "بعد {n} طلبات أخرى تحصل على خصم {p}٪."
+      },
+      {
+        "key": "stamp_reward_ready",
+        "en": "Your reward is ready: {n}% off this order.",
+        "ar": "مكافأتك جاهزة: خصم {n}٪ على هذا الطلب."
+      },
+      {
+        "key": "how_order",
+        "en": "How would you like it?",
+        "ar": "كيف تريد طلبك؟"
+      },
+      {
+        "key": "your_table",
+        "en": "Your table",
+        "ar": "طاولتك"
+      },
+      {
+        "key": "choose_table",
+        "en": "Choose your table",
+        "ar": "اختر طاولتك"
+      },
+      {
+        "key": "when",
+        "en": "When",
+        "ar": "متى"
+      },
+      {
+        "key": "asap",
+        "en": "as soon as possible",
+        "ar": "في أقرب وقت"
+      },
+      {
+        "key": "asap_about",
+        "en": "As soon as possible (about {n} min)",
+        "ar": "في أقرب وقت (حوالي {n} دقيقة)"
+      },
+      {
+        "key": "area",
+        "en": "Area",
+        "ar": "المنطقة"
+      },
+      {
+        "key": "address",
+        "en": "Address",
+        "ar": "العنوان"
+      },
+      {
+        "key": "address_hint",
+        "en": "Building, flat, street",
+        "ar": "المبنى، الشقة، الشارع"
+      },
+      {
+        "key": "your_name",
+        "en": "Your name",
+        "ar": "اسمك"
+      },
+      {
+        "key": "phone",
+        "en": "Mobile number",
+        "ar": "رقم الجوال"
+      },
+      {
+        "key": "note",
+        "en": "Note for the kitchen",
+        "ar": "ملاحظة للمطبخ"
+      },
+      {
+        "key": "note_hint",
+        "en": "e.g. no onions, extra napkins",
+        "ar": "مثلاً: بدون بصل"
+      },
+      {
+        "key": "coupon",
+        "en": "Promo code",
+        "ar": "رمز الخصم"
+      },
+      {
+        "key": "payment",
+        "en": "Payment",
+        "ar": "الدفع"
+      },
+      {
+        "key": "pay_card",
+        "en": "Card now",
+        "ar": "بطاقة الآن"
+      },
+      {
+        "key": "pay_cash",
+        "en": "Cash or card later",
+        "ar": "نقداً أو بطاقة لاحقاً"
+      },
+      {
+        "key": "pay_at_counter",
+        "en": "Pay at the counter",
+        "ar": "الدفع عند الكاشير"
+      },
+      {
+        "key": "pay_on_delivery",
+        "en": "Pay on delivery",
+        "ar": "الدفع عند التوصيل"
+      },
+      {
+        "key": "paid_card",
+        "en": "Paid by card.",
+        "ar": "تم الدفع بالبطاقة."
+      },
+      {
+        "key": "subtotal",
+        "en": "Subtotal",
+        "ar": "المجموع الفرعي"
+      },
+      {
+        "key": "delivery_fee",
+        "en": "Delivery",
+        "ar": "التوصيل"
+      },
+      {
+        "key": "total",
+        "en": "Total",
+        "ar": "الإجمالي"
+      },
+      {
+        "key": "minimum_order",
+        "en": "The minimum order for this area is {n}.",
+        "ar": "الحد الأدنى للطلب لهذه المنطقة {n}."
+      },
+      {
+        "key": "vat_included",
+        "en": "Prices include 5% VAT.",
+        "ar": "الأسعار تشمل ضريبة القيمة المضافة ٥٪."
+      },
+      {
+        "key": "place_order",
+        "en": "Place order",
+        "ar": "أرسل الطلب"
+      },
+      {
+        "key": "sign_in_to_order",
+        "en": "Sign in with your phone or email to place your order and follow it live.",
+        "ar": "سجّل الدخول برقمك أو بريدك لإرسال الطلب ومتابعته مباشرة."
+      },
+      {
+        "key": "error_fields",
+        "en": "Please fill in your name, mobile number and address.",
+        "ar": "يرجى إدخال الاسم ورقم الجوال والعنوان."
+      },
+      {
+        "key": "error_cart",
+        "en": "Something in your order is no longer available. Please check it again.",
+        "ar": "بعض الأصناف لم تعد متوفرة. راجع طلبك من فضلك."
+      },
+      {
+        "key": "error_table",
+        "en": "Please choose your table.",
+        "ar": "يرجى اختيار طاولتك."
+      },
+      {
+        "key": "error_closed",
+        "en": "We are closed right now.",
+        "ar": "نحن مغلقون الآن."
+      },
+      {
+        "key": "error_time",
+        "en": "Please choose another time.",
+        "ar": "يرجى اختيار وقت آخر."
+      },
+      {
+        "key": "error_minimum",
+        "en": "Your order is below the minimum for this area.",
+        "ar": "طلبك أقل من الحد الأدنى لهذه المنطقة."
+      },
+      {
+        "key": "error_kind",
+        "en": "Please choose how you would like your order.",
+        "ar": "يرجى اختيار طريقة الطلب."
+      },
+      {
+        "key": "error_coupon",
+        "en": "That promo code does not work.",
+        "ar": "رمز الخصم غير صالح."
+      },
+      {
+        "key": "error_payment",
+        "en": "The payment could not start. Please try again or pay later.",
+        "ar": "تعذّر بدء الدفع. حاول مرة أخرى أو ادفع لاحقاً."
+      },
+      {
+        "key": "orders_script",
+        "en": "good taste",
+        "ar": "ذوق رفيع"
+      },
+      {
+        "key": "no_orders",
+        "en": "You have no orders yet.",
+        "ar": "لا توجد طلبات بعد."
+      },
+      {
+        "key": "order_no",
+        "en": "Order #{id}",
+        "ar": "الطلب #{id}"
+      },
+      {
+        "key": "thank_you",
+        "en": "thank you",
+        "ar": "شكراً لك"
+      },
+      {
+        "key": "status_pending",
+        "en": "Waiting for payment",
+        "ar": "بانتظار الدفع"
+      },
+      {
+        "key": "status_new",
+        "en": "Order received",
+        "ar": "استلمنا طلبك"
+      },
+      {
+        "key": "status_preparing",
+        "en": "Being prepared",
+        "ar": "قيد التحضير"
+      },
+      {
+        "key": "status_ready",
+        "en": "Ready",
+        "ar": "جاهز"
+      },
+      {
+        "key": "status_ready_dine_in",
+        "en": "On its way to your table",
+        "ar": "في الطريق إلى طاولتك"
+      },
+      {
+        "key": "status_ready_pickup",
+        "en": "Ready to collect",
+        "ar": "جاهز للاستلام"
+      },
+      {
+        "key": "status_ready_delivery",
+        "en": "Out for delivery",
+        "ar": "في الطريق إليك"
+      },
+      {
+        "key": "status_completed",
+        "en": "Enjoy your meal",
+        "ar": "بالهناء والشفاء"
+      },
+      {
+        "key": "status_completed_delivery",
+        "en": "Delivered",
+        "ar": "تم التوصيل"
+      },
+      {
+        "key": "status_cancelled",
+        "en": "Cancelled",
+        "ar": "أُلغي"
+      },
+      {
+        "key": "status_refunded",
+        "en": "Cancelled and refunded",
+        "ar": "أُلغي واسترد المبلغ"
+      },
+      {
+        "key": "status_failed",
+        "en": "Payment failed",
+        "ar": "فشل الدفع"
+      },
+      {
+        "key": "status_expired",
+        "en": "Not paid in time",
+        "ar": "لم يُدفع في الوقت"
+      },
+      {
+        "key": "hint_dine_in",
+        "en": "Sit back. We bring it to your table.",
+        "ar": "استرخِ، سنحضره إلى طاولتك."
+      },
+      {
+        "key": "hint_pickup",
+        "en": "We will let you know here the moment it is ready.",
+        "ar": "سنخبرك هنا فور جهوزه."
+      },
+      {
+        "key": "hint_delivery",
+        "en": "Follow it here until it reaches your door.",
+        "ar": "تابع طلبك هنا حتى يصل إلى بابك."
+      },
+      {
+        "key": "pay_now",
+        "en": "Pay now",
+        "ar": "ادفع الآن"
+      },
+      {
+        "key": "loyalty_reward",
+        "en": "Loyalty reward",
+        "ar": "مكافأة الولاء"
+      },
+      {
+        "key": "discount",
+        "en": "Discount",
+        "ar": "خصم"
+      },
+      {
+        "key": "vat_5",
+        "en": "Includes VAT 5%",
+        "ar": "يشمل ضريبة ٥٪"
+      },
+      {
+        "key": "view_receipt",
+        "en": "Receipt",
+        "ar": "الإيصال"
+      },
+      {
+        "key": "receipt",
+        "en": "Receipt",
+        "ar": "إيصال"
+      },
+      {
+        "key": "tax_invoice",
+        "en": "Tax invoice",
+        "ar": "فاتورة ضريبية"
+      },
+      {
+        "key": "item",
+        "en": "Item",
+        "ar": "الصنف"
+      },
+      {
+        "key": "qty",
+        "en": "Qty",
+        "ar": "الكمية"
+      },
+      {
+        "key": "unit_price",
+        "en": "Price",
+        "ar": "السعر"
+      },
+      {
+        "key": "amount",
+        "en": "Amount",
+        "ar": "المبلغ"
+      },
+      {
+        "key": "excl_vat",
+        "en": "Total excluding VAT",
+        "ar": "الإجمالي قبل الضريبة"
+      },
+      {
+        "key": "paid_by",
+        "en": "Payment:",
+        "ar": "الدفع:"
+      },
+      {
+        "key": "print",
+        "en": "Print",
+        "ar": "طباعة"
+      },
+      {
+        "key": "back",
+        "en": "Back",
+        "ar": "رجوع"
+      },
+      {
+        "key": "kitchen",
+        "en": "Kitchen",
+        "ar": "المطبخ"
+      },
+      {
+        "key": "live",
+        "en": "Live",
+        "ar": "مباشر"
+      },
+      {
+        "key": "sound_on",
+        "en": "Sound",
+        "ar": "الصوت"
+      },
+      {
+        "key": "table_cards",
+        "en": "Table QR cards",
+        "ar": "بطاقات الطاولات"
+      },
+      {
+        "key": "col_new",
+        "en": "New",
+        "ar": "جديد"
+      },
+      {
+        "key": "col_preparing",
+        "en": "Preparing",
+        "ar": "قيد التحضير"
+      },
+      {
+        "key": "col_ready",
+        "en": "Ready",
+        "ar": "جاهز"
+      },
+      {
+        "key": "start",
+        "en": "Start",
+        "ar": "ابدأ"
+      },
+      {
+        "key": "mark_ready",
+        "en": "Ready",
+        "ar": "جاهز"
+      },
+      {
+        "key": "mark_done",
+        "en": "Done",
+        "ar": "تم"
+      },
+      {
+        "key": "cancel",
+        "en": "Cancel",
+        "ar": "إلغاء"
+      },
+      {
+        "key": "cancel_sure",
+        "en": "Cancel this order? A card payment is refunded.",
+        "ar": "إلغاء هذا الطلب؟ يُسترد الدفع بالبطاقة."
+      },
+      {
+        "key": "min_ago",
+        "en": "min",
+        "ar": "د"
+      },
+      {
+        "key": "paid",
+        "en": "paid",
+        "ar": "مدفوع"
+      },
+      {
+        "key": "to_collect",
+        "en": "to collect",
+        "ar": "للتحصيل"
+      },
+      {
+        "key": "nothing_here",
+        "en": "Nothing here",
+        "ar": "لا شيء هنا"
+      },
+      {
+        "key": "scan_script",
+        "en": "welcome",
+        "ar": "أهلاً بك"
+      },
+      {
+        "key": "scan_to_order",
+        "en": "Scan to see the menu and order",
+        "ar": "امسح لعرض القائمة والطلب"
+      },
+      {
+        "key": "no_tables",
+        "en": "Add your tables in the admin panel first.",
+        "ar": "أضف طاولاتك في لوحة الإدارة أولاً."
+      },
+      {
+        "key": "staff_only",
+        "en": "This page is for the restaurant team. Ask the owner to add your email to the staff list.",
+        "ar": "هذه الصفحة لفريق المطعم. اطلب من المالك إضافة بريدك إلى قائمة الموظفين."
+      },
+      {
+        "key": "staff_sign_in",
+        "en": "Sign in with your staff email to open the kitchen screen.",
+        "ar": "سجّل الدخول ببريد الموظف لفتح شاشة المطبخ."
+      },
+      {
+        "key": "oops",
+        "en": "oh dear",
+        "ar": "عذراً"
+      },
+      {
+        "key": "not_found_title",
+        "en": "We could not find that",
+        "ar": "لم نجد هذه الصفحة"
+      },
+      {
+        "key": "not_found_text",
+        "en": "The dish or page may have been removed.",
+        "ar": "ربما أُزيل الطبق أو الصفحة."
+      },
+      {
+        "key": "email_subject",
+        "en": "Order #{id} at {restaurant}",
+        "ar": "الطلب #{id} من {restaurant}"
+      },
+      {
+        "key": "email_body",
+        "en": "Thank you for your order.\n\nOrder #{id} · {kind}\nTotal {total}\n\nFollow it live: {link}",
+        "ar": "شكراً لطلبك.\n\nالطلب #{id} · {kind}\nالإجمالي {total}\n\nتابعه مباشرة: {link}"
+      }
+    ]
+  },
+  "templates": {
+    "bottom": "</main>\n<footer class=\"ft\"><svg class=\"ft-wave\" viewBox=\"0 0 1440 80\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0 50C220 10 420 80 700 46S1150 4 1440 40V80H0Z\"/></svg>\n<div class=\"wrap ft-in\"><div class=\"ft-brand\"><strong>{{.name}}</strong>{{with .tagline}}<p>{{.}}</p>{{end}}</div>\n<div><h2>{{.t.visit_us}}</h2>{{with .address}}<p>{{.}}</p>{{end}}<p>{{.hoursText}}</p></div>\n<div><h2>{{.t.contact}}</h2>{{if .wa}}<p><a href=\"https://wa.me/{{.wa}}\" target=\"_blank\" rel=\"noopener\">{{.t.whatsapp_us}}</a></p>{{end}}{{with .phone}}<p><a href=\"tel:{{.}}\" dir=\"ltr\">{{.}}</a></p>{{end}}\n{{if .user}}<p><a href=\"/orders{{.qs}}\">{{.t.my_orders}}</a></p><form method=\"post\" action=\"/_rx/auth/logout\"><button class=\"linkbtn\">{{.t.sign_out}}</button></form>{{else}}<p><a href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a></p>{{end}}</div></div>\n<div class=\"wrap ft-base\">© {{.name}}</div></footer>\n<a class=\"bar\" href=\"/cart{{.qs}}\" id=\"cartbar\" hidden><span class=\"bar-n\" data-count>0</span><span class=\"bar-t\">{{.t.view_order}}</span><span class=\"bar-p\" id=\"bar-total\"></span></a>\n{{template \"page_js\" .}}</body></html>",
+    "cart": "{{template \"top\" .}}\n<section class=\"page\"><div class=\"dots\" aria-hidden=\"true\"></div><div class=\"wrap narrow\">\n<header class=\"page-head\"><p class=\"script\">{{.t.cart_script}}</p><h1>{{.t.your_order}}</h1></header>\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n<div id=\"cart-empty\" class=\"empty-box\" hidden><p>{{.t.cart_empty}}</p><a class=\"btn\" href=\"/{{.qs}}#menu\">{{.t.see_menu}}</a></div>\n<div id=\"cart-box\" hidden>\n<ul class=\"lines\" id=\"lines\" data-money=\"{{.t.money}}\" data-remove=\"{{.t.remove}}\" data-less=\"{{.t.less}}\" data-more=\"{{.t.more}}\"></ul>\n{{if .stamps}}<div class=\"stamps\"><p>{{if .rewardText}}<strong>{{.rewardText}}</strong>{{else}}{{.t.stamps_title}}{{end}}</p><div class=\"stamp-row\">{{range .stampDots}}<span class=\"stamp {{if .}}on{{end}}\"></span>{{end}}</div></div>{{end}}\n{{if not .canOrder}}<p class=\"alert soft\">{{.closedText}}</p>{{else}}\n{{if .user}}\n<form class=\"order-form\" method=\"post\" action=\"/checkout\" id=\"order-form\">\n<input type=\"hidden\" name=\"cart\" id=\"f-cart\"><input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\">\n{{if not .openNow}}<p class=\"alert soft\">{{.closedText}}</p>{{end}}\n<fieldset class=\"seg\" id=\"kinds\"><legend>{{.t.how_order}}</legend>{{range $i, $k := .kinds}}<label><input type=\"radio\" name=\"kind\" value=\"{{$k.value}}\" {{if eq $i 0}}checked{{end}}><span><svg aria-hidden=\"true\"><use href=\"#i-{{$k.icon}}\"/></svg>{{$k.label}}</span></label>{{end}}</fieldset>\n<div class=\"when-dine\" data-for=\"dine_in\"><label class=\"fld\"><span>{{.t.your_table}}</span><select name=\"table\" id=\"f-table\"><option value=\"\">{{.t.choose_table}}</option>{{range .tables}}<option value=\"{{.code}}\">{{.label}}</option>{{end}}</select></label></div>\n<div data-for=\"pickup delivery\"><label class=\"fld\"><span>{{.t.when}}</span><select name=\"when\">{{if .openNow}}<option value=\"asap\">{{.asapText}}</option>{{end}}{{range .times}}<option value=\"{{.}}\">{{.}}</option>{{end}}</select></label></div>\n<div data-for=\"delivery\"><label class=\"fld\"><span>{{.t.area}}</span><select name=\"area\" id=\"f-area\">{{range .areas}}<option value=\"{{.id}}\" data-fee=\"{{.fee}}\" data-min=\"{{.min}}\">{{.label}}</option>{{end}}</select></label>\n<label class=\"fld\"><span>{{.t.address}}</span><textarea name=\"address\" rows=\"2\" maxlength=\"300\" placeholder=\"{{.t.address_hint}}\"></textarea></label></div>\n<div class=\"two\"><label class=\"fld\"><span>{{.t.your_name}}</span><input name=\"name\" required maxlength=\"80\" autocomplete=\"name\" value=\"{{with .user}}{{.name}}{{end}}\"></label>\n<label class=\"fld\"><span>{{.t.phone}}</span><input name=\"phone\" type=\"tel\" required maxlength=\"20\" autocomplete=\"tel\" dir=\"ltr\" value=\"{{with .user}}{{.phone}}{{end}}\"></label></div>\n<label class=\"fld\"><span>{{.t.note}}</span><input name=\"note\" maxlength=\"200\" placeholder=\"{{.t.note_hint}}\"></label>\n{{if not .rewardText}}<label class=\"fld\"><span>{{.t.coupon}}</span><input name=\"coupon\" maxlength=\"30\" autocapitalize=\"characters\"></label>{{end}}\n<fieldset class=\"seg pay\"><legend>{{.t.payment}}</legend>{{if .r.card_enabled}}<label><input type=\"radio\" name=\"payment\" value=\"card\" checked><span>{{.t.pay_card}}</span></label>{{end}}{{if .r.cash_enabled}}<label><input type=\"radio\" name=\"payment\" value=\"cash\" {{if not .r.card_enabled}}checked{{end}}><span id=\"cash-label\" data-dine=\"{{.t.pay_at_counter}}\" data-pickup=\"{{.t.pay_at_counter}}\" data-delivery=\"{{.t.pay_on_delivery}}\">{{.t.pay_cash}}</span></label>{{end}}</fieldset>\n<dl class=\"sums\"><div><dt>{{.t.subtotal}}</dt><dd id=\"s-sub\"></dd></div><div id=\"s-fee-row\" hidden><dt>{{.t.delivery_fee}}</dt><dd id=\"s-fee\"></dd></div><div class=\"tot\"><dt>{{.t.total}}</dt><dd id=\"s-tot\"></dd></div></dl>\n<p class=\"hint\" id=\"s-min\" hidden data-text=\"{{.t.minimum_order}}\"></p><p class=\"hint\">{{.t.vat_included}}</p>\n<button class=\"btn wide\" type=\"submit\" id=\"place\">{{.t.place_order}}</button>\n</form>\n{{else}}<div class=\"signin-box\"><p>{{.t.sign_in_to_order}}</p><a class=\"btn\" href=\"/_rx/auth/login?next=/cart{{.qs}}\">{{.t.sign_in}}</a></div>{{end}}{{end}}\n</div></div></section>\n<script>\n(function(){var ul=document.getElementById('lines'),money=ul.dataset.money,lines={},areaSel=document.getElementById('f-area');\nfunction fmt(n){return money.replace('{n}',(Math.round(n*100)/100).toFixed(2))}\nfunction esc(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]})}\nfunction kind(){var k=document.querySelector('input[name=kind]:checked');return k?k.value:''}\nfunction draw(){var c=rxCart().filter(function(i){return lines[rxKey(i)]});var empty=!c.length;\ndocument.getElementById('cart-empty').hidden=!empty;document.getElementById('cart-box').hidden=empty;if(empty)return;\nvar sub=0;ul.innerHTML=c.map(function(i){var l=lines[rxKey(i)];sub+=l.price*i.qty;return '<li class=\"line\" data-k=\"'+esc(rxKey(i))+'\">'+(l.image?'<img src=\"'+esc(l.image)+'?w=320\" alt=\"\" width=\"64\" height=\"64\">':'<span class=\"line-ph\"></span>')+\n'<div class=\"line-c\"><b>'+esc(l.name)+'</b>'+(l.extras?'<small>'+esc(l.extras)+'</small>':'')+'<span class=\"line-p\">'+fmt(l.price*i.qty)+'</span></div>'+\n'<div class=\"qty sm\"><button type=\"button\" data-d=\"-1\" aria-label=\"'+esc(ul.dataset.less)+'\"><svg aria-hidden=\"true\"><use href=\"#i-minus\"/></svg></button><output>'+i.qty+'</output><button type=\"button\" data-d=\"1\" aria-label=\"'+esc(ul.dataset.more)+'\"><svg aria-hidden=\"true\"><use href=\"#i-plus\"/></svg></button></div></li>'}).join('');\nvar fee=0,min=0;if(kind()==='delivery'&&areaSel&&areaSel.selectedOptions[0]){fee=Number(areaSel.selectedOptions[0].dataset.fee)||0;min=Number(areaSel.selectedOptions[0].dataset.min)||0}\nvar s=function(id){return document.getElementById(id)};if(s('s-sub')){s('s-sub').textContent=fmt(sub);s('s-fee-row').hidden=kind()!=='delivery';s('s-fee').textContent=fmt(fee);s('s-tot').textContent=fmt(sub+fee);\nvar short=min>0&&sub<min;s('s-min').hidden=!short;s('s-min').textContent=s('s-min').dataset.text.replace('{n}',fmt(min));s('place').disabled=short;\ns('f-cart').value=JSON.stringify(c.map(function(i){return{id:i.id,qty:i.qty,a:i.a||[]}}))}}\nfunction show(){var k=kind();document.querySelectorAll('[data-for]').forEach(function(el){var on=el.dataset.for.split(' ').indexOf(k)>=0;el.hidden=!on;el.querySelectorAll('select,textarea,input').forEach(function(x){x.disabled=!on})});\nvar cl=document.getElementById('cash-label');if(cl)cl.textContent=cl.dataset[k==='dine_in'?'dine':k]||cl.textContent;draw()}\nul.addEventListener('click',function(e){var b=e.target.closest('button[data-d]');if(!b)return;var k=b.closest('.line').dataset.k,c=rxCart();\nc=c.map(function(i){if(rxKey(i)===k)i.qty+=Number(b.dataset.d);return i}).filter(function(i){return i.qty>0});rxSave(c);draw()});\ndocument.addEventListener('change',function(e){if(e.target.name==='kind')show();else if(e.target===areaSel)draw()});\nvar tb=document.getElementById('f-table');try{var code=sessionStorage.getItem('rx_table');if(tb&&code){tb.value=code;var dr=document.querySelector('input[name=kind][value=dine_in]');if(dr)dr.checked=true}}catch(e){}\nvar keys=rxCart().map(rxKey);if(!keys.length){show();return}\nfetch('/api/lines?keys='+encodeURIComponent(keys.join(','))+(document.documentElement.lang==='ar'?'&lang=ar':'')).then(function(r){return r.json()}).then(function(j){\n(j.lines||[]).forEach(function(l){lines[l.key]=l});var c=rxCart().filter(function(i){return lines[rxKey(i)]});if(c.length!==rxCart().length)rxSave(c);show()}).catch(show);\nvar form=document.getElementById('order-form');if(form)form.addEventListener('submit',function(){draw();document.getElementById('place').disabled=true});\n})();\n</script>\n{{template \"bottom\" .}}",
+    "css": "<style>\n:root{--cream:#f4ebdd;--cream-2:#d9cfbf;--muted:#a9b3a6;--line:rgba(244,235,221,.14);--band:color-mix(in srgb,var(--bg) 82%,#fff 6%);--deep:color-mix(in srgb,var(--bg) 72%,#000);\n--serif:'Fraunces',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;--script:'Allura',cursive;--r:28px;--ease:cubic-bezier(.22,.8,.24,1)}\nhtml[lang=ar]{--serif:'Amiri','Fraunces',serif;--sans:'IBM Plex Sans Arabic','DM Sans',sans-serif;--script:'Aref Ruqaa','Allura',serif}\n*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:130px}body{margin:0;background:var(--bg);color:var(--cream);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}\n@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}\nimg{max-width:100%;height:auto;display:block}a{color:inherit}h1,h2,h3,h4{font-family:var(--serif);font-weight:500;line-height:1.1;margin:0}\n.wrap{width:min(1180px,100% - 40px);margin-inline:auto}.narrow{width:min(720px,100% - 32px)}\n.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--accent);color:var(--on-accent);padding:8px 14px;border-radius:99px}\n:focus-visible{outline:2px solid var(--accent);outline-offset:3px}\n.script{font-family:var(--script);font-size:clamp(30px,4.2vw,46px);line-height:1;color:var(--accent);margin:0 0 6px;font-weight:400}\nhtml[lang=ar] .script{font-size:clamp(24px,3.2vw,34px)}\n.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;background:var(--accent);color:var(--on-accent);font:600 15px/1 var(--sans);padding:16px 28px;border-radius:999px 999px 999px 18px;text-decoration:none;transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-radius .5s var(--ease)}\n.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px -12px color-mix(in srgb,var(--accent) 70%,transparent);border-radius:18px 999px 999px 999px}\n.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}.btn.wide{width:100%}.btn.ghost{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--line)}\n.btn.done{background:var(--cream);color:var(--bg)}\n.linkbtn{background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}\n.dots{position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(rgba(233,162,59,.35) 1px,transparent 1.4px),radial-gradient(rgba(244,235,221,.18) 1px,transparent 1.4px);background-size:46px 46px,23px 23px;background-position:0 0,11px 17px;-webkit-mask:radial-gradient(60% 50% at 85% 30%,#000,transparent);mask:radial-gradient(60% 50% at 85% 30%,#000,transparent)}\n/* header */\n.hd{position:absolute;left:0;right:0;z-index:40;transition:background .4s,backdrop-filter .4s,padding .4s;padding:18px 0}\n.hd.scrolled{position:fixed;top:0;animation:hdin .4s var(--ease);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:10px 0;box-shadow:0 1px 0 var(--line)}\n.hd-in{display:flex;align-items:center;justify-content:space-between;gap:12px}\n.brand{text-decoration:none;font:500 24px/1 var(--script);font-family:var(--script);font-size:32px;color:var(--cream)}.brand img{height:44px;width:auto}\n.hd-nav{display:flex;align-items:center;gap:6px}.hd-link,.hd-lang{text-decoration:none;font-size:14px;padding:8px 12px;border-radius:99px;color:var(--cream-2);transition:color .2s,background .2s}\n.hd-link:hover,.hd-lang:hover{color:var(--cream);background:var(--line)}\n.hd-cart{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:50% 50% 50% 16px;background:var(--accent);color:var(--on-accent);transition:transform .3s var(--ease)}\n.hd-cart svg{width:22px;height:22px}.hd-cart.bump{animation:bump .4s var(--ease)}\n.hd-count{position:absolute;top:-4px;inset-inline-end:-4px;min-width:20px;height:20px;border-radius:99px;background:var(--cream);color:var(--bg);font:700 11px/20px var(--sans);text-align:center;padding:0 5px}\n@keyframes hdin{from{translate:0 -100%}}@keyframes bump{40%{transform:scale(1.18) rotate(-8deg)}}\n@media (max-width:640px){.hd-link{display:none}}\n/* hero */\n.hero{position:relative;padding:130px 0 120px;overflow:hidden;isolation:isolate}\n.hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;gap:30px;min-height:min(640px,80vh)}\n.hero-title{font-size:clamp(42px,6.4vw,84px);letter-spacing:-.02em;font-weight:400}.hero-title{font-variation-settings:'opsz' 144}\n.hero-lead{color:var(--cream-2);max-width:44ch;font-size:17px;margin:22px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}\n.hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:34px}\n.status{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--cream-2)}.status i{width:9px;height:9px;border-radius:50%;background:#c46a4a}\n.status.is-open i{background:#7fcf8e;box-shadow:0 0 0 0 rgba(127,207,142,.6);animation:ping 2.2s infinite}\n@keyframes ping{70%{box-shadow:0 0 0 10px rgba(127,207,142,0)}100%{box-shadow:0 0 0 0 rgba(127,207,142,0)}}\n.table-pill{display:inline-flex;gap:8px;align-items:center;margin:22px 0 0;padding:9px 16px;border-radius:99px 99px 99px 10px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--cream);font-size:15px}.table-pill svg{width:20px;height:20px;color:var(--accent)}\n.stage{position:relative;aspect-ratio:1/1;width:100%;margin-inline-end:-8vw}\nhtml[dir=rtl] .stage{margin-inline-end:-8vw}\n.plate{position:absolute;margin:0;border-radius:50%;transform:translate3d(var(--mx,0),calc(var(--py,0px) + var(--my,0px)),0);transition:transform .9s var(--ease);will-change:transform}\n.plate img{width:100%;height:100%;object-fit:cover;border-radius:50%;box-shadow:0 40px 60px -30px rgba(0,0,0,.7),0 0 0 10px color-mix(in srgb,var(--bg) 70%,#000 30%),0 0 0 11px var(--line);animation:spin 90s linear infinite}\n.plate-0{width:74%;top:8%;inset-inline-start:14%}.plate-1{width:38%;top:-6%;inset-inline-end:-10%;z-index:2}.plate-1 img{animation-duration:70s;animation-direction:reverse}\n.plate-2{width:34%;bottom:-2%;inset-inline-start:-4%;z-index:2}.plate-2 img{animation-duration:110s}\n@keyframes spin{to{rotate:360deg}}\n.hero .plate-0{animation:rise 1.2s var(--ease) both}.hero .plate-1{animation:rise 1.2s .15s var(--ease) both}.hero .plate-2{animation:rise 1.2s .3s var(--ease) both}\n@keyframes rise{from{opacity:0;translate:0 60px;scale:.92}}\n.ring{position:absolute;width:96%;top:-1%;inset-inline-start:3%;animation:spin 40s linear infinite;pointer-events:none}.ring text{fill:color-mix(in srgb,var(--accent) 80%,transparent);font:500 11.5px var(--sans);letter-spacing:.32em;text-transform:uppercase}\n.sprig{position:absolute;color:color-mix(in srgb,var(--cream) 55%,transparent);pointer-events:none}\n.sprig-a{width:120px;height:160px;bottom:6%;inset-inline-end:8%;rotate:24deg;animation:sway 7s ease-in-out infinite}.sprig-b{width:80px;height:110px;top:2%;inset-inline-start:2%;rotate:-140deg;animation:sway 9s ease-in-out infinite reverse}\n@keyframes sway{50%{transform:rotate(7deg) translateY(-6px)}}\n.crumb{position:absolute;border-radius:50% 40% 55% 45%;background:var(--accent);opacity:.8;animation:float 6s ease-in-out infinite}\n.c1{width:12px;height:10px;top:20%;inset-inline-start:6%}.c2{width:7px;height:7px;bottom:18%;inset-inline-end:2%;background:#c4573a;animation-delay:-2s}.c3{width:9px;height:8px;top:56%;inset-inline-end:-2%;background:var(--cream-2);animation-delay:-4s}\n@keyframes float{50%{transform:translate(6px,-12px) rotate(40deg)}}\n.wave{position:absolute;left:0;width:100%;height:clamp(50px,8vw,120px);display:block}.wave path{fill:var(--band)}\n.wave-down{bottom:-1px}\n@media (max-width:860px){.hero{padding:96px 0 90px}.hero-in{grid-template-columns:1fr;gap:6px;min-height:0}.stage{order:-1;width:min(92vw,480px);margin:0 auto 0 auto;margin-inline-start:auto;margin-inline-end:-14vw}.hero-copy{position:relative;z-index:3}}\n.plate-ph{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--band) 0 52%,var(--deep) 53% 64%,var(--band) 65%);box-shadow:0 40px 60px -30px rgba(0,0,0,.7)}\n.plate-ph svg{width:38%;height:50%;color:var(--accent);opacity:.7}.sig-plate .plate-ph{position:relative;width:92%;margin:-6% 0 0 -4%}\n/* modes */\n.modes{background:var(--band);padding:8px 0 40px;position:relative}.modes-in{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}\n.mode{display:flex;gap:14px;align-items:center;padding:18px 26px 18px 20px;background:color-mix(in srgb,var(--bg) 70%,transparent);flex:1 1 260px;max-width:360px}\n.mode-0{border-radius:60px 24px 60px 60px}.mode-1{border-radius:24px 60px 60px 60px;translate:0 18px}.mode-2{border-radius:60px 60px 24px 60px}\n.mode svg{flex:none;width:44px;height:44px;padding:10px;border-radius:50%;background:var(--accent);color:var(--on-accent)}.mode h2{font-size:20px}.mode p{margin:2px 0 0;font-size:14px;color:var(--muted)}\n@media (max-width:640px){.mode-1{translate:0}}\n/* signature */\n.sig{background:var(--band);padding:60px 0 120px;position:relative;overflow:hidden}\n.sec-head{text-align:center;margin-bottom:46px;position:relative;z-index:2}.sec-head h2{font-size:clamp(34px,4.6vw,56px);font-weight:400}\n.sig-row{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:clamp(20px,5vw,80px);margin-bottom:10px}\n.sig-row.flip{grid-template-columns:1fr 1.05fr}.sig-row.flip .sig-plate{order:2}\n.sig-plate{position:relative;display:block;aspect-ratio:1;max-width:420px;width:100%;justify-self:center}\n.sig-plate .blob{position:absolute;inset:8% -6% -4% 10%;background:var(--deep);border-radius:62% 38% 54% 46%/48% 60% 40% 52%;animation:morph 14s ease-in-out infinite}\n.sig-row.flip .blob{inset:4% 12% -2% -8%}\n@keyframes morph{50%{border-radius:40% 60% 38% 62%/58% 42% 58% 42%;rotate:8deg}}\n.sig-plate img{position:relative;width:92%;aspect-ratio:1;object-fit:cover;margin:-6% 0 0 -4%;border-radius:50%;box-shadow:0 40px 60px -28px rgba(0,0,0,.75);transform:translateY(var(--py,0));transition:transform .9s var(--ease),scale .6s var(--ease)}\n.sig-plate:hover img{scale:1.04}\n.sig-copy h3{font-size:clamp(30px,3.6vw,46px);font-weight:400}.sig-copy h3 a{text-decoration:none}.sig-copy p{color:var(--cream-2);max-width:42ch}\n.sig-cat{text-transform:uppercase;letter-spacing:.24em;font-size:12px;color:var(--accent)!important;margin:0 0 10px}\n.sig-buy{display:flex;align-items:center;gap:20px;margin-top:22px}.price{font:500 22px/1 var(--serif);color:var(--cream);white-space:nowrap}\n@media (max-width:760px){.sig-row,.sig-row.flip{grid-template-columns:1fr;text-align:center;margin-bottom:56px;gap:14px}.sig-row.flip .sig-plate{order:0}.sig-copy p{margin-inline:auto}.sig-buy{justify-content:center}.sig-plate{max-width:280px}.sig-plate img,.sig-plate .plate-ph{margin:0 auto;transform:none}.sig-plate .blob,.sig-row.flip .blob{inset:10% -8% -6% 14%}.sig-row.flip .blob{inset:10% 14% -6% -8%}}\n/* add buttons */\n.add{flex:none;display:inline-grid;grid-auto-flow:column;place-items:center;gap:8px;min-width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);cursor:pointer;text-decoration:none;font:600 14px var(--sans);transition:transform .3s var(--ease),border-radius .4s}\n.add svg{width:20px;height:20px;transition:rotate .4s var(--ease)}.add:hover{transform:scale(1.08)}.add:hover svg{rotate:90deg}\n.add-big{border-radius:99px 99px 99px 14px;padding:0 22px 0 16px}\n.add.added{animation:pop .5s var(--ease)}@keyframes pop{40%{transform:scale(1.25)}}\n.sold-tag{font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:99px;padding:6px 12px}\n/* menu */\n.menu{position:relative;padding:90px 0 120px;background:var(--bg)}.menu .wave-up{top:-1px}.wave-up path{fill:var(--band)}\n.chips{position:sticky;top:64px;z-index:20;padding:10px 0;margin-bottom:20px;background:linear-gradient(var(--bg) 70%,transparent)}\n.chips-in{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px}.chips-in::-webkit-scrollbar{display:none}\n.chips a{flex:none;text-decoration:none;font-size:14px;padding:9px 18px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line);color:var(--cream-2);transition:all .3s var(--ease)}\n.chips a.on,.chips a:hover{background:var(--cream);color:var(--bg);box-shadow:none}\n.cat{padding-top:30px}.cat-h{font-size:clamp(28px,3vw,38px);font-weight:400;margin:0 0 26px;display:flex;align-items:center;gap:18px}\n.cat-h:after{content:\"\";flex:1;height:14px;background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14'%3E%3Cpath d='M0 7c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0' fill='none' stroke='%23f4ebdd' stroke-opacity='.22' stroke-width='1.4'/%3E%3C/svg%3E\") repeat-x left center/60px 14px}\n.dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:26px 34px}\n.dish{position:relative;display:flex;gap:18px;align-items:flex-start;padding:20px 22px 20px 0;margin-inline-start:44px;border-radius:24px 60px 24px 60px;background:color-mix(in srgb,var(--band) 70%,transparent);transition:background .4s,transform .4s var(--ease)}\n.dish:hover{background:var(--band);transform:translateY(-3px)}\n.dish:nth-child(even){border-radius:60px 24px 60px 24px}\n.dish-img{flex:none;width:116px;height:116px;margin-inline-start:-44px;margin-top:-14px;border-radius:50%;overflow:hidden;box-shadow:0 18px 30px -14px rgba(0,0,0,.7),0 0 0 6px var(--bg)}\n.dish-img img{width:100%;height:100%;object-fit:cover;transition:scale .6s var(--ease),rotate 1.2s var(--ease)}.dish:hover .dish-img img{scale:1.08;rotate:20deg}\n.dish:not(:has(.dish-img)){padding-inline-start:24px;margin-inline-start:0}\n.dish-copy{flex:1;min-width:0}.dish h4{font-size:21px;font-weight:500}.dish h4 a{text-decoration:none}\n.dish-d{margin:6px 0 0;font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n.dish-buy{display:flex;align-items:center;justify-content:space-between;margin-top:12px}.dish .price{font-size:19px}\n.dish.sold{opacity:.6}\n.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 9px;border-radius:99px;background:rgba(127,207,142,.13);color:#a8dcb2}\n.tag svg{width:13px;height:13px}.tag.hot{background:rgba(196,87,58,.18);color:#f0a58e}.tag.gold{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}.tag.dim{background:var(--line);color:var(--cream-2)}\n.empty{color:var(--muted);text-align:center}\n@media (max-width:520px){.dish{margin-inline-start:30px;padding:16px 16px 16px 0}.dish-img{width:92px;height:92px;margin-inline-start:-30px}.dish h4{font-size:18px}}\n/* story */\n.story{position:relative;background:var(--deep);padding:110px 0 140px;overflow:hidden}\n.story:before{content:\"\";position:absolute;inset:-1px 0 auto;height:clamp(50px,8vw,110px);background:var(--bg);-webkit-mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 110' preserveAspectRatio='none'%3E%3Cpath d='M0 0h1440v40c-240 60-480-20-760 20S200 100 0 50Z'/%3E%3C/svg%3E\") 0 0/100% 100%;mask:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 110' preserveAspectRatio='none'%3E%3Cpath d='M0 0h1440v40c-240 60-480-20-760 20S200 100 0 50Z'/%3E%3C/svg%3E\") 0 0/100% 100%}\n.story-in{position:relative;display:grid;grid-template-columns:.9fr 1fr;gap:clamp(30px,6vw,90px);align-items:center}\n.story-img{margin:0;position:relative;max-width:480px}.story-img img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:46% 54% 40% 60%/36% 40% 60% 64%;animation:morph 18s ease-in-out infinite}\n.story-img:after{content:\"\";position:absolute;inset:6% -5% -5% 6%;border:1.5px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:54% 46% 60% 40%/40% 36% 64% 60%;z-index:-1;animation:morph 22s ease-in-out infinite reverse}\n.story-copy h2{font-size:clamp(34px,4.4vw,54px);font-weight:400}.story-copy p{color:var(--cream-2);max-width:48ch}\n.facts{list-style:none;padding:0;margin:24px 0 28px;display:grid;gap:10px}.facts li{display:flex;gap:10px;align-items:center;color:var(--cream-2)}.facts svg{width:20px;height:20px;color:var(--accent);flex:none}\n.sprig-c{width:150px;height:200px;inset-inline-end:-30px;bottom:-30px;rotate:-20deg}\n@media (max-width:760px){.story-in{grid-template-columns:1fr}.story-img{width:78%;margin-inline-start:-6%}}\n/* reveal */\n.js [data-reveal]{opacity:0;translate:0 34px;transition:opacity 1s var(--ease),translate 1s var(--ease)}.js [data-reveal].in{opacity:1;translate:0 0}\n.js .dishes [data-reveal]:nth-child(2n){transition-delay:.08s}\n/* footer */\n.ft{position:relative;background:var(--deep);padding:30px 0 30px;color:var(--cream-2);font-size:14px}.ft-wave{display:none}\n.ft-in{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px;padding-top:30px;border-top:1px solid var(--line)}.ft h2{font:600 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}\n.ft p{margin:0 0 6px}.ft-brand strong{font:400 34px/1 var(--script);color:var(--cream)}.ft-base{margin-top:26px;font-size:12px;opacity:.6}\n.page~.ft,.dish-page~.ft{background:var(--bg)}\n@media (max-width:700px){.ft-in{grid-template-columns:1fr}}\n/* floating bar */\n.bar{position:fixed;z-index:45;bottom:max(16px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 10px;min-width:min(420px,92vw);text-decoration:none;\nbackground:var(--accent);color:var(--on-accent);border-radius:999px 999px 999px 22px;box-shadow:0 20px 40px -14px rgba(0,0,0,.6);font-weight:600}\n.bar.pop{animation:barin .7s var(--ease)}@keyframes barin{from{translate:-50% 140%}}\n.bar-n{display:grid;place-items:center;min-width:38px;height:38px;border-radius:50%;background:var(--bg);color:var(--cream);font-size:14px}.bar-t{flex:1}.bar-p{padding-inline-end:12px}\n.fly{position:fixed;z-index:60;border-radius:50%;object-fit:cover;pointer-events:none;transition:transform .7s cubic-bezier(.5,-0.3,.7,1),opacity .7s}\n.toast{position:fixed;z-index:50;top:84px;left:50%;translate:-50% -20px;opacity:0;background:var(--cream);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;font-weight:600;transition:all .3s var(--ease)}.toast.on{opacity:1;translate:-50% 0}\n/* inner pages */\n.page,.dish-page{position:relative;padding:120px 0 120px;min-height:70vh;overflow:hidden}\n.page-head{margin-bottom:26px}.page-head h1{font-size:clamp(36px,5vw,56px);font-weight:400}.sub{color:var(--muted);margin:6px 0 0}\n.back{display:inline-flex;align-items:center;gap:4px;color:var(--cream-2);text-decoration:none;font-size:14px;margin-bottom:18px}.back svg{width:18px;height:18px}html[dir=rtl] .back svg{rotate:180deg}\n.alert{padding:14px 18px;border-radius:18px 18px 18px 6px;background:rgba(196,87,58,.2);color:#ffd2c4}.alert.soft{background:var(--band);color:var(--cream-2)}\n.empty-box,.signin-box{text-align:center;padding:40px 24px;background:var(--band);border-radius:50px 20px 50px 20px}.empty-box p,.signin-box p{color:var(--cream-2);margin:0 0 18px}\n.dp-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,70px);align-items:start}\n.dp-plate{position:sticky;top:110px;aspect-ratio:1}.dp-plate .blob{position:absolute;inset:6% -4% -6% 8%;background:var(--band);border-radius:62% 38% 54% 46%/48% 60% 40% 52%;animation:morph 14s ease-in-out infinite}\n.dp-plate img{position:relative;width:96%;aspect-ratio:1;object-fit:cover;border-radius:50%;box-shadow:0 40px 60px -28px rgba(0,0,0,.75);animation:rise 1s var(--ease) both}\n.sprig-d{width:110px;height:150px;bottom:-4%;inset-inline-end:-2%;rotate:30deg}\n.dp-copy h1{font-size:clamp(36px,4.6vw,58px);font-weight:400}.dp-d{color:var(--cream-2);font-size:17px}\n.grp{border:0;padding:0;margin:24px 0 0}.grp legend{font:500 20px var(--serif);margin-bottom:10px;padding:0}.grp small{font:400 13px var(--sans);color:var(--muted);margin-inline-start:6px}\n.opt{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-bottom:8px;border-radius:99px;background:var(--band);cursor:pointer;transition:background .25s}\n.opt:has(input:checked){background:color-mix(in srgb,var(--accent) 22%,var(--band))}.opt input{accent-color:var(--accent);width:18px;height:18px;margin:0}.opt-n{flex:1}.opt-p{font-size:14px;color:var(--cream-2)}\n.dp-buy{display:flex;gap:12px;align-items:center;margin-top:28px;position:sticky;bottom:14px}.dp-buy .btn{flex:1;white-space:nowrap;padding:16px 18px}\n.qty{display:inline-flex;align-items:center;background:var(--band);border-radius:99px;padding:4px}.qty button{width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:var(--cream);cursor:pointer;display:grid;place-items:center}\n.qty button:hover{background:var(--line)}.qty svg{width:18px;height:18px}.qty output{min-width:28px;text-align:center;font-weight:700}.qty.sm button{width:34px;height:34px}\n.more{margin-top:70px}.more-row{display:flex;gap:26px;flex-wrap:wrap}.more-i{display:flex;align-items:center;gap:12px;text-decoration:none;padding:8px 20px 8px 8px;border-radius:99px;background:var(--band)}.more-i img{width:58px;height:58px;border-radius:50%;object-fit:cover}.more-i b{font-weight:500;color:var(--accent)}\n@media (max-width:760px){.dp-grid{grid-template-columns:1fr}.dp-plate{position:relative;top:0;width:82%;margin-inline-start:12%}}\n.lines{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:12px}.line{display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--band);border-radius:40px 18px 40px 40px}\n.line img,.line-ph{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;background:var(--deep)}.line-c{flex:1;min-width:0;display:grid}.line-c small{color:var(--muted);font-size:13px}.line-p{color:var(--accent);font-weight:600}\n.lines.static .line{border-radius:18px;padding:12px 18px}\n.order-form{display:grid;gap:16px;margin-top:10px}.seg{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}.seg legend{font:500 20px var(--serif);margin-bottom:10px;padding:0;width:100%}\n.seg label{flex:1 1 140px;cursor:pointer}.seg input{position:absolute;opacity:0}.seg span{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:99px;background:var(--band);transition:all .3s var(--ease)}\n.seg svg{width:20px;height:20px}.seg input:checked+span{background:var(--cream);color:var(--bg)}.seg input:focus-visible+span{outline:2px solid var(--accent)}\n.fld{display:grid;gap:6px}.fld span{font-size:13px;color:var(--cream-2)}\n.fld input,.fld select,.fld textarea{width:100%;font:inherit;color:var(--cream);background:var(--band);border:1px solid transparent;border-radius:18px;padding:13px 16px;transition:border-color .2s}\n.fld input:focus,.fld select:focus,.fld textarea:focus{outline:0;border-color:var(--accent)}.fld select option{background:var(--bg)}\n.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:520px){.two{grid-template-columns:1fr}}\n.sums{margin:8px 0 0;display:grid;gap:6px}.sums div{display:flex;justify-content:space-between}.sums dt{color:var(--cream-2)}.sums dd{margin:0}.sums .tot{font:500 24px var(--serif);padding-top:10px;border-top:1px solid var(--line)}.sums .tot dt{color:var(--cream)}.sums .vat{font-size:13px;opacity:.7}\n.hint{font-size:13px;color:var(--muted);margin:4px 0}.hint .ic{width:16px;height:16px;vertical-align:-3px}\n.stamps{padding:18px 20px;margin-bottom:20px;border-radius:40px 18px 40px 18px;background:color-mix(in srgb,var(--accent) 14%,var(--band))}.stamps p{margin:0 0 10px}\n.stamp-row{display:flex;flex-wrap:wrap;gap:8px}.stamp{width:26px;height:26px;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--accent) 70%,transparent)}.stamp.on{background:var(--accent);border-style:solid;animation:pop .5s var(--ease) both}\n.olist{list-style:none;padding:0;margin:0;display:grid;gap:12px}.orow{display:flex;justify-content:space-between;gap:14px;padding:16px 20px;background:var(--band);border-radius:30px 14px 30px 30px;text-decoration:none;transition:transform .3s var(--ease)}.orow:hover{transform:translateX(4px)}\n.orow small{display:block;color:var(--muted)}.osum{display:block;font-size:13px;color:var(--cream-2);margin-top:4px}.oright{display:grid;justify-items:end;gap:6px;text-align:end}\n.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--line);white-space:nowrap}.st-ready,.st-completed{background:rgba(127,207,142,.18);color:#a8dcb2}.st-new,.st-preparing{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}\n.pulse{width:7px;height:7px;border-radius:50%;background:currentColor;animation:ping 1.8s infinite}\n.track{text-align:center;padding:30px 20px;margin-bottom:24px;background:var(--band);border-radius:60px 24px 60px 24px}\n.track-plate{position:relative;width:130px;height:130px;margin:0 auto 10px}.track-plate svg{width:100%;height:100%;rotate:-90deg}\n.tp-bg,.tp-fg{fill:none;stroke-width:7}.tp-bg{stroke:var(--line)}.tp-fg{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:327;stroke-dashoffset:calc(327 - 327 * (var(--p) + 1) / 4);transition:stroke-dashoffset 1s var(--ease)}\n.steam{position:absolute;inset:30% 30%;display:flex;justify-content:center;gap:8px}.steam i{width:4px;height:34px;border-radius:4px;background:linear-gradient(transparent,var(--cream-2));opacity:0;animation:steam 2.4s ease-in-out infinite}.steam i:nth-child(2){animation-delay:.6s}.steam i:nth-child(3){animation-delay:1.2s}\n@keyframes steam{30%{opacity:.7}100%{opacity:0;transform:translateY(-18px) scaleY(.6)}}\n.track-now{font:500 26px var(--serif);margin:0}\n.steps{list-style:none;padding:0;margin:22px 0 0;display:flex;justify-content:space-between;gap:6px;font-size:13px;color:var(--muted)}.steps li{flex:1;display:grid;justify-items:center;gap:6px}\n.steps .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line);transition:background .5s}.steps .dot svg{width:15px;height:15px;opacity:0}\n.steps .done{color:var(--cream)}.steps .done .dot{background:var(--accent);color:var(--on-accent)}.steps .done .dot svg{opacity:1}.steps .now .dot{box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 25%,transparent)}\n/* receipt and table cards print on paper */\n.paper{background:#fff;color:#1a1a17;font:14px/1.5 var(--sans)}.receipt{max-width:640px;margin:30px auto;padding:20px}.receipt header{text-align:center;margin-bottom:20px}.r-name{font:600 22px var(--serif)}.receipt h1{font-size:22px;margin-top:12px}\n.receipt table{width:100%;border-collapse:collapse;margin:16px 0}.receipt th,.receipt td{text-align:start;padding:8px 4px;border-bottom:1px solid #ddd;vertical-align:top}.receipt td small{color:#666}.paper .sums dt{color:#444}.paper .sums .tot{border-color:#ddd}.paper .btn{--accent:#1c3328;--on-accent:#fff}\n.tcards-page{padding:20px}.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}\n.tcard{display:grid;justify-items:center;gap:6px;padding:26px 18px;border-radius:80px 80px 24px 24px;background:var(--bg);color:var(--cream);text-align:center;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}\n.tcard img{background:#fff;padding:8px;border-radius:16px;margin:8px 0}.tcard b{font:500 24px var(--serif)}.tcard small{color:var(--cream-2)}\n@media print{.noprint{display:none}}\n/* kitchen screen */\n.kds{background:#11130f;min-height:100vh}.kds-hd{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}.kds-tools{margin-inline-start:auto;display:flex;gap:8px}\n.chip{background:var(--line);color:var(--cream);border:0;border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;text-decoration:none;cursor:pointer}.chip[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}\n.kds-live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#a8dcb2}.kds-live i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:ping 2s infinite}.kds-live.off{color:#f0a58e}\n.kds-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:16px}@media (max-width:900px){.kds-cols{grid-template-columns:1fr}}\n.kcol h2{font:600 15px var(--sans);text-transform:uppercase;letter-spacing:.14em;color:var(--cream-2);margin:0 0 12px}.kn{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:var(--line);margin-inline-start:6px}\n.kcards{display:grid;gap:12px}.kcard{background:#1d211b;border-radius:18px;padding:14px 16px;border-inline-start:5px solid var(--accent)}.kcard.k-delivery{border-color:#7fb0cf}.kcard.k-pickup{border-color:#a8dcb2}\n.kcard.fresh{animation:pop .6s var(--ease)}.kcard header{display:flex;gap:10px;align-items:baseline}.kcard header b{font-size:20px}.kcard time{margin-inline-start:auto;font-size:13px;color:var(--muted)}\n.kcard ul{list-style:none;padding:0;margin:10px 0;font-size:17px}.kcard li small{display:block;color:var(--muted);font-size:13px;margin-inline-start:24px}.knote{background:rgba(233,162,59,.12);padding:6px 10px;border-radius:10px;font-size:14px}\n.kcard footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--cream-2)}.kcard footer span{flex:1}.kcard form{margin:0}.kcard .btn{padding:12px 18px}.kempty{color:var(--muted);font-size:14px}\n</style>",
+    "dish": "{{template \"top\" .}}\n<section class=\"dish-page\"><div class=\"dots\" aria-hidden=\"true\"></div><div class=\"wrap dp-in\">\n<a class=\"back\" href=\"/{{.qs}}#menu\"><svg aria-hidden=\"true\"><use href=\"#i-back\"/></svg>{{.t.back_to_menu}}</a>\n<div class=\"dp-grid\">\n<div class=\"dp-plate\" aria-hidden=\"true\">{{if .dish.image}}<span class=\"blob\"></span><img src=\"{{.dish.image}}?w=720\" alt=\"\" width=\"720\" height=\"720\" fetchpriority=\"high\" data-depth=\"0.06\">{{end}}<svg class=\"sprig sprig-d\"><use href=\"#sprig\"/></svg></div>\n<div class=\"dp-copy\" data-reveal>\n<p class=\"sig-cat\">{{.dish.categoryLabel}}</p><h1>{{.dish.name}}</h1>\n<p class=\"tags\">{{if .dish.veg}}<span class=\"tag\"><svg aria-hidden=\"true\"><use href=\"#i-leaf\"/></svg>{{.t.vegetarian}}</span>{{end}}{{if .dish.spicy}}<span class=\"tag hot\"><svg aria-hidden=\"true\"><use href=\"#i-chili\"/></svg>{{.t.spicy}}</span>{{end}}{{with .dish.badgeText}}<span class=\"tag gold\">{{.}}</span>{{end}}{{if .dish.calories}}<span class=\"tag dim\">{{.dish.calories}} kcal</span>{{end}}</p>\n{{with .dish.description}}<p class=\"dp-d\">{{.}}</p>{{end}}\n<form class=\"dp-form\" id=\"dish-form\" data-id=\"{{.dish.id}}\" data-price=\"{{.dish.price}}\" data-money=\"{{.t.money}}\">\n{{range $g := .groups}}<fieldset class=\"grp\"><legend>{{$g.name}}{{if $g.single}} <small>{{$.t.pick_one}}</small>{{end}}</legend>\n{{range $i, $a := $g.items}}<label class=\"opt\"><input type=\"{{if $g.single}}radio{{else}}checkbox{{end}}\" name=\"g-{{$g.name}}\" value=\"{{$a.id}}\" data-price=\"{{$a.price}}\" {{if and $g.single (eq $i 0)}}checked{{end}}><span class=\"opt-n\">{{$a.name}}</span><span class=\"opt-p\">{{$a.priceText}}</span></label>{{end}}\n</fieldset>{{end}}\n{{if .dish.soldOut}}<p class=\"sold-tag big\">{{.t.sold_out}}</p>{{else}}\n<div class=\"dp-buy\"><div class=\"qty\" role=\"group\" aria-label=\"{{.t.quantity}}\"><button type=\"button\" data-q=\"-1\" aria-label=\"{{.t.less}}\"><svg aria-hidden=\"true\"><use href=\"#i-minus\"/></svg></button><output id=\"dq\">1</output><button type=\"button\" data-q=\"1\" aria-label=\"{{.t.more}}\"><svg aria-hidden=\"true\"><use href=\"#i-plus\"/></svg></button></div>\n<button class=\"btn wide\" type=\"submit\">{{.t.add_to_order}} <span id=\"dp-total\">{{.dish.priceText}}</span></button></div>{{end}}\n</form>\n</div></div>\n{{if .more}}<section class=\"more\"><h2 class=\"cat-h\">{{.t.goes_well}}</h2><div class=\"more-row\">{{range .more}}<a class=\"more-i\" href=\"/d/{{.id}}{{$.qs}}\">{{if .image}}<img src=\"{{.image}}?w=320\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"320\">{{end}}<span>{{.name}}</span><b>{{.priceText}}</b></a>{{end}}</div></section>{{end}}\n</div></section>\n<script>\n(function(){var f=document.getElementById('dish-form');if(!f)return;var q=1,base=Number(f.dataset.price)||0,out=document.getElementById('dp-total'),dq=document.getElementById('dq');\nfunction fmt(n){return f.dataset.money.replace('{n}',(Math.round(n*100)/100).toFixed(2))}\nfunction chosen(){return Array.prototype.slice.call(f.querySelectorAll('input:checked'))}\nfunction sum(){var u=base;chosen().forEach(function(i){u+=Number(i.dataset.price)||0});if(out)out.textContent=fmt(u*q)}\nf.addEventListener('change',sum);\nf.querySelectorAll('[data-q]').forEach(function(b){b.addEventListener('click',function(){q=Math.max(1,Math.min(30,q+Number(b.dataset.q)));dq.textContent=q;sum()})});\nf.addEventListener('submit',function(e){e.preventDefault();var a=chosen().map(function(i){return Number(i.value)}).sort(function(x,y){return x-y});rxAdd(Number(f.dataset.id),a,q);\nvar b=f.querySelector('.btn');b.classList.add('done');setTimeout(function(){location.href='/'+location.search+'#menu'},650)});sum()})();\n</script>\n{{template \"bottom\" .}}",
+    "head": "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"><meta name=\"theme-color\" content=\"{{.look.bg}}\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Allura&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Aref+Ruqaa:wght@400;700&display=swap\">\n{{template \"css\" .}}\n<link rel=\"manifest\" href=\"/manifest.webmanifest\">{{with .look.logo}}<link rel=\"apple-touch-icon\" href=\"{{.}}?w=320\">{{end}}\n{{with .seo}}{{if .noindex}}<meta name=\"robots\" content=\"noindex\">{{end}}{{with .description}}<meta name=\"description\" content=\"{{.}}\">{{end}}{{with .image}}<meta property=\"og:image\" content=\"{{.}}\">{{end}}{{with .icon}}<link rel=\"icon\" href=\"{{.}}\">{{end}}{{with .jsonld}}<script type=\"application/ld+json\">{{.}}</script>{{end}}{{end}}",
+    "home": "{{template \"top\" .}}\n<section class=\"hero\" aria-labelledby=\"hero-title\">\n<div class=\"dots\" aria-hidden=\"true\"></div>\n<div class=\"wrap hero-in\">\n<div class=\"hero-copy\" data-reveal>\n{{with .script}}<p class=\"script\">{{.}}</p>{{end}}\n<h1 id=\"hero-title\" class=\"hero-title\">{{if .tagline}}{{.tagline}}{{else}}{{.name}}{{end}}</h1>\n{{with .story}}<p class=\"hero-lead\">{{.}}</p>{{end}}\n{{if .table}}<p class=\"table-pill\"><svg aria-hidden=\"true\"><use href=\"#i-table\"/></svg>{{.t.ordering_to}} <strong>{{.table.label}}</strong></p>{{end}}\n<div class=\"hero-cta\"><a class=\"btn\" href=\"#menu\">{{.t.order_now}}</a>\n<span class=\"status {{if .openNow}}is-open{{end}}\"><i aria-hidden=\"true\"></i>{{if .openNow}}{{.t.open_now}} · {{.hoursText}}{{else}}{{.statusLine}}{{end}}</span></div>\n</div>\n<div class=\"stage{{if not .plates}} no-plates{{end}}\" aria-hidden=\"true\">\n<svg class=\"sprig sprig-a\"><use href=\"#sprig\"/></svg><svg class=\"sprig sprig-b\"><use href=\"#sprig\"/></svg>\n<svg class=\"ring\" viewBox=\"0 0 300 300\"><defs><path id=\"ring-path\" d=\"M150 150m-128 0a128 128 0 1 1 256 0a128 128 0 1 1-256 0\"/></defs>\n<text><textPath href=\"#ring-path\">{{.t.ring_text}} · {{.t.ring_text}} · </textPath></text></svg>\n{{if not .plates}}<span class=\"plate plate-0 plate-ph\"><svg><use href=\"#sprig\"/></svg></span>{{end}}{{range $i, $p := .plates}}<figure class=\"plate plate-{{$i}}\" data-depth=\"{{if eq $i 0}}0.06{{else if eq $i 1}}0.14{{else}}0.1{{end}}\"><img src=\"{{$p.image}}?w=720\" alt=\"\" width=\"720\" height=\"720\" {{if eq $i 0}}fetchpriority=\"high\"{{else}}loading=\"lazy\"{{end}}></figure>{{end}}\n<span class=\"crumb c1\"></span><span class=\"crumb c2\"></span><span class=\"crumb c3\"></span>\n</div>\n</div>\n<svg class=\"wave wave-down\" viewBox=\"0 0 1440 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0 70C180 20 360 110 620 78S1060 8 1440 56V120H0Z\"/></svg>\n</section>\n\n{{if .modes}}<section class=\"modes\" aria-label=\"{{.t.ways_to_order}}\"><div class=\"wrap modes-in\">\n{{range $i, $m := .modes}}<div class=\"mode mode-{{$i}}\" data-reveal><svg aria-hidden=\"true\"><use href=\"#i-{{$m.icon}}\"/></svg><div><h2>{{$m.title}}</h2><p>{{$m.text}}</p></div></div>{{end}}\n</div></section>{{end}}\n\n{{if .signature}}<section class=\"sig\" aria-labelledby=\"sig-title\"><div class=\"wrap\">\n<header class=\"sec-head\" data-reveal><p class=\"script\">{{.t.signature_script}}</p><h2 id=\"sig-title\">{{.t.signature_title}}</h2></header>\n{{range $i, $d := .signature}}<article class=\"sig-row {{if $d.flip}}flip{{end}}\" data-reveal>\n<a class=\"sig-plate\" href=\"/d/{{$d.id}}{{$.qs}}\" tabindex=\"-1\" aria-hidden=\"true\"><span class=\"blob\"></span>{{if $d.image}}<img src=\"{{$d.image}}?w=720\" alt=\"\" loading=\"lazy\" width=\"720\" height=\"720\" data-depth=\"0.08\">{{else}}<span class=\"plate-ph\"><svg><use href=\"#sprig\"/></svg></span>{{end}}</a>\n<div class=\"sig-copy\"><p class=\"sig-cat\">{{$d.categoryLabel}}</p><h3><a href=\"/d/{{$d.id}}{{$.qs}}\">{{$d.name}}</a></h3>{{with $d.description}}<p>{{.}}</p>{{end}}\n<div class=\"sig-buy\"><span class=\"price\">{{$d.priceText}}</span>{{if $d.soldOut}}<span class=\"sold-tag\">{{$.t.sold_out}}</span>{{else if $d.hasAddons}}<a class=\"add add-big\" href=\"/d/{{$d.id}}{{$.qs}}\"><svg aria-hidden=\"true\"><use href=\"#i-plus\"/></svg><span>{{$.t.choose}}</span></a>{{else}}<button class=\"add add-big\" type=\"button\" data-add=\"{{$d.id}}\" data-name=\"{{$d.name}}\"><svg aria-hidden=\"true\"><use href=\"#i-plus\"/></svg><span>{{$.t.add}}</span></button>{{end}}</div></div>\n</article>{{end}}\n</div></section>{{end}}\n\n<section class=\"menu\" id=\"menu\" aria-labelledby=\"menu-title\">\n<svg class=\"wave wave-up\" viewBox=\"0 0 1440 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0 50C260 110 520 10 820 46S1240 112 1440 60V0H0Z\"/></svg>\n<div class=\"wrap\"><header class=\"sec-head\" data-reveal><p class=\"script\">{{.t.menu_script}}</p><h2 id=\"menu-title\">{{.t.menu_title}}</h2></header></div>\n{{if .categories}}<nav class=\"chips\" aria-label=\"{{.t.categories}}\"><div class=\"wrap chips-in\">{{range .categories}}<a href=\"#{{.slug}}\" data-chip=\"{{.slug}}\">{{.label}}</a>{{end}}</div></nav>\n<div class=\"wrap\">{{range .categories}}<section class=\"cat\" id=\"{{.slug}}\" aria-labelledby=\"{{.slug}}-h\"><h3 class=\"cat-h\" id=\"{{.slug}}-h\">{{.label}}</h3>\n<div class=\"dishes\">{{range .dishes}}<article class=\"dish {{if .soldOut}}sold{{end}}\" data-reveal>\n{{if .image}}<a class=\"dish-img\" href=\"/d/{{.id}}{{$.qs}}\" tabindex=\"-1\" aria-hidden=\"true\"><img src=\"{{.image}}?w=320\" alt=\"\" loading=\"lazy\" width=\"320\" height=\"320\"></a>{{end}}\n<div class=\"dish-copy\"><h4><a href=\"/d/{{.id}}{{$.qs}}\">{{.name}}</a></h4>\n<p class=\"tags\">{{if .veg}}<span class=\"tag\"><svg aria-hidden=\"true\"><use href=\"#i-leaf\"/></svg>{{$.t.vegetarian}}</span>{{end}}{{if .spicy}}<span class=\"tag hot\"><svg aria-hidden=\"true\"><use href=\"#i-chili\"/></svg>{{$.t.spicy}}</span>{{end}}{{with .badgeText}}<span class=\"tag gold\">{{.}}</span>{{end}}{{if .calories}}<span class=\"tag dim\">{{.calories}} kcal</span>{{end}}</p>\n{{with .description}}<p class=\"dish-d\">{{.}}</p>{{end}}\n<div class=\"dish-buy\"><span class=\"price\">{{.priceText}}</span>{{if .soldOut}}<span class=\"sold-tag\">{{$.t.sold_out}}</span>{{else if .hasAddons}}<a class=\"add\" href=\"/d/{{.id}}{{$.qs}}\" aria-label=\"{{$.t.choose}} {{.name}}\"><svg aria-hidden=\"true\"><use href=\"#i-plus\"/></svg></a>{{else}}<button class=\"add\" type=\"button\" data-add=\"{{.id}}\" data-name=\"{{.name}}\" aria-label=\"{{$.t.add}} {{.name}}\"><svg aria-hidden=\"true\"><use href=\"#i-plus\"/></svg></button>{{end}}</div></div>\n</article>{{end}}</div></section>{{end}}</div>\n{{else}}<div class=\"wrap\"><p class=\"empty\">{{.t.menu_empty}}</p></div>{{end}}\n</section>\n\n<section class=\"story\" aria-labelledby=\"story-title\"><div class=\"wrap story-in\">\n{{if .storyImage}}<figure class=\"story-img\" data-reveal><img src=\"{{.storyImage}}?w=1000\" alt=\"\" loading=\"lazy\" width=\"1000\" height=\"1250\"></figure>{{end}}\n<div class=\"story-copy\" data-reveal><p class=\"script\">{{.t.story_script}}</p><h2 id=\"story-title\">{{.name}}</h2>{{with .story}}<p>{{.}}</p>{{end}}\n<ul class=\"facts\"><li><svg aria-hidden=\"true\"><use href=\"#i-clock\"/></svg>{{.hoursText}}</li>{{with .address}}<li><svg aria-hidden=\"true\"><use href=\"#i-pin\"/></svg>{{.}}</li>{{end}}</ul>\n{{if .wa}}<a class=\"btn ghost\" href=\"https://wa.me/{{.wa}}\" target=\"_blank\" rel=\"noopener\">{{.t.whatsapp_us}}</a>{{end}}</div>\n<svg class=\"sprig sprig-c\" aria-hidden=\"true\"><use href=\"#sprig\"/></svg>\n</div></section>\n{{if .table}}<script>try{sessionStorage.setItem('rx_table',{{.table.code}})}catch(e){}</script>{{end}}\n{{template \"bottom\" .}}",
+    "icons": "<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<symbol id=\"i-bag\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Zm3.5 0V6.5a3.5 3.5 0 0 1 7 0V8\"/></symbol>\n<symbol id=\"i-table\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" d=\"M3 9.5h18M5 9.5 4 19m15-9.5 1 9.5M8 9.5V6a4 4 0 0 1 8 0v3.5M9 14h6\"/></symbol>\n<symbol id=\"i-scooter\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M6 18.5a2.5 2.5 0 1 0 0-.01M18 18.5a2.5 2.5 0 1 0 0-.01M8.5 18h7l2-7H13M15 5h2.5l1.5 6M4 15h6\"/></symbol>\n<symbol id=\"i-leaf\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" d=\"M5 19C5 10 10 5 20 4c-1 10-6 15-15 15Zm0 0 8-8\"/></symbol>\n<symbol id=\"i-chili\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M15 7c3 1 4 4 2 8-2 3.5-7 5.5-12 5 4-1.5 6-4 6.5-7S12 7 15 7Zm0 0c0-2 1-3 3-3\"/></symbol>\n<symbol id=\"i-plus\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" d=\"M12 5v14M5 12h14\"/></symbol>\n<symbol id=\"i-minus\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" d=\"M5 12h14\"/></symbol>\n<symbol id=\"i-clock\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\"/><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" d=\"M12 7.5V12l3 2\"/></symbol>\n<symbol id=\"i-pin\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" d=\"M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\"/></symbol>\n<symbol id=\"i-back\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M14.5 6 8.5 12l6 6\"/></symbol>\n<symbol id=\"i-check\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m5 12.5 4.5 4.5L19 7.5\"/></symbol>\n<symbol id=\"sprig\" viewBox=\"0 0 120 160\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"><path d=\"M60 158C58 110 64 60 86 6\"/><path d=\"M61 128c-14-6-24-18-26-34 14 5 24 17 26 34Zm1-30c13-7 26-8 37-4-9 10-22 13-37 4Zm2-28c-11-8-17-20-17-33 12 6 18 18 17 33Zm7-25c10-8 22-10 32-7-8 9-19 12-32 7Z\"/></g></symbol>\n</defs></svg>",
+    "kitchen": "<!doctype html><html lang=\"{{.lang}}\" dir=\"{{.dir}}\" style=\"--bg:{{.look.bg}};--accent:{{.look.accent}};--on-accent:{{.look.onAccent}}\"><head><title>{{.title}} | {{.name}}</title>{{template \"head\" .}}</head>\n<body class=\"kds\">{{template \"icons\" .}}\n<header class=\"kds-hd\"><strong>{{.name}} · {{.t.kitchen}}</strong><span class=\"kds-live\" id=\"kds-live\"><i></i>{{.t.live}}</span>\n<span class=\"kds-tools\"><button type=\"button\" class=\"chip\" id=\"kds-sound\" aria-pressed=\"false\">{{.t.sound_on}}</button><a class=\"chip\" href=\"/kitchen/tables{{.qs}}\">{{.t.table_cards}}</a>{{if eq .lang \"ar\"}}<a class=\"chip\" href=\"{{.langEn}}\">EN</a>{{else}}<a class=\"chip\" href=\"{{.langAr}}\">ع</a>{{end}}</span></header>\n<main class=\"kds-cols\" id=\"kds\" data-token=\"{{.token}}\" data-lang=\"{{.lang}}\"\n data-l-new=\"{{.t.col_new}}\" data-l-preparing=\"{{.t.col_preparing}}\" data-l-ready=\"{{.t.col_ready}}\" data-b-new=\"{{.t.start}}\" data-b-preparing=\"{{.t.mark_ready}}\" data-b-ready=\"{{.t.mark_done}}\"\n data-cancel=\"{{.t.cancel}}\" data-sure=\"{{.t.cancel_sure}}\" data-min=\"{{.t.min_ago}}\" data-paid=\"{{.t.paid}}\" data-unpaid=\"{{.t.to_collect}}\" data-empty=\"{{.t.nothing_here}}\">\n{{range .cols}}<section class=\"kcol\" data-col=\"{{.status}}\"><h2>{{.title}} <span class=\"kn\">{{len .orders}}</span></h2><div class=\"kcards\">\n{{range .orders}}<article class=\"kcard k-{{.kind}}\"><header><b>#{{.id}}</b><span>{{.kindText}}</span><time>{{.minutes}} {{$.t.min_ago}}</time></header>\n<ul>{{range .lines}}<li><b>{{.qty}}×</b> {{.name}}{{with .extras}}<small>{{.}}</small>{{end}}</li>{{end}}</ul>{{with .note}}<p class=\"knote\">{{.}}</p>{{end}}\n<footer><span>{{.name}} · {{.total}} · {{if .paid}}{{$.t.paid}}{{else}}{{$.t.to_collect}}{{end}}</span>\n<form method=\"post\" action=\"/kitchen/act\"><input type=\"hidden\" name=\"id\" value=\"{{.id}}\"><input type=\"hidden\" name=\"back\" value=\"1\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\">\n<button class=\"btn\" name=\"to\" value=\"{{if eq .status \"new\"}}preparing{{else if eq .status \"preparing\"}}ready{{else}}completed{{end}}\">{{if eq .status \"new\"}}{{$.t.start}}{{else if eq .status \"preparing\"}}{{$.t.mark_ready}}{{else}}{{$.t.mark_done}}{{end}}</button></form></footer></article>\n{{else}}<p class=\"kempty\">{{$.t.nothing_here}}</p>{{end}}</div></section>{{end}}\n</main>\n<script>\n(function(){var root=document.getElementById('kds'),D=root.dataset,known={},sound=false,actx=null,first=true;\nfunction esc(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]})}\nfunction beep(){if(!sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[0,0.22].forEach(function(t){var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(0.25,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+t+0.2);o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+0.2)})}catch(e){}}\ndocument.getElementById('kds-sound').addEventListener('click',function(){sound=!sound;this.setAttribute('aria-pressed',sound);if(sound)beep()});\nvar next={new:'preparing',preparing:'ready',ready:'completed'};\nfunction card(o){return '<article class=\"kcard k-'+esc(o.kind)+(known[o.id]?'':' fresh')+'\"><header><b>#'+o.id+'</b><span>'+esc(o.kindText)+'</span><time>'+o.minutes+' '+esc(D.min)+'</time></header><ul>'+\no.lines.map(function(l){return '<li><b>'+l.qty+'×</b> '+esc(l.name)+(l.extras?'<small>'+esc(l.extras)+'</small>':'')+'</li>'}).join('')+'</ul>'+(o.note?'<p class=\"knote\">'+esc(o.note)+'</p>':'')+\n'<footer><span>'+esc(o.name)+' · '+esc(o.total)+' · '+esc(o.paid?D.paid:D.unpaid)+'</span>'+(o.status!=='ready'?'<button type=\"button\" class=\"linkbtn\" data-id=\"'+o.id+'\" data-to=\"cancelled\">'+esc(D.cancel)+'</button>':'')+\n'<button type=\"button\" class=\"btn\" data-id=\"'+o.id+'\" data-to=\"'+next[o.status]+'\">'+esc(D['b'+o.status.charAt(0).toUpperCase()+o.status.slice(1)])+'</button></footer></article>'}\nfunction load(){fetch('/kitchen/orders'+(D.lang==='ar'?'?lang=ar':''),{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){var fresh=false;\n['new','preparing','ready'].forEach(function(s){var list=(j.orders||[]).filter(function(o){return o.status===s}),col=root.querySelector('[data-col='+s+']');\ncol.querySelector('.kn').textContent=list.length;col.querySelector('.kcards').innerHTML=list.length?list.map(card).join(''):'<p class=\"kempty\">'+esc(D.empty)+'</p>';\nlist.forEach(function(o){if(!known[o.id]&&s==='new'&&!first)fresh=true})});\nknown={};(j.orders||[]).forEach(function(o){known[o.id]=1});if(fresh)beep();first=false}).catch(function(){})}\nroot.addEventListener('click',function(e){var b=e.target.closest('button[data-to]');if(!b)return;e.preventDefault();if(b.dataset.to==='cancelled'&&!confirm(D.sure))return;\nb.disabled=true;var fd=new URLSearchParams();fd.set('id',b.dataset.id);fd.set('to',b.dataset.to);\nfetch('/kitchen/act',{method:'POST',body:fd,credentials:'same-origin'}).then(load,load)});\nroot.addEventListener('submit',function(e){var b=e.submitter||e.target.querySelector('button');if(!b)return;e.preventDefault();var fd=new URLSearchParams();fd.set('id',e.target.id.value);fd.set('to',b.value);fetch('/kitchen/act',{method:'POST',body:fd,credentials:'same-origin'}).then(load,load)});\nload();setInterval(load,30000);\nif(window.EventSource&&D.token){var es=new EventSource('/_rx/live/kitchen?token='+encodeURIComponent(D.token));es.onmessage=load;es.onerror=function(){document.getElementById('kds-live').classList.add('off')};es.onopen=function(){document.getElementById('kds-live').classList.remove('off')}}})();\n</script></body></html>",
+    "not_found": "{{template \"top\" .}}<section class=\"page\"><div class=\"wrap narrow\"><header class=\"page-head\"><p class=\"script\">{{.t.oops}}</p><h1>{{.t.not_found_title}}</h1></header>\n<div class=\"empty-box\"><p>{{.t.not_found_text}}</p><a class=\"btn\" href=\"/{{.qs}}#menu\">{{.t.see_menu}}</a></div></div></section>{{template \"bottom\" .}}",
+    "order": "{{template \"top\" .}}\n<section class=\"page\"><div class=\"dots\" aria-hidden=\"true\"></div><div class=\"wrap narrow\">\n<a class=\"back\" href=\"/orders{{.qs}}\"><svg aria-hidden=\"true\"><use href=\"#i-back\"/></svg>{{.t.my_orders}}</a>\n<header class=\"page-head\">{{if .placed}}<p class=\"script\">{{.t.thank_you}}</p>{{end}}<h1>{{.title}}</h1><p class=\"sub\">{{.order.kindText}}</p></header>\n{{if .order.tracking}}\n<div class=\"track\" id=\"track\" data-token=\"{{.token}}\" data-id=\"{{.order.id}}\" data-step=\"{{.order.step}}\" aria-live=\"polite\">\n<div class=\"track-plate\" aria-hidden=\"true\"><svg viewBox=\"0 0 120 120\"><circle class=\"tp-bg\" cx=\"60\" cy=\"60\" r=\"52\"/><circle class=\"tp-fg\" id=\"tp-fg\" cx=\"60\" cy=\"60\" r=\"52\" style=\"--p:{{.order.step}}\"/></svg><span class=\"steam\"><i></i><i></i><i></i></span></div>\n<p class=\"track-now\" id=\"track-now\">{{.order.statusText}}</p>{{with .hint}}<p class=\"hint\">{{.}}</p>{{end}}\n<ol class=\"steps\">{{range .order.steps}}<li class=\"{{if .done}}done{{end}} {{if .now}}now{{end}}\"><span class=\"dot\"><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg></span>{{.label}}</li>{{end}}</ol>\n</div>\n{{else}}<p class=\"alert soft\">{{.order.statusText}}</p>\n{{if eq .order.status \"pending\"}}<form method=\"post\" action=\"/orders/{{.order.id}}/pay\"><input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\"><button class=\"btn\">{{.t.pay_now}}</button></form>{{end}}{{end}}\n<ul class=\"lines static\">{{range .order.lines}}<li class=\"line\"><div class=\"line-c\"><b>{{.qty}} × {{.name}}</b>{{with .extras}}<small>{{.}}</small>{{end}}</div><span class=\"line-p\">{{.line}}</span></li>{{end}}</ul>\n<dl class=\"sums\"><div><dt>{{.t.subtotal}}</dt><dd>{{.order.subtotal}}</dd></div>{{with .order.discount}}<div><dt>{{if $.order.reward}}{{$.t.loyalty_reward}}{{else}}{{$.t.discount}} {{$.order.coupon}}{{end}}</dt><dd>− {{.}}</dd></div>{{end}}\n{{with .order.delivery}}<div><dt>{{$.t.delivery_fee}}</dt><dd>{{.}}</dd></div>{{end}}<div class=\"tot\"><dt>{{.t.total}}</dt><dd>{{.order.total}}</dd></div><div class=\"vat\"><dt>{{.t.vat_5}}</dt><dd>{{.order.vat}}</dd></div></dl>\n<p class=\"hint\">{{.order.payNote}}</p>{{with .order.address}}<p class=\"hint\"><svg class=\"ic\" aria-hidden=\"true\"><use href=\"#i-pin\"/></svg>{{.}}</p>{{end}}\n{{if or .order.tracking (eq .order.status \"completed\")}}<p><a class=\"btn ghost\" href=\"/orders/{{.order.id}}/receipt{{.qs}}\">{{.t.view_receipt}}</a></p>{{end}}\n</div></section>\n<script>\n{{if .placed}}try{localStorage.removeItem('rx_order');sessionStorage.removeItem('rx_table')}catch(e){};{{end}}\n(function(){var tr=document.getElementById('track');if(!tr||!tr.dataset.token||!window.EventSource)return;\nvar es=new EventSource('/_rx/live/order-'+tr.dataset.id+'?token='+encodeURIComponent(tr.dataset.token));\nes.onmessage=function(e){var d;try{d=JSON.parse(e.data)}catch(x){return}if(d&&d.data)d=d.data;if(!d||!d.status)return;\ndocument.getElementById('track-now').textContent=d.text||d.status;var st=Number(d.step);\nif(st<0){location.reload();return}\ndocument.getElementById('tp-fg').style.setProperty('--p',st);\ntr.querySelectorAll('.steps li').forEach(function(li,i){li.classList.toggle('done',i<=st);li.classList.toggle('now',i===st)});\nif(navigator.vibrate)try{navigator.vibrate(120)}catch(x){} if(d.status==='completed')es.close()}})();\n</script>\n{{template \"bottom\" .}}",
+    "orders": "{{template \"top\" .}}\n<section class=\"page\"><div class=\"dots\" aria-hidden=\"true\"></div><div class=\"wrap narrow\">\n<header class=\"page-head\"><p class=\"script\">{{.t.orders_script}}</p><h1>{{.t.my_orders}}</h1></header>\n{{if .stamps}}<div class=\"stamps\"><p>{{.stampText}}</p><div class=\"stamp-row\">{{range .stampDots}}<span class=\"stamp {{if .}}on{{end}}\"></span>{{end}}</div></div>{{end}}\n{{if .orders}}<ul class=\"olist\">{{range .orders}}<li><a class=\"orow\" href=\"/orders/{{.id}}{{$.qs}}\"><div><b>{{.title}}</b><small>{{.day}} · {{.kind}}</small><span class=\"osum\">{{.summary}}</span></div>\n<div class=\"oright\"><span class=\"badge st-{{.status}}\">{{if .live}}<i class=\"pulse\" aria-hidden=\"true\"></i>{{end}}{{.statusText}}</span><span class=\"price\">{{.total}}</span></div></a></li>{{end}}</ul>\n{{else}}<div class=\"empty-box\"><p>{{.t.no_orders}}</p><a class=\"btn\" href=\"/{{.qs}}#menu\">{{.t.see_menu}}</a></div>{{end}}\n</div></section>\n{{template \"bottom\" .}}",
+    "page_js": "<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\" hidden></div>\n<script>\n(function(){var d=document,root=d.documentElement,reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;\nvar hd=d.getElementById('hd');function onScroll(){if(hd)hd.classList.toggle('scrolled',scrollY>24)}addEventListener('scroll',onScroll,{passive:true});onScroll();\n/* Sections drift in as they reach the screen. */\nvar rev=d.querySelectorAll('[data-reveal]');if('IntersectionObserver' in window&&!reduce){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});rev.forEach(function(el){io.observe(el)})}else rev.forEach(function(el){el.classList.add('in')});\n/* Plates float at different depths as the page scrolls, and lean toward the pointer in the hero. */\nvar deep=[].slice.call(d.querySelectorAll('[data-depth]')),mx=0,my=0,tick=false;\nfunction frame(){tick=false;var vh=innerHeight;deep.forEach(function(el){var r=el.getBoundingClientRect();if(r.bottom<-200||r.top>vh+200)return;var k=Number(el.dataset.depth)||0,c=(r.top+r.height/2-vh/2);el.style.setProperty('--py',(-c*k).toFixed(1)+'px');el.style.setProperty('--mx',(mx*k*120).toFixed(1)+'px');el.style.setProperty('--my',(my*k*120).toFixed(1)+'px')})}\nfunction ask(){if(!tick){tick=true;requestAnimationFrame(frame)}}\nif(!reduce&&deep.length){addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);var st=d.querySelector('.hero');if(st&&matchMedia('(pointer:fine)').matches)st.addEventListener('pointermove',function(e){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;ask()});frame()}\n/* The category chips follow the menu as it scrolls. */\nvar chips=d.querySelectorAll('[data-chip]');if(chips.length&&'IntersectionObserver' in window){var cur=null,bar=d.querySelector('.chips-in');var so=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var id=e.target.id;if(id===cur)return;cur=id;chips.forEach(function(c){var on=c.dataset.chip===id;c.classList.toggle('on',on);if(on&&bar){var l=c.offsetLeft-bar.clientWidth/2+c.clientWidth/2;bar.scrollTo({left:l,behavior:reduce?'auto':'smooth'})}})})},{rootMargin:'-45% 0px -50% 0px'});d.querySelectorAll('.cat').forEach(function(s){so.observe(s)})}\n/* The cart badge and the floating bar. */\nvar cbar=d.getElementById('cartbar'),toast=d.getElementById('toast'),tt=null,money='',prices={};\nfunction fmt(n){return (money||'AED {n}').replace('{n}',(Math.round(n*100)/100).toFixed(2))}\nfunction paint(){var c=rxCart(),n=0,sum=0,miss=[];c.forEach(function(i){n+=i.qty;var k=rxKey(i);if(prices[k]==null)miss.push(k);else sum+=prices[k]*i.qty});\nd.querySelectorAll('[data-count]').forEach(function(el){el.textContent=n;if(el.classList.contains('hd-count'))el.hidden=!n});\nvar onCart=location.pathname==='/cart'||/^\\/orders\\//.test(location.pathname);if(cbar){var was=cbar.hidden;cbar.hidden=!n||onCart;if(was&&!cbar.hidden&&!reduce){cbar.classList.remove('pop');void cbar.offsetWidth;cbar.classList.add('pop')}}\nvar bt=d.getElementById('bar-total');if(bt)bt.textContent=miss.length?'':fmt(sum);return miss}\nfunction refresh(){var miss=paint();if(!miss.length)return;fetch('/api/lines?keys='+encodeURIComponent(miss.join(','))+(root.lang==='ar'?'&lang=ar':'')).then(function(r){return r.json()}).then(function(j){money=j.money||money;(j.lines||[]).forEach(function(l){prices[l.key]=l.price});var keep=rxCart().filter(function(i){return prices[rxKey(i)]!=null});if(keep.length!==rxCart().length)rxSave(keep);else paint()}).catch(function(){})}\nd.addEventListener('rxcart',refresh);addEventListener('storage',refresh);refresh();\nfunction say(msg){if(!toast)return;toast.textContent=msg;toast.hidden=false;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('on');setTimeout(function(){toast.hidden=true},300)},1800)}\n/* Quick add: a small plate flies from the dish to the bag. */\nd.addEventListener('click',function(e){var b=e.target.closest('[data-add]');if(!b)return;e.preventDefault();rxAdd(Number(b.dataset.add),[],1);b.classList.remove('added');void b.offsetWidth;b.classList.add('added');\nsay((root.dir==='rtl'?'✓ ':'')+b.dataset.name+(root.dir==='rtl'?'':' ✓'));\nvar img=b.closest('article');img=img&&img.querySelector('img');var to=d.querySelector(cbar&&!cbar.hidden?'#cartbar':'.hd-cart');if(reduce||!img||!to)return;\nvar a=img.getBoundingClientRect(),z=to.getBoundingClientRect(),f=img.cloneNode();f.className='fly';f.style.cssText='left:'+a.left+'px;top:'+a.top+'px;width:'+a.width+'px;height:'+a.width+'px';d.body.appendChild(f);\nrequestAnimationFrame(function(){f.style.transform='translate('+(z.left+z.width/2-a.left-a.width/2)+'px,'+(z.top+z.height/2-a.top-a.width/2)+'px) scale(.12) rotate(200deg)';f.style.opacity='.4'});setTimeout(function(){f.remove();to.classList.add('bump');setTimeout(function(){to.classList.remove('bump')},400)},700)});\n})();\n</script>",
+    "receipt": "<!doctype html><html lang=\"{{.lang}}\" dir=\"{{.dir}}\" style=\"--bg:{{.look.bg}};--accent:{{.look.accent}};--on-accent:{{.look.onAccent}}\"><head><title>{{.title}} | {{.name}}</title>{{template \"head\" .}}</head>\n<body class=\"paper\"><main class=\"receipt\">\n<header><strong class=\"r-name\">{{.legal}}</strong>{{with .address}}<p>{{.}}</p>{{end}}{{with .trn}}<p>TRN {{.}}</p>{{end}}<h1>{{.invoiceTitle}} #{{.o.id}}</h1><p>{{.o.date}}</p></header>\n<p>{{.o.name}} · <span dir=\"ltr\">{{.o.phone}}</span><br>{{.o.kind}}{{with .o.address}}<br>{{.}}{{end}}</p>\n<table><thead><tr><th>{{.t.item}}</th><th>{{.t.qty}}</th><th>{{.t.unit_price}}</th><th>{{.t.amount}}</th></tr></thead><tbody>\n{{range .o.lines}}<tr><td>{{.name}}{{with .extras}}<br><small>{{.}}</small>{{end}}</td><td>{{.qty}}</td><td>{{.unit}}</td><td>{{.line}}</td></tr>{{end}}</tbody></table>\n<dl class=\"sums\"><div><dt>{{.t.subtotal}}</dt><dd>{{.o.subtotal}}</dd></div>{{with .o.discount}}<div><dt>{{$.t.discount}}</dt><dd>− {{.}}</dd></div>{{end}}{{with .o.delivery}}<div><dt>{{$.t.delivery_fee}}</dt><dd>{{.}}</dd></div>{{end}}\n<div><dt>{{.t.excl_vat}}</dt><dd>{{.o.net}}</dd></div><div><dt>{{.t.vat_5}}</dt><dd>{{.o.vat}}</dd></div><div class=\"tot\"><dt>{{.t.total}}</dt><dd>{{.o.total}}</dd></div></dl>\n<p>{{.t.paid_by}} {{.o.method}}</p><p class=\"noprint\"><button class=\"btn\" type=\"button\" onclick=\"print()\">{{.t.print}}</button> <a href=\"/orders/{{.o.id}}{{.qs}}\">{{.t.back}}</a></p>\n</main></body></html>",
+    "staff_denied": "{{template \"top\" .}}<section class=\"page\"><div class=\"wrap narrow\"><header class=\"page-head\"><h1>{{.t.kitchen}}</h1></header>\n<div class=\"empty-box\">{{if .user}}<p>{{.t.staff_only}}</p>{{else}}<p>{{.t.staff_sign_in}}</p><a class=\"btn\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}</div></div></section>{{template \"bottom\" .}}",
+    "tables_print": "<!doctype html><html lang=\"{{.lang}}\" dir=\"{{.dir}}\" style=\"--bg:{{.look.bg}};--accent:{{.look.accent}};--on-accent:{{.look.onAccent}}\"><head><title>{{.title}} | {{.name}}</title>{{template \"head\" .}}\n<script src=\"https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js\"></script></head>\n<body class=\"paper\"><main class=\"tcards-page\"><p class=\"noprint\"><button class=\"btn\" type=\"button\" onclick=\"print()\">{{.t.print}}</button> <a href=\"/kitchen{{.qs}}\">{{.t.back}}</a></p>\n{{if .tables}}<div class=\"tcards\">{{range .tables}}<div class=\"tcard\"><p class=\"script\">{{$.t.scan_script}}</p><strong>{{$.name}}</strong><img data-qr=\"{{.url}}\" alt=\"QR {{.label}}\" width=\"180\" height=\"180\"><b>{{.label}}</b><small>{{$.t.scan_to_order}}</small></div>{{end}}</div>\n{{else}}<p>{{.t.no_tables}}</p>{{end}}</main>\n<script>document.querySelectorAll('img[data-qr]').forEach(function(i){try{var q=qrcode(0,'M');q.addData(i.dataset.qr);q.make();i.src=q.createDataURL(6,2)}catch(e){}})</script></body></html>",
+    "top": "<!doctype html><html lang=\"{{.lang}}\" dir=\"{{.dir}}\" style=\"--bg:{{.look.bg}};--accent:{{.look.accent}};--on-accent:{{.look.onAccent}}\"><head>\n<title>{{with .title}}{{.}} | {{end}}{{.name}}</title>{{template \"head\" .}}\n<script>\ndocument.documentElement.classList.add('js');\n/* The order lives in the browser until it is placed: [{id, qty, a: [add-on ids]}]. */\nfunction rxCart(){try{var c=JSON.parse(localStorage.getItem('rx_order')||'[]');return Array.isArray(c)?c:[]}catch(e){return []}}\nfunction rxKey(i){return String(i.id)+(i.a&&i.a.length?'~'+i.a.join('-'):'')}\nfunction rxSave(c){try{localStorage.setItem('rx_order',JSON.stringify(c))}catch(e){}try{document.dispatchEvent(new Event('rxcart'))}catch(e){}}\nfunction rxAdd(id,a,qty){var c=rxCart(),k=rxKey({id:id,a:a}),hit=null;c.forEach(function(i){if(rxKey(i)===k)hit=i});if(hit)hit.qty=Math.min(30,hit.qty+qty);else c.push({id:id,qty:qty,a:a});rxSave(c)}\n</script></head><body>\n{{template \"icons\" .}}<a class=\"skip\" href=\"#main\">{{.t.skip}}</a>\n<header class=\"hd\" id=\"hd\"><div class=\"wrap hd-in\">\n<a class=\"brand\" href=\"/{{.qs}}\">{{if .look.logo}}<img src=\"{{.look.logo}}?w=320\" alt=\"{{.name}}\">{{else}}<span>{{.name}}</span>{{end}}</a>\n<nav class=\"hd-nav\" aria-label=\"{{.t.main_nav}}\"><a class=\"hd-link\" href=\"/{{.qs}}#menu\">{{.t.menu}}</a>\n{{if .user}}<a class=\"hd-link\" href=\"/orders{{.qs}}\">{{.t.my_orders}}</a>{{else}}<a class=\"hd-link\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}\n{{if eq .lang \"ar\"}}<a class=\"hd-lang\" href=\"{{.langEn}}\" lang=\"en\" hreflang=\"en\">EN</a>{{else}}<a class=\"hd-lang\" href=\"{{.langAr}}\" lang=\"ar\" hreflang=\"ar\">ع</a>{{end}}\n<a class=\"hd-cart\" href=\"/cart{{.qs}}\" aria-label=\"{{.t.your_order}}\"><svg aria-hidden=\"true\"><use href=\"#i-bag\"/></svg><span class=\"hd-count\" data-count hidden>0</span></a></nav></div></header>\n<main id=\"main\">"
+  },
+  "scripts": {
+    "admin_change": "// on_admin_change: the owner changed a row in the admin panel. An order whose status changed reaches the guest's page and the kitchen\n// screen at once, with its times; cancelling a card order refunds it.\nfunction handle(req) {\n  const b = req.body;\n  if (b.table !== 'orders' || !b.row) return {text: 'nothing to do'};\n  const o = b.row, was = b.before ? b.before.status : '';\n  if (o.status === was) return {text: 'no status change'};\n  stampTimes(o);\n  if (o.status === 'cancelled' && o.payment_method === 'card' && ['new', 'preparing', 'ready'].indexOf(was) >= 0) {\n    try { payments.refund({reference: 'order-' + o.id}); db.exec(\"UPDATE orders SET status = 'refunded' WHERE id = ?\", o.id); o.status = 'refunded'; }\n    catch (e) { console.warn('refund failed for order ' + o.id + ': ' + e); }\n  }\n  publishOrder(db.query('SELECT * FROM orders WHERE id = ?', o.id)[0] || o);\n  return {text: 'order ' + o.id + ' is ' + o.status};\n}",
+    "api_lines": "// GET /api/lines?keys=4,2~3-5 -> the cart's lines priced now, for the cart bar and the cart page. A key is lineKey(): dish id ~ add-on ids.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), r = rest();\n  const out = [];\n  for (const key of String(req.query.keys || '').split(',').slice(0, 40)) {\n    if (!key) continue;\n    const [id, a] = key.split('~');\n    const l = priceLine({id: id, a: a ? a.split('-') : [], qty: 1});\n    if (!l || lineKey(l.id, l.a) !== key) continue;\n    out.push({key: key, id: l.id, name: lineName(l, lang), extras: lineExtras(l, lang), price: l.price, image: l.image});\n  }\n  const areas = db.query('SELECT id, name, name_ar, fee, min_order FROM delivery_areas WHERE active = 1 ORDER BY coalesce(position, 99), id')\n    .map(a => ({id: a.id, name: pick(a, 'name', lang), fee: a.fee || 0, min: a.min_order || 0}));\n  return {json: {lines: out, areas: areas, money: t.money}};\n}",
+    "cart": "// GET /cart: the order lives in the browser until it is placed; this page shows it with the order form.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), r = rest(), o = ordering(r);\n  const err = String(req.query.error || '');\n  const kinds = [];\n  if (r.dine_in) kinds.push({value: 'dine_in', label: t.kind_dine_in, icon: 'table'});\n  if (r.pickup) kinds.push({value: 'pickup', label: t.kind_pickup, icon: 'bag'});\n  const areas = db.query('SELECT * FROM delivery_areas WHERE active = 1 ORDER BY coalesce(position, 99), id');\n  if (r.delivery && areas.length) kinds.push({value: 'delivery', label: t.kind_delivery, icon: 'scooter'});\n  // Times for a later pickup or delivery today, every 15 minutes from the earliest the kitchen can make it.\n  const times = [];\n  for (let m = Math.ceil(o.earliest / 15) * 15; m <= o.latest && times.length < 60; m += 15) times.push(hhmm(m));\n  const tables = db.query('SELECT * FROM dining_tables WHERE active = 1 ORDER BY coalesce(position, 999), id').map(x => ({code: x.code, label: pick(x, 'label', lang)}));\n  const st = req.user ? stampsOf(req.user.id, r) : null;\n  return {template: 'cart', data: page(req, {title: t.your_order, error: err.indexOf('error_') === 0 && t[err] ? t[err] : '', kinds: kinds, times: times,\n    tables: tables, areas: areas.map(a => ({id: a.id, label: pick(a, 'name', lang), fee: a.fee || 0, min: a.min_order || 0})),\n    openNow: o.open, canOrder: o.open || o.canSchedule, asapText: t.asap_about.replace('{n}', o.prep),\n    closedText: o.paused ? t.closed_paused : o.canSchedule ? t.closed_schedule.replace('{time}', r.opens_at) : t.closed_now.replace('{time}', r.opens_at),\n    stamps: st, stampDots: st ? Array.from({length: st.need}, (_, i) => i < st.have) : [], rewardText: st && st.ready ? t.stamp_reward_ready.replace('{n}', st.percent) : '',\n    seo: {noindex: true}})};\n}",
+    "checkout": "// POST /checkout  form: cart (JSON [{id, qty, a: [add-on ids]}]), kind (dine_in|pickup|delivery), table, when (asap|HH:MM),\n// area, address, name, phone, note, coupon, payment (card|cash), lang. Prices and fees always come from the database.\nfunction handle(req) {\n  const f = req.form, lang = f.lang === 'ar' ? 'ar' : 'en', q = lang === 'ar' ? '&lang=ar' : '';\n  if (!req.user) return {redirect: '/_rx/auth/login?next=' + encodeURIComponent('/cart' + (lang === 'ar' ? '?lang=ar' : ''))};\n  const back = e => ({redirect: '/cart?error=' + e + q});\n  const r = rest(), o = ordering(r);\n  const name = String(f.name || '').trim().slice(0, 80), phone = String(f.phone || '').trim().slice(0, 30);\n  if (!name || !phone) return back('error_fields');\n  let cart = [];\n  try { cart = JSON.parse(f.cart || '[]'); } catch (e) { cart = []; }\n  if (!Array.isArray(cart) || !cart.length || cart.length > 40) return back('error_cart');\n  const lines = [];\n  let subtotal = 0;\n  for (const c of cart) {\n    const l = priceLine(c);\n    if (!l || !l.qty) return back('error_cart');\n    lines.push(l);\n    subtotal += l.price * l.qty;\n  }\n  subtotal = Math.round(subtotal * 100) / 100;\n  // How the guest gets the food.\n  const kind = String(f.kind || '');\n  let tableLabel = '', pickupTime = '', area = '', address = '', delivery = 0;\n  if (kind === 'dine_in' && r.dine_in) {\n    const tb = db.query('SELECT * FROM dining_tables WHERE active = 1 AND code = ?', String(f.table || ''))[0];\n    if (!tb) return back('error_table');\n    if (!o.open) return back('error_closed');\n    tableLabel = tb.label;\n  } else if (kind === 'pickup' && r.pickup || kind === 'delivery' && r.delivery) {\n    const when = String(f.when || 'asap');\n    if (when === 'asap') {\n      if (!o.open) return back('error_closed');\n    } else {\n      const m = hm(when);\n      if (m === null || m < o.earliest - 5 || m > o.latest || o.paused) return back('error_time');\n      pickupTime = hhmm(m);\n    }\n    if (kind === 'delivery') {\n      const a = db.query('SELECT * FROM delivery_areas WHERE active = 1 AND id = ?', Number(f.area))[0];\n      address = String(f.address || '').trim().slice(0, 300);\n      if (!a || !address) return back('error_fields');\n      if (a.min_order > 0 && subtotal < a.min_order) return back('error_minimum');\n      area = a.name;\n      delivery = a.fee || 0;\n    }\n  } else return back('error_kind');\n  // Loyalty reward first (it is earned), then a discount code; never both.\n  let discount = 0, coupon = '', reward = 0;\n  const st = stampsOf(req.user.id, r);\n  const code = String(f.coupon || '').trim().toUpperCase();\n  if (st && st.ready && st.percent > 0) {\n    reward = 1;\n    discount = Math.round(subtotal * st.percent) / 100;\n  } else if (code) {\n    const c = db.query('SELECT * FROM coupons WHERE upper(code) = ? AND active = 1', code)[0];\n    const now = dubaiNow().stamp;\n    if (!c || (c.expires && c.expires < now) || (c.max_uses && c.uses >= c.max_uses) || (c.min_total && subtotal < c.min_total)) return back('error_coupon');\n    discount = c.kind === 'percent' ? subtotal * c.value / 100 : c.value;\n    discount = Math.min(subtotal, Math.round(discount * 100) / 100);\n    coupon = c.code;\n  }\n  const total = Math.round((subtotal - discount + delivery) * 100) / 100;\n  const vat = Math.round(total * 5 / 105 * 100) / 100; // prices include 5% VAT\n  const method = f.payment === 'card' && r.card_enabled ? 'card' : 'cash';\n  if (method === 'cash' && !r.cash_enabled) return back('error_payment');\n  const note = String(f.note || '').trim().slice(0, 300);\n  const ins = db.exec(`INSERT INTO orders (user_id, customer_name, phone, email, kind, table_label, pickup_time, area, address, payment_method, status, items,\n    subtotal, delivery, discount, coupon, stamp_reward, vat, total, lang, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,\n    req.user.id, name, phone, req.user.email || '', kind, tableLabel, pickupTime, area, address, method, method === 'cash' ? 'new' : 'pending',\n    JSON.stringify(lines.map(l => ({id: l.id, a: l.a, name: l.name, name_ar: l.name_ar, extras: l.extras, extras_ar: l.extras_ar, price: l.price, qty: l.qty}))),\n    subtotal, delivery, discount, coupon, reward, vat, total, lang, note);\n  const id = ins.lastInsertId;\n  if (coupon) db.exec('UPDATE coupons SET uses = coalesce(uses, 0) + 1 WHERE code = ?', coupon);\n  const saved = db.query('SELECT * FROM orders WHERE id = ?', id)[0];\n  if (method === 'cash') {\n    confirmOrder(saved, req.origin + '/orders/' + id);\n    tellOwner(saved);\n    publishOrder(saved);\n    return {redirect: '/orders/' + id + '?placed=1' + q};\n  }\n  try {\n    const pay = payments.checkout({items: payItems(saved), reference: 'order-' + id, customer_email: req.user.email || '',\n      success_path: '/orders/' + id + '?placed=1' + q, cancel_path: '/orders/' + id + (lang === 'ar' ? '?lang=ar' : '')});\n    return {redirect: pay.url};\n  } catch (e) {\n    console.error('checkout failed for order ' + id + ': ' + e);\n    db.exec(\"UPDATE orders SET status = 'failed' WHERE id = ?\", id);\n    return back('error_payment');\n  }\n}",
+    "daily_report": "// Job every night: the day's orders, takings by kind and the best sellers, to the owner.\nfunction handle(req) {\n  const d = new Date(Date.now() + 4 * 3600 * 1000);\n  const midnight = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - 4 * 3600 * 1000;\n  const since = new Date(midnight).toISOString().replace('T', ' ').slice(0, 19);\n  const rows = db.query(\"SELECT * FROM orders WHERE created_at >= ? AND status NOT IN ('pending', 'failed', 'expired')\", since);\n  if (!rows.length) return {text: 'no orders today'};\n  const kinds = {}, dishes = {};\n  let sum = 0, cancelled = 0;\n  for (const o of rows) {\n    if (o.status === 'cancelled' || o.status === 'refunded') { cancelled++; continue; }\n    sum += o.total;\n    kinds[o.kind] = (kinds[o.kind] || 0) + 1;\n    for (const l of JSON.parse(o.items)) dishes[l.name] = (dishes[l.name] || 0) + l.qty;\n  }\n  const top = Object.keys(dishes).sort((a, b) => dishes[b] - dishes[a]).slice(0, 5).map(n => dishes[n] + ' x ' + n);\n  notify.owner({subject: 'Today: ' + (rows.length - cancelled) + ' orders, AED ' + money(sum),\n    text: Object.keys(kinds).map(k => kinds[k] + ' ' + k.replace('_', '-')).join(', ') + (cancelled ? '\\n' + cancelled + ' cancelled' : '') + '\\n\\nBest sellers:\\n' + top.join('\\n')});\n  return {text: rows.length + ' orders reported'};\n}",
+    "dish": "// GET /d/:id: one dish, its add-ons and the add to order button.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang);\n  const d = db.query('SELECT * FROM dishes WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!d) return {template: 'not_found', data: page(req, {title: t.not_found_title}), status: 404};\n  const v = dishView(d, lang, t);\n  const more = db.query('SELECT * FROM dishes WHERE active = 1 AND available = 1 AND id != ? AND category = ? ORDER BY coalesce(position, 999), id LIMIT 3', d.id, d.category || '')\n    .map(x => dishView(x, lang, t));\n  return {template: 'dish', data: page(req, {title: v.name, dish: v, groups: addonGroups(d, lang, t), more: more,\n    seo: {name: v.name, description: v.description, image: v.image, price: d.price}})};\n}",
+    "expire_unpaid": "// Job every 15 minutes: card orders left unpaid for 30 minutes expire, so the kitchen never sees them.\nfunction handle(req) {\n  const cut = new Date(Date.now() - 30 * 60000).toISOString().replace('T', ' ').slice(0, 19);\n  const n = db.exec(\"UPDATE orders SET status = 'expired' WHERE status = 'pending' AND created_at < ?\", cut).rowsAffected || 0;\n  return {text: n + ' unpaid orders expired'};\n}",
+    "home": "// GET /?t=CODE&lang=ar: the menu. A table's QR code opens /t/CODE, which lands here with ?t=CODE; the page then remembers the table.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), r = rest();\n  const rows = db.query('SELECT * FROM dishes WHERE active = 1 ORDER BY coalesce(position, 999), id');\n  const dishes = rows.map(d => dishView(d, lang, t));\n  const cats = [];\n  const by = {};\n  for (const d of dishes) {\n    const key = d.category || '-';\n    if (!by[key]) { by[key] = {key: key, slug: 'c' + (cats.length + 1), label: d.categoryLabel || t.menu, dishes: []}; cats.push(by[key]); }\n    by[key].dishes.push(d);\n  }\n  // Signature dishes lead the page; without any, the first dishes with a photo.\n  let sig = dishes.filter(d => d.badge === 'signature');\n  if (!sig.length) sig = dishes.filter(d => d.image);\n  const plates = sig.filter(d => d.image).slice(0, 3);\n  while (plates.length < 3 && dishes.filter(d => d.image).length > plates.length) {\n    const next = dishes.find(d => d.image && plates.indexOf(d) < 0);\n    if (!next) break;\n    plates.push(next);\n  }\n  let table = null;\n  const code = String(req.query.t || '').trim();\n  if (code) {\n    const tb = db.query('SELECT * FROM dining_tables WHERE active = 1 AND code = ?', code)[0];\n    if (tb) table = {code: tb.code, label: pick(tb, 'label', lang)};\n  }\n  const o = ordering(r);\n  const modes = [];\n  if (r.dine_in) modes.push({icon: 'table', title: t.kind_dine_in, text: t.mode_dine_in});\n  if (r.pickup) modes.push({icon: 'bag', title: t.kind_pickup, text: t.mode_pickup.replace('{n}', o.prep)});\n  if (r.delivery) {\n    const a = db.query('SELECT MIN(coalesce(fee, 0)) AS fee, MAX(coalesce(fee, 0)) AS top, COUNT(*) AS n FROM delivery_areas WHERE active = 1')[0];\n    const line = a.top <= 0 ? t.mode_delivery_free : a.fee <= 0 ? t.mode_delivery_some_free : t.mode_delivery;\n    if (a.n) modes.push({icon: 'scooter', title: t.kind_delivery, text: line.replace('{fee}', amount(a.fee, t)).replace('{n}', a.n)});\n  }\n  let status = '';\n  if (o.paused) status = t.closed_paused;\n  else if (o.beforeOpening) status = t.opens_later.replace('{time}', r.opens_at);\n  else if (!o.open) status = t.closed_now.replace('{time}', r.opens_at);\n  return {template: 'home', data: page(req, {categories: cats, signature: sig.slice(0, 3).map((d, i) => Object.assign({}, d, {flip: i % 2 === 1})), plates: plates, table: table, modes: modes,\n    openNow: o.open, statusLine: status, script: pick(r, 'script_line', lang) || '', storyImage: r.story_image || '', count: dishes.length})};\n}",
+    "kitchen": "// GET /kitchen (staff): the kitchen screen. New orders arrive live; each card moves new → preparing → ready → completed.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang);\n  if (!isStaff(req.user)) return {template: 'staff_denied', data: page(req, {title: t.kitchen, seo: {noindex: true}})};\n  const all = kitchenOrders(lang);\n  const cols = ['new', 'preparing', 'ready'].map(s => ({status: s, title: t['col_' + s], orders: all.filter(o => o.status === s)}));\n  return {template: 'kitchen', data: page(req, {title: t.kitchen, seo: {noindex: true}, cols: cols, token: realtime.token('kitchen'), total: all.length})};\n}",
+    "kitchen_act": "// POST /kitchen/act (staff)  form: id, to (preparing|ready|completed|cancelled). Moves an order one step on.\nfunction handle(req) {\n  if (!isStaff(req.user)) return {status: 403, json: {error: 'not on the staff list'}};\n  const id = Number(req.form.id), to = String(req.form.to || '');\n  const o = db.query('SELECT * FROM orders WHERE id = ?', id)[0];\n  const next = {new: ['preparing', 'cancelled'], preparing: ['ready', 'cancelled'], ready: ['completed']};\n  if (!o || !next[o.status] || next[o.status].indexOf(to) < 0) return {status: 409, json: {error: 'that step is not possible now'}};\n  db.exec('UPDATE orders SET status = ? WHERE id = ?', to, id);\n  o.status = to;\n  stampTimes(o);\n  if (to === 'cancelled' && o.payment_method === 'card') {\n    try { payments.refund({reference: 'order-' + id}); db.exec(\"UPDATE orders SET status = 'refunded' WHERE id = ?\", id); o.status = 'refunded'; }\n    catch (e) { console.warn('refund failed for order ' + id + ': ' + e); }\n  }\n  publishOrder(o);\n  if (req.form.back) return {redirect: '/kitchen' + (req.form.lang === 'ar' ? '?lang=ar' : '')};\n  return {json: {ok: true, status: o.status}};\n}",
+    "kitchen_api": "// GET /kitchen/orders (staff): the kitchen screen's orders as JSON, fetched when a live message says something changed.\nfunction handle(req) {\n  if (!isStaff(req.user)) return {status: 403, json: {error: 'not on the staff list'}};\n  return {json: {orders: kitchenOrders(langOf(req))}};\n}",
+    "manifest": "// GET /manifest.webmanifest: lets guests add the restaurant to their phone's home screen.\nfunction handle(req) {\n  const r = rest(), lk = looks(r), lang = langOf(req), name = pick(r, 'name', lang) || 'Restaurant';\n  const icons = lk.logo ? [{src: lk.logo + '?w=320', sizes: '320x320', purpose: 'any'}, {src: lk.logo + '?w=640', sizes: '640x640', purpose: 'any'}] : [];\n  return {json: {name: name, short_name: name.slice(0, 12), start_url: '/', scope: '/', display: 'standalone', theme_color: lk.bg, background_color: lk.bg,\n    lang: lang, dir: lang === 'ar' ? 'rtl' : 'ltr', icons: icons}};\n}",
+    "mcp_info": "// MCP tool: opening hours, ways to order, delivery areas and fees, payment methods and contact.\nfunction handle(req) {\n  const lang = req.body.lang === 'ar' ? 'ar' : 'en', r = rest(), o = ordering(r);\n  return {json: {name: pick(r, 'name', lang), cuisine: r.cuisine || null, url: req.origin, address: pick(r, 'address', lang) || null,\n    opens_at: r.opens_at, closes_at: r.closes_at, open_now: o.open, preparation_minutes: o.prep,\n    ways_to_order: [r.dine_in ? 'dine-in (scan the QR code on the table)' : null, r.pickup ? 'pickup' : null, r.delivery ? 'delivery' : null].filter(Boolean),\n    delivery_areas: r.delivery ? db.query('SELECT * FROM delivery_areas WHERE active = 1 ORDER BY id').map(a => ({area: pick(a, 'name', lang), fee: a.fee || 0, minimum_order: a.min_order || 0})) : [],\n    payment_methods: [r.card_enabled ? 'card' : null, r.cash_enabled ? 'cash or card on collection or delivery' : null].filter(Boolean),\n    whatsapp: r.whatsapp || null, phone: r.phone || null, orders_page: req.origin + '/orders'}};\n}",
+    "mcp_menu": "// MCP tool: guests' AI assistants search the menu. req.body: {query, lang}\nfunction handle(req) {\n  const lang = req.body.lang === 'ar' ? 'ar' : 'en', t = texts(lang);\n  const q = '%' + String(req.body.query || '').trim().replace(/[%_\\\\]/g, '') + '%';\n  const rows = db.query('SELECT * FROM dishes WHERE active = 1 AND (name LIKE ? OR name_ar LIKE ? OR description LIKE ? OR description_ar LIKE ? OR category LIKE ? OR category_ar LIKE ?) ORDER BY coalesce(position, 999), id LIMIT 30', q, q, q, q, q, q);\n  const suffix = lang === 'ar' ? '?lang=ar' : '';\n  return {json: {currency: 'AED', prices_include_vat: true, dishes: rows.map(d => ({id: d.id, name: pick(d, 'name', lang), category: pick(d, 'category', lang),\n    description: pick(d, 'description', lang) || '', price: d.price, vegetarian: !!d.vegetarian, spicy: !!d.spicy, available: !!d.available,\n    add_ons: addonsFor(d).map(a => ({name: pick(a, 'name', lang), price: a.price || 0})), url: req.origin + '/d/' + d.id + suffix}))}};\n}",
+    "on_payment": "// Runs when a card payment is paid, fails, expires or is refunded. req.body: {event, reference, amount, ...}\nfunction handle(req) {\n  const id = Number(String(req.body.reference).replace('order-', ''));\n  const o = db.query('SELECT * FROM orders WHERE id = ?', id)[0];\n  if (!o) return {text: 'ignored'};\n  if (req.body.event === 'refunded' || req.body.event === 'partially_refunded') {\n    db.exec(\"UPDATE orders SET status = 'refunded' WHERE id = ? AND ? = 'refunded'\", id, req.body.event);\n    console.log('order ' + id + ' ' + req.body.event);\n    return {text: 'ok'};\n  }\n  if (o.status !== 'pending') return {text: 'ignored'};\n  if (req.body.event === 'paid') {\n    db.exec(\"UPDATE orders SET status = 'new' WHERE id = ?\", id);\n    const n = db.query('SELECT * FROM orders WHERE id = ?', id)[0];\n    confirmOrder(n, req.origin + '/orders/' + id);\n    tellOwner(n);\n    publishOrder(n);\n  } else {\n    db.exec('UPDATE orders SET status = ? WHERE id = ?', req.body.event === 'expired' ? 'expired' : 'failed', id);\n  }\n  return {text: 'ok'};\n}",
+    "order": "// GET /orders/:id (signed in; only the guest's own orders): the live status of the order.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang);\n  const o = db.query('SELECT * FROM orders WHERE id = ? AND user_id = ?', Number(req.params.id), req.user.id)[0];\n  if (!o) return {template: 'not_found', data: page(req, {title: t.not_found_title}), status: 404};\n  const step = STEPS.indexOf(o.status);\n  const steps = STEPS.map((s, i) => ({label: statusText({status: s, kind: o.kind}, t), done: step >= i, now: step === i}));\n  const lines = JSON.parse(o.items).map(l => ({name: lineName(l, lang), extras: lineExtras(l, lang), qty: l.qty, line: price(l.price * l.qty, t)}));\n  return {template: 'order', data: page(req, {title: t.order_no.replace('{id}', o.id), seo: {noindex: true}, placed: req.query.placed === '1',\n    order: {id: o.id, status: o.status, statusText: statusText(o, t), kind: o.kind, kindText: kindText(o, t), method: o.payment_method,\n      tracking: step >= 0, step: step, steps: steps, subtotal: price(o.subtotal, t), delivery: o.delivery > 0 ? price(o.delivery, t) : '',\n      discount: o.discount > 0 ? price(o.discount, t) : '', reward: !!o.stamp_reward, coupon: o.coupon || '', vat: price(o.vat, t), total: price(o.total, t),\n      address: o.address || '', note: o.note || '', lines: lines, payNote: o.payment_method === 'card' ? t.paid_card : (o.kind === 'delivery' ? t.pay_on_delivery : t.pay_at_counter)},\n    hint: t['hint_' + o.kind] || '', token: step >= 0 && o.status !== 'completed' ? realtime.token('order-' + o.id) : ''})};\n}",
+    "orders": "// GET /orders (signed in): the guest's orders and loyalty stamps.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), r = rest();\n  const rows = db.query(\"SELECT * FROM orders WHERE user_id = ? AND status NOT IN ('failed') ORDER BY id DESC LIMIT 100\", req.user.id);\n  const st = stampsOf(req.user.id, r);\n  return {template: 'orders', data: page(req, {title: t.my_orders, seo: {noindex: true}, stamps: st, stampDots: st ? Array.from({length: st.need}, (_, i) => i < st.have) : [],\n    stampText: st ? (st.ready ? t.stamp_reward_ready.replace('{n}', st.percent) : t.stamps_left.replace('{n}', st.need - st.have).replace('{p}', st.percent)) : '',\n    orders: rows.map(o => ({id: o.id, title: t.order_no.replace('{id}', o.id), total: price(o.total, t), kind: kindText(o, t), status: o.status,\n      statusText: statusText(o, t), live: STEPS.indexOf(o.status) >= 0 && o.status !== 'completed', day: o.created_at.slice(0, 10),\n      summary: JSON.parse(o.items).map(l => l.qty + ' × ' + lineName(l, lang)).join(', ')}))})};\n}",
+    "pay_again": "// POST /orders/:id/pay: retry a card payment that was not completed.\nfunction handle(req) {\n  const lang = req.form.lang === 'ar' ? 'ar' : 'en', q = lang === 'ar' ? '&lang=ar' : '';\n  const o = db.query('SELECT * FROM orders WHERE id = ? AND user_id = ?', Number(req.params.id), req.user.id)[0];\n  if (!o || o.status !== 'pending') return {redirect: '/orders/' + req.params.id + (lang === 'ar' ? '?lang=ar' : '')};\n  const pay = payments.checkout({items: payItems(o), reference: 'order-' + o.id, customer_email: o.email,\n    success_path: '/orders/' + o.id + '?placed=1' + q, cancel_path: '/orders/' + o.id + (lang === 'ar' ? '?lang=ar' : '')});\n  return {redirect: pay.url};\n}",
+    "receipt": "// GET /orders/:id/receipt (signed in; the guest's own orders): a printable receipt, a UAE tax invoice once the TRN is set.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), r = rest();\n  const o = db.query('SELECT * FROM orders WHERE id = ? AND user_id = ?', Number(req.params.id), req.user.id)[0];\n  if (!o || o.status === 'pending' || o.status === 'failed' || o.status === 'expired') return {template: 'not_found', data: page(req, {title: t.not_found_title}), status: 404};\n  const lines = JSON.parse(o.items).map(l => ({name: lineName(l, lang), extras: lineExtras(l, lang), qty: l.qty, unit: price(l.price, t), line: price(l.price * l.qty, t)}));\n  return {template: 'receipt', data: page(req, {title: (r.trn ? t.tax_invoice : t.receipt) + ' #' + o.id, seo: {noindex: true}, invoiceTitle: r.trn ? t.tax_invoice : t.receipt,\n    legal: pick(r, 'legal_name', lang) || pick(r, 'name', lang), trn: r.trn || '', o: {id: o.id, date: o.created_at.slice(0, 16), name: o.customer_name, phone: o.phone,\n    kind: kindText(o, t), address: o.address || '', lines: lines, subtotal: price(o.subtotal, t), delivery: o.delivery > 0 ? price(o.delivery, t) : '',\n    discount: o.discount > 0 ? price(o.discount, t) : '', net: price(o.total - o.vat, t), vat: price(o.vat, t), total: price(o.total, t),\n    method: o.payment_method === 'card' ? t.pay_card : t.pay_cash}})};\n}",
+    "table": "// GET /t/:code: the QR code on a table. Valid codes open the menu for that table; others the plain menu.\nfunction handle(req) {\n  const code = String(req.params.code || '').trim();\n  const tb = db.query('SELECT code FROM dining_tables WHERE active = 1 AND code = ?', code)[0];\n  return {redirect: '/' + (tb ? '?t=' + encodeURIComponent(tb.code) + (req.query.lang === 'ar' ? '&lang=ar' : '') : (req.query.lang === 'ar' ? '?lang=ar' : ''))};\n}",
+    "tables_print": "// GET /kitchen/tables (staff): a printable QR card for every table; guests scan it to order to that table.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang);\n  if (!isStaff(req.user)) return {template: 'staff_denied', data: page(req, {title: t.table_cards, seo: {noindex: true}})};\n  const tables = db.query('SELECT * FROM dining_tables WHERE active = 1 ORDER BY coalesce(position, 999), id')\n    .map(x => ({label: pick(x, 'label', lang), seats: x.seats || 0, url: req.origin + '/t/' + encodeURIComponent(x.code) + (lang === 'ar' ? '?lang=ar' : '')}));\n  return {template: 'tables_print', data: page(req, {title: t.table_cards, seo: {noindex: true}, tables: tables})};\n}"
+  },
+  "lib": {
+    "common": "function langOf(req) { return req.query.lang === 'ar' ? 'ar' : 'en'; }\nfunction texts(lang) {\n  const t = {};\n  for (const r of db.query('SELECT key, en, ar FROM texts')) t[r.key] = (lang === 'ar' ? r.ar : r.en) || r.en;\n  return t;\n}\nfunction rest() { return db.query('SELECT * FROM restaurant ORDER BY id LIMIT 1')[0] || {}; }\nfunction money(n) { return (Math.round((n || 0) * 100) / 100).toFixed(2); }\n// An amount with its currency in the page's language, from texts.money: \"AED 42.00\" or \"42.00 د.إ\".\nfunction price(n, t) { return (t.money || 'AED {n}').replace('{n}', money(n)); }\n// Whole amounts without decimals for sentences (\"AED 50\"), kept on one line.\nfunction amount(n, t) { const v = Math.round((n || 0) * 100) / 100; return (t.money || 'AED {n}').replace('{n}', v % 1 === 0 ? String(v) : v.toFixed(2)).replace(/ /g, '\\u00a0'); }\n// The Arabic value of a column pair such as name / name_ar, or the English one when there is none.\nfunction pick(row, field, lang) { return lang === 'ar' && row[field + '_ar'] ? row[field + '_ar'] : row[field]; }\nfunction langLink(req, lang) {\n  const q = [];\n  for (const k in req.query) if (k !== 'lang') q.push(encodeURIComponent(k) + '=' + encodeURIComponent(req.query[k]));\n  if (lang === 'ar') q.push('lang=ar');\n  return req.path + (q.length ? '?' + q.join('&') : '');\n}\n// UAE time (UTC+4, no daylight saving): {date: 'YYYY-MM-DD', time: 'HH:MM', minutes since midnight, stamp for created_at comparisons}.\nfunction dubaiNow() {\n  const d = new Date(Date.now() + 4 * 3600 * 1000), iso = d.toISOString();\n  return {date: iso.slice(0, 10), time: iso.slice(11, 16), minutes: d.getUTCHours() * 60 + d.getUTCMinutes(), stamp: new Date().toISOString().replace('T', ' ').slice(0, 19)};\n}\nfunction hm(s) { const m = /^(\\d{1,2}):(\\d{2})$/.exec(String(s || '').trim()); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }\nfunction hhmm(min) { min = ((min % 1440) + 1440) % 1440; return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }\n// Opening hours of the day as minutes: closes_at 00:00 (or earlier than opens_at) means after midnight.\nfunction hours(r) {\n  const open = hm(r.opens_at), close0 = hm(r.closes_at);\n  if (open === null || close0 === null) return {open: 0, close: 1440};\n  return {open: open, close: close0 <= open ? close0 + 1440 : close0};\n}\n// Whether orders are taken now, and the earliest and latest times a pickup or delivery can be asked for today.\nfunction ordering(r) {\n  const now = dubaiNow(), h = hours(r), prep = Math.max(5, r.prep_minutes || 20);\n  const paused = !r.accepting_orders;\n  const open = !paused && now.minutes >= h.open && now.minutes < h.close - 10;\n  const first = Math.max(now.minutes + prep, h.open + prep);\n  return {open: open, paused: paused, beforeOpening: !paused && now.minutes < h.open, earliest: first, latest: h.close - 15, prep: prep,\n    canSchedule: !paused && first <= h.close - 15, now: now.minutes};\n}\n// Theme from the settings: brand_color is the restaurant's deep background, accent_color the buttons and highlights.\n// A brand colour too light for cream text falls back to the default forest green.\nfunction hexOf(v) {\n  let s = String(v || '').trim().toLowerCase();\n  if (/^#?[0-9a-f]{3}$/.test(s)) s = s.replace('#', '').split('').map(c => c + c).join('');\n  s = s.replace('#', '');\n  return /^[0-9a-f]{6}$/.test(s) ? '#' + s : '';\n}\nfunction lumOf(hex) {\n  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));\n  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];\n}\nfunction looks(r) {\n  let bg = hexOf(r.brand_color);\n  if (!bg || lumOf(bg) > 0.12) bg = '#1c3328';\n  const accent = hexOf(r.accent_color) || '#e9a23b';\n  return {bg: bg, accent: accent, onAccent: lumOf(accent) > 0.35 ? '#1a1a17' : '#ffffff', logo: r.logo || ''};\n}\nfunction page(req, extra) {\n  const lang = langOf(req), r = rest(), t = texts(lang);\n  const qs = lang === 'ar' ? '?lang=ar' : '';\n  const base = {lang: lang, dir: lang === 'ar' ? 'rtl' : 'ltr', t: t, user: req.user, r: r, look: looks(r),\n    name: pick(r, 'name', lang) || '', tagline: pick(r, 'tagline', lang) || '', story: pick(r, 'story', lang) || '', address: pick(r, 'address', lang) || '',\n    hoursText: t.hours_line.replace('{open}', r.opens_at || '').replace('{close}', r.closes_at || ''),\n    path: req.path, qs: qs, here: req.path + qs, langEn: langLink(req, 'en'), langAr: langLink(req, 'ar'),\n    wa: (r.whatsapp || '').replace(/[^0-9]/g, ''), phone: r.phone || ''};\n  for (const k in extra) base[k] = extra[k];\n  base.seo = seoOf(req, base, r, base.seo);\n  return base;\n}\n// What search engines and link previews read in <head>; the home page describes the restaurant (schema.org Restaurant),\n// a dish page passes item {name, description, image, price}.\nfunction seoOf(req, d, r, item) {\n  const abs = u => !u ? '' : /^https?:\\/\\//.test(u) ? u : req.origin + u;\n  const short = x => { x = String(x || '').replace(/\\s+/g, ' ').trim(); return x.length > 160 ? x.slice(0, 159) + '…' : x; };\n  const here = req.origin + req.path + (d.lang === 'ar' ? '?lang=ar' : '');\n  const out = {description: short(d.tagline || d.story), image: abs(r.hero_image || r.story_image || r.logo), icon: abs(r.logo)};\n  if (item && item.noindex) return {noindex: true};\n  if (item && item.name) {\n    out.description = short(item.description) || out.description;\n    out.image = abs(item.image) || out.image;\n    const j = {'@context': 'https://schema.org', '@type': 'MenuItem', name: item.name, url: here};\n    if (item.description) j.description = short(item.description);\n    if (item.image) j.image = abs(item.image);\n    if (item.price > 0) j.offers = {'@type': 'Offer', price: Number(item.price).toFixed(2), priceCurrency: 'AED'};\n    out.jsonld = j;\n  } else if (req.path === '/') {\n    const j = {'@context': 'https://schema.org', '@type': 'Restaurant', name: d.name, url: here, servesCuisine: r.cuisine || undefined,\n      telephone: r.phone || r.whatsapp || undefined, address: d.address || undefined, image: out.image || undefined,\n      hasMenu: req.origin + '/#menu', acceptsReservations: false};\n    if (r.opens_at && r.closes_at) j.openingHours = 'Mo-Su ' + r.opens_at + '-' + r.closes_at;\n    out.jsonld = j;\n  }\n  return out;\n}\n// Staff are the visitor accounts whose email the owner listed in the staff table (\"*\" lets every signed-in visitor in, for trying it out).\nfunction isStaff(user) {\n  if (!user) return false;\n  const e = String(user.email || '').toLowerCase();\n  return db.query(\"SELECT COUNT(*) AS n FROM staff WHERE active = 1 AND (lower(trim(email)) = ? OR trim(email) = '*')\", e || '-')[0].n > 0;\n}",
+    "orders": "// A dish for the menu pages in the page's language.\nfunction dishView(d, lang, t) {\n  const badge = d.badge && t['badge_' + d.badge] ? t['badge_' + d.badge] : '';\n  return {id: d.id, name: pick(d, 'name', lang), description: pick(d, 'description', lang) || '', category: d.category || '',\n    categoryLabel: pick(d, 'category', lang) || '', price: d.price, priceText: price(d.price, t), image: d.image || '',\n    veg: !!d.vegetarian, spicy: !!d.spicy, badge: d.badge || '', badgeText: badge, calories: d.calories || 0,\n    soldOut: !d.available, hasAddons: addonsFor(d).length > 0};\n}\n// The add-ons a dish offers: its own (dish_id) and those of its category (category, with no dish_id).\nfunction addonsFor(d) {\n  return db.query(\"SELECT * FROM addons WHERE active = 1 AND (dish_id = ? OR ((dish_id IS NULL OR dish_id = 0) AND category = ? AND coalesce(category, '') != '')) ORDER BY coalesce(position, 99), id\",\n    d.id, d.category || '');\n}\n// Add-ons grouped as the dish page shows them: [{name, max, items: [{id, name, price, priceText}]}].\nfunction addonGroups(d, lang, t) {\n  const out = [], by = {};\n  for (const a of addonsFor(d)) {\n    const g = pick(a, 'group_name', lang) || t.extras;\n    if (!by[g]) { by[g] = {name: g, single: !!a.pick_one, items: []}; out.push(by[g]); }\n    by[g].items.push({id: a.id, name: pick(a, 'name', lang), price: a.price || 0, priceText: a.price > 0 ? '+ ' + price(a.price, t) : t.no_charge});\n  }\n  return out;\n}\n// The key of a cart line: the dish id, then ~ and its add-on ids in order, e.g. \"4~2-7\".\nfunction lineKey(id, addons) { return String(id) + (addons && addons.length ? '~' + addons.join('-') : ''); }\n// One cart line priced from the database: {id, a, name, name_ar, extras, extras_ar, price (one, with add-ons), qty}, or null\n// when the dish or an add-on is gone, sold out or does not belong to the dish. Prices never come from the browser.\nfunction priceLine(c) {\n  const d = db.query('SELECT * FROM dishes WHERE id = ? AND active = 1', Number(c.id))[0];\n  if (!d || !d.available) return null;\n  const allowed = {};\n  for (const a of addonsFor(d)) allowed[a.id] = a;\n  const ids = (Array.isArray(c.a) ? c.a : []).map(Number).filter(x => x > 0);\n  const uniq = Array.from(new Set(ids)).sort((x, y) => x - y);\n  if (uniq.length > 12) return null;\n  const chosen = [];\n  const groups = {};\n  for (const id of uniq) {\n    const a = allowed[id];\n    if (!a) return null;\n    // A group marked pick_one takes one choice only.\n    const g = a.group_name || '';\n    if (a.pick_one) { if (groups[g]) return null; groups[g] = 1; }\n    chosen.push(a);\n  }\n  // Every pick-one group needs its one choice (a size, a side).\n  for (const id in allowed) if (allowed[id].pick_one && !groups[allowed[id].group_name || '']) return null;\n  const unit = Math.round((d.price + chosen.reduce((s, a) => s + (a.price || 0), 0)) * 100) / 100;\n  const qty = Math.floor(Number(c.qty));\n  return {id: d.id, a: uniq, name: d.name, name_ar: d.name_ar || '', extras: chosen.map(a => a.name).join(', '), extras_ar: chosen.map(a => a.name_ar || a.name).join('، '),\n    price: unit, qty: qty >= 1 && qty <= 30 ? qty : 0, image: d.image || ''};\n}\nfunction lineName(l, lang) { return lang === 'ar' && l.name_ar ? l.name_ar : l.name; }\nfunction lineExtras(l, lang) { return lang === 'ar' && l.extras_ar ? l.extras_ar : (l.extras || ''); }\n// Loyalty stamps: one for each completed order; a reward spends stamps_needed of them. Off when stamps_needed is 0.\nfunction stampsOf(userId, r) {\n  const need = r.stamps_needed || 0;\n  if (!userId || need <= 0) return null;\n  const done = db.query(\"SELECT COUNT(*) AS n FROM orders WHERE user_id = ? AND status = 'completed' AND coalesce(stamp_reward, 0) = 0\", userId)[0].n;\n  const spent = db.query(\"SELECT COUNT(*) AS n FROM orders WHERE user_id = ? AND stamp_reward = 1 AND status NOT IN ('failed', 'expired', 'cancelled')\", userId)[0].n;\n  const have = Math.max(0, done - spent * need);\n  return {need: need, have: Math.min(have, need), ready: have >= need, percent: r.stamp_reward_percent || 0};\n}\n// What each status means to the guest, by kind of order: \"ready\" is \"ready to collect\", \"on its way\" or \"coming to your table\".\nconst STEPS = ['new', 'preparing', 'ready', 'completed'];\nfunction statusText(o, t) {\n  if (o.status === 'ready') return t['status_ready_' + o.kind] || t.status_ready;\n  if (o.status === 'completed') return t['status_completed_' + o.kind] || t.status_completed;\n  return t['status_' + o.status] || o.status;\n}\nfunction kindText(o, t) {\n  if (o.kind === 'dine_in') return t.kind_dine_in + (o.table_label ? ' · ' + o.table_label : '');\n  if (o.kind === 'pickup') return t.kind_pickup + ' · ' + (o.pickup_time ? o.pickup_time : t.asap);\n  return t.kind_delivery + (o.area ? ' · ' + o.area : '');\n}\n// Live updates: the guest's own order page listens on order-<id>, the kitchen screen on kitchen.\nfunction publishOrder(o) {\n  const lang = o.lang === 'ar' ? 'ar' : 'en', t = texts(lang);\n  try { realtime.publish({channel: 'order-' + o.id, data: {id: o.id, status: o.status, text: statusText(o, t), step: STEPS.indexOf(o.status)}}); } catch (e) { console.warn('order update not sent: ' + e); }\n  try { realtime.publish({channel: 'kitchen', data: {id: o.id, status: o.status, at: Date.now()}}); } catch (e) { console.warn('kitchen not told: ' + e); }\n}\n// Emails the guest a confirmation in the order's language; quiet on failure.\nfunction confirmOrder(o, link) {\n  if (!o.email) return;\n  const lang = o.lang === 'ar' ? 'ar' : 'en', t = texts(lang), r = rest();\n  const fill = x => x.replace(/\\{id\\}/g, o.id).replace(/\\{restaurant\\}/g, pick(r, 'name', lang)).replace(/\\{total\\}/g, price(o.total, t))\n    .replace(/\\{kind\\}/g, kindText(o, t)).replace(/\\{link\\}/g, link + (lang === 'ar' ? '?lang=ar' : ''));\n  try { email.send({to: o.email, subject: fill(t.email_subject), text: fill(t.email_body)}); } catch (e) { console.warn('confirmation not sent: ' + e); }\n}\nfunction tellOwner(o) {\n  try {\n    notify.owner({subject: 'New order #' + o.id + ' (' + o.kind.replace('_', '-') + ', ' + (o.payment_method === 'card' ? 'paid by card' : 'pay on ' + (o.kind === 'delivery' ? 'delivery' : 'collection')) + '): AED ' + money(o.total),\n      text: JSON.parse(o.items).map(l => l.qty + ' x ' + l.name + (l.extras ? ' (' + l.extras + ')' : '')).join('\\n') + '\\n\\n' +\n        o.customer_name + ', ' + o.phone + (o.table_label ? '\\n' + o.table_label : '') + (o.pickup_time ? '\\nPickup at ' + o.pickup_time : '') +\n        (o.address ? '\\n' + o.address + ', ' + o.area : '') + (o.note ? '\\nNote: ' + o.note : '') + '\\n\\nKitchen screen: /kitchen'});\n  } catch (e) { console.warn('owner not notified: ' + e); }\n}\n// The lines Stripe shows: dishes with their add-ons, the delivery fee; one line for the whole order when a discount applies.\nfunction payItems(o) {\n  if (o.discount > 0) return [{name: 'Order #' + o.id + (o.coupon ? ' (' + o.coupon + ' applied)' : ' (loyalty reward applied)'), price: o.total, quantity: 1}];\n  const items = JSON.parse(o.items).map(l => ({name: l.name + (l.extras ? ' (' + l.extras + ')' : ''), price: l.price, quantity: l.qty}));\n  if (o.delivery > 0) items.push({name: 'Delivery', price: o.delivery, quantity: 1});\n  return items;\n}\n// Records when an order became ready and completed.\nfunction stampTimes(o) {\n  const now = dubaiNow().stamp;\n  if (o.status === 'ready') db.exec('UPDATE orders SET ready_at = ? WHERE id = ?', now, o.id);\n  if (o.status === 'completed') db.exec('UPDATE orders SET completed_at = ? WHERE id = ?', now, o.id);\n}\n// The kitchen screen's orders: everything new, preparing or ready, oldest first, with minutes waited.\nfunction kitchenOrders(lang) {\n  const t = texts(lang), nowMs = Date.now();\n  return db.query(\"SELECT * FROM orders WHERE status IN ('new', 'preparing', 'ready') ORDER BY id LIMIT 80\").map(o => {\n    const placed = Date.parse(String(o.created_at).replace(' ', 'T') + 'Z');\n    return {id: o.id, status: o.status, kind: o.kind, kindText: kindText(o, t), name: o.customer_name, phone: o.phone, note: o.note || '',\n      address: o.address ? o.address + ', ' + o.area : '', minutes: isNaN(placed) ? 0 : Math.max(0, Math.round((nowMs - placed) / 60000)),\n      paid: o.payment_method === 'card', total: price(o.total, t),\n      lines: JSON.parse(o.items).map(l => ({qty: l.qty, name: lineName(l, lang), extras: lineExtras(l, lang)}))};\n  });\n}"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "script": "home"
+    },
+    {
+      "method": "GET",
+      "path": "/t/:code",
+      "script": "table"
+    },
+    {
+      "method": "GET",
+      "path": "/d/:id",
+      "script": "dish"
+    },
+    {
+      "method": "GET",
+      "path": "/cart",
+      "script": "cart"
+    },
+    {
+      "method": "GET",
+      "path": "/api/lines",
+      "script": "api_lines"
+    },
+    {
+      "method": "POST",
+      "path": "/checkout",
+      "script": "checkout",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/orders",
+      "script": "orders",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/:id",
+      "script": "order",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/orders/:id/pay",
+      "script": "pay_again",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/:id/receipt",
+      "script": "receipt",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/kitchen",
+      "script": "kitchen",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/kitchen/orders",
+      "script": "kitchen_api",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/kitchen/act",
+      "script": "kitchen_act",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/kitchen/tables",
+      "script": "tables_print",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/manifest.webmanifest",
+      "script": "manifest"
+    }
+  ],
+  "on_payment": "on_payment",
+  "on_admin_change": "admin_change",
+  "jobs": [
+    {
+      "name": "expire_unpaid",
+      "script": "expire_unpaid",
+      "every": "15m"
+    },
+    {
+      "name": "daily_report",
+      "script": "daily_report",
+      "daily_at": "23:45"
+    }
+  ],
+  "tools": [
+    {
+      "name": "search_menu",
+      "description": "Search this restaurant's menu by dish, ingredient or category. Returns prices in AED (VAT included), add-ons, whether it is vegetarian or spicy, and the dish page where the guest orders. Empty query lists the menu.",
+      "script": "mcp_menu",
+      "read_only": true,
+      "params": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "words to look for, e.g. biryani or vegetarian; empty for all"
+        },
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    },
+    {
+      "name": "restaurant_info",
+      "description": "Opening hours, whether it is open now, ways to order (dine-in, pickup, delivery), delivery areas with fees and minimums, payment methods and contact.",
+      "script": "mcp_info",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "table": "restaurant",
+    "name": "name",
+    "name_ar": "name_ar",
+    "color": "brand_color"
+  },
+  "seo": {
+    "languages": [
+      "en",
+      "ar"
+    ],
+    "sitemap": [
+      "SELECT '/d/' || id AS path, name AS title FROM dishes WHERE active = 1 ORDER BY id"
+    ]
+  }
+}
