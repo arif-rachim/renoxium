@@ -483,12 +483,13 @@ type authData struct {
 	Code, Number string
 	WALink       template.URL
 	Ready        bool
+	Nonce        string // lets the waiting page's script run (wavisitor.go)
 }
 
 func (d authData) templateData() map[string]any {
 	return map[string]any{"csrf": d.CSRF, "next": d.Next, "email": d.Email, "name": d.Name, "phone": d.Phone, "token": d.Token,
 		"error": d.Error, "title": d.Title, "message": d.Message, "link": d.Link, "whatsapp": d.WhatsApp, "preview": d.Preview,
-		"tab": d.Tab, "cc": d.CC, "code": d.Code, "number": d.Number, "waLink": d.WALink, "ready": d.Ready}
+		"tab": d.Tab, "cc": d.CC, "code": d.Code, "number": d.Number, "waLink": d.WALink, "ready": d.Ready, "nonce": d.Nonce}
 }
 
 // authPage renders the app's auth_<page> template if it defines one, else

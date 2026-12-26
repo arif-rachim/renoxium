@@ -80,6 +80,13 @@ func TestContinueWithWhatsAppForVisitors(t *testing.T) {
 	if w.Code != 200 || code == "" || !strings.Contains(body, "https://wa.me/971507318075?text=Sign%20me%20in%20to%20") {
 		t.Fatalf("waiting page: %d %s", w.Code, body)
 	}
+	// The sign-in host allows no scripts; the waiting page's own script
+	// carries the nonce its policy names, and may ask for the status.
+	csp := w.Header().Get("Content-Security-Policy")
+	nonce := regexp.MustCompile(`<script nonce="([^"]+)"`).FindStringSubmatch(body)
+	if nonce == nil || !strings.Contains(csp, "script-src 'nonce-"+nonce[1]+"'") || !strings.Contains(csp, "connect-src 'self'") {
+		t.Fatalf("waiting page script blocked: %q", csp)
+	}
 	status := func() string { return v.doAt(v.idHost(), "GET", "/_rx/auth/whatsapp/status", nil).Body.String() }
 	if s := status(); !strings.Contains(s, "pending") {
 		t.Fatalf("status before the message: %s", s)

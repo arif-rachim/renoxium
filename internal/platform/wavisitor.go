@@ -130,7 +130,12 @@ func (p *Platform) startVisitorWA(w http.ResponseWriter, r *http.Request, st *st
 	p.cookie(w, p.cookieName(visitorWACookie), browser, visitorWAFinish)
 	link := "https://wa.me/" + p.visitorWANumber() + "?text=" + url.QueryEscape(visitorWAMessage(brand, code, lang))
 	link = strings.ReplaceAll(link, "+", "%20") // wa.me shows a "+" for QueryEscape's spaces
-	p.authPage(w, r, st, http.StatusOK, "wa_wait", authData{Next: next, Code: code, WALink: template.URL(link), Number: "+" + p.visitorWANumber()})
+	// The sign-in host allows no scripts (serveID); this page needs its one
+	// script, which asks every two seconds whether the message came.
+	nonce := secretToken()
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; connect-src 'self'; "+
+		"frame-ancestors 'none'; base-uri 'none'; form-action 'self' "+p.URL(st.app, st.name))
+	p.authPage(w, r, st, http.StatusOK, "wa_wait", authData{Next: next, Code: code, WALink: template.URL(link), Number: "+" + p.visitorWANumber(), Nonce: nonce})
 }
 
 // visitorWAState says where the browser's request is: pending, ready or expired.

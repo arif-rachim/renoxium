@@ -340,7 +340,7 @@ details[open] summary{color:var(--fg);font-weight:600}
 {{else}}<h1>{{.t.continue_wa}}</h1><p class="okmsg">{{.t.wa_expired}}</p>{{end}}
 {{if or .ready .code}}<form method="post" action="/_rx/auth/whatsapp/finish" id="wafinish">{{template "hidden" .}}{{if .ready}}<button>{{.t.finish}}</button>{{else}}<noscript><button class="btn alt">{{.t.i_sent}}</button></noscript>{{end}}</form>{{end}}
 <div class="links"><a href="/_rx/auth/login?next={{.next}}&amp;lang={{.lang}}">{{.t.other_way}}</a></div>
-{{if and .code (not .ready)}}<script>(function(){var f=document.getElementById("wafinish"),s=document.getElementById("wastate"),done=false,busy=false;
+{{if and .code (not .ready)}}<script nonce="{{.nonce}}">(function(){var f=document.getElementById("wafinish"),s=document.getElementById("wastate"),done=false,busy=false;
 function say(t){s.lastChild.textContent=t}
 function tick(){if(done||busy)return;busy=true;fetch("/_rx/auth/whatsapp/status",{credentials:"same-origin",cache:"no-store"}).then(function(r){return r.json()}).then(function(j){busy=false;
 if(j.state==="ready"){done=true;say({{.t.wa_signing}});f.submit();return}
