@@ -36,6 +36,10 @@ var (
 	cateringUAE []byte
 	//go:embed mealprep-uae.json
 	mealprepUAE []byte
+	//go:embed garage-uae.json
+	garageUAE []byte
+	//go:embed pet-uae.json
+	petUAE []byte
 	//go:embed laundry-uae.json
 	laundryUAE []byte
 	//go:embed salon-uae.json
@@ -88,6 +92,12 @@ var gallery = map[string]GalleryInfo{
 	"restaurant-uae": {Order: 9, Title: "Restaurant and café ordering",
 		Summary: "Guests scan the QR code on their table or order pickup and delivery from your own site, with add-ons, live order status, a kitchen screen and loyalty stamps, and no commission to delivery apps.",
 		For:     []string{"Restaurants and cafés", "Cloud kitchens", "Bakeries and juice bars"}},
+	"garage-uae": {Order: 15, Title: "Car wash, detailing and garage bookings",
+		Summary: "Drivers book a wash, detailing or a service by car size and time, follow their car on a live job card with before and after photos, approve extra work before it is done, and pay by card or at the garage; a monthly wash club brings them back.",
+		For:     []string{"Car wash and detailing studios", "Independent garages and service centres", "Tyre, AC and quick-service shops"}},
+	"pet-uae": {Order: 16, Title: "Pet grooming, hotel and daycare",
+		Summary: "Pet parents save their pet's profile once, book grooming by size and time or nights in the pet hotel (only with vaccines valid until check-out), pay by card or at pick-up, and follow a live report card with photos and moods from the team; a monthly grooming club brings them back.",
+		For:     []string{"Pet groomers and pet spas", "Pet hotels, boarding and daycare", "Mobile grooming vans"}},
 	"mealprep-uae": {Order: 14, Title: "Meal plan subscriptions",
 		Summary: "Customers start a weekly meal plan by card, pick their bowls for each day or leave it to the chef, skip a day before the cutoff and get that day back, and the kitchen sees what to cook and where to deliver.",
 		For:     []string{"Meal prep and healthy food kitchens", "Diet and fitness meal services", "Cloud kitchens with weekly plans"}},
@@ -251,6 +261,27 @@ var all = map[string]Example{
 		"payments.refund) and stop at the end of the paid week; changes close at cutoff_hour the evening before. Staff see what to cook (counts per bowl) and the delivery list at /kitchen; " +
 		"a nightly job tells the owner tomorrow's numbers. English and Arabic (right to left), read-only tools for AI assistants. " +
 		"To customise, change the seed rows of business, plans, meals, zones and texts, and keep the scripts.", JSON: mealprepUAE},
+	"garage-uae": {Name: "garage-uae", Description: "Bookings and live job cards for a UAE car wash, detailing studio or garage, ready to customise, with its own dark, high-gloss design " +
+		"(a red glow, a giant chrome word with a cut-out car driving in and turning as the page scrolls, a half-circle dial of numbered services, photo cards that zoom, a tilted live job card). " +
+		"Services (services: category detail/service/repair, duration, price per car size sedan/suv/large, covered by the wash club or not) are booked at /services/<id>: car size, a day and a free time " +
+		"(slots from open_time to close_time every slot_minutes, bays cars at once, open_days), car and contact, then card now (payments.checkout, reference job-<id>-1), pay at the garage, or a club wash. " +
+		"Each booking (jobs, code RG-1001) has a job card at /jobs/<id> with status steps (booked, checked in, in progress, quality check, ready, collected), extra work the staff propose " +
+		"(job_items) that the customer approves or declines before it is added to the total, before and after photos (job_photos, added in the admin panel) and paying the balance by card. " +
+		"Customers cancel online until cancel_hours before (card payments refunded, a club wash returned); the owner setting a booking to cancelled refunds it too. The wash club (clubs) is a monthly " +
+		"card subscription (reference club-<id>) with washes a month. Staff move jobs on and propose extra work at /garage; emails go out when extra work needs approval and when the car is ready, " +
+		"a day before, and reminder_months after a service. English and Arabic (right to left), read-only tools for AI assistants. " +
+		"To customise, change the seed rows of business, services, clubs and texts, and keep the scripts.", JSON: garageUAE},
+	"pet-uae": {Name: "pet-uae", Description: "Grooming and pet hotel bookings for a UAE pet spa, ready to customise, with its own soft, organic design " +
+		"(a cream page, a sage shape that keeps changing form with a cut-out dog breaking out of it, walking paw prints, a turning badge, photos in blob shapes, wavy section edges and a cat peeking over the hotel). " +
+		"Visitors keep their pets (pets: species dog/cat, breed, size small/medium/large, vaccine_until) at /bookings and pick one, or add a new one, in every booking form. " +
+		"Grooming (services: species dog/cat/both, duration, price per size, covered by the grooming club or not) is booked at /groom/<id>: a day and a free time (open_time to close_time every slot_minutes, " +
+		"tables pets at once, open_days). The hotel (suites: species, price_night, capacity places a night) is booked at /stay/<id>: a check-in day and nights, only if every night has a place and the pet's " +
+		"vaccines are valid until check-out. Card now (payments.checkout, reference bk-<id>-1), pay at pick-up, or a club groom. Each booking (bookings, code SP-1001) has a report card at /bookings/<id> " +
+		"with steps (booked, checked in, being pampered or staying, ready, home again), updates the team posts with a mood (updates; photos added in the admin panel) and paying the balance by card. " +
+		"Customers cancel online until cancel_hours before (card payments refunded, a club groom returned); the owner setting a booking to cancelled refunds it too. The grooming club (clubs) is a monthly " +
+		"card subscription (reference club-<id>) with grooms a month. Staff see the day's grooms and the pets in the hotel at /desk, move them on and post updates; emails go out for each update, " +
+		"when the pet is ready, a day before, and 14 days before a pet's vaccines run out. English and Arabic (right to left), read-only tools for AI assistants. " +
+		"To customise, change the seed rows of business, services, suites, clubs and texts, and keep the scripts.", JSON: petUAE},
 	"gym-uae": {Name: "gym-uae", Description: "Memberships and class booking for a UAE gym or studio, ready to customise, with its own dark, loud design " +
 		"(giant condensed words with a cut-out athlete standing in front of them, a red glow, a tilted moving strip, numbers that count up, programs that turn from grey to colour). " +
 		"Memberships (memberships table) are card subscriptions, monthly or yearly (payments.subscribe, reference member-<id>), with N classes a period or unlimited, " +

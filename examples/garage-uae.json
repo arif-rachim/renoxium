@@ -1,0 +1,1920 @@
+{
+  "tables": [
+    {
+      "name": "business",
+      "label": "Business settings",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Business name",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Business name (Arabic)"
+        },
+        {
+          "name": "tagline",
+          "type": "text",
+          "label": "Tagline"
+        },
+        {
+          "name": "tagline_ar",
+          "type": "text",
+          "label": "Tagline (Arabic)"
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "label": "Giant word",
+          "help": "One short word, shown huge behind the car, e.g. REDLINE."
+        },
+        {
+          "name": "headline_ar",
+          "type": "text",
+          "label": "Giant word (Arabic)"
+        },
+        {
+          "name": "intro",
+          "type": "text",
+          "label": "Introduction"
+        },
+        {
+          "name": "intro_ar",
+          "type": "text",
+          "label": "Introduction (Arabic)"
+        },
+        {
+          "name": "story",
+          "type": "text",
+          "label": "Your story"
+        },
+        {
+          "name": "story_ar",
+          "type": "text",
+          "label": "Your story (Arabic)"
+        },
+        {
+          "name": "logo",
+          "type": "image",
+          "label": "Logo"
+        },
+        {
+          "name": "hero_image",
+          "type": "image",
+          "label": "Hero car",
+          "help": "A car seen from above, PNG with the background removed, nose pointing up and to the right."
+        },
+        {
+          "name": "story_image",
+          "type": "image",
+          "label": "Workshop photo",
+          "help": "Landscape. Shown in an arch."
+        },
+        {
+          "name": "brand_color",
+          "type": "text",
+          "label": "Background colour",
+          "help": "A very dark colour, e.g. #0e0e10. Light colours fall back to it."
+        },
+        {
+          "name": "accent_color",
+          "type": "text",
+          "label": "Accent colour",
+          "help": "A strong colour for the glow and buttons, e.g. #e1261c (red)."
+        },
+        {
+          "name": "whatsapp",
+          "type": "text",
+          "label": "WhatsApp number",
+          "help": "With country code, e.g. +971501234567"
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "label": "Address"
+        },
+        {
+          "name": "address_ar",
+          "type": "text",
+          "label": "Address (Arabic)"
+        },
+        {
+          "name": "open_time",
+          "type": "text",
+          "label": "Opens",
+          "help": "e.g. 08:00"
+        },
+        {
+          "name": "close_time",
+          "type": "text",
+          "label": "Closes",
+          "help": "e.g. 20:00"
+        },
+        {
+          "name": "open_days",
+          "type": "text",
+          "label": "Open days",
+          "help": "0 Sunday … 6 Saturday, separated by commas."
+        },
+        {
+          "name": "slot_minutes",
+          "type": "integer",
+          "label": "Time step (minutes)"
+        },
+        {
+          "name": "bays",
+          "type": "integer",
+          "label": "Bays",
+          "help": "How many cars you work on at the same time."
+        },
+        {
+          "name": "days_ahead",
+          "type": "integer",
+          "label": "Book up to (days ahead)"
+        },
+        {
+          "name": "notice_minutes",
+          "type": "integer",
+          "label": "Same-day notice (minutes)"
+        },
+        {
+          "name": "cancel_hours",
+          "type": "integer",
+          "label": "Free cancellation until (hours before)"
+        },
+        {
+          "name": "reminder_months",
+          "type": "integer",
+          "label": "Service reminder after (months)"
+        },
+        {
+          "name": "code_prefix",
+          "type": "text",
+          "label": "Booking number prefix",
+          "help": "e.g. RG gives RG-1001"
+        },
+        {
+          "name": "card_enabled",
+          "type": "boolean",
+          "label": "Card payments"
+        },
+        {
+          "name": "cars_served",
+          "type": "integer",
+          "label": "Cars looked after (shown)"
+        },
+        {
+          "name": "years",
+          "type": "integer",
+          "label": "Years (shown)"
+        }
+      ]
+    },
+    {
+      "name": "services",
+      "label": "Services",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Service",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Service (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Photo",
+          "help": "Landscape."
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "required": true,
+          "options": [
+            "detail",
+            "service",
+            "repair"
+          ]
+        },
+        {
+          "name": "duration_min",
+          "type": "integer",
+          "label": "Duration (minutes)"
+        },
+        {
+          "name": "price_sedan",
+          "type": "real",
+          "required": true,
+          "label": "Price sedan (AED, VAT included)"
+        },
+        {
+          "name": "price_suv",
+          "type": "real",
+          "label": "Price SUV (AED)"
+        },
+        {
+          "name": "price_large",
+          "type": "real",
+          "label": "Price large / 7 seats (AED)"
+        },
+        {
+          "name": "perks",
+          "type": "text",
+          "label": "Included",
+          "help": "One per line."
+        },
+        {
+          "name": "perks_ar",
+          "type": "text",
+          "label": "Included (Arabic)"
+        },
+        {
+          "name": "club",
+          "type": "boolean",
+          "label": "Covered by the wash club"
+        },
+        {
+          "name": "highlight",
+          "type": "boolean"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Shown"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "jobs",
+      "label": "Bookings",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Account"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "label": "Number"
+        },
+        {
+          "name": "service_id",
+          "type": "integer",
+          "ref": "services",
+          "label": "Service"
+        },
+        {
+          "name": "service_name",
+          "type": "text",
+          "label": "Service name"
+        },
+        {
+          "name": "service_name_ar",
+          "type": "text",
+          "label": "Service name (Arabic)"
+        },
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "size",
+          "type": "text",
+          "options": [
+            "sedan",
+            "suv",
+            "large"
+          ]
+        },
+        {
+          "name": "date",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "time",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "duration",
+          "type": "integer",
+          "label": "Minutes"
+        },
+        {
+          "name": "car",
+          "type": "text",
+          "label": "Make and model"
+        },
+        {
+          "name": "plate",
+          "type": "text"
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        },
+        {
+          "name": "price",
+          "type": "real"
+        },
+        {
+          "name": "extras_total",
+          "type": "real",
+          "label": "Approved extra work"
+        },
+        {
+          "name": "total",
+          "type": "real"
+        },
+        {
+          "name": "paid",
+          "type": "real",
+          "label": "Paid by card"
+        },
+        {
+          "name": "pay_method",
+          "type": "text",
+          "options": [
+            "card",
+            "garage",
+            "club"
+          ]
+        },
+        {
+          "name": "membership_id",
+          "type": "integer",
+          "ref": "memberships",
+          "label": "Club membership"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "options": [
+            "pending",
+            "booked",
+            "checked_in",
+            "in_progress",
+            "quality_check",
+            "ready",
+            "collected",
+            "cancelled",
+            "expired"
+          ],
+          "help": "Setting cancelled refunds card payments."
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Name"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        },
+        {
+          "name": "reminded",
+          "type": "boolean",
+          "label": "Service reminder sent"
+        }
+      ]
+    },
+    {
+      "name": "job_items",
+      "label": "Extra work",
+      "columns": [
+        {
+          "name": "job_id",
+          "type": "integer",
+          "required": true,
+          "ref": "jobs"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "price",
+          "type": "real",
+          "required": true
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "options": [
+            "proposed",
+            "approved",
+            "declined"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "job_photos",
+      "label": "Job photos",
+      "columns": [
+        {
+          "name": "job_id",
+          "type": "integer",
+          "required": true,
+          "ref": "jobs",
+          "help": "The booking number without its prefix, e.g. 1 for RG-1001."
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "required": true
+        },
+        {
+          "name": "stage",
+          "type": "text",
+          "options": [
+            "before",
+            "after"
+          ]
+        },
+        {
+          "name": "caption",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "job_payments",
+      "label": "Card payments",
+      "columns": [
+        {
+          "name": "job_id",
+          "type": "integer",
+          "required": true,
+          "ref": "jobs"
+        },
+        {
+          "name": "reference",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "type": "real"
+        },
+        {
+          "name": "refunded",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "clubs",
+      "label": "Wash club plans",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Plan",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Plan (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "price_month",
+          "type": "real",
+          "required": true,
+          "label": "Price a month (AED)"
+        },
+        {
+          "name": "washes",
+          "type": "integer",
+          "required": true,
+          "label": "Washes a month"
+        },
+        {
+          "name": "perks",
+          "type": "text",
+          "label": "Included",
+          "help": "One per line."
+        },
+        {
+          "name": "perks_ar",
+          "type": "text",
+          "label": "Included (Arabic)"
+        },
+        {
+          "name": "highlight",
+          "type": "boolean"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "memberships",
+      "label": "Club members",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Account"
+        },
+        {
+          "name": "club_id",
+          "type": "integer",
+          "ref": "clubs"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "name_ar",
+          "type": "text"
+        },
+        {
+          "name": "washes",
+          "type": "integer"
+        },
+        {
+          "name": "washes_left",
+          "type": "integer"
+        },
+        {
+          "name": "price",
+          "type": "real"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "options": [
+            "pending",
+            "active",
+            "past_due",
+            "cancelled",
+            "failed"
+          ],
+          "help": "Setting cancelled stops the subscription at once."
+        },
+        {
+          "name": "period_end",
+          "type": "text",
+          "label": "Paid until"
+        },
+        {
+          "name": "ending",
+          "type": "boolean",
+          "label": "Stops at month end"
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Name"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "staff",
+      "label": "Staff",
+      "columns": [
+        {
+          "name": "email",
+          "type": "text",
+          "required": true,
+          "help": "They see the workshop board at /garage. * lets anyone signed in (for trying it)."
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "testimonials",
+      "label": "Reviews",
+      "columns": [
+        {
+          "name": "quote",
+          "type": "text",
+          "label": "Quote",
+          "required": true
+        },
+        {
+          "name": "quote_ar",
+          "type": "text",
+          "label": "Quote (Arabic)"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "car",
+          "type": "text"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "texts",
+      "label": "Texts",
+      "columns": [
+        {
+          "name": "key",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "en",
+          "type": "text",
+          "label": "English"
+        },
+        {
+          "name": "ar",
+          "type": "text",
+          "label": "Arabic"
+        }
+      ]
+    }
+  ],
+  "seed": {
+    "business": [
+      {
+        "name": "Redline Garage",
+        "name_ar": "ريدلاين جراج",
+        "tagline": "Detailing and car care, Al Quoz",
+        "tagline_ar": "عناية وصيانة السيارات، القوز",
+        "headline": "Redline",
+        "headline_ar": "ريدلاين",
+        "intro": "Book a wash, a polish or a service in a minute. Follow your car on a live job card and approve any extra work before we touch it.",
+        "intro_ar": "احجز غسيلاً أو تلميعاً أو صيانة في دقيقة. تابع سيارتك على بطاقة عمل مباشرة ووافق على أي عمل إضافي قبل أن نلمسه.",
+        "story": "We opened with one bay and a pressure washer. Today six technicians look after everything from a weekly wash to a full ceramic coat, and we still send you a photo before we change a single part.",
+        "story_ar": "بدأنا بمنصة واحدة وآلة غسيل بالضغط. اليوم يعتني ستة فنيين بكل شيء من الغسيل الأسبوعي حتى طلاء السيراميك الكامل، وما زلنا نرسل لك صورة قبل تغيير أي قطعة.",
+        "logo": "",
+        "hero_image": "",
+        "story_image": "",
+        "brand_color": "#0e0e10",
+        "accent_color": "#e1261c",
+        "whatsapp": "+971501234567",
+        "address": "Warehouse 12, Street 18, Al Quoz Industrial 3, Dubai",
+        "address_ar": "مستودع 12، شارع 18، القوز الصناعية 3، دبي",
+        "open_time": "08:00",
+        "close_time": "20:00",
+        "open_days": "0,1,2,3,4,6",
+        "slot_minutes": 30,
+        "bays": 3,
+        "days_ahead": 21,
+        "notice_minutes": 60,
+        "cancel_hours": 12,
+        "reminder_months": 6,
+        "code_prefix": "RG",
+        "card_enabled": 1,
+        "cars_served": 12400,
+        "years": 8
+      }
+    ],
+    "services": [
+      {
+        "name": "Foam wash",
+        "name_ar": "غسيل بالرغوة",
+        "description": "Snow-foam pre-wash, hand wash, wheels, tyre shine and a quick interior wipe.",
+        "description_ar": "غسيل مسبق بالرغوة وغسيل يدوي وتنظيف الجنوط وتلميع الإطارات ومسح سريع للداخل.",
+        "image": "",
+        "category": "detail",
+        "duration_min": 60,
+        "price_sedan": 89,
+        "price_suv": 109,
+        "price_large": 129,
+        "perks": "Snow foam and hand wash\nWheels and tyre shine\nWindows inside and out",
+        "perks_ar": "رغوة وغسيل يدوي\nالجنوط وتلميع الإطارات\nالزجاج من الداخل والخارج",
+        "club": 1,
+        "highlight": 0,
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Interior deep clean",
+        "name_ar": "تنظيف داخلي عميق",
+        "description": "Steam, shampoo and leather care for seats, carpets, roof lining and every vent.",
+        "description_ar": "بخار وشامبو وعناية بالجلد للمقاعد والسجاد والسقف وكل فتحات التكييف.",
+        "image": "",
+        "category": "detail",
+        "duration_min": 180,
+        "price_sedan": 349,
+        "price_suv": 429,
+        "price_large": 499,
+        "perks": "Steam and shampoo\nLeather clean and condition\nOdour treatment",
+        "perks_ar": "بخار وشامبو\nتنظيف وترطيب الجلد\nإزالة الروائح",
+        "club": 0,
+        "highlight": 0,
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Polish & ceramic coat",
+        "name_ar": "تلميع وطلاء سيراميك",
+        "description": "Two-step machine polish to lift swirls, then a 2-year ceramic coating.",
+        "description_ar": "تلميع آلي على مرحلتين لإزالة الخدوش الدائرية ثم طلاء سيراميك يدوم سنتين.",
+        "image": "",
+        "category": "detail",
+        "duration_min": 360,
+        "price_sedan": 1490,
+        "price_suv": 1790,
+        "price_large": 1990,
+        "perks": "Paint decontamination\nTwo-step machine polish\n2-year ceramic coating",
+        "perks_ar": "تنقية الطلاء\nتلميع آلي على مرحلتين\nطلاء سيراميك لسنتين",
+        "club": 0,
+        "highlight": 1,
+        "active": 1,
+        "position": 3
+      },
+      {
+        "name": "Oil & filter service",
+        "name_ar": "تغيير الزيت والفلتر",
+        "description": "Fully synthetic oil, new filter and a 30-point check with a written report.",
+        "description_ar": "زيت صناعي بالكامل وفلتر جديد وفحص من 30 نقطة مع تقرير مكتوب.",
+        "image": "",
+        "category": "service",
+        "duration_min": 60,
+        "price_sedan": 249,
+        "price_suv": 299,
+        "price_large": 349,
+        "perks": "Fully synthetic oil\nOil filter\n30-point check",
+        "perks_ar": "زيت صناعي بالكامل\nفلتر زيت\nفحص من 30 نقطة",
+        "club": 0,
+        "highlight": 0,
+        "active": 1,
+        "position": 4
+      },
+      {
+        "name": "Brake check & pads",
+        "name_ar": "فحص الفرامل والفحمات",
+        "description": "Brake inspection and new front pads; discs and fluid quoted on the job card if needed.",
+        "description_ar": "فحص الفرامل وفحمات أمامية جديدة؛ الأقراص والزيت تُسعّر في بطاقة العمل عند الحاجة.",
+        "image": "",
+        "category": "repair",
+        "duration_min": 120,
+        "price_sedan": 420,
+        "price_suv": 520,
+        "price_large": 590,
+        "perks": "Full brake inspection\nNew front pads\nTest drive",
+        "perks_ar": "فحص كامل للفرامل\nفحمات أمامية جديدة\nتجربة قيادة",
+        "club": 0,
+        "highlight": 0,
+        "active": 1,
+        "position": 5
+      },
+      {
+        "name": "AC service",
+        "name_ar": "صيانة التكييف",
+        "description": "Gas top-up, leak test and cabin filter so the AC is ready for the summer.",
+        "description_ar": "تعبئة الغاز وفحص التسريب وفلتر المقصورة ليكون التكييف جاهزاً للصيف.",
+        "image": "",
+        "category": "service",
+        "duration_min": 90,
+        "price_sedan": 299,
+        "price_suv": 349,
+        "price_large": 399,
+        "perks": "Refrigerant top-up\nLeak test\nCabin filter",
+        "perks_ar": "تعبئة غاز التبريد\nفحص التسريب\nفلتر المقصورة",
+        "club": 0,
+        "highlight": 0,
+        "active": 1,
+        "position": 6
+      }
+    ],
+    "jobs": [],
+    "job_items": [],
+    "job_photos": [],
+    "job_payments": [],
+    "clubs": [
+      {
+        "name": "Weekly Shine",
+        "name_ar": "لمعة أسبوعية",
+        "description": "A foam wash every week, so the car never looks dusty.",
+        "description_ar": "غسيل بالرغوة كل أسبوع، فلا تبدو السيارة مغبرة أبداً.",
+        "price_month": 249,
+        "washes": 4,
+        "perks": "Four foam washes a month\nPriority booking\n10% off detailing",
+        "perks_ar": "أربع غسلات بالرغوة شهرياً\nأولوية في الحجز\nخصم 10% على العناية",
+        "highlight": 1,
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Twice a Month",
+        "name_ar": "مرتين في الشهر",
+        "description": "Two foam washes a month for lighter driving.",
+        "description_ar": "غسلتان بالرغوة شهرياً لمن يقود أقل.",
+        "price_month": 149,
+        "washes": 2,
+        "perks": "Two foam washes a month\n5% off detailing",
+        "perks_ar": "غسلتان بالرغوة شهرياً\nخصم 5% على العناية",
+        "highlight": 0,
+        "active": 1,
+        "position": 2
+      }
+    ],
+    "memberships": [],
+    "staff": [
+      {
+        "email": "*",
+        "name": "Everyone (demo)",
+        "active": 1
+      }
+    ],
+    "testimonials": [
+      {
+        "quote": "They sent a photo of my worn pads with the price, I tapped approve, and the car was ready by five. No surprises.",
+        "quote_ar": "أرسلوا صورة الفحمات المستهلكة مع السعر، ضغطت موافقة، وكانت السيارة جاهزة الساعة الخامسة. بلا مفاجآت.",
+        "name": "Faisal A.",
+        "car": "Nissan Patrol",
+        "active": 1,
+        "position": 1
+      },
+      {
+        "quote": "The ceramic coat still beads water a year later. Best money I have spent on the car.",
+        "quote_ar": "طلاء السيراميك ما زال يطرد الماء بعد سنة. أفضل ما أنفقته على السيارة.",
+        "name": "Lena M.",
+        "car": "Porsche Macan",
+        "active": 1,
+        "position": 2
+      },
+      {
+        "quote": "Weekly Shine is a no-brainer in Dubai dust. I book from my phone and drive in.",
+        "quote_ar": "اللمعة الأسبوعية قرار سهل مع غبار دبي. أحجز من هاتفي وأدخل بالسيارة.",
+        "name": "Omar S.",
+        "car": "Toyota Land Cruiser",
+        "active": 1,
+        "position": 3
+      }
+    ],
+    "texts": [
+      {
+        "key": "money",
+        "en": "AED {n}",
+        "ar": "{n} د.إ"
+      },
+      {
+        "key": "weekdays",
+        "en": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+        "ar": "الأحد,الإثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت"
+      },
+      {
+        "key": "months",
+        "en": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+        "ar": "يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر"
+      },
+      {
+        "key": "skip",
+        "en": "Skip to content",
+        "ar": "انتقل إلى المحتوى"
+      },
+      {
+        "key": "menu",
+        "en": "Menu",
+        "ar": "القائمة"
+      },
+      {
+        "key": "services_nav",
+        "en": "Services",
+        "ar": "الخدمات"
+      },
+      {
+        "key": "club_nav",
+        "en": "Wash club",
+        "ar": "نادي الغسيل"
+      },
+      {
+        "key": "my_bookings",
+        "en": "My bookings",
+        "ar": "حجوزاتي"
+      },
+      {
+        "key": "my_bookings_title",
+        "en": "Your cars with us",
+        "ar": "سياراتك لدينا"
+      },
+      {
+        "key": "sign_in",
+        "en": "Sign in",
+        "ar": "تسجيل الدخول"
+      },
+      {
+        "key": "garage_title",
+        "en": "Workshop",
+        "ar": "الورشة"
+      },
+      {
+        "key": "garage_kicker",
+        "en": "For the team",
+        "ar": "للفريق"
+      },
+      {
+        "key": "hero_alt",
+        "en": "A red sports car seen from above",
+        "ar": "سيارة رياضية حمراء من الأعلى"
+      },
+      {
+        "key": "book_now",
+        "en": "Book a time",
+        "ar": "احجز موعداً"
+      },
+      {
+        "key": "hours_line",
+        "en": "Open {open} to {close}",
+        "ar": "مفتوح من {open} حتى {close}"
+      },
+      {
+        "key": "visit",
+        "en": "Visit",
+        "ar": "الزيارة"
+      },
+      {
+        "key": "contact",
+        "en": "Contact",
+        "ar": "تواصل"
+      },
+      {
+        "key": "chat_whatsapp",
+        "en": "Chat on WhatsApp",
+        "ar": "تحدث على واتساب"
+      },
+      {
+        "key": "how_kicker",
+        "en": "How it works",
+        "ar": "كيف نعمل"
+      },
+      {
+        "key": "how_title",
+        "en": "No surprises on the bill",
+        "ar": "لا مفاجآت في الفاتورة"
+      },
+      {
+        "key": "s1_title",
+        "en": "Book in a minute",
+        "ar": "احجز في دقيقة"
+      },
+      {
+        "key": "s1_text",
+        "en": "Pick a service, your car size and a free time. Pay now or at collection.",
+        "ar": "اختر الخدمة وحجم سيارتك ووقتاً متاحاً. ادفع الآن أو عند الاستلام."
+      },
+      {
+        "key": "s2_title",
+        "en": "Follow every step",
+        "ar": "تابع كل خطوة"
+      },
+      {
+        "key": "s2_text",
+        "en": "Your job card shows where your car is, with before and after photos.",
+        "ar": "بطاقة العمل تُظهر أين وصلت سيارتك مع صور قبل وبعد."
+      },
+      {
+        "key": "s3_title",
+        "en": "Approve extras first",
+        "ar": "وافق على الإضافات أولاً"
+      },
+      {
+        "key": "s3_text",
+        "en": "Found something else? You see the price and decide before we touch it.",
+        "ar": "وجدنا شيئاً آخر؟ ترى السعر وتقرر قبل أن نلمسه."
+      },
+      {
+        "key": "services_kicker",
+        "en": "Services",
+        "ar": "الخدمات"
+      },
+      {
+        "key": "services_title",
+        "en": "Detailing and servicing under one roof",
+        "ar": "العناية والصيانة تحت سقف واحد"
+      },
+      {
+        "key": "cat_detail",
+        "en": "Detailing",
+        "ar": "عناية"
+      },
+      {
+        "key": "cat_service",
+        "en": "Service",
+        "ar": "صيانة"
+      },
+      {
+        "key": "cat_repair",
+        "en": "Repair",
+        "ar": "إصلاح"
+      },
+      {
+        "key": "from_price",
+        "en": "From {amount}",
+        "ar": "ابتداءً من {amount}"
+      },
+      {
+        "key": "dur_h",
+        "en": "{h} h",
+        "ar": "{h} ساعة"
+      },
+      {
+        "key": "dur_hm",
+        "en": "{h} h {m} min",
+        "ar": "{h} ساعة {m} دقيقة"
+      },
+      {
+        "key": "dur_m",
+        "en": "{m} min",
+        "ar": "{m} دقيقة"
+      },
+      {
+        "key": "track_kicker",
+        "en": "Live job card",
+        "ar": "بطاقة عمل مباشرة"
+      },
+      {
+        "key": "track_title",
+        "en": "Know exactly what is happening to your car",
+        "ar": "اعرف تماماً ما يحدث لسيارتك"
+      },
+      {
+        "key": "track_text",
+        "en": "From check-in to the final polish, every step is on your phone. Extra work waits for your OK, and you pay the balance by card when it is ready.",
+        "ar": "من الاستلام حتى التلميع الأخير، كل خطوة على هاتفك. أي عمل إضافي ينتظر موافقتك، وتدفع الباقي بالبطاقة عند الجاهزية."
+      },
+      {
+        "key": "demo_item",
+        "en": "Front brake pads · AED 420",
+        "ar": "فحمات الفرامل الأمامية · 420 د.إ"
+      },
+      {
+        "key": "club_kicker",
+        "en": "Wash club",
+        "ar": "نادي الغسيل"
+      },
+      {
+        "key": "club_title",
+        "en": "Always clean, one price a month",
+        "ar": "نظيفة دائماً بسعر شهري واحد"
+      },
+      {
+        "key": "club_text",
+        "en": "A monthly membership with washes included. Book them like any other service and pay nothing at the counter.",
+        "ar": "اشتراك شهري يشمل الغسلات. احجزها مثل أي خدمة ولا تدفع شيئاً عند الاستلام."
+      },
+      {
+        "key": "club_covers",
+        "en": "Covers:",
+        "ar": "يشمل:"
+      },
+      {
+        "key": "club_has",
+        "en": "You are already in the club.",
+        "ar": "أنت عضو في النادي بالفعل."
+      },
+      {
+        "key": "join_club",
+        "en": "Join the club",
+        "ar": "انضم للنادي"
+      },
+      {
+        "key": "sign_in_join",
+        "en": "Sign in to join",
+        "ar": "سجل الدخول للانضمام"
+      },
+      {
+        "key": "per_month",
+        "en": "a month",
+        "ar": "شهرياً"
+      },
+      {
+        "key": "n_washes",
+        "en": "{n} washes a month",
+        "ar": "{n} غسلات شهرياً"
+      },
+      {
+        "key": "per_wash",
+        "en": "{amount} a wash",
+        "ar": "{amount} للغسلة"
+      },
+      {
+        "key": "most_loved",
+        "en": "Most popular",
+        "ar": "الأكثر طلباً"
+      },
+      {
+        "key": "club_left",
+        "en": "{n} washes left this month",
+        "ar": "متبقي {n} غسلات هذا الشهر"
+      },
+      {
+        "key": "club_active",
+        "en": "Active",
+        "ar": "فعال"
+      },
+      {
+        "key": "club_past_due",
+        "en": "Payment failed: washes paused",
+        "ar": "فشل الدفع: الغسلات متوقفة"
+      },
+      {
+        "key": "club_renews",
+        "en": "Renews on {date}",
+        "ar": "يتجدد في {date}"
+      },
+      {
+        "key": "club_ends",
+        "en": "Ends on {date}",
+        "ar": "ينتهي في {date}"
+      },
+      {
+        "key": "club_stop",
+        "en": "Stop at month end",
+        "ar": "أوقف في نهاية الشهر"
+      },
+      {
+        "key": "saved_club",
+        "en": "Welcome to the club! Your washes are ready to book.",
+        "ar": "أهلاً بك في النادي! غسلاتك جاهزة للحجز."
+      },
+      {
+        "key": "saved_club_stop",
+        "en": "Your club stops at the end of the month already paid.",
+        "ar": "يتوقف اشتراكك في نهاية الشهر المدفوع."
+      },
+      {
+        "key": "story_kicker",
+        "en": "Our workshop",
+        "ar": "ورشتنا"
+      },
+      {
+        "key": "story_title",
+        "en": "Car people, not a conveyor belt",
+        "ar": "عشاق سيارات، لا خط إنتاج"
+      },
+      {
+        "key": "story_alt",
+        "en": "A detailer rinsing a white car in the wash bay",
+        "ar": "فني يشطف سيارة بيضاء في منطقة الغسيل"
+      },
+      {
+        "key": "stat_cars",
+        "en": "Cars looked after",
+        "ar": "سيارة اعتنينا بها"
+      },
+      {
+        "key": "stat_years",
+        "en": "Years in Al Quoz",
+        "ar": "سنوات في القوز"
+      },
+      {
+        "key": "stat_bays",
+        "en": "Bays",
+        "ar": "منصات عمل"
+      },
+      {
+        "key": "reviews_kicker",
+        "en": "Reviews",
+        "ar": "آراء"
+      },
+      {
+        "key": "reviews_title",
+        "en": "What drivers say",
+        "ar": "ماذا يقول السائقون"
+      },
+      {
+        "key": "f_size",
+        "en": "Your car",
+        "ar": "سيارتك"
+      },
+      {
+        "key": "size_sedan",
+        "en": "Sedan",
+        "ar": "سيدان"
+      },
+      {
+        "key": "size_suv",
+        "en": "SUV",
+        "ar": "دفع رباعي"
+      },
+      {
+        "key": "size_large",
+        "en": "Large / 7 seats",
+        "ar": "كبيرة / 7 مقاعد"
+      },
+      {
+        "key": "f_when",
+        "en": "Day and time",
+        "ar": "اليوم والوقت"
+      },
+      {
+        "key": "f_day",
+        "en": "Day",
+        "ar": "اليوم"
+      },
+      {
+        "key": "no_slots",
+        "en": "No free time on this day. Try another day.",
+        "ar": "لا يوجد وقت متاح في هذا اليوم. جرّب يوماً آخر."
+      },
+      {
+        "key": "f_car",
+        "en": "Car and contact",
+        "ar": "السيارة والتواصل"
+      },
+      {
+        "key": "f_car_model",
+        "en": "Make and model",
+        "ar": "الماركة والطراز"
+      },
+      {
+        "key": "f_car_ph",
+        "en": "e.g. Toyota Land Cruiser 2021",
+        "ar": "مثال: تويوتا لاند كروزر 2021"
+      },
+      {
+        "key": "f_plate",
+        "en": "Plate",
+        "ar": "رقم اللوحة"
+      },
+      {
+        "key": "f_name",
+        "en": "Name",
+        "ar": "الاسم"
+      },
+      {
+        "key": "f_phone",
+        "en": "Mobile",
+        "ar": "الجوال"
+      },
+      {
+        "key": "f_notes",
+        "en": "Anything we should know?",
+        "ar": "هل هناك ما يجب أن نعرفه؟"
+      },
+      {
+        "key": "f_notes_ph",
+        "en": "A noise, a stain, a scratch…",
+        "ar": "صوت، بقعة، خدش…"
+      },
+      {
+        "key": "f_pay",
+        "en": "How to pay",
+        "ar": "طريقة الدفع"
+      },
+      {
+        "key": "pay_card",
+        "en": "Card now",
+        "ar": "بالبطاقة الآن"
+      },
+      {
+        "key": "pay_card_note",
+        "en": "Secure checkout, refunded if you cancel in time",
+        "ar": "دفع آمن، يُسترد إذا ألغيت في الوقت"
+      },
+      {
+        "key": "pay_garage",
+        "en": "At the garage",
+        "ar": "في الورشة"
+      },
+      {
+        "key": "pay_garage_note",
+        "en": "Pay when you collect the car",
+        "ar": "ادفع عند استلام السيارة"
+      },
+      {
+        "key": "pay_club",
+        "en": "Wash club",
+        "ar": "نادي الغسيل"
+      },
+      {
+        "key": "total",
+        "en": "Total",
+        "ar": "المجموع"
+      },
+      {
+        "key": "extra_note",
+        "en": "VAT included. Extra work is only done after you approve its price.",
+        "ar": "شامل الضريبة. لا يتم أي عمل إضافي إلا بعد موافقتك على سعره."
+      },
+      {
+        "key": "confirm_booking",
+        "en": "Confirm booking",
+        "ar": "أكد الحجز"
+      },
+      {
+        "key": "sign_in_book",
+        "en": "Sign in to book",
+        "ar": "سجل الدخول للحجز"
+      },
+      {
+        "key": "also",
+        "en": "Also popular",
+        "ar": "خدمات مطلوبة أيضاً"
+      },
+      {
+        "key": "error_details",
+        "en": "Please fill in your car, name and mobile.",
+        "ar": "يرجى إدخال السيارة والاسم والجوال."
+      },
+      {
+        "key": "error_slot",
+        "en": "That time was just taken. Please pick another.",
+        "ar": "هذا الوقت حُجز للتو. اختر وقتاً آخر."
+      },
+      {
+        "key": "error_club",
+        "en": "Your club has no washes left for this service.",
+        "ar": "لا توجد غسلات متبقية في اشتراكك لهذه الخدمة."
+      },
+      {
+        "key": "error_payment",
+        "en": "The card payment could not start. Please try again.",
+        "ar": "تعذر بدء الدفع بالبطاقة. حاول مرة أخرى."
+      },
+      {
+        "key": "error_cancel",
+        "en": "It is too late to cancel online. Please call us.",
+        "ar": "فات وقت الإلغاء أونلاين. يرجى الاتصال بنا."
+      },
+      {
+        "key": "error_item",
+        "en": "That item was already decided.",
+        "ar": "تم البت في هذا البند مسبقاً."
+      },
+      {
+        "key": "error_decide",
+        "en": "Please approve or decline the extra work first.",
+        "ar": "يرجى الموافقة على العمل الإضافي أو رفضه أولاً."
+      },
+      {
+        "key": "no_bookings",
+        "en": "No bookings yet.",
+        "ar": "لا توجد حجوزات بعد."
+      },
+      {
+        "key": "needs_ok",
+        "en": "Needs your OK",
+        "ar": "بانتظار موافقتك"
+      },
+      {
+        "key": "st_pending",
+        "en": "Waiting for payment",
+        "ar": "بانتظار الدفع"
+      },
+      {
+        "key": "st_booked",
+        "en": "Booked",
+        "ar": "محجوز"
+      },
+      {
+        "key": "st_checked_in",
+        "en": "Checked in",
+        "ar": "تم الاستلام"
+      },
+      {
+        "key": "st_in_progress",
+        "en": "In progress",
+        "ar": "قيد العمل"
+      },
+      {
+        "key": "st_quality_check",
+        "en": "Quality check",
+        "ar": "فحص الجودة"
+      },
+      {
+        "key": "st_ready",
+        "en": "Ready",
+        "ar": "جاهزة"
+      },
+      {
+        "key": "st_collected",
+        "en": "Collected",
+        "ar": "تم التسليم"
+      },
+      {
+        "key": "st_cancelled",
+        "en": "Cancelled",
+        "ar": "ملغى"
+      },
+      {
+        "key": "st_expired",
+        "en": "Not paid",
+        "ar": "لم يُدفع"
+      },
+      {
+        "key": "booked_note",
+        "en": "Booked! We will see you then. Follow your car here on the day.",
+        "ar": "تم الحجز! نراك في الموعد. تابع سيارتك هنا في يوم الخدمة."
+      },
+      {
+        "key": "saved_approved",
+        "en": "Approved. We are on it.",
+        "ar": "تمت الموافقة. نبدأ العمل."
+      },
+      {
+        "key": "saved_declined",
+        "en": "Declined. We will leave it.",
+        "ar": "تم الرفض. لن نقوم به."
+      },
+      {
+        "key": "saved_paid",
+        "en": "Paid, thank you! Your receipt is on its way.",
+        "ar": "تم الدفع، شكراً! الإيصال في الطريق."
+      },
+      {
+        "key": "saved_cancelled",
+        "en": "Booking cancelled. Any card payment is on its way back.",
+        "ar": "تم إلغاء الحجز. أي مبلغ مدفوع بالبطاقة في طريقه إليك."
+      },
+      {
+        "key": "extra_work",
+        "en": "Extra work",
+        "ar": "عمل إضافي"
+      },
+      {
+        "key": "item_proposed",
+        "en": "Waiting for your OK",
+        "ar": "بانتظار موافقتك"
+      },
+      {
+        "key": "item_approved",
+        "en": "Approved",
+        "ar": "موافق عليه"
+      },
+      {
+        "key": "item_declined",
+        "en": "Declined",
+        "ar": "مرفوض"
+      },
+      {
+        "key": "approve",
+        "en": "Approve",
+        "ar": "موافقة"
+      },
+      {
+        "key": "decline",
+        "en": "Decline",
+        "ar": "رفض"
+      },
+      {
+        "key": "photos",
+        "en": "Before and after",
+        "ar": "قبل وبعد"
+      },
+      {
+        "key": "photos_soon",
+        "en": "Photos of your car appear here once we start.",
+        "ar": "تظهر صور سيارتك هنا بمجرد أن نبدأ."
+      },
+      {
+        "key": "stage_before",
+        "en": "Before",
+        "ar": "قبل"
+      },
+      {
+        "key": "stage_after",
+        "en": "After",
+        "ar": "بعد"
+      },
+      {
+        "key": "paid",
+        "en": "Paid",
+        "ar": "المدفوع"
+      },
+      {
+        "key": "to_pay",
+        "en": "To pay",
+        "ar": "المتبقي"
+      },
+      {
+        "key": "pay_now",
+        "en": "Pay by card",
+        "ar": "ادفع بالبطاقة"
+      },
+      {
+        "key": "cancel_booking",
+        "en": "Cancel booking",
+        "ar": "إلغاء الحجز"
+      },
+      {
+        "key": "cancel_note",
+        "en": "Free until {h} hours before.",
+        "ar": "مجاني حتى {h} ساعة قبل الموعد."
+      },
+      {
+        "key": "n_jobs",
+        "en": "Jobs: {n}",
+        "ar": "الأعمال: {n}"
+      },
+      {
+        "key": "photos_admin",
+        "en": "Add before and after photos in the admin panel (Job photos).",
+        "ar": "أضف صور قبل وبعد من لوحة الإدارة (صور الأعمال)."
+      },
+      {
+        "key": "move_to",
+        "en": "Move to",
+        "ar": "انقل إلى"
+      },
+      {
+        "key": "f_item",
+        "en": "Extra work",
+        "ar": "عمل إضافي"
+      },
+      {
+        "key": "f_item_ph",
+        "en": "e.g. Front brake pads",
+        "ar": "مثال: فحمات الفرامل الأمامية"
+      },
+      {
+        "key": "f_item_price",
+        "en": "Price (AED)",
+        "ar": "السعر (د.إ)"
+      },
+      {
+        "key": "propose",
+        "en": "Send for approval",
+        "ar": "أرسل للموافقة"
+      },
+      {
+        "key": "job_card",
+        "en": "Job card",
+        "ar": "بطاقة العمل"
+      },
+      {
+        "key": "no_jobs",
+        "en": "No jobs on this day.",
+        "ar": "لا أعمال في هذا اليوم."
+      },
+      {
+        "key": "staff_only",
+        "en": "This page is for the workshop team.",
+        "ar": "هذه الصفحة لفريق الورشة."
+      },
+      {
+        "key": "staff_sign_in",
+        "en": "Sign in with your team account.",
+        "ar": "سجل الدخول بحساب الفريق."
+      },
+      {
+        "key": "not_found_title",
+        "en": "Not found",
+        "ar": "غير موجود"
+      },
+      {
+        "key": "not_found_text",
+        "en": "This page does not exist.",
+        "ar": "هذه الصفحة غير موجودة."
+      },
+      {
+        "key": "back_home",
+        "en": "Back home",
+        "ar": "العودة للرئيسية"
+      },
+      {
+        "key": "oops",
+        "en": "Oops",
+        "ar": "عذراً"
+      },
+      {
+        "key": "mail_booked_subject",
+        "en": "Booked: {service} on {date} at {time}",
+        "ar": "تم الحجز: {service} في {date} الساعة {time}"
+      },
+      {
+        "key": "mail_booked_body",
+        "en": "Hi {name},\n\nYour {car} is booked for {service} on {date} at {time}.\n{address}\n\nFollow it here: {link}\n\n{business} · {code}",
+        "ar": "مرحباً {name}،\n\nتم حجز {car} لخدمة {service} في {date} الساعة {time}.\n{address}\n\nتابعها هنا: {link}\n\n{business} · {code}"
+      },
+      {
+        "key": "mail_ready_subject",
+        "en": "Your {car} is ready",
+        "ar": "سيارتك {car} جاهزة"
+      },
+      {
+        "key": "mail_ready_body",
+        "en": "Hi {name},\n\nYour {car} is ready to collect. Total {total}. Pay by card on the job card or at the counter:\n{link}",
+        "ar": "مرحباً {name}،\n\nسيارتك {car} جاهزة للاستلام. المجموع {total}. ادفع بالبطاقة من بطاقة العمل أو عند الاستلام:\n{link}"
+      },
+      {
+        "key": "mail_approve_subject",
+        "en": "We found something on your {car}",
+        "ar": "وجدنا شيئاً في سيارتك {car}"
+      },
+      {
+        "key": "mail_approve_body",
+        "en": "Hi {name},\n\nOur technician suggests extra work on your {car}. See the price and approve or decline it here:\n{link}\n\nNothing is done without your OK.",
+        "ar": "مرحباً {name}،\n\nيقترح الفني عملاً إضافياً على سيارتك {car}. اطلع على السعر ووافق أو ارفض هنا:\n{link}\n\nلا شيء يتم دون موافقتك."
+      },
+      {
+        "key": "mail_reminder_subject",
+        "en": "See you tomorrow at {time}",
+        "ar": "نراك غداً الساعة {time}"
+      },
+      {
+        "key": "mail_reminder_body",
+        "en": "Hi {name},\n\nA reminder: {service} for your {car} tomorrow, {date} at {time}.\n{address}\n{link}",
+        "ar": "مرحباً {name}،\n\nتذكير: {service} لسيارتك {car} غداً، {date} الساعة {time}.\n{address}\n{link}"
+      },
+      {
+        "key": "mail_due_subject",
+        "en": "Time for your {car} service",
+        "ar": "حان موعد صيانة {car}"
+      },
+      {
+        "key": "mail_due_body",
+        "en": "Hi {name},\n\nIt has been a while since the last service of your {car}. Book the next one in a minute:\n{link}",
+        "ar": "مرحباً {name}،\n\nمرّ وقت منذ آخر صيانة لسيارتك {car}. احجز الصيانة التالية في دقيقة:\n{link}"
+      }
+    ]
+  },
+  "templates": {
+    "bottom": "</main>\n<footer class=\"ft\"><div class=\"ft-arc\" aria-hidden=\"true\"></div>\n<div class=\"wrap ft-in\">\n<div><p class=\"ft-big\" data-w=\"{{.bizName}}\"></p><p class=\"ft-line\">{{.tagline}}</p></div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.visit}}</p><p>{{.hoursText}}</p>{{with .address}}<p>{{.}}</p>{{end}}</div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.contact}}</p>{{if .wa}}<p><a href=\"https://wa.me/{{.wa}}\" rel=\"noopener\">{{.t.chat_whatsapp}}</a></p>{{end}}<p><a href=\"/club{{.qs}}\">{{.t.club_nav}}</a></p>{{if .user}}<p><a href=\"/jobs{{.qs}}\">{{.t.my_bookings}}</a></p>{{else}}<p><a href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a></p>{{end}}</div>\n</div><p class=\"wrap ft-base\">© {{.bizName}}</p></footer>\n{{template \"page_js\" .}}</body></html>",
+    "club": "{{template \"top\" .}}\n<section class=\"page-hero slim\"><div class=\"glow sm\" aria-hidden=\"true\"></div><div class=\"wrap ph-in\"><p class=\"kicker\">{{.t.club_kicker}}</p><h1 class=\"h1\">{{.t.club_title}}</h1><p class=\"lede\">{{.t.club_text}}</p>{{with .washes}}<p class=\"hint\">{{$.t.club_covers}} {{.}}</p>{{end}}</div></section>\n<section class=\"clubs page\"><div class=\"wrap\">\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n{{if .has}}<p class=\"note-box\">{{.t.club_has}} <a href=\"/jobs{{.qs}}\">{{.t.my_bookings}}</a></p>{{end}}\n<div class=\"club-grid\">{{range $i, $c := .clubs}}<article class=\"club{{if .highlight}} hot{{end}}\">{{if .highlight}}<p class=\"badge\">{{$.t.most_loved}}</p>{{end}}\n<h2 class=\"h3\">{{.name}}</h2><p class=\"club-note\">{{.note}}</p><p class=\"club-price\"><b>{{.priceText}}</b><span>{{$.t.per_month}}</span></p><p class=\"club-meta\">{{.washesText}} · {{.each}}</p>\n{{if .perks}}<ul class=\"ticks\">{{range .perks}}<li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.}}</li>{{end}}</ul>{{end}}\n{{if and $.card (not $.has)}}{{if $.user}}<form method=\"post\" action=\"/club/{{.id}}\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><button class=\"btn{{if not .highlight}} ghost{{end}}\" type=\"submit\">{{$.t.join_club}}</button></form>{{else}}<a class=\"btn{{if not .highlight}} ghost{{end}}\" href=\"/_rx/auth/login?next={{$.here}}\">{{$.t.sign_in_join}}</a>{{end}}{{end}}\n</article>{{end}}</div>\n</div></section>\n{{template \"bottom\" .}}",
+    "css": "<style>\n:root{--ink:#f3f1f0;--mute:#a3a0a6;--panel:#18181b;--panel2:#202024;--line:rgba(255,255,255,.1);--r:26px;--ok:#3ccf7a;--warn:#ffb020;\n--fd:'Unbounded','Cairo',system-ui,sans-serif;--fb:'Manrope','Tajawal',system-ui,sans-serif}\nhtml[lang=ar]{--fd:'Cairo',system-ui,sans-serif;--fb:'Tajawal',system-ui,sans-serif}\n*{box-sizing:border-box}html,body{overflow-x:clip}\nbody{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--fb);-webkit-font-smoothing:antialiased}\nimg{max-width:100%;height:auto;display:block}a{color:inherit}\n.wrap{width:min(1200px,100% - 40px);margin-inline:auto}.narrow{width:min(820px,100% - 40px)}\n.skip{position:absolute;inset-inline-start:12px;top:-60px;background:var(--accent);color:#fff;padding:8px 14px;border-radius:10px;z-index:50}.skip:focus{top:12px}\n.kicker{font:600 12px/1.3 var(--fb);letter-spacing:.24em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}\nhtml[lang=ar] .kicker{letter-spacing:0;font-size:14px}\n.h1{font:800 clamp(36px,5.4vw,68px)/1.08 var(--fd);letter-spacing:-.02em;margin:0 0 14px}\n.h2{font:800 clamp(28px,3.8vw,50px)/1.1 var(--fd);letter-spacing:-.02em;margin:0 0 18px}\n.h3{font:700 24px/1.2 var(--fd);margin:0 0 10px}\n.lede{font-size:18px;color:var(--mute);max-width:58ch;margin:0 0 22px}.hint{font-size:14px;color:var(--mute);margin:6px 0}\n.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:15px 26px;font:700 15px/1 var(--fb);letter-spacing:.04em;text-decoration:none;cursor:pointer;transition:transform .25s,box-shadow .25s,background .25s;box-shadow:0 12px 30px -12px var(--accent)}\n.btn svg{width:18px;height:18px;flex:none;transition:transform .25s}.btn:hover{transform:translateY(-2px);box-shadow:0 18px 40px -12px var(--accent)}.btn:hover svg{transform:translateX(4px)}\n[dir=rtl] .btn svg,[dir=rtl] .link-arrow svg,[dir=rtl] .sv-price svg{transform:scaleX(-1)}[dir=rtl] .btn:hover svg{transform:scaleX(-1) translateX(4px)}\n.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--accent);color:#fff}\n.btn.sm{padding:10px 16px;font-size:13px}.btn.wide{width:100%}\n/* Header */\n.hd{position:sticky;top:0;z-index:30;transition:background .3s,box-shadow .3s}.hd.scrolled{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--line)}\n.hd-in{display:flex;align-items:center;gap:24px;min-height:74px}\n.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font:800 18px/1 var(--fd);letter-spacing:.04em;text-transform:uppercase}html[lang=ar] .brand{letter-spacing:0}\n.brand-mark{width:34px;height:34px;border-radius:50%;background:conic-gradient(from 200deg,var(--accent) 0 72%,transparent 0);position:relative}.brand-mark::after{content:'';position:absolute;inset:7px;border-radius:50%;background:var(--bg)}\n.nav{display:flex;gap:26px;margin-inline-start:auto}.nav a{text-decoration:none;font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);transition:color .2s}.nav a:hover{color:#fff}\nhtml[lang=ar] .nav a{letter-spacing:0;font-size:16px}\n.hd-end{display:flex;align-items:center;gap:14px}.hd-link{font-weight:700;text-decoration:none;font-size:14px}\n.lang{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);text-decoration:none;font-weight:700}\n/* Hero */\n.hero{position:relative;padding:20px 0 0;overflow-x:clip}\n.glow{position:absolute;left:50%;top:-20%;width:min(1400px,160vw);aspect-ratio:1.5;translate:-50% 0;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 70%,transparent),color-mix(in srgb,var(--accent) 22%,transparent) 55%,transparent);pointer-events:none;animation:breathe 7s ease-in-out infinite}\n.glow.sm{top:-60%;width:min(1100px,140vw);opacity:.75}\n.hero-in{position:relative;text-align:center}\n.hero .kicker{color:#fff;opacity:.85}\n.giant{--chrome:linear-gradient(180deg,#fff 10%,#c9c9cf 46%,#6d6d75 52%,#e7e7ea 70%,#9a9aa2 100%);margin:0;font:900 clamp(60px,13vw,196px)/1.04 var(--fd);letter-spacing:-.03em;text-transform:uppercase;color:#e7e7ea;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5));position:relative;z-index:1}\nhtml[lang=ar] .giant{letter-spacing:0;line-height:1.3;font-size:clamp(56px,12vw,180px)}\n.giant .w{display:inline-block;overflow:hidden;vertical-align:bottom}.giant .w>span{display:inline-block;animation:up 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.12s);background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent;padding-top:.04em}\n.car-wrap{position:relative;z-index:2;height:clamp(240px,30vw,440px);margin-top:calc(clamp(60px,14.5vw,224px) * -.62)}\n.car{position:absolute;left:50%;top:50%;width:clamp(200px,24vw,360px);translate:-50% -50%;rotate:calc(56deg + var(--turn,0deg));filter:drop-shadow(0 40px 30px rgba(0,0,0,.75));animation:drive 1.4s cubic-bezier(.2,.8,.2,1) both .3s}\n[dir=rtl] .car{rotate:calc(-124deg - var(--turn,0deg))}\n.car-shadow{position:absolute;left:50%;top:62%;width:clamp(300px,40vw,620px);height:60px;translate:-50% 0;background:radial-gradient(closest-side,rgba(0,0,0,.7),transparent);filter:blur(6px)}\n.dial-zone{position:relative;width:min(1100px,100% - 40px);margin:calc(clamp(240px,30vw,440px) * -.42) auto 0;aspect-ratio:1000/520}\n.dial{position:absolute;inset:0}.dial svg{width:100%;height:100%;display:block;overflow:visible}\n.dial-ring{fill:none;stroke:url(#none);stroke:rgba(255,255,255,.14);stroke-width:110}.dial-in{fill:none;stroke:rgba(255,255,255,.08);stroke-width:1.5}\n.dial-tick{fill:none;stroke:var(--accent);stroke-width:3;stroke-dasharray:2 22;opacity:.8;animation:tick 30s linear infinite}\n.dial-items{list-style:none;margin:0;padding:0}.dial-items li{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;width:178px;text-align:center;z-index:3}\n.dial-items a{display:grid;justify-items:center;text-decoration:none;gap:2px;padding:10px 14px;border-radius:18px;background:rgba(14,14,16,.72);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(6px);transition:transform .3s,border-color .3s}.dial-items a:hover{border-color:var(--accent)}.dial-items a:hover{transform:translateY(-4px)}\n.dn{font:800 18px/1 var(--fd);color:var(--accent)}.dial-items b{font:700 14px/1.25 var(--fd);text-transform:uppercase;letter-spacing:.04em}html[lang=ar] .dial-items b{letter-spacing:0;font-size:16px}.dial-items small{font-size:12px;color:var(--mute)}\n.dial-copy{position:absolute;left:50%;bottom:4%;translate:-50% 0;width:min(520px,60%);text-align:center;z-index:3}.dial-copy .lede{margin:0 auto 18px;font-size:16px}\n.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}\n.rise{animation:rise .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}\n/* Sections */\n.how{padding:110px 0 60px}.sec-head{margin-bottom:38px}.sec-head.center{text-align:center}.sec-head.center .h2{margin-inline:auto;max-width:20ch}\n.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}\n.steps li{position:relative;padding:34px 30px 20px;border-inline-end:1px solid var(--line)}.steps li:last-child{border:0}\n.steps li>svg{width:30px;height:30px;color:var(--accent)}.steps h3{font:700 20px/1.25 var(--fd);margin:16px 0 8px}.steps p{margin:0;color:var(--mute)}\n.sn{position:absolute;inset-inline-end:24px;top:22px}.sn::before{content:attr(data-w);font:900 64px/1 var(--fd);color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.16)}\n.services{padding:60px 0}.sv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}\n.sv{position:relative;display:block;border-radius:var(--r);overflow:hidden;min-height:340px;text-decoration:none;background:var(--panel);isolation:isolate}\n.sv.wide{grid-column:span 2}.sv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1s cubic-bezier(.2,.8,.2,1),filter .6s;filter:saturate(.85) brightness(.8)}\n.sv::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 30%,rgba(8,8,10,.92))}\n.sv:hover img{transform:scale(1.07);filter:saturate(1.1) brightness(.9)}\n.sv-body{position:absolute;inset:auto 0 0 0;padding:26px;display:grid;gap:6px}\n.sv-cat{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#fff;opacity:.8}html[lang=ar] .sv-cat{letter-spacing:0;font-size:14px}\n.sv-name{font:800 26px/1.15 var(--fd);text-transform:uppercase}html[lang=ar] .sv-name{text-transform:none}\n.sv-note{color:#d6d4d8;font-size:15px;max-width:46ch}.sv-price{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:#fff}.sv-price svg{width:18px;height:18px;color:var(--accent)}\n.track{padding:80px 0}.track-in{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}\n.demo-card{background:linear-gradient(160deg,var(--panel2),var(--panel));border-radius:30px;padding:28px;box-shadow:0 40px 80px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.08);rotate:-2deg;transition:rotate .6s}.demo-card:hover{rotate:0deg}\n.dc-top{display:flex;justify-content:space-between;align-items:center;margin:0 0 16px;font-family:var(--fd)}.dc-top span{font:600 13px var(--fb);color:var(--accent)}\n.dc-bar{height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.dc-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#ff7a5c);border-radius:9px;animation:fillbar 3s ease-in-out infinite alternate}\n.dc-steps{list-style:none;padding:0;margin:14px 0 20px;display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}.dc-steps .done{color:#fff}.dc-steps .now{color:var(--accent);font-weight:700}\n.dc-item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,255,255,.04);border-radius:18px;padding:14px 16px}.dc-item span{display:grid}.dc-item small{color:var(--warn);font-size:12px}\n.dc-btns{display:flex!important;gap:8px}.dc-btns i{font-style:normal;font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}.dc-btns i.ok{background:var(--accent);box-shadow:none}\n.clubs{padding:80px 0;position:relative}.clubs.page{padding:50px 0 100px}\n.club-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:center}\n.club{position:relative;background:var(--panel);border-radius:30px;padding:34px 30px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .4s}\n.club:hover{transform:translateY(-6px)}.club.hot{background:linear-gradient(165deg,color-mix(in srgb,var(--accent) 60%,#000),#1a0b0a 80%);box-shadow:0 30px 60px -30px var(--accent)}\n.badge{position:absolute;top:-14px;inset-inline-end:24px;margin:0;background:#fff;color:#111;font:700 12px/1 var(--fb);letter-spacing:.1em;text-transform:uppercase;padding:8px 12px;border-radius:999px}\n.club-note{color:var(--mute);margin:0 0 16px}.club.hot .club-note{color:#f0d5d2}\n.club-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin:0}.club-price b{font:800 40px/1.1 var(--fd)}.club-price span{color:var(--mute);white-space:nowrap}.club-price b{white-space:nowrap}.club-meta{font-weight:600;margin:4px 0 16px}\n.ticks{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:8px}.ticks li{display:flex;gap:10px;align-items:flex-start}.ticks svg{width:18px;height:18px;flex:none;margin-top:4px;color:var(--accent)}\n.club.hot .ticks svg{color:#fff}.ticks.row{display:flex;flex-wrap:wrap;gap:8px 22px}\n.story{padding:80px 0}.story-in{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}\n.arcframe{margin:0;border-radius:400px 400px 30px 30px;overflow:hidden;aspect-ratio:4/3.4;box-shadow:0 40px 80px -40px #000}.arcframe img{width:100%;height:100%;object-fit:cover}\n.stats{display:flex;gap:36px;flex-wrap:wrap;margin:20px 0 0}.stats div{display:flex;flex-direction:column-reverse}.stats dt{color:var(--mute);font-size:14px}.stats dd{margin:0;font:800 42px/1.1 var(--fd);color:#fff}\n.reviews{padding:60px 0 120px}.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}\n.quote{margin:0;background:var(--panel);padding:28px;border-radius:26px}.quote:nth-child(2){translate:0 26px}.stars{display:flex;gap:3px;color:var(--accent)}.stars svg{width:16px;height:16px}\nblockquote{margin:14px 0;font-size:17px}figcaption b{display:block}figcaption small{color:var(--mute)}\n/* Inner pages */\n.page-hero{position:relative;padding:60px 0 50px;overflow:hidden;isolation:isolate}.page-hero.slim{padding:50px 0 40px}\n.ph-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:.35;mask-image:linear-gradient(180deg,#000 30%,transparent)}.page-hero .glow{z-index:-1}\n.ph-in{position:relative}.page-hero .lede{color:#d8d6da}\n.book,.list,.jobcard,.board{padding:30px 0 100px}\n.card-form{background:var(--panel);border-radius:30px;padding:32px;display:grid;gap:30px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}\nfieldset{border:0;padding:0;margin:0;display:grid;gap:14px;min-width:0}legend{font:700 20px/1.2 var(--fd);margin-bottom:14px;padding:0;display:flex;align-items:center;gap:12px}\n.ln{font:800 13px/1 var(--fd);color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:6px 9px}\nlabel{display:grid;gap:6px;font-weight:600;font-size:14px;min-width:0;position:relative}\ninput,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;width:100%;min-width:0}\ninput:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}\n.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}\n.sizes,.pays{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pays{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}\n.size,.pay,.dp,.tm{position:relative;display:block}.size input,.pay input,.dp input,.tm input{position:absolute;opacity:0;inset:0;margin:0}\n.size span,.pay span{display:grid;justify-items:start;gap:2px;padding:16px;border-radius:18px;background:var(--panel2);box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;transition:all .2s}\n.size svg{width:34px;height:34px;color:var(--mute);margin-bottom:6px;transition:color .2s}.size b,.pay b{font-weight:700}.size small,.pay small{color:var(--mute);font-size:13px}\n.size input:checked+span,.pay input:checked+span{box-shadow:inset 0 0 0 2px var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel2))}.size input:checked+span svg{color:var(--accent)}\n.size input:focus-visible+span,.pay input:focus-visible+span,.dp input:focus-visible+span,.tm input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}\n.daypick{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin;mask-image:linear-gradient(90deg,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}html[dir=rtl] .daypick{mask-image:linear-gradient(270deg,#000 88%,transparent);-webkit-mask-image:linear-gradient(270deg,#000 88%,transparent)}\n.dp span{display:grid;justify-items:center;min-width:64px;padding:10px 8px;border-radius:18px;background:var(--panel2);box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;line-height:1.25}\n.dp small{font-size:11px;color:var(--mute)}.dp b{font:800 20px/1.3 var(--fd)}.dp input:checked+span{background:var(--accent);box-shadow:none}.dp input:checked+span small{color:#fff}\n.times{display:flex;flex-wrap:wrap;gap:8px;min-height:48px}.tm span{display:block;padding:10px 16px;border-radius:999px;background:var(--panel2);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:700;cursor:pointer;direction:ltr}\n.tm input:checked+span{background:#fff;color:#111;box-shadow:none}\n.sum{background:var(--panel2);border-radius:20px;padding:18px 22px}.sum p{margin:2px 0}.sum-tot{display:flex;justify-content:space-between;align-items:baseline;font-size:18px}.sum-tot b{font:800 30px/1.2 var(--fd)}\n.more-h{margin-top:50px}.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}\n.mini{display:grid;gap:4px;text-decoration:none;background:var(--panel);border-radius:20px;overflow:hidden;padding-bottom:14px}.mini img{aspect-ratio:3/2;object-fit:cover;width:100%}.mini b,.mini small{padding:0 14px}.mini small{color:var(--mute)}\n.alert{background:var(--accent);color:#fff;padding:14px 18px;border-radius:16px;font-weight:600}.note-box{background:var(--panel2);padding:16px 20px;border-radius:18px;border-inline-start:3px solid var(--ok)}\n.empty{color:var(--mute);font-size:18px}\n.pill{display:inline-block;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.1);white-space:nowrap}.pill.big{font-size:14px;padding:7px 14px;margin:0}\n.pill.st-ready,.pill.st-collected,.pill.it-approved{background:#1f6b43;color:#fff}.pill.st-in_progress,.pill.st-quality_check,.pill.st-checked_in{background:var(--accent);color:#fff}\n.pill.st-cancelled,.pill.st-expired,.pill.it-declined{background:#3a3a40;color:#cfcfd4}.pill.warn{background:var(--warn);color:#1a1200}\n.club-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 40%,var(--panel)),var(--panel));border-radius:22px;padding:18px 22px;margin-bottom:22px;flex-wrap:wrap}\n.club-bar .kicker{color:#fff;margin:0 0 4px}\n.job-row{display:flex;align-items:center;gap:16px;background:var(--panel);border-radius:20px;padding:16px 20px;margin-bottom:10px;text-decoration:none;transition:background .2s}.job-row:hover{background:var(--panel2)}\n.jr-code{font:700 13px var(--fd);color:var(--accent)}.jr-main{display:grid;flex:1;min-width:0}.jr-main small{color:var(--mute)}\n.gauge{margin:10px 0 30px}.g-steps{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;font-size:13px;color:var(--mute);text-align:center}\n.g-steps span{display:block;font:800 18px/1.4 var(--fd);color:rgba(255,255,255,.25)}.g-steps .done{color:#fff}.g-steps .done span{color:#fff}.g-steps .now{color:var(--accent);font-weight:700}.g-steps .now span{color:var(--accent)}\n.g-bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.g-bar i{display:block;height:100%;width:calc(var(--p) * 1%);min-width:4%;background:linear-gradient(90deg,var(--accent),#ff7a5c);border-radius:9px;transition:width 1s}\n[dir=rtl] .g-bar i{margin-inline-start:0}\n.jc-grid{display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start}.jc-main{display:grid;gap:20px}\n.panel{background:var(--panel);border-radius:26px;padding:24px}.panel.muted{display:flex;gap:14px;align-items:center;color:var(--mute)}.panel.muted svg{width:30px;height:30px;flex:none}.panel.muted p{margin:0}\n.item{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.item small{display:block;color:var(--mute)}.it-price{font-weight:700}\n.it-act{grid-column:1/-1;display:flex;gap:8px}.item .pill{grid-column:1/-1;justify-self:start}\n.photos{display:grid;grid-template-columns:1fr 1fr;gap:12px}.photos figure{margin:0}.photos img{border-radius:16px;aspect-ratio:3/2;object-fit:cover;width:100%}.photos figcaption{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:6px}\n.jc-side{display:grid;gap:12px;position:sticky;top:90px}.jc-line{display:flex;gap:12px;margin:0}.jc-line svg{width:22px;height:22px;flex:none;color:var(--accent);margin-top:2px}.jc-line span{display:grid}.jc-line small{color:var(--mute)}\n.money{margin:6px 0 0;display:grid;gap:6px}.money div{display:flex;justify-content:space-between;gap:10px}.money dt{color:var(--mute)}.money dd{margin:0;font-weight:600}.money .tot{border-top:1px solid var(--line);padding-top:6px}.money .tot dt{color:var(--ink);font-weight:700}\n.cancel-f .hint{text-align:center}.wa-link{color:var(--mute);font-size:14px;text-align:center}\n.days{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.days a{padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.08);text-decoration:none;font-weight:600;font-size:14px}.days a.on{background:var(--accent)}\n.bj{background:var(--panel);border-radius:22px;padding:18px 20px;margin-bottom:12px;scroll-margin-top:90px}.bj.off{opacity:.5}\n.bj-h{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.bj-h div{display:grid;flex:1;min-width:0}.bj-h small{color:var(--mute)}.bj-time{font:800 22px/1 var(--fd);color:var(--accent);direction:ltr}\n.bj-items{margin:10px 0 0;padding-inline-start:18px;color:var(--mute);font-size:14px}.bj-act{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px}\n.add-item{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.add-item label{font-size:12px}.add-item input{padding:8px 12px;font-size:14px;width:auto}\n.link-arrow{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;text-decoration:none;color:var(--ink)}.link-arrow svg{width:16px;height:16px;color:var(--accent)}\n.center{text-align:center}.page-pad{padding:80px 0 100px}.script{font:700 20px var(--fd);color:var(--accent);margin:0}\n/* Footer */\n.ft{position:relative;padding:100px 0 26px;margin-top:40px;overflow:hidden;border-top:1px solid var(--line)}\n.ft-arc{position:absolute;left:50%;top:-760px;width:1600px;height:900px;translate:-50% 0;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 60px 120px -40px color-mix(in srgb,var(--accent) 50%,transparent);pointer-events:none}\n.ft-in{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px;position:relative}\n.ft-big{margin:0}.ft-big::before{content:attr(data-w);font:900 clamp(30px,4vw,52px)/1.1 var(--fd);text-transform:uppercase;background:linear-gradient(180deg,#fff,#7d7d85);-webkit-background-clip:text;background-clip:text;color:transparent}\n.ft-line{color:var(--mute);margin:8px 0 0}.ft-h{font-weight:700;color:var(--accent);margin:0 0 8px;font-size:13px;letter-spacing:.16em;text-transform:uppercase}html[lang=ar] .ft-h{letter-spacing:0;font-size:15px}\n.ft-col p{margin:0 0 6px;color:#d4d2d6}.ft a{text-decoration:none}.ft a:hover{color:#fff;text-decoration:underline}.ft-base{color:var(--mute);font-size:13px;margin-top:40px}\n/* Motion */\n[data-reveal]{opacity:0;transform:translateY(40px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*.1s)}[data-reveal].in{opacity:1;transform:none}\n@keyframes up{from{transform:translateY(105%)}}@keyframes rise{from{opacity:0;transform:translateY(24px)}}\n@keyframes drive{from{opacity:0;translate:-90% -50%}}[dir=rtl] .car{animation-name:drive-rtl}@keyframes drive-rtl{from{opacity:0;translate:-10% -50%}}\n@keyframes breathe{50%{opacity:.75;scale:1.05}}@keyframes tick{to{stroke-dashoffset:-480}}@keyframes fillbar{from{width:22%}to{width:78%}}\n@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}[data-reveal]{opacity:1;transform:none}}\n/* Tablet + phone */\n@media (max-width:960px){.nav{display:none}.steps,.quotes{grid-template-columns:1fr}.steps li{border-inline-end:0;border-bottom:1px solid var(--line)}.quote:nth-child(2){translate:none}\n.sv-grid{grid-template-columns:1fr 1fr}.sv.wide{grid-column:span 2}.track-in,.story-in,.jc-grid{grid-template-columns:1fr}.jc-side{position:static}.ft-in{grid-template-columns:1fr}\n.dial-zone{aspect-ratio:auto;margin-top:-30px;width:100%}.dial{display:none}.dial-items{display:flex;gap:10px;overflow-x:auto;padding:10px 20px 16px;scroll-snap-type:x mandatory}\n.dial-items li{position:static;translate:none;rotate:none;flex:none;width:auto;scroll-snap-align:start}.dial-items a{background:var(--panel);border-radius:20px;padding:14px 18px;justify-items:start;text-align:start;min-width:160px}\n.dial-copy{position:static;translate:none;width:auto;padding:10px 20px 0}}\n@media (max-width:600px){body{font-size:16px}.hd-in{min-height:62px;gap:12px}.brand{font-size:15px}.giant{font-size:clamp(44px,15vw,90px)}html[lang=ar] .giant{font-size:clamp(44px,13vw,80px)}\n.car-wrap{height:220px;margin-top:-28px}.car{width:150px}.sizes{grid-template-columns:1fr 1fr 1fr;gap:8px}.size span{padding:12px 10px}.size svg{width:28px;height:28px}\n.two,.mini-grid{grid-template-columns:1fr}.card-form{padding:22px}.sv-grid{grid-template-columns:1fr}.sv.wide{grid-column:auto}.sv{min-height:300px}.photos{grid-template-columns:1fr}\n.g-steps{grid-template-columns:repeat(3,1fr);row-gap:10px}.job-row{flex-wrap:wrap}}\n</style>",
+    "garage": "{{template \"top\" .}}\n<section class=\"page-hero slim\"><div class=\"glow sm\" aria-hidden=\"true\"></div><div class=\"wrap ph-in\"><p class=\"kicker\">{{.t.garage_kicker}}</p><h1 class=\"h1\">{{.t.garage_title}}</h1>\n<nav class=\"days\" aria-label=\"{{.t.f_day}}\">{{range .nav}}<a href=\"/garage?date={{.date}}{{if eq $.lang \"ar\"}}&lang=ar{{end}}\"{{if .on}} class=\"on\" aria-current=\"page\"{{end}}>{{.text}}</a>{{end}}</nav></div></section>\n<section class=\"board\"><div class=\"wrap\">\n<h2 class=\"h2\">{{.dateText}}</h2><p class=\"lede\">{{.countText}} · {{.t.photos_admin}}</p>\n{{range .jobs}}<article class=\"bj{{if .cancelled}} off{{end}}\" id=\"j-{{.id}}\">\n<header class=\"bj-h\"><span class=\"bj-time\">{{.time}}</span><div><b>{{.code}} · {{.service}}</b><small>{{.car}}{{with .plate}} · {{.}}{{end}} · {{.size}} · {{.name}} <a href=\"tel:{{.phone}}\">{{.phone}}</a></small></div><span class=\"pill st-{{.status}}\">{{.statusText}}</span></header>\n{{with .notes}}<p class=\"hint\">{{.}}</p>{{end}}\n{{if .items}}<ul class=\"bj-items\">{{range .items}}<li class=\"it-{{.status}}\">{{.name}} · {{.price}} · {{.statusText}}</li>{{end}}</ul>{{end}}\n<div class=\"bj-act\">{{if .next}}<form method=\"post\" action=\"/garage/{{.id}}/next\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><input type=\"hidden\" name=\"to\" value=\"{{.next}}\"><button class=\"btn sm\" type=\"submit\">{{$.t.move_to}} {{.nextText}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></button></form>{{end}}\n{{if .live}}<form method=\"post\" action=\"/garage/{{.id}}/item\" class=\"add-item\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><label>{{$.t.f_item}}<input name=\"name\" required maxlength=\"120\" placeholder=\"{{$.t.f_item_ph}}\"></label><label>{{$.t.f_item_price}}<input name=\"price\" type=\"number\" min=\"1\" step=\"0.01\" required inputmode=\"decimal\"></label><button class=\"btn ghost sm\" type=\"submit\">{{$.t.propose}}</button></form>{{end}}\n<a class=\"link-arrow\" href=\"/jobs/{{.id}}{{$.qs}}\">{{$.t.job_card}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a>{{if .unpaid}}<span class=\"pill warn\">{{$.t.to_pay}} {{.balanceText}}</span>{{end}}</div>\n</article>{{else}}<p class=\"empty\">{{.t.no_jobs}}</p>{{end}}\n</div></section>\n{{template \"bottom\" .}}",
+    "head": "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"><meta name=\"theme-color\" content=\"{{.look.bg}}\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Manrope:wght@400;500;600;700&family=Cairo:wght@600;800;900&family=Tajawal:wght@400;500;700&display=swap\" rel=\"stylesheet\">\n{{template \"css\" .}}{{with .look.logo}}<link rel=\"apple-touch-icon\" href=\"{{.}}?w=320\">{{end}}\n{{with .seo}}{{if .noindex}}<meta name=\"robots\" content=\"noindex\">{{end}}{{with .description}}<meta name=\"description\" content=\"{{.}}\">{{end}}{{with .image}}<meta property=\"og:image\" content=\"{{.}}\">{{end}}{{with .icon}}<link rel=\"icon\" href=\"{{.}}\">{{end}}{{with .jsonld}}<script type=\"application/ld+json\">{{.}}</script>{{end}}{{end}}",
+    "home": "{{template \"top\" .}}\n<section class=\"hero\" aria-labelledby=\"hero-h\">\n<div class=\"glow\" aria-hidden=\"true\"></div>\n<div class=\"wrap hero-in\">\n<p class=\"kicker rise\">{{.tagline2}}</p>\n<h1 id=\"hero-h\" class=\"giant\" data-split>{{.headline}}</h1>\n<div class=\"car-wrap\" aria-hidden=\"false\">{{with .b.hero_image}}<img class=\"car\" src=\"{{.}}?w=900\" alt=\"{{$.t.hero_alt}}\" width=\"640\" height=\"836\" data-turn>{{end}}<div class=\"car-shadow\" aria-hidden=\"true\"></div></div>\n</div>\n<div class=\"dial-zone\">\n<div class=\"dial\" aria-hidden=\"true\"><svg viewBox=\"0 0 1000 520\" preserveAspectRatio=\"none\"><path class=\"dial-ring\" d=\"M40,520 A460,460 0 0 1 960,520\"/><path class=\"dial-in\" d=\"M150,520 A350,350 0 0 1 850,520\"/><path class=\"dial-tick\" d=\"M40,520 A460,460 0 0 1 960,520\"/></svg></div>\n<ol class=\"dial-items\">{{range .dial}}<li style=\"--x:{{.x}}%;--y:{{.y}}%;--r:{{.rot}}deg\"><a href=\"/services/{{.id}}{{$.qs}}\"><span class=\"dn\">{{.n}}</span><b>{{.name}}</b><small>{{.fromText}}</small></a></li>{{end}}</ol>\n<div class=\"dial-copy\"><p class=\"lede rise\" style=\"--d:.5s\">{{.intro}}</p><div class=\"cta rise\" style=\"--d:.65s\"><a class=\"btn\" href=\"#services\">{{.t.book_now}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a><a class=\"btn ghost\" href=\"/club{{.qs}}\">{{.t.club_nav}}</a></div></div>\n</div>\n</section>\n<section class=\"how\" aria-labelledby=\"how-h\"><div class=\"wrap\">\n<div class=\"sec-head\"><p class=\"kicker\">{{.t.how_kicker}}</p><h2 id=\"how-h\" class=\"h2\">{{.t.how_title}}</h2></div>\n<ol class=\"steps\">\n<li data-reveal style=\"--i:0\"><span class=\"sn\" data-w=\"01\"></span><svg aria-hidden=\"true\"><use href=\"#i-clock\"/></svg><h3>{{.t.s1_title}}</h3><p>{{.t.s1_text}}</p></li>\n<li data-reveal style=\"--i:1\"><span class=\"sn\" data-w=\"02\"></span><svg aria-hidden=\"true\"><use href=\"#i-camera\"/></svg><h3>{{.t.s2_title}}</h3><p>{{.t.s2_text}}</p></li>\n<li data-reveal style=\"--i:2\"><span class=\"sn\" data-w=\"03\"></span><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg><h3>{{.t.s3_title}}</h3><p>{{.t.s3_text}}</p></li>\n</ol></div></section>\n<section class=\"services\" id=\"services\" aria-labelledby=\"sv-h\"><div class=\"wrap\">\n<div class=\"sec-head row\"><div><p class=\"kicker\">{{.t.services_kicker}}</p><h2 id=\"sv-h\" class=\"h2\">{{.t.services_title}}</h2></div></div>\n<div class=\"sv-grid\">{{range $i, $s := .cards}}<a class=\"sv{{if .wide}} wide{{end}}\" href=\"/services/{{.id}}{{$.qs}}\" data-reveal style=\"--i:{{$i}}\">\n<img src=\"{{.image}}?w=900\" alt=\"\" width=\"900\" height=\"600\" loading=\"lazy\">\n<span class=\"sv-body\"><span class=\"sv-cat\">{{.catText}} · {{.durationText}}</span><b class=\"sv-name\">{{.name}}</b><span class=\"sv-note\">{{.note}}</span><span class=\"sv-price\">{{.fromText}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></span></span>\n</a>{{end}}</div>\n</div></section>\n<section class=\"track\" aria-labelledby=\"tr-h\"><div class=\"wrap track-in\">\n<div class=\"track-copy\" data-reveal><p class=\"kicker\">{{.t.track_kicker}}</p><h2 id=\"tr-h\" class=\"h2\">{{.t.track_title}}</h2><p class=\"lede\">{{.t.track_text}}</p></div>\n<div class=\"demo-card\" data-reveal aria-hidden=\"true\">\n<p class=\"dc-top\"><b>RG-1042</b><span>{{.t.st_in_progress}}</span></p>\n<div class=\"dc-bar\"><i style=\"width:48%\"></i></div>\n<ul class=\"dc-steps\"><li class=\"done\">{{.t.st_checked_in}}</li><li class=\"now\">{{.t.st_in_progress}}</li><li>{{.t.st_ready}}</li></ul>\n<div class=\"dc-item\"><span><b>{{.t.demo_item}}</b><small>{{.t.item_proposed}}</small></span><span class=\"dc-btns\"><i class=\"ok\">{{.t.approve}}</i><i>{{.t.decline}}</i></span></div>\n</div>\n</div></section>\n{{if .clubs}}<section class=\"clubs\" aria-labelledby=\"cl-h\"><div class=\"wrap\">\n<div class=\"sec-head center\"><p class=\"kicker\">{{.t.club_kicker}}</p><h2 id=\"cl-h\" class=\"h2\">{{.t.club_title}}</h2></div>\n<div class=\"club-grid\">{{range $i, $c := .clubs}}<article class=\"club{{if .highlight}} hot{{end}}\" data-reveal style=\"--i:{{$i}}\">{{if .highlight}}<p class=\"badge\">{{$.t.most_loved}}</p>{{end}}\n<h3 class=\"h3\">{{.name}}</h3><p class=\"club-note\">{{.note}}</p><p class=\"club-price\"><b>{{.priceText}}</b><span>{{$.t.per_month}}</span></p><p class=\"club-meta\">{{.washesText}} · {{.each}}</p>\n{{if .perks}}<ul class=\"ticks\">{{range .perks}}<li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.}}</li>{{end}}</ul>{{end}}\n<a class=\"btn{{if not .highlight}} ghost{{end}}\" href=\"/club{{$.qs}}\">{{$.t.join_club}}</a></article>{{end}}</div>\n</div></section>{{end}}\n<section class=\"story\" aria-labelledby=\"st-h\"><div class=\"wrap story-in\">\n<div class=\"story-art\">{{with .b.story_image}}<figure class=\"arcframe\" data-depth=\"0.05\"><img src=\"{{.}}?w=1000\" alt=\"{{$.t.story_alt}}\" width=\"1000\" height=\"666\" loading=\"lazy\"></figure>{{end}}</div>\n<div class=\"story-copy\" data-reveal><p class=\"kicker\">{{.t.story_kicker}}</p><h2 id=\"st-h\" class=\"h2\">{{.t.story_title}}</h2><p class=\"lede\">{{.story}}</p>\n{{if .stats}}<dl class=\"stats\">{{range .stats}}<div><dt>{{.label}}</dt><dd data-count=\"{{.n}}\">{{.n}}</dd></div>{{end}}</dl>{{end}}</div>\n</div></section>\n{{if .reviews}}<section class=\"reviews\" aria-labelledby=\"rv-h\"><div class=\"wrap\"><div class=\"sec-head center\"><p class=\"kicker\">{{.t.reviews_kicker}}</p><h2 id=\"rv-h\" class=\"h2\">{{.t.reviews_title}}</h2></div>\n<div class=\"quotes\">{{range $i, $r := .reviews}}<figure class=\"quote\" data-reveal style=\"--i:{{$i}}\"><span class=\"stars\" aria-hidden=\"true\"><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg></span><blockquote>{{.quote}}</blockquote><figcaption><b>{{.name}}</b>{{with .car}}<small>{{.}}</small>{{end}}</figcaption></figure>{{end}}</div></div></section>{{end}}\n{{template \"bottom\" .}}",
+    "icons": "<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">\n<symbol id=\"i-leaf\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20c6-1 12-6 14-15-7 1-13 5-14 15Z\"/><path d=\"M4 20c3-4 6-7 10-10\"/></symbol>\n<symbol id=\"i-sprig\" viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"><path d=\"M20 38V6\"/><path d=\"M20 30c-6-1-9-5-9-9 5 0 9 3 9 9Zm0-8c6-1 9-5 9-9-5 0-9 3-9 9Zm0-8c-5-1-7-4-7-7 4 0 7 2 7 7Z\"/></symbol>\n<symbol id=\"i-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></symbol>\n<symbol id=\"i-arrow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></symbol>\n<symbol id=\"i-users\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.6-3.8 3.2-6 6.5-6s5.9 2.2 6.5 6\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2 .8 3.2 2.8 3.5 5.7\"/></symbol>\n<symbol id=\"i-cal\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"3\"/><path d=\"M3.5 10h17M8 3v4m8-4v4\"/></symbol>\n<symbol id=\"i-clock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></symbol>\n<symbol id=\"i-pin\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11Z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/></symbol>\n<symbol id=\"i-star\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8Z\"/></symbol>\n<symbol id=\"i-plus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></symbol>\n<symbol id=\"i-minus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M5 12h14\"/></symbol>\n<symbol id=\"i-print\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M7 8V3.5h10V8M7 17H4.5V9.5a1.5 1.5 0 0 1 1.5-1.5h12a1.5 1.5 0 0 1 1.5 1.5V17H17\"/><path d=\"M7 13.5h10v7H7z\"/></symbol>\n<symbol id=\"i-chef\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M7 14.5V20h10v-5.5\"/><path d=\"M7 14.5a4 4 0 0 1-1-7.8 4.5 4.5 0 0 1 8.4-2.4A4 4 0 1 1 17 14.5Z\"/><path d=\"M7 17h10\"/></symbol>\n<symbol id=\"i-spark\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 1.5c.6 5.4 2.6 8.9 10.5 10.5-7.9 1.6-9.9 5.1-10.5 10.5C11.4 17.1 9.4 13.6 1.5 12 9.4 10.4 11.4 6.9 12 1.5Z\"/></symbol>\n<symbol id=\"i-flame\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M12 21c4 0 6.5-2.6 6.5-6.2 0-3.9-3-6.3-4.2-10.3-1.6 1.6-2 3.4-1.8 5-1.5-1-2.5-2.6-2.6-4.2C7.6 7.5 5.5 10.3 5.5 14.8 5.5 18.4 8 21 12 21Z\"/></symbol>\n<symbol id=\"i-truck\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7\"/><circle cx=\"6.5\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/></symbol>\n<symbol id=\"i-pause\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M9 6v12M15 6v12\"/></symbol>\n<symbol id=\"i-skip\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 6l8 6-8 6zM17 6v12\"/></symbol>\n<symbol id=\"i-lock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5\"/></symbol>\n<symbol id=\"i-car\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 15.5V12l2-4.5h10.5L19 11l2 1v3.5H3Z\"/><circle cx=\"7.5\" cy=\"16\" r=\"1.8\"/><circle cx=\"16.5\" cy=\"16\" r=\"1.8\"/><path d=\"M6 11h11\"/></symbol>\n<symbol id=\"i-suv\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 15.5V10l2-4h12l2.5 4 2.5 1v4.5h-19Z\"/><circle cx=\"7\" cy=\"16\" r=\"1.8\"/><circle cx=\"17\" cy=\"16\" r=\"1.8\"/><path d=\"M5 10h14\"/></symbol>\n<symbol id=\"i-van\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 16V6.5h12.5l3 4 4 1.5v4H2Z\"/><circle cx=\"6.5\" cy=\"16.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"16.5\" r=\"1.8\"/><path d=\"M14.5 6.5v4H21\"/></symbol>\n<symbol id=\"i-drop\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3Z\"/></symbol>\n<symbol id=\"i-wrench\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-2-2Z\"/><path d=\"M14.5 6.5 17 4l3 3-2.5 2.5\"/></symbol>\n<symbol id=\"i-shine\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 2c.5 4.6 2.4 6.5 7 7-4.6.5-6.5 2.4-7 7-.5-4.6-2.4-6.5-7-7 4.6-.5 6.5-2.4 7-7Zm7 11c.3 2.2 1.1 3 3 3.2-1.9.3-2.7 1.1-3 3.3-.3-2.2-1.1-3-3-3.3 1.9-.2 2.7-1 3-3.2Z\"/></symbol>\n<symbol id=\"i-camera\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M3.5 8h4l1.5-2.5h6L16.5 8h4v11h-17Z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></symbol>\n<symbol id=\"i-x\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"m6 6 12 12M18 6 6 18\"/></symbol>\n</svg>",
+    "job": "{{template \"top\" .}}\n<section class=\"page-hero slim\"><div class=\"glow sm\" aria-hidden=\"true\"></div><div class=\"wrap ph-in\">\n<p class=\"kicker\">{{.j.code}} · {{.j.date}} · {{.j.time}}</p><h1 class=\"h1\">{{.j.service}}</h1><p class=\"pill big st-{{.j.status}}\">{{.j.statusText}}</p>\n</div></section>\n<section class=\"jobcard\"><div class=\"wrap\">\n{{if .isNew}}<p class=\"note-box\" role=\"status\">{{.t.booked_note}}</p>{{end}}\n{{with .saved}}<p class=\"note-box\" role=\"status\">{{if eq . \"approved\"}}{{$.t.saved_approved}}{{else if eq . \"declined\"}}{{$.t.saved_declined}}{{else if eq . \"paid\"}}{{$.t.saved_paid}}{{else}}{{$.t.saved_cancelled}}{{end}}</p>{{end}}\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n{{if not .j.cancelled}}<div class=\"gauge\" style=\"--p:{{.j.pct}}\"><ol class=\"g-steps\">{{range .j.steps}}<li class=\"{{if .now}}now{{else if .done}}done{{end}}\"><span>{{.n}}</span>{{.text}}</li>{{end}}</ol><div class=\"g-bar\"><i></i></div></div>{{end}}\n<div class=\"jc-grid\">\n<div class=\"jc-main\">\n{{if .j.items}}<div class=\"panel\"><h2 class=\"h3\">{{.t.extra_work}}</h2>\n{{range .j.items}}<div class=\"item it-{{.status}}\"><div><b>{{.name}}</b>{{with .note}}<small>{{.}}</small>{{end}}</div><span class=\"it-price\">{{.price}}</span>\n{{if and .open $.mine}}<form method=\"post\" action=\"/jobs/{{$.j.id}}/items/{{.id}}\" class=\"it-act\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><button class=\"btn sm\" name=\"decision\" value=\"approve\" type=\"submit\">{{$.t.approve}}</button><button class=\"btn ghost sm\" name=\"decision\" value=\"decline\" type=\"submit\">{{$.t.decline}}</button></form>{{else}}<span class=\"pill it-{{.status}}\">{{.statusText}}</span>{{end}}</div>{{end}}</div>{{end}}\n{{if .j.photos}}<div class=\"panel\"><h2 class=\"h3\">{{.t.photos}}</h2><div class=\"photos\">{{range .j.photos}}<figure><img src=\"{{.image}}?w=700\" alt=\"{{.caption}}\" width=\"700\" height=\"466\" loading=\"lazy\"><figcaption><span class=\"pill\">{{.stageText}}</span>{{.caption}}</figcaption></figure>{{end}}</div></div>\n{{else}}<div class=\"panel muted\"><svg aria-hidden=\"true\"><use href=\"#i-camera\"/></svg><p>{{.t.photos_soon}}</p></div>{{end}}\n</div>\n<aside class=\"panel jc-side\">\n<p class=\"jc-line\"><svg aria-hidden=\"true\"><use href=\"#i-car\"/></svg><span><b>{{.j.car}}</b>{{with .j.plate}} · {{.}}{{end}}<small>{{.j.size}}</small></span></p>\n<p class=\"jc-line\"><svg aria-hidden=\"true\"><use href=\"#i-pin\"/></svg><span>{{.address}}</span></p>\n<dl class=\"money\"><div><dt>{{.j.service}}</dt><dd>{{.j.price}}</dd></div>{{with .j.extras}}<div><dt>{{$.t.extra_work}}</dt><dd>{{.}}</dd></div>{{end}}<div class=\"tot\"><dt>{{.t.total}}</dt><dd>{{.j.total}}</dd></div><div><dt>{{.t.paid}}</dt><dd>{{.j.paid}}</dd></div><div class=\"tot\"><dt>{{.t.to_pay}}</dt><dd>{{.j.balanceText}}</dd></div></dl>\n<p class=\"hint\">{{.j.method}}</p>\n{{if .canPay}}<form method=\"post\" action=\"/jobs/{{.j.id}}/pay\"><input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\"><button class=\"btn wide\" type=\"submit\">{{.t.pay_now}} · {{.j.balanceText}}</button></form>{{end}}\n{{if .canCancel}}<form method=\"post\" action=\"/jobs/{{.j.id}}/cancel\" class=\"cancel-f\"><input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\"><button class=\"btn ghost wide\" type=\"submit\">{{.t.cancel_booking}}</button><p class=\"hint\">{{.cancelNote}}</p></form>{{end}}\n{{if .wa}}<a class=\"wa-link\" href=\"https://wa.me/{{.wa}}\" rel=\"noopener\">{{.t.chat_whatsapp}}</a>{{end}}\n</aside></div>\n</div></section>\n{{template \"bottom\" .}}",
+    "jobs": "{{template \"top\" .}}\n<section class=\"page-hero slim\"><div class=\"glow sm\" aria-hidden=\"true\"></div><div class=\"wrap ph-in\"><p class=\"kicker\">{{.t.my_bookings}}</p><h1 class=\"h1\">{{.t.my_bookings_title}}</h1></div></section>\n<section class=\"list\"><div class=\"wrap\">\n{{with .saved}}<p class=\"note-box\" role=\"status\">{{if eq . \"club\"}}{{$.t.saved_club}}{{else}}{{$.t.saved_club_stop}}{{end}}</p>{{end}}\n{{with .club}}<div class=\"club-bar\"><div><p class=\"kicker\">{{$.t.club_nav}}</p><b>{{.name}}</b> · {{.left}}<p class=\"hint\">{{.statusText}}{{with .renews}} · {{.}}{{end}}</p></div>{{if not .ending}}<form method=\"post\" action=\"/club/cancel\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><button class=\"btn ghost sm\" type=\"submit\">{{$.t.club_stop}}</button></form>{{end}}</div>{{end}}\n{{range .jobs}}<a class=\"job-row\" href=\"/jobs/{{.id}}{{$.qs}}\"><span class=\"jr-code\">{{.code}}</span><span class=\"jr-main\"><b>{{.service}}</b><small>{{.date}} · {{.time}} · {{.car}}</small></span><span class=\"pill st-{{.status}}\">{{.statusText}}</span>{{if .pending}}<span class=\"pill warn\">{{$.t.needs_ok}}</span>{{end}}</a>\n{{else}}<p class=\"empty\">{{.t.no_bookings}}</p><a class=\"btn\" href=\"/{{.qs}}#services\">{{.t.book_now}}</a>{{end}}\n</div></section>\n{{template \"bottom\" .}}",
+    "not_found": "{{template \"top\" .}}<section class=\"wrap narrow center page-pad\"><p class=\"script\">{{.t.oops}}</p><h1 class=\"h1\">{{.t.not_found_title}}</h1><p>{{.t.not_found_text}}</p><a class=\"btn\" href=\"/{{.qs}}\">{{.t.back_home}}</a></section>{{template \"bottom\" .}}",
+    "page_js": "<script>\n(function(){\nvar d=document,w=window,reduce=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches;\nvar hd=d.getElementById('hd');function onScroll(){if(hd)hd.classList.toggle('scrolled',w.scrollY>40)}w.addEventListener('scroll',onScroll,{passive:true});onScroll();\n/* The giant word rises letter group by letter group. */\nvar m=d.querySelector('[data-split]');\nif(m&&!reduce){var txt=m.textContent.trim();m.setAttribute('aria-label',txt);m.innerHTML='';txt.split(/\\s+/).forEach(function(x,i){var o=d.createElement('span');o.className='w';o.setAttribute('aria-hidden','true');var n=d.createElement('span');n.textContent=x;n.style.setProperty('--i',i);o.appendChild(n);m.appendChild(o);m.appendChild(d.createTextNode(' '))})}\nvar rv=[].slice.call(d.querySelectorAll('[data-reveal]'));\nfunction count(el){var to=parseInt(el.dataset.count,10)||0,t0=null;if(reduce||!to){el.textContent=to.toLocaleString();return}function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1400);el.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}\nif('IntersectionObserver' in w&&!reduce){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-count]').forEach(count);io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});rv.forEach(function(el){io.observe(el)})}else rv.forEach(function(el){el.classList.add('in')});\n/* The car turns as the page scrolls; photos drift at their own depth. */\nvar car=d.querySelector('[data-turn]'),deep=[].slice.call(d.querySelectorAll('[data-depth]')),tick=false;\nfunction frame(){tick=false;var vh=w.innerHeight;if(car)car.style.setProperty('--turn',Math.min(40,w.scrollY*0.06).toFixed(1)+'deg');\ndeep.forEach(function(el){var r=el.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;el.style.transform='translate3d(0,'+((r.top+r.height/2-vh/2)*-parseFloat(el.dataset.depth)).toFixed(1)+'px,0)'})}\nif(!reduce){w.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});frame()}\n/* Booking: price by car size, free times for the chosen day (the server checks both again). */\nvar bk=d.getElementById('book');\nif(bk){var sp=d.getElementById('s-price'),times=d.getElementById('times'),tpl=d.getElementById('tm-tpl'),none=d.getElementById('no-slots');\nbk.addEventListener('change',function(e){var t=e.target;\nif(t.name==='size'&&sp)sp.textContent=t.dataset.price;\nif(t.name==='date'){fetch('/api/slots?service='+bk.dataset.service+'&date='+t.value).then(function(r){return r.json()}).then(function(j){times.innerHTML='';\n(j.slots||[]).forEach(function(x,i){var c=tpl.content.cloneNode(true),inp=c.querySelector('input');inp.value=x;if(i===0)inp.checked=true;c.querySelector('span').textContent=x;times.appendChild(c)});\nnone.hidden=(j.slots||[]).length>0;if(!none.hidden)times.appendChild(none.cloneNode(true)).hidden=false})}})}\n})();\n</script>",
+    "service": "{{template \"top\" .}}\n<section class=\"page-hero\">{{with .s.image}}<img class=\"ph-img\" src=\"{{.}}?w=1400\" alt=\"\" width=\"900\" height=\"600\">{{end}}<div class=\"glow sm\" aria-hidden=\"true\"></div>\n<div class=\"wrap ph-in\"><p class=\"kicker\">{{.s.catText}} · {{.s.durationText}}</p><h1 class=\"h1\">{{.s.name}}</h1><p class=\"lede\">{{.s.note}}</p>\n{{if .s.perks}}<ul class=\"ticks row\">{{range .s.perks}}<li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.}}</li>{{end}}</ul>{{end}}</div></section>\n<section class=\"book\"><div class=\"wrap narrow\">\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n<form class=\"card-form\" method=\"post\" action=\"/services/{{.s.id}}\" id=\"book\" data-service=\"{{.s.id}}\">\n<input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\">\n<fieldset><legend><span class=\"ln\">01</span>{{.t.f_size}}</legend>\n<div class=\"sizes\">{{range .s.prices}}<label class=\"size\"><input type=\"radio\" name=\"size\" value=\"{{.size}}\" data-price=\"{{.priceText}}\"{{if eq .size $.size}} checked{{end}}><span><svg aria-hidden=\"true\"><use href=\"#i-{{if eq .size \"sedan\"}}car{{else if eq .size \"suv\"}}suv{{else}}van{{end}}\"/></svg><b>{{.text}}</b><small>{{.priceText}}</small></span></label>{{end}}</div></fieldset>\n<fieldset><legend><span class=\"ln\">02</span>{{.t.f_when}}</legend>\n<div class=\"daypick\" role=\"radiogroup\" aria-label=\"{{.t.f_day}}\">{{range .days}}<label class=\"dp\"><input type=\"radio\" name=\"date\" value=\"{{.date}}\"{{if .on}} checked{{end}}><span><small>{{.day}}</small><b>{{.num}}</b><small>{{.month}}</small></span></label>{{end}}</div>\n<div class=\"times\" id=\"times\" aria-live=\"polite\">{{range $i, $x := .slots}}<label class=\"tm\"><input type=\"radio\" name=\"time\" value=\"{{$x}}\"{{if eq $i 0}} checked{{end}} required><span>{{$x}}</span></label>{{else}}<p class=\"hint\">{{.t.no_slots}}</p>{{end}}</div>\n<template id=\"tm-tpl\"><label class=\"tm\"><input type=\"radio\" name=\"time\" required><span></span></label></template><p class=\"hint\" id=\"no-slots\" hidden>{{.t.no_slots}}</p>\n</fieldset>\n<fieldset><legend><span class=\"ln\">03</span>{{.t.f_car}}</legend>\n<div class=\"two\"><label>{{.t.f_car_model}}<input name=\"car\" required maxlength=\"80\" value=\"{{.prev.car}}\" placeholder=\"{{.t.f_car_ph}}\"></label><label>{{.t.f_plate}}<input name=\"plate\" maxlength=\"20\" value=\"{{.prev.plate}}\" placeholder=\"Dubai K 12345\" dir=\"ltr\"></label></div>\n<div class=\"two\"><label>{{.t.f_name}}<input name=\"name\" required maxlength=\"80\" value=\"{{.prev.customer_name}}\" autocomplete=\"name\"></label><label>{{.t.f_phone}}<input name=\"phone\" type=\"tel\" required maxlength=\"30\" value=\"{{.prev.phone}}\" autocomplete=\"tel\" placeholder=\"+971\"></label></div>\n<label>{{.t.f_notes}}<textarea name=\"notes\" rows=\"2\" maxlength=\"300\" placeholder=\"{{.t.f_notes_ph}}\"></textarea></label></fieldset>\n<fieldset><legend><span class=\"ln\">04</span>{{.t.f_pay}}</legend>\n<div class=\"pays\">{{if .card}}<label class=\"pay\"><input type=\"radio\" name=\"pay\" value=\"card\" checked><span><b>{{.t.pay_card}}</b><small>{{.t.pay_card_note}}</small></span></label>{{end}}\n<label class=\"pay\"><input type=\"radio\" name=\"pay\" value=\"garage\"{{if not .card}} checked{{end}}><span><b>{{.t.pay_garage}}</b><small>{{.t.pay_garage_note}}</small></span></label>\n{{if .clubOk}}<label class=\"pay\"><input type=\"radio\" name=\"pay\" value=\"club\"><span><b>{{.t.pay_club}}</b><small>{{.clubLeft}}</small></span></label>{{end}}</div></fieldset>\n<div class=\"sum\"><p>{{.s.name}}</p><p class=\"sum-tot\"><span>{{.t.total}}</span><b id=\"s-price\">{{range .s.prices}}{{if eq .size $.size}}{{.priceText}}{{end}}{{end}}</b></p><p class=\"hint\">{{.t.extra_note}}</p></div>\n{{if .user}}<button class=\"btn wide\" type=\"submit\">{{.t.confirm_booking}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></button>\n{{else}}<a class=\"btn wide\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in_book}}</a>{{end}}\n</form>\n{{if .others}}<h2 class=\"h3 more-h\">{{.t.also}}</h2><div class=\"mini-grid\">{{range .others}}<a class=\"mini\" href=\"/services/{{.id}}{{$.qs}}\">{{if .image}}<img src=\"{{.image}}?w=400\" alt=\"\" width=\"400\" height=\"267\" loading=\"lazy\">{{end}}<b>{{.name}}</b><small>{{.fromText}}</small></a>{{end}}</div>{{end}}\n</div></section>\n{{template \"bottom\" .}}",
+    "staff_denied": "{{template \"top\" .}}<section class=\"wrap narrow center page-pad\"><h1 class=\"h1\">{{.t.garage_title}}</h1><p>{{if .user}}{{.t.staff_only}}{{else}}{{.t.staff_sign_in}}{{end}}</p>{{if not .user}}<a class=\"btn\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}</section>{{template \"bottom\" .}}",
+    "top": "<!doctype html><html lang=\"{{.lang}}\" dir=\"{{.dir}}\" style=\"--bg:{{.look.bg}};--accent:{{.look.accent}}\"><head>\n<title>{{if .title}}{{.title}}{{if ne .title .bizName}} · {{.bizName}}{{end}}{{else}}{{.bizName}}{{end}}</title>{{template \"head\" .}}</head>\n<body>{{template \"icons\" .}}\n<a class=\"skip\" href=\"#main\">{{.t.skip}}</a>\n<header class=\"hd\" id=\"hd\"><div class=\"wrap hd-in\">\n<a class=\"brand\" href=\"/{{.qs}}\">{{if .look.logo}}<img src=\"{{.look.logo}}?w=320\" alt=\"{{.bizName}}\" width=\"40\" height=\"40\">{{else}}<span class=\"brand-mark\" aria-hidden=\"true\"></span>{{end}}<span class=\"brand-name\">{{.bizName}}</span></a>\n<nav class=\"nav\" aria-label=\"{{.t.menu}}\"><a href=\"/{{.qs}}#services\">{{.t.services_nav}}</a><a href=\"/club{{.qs}}\">{{.t.club_nav}}</a>{{if .user}}<a href=\"/jobs{{.qs}}\">{{.t.my_bookings}}</a>{{end}}{{if .staff}}<a href=\"/garage{{.qs}}\">{{.t.garage_title}}</a>{{end}}</nav>\n<div class=\"hd-end\">{{if not .user}}<a class=\"hd-link\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}\n<a class=\"lang\" href=\"{{if eq .lang \"ar\"}}{{.langEn}}{{else}}{{.langAr}}{{end}}\" lang=\"{{if eq .lang \"ar\"}}en{{else}}ar{{end}}\">{{if eq .lang \"ar\"}}EN{{else}}ع{{end}}</a></div>\n</div></header>\n<main id=\"main\">"
+  },
+  "scripts": {
+    "admin_change": "// After the owner edits the admin panel: a job set to cancelled gets its card payments back (and a club wash); a cancelled club membership stops its subscription.\nfunction handle(req) {\n  const row = req.body.row, before = req.body.before || {};\n  if (!row || row.status !== 'cancelled' || before.status === 'cancelled') return {text: 'ok'};\n  if (req.body.table === 'jobs') { refundJob(jobById(row.id)); return {text: 'refunded'}; }\n  if (req.body.table === 'memberships') { try { payments.cancel_subscription({reference: 'club-' + row.id, at_period_end: false}); } catch (e) { console.warn(e); } return {text: 'cancelled'}; }\n  return {text: 'ok'};\n}",
+    "api_slots": "// GET /api/slots?service=&date= : the free start times of a day for a service.\nfunction handle(req) {\n  const b = biz(), s = db.query('SELECT * FROM services WHERE id = ? AND active = 1', Number(req.query.service))[0];\n  const date = /^\\d{4}-\\d{2}-\\d{2}$/.test(req.query.date || '') ? req.query.date : '';\n  return {json: {date: date, slots: s && date ? slotsFor(date, s.duration_min || 60, b) : []}};\n}",
+    "book": "// POST /services/:id (signed in): books a time. Card: pays the price now (reference job-<id>-1); garage: pays on collection; club: uses a wash of the monthly club.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), f = req.form || {};\n  const s = db.query('SELECT * FROM services WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!s) return notFound(req);\n  const back = e => ({redirect: '/services/' + s.id + '?error=' + e + (f.date ? '&date=' + encodeURIComponent(f.date) : '') + qa});\n  const name = String(f.name || '').trim().slice(0, 80), phone = String(f.phone || '').trim().slice(0, 30), car = String(f.car || '').trim().slice(0, 80), plate = String(f.plate || '').trim().slice(0, 20).toUpperCase();\n  if (!name || !phone || !car) return back('error_details');\n  const size = SIZES.indexOf(f.size) >= 0 ? f.size : 'sedan', date = String(f.date || ''), time = String(f.time || '');\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || slotsFor(date, s.duration_min || 60, b).indexOf(time) < 0) return back('error_slot');\n  let method = ['card', 'garage', 'club'].indexOf(f.pay) >= 0 ? f.pay : 'garage';\n  if (method === 'card' && !b.card_enabled) method = 'garage';\n  const club = method === 'club' ? activeClub(req.user.id) : null;\n  if (method === 'club' && !(s.club && club && club.status === 'active' && club.washes_left > 0)) return back('error_club');\n  const price = method === 'club' ? 0 : priceFor(s, size);\n  const ins = db.exec(`INSERT INTO jobs (user_id, service_id, service_name, service_name_ar, category, size, date, time, duration, car, plate, notes, price, extras_total, total, paid,\n    pay_method, membership_id, status, customer_name, phone, email, lang, reminded) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 0, ?, ?, ?, ?, ?, ?, ?, 0)`,\n    req.user.id, s.id, s.name, s.name_ar || '', s.category, size, date, time, s.duration_min || 60, car, plate, String(f.notes || '').trim().slice(0, 300), price, price,\n    method, club ? club.id : null, method === 'card' ? 'pending' : 'booked', name, phone, req.user.email || '', lang);\n  const id = ins.lastInsertId;\n  db.exec('UPDATE jobs SET code = ? WHERE id = ?', codeOf({id: id}, b), id);\n  const j = jobById(id);\n  if (method === 'club') db.exec('UPDATE memberships SET washes_left = washes_left - 1 WHERE id = ?', club.id);\n  if (method !== 'card') {\n    mailJob(j, 'booked', req.origin);\n    tellOwner('New booking ' + j.code + ': ' + s.name + ' on ' + date + ' ' + time, name + ', ' + phone + '\\n' + car + ' ' + plate + '\\n' + req.origin + '/garage?date=' + date);\n    return {redirect: '/jobs/' + id + '?new=1' + qa};\n  }\n  try {\n    const pay = payments.checkout({items: [{name: s.name + ' (' + size + ')', price: price, quantity: 1}], reference: 'job-' + id + '-1', customer_email: req.user.email || '',\n      success_path: '/jobs/' + id + '?new=1' + qa, cancel_path: '/services/' + s.id + (lang === 'ar' ? '?lang=ar' : '')});\n    return {redirect: pay.url};\n  } catch (e) {\n    console.error('checkout failed for job ' + id + ': ' + e);\n    db.exec(\"UPDATE jobs SET status = 'cancelled' WHERE id = ?\", id);\n    return back('error_payment');\n  }\n}",
+    "club_cancel": "// POST /club/cancel (signed in): stops the club at the end of the month already paid; washes left stay usable until then.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', m = activeClub(req.user.id);\n  if (m && !m.ending) {\n    try { payments.cancel_subscription({reference: 'club-' + m.id, at_period_end: true}); db.exec('UPDATE memberships SET ending = 1 WHERE id = ?', m.id); }\n    catch (e) { console.warn('cancel failed for membership ' + m.id + ': ' + e); }\n  }\n  return {redirect: '/jobs?saved=club_stop' + qa};\n}",
+    "club_join": "// POST /club/:id (signed in): joins the wash club with a monthly card subscription (reference club-<membership id>).\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '?lang=ar' : '', b = biz();\n  const c = db.query('SELECT * FROM clubs WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!c || !b.card_enabled) return {redirect: '/club' + qa};\n  if (activeClub(req.user.id)) return {redirect: '/jobs' + qa};\n  db.exec(\"UPDATE memberships SET status = 'failed' WHERE user_id = ? AND status = 'pending'\", req.user.id);\n  const id = db.exec(`INSERT INTO memberships (user_id, club_id, name, name_ar, washes, washes_left, price, status, ending, customer_name, email, lang) VALUES (?, ?, ?, ?, ?, 0, ?, 'pending', 0, ?, ?, ?)`,\n    req.user.id, c.id, c.name, c.name_ar || '', c.washes, c.price_month, req.user.name || '', req.user.email || '', lang).lastInsertId;\n  try {\n    const pay = payments.subscribe({items: [{name: c.name + ' (' + c.washes + ' washes a month)', price: c.price_month, quantity: 1}], interval: 'month', interval_count: 1,\n      reference: 'club-' + id, customer_email: req.user.email || '', success_path: '/jobs?saved=club' + (lang === 'ar' ? '&lang=ar' : ''), cancel_path: '/club' + qa});\n    return {redirect: pay.url};\n  } catch (e) {\n    console.error('subscribe failed for membership ' + id + ': ' + e);\n    db.exec(\"UPDATE memberships SET status = 'failed' WHERE id = ?\", id);\n    return {redirect: '/club?error=error_payment' + (lang === 'ar' ? '&lang=ar' : '')};\n  }\n}",
+    "club_page": "// GET /club : the monthly wash club plans.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const clubs = db.query('SELECT * FROM clubs WHERE active = 1 ORDER BY coalesce(position, 99), id').map(c => clubView(c, lang, t));\n  const m = req.user ? activeClub(req.user.id) : null;\n  const washes = services(lang, t).filter(s => s.club).map(s => s.name);\n  return {template: 'club', data: page(req, {title: t.club_title, clubs: clubs, has: !!m, card: !!b.card_enabled, washes: washes.join(' · '),\n    error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "daily": "// Job every morning: reminds tomorrow's customers, and customers whose last service was reminder_months ago that the next one is due.\nfunction handle(req) {\n  const b = biz(), today = dubaiNow().date, tomorrow = addDays(today, 1);\n  let n = 0, due = 0;\n  for (const j of db.query(\"SELECT * FROM jobs WHERE date = ? AND status = 'booked'\", tomorrow)) { mailJob(j, 'reminder', req.origin); n++; }\n  const months = b.reminder_months || 6, d = new Date(today + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - months);\n  const back = d.toISOString().slice(0, 10);\n  for (const j of db.query(\"SELECT * FROM jobs WHERE category = 'service' AND status = 'collected' AND reminded = 0 AND date <= ?\", back)) {\n    const later = db.query(\"SELECT COUNT(*) AS n FROM jobs WHERE user_id = ? AND category = 'service' AND date > ? AND status NOT IN ('cancelled', 'expired')\", j.user_id, j.date)[0].n;\n    db.exec('UPDATE jobs SET reminded = 1 WHERE id = ?', j.id);\n    if (!later) { mailJob(j, 'due', req.origin); due++; }\n  }\n  db.exec(\"UPDATE jobs SET status = 'collected' WHERE status = 'ready' AND date < ? AND paid >= total\", addDays(today, -2));\n  return {text: n + ' reminders, ' + due + ' service due'};\n}",
+    "expire_unpaid": "// Job every 15 minutes: a card booking not paid within an hour gives its time back.\nfunction handle(req) {\n  const r = db.exec(\"UPDATE jobs SET status = 'expired' WHERE status = 'pending' AND created_at < datetime('now', '-1 hour')\");\n  db.exec(\"UPDATE memberships SET status = 'failed' WHERE status = 'pending' AND created_at < datetime('now', '-1 day')\");\n  return {text: r.rowsAffected + ' expired'};\n}",
+    "garage": "// GET /garage?date= (staff): the day's jobs in time order, each with its status, the next step, extra work and the job card.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  if (!isStaff(req.user)) return {template: 'staff_denied', data: page(req, {title: t.garage_title, seo: {noindex: true}}), status: req.user ? 403 : 200};\n  const today = dubaiNow().date, date = /^\\d{4}-\\d{2}-\\d{2}$/.test(req.query.date || '') ? req.query.date : today;\n  const jobs = db.query(\"SELECT * FROM jobs WHERE date = ? AND status NOT IN ('pending', 'expired') ORDER BY time, id\", date).map(j => {\n    const v = jobView(j, lang, t, b), i = STEPS.indexOf(j.status);\n    v.next = i >= 0 && i < STEPS.length - 1 ? STEPS[i + 1] : ''; v.nextText = v.next ? t['st_' + v.next] : '';\n    v.unpaid = v.balance > 0 && !v.cancelled; return v;\n  });\n  const nav = [-1, 0, 1, 2, 3].map(i => { const d = addDays(today, i); return {date: d, text: dateText(d, t), on: d === date}; });\n  return {template: 'garage', data: page(req, {title: t.garage_title, seo: {noindex: true}, date: date, dateText: dateText(date, t), nav: nav, jobs: jobs,\n    countText: fill(t.n_jobs, {n: jobs.filter(j => !j.cancelled).length})})};\n}",
+    "garage_item": "// POST /garage/:id/item (staff): proposes extra work with its price; the customer approves or declines it on the job card.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', j = jobById(req.params.id), f = req.form || {};\n  if (!isStaff(req.user)) return {status: 403, text: 'Staff only'};\n  if (!j) return notFound(req);\n  const name = String(f.name || '').trim().slice(0, 120), price = round2(Number(f.price));\n  if (name && price > 0 && price < 100000 && ACTIVE.indexOf(j.status) >= 0) {\n    db.exec(\"INSERT INTO job_items (job_id, name, price, status, note) VALUES (?, ?, ?, 'proposed', ?)\", j.id, name, price, String(f.note || '').trim().slice(0, 200));\n    mailJob(jobById(j.id), 'approve', req.origin);\n  }\n  return {redirect: '/garage?date=' + j.date + qa + '#j-' + j.id};\n}",
+    "garage_next": "// POST /garage/:id/next (staff): moves a job to its next status; the customer gets an email when the car is ready.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', j = jobById(req.params.id);\n  if (!isStaff(req.user)) return {status: 403, text: 'Staff only'};\n  if (!j) return notFound(req);\n  const i = STEPS.indexOf(j.status), want = String((req.form || {}).to || '');\n  if (i >= 0 && i < STEPS.length - 1 && STEPS[i + 1] === want) {\n    db.exec('UPDATE jobs SET status = ? WHERE id = ?', want, j.id);\n    if (want === 'ready') mailJob(jobById(j.id), 'ready', req.origin);\n  }\n  return {redirect: '/garage?date=' + j.date + qa + '#j-' + j.id};\n}",
+    "home": "// GET / : the home page: the car over the giant word, the service dial, how booking works, services, the wash club, live job cards, the story and reviews.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const sv = services(lang, t);\n  // The dial: services spread on an arc under the car, from left to right.\n  const n = Math.min(sv.length, 5), dial = sv.slice(0, n).map((s, i) => {\n    const a = n > 1 ? -60 + 120 * i / (n - 1) : 0, rad = a * Math.PI / 180;\n    return {id: s.id, name: s.name, fromText: s.fromText, n: String(i + 1).padStart(2, '0'), x: (50 + 46 * Math.sin(rad)).toFixed(2), y: (100 - 92 * Math.cos(rad)).toFixed(2), rot: a.toFixed(1)};\n  });\n  const cards = sv.filter(s => s.image).slice(0, 6).map((s, i) => { s.wide = i === 0 || i === 3; return s; });\n  const clubs = db.query('SELECT * FROM clubs WHERE active = 1 ORDER BY coalesce(position, 99), id').map(c => clubView(c, lang, t));\n  const reviews = db.query('SELECT * FROM testimonials WHERE active = 1 ORDER BY coalesce(position, 99), id LIMIT 3').map(r => ({quote: pick(r, 'quote', lang), name: r.name, car: r.car || ''}));\n  return {template: 'home', data: page(req, {title: '', dial: dial, cards: cards, clubs: clubs, reviews: reviews, card: !!b.card_enabled,\n    headline: pick(b, 'headline', lang) || '', tagline2: pick(b, 'tagline', lang) || '', intro: pick(b, 'intro', lang) || '', story: pick(b, 'story', lang) || '',\n    stats: [{n: b.cars_served || 0, label: t.stat_cars}, {n: b.years || 0, label: t.stat_years}, {n: b.bays || 0, label: t.stat_bays}].filter(s => s.n > 0)})};\n}",
+    "item_decide": "// POST /jobs/:id/items/:item (the customer): approves or declines extra work the garage proposed; approved work is added to the total.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), j = jobById(req.params.id);\n  if (!j || j.user_id !== req.user.id) return notFound(req);\n  const it = db.query(\"SELECT * FROM job_items WHERE id = ? AND job_id = ? AND status = 'proposed'\", Number(req.params.item), j.id)[0];\n  if (!it || ACTIVE.indexOf(j.status) < 0) return {redirect: '/jobs/' + j.id + '?error=error_item' + qa};\n  const ok = (req.form || {}).decision === 'approve';\n  db.exec('UPDATE job_items SET status = ? WHERE id = ?', ok ? 'approved' : 'declined', it.id);\n  recalc(j.id);\n  tellOwner((ok ? 'Approved: ' : 'Declined: ') + it.name + ' on ' + (j.code || codeOf(j, b)), j.car + ' ' + (j.plate || '') + ', AED ' + money(it.price));\n  return {redirect: '/jobs/' + j.id + '?saved=' + (ok ? 'approved' : 'declined') + qa};\n}",
+    "job": "// GET /jobs/:id (the customer or staff): the job card: status steps, extra work to approve, before and after photos, payment.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz(), j = jobById(req.params.id);\n  const staff = isStaff(req.user);\n  if (!j || (j.user_id !== req.user.id && !staff)) return notFound(req);\n  const v = jobView(j, lang, t, b);\n  return {template: 'job', data: page(req, {title: v.code, seo: {noindex: true}, j: v, mine: j.user_id === req.user.id, isNew: req.query.new === '1',\n    canPay: j.user_id === req.user.id && !!b.card_enabled && v.balance > 0 && v.live && v.pending === 0 && j.status !== 'pending',\n    canCancel: j.user_id === req.user.id && canCancel(j, b), cancelNote: fill(t.cancel_note, {h: b.cancel_hours || 12}),\n    saved: req.query.saved || '', error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "job_cancel": "// POST /jobs/:id/cancel (the customer): cancels until cancel_hours before the time; card payments come back, a club wash too.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), j = jobById(req.params.id);\n  if (!j || j.user_id !== req.user.id) return notFound(req);\n  if (!canCancel(j, b)) return {redirect: '/jobs/' + j.id + '?error=error_cancel' + qa};\n  db.exec(\"UPDATE jobs SET status = 'cancelled' WHERE id = ?\", j.id);\n  refundJob(j);\n  tellOwner('Booking cancelled: ' + (j.code || codeOf(j, b)), j.service_name + ' on ' + j.date + ' ' + j.time + ', ' + j.customer_name);\n  return {redirect: '/jobs/' + j.id + '?saved=cancelled' + qa};\n}",
+    "job_pay": "// POST /jobs/:id/pay (the customer): pays what is left (approved extra work, or everything when the booking was pay at the garage) by card.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), j = jobById(req.params.id);\n  if (!j || j.user_id !== req.user.id) return notFound(req);\n  const due = balanceOf(j);\n  if (!b.card_enabled || due <= 0 || ACTIVE.indexOf(j.status) < 0 || j.status === 'pending') return {redirect: '/jobs/' + j.id + (lang === 'ar' ? '?lang=ar' : '')};\n  if (db.query(\"SELECT COUNT(*) AS n FROM job_items WHERE job_id = ? AND status = 'proposed'\", j.id)[0].n > 0) return {redirect: '/jobs/' + j.id + '?error=error_decide' + qa};\n  const n = db.query('SELECT COUNT(*) AS n FROM job_payments WHERE job_id = ?', j.id)[0].n + 2; // 1 is the booking's own payment\n  try {\n    const pay = payments.checkout({items: [{name: (j.code || codeOf(j, b)) + ' ' + j.service_name, price: due, quantity: 1}], reference: 'job-' + j.id + '-' + n, customer_email: req.user.email || '',\n      success_path: '/jobs/' + j.id + '?saved=paid' + qa, cancel_path: '/jobs/' + j.id + (lang === 'ar' ? '?lang=ar' : '')});\n    return {redirect: pay.url};\n  } catch (e) { console.error('checkout failed for job ' + j.id + ': ' + e); return {redirect: '/jobs/' + j.id + '?error=error_payment' + qa}; }\n}",
+    "jobs": "// GET /jobs (signed in): the customer's bookings, newest first.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const list = db.query(\"SELECT * FROM jobs WHERE user_id = ? AND status != 'expired' ORDER BY date DESC, time DESC, id DESC LIMIT 50\", req.user.id).map(j => jobView(j, lang, t, b));\n  const club = activeClub(req.user.id);\n  return {template: 'jobs', data: page(req, {title: t.my_bookings, seo: {noindex: true}, jobs: list, club: club ? {name: pick(club, 'name', lang), left: fill(t.club_left, {n: club.washes_left}), status: club.status, statusText: t['club_' + club.status] || club.status,\n    renews: club.period_end ? fill(club.ending ? t.club_ends : t.club_renews, {date: dateText(club.period_end, t)}) : '', ending: !!club.ending} : null, saved: req.query.saved || ''})};\n}",
+    "mcp_info": "// MCP: opening hours, address, how booking, paying, extra work approval and cancelling work, and the wash club.\nfunction handle(req) {\n  const b = biz(), lang = req.params.lang === 'ar' ? 'ar' : 'en';\n  return {json: {business: pick(b, 'name', lang), address: pick(b, 'address', lang) || '', whatsapp: b.whatsapp || '', hours: (b.open_time || '08:00') + '-' + (b.close_time || '20:00'),\n    open_days: String(b.open_days || '').split(',').map(d => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][Number(d)]).join(', '),\n    paying: 'By card when booking, or at the garage on collection. Members of the wash club use a monthly wash.',\n    extra_work: 'Any extra work found is sent to the customer with a price and is only done after they approve it on the job card.',\n    cancelling: 'Free online until ' + (b.cancel_hours || 12) + ' hours before; card payments are refunded.',\n    wash_club: db.query('SELECT name, price_month, washes FROM clubs WHERE active = 1').map(c => c.name + ': AED ' + c.price_month + ' a month, ' + c.washes + ' washes'), start: req.origin + '/'}};\n}",
+    "mcp_services": "// MCP: the services with prices by car size (AED, VAT included), duration and what is included.\nfunction handle(req) {\n  const lang = req.params.lang === 'ar' ? 'ar' : 'en', t = texts(lang);\n  return {json: {currency: 'AED (VAT included)', services: services(lang, t).map(s => ({id: s.id, name: s.name, category: s.category, description: s.note, minutes: s.duration,\n    prices: {sedan: s.prices[0].price, suv: s.prices[1].price, large: s.prices[2].price}, includes: s.perks, wash_club: s.club, book: req.origin + '/services/' + s.id}))}};\n}",
+    "mcp_slots": "// MCP: free start times on a date (YYYY-MM-DD) for a service.\nfunction handle(req) {\n  const b = biz(), s = db.query('SELECT * FROM services WHERE id = ? AND active = 1', Number(req.params.service))[0];\n  if (!s) return {json: {error: 'unknown service: use garage_services for the ids'}};\n  const date = /^\\d{4}-\\d{2}-\\d{2}$/.test(req.params.date || '') ? req.params.date : dubaiNow().date;\n  return {json: {service: s.name, date: date, free_times: slotsFor(date, s.duration_min || 60, b), book: req.origin + '/services/' + s.id + '?date=' + date}};\n}",
+    "on_payment": "// Runs for each card payment event. References: job-<id>-<n> (a payment for a job: the first books it, later ones pay the balance),\n// club-<membership id> (monthly wash club: \"paid\" starts it, \"renewed\" refills the washes, \"renewal_failed\" pauses it, \"subscription_cancelled\" ends it).\nfunction handle(req) {\n  const ref = String(req.body.reference || ''), event = req.body.event, b = biz();\n  let m = /^club-(\\d+)$/.exec(ref);\n  if (m) return clubEvent(req, Number(m[1]), event);\n  m = /^job-(\\d+)-(\\d+)$/.exec(ref);\n  if (!m) return {text: 'ignored'};\n  const j = jobById(m[1]);\n  if (!j) return {text: 'ignored'};\n  if (event === 'paid') {\n    if (db.query('SELECT COUNT(*) AS n FROM job_payments WHERE reference = ?', ref)[0].n) return {text: 'already recorded'};\n    const amt = round2(req.body.amount || 0);\n    db.exec('INSERT INTO job_payments (job_id, reference, amount, refunded) VALUES (?, ?, ?, 0)', j.id, ref, amt);\n    db.exec('UPDATE jobs SET paid = paid + ? WHERE id = ?', amt, j.id);\n    if (j.status === 'pending') {\n      db.exec(\"UPDATE jobs SET status = 'booked' WHERE id = ?\", j.id);\n      const now = jobById(j.id);\n      mailJob(now, 'booked', req.origin);\n      tellOwner('New booking ' + (now.code || codeOf(now, b)) + ' (paid): ' + now.service_name + ' on ' + now.date + ' ' + now.time, now.customer_name + ', ' + now.phone + '\\n' + now.car + ' ' + (now.plate || '') + '\\n' + req.origin + '/garage?date=' + now.date);\n    } else if (j.status === 'cancelled' || j.status === 'expired') {\n      refundJob(jobById(j.id)); // paid after it was cancelled: the money goes back\n    }\n  } else if ((event === 'failed' || event === 'expired') && j.status === 'pending' && m[2] === '1') {\n    db.exec(\"UPDATE jobs SET status = 'expired' WHERE id = ?\", j.id);\n  }\n  return {text: 'ok'};\n}\nfunction clubEvent(req, id, event) {\n  const s = db.query('SELECT * FROM memberships WHERE id = ?', id)[0];\n  if (!s) return {text: 'ignored'};\n  const end = addDays(dubaiNow().date, 30);\n  if (event === 'paid' && s.status === 'pending') {\n    db.exec(\"UPDATE memberships SET status = 'active', washes_left = washes, period_end = ? WHERE id = ?\", end, id);\n    tellOwner('New wash club member: ' + (s.customer_name || s.email), s.name + ', AED ' + money(s.price) + ' a month');\n  } else if (event === 'renewed') {\n    db.exec(\"UPDATE memberships SET status = 'active', washes_left = washes, period_end = ? WHERE id = ?\", end, id);\n  } else if (event === 'renewal_failed') {\n    db.exec(\"UPDATE memberships SET status = 'past_due', washes_left = 0 WHERE id = ? AND status = 'active'\", id);\n  } else if (event === 'subscription_cancelled') {\n    db.exec(\"UPDATE memberships SET status = 'cancelled', washes_left = 0 WHERE id = ?\", id);\n  } else if ((event === 'failed' || event === 'expired') && s.status === 'pending') {\n    db.exec(\"UPDATE memberships SET status = 'failed' WHERE id = ?\", id);\n  }\n  return {text: 'ok'};\n}",
+    "service_page": "// GET /services/:id : one service with its price per car size and the booking form (day, time, car, how to pay).\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const s = db.query('SELECT * FROM services WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!s) return notFound(req);\n  const v = serviceView(s, lang, t), days = bookDays(b, t);\n  const day = days.find(d => d.date === req.query.date) ? req.query.date : (days.find(d => slotsFor(d.date, v.duration, b).length) || days[0] || {}).date;\n  days.forEach(d => d.on = d.date === day);\n  const club = req.user ? activeClub(req.user.id) : null;\n  const others = services(lang, t).filter(o => o.id !== v.id).slice(0, 3);\n  const prev = req.user ? db.query('SELECT car, plate, size, customer_name, phone FROM jobs WHERE user_id = ? ORDER BY id DESC LIMIT 1', req.user.id)[0] : null;\n  return {template: 'service', data: page(req, {title: v.name, s: v, days: days, day: day, slots: day ? slotsFor(day, v.duration, b) : [], others: others,\n    card: !!b.card_enabled, clubOk: !!(v.club && club && club.status === 'active' && club.washes_left > 0), clubLeft: club ? fill(t.club_left, {n: club.washes_left}) : '',\n    prev: prev || {car: '', plate: '', size: '', customer_name: '', phone: ''}, size: (prev && prev.size) || 'sedan', error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}"
+  },
+  "lib": {
+    "common": "function langOf(req) { return (req.query.lang || (req.form && req.form.lang)) === 'ar' ? 'ar' : 'en'; }\nfunction texts(lang) {\n  const t = {};\n  for (const r of db.query('SELECT key, en, ar FROM texts')) t[r.key] = (lang === 'ar' ? r.ar : r.en) || r.en;\n  return t;\n}\nfunction biz() { return db.query('SELECT * FROM business ORDER BY id LIMIT 1')[0] || {}; }\nfunction money(n) { return (Math.round((n || 0) * 100) / 100).toFixed(2); }\nfunction round2(n) { return Math.round((n || 0) * 100) / 100; }\n// An amount with its currency in the page's language, from texts.money: \"AED 42.00\" or \"42.00 د.إ\".\nfunction price(n, t) { return (t.money || 'AED {n}').replace('{n}', money(n)); }\n// Whole amounts without decimals for sentences (\"AED 50\"), kept on one line.\nfunction amount(n, t) { const v = round2(n); return (t.money || 'AED {n}').replace('{n}', v % 1 === 0 ? String(v) : v.toFixed(2)).replace(/ /g, '\\u00a0'); }\nfunction pick(row, field, lang) { return lang === 'ar' && row[field + '_ar'] ? row[field + '_ar'] : row[field]; }\nfunction fill(s, vals) { s = String(s || ''); for (const k in vals) s = s.split('{' + k + '}').join(vals[k]); return s; }\nfunction langLink(req, lang) {\n  const q = [];\n  for (const k in req.query) if (k !== 'lang') q.push(encodeURIComponent(k) + '=' + encodeURIComponent(req.query[k]));\n  if (lang === 'ar') q.push('lang=ar');\n  return req.path + (q.length ? '?' + q.join('&') : '');\n}\n// UAE time (UTC+4, no daylight saving).\nfunction dubaiNow() {\n  const d = new Date(Date.now() + 4 * 3600 * 1000), iso = d.toISOString();\n  return {date: iso.slice(0, 10), minutes: d.getUTCHours() * 60 + d.getUTCMinutes(), weekday: d.getUTCDay()};\n}\nfunction addDays(date, n) { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }\nfunction weekday(date) { return new Date(date + 'T00:00:00Z').getUTCDay(); }\nfunction hhmm(min) { return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }\n// A date in words in the page's language: \"Sat 27 Dec\".\nfunction dateText(date, t) {\n  if (!date) return '';\n  const d = new Date(date + 'T00:00:00Z');\n  return (t.weekdays || 'Sun,Mon,Tue,Wed,Thu,Fri,Sat').split(',')[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + (t.months || 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec').split(',')[d.getUTCMonth()];\n}\n// Theme: brand_color is the page's light background (cream), accent_color the warm tone of buttons and badges.\n// A brand colour too dark for dark text falls back to the default cream.\nfunction hexOf(v) {\n  let s = String(v || '').trim().toLowerCase();\n  if (/^#?[0-9a-f]{3}$/.test(s)) s = s.replace('#', '').split('').map(c => c + c).join('');\n  s = s.replace('#', '');\n  return /^[0-9a-f]{6}$/.test(s) ? '#' + s : '';\n}\nfunction lumOf(hex) {\n  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));\n  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];\n}\nfunction looks(b) {\n  let bg = hexOf(b.brand_color);\n  if (!bg || lumOf(bg) > 0.06) bg = '#0e0e10';\n  let accent = hexOf(b.accent_color);\n  if (!accent || lumOf(accent) < 0.08 || lumOf(accent) > 0.3) accent = '#e1261c';\n  return {bg: bg, accent: accent, logo: b.logo || ''};\n}\nfunction page(req, extra) {\n  const lang = langOf(req), b = biz(), t = texts(lang), qs = lang === 'ar' ? '?lang=ar' : '';\n  const base = {lang: lang, dir: lang === 'ar' ? 'rtl' : 'ltr', t: t, user: req.user, b: b, look: looks(b), staff: isStaff(req.user),\n    bizName: pick(b, 'name', lang) || '', tagline: pick(b, 'tagline', lang) || '', address: pick(b, 'address', lang) || '',\n    hoursText: fill(t.hours_line, {open: b.open_time || '08:00', close: b.close_time || '20:00'}),\n    path: req.path, qs: qs, amp: lang === 'ar' ? '&lang=ar' : '', here: req.path + qs, langEn: langLink(req, 'en'), langAr: langLink(req, 'ar'),\n    wa: (b.whatsapp || '').replace(/[^0-9]/g, '')};\n  for (const k in extra) base[k] = extra[k];\n  base.seo = seoOf(req, base, b, base.seo);\n  return base;\n}\nfunction seoOf(req, d, b, opt) {\n  if (opt && opt.noindex) return {noindex: true};\n  const abs = u => !u ? '' : /^https?:\\/\\//.test(u) ? u : req.origin + u;\n  const out = {description: String(pick(b, 'intro', d.lang) || d.tagline || '').slice(0, 160), image: abs(b.hero_image || b.logo), icon: abs(b.logo)};\n  if (req.path === '/') out.jsonld = {'@context': 'https://schema.org', '@type': 'AutoRepair', name: d.bizName, url: req.origin + '/',\n    telephone: b.whatsapp || undefined, address: d.address || undefined, image: out.image || undefined, priceRange: 'AED'};\n  return out;\n}\n// Staff are the visitor accounts whose email the owner listed in the staff table (\"*\" lets every signed-in visitor in, for trying it out).\nfunction isStaff(user) {\n  if (!user) return false;\n  const e = String(user.email || '').trim().toLowerCase();\n  return db.query(\"SELECT COUNT(*) AS n FROM staff WHERE active = 1 AND (lower(trim(email)) = ? OR trim(email) = '*')\", e || '-')[0].n > 0;\n}\nfunction notFound(req) { const t = texts(langOf(req)); return {template: 'not_found', data: page(req, {title: t.not_found_title, seo: {noindex: true}}), status: 404}; }",
+    "garage": "const SIZES = ['sedan', 'suv', 'large'];\nconst ACTIVE = ['pending', 'booked', 'checked_in', 'in_progress', 'quality_check', 'ready'];\nconst STEPS = ['booked', 'checked_in', 'in_progress', 'quality_check', 'ready', 'collected'];\nfunction toMin(s) { const m = /^(\\d{1,2}):(\\d{2})$/.exec(String(s || '')); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }\nfunction priceFor(svc, size) { return round2(svc['price_' + (SIZES.indexOf(size) >= 0 ? size : 'sedan')] || svc.price_sedan || 0); }\nfunction jobById(id) { return db.query('SELECT * FROM jobs WHERE id = ?', Number(id))[0]; }\nfunction codeOf(j, b) { return (b.code_prefix || 'RG') + '-' + (1000 + j.id); }\nfunction serviceView(s, lang, t) {\n  const prices = SIZES.map(z => ({size: z, text: t['size_' + z], price: priceFor(s, z), priceText: amount(priceFor(s, z), t)}));\n  return {id: s.id, name: pick(s, 'name', lang), note: pick(s, 'description', lang) || '', image: s.image || '', category: s.category, catText: t['cat_' + s.category] || s.category,\n    duration: s.duration_min || 60, durationText: durationText(s.duration_min || 60, t), prices: prices, from: prices[0].price, fromText: fill(t.from_price, {amount: prices[0].priceText}),\n    club: !!s.club, highlight: !!s.highlight, perks: String(pick(s, 'perks', lang) || '').split('\\n').map(x => x.trim()).filter(x => x)};\n}\nfunction durationText(min, t) { return min >= 60 ? fill(min % 60 ? t.dur_hm : t.dur_h, {h: Math.floor(min / 60), m: min % 60}) : fill(t.dur_m, {m: min}); }\nfunction services(lang, t) { return db.query('SELECT * FROM services WHERE active = 1 ORDER BY coalesce(position, 99), id').map(s => serviceView(s, lang, t)); }\n// Free start times on a date for a job of `duration` minutes: every slot it covers must have a bay free.\nfunction slotsFor(date, duration, b) {\n  const open = toMin(b.open_time) || 480, close = toMin(b.close_time) || 1200, step = b.slot_minutes || 60, bays = b.bays || 2;\n  const days = String(b.open_days || '0,1,2,3,4,5,6').split(',').map(x => Number(x));\n  if (days.indexOf(weekday(date)) < 0) return [];\n  const now = dubaiNow(), earliest = date === now.date ? now.minutes + (b.notice_minutes || 60) : 0;\n  if (date < now.date) return [];\n  const jobs = db.query(\"SELECT time, duration FROM jobs WHERE date = ? AND (status IN ('booked', 'checked_in', 'in_progress', 'quality_check', 'ready') OR (status = 'pending' AND created_at > datetime('now', '-1 hour')))\", date)\n    .map(j => ({start: toMin(j.time), end: toMin(j.time) + (j.duration || 60)}));\n  const out = [];\n  for (let m = open; m + duration <= close; m += step) {\n    if (m < earliest) continue;\n    let ok = true;\n    for (let s = m; s < m + duration && ok; s += step) if (jobs.filter(j => j.start < s + step && j.end > s).length >= bays) ok = false;\n    if (ok) out.push(hhmm(m));\n  }\n  return out;\n}\nfunction bookDays(b, t) {\n  const out = [], first = dubaiNow().date;\n  for (let i = 0; i < (b.days_ahead || 21) && out.length < 14; i++) {\n    const d = addDays(first, i);\n    if (String(b.open_days || '0,1,2,3,4,5,6').split(',').map(Number).indexOf(weekday(d)) >= 0) out.push({date: d, day: (t.weekdays || '').split(',')[weekday(d)], num: Number(d.slice(8)), month: (t.months || '').split(',')[Number(d.slice(5, 7)) - 1]});\n  }\n  return out;\n}\nfunction activeClub(userId) { return userId ? db.query(\"SELECT * FROM memberships WHERE user_id = ? AND status IN ('active', 'past_due') ORDER BY id DESC LIMIT 1\", userId)[0] || null : null; }\nfunction balanceOf(j) { return round2((j.total || 0) - (j.paid || 0)); }\nfunction recalc(id) {\n  const j = jobById(id), ex = db.query(\"SELECT coalesce(sum(price), 0) AS s FROM job_items WHERE job_id = ? AND status = 'approved'\", id)[0].s;\n  db.exec('UPDATE jobs SET extras_total = ?, total = ? WHERE id = ?', round2(ex), round2((j.price || 0) + ex), id);\n}\n// Hours before the appointment until which the customer can still cancel online.\nfunction canCancel(j, b) {\n  if (j.status !== 'booked' && j.status !== 'pending') return false;\n  const now = dubaiNow(), mins = (Date.parse(j.date + 'T00:00:00Z') - Date.parse(now.date + 'T00:00:00Z')) / 60000 + toMin(j.time) - now.minutes;\n  return mins >= (b.cancel_hours || 12) * 60;\n}\n// Refunds every card payment of a job that has not been refunded yet, and gives a club wash back.\nfunction refundJob(j) {\n  let back = 0;\n  for (const p of db.query('SELECT * FROM job_payments WHERE job_id = ? AND refunded = 0', j.id)) {\n    try { payments.refund({reference: p.reference, reason: 'Booking cancelled'}); db.exec('UPDATE job_payments SET refunded = 1 WHERE id = ?', p.id); back += p.amount; } catch (e) { console.warn('refund failed for ' + p.reference + ': ' + e); }\n  }\n  if (back) db.exec('UPDATE jobs SET paid = max(0, paid - ?) WHERE id = ?', back, j.id);\n  if (j.pay_method === 'club' && j.membership_id) db.exec('UPDATE memberships SET washes_left = min(washes, washes_left + 1) WHERE id = ?', j.membership_id);\n  return back;\n}\nfunction jobView(j, lang, t, b) {\n  const items = db.query('SELECT * FROM job_items WHERE job_id = ? ORDER BY id', j.id).map(i => ({id: i.id, name: i.name, note: i.note || '', price: amount(i.price, t), status: i.status, statusText: t['item_' + i.status] || i.status, open: i.status === 'proposed'}));\n  const photos = db.query(\"SELECT * FROM job_photos WHERE job_id = ? AND image != '' ORDER BY id\", j.id).map(p => ({image: p.image, stage: p.stage, stageText: t['stage_' + p.stage] || p.stage, caption: p.caption || ''}));\n  const at = STEPS.indexOf(j.status);\n  return {id: j.id, code: j.code || codeOf(j, b), service: pick(j, 'service_name', lang), status: j.status, statusText: t['st_' + j.status] || j.status,\n    date: dateText(j.date, t), time: j.time, car: j.car, plate: j.plate, size: t['size_' + j.size] || j.size, notes: j.notes || '', name: j.customer_name, phone: j.phone,\n    price: amount(j.price, t), extras: j.extras_total > 0 ? amount(j.extras_total, t) : '', total: amount(j.total, t), paid: amount(j.paid || 0, t), balance: balanceOf(j), balanceText: amount(balanceOf(j), t),\n    method: t['pay_' + j.pay_method] || j.pay_method, club: j.pay_method === 'club', items: items, pending: items.filter(i => i.open).length, photos: photos,\n    steps: STEPS.map((s, i) => ({key: s, text: t['st_' + s], done: at >= 0 && i <= at, now: i === at, n: String(i + 1).padStart(2, '0')})),\n    live: ACTIVE.indexOf(j.status) >= 0, cancelled: j.status === 'cancelled' || j.status === 'expired', pct: at < 0 ? 0 : Math.round(at / (STEPS.length - 1) * 100)};\n}\nfunction tellOwner(subject, text) { try { notify.owner({subject: subject, text: text}); } catch (e) { console.warn('notify failed: ' + e); } }\nfunction mailJob(j, kind, origin) {\n  if (!j.email) return;\n  const lang = j.lang === 'ar' ? 'ar' : 'en', t = texts(lang), b = biz();\n  const vals = {name: j.customer_name, code: j.code || codeOf(j, b), service: pick(j, 'service_name', lang), date: dateText(j.date, t), time: j.time, car: j.car, business: pick(b, 'name', lang) || b.name,\n    address: pick(b, 'address', lang) || '', link: origin + '/jobs/' + j.id, total: amount(j.total, t)};\n  try { email.send({to: j.email, subject: fill(t['mail_' + kind + '_subject'], vals), text: fill(t['mail_' + kind + '_body'], vals)}); } catch (e) { console.warn('email failed: ' + e); }\n}\nfunction clubView(c, lang, t) {\n  return {id: c.id, name: pick(c, 'name', lang), note: pick(c, 'description', lang) || '', priceText: amount(c.price_month, t), washesText: fill(t.n_washes, {n: c.washes}),\n    each: fill(t.per_wash, {amount: amount(c.price_month / Math.max(1, c.washes), t)}), highlight: !!c.highlight, perks: String(pick(c, 'perks', lang) || '').split('\\n').map(x => x.trim()).filter(x => x)};\n}"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "script": "home"
+    },
+    {
+      "method": "GET",
+      "path": "/services/:id",
+      "script": "service_page"
+    },
+    {
+      "method": "POST",
+      "path": "/services/:id",
+      "script": "book",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/api/slots",
+      "script": "api_slots"
+    },
+    {
+      "method": "GET",
+      "path": "/jobs",
+      "script": "jobs",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/jobs/:id",
+      "script": "job",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/jobs/:id/items/:item",
+      "script": "item_decide",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/jobs/:id/pay",
+      "script": "job_pay",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/jobs/:id/cancel",
+      "script": "job_cancel",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/club",
+      "script": "club_page"
+    },
+    {
+      "method": "POST",
+      "path": "/club/cancel",
+      "script": "club_cancel",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/club/:id",
+      "script": "club_join",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/garage",
+      "script": "garage"
+    },
+    {
+      "method": "POST",
+      "path": "/garage/:id/next",
+      "script": "garage_next",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/garage/:id/item",
+      "script": "garage_item",
+      "auth": "user"
+    }
+  ],
+  "on_payment": "on_payment",
+  "on_admin_change": "admin_change",
+  "jobs": [
+    {
+      "name": "expire_unpaid",
+      "script": "expire_unpaid",
+      "every": "15m"
+    },
+    {
+      "name": "daily",
+      "script": "daily",
+      "daily_at": "09:00",
+      "timezone": "Asia/Dubai"
+    }
+  ],
+  "tools": [
+    {
+      "name": "garage_services",
+      "description": "The services (wash, detailing, servicing, repairs) with prices by car size (sedan, SUV, large; AED, VAT included), duration and what is included.",
+      "script": "mcp_services",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    },
+    {
+      "name": "garage_slots",
+      "description": "Free start times on a date for a service.",
+      "script": "mcp_slots",
+      "read_only": true,
+      "params": [
+        {
+          "name": "service",
+          "type": "number",
+          "description": "Service id from garage_services",
+          "required": true
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "description": "YYYY-MM-DD; empty for today"
+        }
+      ]
+    },
+    {
+      "name": "garage_info",
+      "description": "Opening hours, address, how paying, extra work approval and cancelling work, and the wash club.",
+      "script": "mcp_info",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "table": "business",
+    "name": "name",
+    "name_ar": "name_ar",
+    "color": "accent_color"
+  },
+  "seo": {
+    "languages": [
+      "en",
+      "ar"
+    ]
+  }
+}

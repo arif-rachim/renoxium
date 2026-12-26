@@ -18,7 +18,7 @@ func TestScreenshotPageChecksQuietOnExamples(t *testing.T) {
 	}
 	defer p.Close()
 	ctx := context.Background()
-	for i, ex := range []string{"store-uae", "booking-uae", "home-service-uae", "reservation-uae", "quote-portal-uae", "listings-uae", "clinic-queue-uae", "restaurant-uae", "salon-uae", "laundry-uae", "gym-uae", "catering-uae", "mealprep-uae"} {
+	for i, ex := range []string{"store-uae", "booking-uae", "home-service-uae", "reservation-uae", "quote-portal-uae", "listings-uae", "clinic-queue-uae", "restaurant-uae", "salon-uae", "laundry-uae", "gym-uae", "catering-uae", "mealprep-uae", "garage-uae", "pet-uae"} {
 		name := "ex" + string(rune('a'+i))
 		if _, res, err := p.CreateFromExample(ctx, "usr_test", name, ex); err != nil || !res.OK {
 			t.Fatal(err)
