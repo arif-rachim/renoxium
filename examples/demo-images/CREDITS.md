@@ -123,3 +123,22 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | mealprep-bowl-poke.png | https://www.pexels.com/photo/20593400/ (image https://images.pexels.com/photos/20593400/pexels-photo-20593400.jpeg) | Pexels License | background removed with rembg (u2net), 420 px wide |
 | mealprep-bowl-salmon.png | https://www.pexels.com/photo/7788313/ (image https://images.pexels.com/photos/7788313/pexels-photo-7788313.jpeg) | Pexels License | background removed with rembg (u2net), 420 px wide |
 | mealprep-story.webp | https://www.pexels.com/photo/30635717/ (image https://images.pexels.com/photos/30635717/pexels-photo-30635717.jpeg) | Pexels License | 900 px wide |
+| garage-car.png | https://www.pexels.com/photo/15542921/ (image https://images.pexels.com/photos/15542921/pexels-photo-15542921.jpeg) | Pexels License | background removed with rembg (u2net), badges painted out, 640 px wide |
+| garage-wash.webp | https://www.pexels.com/photo/6872176/ (image https://images.pexels.com/photos/6872176/pexels-photo-6872176.jpeg) | Pexels License | 900 px wide |
+| garage-interior.webp | https://www.pexels.com/photo/6873185/ (image https://images.pexels.com/photos/6873185/pexels-photo-6873185.jpeg) | Pexels License | 900 px wide |
+| garage-polish.webp | https://www.pexels.com/photo/37809565/ (image https://images.pexels.com/photos/37809565/pexels-photo-37809565.jpeg) | Pexels License | 900 px wide |
+| garage-service.webp | https://www.pexels.com/photo/8478259/ (image https://images.pexels.com/photos/8478259/pexels-photo-8478259.jpeg) | Pexels License | 900 px wide |
+| garage-brakes.webp | https://www.pexels.com/photo/36044141/ (image https://images.pexels.com/photos/36044141/pexels-photo-36044141.jpeg) | Pexels License | 900 px wide |
+| garage-story.webp | https://www.pexels.com/photo/6873098/ (image https://images.pexels.com/photos/6873098/pexels-photo-6873098.jpeg) | Pexels License | 1000 px wide |
+| pet-hero-dog.png | https://www.pexels.com/photo/41767674/ (image https://images.pexels.com/photos/41767674/pexels-photo-41767674.jpeg) | Pexels License | background removed with rembg (u2net), 620 px wide |
+| pet-cat.png | https://www.pexels.com/photo/16761419/ (image https://images.pexels.com/photos/16761419/pexels-photo-16761419.jpeg) | Pexels License | background removed with rembg (u2net), 520 px wide |
+| pet-puppy.png | https://www.pexels.com/photo/34209696/ (image https://images.pexels.com/photos/34209696/pexels-photo-34209696.jpeg) | Pexels License | background removed with rembg (u2net), 520 px wide |
+| pet-blowdry.webp | https://www.pexels.com/photo/6131580/ (image https://images.pexels.com/photos/6131580/pexels-photo-6131580.jpeg) | Pexels License | 900 px wide |
+| pet-trim.webp | https://www.pexels.com/photo/19145893/ (image https://images.pexels.com/photos/19145893/pexels-photo-19145893.jpeg) | Pexels License | 900 px wide |
+| pet-cat-spa.webp | https://www.pexels.com/photo/6816855/ (image https://images.pexels.com/photos/6816855/pexels-photo-6816855.jpeg) | Pexels License | 900 px wide |
+| pet-puppy-cut.webp | https://www.pexels.com/photo/12283472/ (image https://images.pexels.com/photos/12283472/pexels-photo-12283472.jpeg) | Pexels License | 900 px wide |
+| pet-brush.webp | https://www.pexels.com/photo/23542061/ (image https://images.pexels.com/photos/23542061/pexels-photo-23542061.jpeg) | Pexels License | 900 px wide |
+| pet-suite-cosy.webp | https://www.pexels.com/photo/19176926/ (image https://images.pexels.com/photos/19176926/pexels-photo-19176926.jpeg) | Pexels License | 900 px wide |
+| pet-suite-deluxe.webp | https://www.pexels.com/photo/7693500/ (image https://images.pexels.com/photos/7693500/pexels-photo-7693500.jpeg) | Pexels License | 900 px wide |
+| pet-suite-cat.webp | https://www.pexels.com/photo/15765434/ (image https://images.pexels.com/photos/15765434/pexels-photo-15765434.jpeg) | Pexels License | 900 px wide |
+| pet-story.webp | https://www.pexels.com/photo/17414483/ (image https://images.pexels.com/photos/17414483/pexels-photo-17414483.jpeg) | Pexels License | 1000 px wide |
