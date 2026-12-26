@@ -1,0 +1,2057 @@
+{
+  "tables": [
+    {
+      "name": "business",
+      "label": "Gym settings",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Gym name",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Gym name (Arabic)"
+        },
+        {
+          "name": "tagline",
+          "type": "text",
+          "label": "Tagline"
+        },
+        {
+          "name": "tagline_ar",
+          "type": "text",
+          "label": "Tagline (Arabic)"
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "label": "Giant headline",
+          "help": "Two to four short words, shown huge behind the athlete, e.g. DO THE WORK"
+        },
+        {
+          "name": "headline_ar",
+          "type": "text",
+          "label": "Giant headline (Arabic)"
+        },
+        {
+          "name": "sub_line",
+          "type": "text",
+          "label": "Line under it",
+          "help": "e.g. Results will come"
+        },
+        {
+          "name": "sub_line_ar",
+          "type": "text",
+          "label": "Line under it (Arabic)"
+        },
+        {
+          "name": "intro",
+          "type": "text",
+          "label": "Introduction"
+        },
+        {
+          "name": "intro_ar",
+          "type": "text",
+          "label": "Introduction (Arabic)"
+        },
+        {
+          "name": "story",
+          "type": "text",
+          "label": "Your story"
+        },
+        {
+          "name": "story_ar",
+          "type": "text",
+          "label": "Your story (Arabic)"
+        },
+        {
+          "name": "marquee",
+          "type": "text",
+          "label": "Moving strip",
+          "help": "Short phrases separated by |, e.g. No excuses | Show up"
+        },
+        {
+          "name": "marquee_ar",
+          "type": "text",
+          "label": "Moving strip (Arabic)"
+        },
+        {
+          "name": "logo",
+          "type": "image",
+          "label": "Logo"
+        },
+        {
+          "name": "hero_image",
+          "type": "image",
+          "label": "Home background",
+          "help": "Your gym floor, landscape; shown dark and grey."
+        },
+        {
+          "name": "athlete_image",
+          "type": "image",
+          "label": "Athlete cut-out",
+          "help": "A PNG of a person with a transparent background, portrait. It stands in front of the giant words."
+        },
+        {
+          "name": "story_image",
+          "type": "image",
+          "label": "Story photo",
+          "help": "Portrait."
+        },
+        {
+          "name": "brand_color",
+          "type": "text",
+          "label": "Background colour",
+          "help": "Near black, e.g. #0e0e0f. Light colours fall back to black."
+        },
+        {
+          "name": "accent_color",
+          "type": "text",
+          "label": "Accent colour",
+          "help": "Loud, e.g. #ff3b2f (red)."
+        },
+        {
+          "name": "whatsapp",
+          "type": "text",
+          "label": "WhatsApp number"
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "label": "Address"
+        },
+        {
+          "name": "address_ar",
+          "type": "text",
+          "label": "Address (Arabic)"
+        },
+        {
+          "name": "opens",
+          "type": "text",
+          "label": "Opens",
+          "help": "e.g. 05:30"
+        },
+        {
+          "name": "closes",
+          "type": "text",
+          "label": "Closes",
+          "help": "e.g. 23:00"
+        },
+        {
+          "name": "drop_in_price",
+          "type": "real",
+          "label": "Drop-in price (AED)",
+          "help": "One class without a membership; 0 for members only."
+        },
+        {
+          "name": "cancel_hours",
+          "type": "integer",
+          "label": "Cancel classes until (hours before)"
+        },
+        {
+          "name": "code_prefix",
+          "type": "text",
+          "label": "Member code prefix",
+          "help": "e.g. GH gives GH-2001"
+        },
+        {
+          "name": "card_enabled",
+          "type": "boolean",
+          "label": "Card payments"
+        },
+        {
+          "name": "member_count",
+          "type": "integer",
+          "label": "Members (shown on the home page)"
+        },
+        {
+          "name": "coach_count",
+          "type": "integer",
+          "label": "Coaches (shown)"
+        },
+        {
+          "name": "years",
+          "type": "integer",
+          "label": "Years open (shown)"
+        }
+      ]
+    },
+    {
+      "name": "memberships",
+      "label": "Memberships",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Membership",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Membership (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "price",
+          "type": "real",
+          "required": true,
+          "label": "Price (AED, VAT included)"
+        },
+        {
+          "name": "interval",
+          "type": "text",
+          "label": "Billed every",
+          "options": [
+            "month",
+            "year"
+          ]
+        },
+        {
+          "name": "classes_per_period",
+          "type": "integer",
+          "label": "Classes per period",
+          "help": "0 for unlimited."
+        },
+        {
+          "name": "perks",
+          "type": "text",
+          "label": "What is included",
+          "help": "One per line."
+        },
+        {
+          "name": "perks_ar",
+          "type": "text",
+          "label": "What is included (Arabic)"
+        },
+        {
+          "name": "highlight",
+          "type": "boolean",
+          "label": "Highlight"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "On sale"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "members",
+      "label": "Members",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Account"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "label": "Member code"
+        },
+        {
+          "name": "membership_id",
+          "type": "integer",
+          "label": "Membership",
+          "ref": "memberships"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Membership"
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Membership (Arabic)"
+        },
+        {
+          "name": "interval",
+          "type": "text",
+          "options": [
+            "month",
+            "year"
+          ]
+        },
+        {
+          "name": "classes",
+          "type": "integer",
+          "label": "Classes per period (0 unlimited)"
+        },
+        {
+          "name": "classes_used",
+          "type": "integer",
+          "label": "Classes used this period",
+          "help": "Lower it to give a class back."
+        },
+        {
+          "name": "price",
+          "type": "real"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "options": [
+            "pending",
+            "active",
+            "past_due",
+            "cancelled",
+            "failed"
+          ]
+        },
+        {
+          "name": "period_end",
+          "type": "text",
+          "label": "Paid until (YYYY-MM-DD)"
+        },
+        {
+          "name": "ending",
+          "type": "boolean",
+          "label": "Stops at the end of the period"
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Name"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "coaches",
+      "label": "Coaches",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "role",
+          "type": "text",
+          "label": "Speciality"
+        },
+        {
+          "name": "role_ar",
+          "type": "text",
+          "label": "Speciality (Arabic)"
+        },
+        {
+          "name": "photo",
+          "type": "image"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "programs",
+      "label": "Programs",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Program",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Program (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Photo"
+        },
+        {
+          "name": "intensity",
+          "type": "integer",
+          "label": "Intensity (1–3)"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Shown"
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "label": "Position"
+        }
+      ]
+    },
+    {
+      "name": "classes",
+      "label": "Weekly classes",
+      "columns": [
+        {
+          "name": "program_id",
+          "type": "integer",
+          "required": true,
+          "label": "Program",
+          "ref": "programs"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Class name",
+          "help": "Leave empty to use the program name."
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Class name (Arabic)"
+        },
+        {
+          "name": "coach",
+          "type": "text",
+          "label": "Coach"
+        },
+        {
+          "name": "weekday",
+          "type": "integer",
+          "required": true,
+          "label": "Weekday",
+          "help": "0 Sunday … 6 Saturday"
+        },
+        {
+          "name": "start",
+          "type": "text",
+          "required": true,
+          "label": "Starts (HH:MM)"
+        },
+        {
+          "name": "minutes",
+          "type": "integer",
+          "label": "Minutes"
+        },
+        {
+          "name": "capacity",
+          "type": "integer",
+          "required": true,
+          "label": "Places"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "On the timetable"
+        }
+      ]
+    },
+    {
+      "name": "bookings",
+      "label": "Class bookings",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Account"
+        },
+        {
+          "name": "class_id",
+          "type": "integer",
+          "label": "Class",
+          "ref": "classes"
+        },
+        {
+          "name": "date",
+          "type": "text",
+          "required": true,
+          "label": "Date"
+        },
+        {
+          "name": "start",
+          "type": "text",
+          "label": "Starts"
+        },
+        {
+          "name": "class_name",
+          "type": "text",
+          "label": "Class name"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "options": [
+            "pending",
+            "booked",
+            "waitlist",
+            "attended",
+            "cancelled",
+            "failed",
+            "expired"
+          ],
+          "help": "Cancelling gives back the class or refunds the drop-in, and moves the waitlist up."
+        },
+        {
+          "name": "via",
+          "type": "text",
+          "options": [
+            "membership",
+            "dropin"
+          ]
+        },
+        {
+          "name": "member_id",
+          "type": "integer",
+          "label": "Member",
+          "ref": "members"
+        },
+        {
+          "name": "price",
+          "type": "real"
+        },
+        {
+          "name": "paid",
+          "type": "boolean"
+        },
+        {
+          "name": "refunded",
+          "type": "real"
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Name"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "checkins",
+      "label": "Check-ins",
+      "columns": [
+        {
+          "name": "member_id",
+          "type": "integer",
+          "ref": "members"
+        },
+        {
+          "name": "user_id",
+          "type": "integer"
+        },
+        {
+          "name": "code",
+          "type": "text"
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Name"
+        },
+        {
+          "name": "at",
+          "type": "text",
+          "label": "Time"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "staff",
+      "label": "Staff",
+      "columns": [
+        {
+          "name": "email",
+          "type": "text",
+          "required": true,
+          "help": "They get the front desk at /desk. * lets anyone signed in (for trying it)."
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "testimonials",
+      "label": "Reviews",
+      "columns": [
+        {
+          "name": "quote",
+          "type": "text",
+          "label": "Quote",
+          "required": true
+        },
+        {
+          "name": "quote_ar",
+          "type": "text",
+          "label": "Quote (Arabic)"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "since",
+          "type": "text",
+          "label": "Member since"
+        },
+        {
+          "name": "since_ar",
+          "type": "text",
+          "label": "Member since (Arabic)"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "texts",
+      "label": "Texts",
+      "columns": [
+        {
+          "name": "key",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "en",
+          "type": "text",
+          "label": "English"
+        },
+        {
+          "name": "ar",
+          "type": "text",
+          "label": "Arabic"
+        }
+      ]
+    }
+  ],
+  "seed": {
+    "business": [
+      {
+        "name": "Grit House",
+        "name_ar": "غريت هاوس",
+        "tagline": "Strength, HIIT and boxing in Al Quoz",
+        "tagline_ar": "قوة وهيت وملاكمة في القوز",
+        "headline": "Do the work",
+        "headline_ar": "اشتغل على نفسك",
+        "sub_line": "Results will come",
+        "sub_line_ar": "والنتائج ستأتي",
+        "intro": "A no-mirrors training club: coached classes every day, open floor from 5:30, and a crew that notices when you skip.",
+        "intro_ar": "نادي تدريب بلا استعراض: حصص بإشراف مدربين يومياً، وصالة مفتوحة من 5:30، ومجموعة تلاحظ غيابك.",
+        "story": "Grit House started in a warehouse with four barbells and a speaker. It still feels that way: real coaching, honest programming and people who cheer for your first pull-up as loud as your hundredth.",
+        "story_ar": "بدأ غريت هاوس في مستودع بأربعة بارات ومكبر صوت، وما زال كذلك: تدريب حقيقي وبرامج صادقة وأشخاص يشجعون أول عقلة لك كما يشجعون المئة.",
+        "marquee": "No excuses | Show up | Lift heavy | Sweat more | Repeat",
+        "marquee_ar": "بلا أعذار | احضر | ارفع أكثر | اعرق أكثر | كرر",
+        "logo": "",
+        "hero_image": "",
+        "athlete_image": "",
+        "story_image": "",
+        "brand_color": "#0e0e0f",
+        "accent_color": "#ff3b2f",
+        "whatsapp": "+971501234567",
+        "address": "Warehouse 12, Al Quoz 1, Dubai",
+        "address_ar": "مستودع 12، القوز 1، دبي",
+        "opens": "05:30",
+        "closes": "23:00",
+        "drop_in_price": 75,
+        "cancel_hours": 4,
+        "code_prefix": "GH",
+        "card_enabled": 1,
+        "member_count": 1240,
+        "coach_count": 12,
+        "years": 6
+      }
+    ],
+    "memberships": [
+      {
+        "name": "Starter",
+        "name_ar": "البداية",
+        "description": "",
+        "description_ar": "",
+        "price": 349,
+        "interval": "month",
+        "classes_per_period": 8,
+        "perks": "Open gym, 5:30 to 23:00\n8 coached classes a month\nLocker and towel",
+        "perks_ar": "الصالة المفتوحة من 5:30 إلى 23:00\n8 حصص بمدرب شهرياً\nخزانة ومنشفة",
+        "highlight": 0,
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Unlimited",
+        "name_ar": "غير محدود",
+        "description": "",
+        "description_ar": "",
+        "price": 549,
+        "interval": "month",
+        "classes_per_period": 0,
+        "perks": "Everything in Starter\nUnlimited classes\nPriority on the waitlist\nInBody scan every month",
+        "perks_ar": "كل ما في البداية\nحصص غير محدودة\nأولوية في قائمة الانتظار\nفحص InBody شهرياً",
+        "highlight": 1,
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Annual",
+        "name_ar": "سنوي",
+        "description": "",
+        "description_ar": "",
+        "price": 4990,
+        "interval": "year",
+        "classes_per_period": 0,
+        "perks": "Unlimited for 12 months\nTwo months free\n4 guest passes",
+        "perks_ar": "غير محدود لمدة 12 شهراً\nشهران مجاناً\n4 دعوات لضيوف",
+        "highlight": 0,
+        "active": 1,
+        "position": 3
+      }
+    ],
+    "members": [],
+    "bookings": [],
+    "checkins": [],
+    "coaches": [
+      {
+        "name": "Karim",
+        "role": "Head of strength",
+        "role_ar": "رئيس مدربي القوة",
+        "photo": "",
+        "active": 1,
+        "position": 0
+      },
+      {
+        "name": "Sara",
+        "role": "HIIT",
+        "role_ar": "هيت",
+        "photo": "",
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Ali",
+        "role": "Boxing",
+        "role_ar": "الملاكمة",
+        "photo": "",
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Maya",
+        "role": "Mobility",
+        "role_ar": "المرونة",
+        "photo": "",
+        "active": 1,
+        "position": 3
+      }
+    ],
+    "programs": [
+      {
+        "name": "Strength Club",
+        "name_ar": "نادي القوة",
+        "description": "Barbell work, coached. Squat, press, pull, repeat.",
+        "description_ar": "تمارين البار بإشراف مدرب: سكوات وضغط وسحب.",
+        "image": "",
+        "intensity": 3,
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "HIIT 45",
+        "name_ar": "هيت 45",
+        "description": "Forty-five minutes of intervals that leave nothing in the tank.",
+        "description_ar": "خمس وأربعون دقيقة من التمارين المتقطعة المكثفة.",
+        "image": "",
+        "intensity": 3,
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Boxing Basics",
+        "name_ar": "أساسيات الملاكمة",
+        "description": "Pads, bags and footwork. No experience needed.",
+        "description_ar": "قفازات وأكياس وحركة قدمين، بلا خبرة سابقة.",
+        "image": "",
+        "intensity": 2,
+        "active": 1,
+        "position": 3
+      },
+      {
+        "name": "Lower Body Burn",
+        "name_ar": "حرق الجزء السفلي",
+        "description": "Glutes, legs and core, set to loud music.",
+        "description_ar": "الأرداف والساقين والجذع على موسيقى عالية.",
+        "image": "",
+        "intensity": 2,
+        "active": 1,
+        "position": 4
+      },
+      {
+        "name": "Mobility Flow",
+        "name_ar": "تدفق المرونة",
+        "description": "Stretch, breathe, recover. Your joints will thank you.",
+        "description_ar": "إطالة وتنفس واستشفاء لمفاصلك.",
+        "image": "",
+        "intensity": 1,
+        "active": 1,
+        "position": 5
+      }
+    ],
+    "classes": [
+      {
+        "program_id": 1,
+        "name": "",
+        "name_ar": "",
+        "coach": "Karim",
+        "weekday": 0,
+        "start": "06:30",
+        "minutes": 60,
+        "capacity": 14,
+        "active": 1
+      },
+      {
+        "program_id": 2,
+        "name": "",
+        "name_ar": "",
+        "coach": "Sara",
+        "weekday": 0,
+        "start": "18:00",
+        "minutes": 45,
+        "capacity": 20,
+        "active": 1
+      },
+      {
+        "program_id": 3,
+        "name": "",
+        "name_ar": "",
+        "coach": "Ali",
+        "weekday": 0,
+        "start": "19:30",
+        "minutes": 60,
+        "capacity": 16,
+        "active": 1
+      },
+      {
+        "program_id": 2,
+        "name": "",
+        "name_ar": "",
+        "coach": "Sara",
+        "weekday": 0,
+        "start": "21:00",
+        "minutes": 45,
+        "capacity": 20,
+        "active": 1
+      },
+      {
+        "program_id": 1,
+        "name": "",
+        "name_ar": "",
+        "coach": "Karim",
+        "weekday": 1,
+        "start": "06:30",
+        "minutes": 60,
+        "capacity": 14,
+        "active": 1
+      },
+      {
+        "program_id": 2,
+        "name": "",
+        "name_ar": "",
+        "coach": "Sara",
+        "weekday": 1,
+        "start": "12:30",
+        "minutes": 45,
+        "capacity": 20,
+        "active": 1
+      },
+      {
+        "program_id": 4,
+        "name": "",
+        "name_ar": "",
+        "coach": "Maya",
+        "weekday": 1,
+        "start": "19:00",
+        "minutes": 50,
+        "capacity": 18,
+        "active": 1
+      },
+      {
+        "program_id": 2,
+        "name": "",
+        "name_ar": "",
+        "coach": "Sara",
+        "weekday": 1,
+        "start": "21:00",
+        "minutes": 45,
+        "capacity": 20,
+        "active": 1
+      },
+      {
+        "program_id": 1,
+        "name": "",
+        "name_ar": "",
+        "coach": "Karim",
+        "weekday": 2,
+        "start": "06:30",
+        "minutes": 60,
+        "capacity": 14,
+        "active": 1
+      },
+      {
+        "program_id": 2,
+        "name": "",
+        "name_ar": "",
+        "coach": "Sara",
+        "weekday": 2,
+        "start": "18:00",
+        "minutes": 45,
+        "capacity": 20,
+        "active": 1
+      },
+      {
+        "program_id": 3,
+        "name": "",
+        "name_ar": "",
+        "coach": "Ali",
+        "weekday": 2,
+        "start": "19:30",
+        "minutes": 60,
+        "capacity": 16,
+        "active": 1
+      },
+      {
+        "program_id": 2,
+        "name": "",
+        "name_ar": "",
+        "coach": "Sara",
+        "weekday": 2,
+        "start": "21:00",
+        "minutes": 45,
+        "capacity": 20,
+        "active": 1
+      },
+      {
+        "program_id": 1,
+        "name": "",
+        "name_ar": "",
+        "coach": "Karim",
+        "weekday": 3,
+        "start": "06:30",
+        "minutes": 60,
+        "capacity": 14,
+        "active": 1
+      },
+      {
+        "program_id": 2,
+        "name": "",
+        "name_ar": "",
+        "coach": "Sara",
+        "weekday": 3,
+        "start": "12:30",
+        "minutes": 45,
+        "capacity": 20,
+        "active": 1
+      },
+      {
+        "program_id": 4,
+        "name": "",
+        "name_ar": "",
+        "coach": "Maya",
+        "weekday": 3,
+        "start": "19:00",
+        "minutes": 50,
+        "capacity": 18,
+        "active": 1
+      },
+      {
+        "program_id": 2,
+        "name": "",
+        "name_ar": "",
+        "coach": "Sara",
+        "weekday": 3,
+        "start": "21:00",
+        "minutes": 45,
+        "capacity": 20,
+        "active": 1
+      },
+      {
+        "program_id": 1,
+        "name": "",
+        "name_ar": "",
+        "coach": "Karim",
+        "weekday": 4,
+        "start": "06:30",
+        "minutes": 60,
+        "capacity": 14,
+        "active": 1
+      },
+      {
+        "program_id": 2,
+        "name": "",
+        "name_ar": "",
+        "coach": "Sara",
+        "weekday": 4,
+        "start": "18:00",
+        "minutes": 45,
+        "capacity": 20,
+        "active": 1
+      },
+      {
+        "program_id": 3,
+        "name": "",
+        "name_ar": "",
+        "coach": "Ali",
+        "weekday": 4,
+        "start": "19:30",
+        "minutes": 60,
+        "capacity": 16,
+        "active": 1
+      },
+      {
+        "program_id": 2,
+        "name": "",
+        "name_ar": "",
+        "coach": "Sara",
+        "weekday": 4,
+        "start": "21:00",
+        "minutes": 45,
+        "capacity": 20,
+        "active": 1
+      },
+      {
+        "program_id": 1,
+        "name": "",
+        "name_ar": "",
+        "coach": "Karim",
+        "weekday": 5,
+        "start": "06:30",
+        "minutes": 60,
+        "capacity": 14,
+        "active": 1
+      },
+      {
+        "program_id": 2,
+        "name": "",
+        "name_ar": "",
+        "coach": "Sara",
+        "weekday": 5,
+        "start": "12:30",
+        "minutes": 45,
+        "capacity": 20,
+        "active": 1
+      },
+      {
+        "program_id": 4,
+        "name": "",
+        "name_ar": "",
+        "coach": "Maya",
+        "weekday": 5,
+        "start": "19:00",
+        "minutes": 50,
+        "capacity": 18,
+        "active": 1
+      },
+      {
+        "program_id": 5,
+        "name": "",
+        "name_ar": "",
+        "coach": "Maya",
+        "weekday": 5,
+        "start": "09:00",
+        "minutes": 50,
+        "capacity": 20,
+        "active": 1
+      },
+      {
+        "program_id": 2,
+        "name": "",
+        "name_ar": "",
+        "coach": "Sara",
+        "weekday": 5,
+        "start": "21:00",
+        "minutes": 45,
+        "capacity": 20,
+        "active": 1
+      },
+      {
+        "program_id": 1,
+        "name": "",
+        "name_ar": "",
+        "coach": "Karim",
+        "weekday": 6,
+        "start": "06:30",
+        "minutes": 60,
+        "capacity": 14,
+        "active": 1
+      },
+      {
+        "program_id": 2,
+        "name": "",
+        "name_ar": "",
+        "coach": "Sara",
+        "weekday": 6,
+        "start": "18:00",
+        "minutes": 45,
+        "capacity": 20,
+        "active": 1
+      },
+      {
+        "program_id": 3,
+        "name": "",
+        "name_ar": "",
+        "coach": "Ali",
+        "weekday": 6,
+        "start": "19:30",
+        "minutes": 60,
+        "capacity": 16,
+        "active": 1
+      },
+      {
+        "program_id": 5,
+        "name": "",
+        "name_ar": "",
+        "coach": "Maya",
+        "weekday": 6,
+        "start": "09:00",
+        "minutes": 50,
+        "capacity": 20,
+        "active": 1
+      },
+      {
+        "program_id": 2,
+        "name": "",
+        "name_ar": "",
+        "coach": "Sara",
+        "weekday": 6,
+        "start": "21:00",
+        "minutes": 45,
+        "capacity": 20,
+        "active": 1
+      }
+    ],
+    "staff": [
+      {
+        "email": "*",
+        "name": "Everyone (demo)",
+        "active": 1
+      }
+    ],
+    "testimonials": [
+      {
+        "quote": "Six months in and I deadlift my body weight. The coaches actually watch your form.",
+        "quote_ar": "بعد ستة أشهر أرفع وزن جسمي. المدربون يراقبون أداءك فعلاً.",
+        "name": "Hessa A.",
+        "since": "Member since 2024",
+        "since_ar": "عضوة منذ 2024",
+        "active": 1,
+        "position": 1
+      },
+      {
+        "quote": "Booking a class takes ten seconds and the waitlist really works. 6:30 strength is my therapy.",
+        "quote_ar": "حجز الحصة يأخذ عشر ثوانٍ وقائمة الانتظار تعمل فعلاً. حصة القوة 6:30 علاجي.",
+        "name": "Daniel R.",
+        "since": "Member since 2022",
+        "since_ar": "عضو منذ 2022",
+        "active": 1,
+        "position": 2
+      },
+      {
+        "quote": "No posing, no judgement. Just people working hard and pushing each other.",
+        "quote_ar": "بلا استعراض ولا أحكام، فقط أشخاص يجتهدون ويدفعون بعضهم.",
+        "name": "Rami K.",
+        "since": "Member since 2023",
+        "since_ar": "عضو منذ 2023",
+        "active": 1,
+        "position": 3
+      }
+    ],
+    "texts": [
+      {
+        "key": "money",
+        "en": "AED {n}",
+        "ar": "{n} د.إ"
+      },
+      {
+        "key": "weekdays",
+        "en": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+        "ar": "الأحد,الإثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت"
+      },
+      {
+        "key": "months",
+        "en": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+        "ar": "يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر"
+      },
+      {
+        "key": "skip",
+        "en": "Skip to content",
+        "ar": "انتقل إلى المحتوى"
+      },
+      {
+        "key": "menu",
+        "en": "Menu",
+        "ar": "القائمة"
+      },
+      {
+        "key": "timetable",
+        "en": "Timetable",
+        "ar": "الجدول"
+      },
+      {
+        "key": "memberships",
+        "en": "Memberships",
+        "ar": "العضويات"
+      },
+      {
+        "key": "my_classes",
+        "en": "My classes",
+        "ar": "حصصي"
+      },
+      {
+        "key": "desk",
+        "en": "Front desk",
+        "ar": "الاستقبال"
+      },
+      {
+        "key": "my_membership",
+        "en": "My membership",
+        "ar": "عضويتي"
+      },
+      {
+        "key": "sign_in",
+        "en": "Sign in",
+        "ar": "تسجيل الدخول"
+      },
+      {
+        "key": "hours_line",
+        "en": "Open {open} – {close}, every day",
+        "ar": "مفتوح من {open} إلى {close} يومياً"
+      },
+      {
+        "key": "hours",
+        "en": "Hours",
+        "ar": "الأوقات"
+      },
+      {
+        "key": "contact",
+        "en": "Contact",
+        "ar": "تواصل"
+      },
+      {
+        "key": "chat_whatsapp",
+        "en": "Chat on WhatsApp",
+        "ar": "راسلنا على واتساب"
+      },
+      {
+        "key": "ft_giant",
+        "en": "Show up",
+        "ar": "احضر"
+      },
+      {
+        "key": "athlete_alt",
+        "en": "A boxer in his guard",
+        "ar": "ملاكم في وضعية الدفاع"
+      },
+      {
+        "key": "join_now",
+        "en": "Join now",
+        "ar": "انضم الآن"
+      },
+      {
+        "key": "see_timetable",
+        "en": "See timetable",
+        "ar": "شاهد الجدول"
+      },
+      {
+        "key": "next_class",
+        "en": "Next class",
+        "ar": "الحصة التالية"
+      },
+      {
+        "key": "today",
+        "en": "Today",
+        "ar": "اليوم"
+      },
+      {
+        "key": "tomorrow",
+        "en": "Tomorrow",
+        "ar": "غداً"
+      },
+      {
+        "key": "in_numbers",
+        "en": "In numbers",
+        "ar": "بالأرقام"
+      },
+      {
+        "key": "stat_members",
+        "en": "Members",
+        "ar": "عضو"
+      },
+      {
+        "key": "stat_classes",
+        "en": "Classes a week",
+        "ar": "حصة أسبوعياً"
+      },
+      {
+        "key": "stat_coaches",
+        "en": "Coaches",
+        "ar": "مدرب"
+      },
+      {
+        "key": "stat_years",
+        "en": "Years strong",
+        "ar": "سنوات"
+      },
+      {
+        "key": "programs_kicker",
+        "en": "Programs",
+        "ar": "البرامج"
+      },
+      {
+        "key": "programs_title",
+        "en": "Pick your fight",
+        "ar": "اختر تحديك"
+      },
+      {
+        "key": "intensity",
+        "en": "Intensity",
+        "ar": "الشدة"
+      },
+      {
+        "key": "min",
+        "en": "min",
+        "ar": "دقيقة"
+      },
+      {
+        "key": "n_weekly",
+        "en": "{n}× a week",
+        "ar": "{n} مرات أسبوعياً"
+      },
+      {
+        "key": "up_next_kicker",
+        "en": "Up next",
+        "ar": "القادم"
+      },
+      {
+        "key": "up_next_title",
+        "en": "Grab a spot",
+        "ar": "احجز مكانك"
+      },
+      {
+        "key": "full_timetable",
+        "en": "Full timetable",
+        "ar": "الجدول الكامل"
+      },
+      {
+        "key": "waitlist",
+        "en": "Waitlist",
+        "ar": "قائمة الانتظار"
+      },
+      {
+        "key": "book",
+        "en": "Book",
+        "ar": "احجز"
+      },
+      {
+        "key": "full",
+        "en": "Full",
+        "ar": "مكتمل"
+      },
+      {
+        "key": "one_left",
+        "en": "Last spot",
+        "ar": "آخر مكان"
+      },
+      {
+        "key": "places_left",
+        "en": "{n} spots left",
+        "ar": "متبقٍ {n} أماكن"
+      },
+      {
+        "key": "plans_kicker",
+        "en": "Membership",
+        "ar": "العضوية"
+      },
+      {
+        "key": "plans_title",
+        "en": "No contracts. Just work.",
+        "ar": "بلا عقود. فقط تمرين."
+      },
+      {
+        "key": "most_popular",
+        "en": "Most popular",
+        "ar": "الأكثر طلباً"
+      },
+      {
+        "key": "per_month",
+        "en": "/ month",
+        "ar": "/ شهرياً"
+      },
+      {
+        "key": "per_year",
+        "en": "/ year",
+        "ar": "/ سنوياً"
+      },
+      {
+        "key": "n_classes",
+        "en": "{n} classes a month",
+        "ar": "{n} حصص شهرياً"
+      },
+      {
+        "key": "unlimited_classes",
+        "en": "Unlimited classes",
+        "ar": "حصص غير محدودة"
+      },
+      {
+        "key": "choose",
+        "en": "Choose",
+        "ar": "اختر"
+      },
+      {
+        "key": "drop_in_line",
+        "en": "Not ready to commit? Drop in for {amount} a class.",
+        "ar": "لست مستعداً للالتزام؟ احضر حصة واحدة مقابل {amount}."
+      },
+      {
+        "key": "story_kicker",
+        "en": "The club",
+        "ar": "النادي"
+      },
+      {
+        "key": "story_title",
+        "en": "Built for the ones who show up",
+        "ar": "صُمم لمن يحضر دائماً"
+      },
+      {
+        "key": "story_alt",
+        "en": "Training with dumbbells",
+        "ar": "تمرين بالأثقال"
+      },
+      {
+        "key": "since_line",
+        "en": "Est. 2019 · Al Quoz",
+        "ar": "منذ 2019 · القوز"
+      },
+      {
+        "key": "start_today",
+        "en": "Start today",
+        "ar": "ابدأ اليوم"
+      },
+      {
+        "key": "this_week",
+        "en": "This week",
+        "ar": "هذا الأسبوع"
+      },
+      {
+        "key": "dropin_note",
+        "en": "Drop-in",
+        "ar": "حصة واحدة"
+      },
+      {
+        "key": "or_join",
+        "en": "or join and save",
+        "ar": "أو انضم ووفّر"
+      },
+      {
+        "key": "booked_ok",
+        "en": "You are in. See you on the floor.",
+        "ar": "تم الحجز. نراك في الصالة."
+      },
+      {
+        "key": "waiting",
+        "en": "waiting",
+        "ar": "في الانتظار"
+      },
+      {
+        "key": "started",
+        "en": "Started",
+        "ar": "بدأت"
+      },
+      {
+        "key": "join_waitlist",
+        "en": "Join waitlist",
+        "ar": "انضم للانتظار"
+      },
+      {
+        "key": "book_dropin",
+        "en": "Book drop-in",
+        "ar": "احجز حصة"
+      },
+      {
+        "key": "sign_in_to_book",
+        "en": "Sign in to book",
+        "ar": "سجّل الدخول للحجز"
+      },
+      {
+        "key": "no_classes_day",
+        "en": "No classes this day. Rest is training too.",
+        "ar": "لا حصص في هذا اليوم. الراحة جزء من التمرين."
+      },
+      {
+        "key": "error_class",
+        "en": "That class is not open for booking.",
+        "ar": "هذه الحصة غير متاحة للحجز."
+      },
+      {
+        "key": "error_already",
+        "en": "You are already on that class.",
+        "ar": "أنت مسجل في هذه الحصة بالفعل."
+      },
+      {
+        "key": "error_waitlisted",
+        "en": "The class is full: you are on the waitlist. We will email you if a spot opens.",
+        "ar": "الحصة مكتملة: أنت في قائمة الانتظار، وسنراسلك عند توفر مكان."
+      },
+      {
+        "key": "error_no_classes",
+        "en": "You have used all the classes of your membership this period.",
+        "ar": "استخدمت كل حصص عضويتك لهذه الفترة."
+      },
+      {
+        "key": "error_full",
+        "en": "That class is full. Members can join the waitlist.",
+        "ar": "الحصة مكتملة. يمكن للأعضاء الانضمام لقائمة الانتظار."
+      },
+      {
+        "key": "error_payment",
+        "en": "The card payment could not start. Try again.",
+        "ar": "تعذر بدء الدفع بالبطاقة. حاول مرة أخرى."
+      },
+      {
+        "key": "your_week",
+        "en": "Your week",
+        "ar": "أسبوعك"
+      },
+      {
+        "key": "dropin_ok",
+        "en": "Paid. Your drop-in is booked.",
+        "ar": "تم الدفع وحجز حصتك."
+      },
+      {
+        "key": "cancel",
+        "en": "Cancel",
+        "ar": "إلغاء"
+      },
+      {
+        "key": "cancel_rule",
+        "en": "You can cancel up to",
+        "ar": "يمكنك الإلغاء حتى"
+      },
+      {
+        "key": "hours_before",
+        "en": "hours before the class.",
+        "ar": "ساعات قبل الحصة."
+      },
+      {
+        "key": "no_bookings",
+        "en": "No classes booked.",
+        "ar": "لا توجد حصص محجوزة."
+      },
+      {
+        "key": "past",
+        "en": "Past",
+        "ar": "السابقة"
+      },
+      {
+        "key": "via_dropin",
+        "en": "Drop-in {amount}",
+        "ar": "حصة واحدة {amount}"
+      },
+      {
+        "key": "via_membership",
+        "en": "Membership",
+        "ar": "العضوية"
+      },
+      {
+        "key": "bk_booked",
+        "en": "Booked",
+        "ar": "محجوز"
+      },
+      {
+        "key": "bk_waitlist",
+        "en": "Waitlist",
+        "ar": "في الانتظار"
+      },
+      {
+        "key": "bk_attended",
+        "en": "Attended",
+        "ar": "حضر"
+      },
+      {
+        "key": "bk_cancelled",
+        "en": "Cancelled",
+        "ar": "ملغى"
+      },
+      {
+        "key": "bk_pending",
+        "en": "Awaiting payment",
+        "ar": "بانتظار الدفع"
+      },
+      {
+        "key": "join_at_desk",
+        "en": "Join at the front desk.",
+        "ar": "انضم من مكتب الاستقبال."
+      },
+      {
+        "key": "name",
+        "en": "Full name",
+        "ar": "الاسم الكامل"
+      },
+      {
+        "key": "phone",
+        "en": "Mobile",
+        "ar": "رقم الجوال"
+      },
+      {
+        "key": "sign_in_to_join",
+        "en": "Sign in to join",
+        "ar": "سجّل الدخول للانضمام"
+      },
+      {
+        "key": "plans_note",
+        "en": "Charged automatically by card. Stop any time from My membership; it runs to the end of the paid period.",
+        "ar": "تُخصم تلقائياً من البطاقة. أوقفها متى شئت من صفحة عضويتي، وتستمر حتى نهاية الفترة المدفوعة."
+      },
+      {
+        "key": "member_area",
+        "en": "Member area",
+        "ar": "منطقة الأعضاء"
+      },
+      {
+        "key": "welcome_in",
+        "en": "Welcome to the club. Your pass is ready.",
+        "ar": "أهلاً بك في النادي. بطاقتك جاهزة."
+      },
+      {
+        "key": "pass_code",
+        "en": "Member code",
+        "ar": "رقم العضوية"
+      },
+      {
+        "key": "show_at_desk",
+        "en": "Show this code at the front desk to check in.",
+        "ar": "أظهر هذا الرقم في الاستقبال لتسجيل الحضور."
+      },
+      {
+        "key": "plan",
+        "en": "Plan",
+        "ar": "الباقة"
+      },
+      {
+        "key": "billing",
+        "en": "Billing",
+        "ar": "الفوترة"
+      },
+      {
+        "key": "visits",
+        "en": "Visits",
+        "ar": "الزيارات"
+      },
+      {
+        "key": "n_visits",
+        "en": "{n} check-ins",
+        "ar": "{n} زيارة"
+      },
+      {
+        "key": "classes_left",
+        "en": "{n} classes left this period",
+        "ar": "متبقٍ {n} حصص لهذه الفترة"
+      },
+      {
+        "key": "unlimited_left",
+        "en": "Unlimited classes",
+        "ar": "حصص غير محدودة"
+      },
+      {
+        "key": "renews_on",
+        "en": "Renews on {date}",
+        "ar": "تتجدد في {date}"
+      },
+      {
+        "key": "ends_on",
+        "en": "Ends on {date}",
+        "ar": "تنتهي في {date}"
+      },
+      {
+        "key": "stop_membership",
+        "en": "Stop at the end of this period",
+        "ar": "أوقف في نهاية هذه الفترة"
+      },
+      {
+        "key": "no_membership",
+        "en": "You are not a member yet.",
+        "ar": "لست عضواً بعد."
+      },
+      {
+        "key": "see_plans",
+        "en": "See memberships",
+        "ar": "شاهد العضويات"
+      },
+      {
+        "key": "next_classes",
+        "en": "Your next classes",
+        "ar": "حصصك القادمة"
+      },
+      {
+        "key": "ms_pending",
+        "en": "Awaiting payment",
+        "ar": "بانتظار الدفع"
+      },
+      {
+        "key": "ms_active",
+        "en": "Active",
+        "ar": "فعّالة"
+      },
+      {
+        "key": "ms_past_due",
+        "en": "Payment due",
+        "ar": "الدفع مستحق"
+      },
+      {
+        "key": "ms_cancelled",
+        "en": "Ended",
+        "ar": "منتهية"
+      },
+      {
+        "key": "check_in",
+        "en": "Check in",
+        "ar": "تسجيل حضور"
+      },
+      {
+        "key": "checkins_today",
+        "en": "Check-ins today",
+        "ar": "حضور اليوم"
+      },
+      {
+        "key": "none_yet",
+        "en": "None yet.",
+        "ar": "لا أحد بعد."
+      },
+      {
+        "key": "today_classes",
+        "en": "Today",
+        "ar": "اليوم"
+      },
+      {
+        "key": "desk_ok",
+        "en": "checked in",
+        "ar": "تم تسجيل الحضور"
+      },
+      {
+        "key": "desk_unknown",
+        "en": "no member with this code",
+        "ar": "لا يوجد عضو بهذا الرقم"
+      },
+      {
+        "key": "desk_past_due",
+        "en": "payment due, send them to the desk",
+        "ar": "الدفع مستحق"
+      },
+      {
+        "key": "desk_inactive",
+        "en": "membership not active",
+        "ar": "العضوية غير فعّالة"
+      },
+      {
+        "key": "staff_only",
+        "en": "This page is for staff. Ask the owner to add your email to the staff list.",
+        "ar": "هذه الصفحة للموظفين. اطلب من المالك إضافة بريدك إلى قائمة الموظفين."
+      },
+      {
+        "key": "staff_sign_in",
+        "en": "Staff, please sign in.",
+        "ar": "للموظفين: يرجى تسجيل الدخول."
+      },
+      {
+        "key": "not_found_title",
+        "en": "Wrong turn",
+        "ar": "طريق خاطئ"
+      },
+      {
+        "key": "not_found_text",
+        "en": "This page skipped leg day.",
+        "ar": "هذه الصفحة غير موجودة."
+      },
+      {
+        "key": "back_home",
+        "en": "Back home",
+        "ar": "العودة للرئيسية"
+      },
+      {
+        "key": "mail_booked_subject",
+        "en": "Booked: {class}, {when}",
+        "ar": "تم الحجز: {class}، {when}"
+      },
+      {
+        "key": "mail_booked_body",
+        "en": "Hi {name},\n\nYou are booked for {class} on {when} at {business}.\n\nYour classes: {link}",
+        "ar": "مرحباً {name}،\n\nتم حجزك في {class} يوم {when} في {business}.\n\nحصصك: {link}"
+      },
+      {
+        "key": "mail_promoted_subject",
+        "en": "A spot opened: {class}, {when}",
+        "ar": "توفر مكان: {class}، {when}"
+      },
+      {
+        "key": "mail_promoted_body",
+        "en": "Hi {name},\n\nA spot opened up and it is yours: {class} on {when}.\nCannot make it? Cancel here so the next person gets it: {link}",
+        "ar": "مرحباً {name}،\n\nتوفر مكان وأصبح لك: {class} يوم {when}.\nلا تستطيع الحضور؟ ألغِ الحجز ليأخذه غيرك: {link}"
+      },
+      {
+        "key": "mail_welcome_subject",
+        "en": "Welcome to {business}",
+        "ar": "أهلاً بك في {business}"
+      },
+      {
+        "key": "mail_welcome_body",
+        "en": "Hi {name},\n\nYour {plan} membership is active. Your member code is {code}: show it at the front desk.\n\nBook your first class: {link}",
+        "ar": "مرحباً {name}،\n\nعضويتك {plan} فعّالة. رقم عضويتك {code}، أظهره في الاستقبال.\n\nاحجز أول حصة: {link}"
+      }
+    ]
+  },
+  "templates": {
+    "bookings": "{{template \"top\" .}}\n<section class=\"wrap narrow page-pad\">\n<header class=\"pg-head\"><p class=\"kicker\">{{.t.your_week}}</p><h1 class=\"h1\">{{.t.my_classes}}</h1></header>\n{{if .placed}}<p class=\"ok\" role=\"status\">{{.t.dropin_ok}}</p>{{end}}\n{{if .upcoming}}<ol class=\"sessions\">{{range .upcoming}}<li class=\"sess\"><span class=\"s-name\"><b>{{.name}}</b><small>{{.when}} · {{.via}}</small></span><span class=\"tagx st-{{.status}}\">{{.statusText}}</span>\n<span class=\"s-act\">{{if .canCancel}}<form method=\"post\" action=\"/bookings/{{.id}}/cancel{{$.qs}}\"><button class=\"linkbtn\">{{$.t.cancel}}</button></form>{{end}}</span></li>{{end}}</ol>\n<p class=\"muted small\">{{.t.cancel_rule}} {{.cancelHours}} {{.t.hours_before}}</p>\n{{else}}<div class=\"empty\"><p>{{.t.no_bookings}}</p><a class=\"btn\" href=\"/timetable{{.qs}}\">{{.t.see_timetable}}</a></div>{{end}}\n{{if .past}}<h2 class=\"day-h\">{{.t.past}}</h2><ol class=\"sessions dim\">{{range .past}}<li class=\"sess\"><span class=\"s-name\"><b>{{.name}}</b><small>{{.when}}</small></span><span class=\"tagx st-{{.status}}\">{{.statusText}}</span></li>{{end}}</ol>{{end}}\n</section>\n{{template \"bottom\" .}}",
+    "bottom": "</main>\n<footer class=\"ft\"><div class=\"wrap\">\n<p class=\"ft-giant\" aria-hidden=\"true\" data-w=\"{{.t.ft_giant}}\"></p>\n<div class=\"ft-in\"><div><p class=\"ft-brand\">{{.bizName}}</p><p class=\"muted\">{{.tagline}}</p></div>\n<div><p class=\"ft-h\">{{.t.hours}}</p><p>{{.hoursText}}</p>{{with .address}}<p class=\"muted\">{{.}}</p>{{end}}</div>\n<div><p class=\"ft-h\">{{.t.contact}}</p>{{if .wa}}<p><a href=\"https://wa.me/{{.wa}}\" rel=\"noopener\">{{.t.chat_whatsapp}}</a></p>{{end}}<p><a href=\"/timetable{{.qs}}\">{{.t.timetable}}</a></p><p><a href=\"/membership{{.qs}}\">{{.t.memberships}}</a></p></div></div>\n<p class=\"ft-base\">© {{.bizName}}</p></div></footer>\n{{template \"page_js\" .}}</body></html>",
+    "css": "<style>\n:root{--ink:#f4f2ee;--ink-2:#c9c5bd;--muted:#8d8a84;--line:rgba(244,242,238,.12);--card:color-mix(in srgb,var(--bg) 88%,#fff);--card-2:color-mix(in srgb,var(--bg) 80%,#fff);\n--display:'Anton',Impact,sans-serif;--sans:'Inter',system-ui,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}\nhtml[lang=ar]{--display:'Cairo',sans-serif;--sans:'Cairo','Inter',sans-serif}\n*,*:before,*:after{box-sizing:border-box}\nhtml{background:var(--bg);overflow-x:clip;scroll-behavior:smooth}\nbody{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}\n@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}}\nimg{max-width:100%;height:auto;display:block}svg{width:1em;height:1em}a{color:inherit}\n.wrap{width:min(1240px,100% - 40px);margin-inline:auto}.narrow{width:min(760px,100% - 32px)}.center{text-align:center}.page-pad{padding-block:120px 90px}\n.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.skip{position:absolute;top:-99px;inset-inline-start:12px}.skip:focus{top:12px;z-index:99;background:var(--accent);color:var(--on-accent);padding:8px 14px}\n.muted{color:var(--muted)}.small{font-size:13px}\n.kicker{display:inline-flex;align-items:center;gap:10px;font:800 12px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin:0 0 16px}.kicker:before{content:\"\";width:26px;height:2px;background:currentColor}\nhtml[lang=ar] .kicker{letter-spacing:0;font-size:14px}\n.h1{font:400 clamp(54px,9vw,120px)/1.02 var(--display);text-transform:uppercase;margin:0 0 18px;letter-spacing:.01em}\n.h2{font:400 clamp(44px,6.4vw,92px)/1.05 var(--display);text-transform:uppercase;margin:0 0 14px}\nhtml[lang=ar] .h1,html[lang=ar] .h2{font-weight:900;line-height:1.15}\n.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);font:800 13px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:18px 28px;text-decoration:none;white-space:nowrap;position:relative;overflow:hidden;isolation:isolate;clip-path:polygon(0 0,100% 0,100% 70%,calc(100% - 12px) 100%,0 100%);transition:color .3s}\nhtml[lang=ar] .btn{letter-spacing:0;font-size:15px}\n.btn:before{content:\"\";position:absolute;inset:0;background:var(--ink);transform:translateX(-101%);transition:transform .45s var(--ease);z-index:-1}.btn:hover:before{transform:none}.btn:hover{color:var(--bg)}\nhtml[dir=rtl] .btn:before{transform:translateX(101%)}html[dir=rtl] .btn:hover:before{transform:none}\n.btn svg{width:18px;height:18px;transition:transform .35s var(--ease)}.btn:hover svg{transform:translateX(5px)}html[dir=rtl] .btn svg{transform:scaleX(-1)}\n.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}.btn.sm{padding:11px 16px;font-size:11px}.btn:disabled{opacity:.4}\n.linkbtn{background:none;border:0;color:var(--ink-2);font:inherit;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}\n/* Header */\n.hd{position:absolute;inset-inline:0;z-index:30;padding:18px 0;transition:padding .3s}\n.hd.scrolled{position:fixed;top:0;padding:10px 0;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line);animation:hdin .45s var(--ease)}\n@keyframes hdin{from{transform:translateY(-100%)}}\n.hd-in{display:flex;align-items:center;gap:26px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 26px/1 var(--display);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}\n.brand-mark{width:30px;height:30px;color:var(--accent);transition:transform .5s var(--ease)}.brand:hover .brand-mark{transform:rotate(-14deg) scale(1.15)}.brand img{width:44px;height:44px;object-fit:contain}\n.nav{display:flex;gap:28px;margin-inline-start:auto;font:600 13px var(--sans);letter-spacing:.12em;text-transform:uppercase}.nav a{text-decoration:none;position:relative}\n.nav a:after{content:\"\";position:absolute;inset-inline:0;bottom:-6px;height:2px;background:var(--accent);transform:scaleX(0);transition:transform .35s var(--ease)}.nav a:hover:after{transform:scaleX(1)}\nhtml[lang=ar] .nav{letter-spacing:0;font-size:15px}\n.hd-end{display:flex;align-items:center;gap:12px}.lang{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);text-decoration:none}\n.hd-cta{font:800 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:12px 16px;background:var(--ink);color:var(--bg);text-decoration:none;white-space:nowrap}\n.pass-link{width:42px;height:42px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}.pass-link svg{width:22px;height:22px}\n@media (max-width:860px){.nav{display:none}.hd-end{margin-inline-start:auto}}\n/* Hero: giant words with the athlete breaking through them */\n.hero{position:relative;min-height:max(720px,100svh);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}\n.hero-bg{position:absolute;inset:-6% 0 0;z-index:-3}.hero-bg img{width:100%;height:100%;object-fit:cover;filter:grayscale(.85) contrast(1.15) brightness(.42)}\n.hero:after{content:\"\";position:absolute;inset:0;z-index:-2;background:radial-gradient(80% 60% at 60% 40%,transparent,var(--bg) 92%),linear-gradient(180deg,transparent 55%,var(--bg))}\n.hero-glow{position:absolute;z-index:-1;width:min(70vw,760px);aspect-ratio:1;left:50%;top:44%;translate:-38% -50%;border-radius:46% 54% 60% 40%/50% 42% 58% 50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 55%,transparent),transparent 65%);filter:blur(30px);animation:glow 9s ease-in-out infinite alternate}\n@keyframes glow{to{border-radius:58% 42% 40% 60%/40% 60% 40% 60%;scale:1.12}}\n.giant{position:absolute;inset:90px 0 auto;margin:0;z-index:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:0 2vw;padding:0 3vw;font:400 clamp(110px,21vw,330px)/.82 var(--display);text-transform:uppercase;color:#fff;letter-spacing:-.01em;perspective:900px;pointer-events:none}\nhtml[lang=ar] .giant{font-weight:900;font-size:clamp(90px,17vw,260px);line-height:1.05}\n.gw:before,.ft-giant:before{content:attr(data-w)}\n.gw{display:inline-block;transform-origin:50% 100%;animation:slam .9s var(--ease) both;animation-delay:calc(var(--i)*.14s + .15s)}\n.gw0{transform:rotateY(14deg) skewY(-4deg)}.gw1{font-size:.42em;align-self:center;transform:rotate(-4deg)}.gw2{transform:rotateY(-10deg) skewY(3deg)}.gw3{transform:rotateX(8deg)}\n@keyframes slam{from{opacity:0;translate:0 60px;scale:1.25;filter:blur(8px)}}\n.athlete{position:absolute;z-index:1;margin:0;bottom:0;left:50%;height:min(84%,860px);width:auto;translate:-20% 0;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6));animation:rise 1.2s var(--ease) .35s both}\nhtml[dir=rtl] .athlete{translate:-80% 0}\n.athlete img{height:100%;width:auto;max-width:none}\n@keyframes rise{from{opacity:0;transform:translateY(80px)}}\n.hero-foot{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:30px;padding-bottom:48px}\n.hero-copy{max-width:430px}.sub{font:400 clamp(30px,3.2vw,44px)/.95 var(--display);text-transform:uppercase;margin:0 0 14px;max-width:8ch}\nhtml[lang=ar] .sub{font-weight:900;max-width:none;line-height:1.2}\n.lead{color:var(--ink-2);margin:0 0 24px}.cta-row{display:flex;flex-wrap:wrap;gap:12px}\n.next-up{display:flex;align-items:center;gap:14px;padding:16px 20px;background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);text-decoration:none;max-width:300px;transition:border-color .3s}\n.next-up:hover{border-color:var(--accent)}.next-up small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.next-up b{display:block;font:400 22px/1.1 var(--display);text-transform:uppercase}.next-up em{font-style:normal;font-size:13px;color:var(--accent)}\n.pulse{flex:none;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:pulse 1.8s infinite}@keyframes pulse{to{box-shadow:0 0 0 14px transparent}}\n@media (max-width:860px){.hero{min-height:0;padding-top:540px}.giant{inset:110px 0 auto;font-size:clamp(84px,25vw,200px)}.athlete{top:150px;bottom:auto;height:420px;translate:-30% 0}html[dir=rtl] .athlete{translate:-70% 0}.hero-foot{flex-direction:column;align-items:stretch}.next-up{max-width:none}.hero:after{background:linear-gradient(180deg,transparent 40%,var(--bg) 62%)}}\n/* Marquee */\n.mq-wrap{overflow:hidden;padding:34px 0;margin-top:-34px;position:relative;z-index:3}.marquee{position:relative;z-index:3;background:var(--accent);color:var(--on-accent);overflow:hidden;transform:rotate(-2deg);margin:0 -2vw;padding:14px 0;box-shadow:0 20px 40px -20px rgba(0,0,0,.7)}\n.mq-track{display:flex;gap:28px;align-items:center;width:max-content;animation:mq 26s linear infinite;font:400 clamp(26px,3vw,40px)/1 var(--display);text-transform:uppercase;white-space:nowrap}\nhtml[lang=ar] .mq-track{font-weight:900}.mq-track svg{width:26px;height:26px}\n@keyframes mq{to{transform:translateX(-50%)}}html[dir=rtl] .mq-track{animation-name:mqr}@keyframes mqr{to{transform:translateX(50%)}}\n/* Stats */\n.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:90px 0 40px}\n.stat{border-inline-start:2px solid var(--accent);padding-inline-start:18px}.stat b{display:block;font:400 clamp(48px,6vw,86px)/1.15 var(--display);margin-bottom:6px}.stat span{color:var(--muted);font-size:13px;letter-spacing:.14em;text-transform:uppercase}\n@media (max-width:760px){.stats{grid-template-columns:1fr 1fr}}\n/* Programs */\n.programs{padding:80px 0}.sec-head{margin-bottom:46px}.row-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}\n.link-arrow{display:inline-flex;align-items:center;gap:10px;font:800 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border-bottom:2px solid var(--accent);padding-bottom:6px}.link-arrow svg{width:18px;height:18px}\n.prog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}\n.prog{position:relative;aspect-ratio:3/4.4;overflow:hidden;background:var(--card);isolation:isolate;outline:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%)}\n.prog:nth-child(even){translate:0 40px}\n.prog-img{position:absolute;inset:0;z-index:-2}.prog-img img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.1) brightness(.7);transform:scale(1.06);transition:filter .6s,transform 1s var(--ease)}\n.prog:after{content:\"\";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.9))}\n.prog:hover .prog-img img,.prog:focus-visible .prog-img img{filter:none;transform:scale(1.14)}\n.prog-n{position:absolute;top:14px;inset-inline-start:18px;font:400 64px/1 var(--display);color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.7)}\n.prog-body{position:absolute;inset:auto 0 0;padding:22px 22px 30px;transition:transform .5s var(--ease)}.prog:hover .prog-body,.prog:focus-visible .prog-body{transform:translateY(-8px)}\n.prog h3{font:400 34px/1 var(--display);text-transform:uppercase;margin:0 0 8px}html[lang=ar] .prog h3{font-weight:900}\n.prog p{margin:0 0 8px;font-size:14px;color:var(--ink-2)}.prog-meta{display:flex;align-items:center;gap:10px;font-size:12px!important;letter-spacing:.08em;text-transform:uppercase}\n.bars{display:inline-flex;gap:3px;align-items:flex-end;vertical-align:middle}.bars i{width:5px;height:12px;background:rgba(255,255,255,.25)}.bars i:nth-child(1){height:7px}.bars i:nth-child(2){height:10px}.bars i.on{background:var(--accent)}\n@media (max-width:620px){.prog:nth-child(even){translate:none}.prog{aspect-ratio:4/3.6}.prog-body{transform:none}}\n/* Sessions */\n.upnext{padding:120px 0 60px}\n.sessions{list-style:none;margin:0;padding:0;display:grid;gap:10px}\n.sess{display:grid;grid-template-columns:110px 1fr 220px auto;align-items:center;gap:20px;padding:18px 22px;background:var(--card);position:relative;overflow:hidden;transition:background .3s}\n.sess:before{content:\"\";position:absolute;inset-block:0;inset-inline-start:0;width:3px;background:var(--accent);transform:scaleY(0);transition:transform .35s var(--ease)}.sess:hover{background:var(--card-2)}.sess:hover:before{transform:scaleY(1)}\n.s-time b{display:block;font:400 34px/1 var(--display)}.s-time small,.s-name small{display:block;color:var(--muted);font-size:13px}.s-name b{font:400 26px/1.05 var(--display);text-transform:uppercase}\nhtml[lang=ar] .s-name b,html[lang=ar] .s-time b{font-weight:900}\n.s-fill{display:grid;gap:6px}.s-fill i{display:block;height:4px;background:var(--line);position:relative;overflow:hidden}.s-fill i:after{content:\"\";position:absolute;inset:0;width:var(--f);background:var(--accent);transform-origin:left;animation:fillx 1.2s var(--ease)}\nhtml[dir=rtl] .s-fill i:after{inset-inline-start:0;left:auto;right:0}\n@keyframes fillx{from{transform:scaleX(0)}}.s-fill small{font-size:12px;color:var(--muted)}\n.sess.past{opacity:.45}.sessions.dim .sess{grid-template-columns:80px 1fr auto}\n@media (max-width:760px){.sess{grid-template-columns:76px 1fr;row-gap:12px}.s-fill{grid-column:1/-1}.s-act,.sess>.btn{grid-column:1/-1}.sess>.btn,.s-act .btn{width:100%}.s-time b{font-size:28px}}\n.tagx{display:inline-block;font:800 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;background:var(--card-2)}.tagx.st-booked,.tagx.st-active,.tagx.st-attended{background:var(--accent);color:var(--on-accent)}.tagx.st-waitlist,.tagx.st-past_due{background:#f5c044;color:#111}\n.week{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:26px;scrollbar-width:none}\n.wday{flex:none;width:76px;padding:12px 0;display:grid;justify-items:center;text-decoration:none;background:var(--card);transition:background .3s,transform .3s var(--ease)}.wday b{font:400 30px/1 var(--display)}.wday small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}\n.wday:hover{transform:translateY(-3px)}.wday.on{background:var(--accent);color:var(--on-accent)}.wday.on small{color:inherit}\n.day-h{font:400 30px/1 var(--display);text-transform:uppercase;margin:34px 0 16px}html[lang=ar] .day-h{font-weight:900}\n.member-note{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;background:var(--card);font-size:14px}.member-note svg{width:20px;height:20px;color:var(--accent)}\n.ok{padding:14px 18px;background:color-mix(in srgb,#3ccf6e 22%,var(--bg));border-inline-start:3px solid #3ccf6e}.alert{padding:14px 18px;background:color-mix(in srgb,var(--accent) 22%,var(--bg));border-inline-start:3px solid var(--accent)}\n.empty{padding:50px 20px;text-align:center;background:var(--card)}\n/* Plans */\n.plans{padding:110px 0}.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:stretch;margin-bottom:24px}\n.plan{position:relative;display:flex;flex-direction:column;padding:36px 30px;background:var(--card);transition:transform .45s var(--ease)}.plan:hover{transform:translateY(-8px)}\n.plan.hot{background:var(--accent);color:var(--on-accent);transform:scale(1.04)}.plan.hot:hover{transform:scale(1.04) translateY(-8px)}\n.plan-flag{position:absolute;top:0;inset-inline-end:24px;transform:translateY(-50%);margin:0;background:var(--ink);color:var(--bg);font:800 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:8px 12px}\n.plan h3,.plan-h{font:400 34px/1 var(--display);text-transform:uppercase;margin:0 0 14px}html[lang=ar] .plan h3,html[lang=ar] .plan-h{font-weight:900}\n.plan-price{font:400 60px/1 var(--display);margin:0}.plan-price small{font:600 14px var(--sans);margin-inline-start:6px;opacity:.7}.plan-classes{font-weight:600;margin:8px 0 18px}\n.plan ul{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:10px;flex:1}.plan li{display:flex;gap:10px;align-items:flex-start;font-size:15px}.plan li svg{flex:none;width:18px;height:18px;margin-top:3px;color:var(--accent)}.plan.hot li svg{color:var(--on-accent)}\n.plan.hot .btn{background:var(--ink);color:var(--bg);border-color:var(--ink)}.plan.hot .btn:before{background:var(--bg)}.plan.hot .btn:hover{color:var(--ink)}\n.join{display:grid;gap:8px}.join input{font:inherit;padding:13px 14px;background:transparent;color:inherit;border:1px solid currentColor;opacity:.9}.join input::placeholder{color:inherit;opacity:.6}\n/* Story */\n.story{padding:80px 0 110px}.story-in{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,90px);align-items:center}\n.story-img{position:relative;margin:0;clip-path:polygon(0 6%,100% 0,100% 94%,0 100%);aspect-ratio:4/5;overflow:hidden}.story-img img{width:100%;height:100%;object-fit:cover;filter:grayscale(.4) contrast(1.1)}\n.story-tag{position:absolute;bottom:40px;inset-inline-start:0;background:var(--accent);color:var(--on-accent);font:400 26px/1 var(--display);text-transform:uppercase;padding:12px 18px}\n.coaches{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:16px}.coaches li{display:flex;gap:12px;align-items:center}\n.face{width:58px;height:58px;flex:none;display:grid;place-items:center;background:var(--card-2);font:400 26px var(--display);color:var(--accent);clip-path:polygon(25% 0,100% 0,75% 100%,0 100%)}.face img{width:100%;height:100%;object-fit:cover}\n.coaches b{display:block;font:400 20px/1.1 var(--display);text-transform:uppercase}.coaches small{color:var(--muted)}\n@media (max-width:860px){.story-in{grid-template-columns:1fr}}\n.reviews{padding:30px 0 100px}.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}\n.quote{margin:0;padding:28px;background:var(--card);border-top:3px solid var(--accent)}.stars{display:flex;gap:3px;color:var(--accent);margin-bottom:12px}.stars svg{width:15px;height:15px}.quote blockquote{margin:0 0 14px;font-size:17px}.quote figcaption{font-size:13px;color:var(--muted)}\n/* CTA */\n.cta-band{padding:60px 0 100px;overflow:hidden}\n.cta-giant{display:flex;align-items:center;justify-content:center;gap:3vw;text-decoration:none;font:400 clamp(72px,14vw,220px)/.9 var(--display);text-transform:uppercase;color:transparent;-webkit-text-stroke:2px var(--ink);transition:color .5s,-webkit-text-stroke-color .5s;white-space:nowrap}\nhtml[lang=ar] .cta-giant{font-weight:900;font-size:clamp(56px,10vw,160px)}\n.cta-giant svg{width:.6em;height:.6em;color:var(--accent);transition:transform .5s var(--ease)}.cta-giant:hover{color:var(--accent);-webkit-text-stroke-color:var(--accent)}.cta-giant:hover svg{transform:translateX(20px) rotate(-20deg)}\nhtml[dir=rtl] .cta-giant svg{transform:scaleX(-1)}\n/* Footer */\n.ft{background:color-mix(in srgb,var(--bg) 92%,#fff);padding:40px 0 30px;overflow:hidden}\n.ft-giant{font:400 clamp(70px,17vw,260px)/.8 var(--display);text-transform:uppercase;margin:0 0 30px;color:var(--bg);-webkit-text-stroke:1px var(--line);white-space:nowrap}\nhtml[lang=ar] .ft-giant{font-weight:900}\n.ft-in{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:30px}.ft-brand{font:400 32px/1 var(--display);text-transform:uppercase;margin:0 0 8px}.ft-h{font:800 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}.ft-in p{margin:0 0 6px}\n.ft .ft-base{margin:30px 0 0;font-size:12px;color:var(--muted)}@media (max-width:760px){.ft-in{grid-template-columns:1fr}}\n/* Member pass and desk */\n.pass{position:relative;overflow:hidden;padding:28px;margin:0 auto 12px;max-width:440px;aspect-ratio:1.6;display:flex;flex-direction:column;background:linear-gradient(135deg,var(--card-2),var(--bg));border:1px solid var(--line);clip-path:polygon(0 0,100% 0,100% calc(100% - 30px),calc(100% - 30px) 100%,0 100%)}\n.pass:before{content:\"\";position:absolute;width:70%;aspect-ratio:1;top:-30%;inset-inline-end:-20%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 60%,transparent),transparent 65%);filter:blur(10px)}\n.pass-top{display:flex;justify-content:space-between;align-items:center;position:relative}.pass-brand{display:flex;gap:8px;align-items:center;font:400 22px var(--display);text-transform:uppercase}.pass-brand svg{color:var(--accent)}\n.pass-name{margin:auto 0 0;color:var(--ink-2);position:relative}.pass-code{font:400 clamp(44px,9vw,64px)/1 var(--display);letter-spacing:.06em;margin:4px 0;position:relative}.pass-plan{margin:0;font-size:13px;color:var(--muted);position:relative}\n.pass-shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%);transform:translateX(-100%);animation:shine 4.5s ease-in-out infinite}@keyframes shine{60%,100%{transform:translateX(100%)}}\n.pass.st-past_due,.pass.st-cancelled{filter:grayscale(1);opacity:.7}\n.kv{margin:24px 0}.kv div{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.kv dt{color:var(--muted)}.kv dd{margin:0}\n.desk-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:40px}@media (max-width:860px){.desk-grid{grid-template-columns:1fr}}\n.checkin{padding:26px;background:var(--card);margin-bottom:16px}.checkin label{display:block;font:800 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}\n.ci-row{display:flex;gap:10px}.ci-row input{flex:1;min-width:0;font:400 34px var(--display);letter-spacing:.08em;text-transform:uppercase;padding:10px 14px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}.ci-row input:focus{outline:0;border-color:var(--accent)}\n/* Reveal */\n[data-reveal]{opacity:0;transform:translateY(46px);transition:opacity .9s var(--ease),transform .9s var(--ease)}[data-reveal].in{opacity:1;transform:none}\n</style>",
+    "desk": "{{template \"top\" .}}\n<section class=\"wrap page-pad\">\n<header class=\"pg-head\"><h1 class=\"h1\">{{.t.desk}}</h1></header>\n<div class=\"desk-grid\"><div>\n<form method=\"post\" action=\"/desk/checkin{{.qs}}\" class=\"checkin\"><label for=\"code\">{{.t.pass_code}}</label><div class=\"ci-row\"><input id=\"code\" name=\"code\" required autocomplete=\"off\" autofocus placeholder=\"GH-2001\"><button class=\"btn\">{{.t.check_in}}</button></div></form>\n{{with .result}}<p class=\"{{if .ok}}ok{{else}}alert{{end}}\" role=\"status\"><b>{{.code}}</b>{{with .name}} · {{.}}{{end}} · {{.text}}</p>{{end}}\n<h2 class=\"day-h\">{{.t.checkins_today}}</h2>{{if .ins}}<ol class=\"sessions dim\">{{range .ins}}<li class=\"sess\"><span class=\"s-time\"><b>{{.at}}</b></span><span class=\"s-name\"><b>{{.name}}</b><small>{{.code}}{{with .note}} · {{.}}{{end}}</small></span></li>{{end}}</ol>{{else}}<p class=\"muted\">{{.t.none_yet}}</p>{{end}}\n</div><div><h2 class=\"day-h\">{{.t.today_classes}}</h2><ol class=\"sessions dim\">{{range .sessions}}<li class=\"sess\"><span class=\"s-time\"><b>{{.start}}</b></span><span class=\"s-name\"><b>{{.name}}</b><small>{{.coach}}</small></span><span class=\"s-fill\"><i style=\"--f:{{.fill}}%\"></i><small>{{.leftText}}</small></span></li>{{end}}</ol></div></div>\n</section>\n{{template \"bottom\" .}}",
+    "head": "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"><meta name=\"theme-color\" content=\"{{.look.bg}}\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;600;800&family=Cairo:wght@400;700;900&display=swap\" rel=\"stylesheet\">\n{{template \"css\" .}}{{with .look.logo}}<link rel=\"apple-touch-icon\" href=\"{{.}}?w=320\">{{end}}\n{{with .seo}}{{if .noindex}}<meta name=\"robots\" content=\"noindex\">{{end}}{{with .description}}<meta name=\"description\" content=\"{{.}}\">{{end}}{{with .image}}<meta property=\"og:image\" content=\"{{.}}\">{{end}}{{with .icon}}<link rel=\"icon\" href=\"{{.}}\">{{end}}{{with .jsonld}}<script type=\"application/ld+json\">{{.}}</script>{{end}}{{end}}",
+    "home": "{{template \"top\" .}}\n<section class=\"hero\" aria-labelledby=\"hero-h\">\n<div class=\"hero-bg\" data-depth=\"0.25\">{{if .heroImage}}<img src=\"{{.heroImage}}?w=1400\" alt=\"\" width=\"1400\" height=\"934\" fetchpriority=\"high\">{{end}}</div>\n<div class=\"hero-glow\" aria-hidden=\"true\"></div>\n<h1 id=\"hero-h\" class=\"sr\">{{range .words}}{{.}} {{end}}</h1><p class=\"giant\" data-depth=\"0.12\" aria-hidden=\"true\">{{range $i, $w := .words}}<span class=\"gw gw{{$i}}\" style=\"--i:{{$i}}\" data-w=\"{{$w}}\"></span>{{end}}</p>\n{{if .athleteImage}}<figure class=\"athlete\" data-depth=\"-0.04\"><img src=\"{{.athleteImage}}?w=900\" alt=\"{{.t.athlete_alt}}\" width=\"438\" height=\"1300\"></figure>{{end}}\n<div class=\"hero-foot wrap\">\n<div class=\"hero-copy\"><p class=\"sub\">{{.subLine}}</p><p class=\"lead\">{{.intro}}</p>\n<div class=\"cta-row\"><a class=\"btn\" href=\"/membership{{.qs}}\">{{.t.join_now}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a><a class=\"btn ghost\" href=\"/timetable{{.qs}}\">{{.t.see_timetable}}</a></div></div>\n{{if .upcoming}}{{with index .upcoming 0}}<a class=\"next-up\" href=\"/timetable?day={{.date}}{{if eq $.lang \"ar\"}}&lang=ar{{end}}\"><span class=\"pulse\" aria-hidden=\"true\"></span><span><small>{{$.t.next_class}} · {{.day}}</small><b>{{.start}} {{.name}}</b><em>{{.leftText}}</em></span></a>{{end}}{{end}}\n</div>\n</section>\n\n{{if .marquee}}<div class=\"mq-wrap\"><div class=\"marquee\" aria-hidden=\"true\"><div class=\"mq-track\">{{range .marquee}}<span>{{.}}</span><svg><use href=\"#i-bolt\"/></svg>{{end}}{{range .marquee}}<span>{{.}}</span><svg><use href=\"#i-bolt\"/></svg>{{end}}</div></div></div>{{end}}\n\n{{if .stats}}<section class=\"stats wrap\" aria-label=\"{{.t.in_numbers}}\">{{range .stats}}<div class=\"stat\" data-reveal><b data-count=\"{{.n}}\">{{.n}}</b><span>{{.label}}</span></div>{{end}}</section>{{end}}\n\n<section class=\"programs\" aria-labelledby=\"prog-h\"><div class=\"wrap\">\n<header class=\"sec-head\" data-reveal><p class=\"kicker\">{{.t.programs_kicker}}</p><h2 id=\"prog-h\" class=\"h2\">{{.t.programs_title}}</h2></header>\n<div class=\"prog-grid\">{{range .kinds}}<article class=\"prog\" data-reveal tabindex=\"0\">\n<div class=\"prog-img\">{{if .image}}<img src=\"{{.image}}?w=700\" alt=\"\" width=\"700\" height=\"875\" loading=\"lazy\">{{end}}</div>\n<span class=\"prog-n\">{{.n}}</span>\n<div class=\"prog-body\"><h3>{{.name}}</h3><p>{{.note}}</p><p class=\"prog-meta\"><span class=\"bars\" aria-label=\"{{$.t.intensity}}\">{{range .bars}}<i class=\"{{if .}}on{{end}}\"></i>{{end}}</span>{{.minutes}} {{$.t.min}} · {{.weekly}}</p></div>\n</article>{{end}}</div>\n</div></section>\n\n{{if .upcoming}}<section class=\"upnext\" aria-labelledby=\"up-h\"><div class=\"wrap\">\n<header class=\"sec-head row-head\" data-reveal><div><p class=\"kicker\">{{.t.up_next_kicker}}</p><h2 id=\"up-h\" class=\"h2\">{{.t.up_next_title}}</h2></div><a class=\"link-arrow\" href=\"/timetable{{.qs}}\">{{.t.full_timetable}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a></header>\n<ol class=\"sessions\">{{range .upcoming}}<li class=\"sess\" data-reveal><span class=\"s-time\"><b>{{.start}}</b><small>{{.day}}</small></span><span class=\"s-name\"><b>{{.name}}</b><small>{{with .coach}}{{.}} · {{end}}{{.minutes}} {{$.t.min}}</small></span>\n<span class=\"s-fill\"><i style=\"--f:{{.fill}}%\"></i><small>{{.leftText}}</small></span><a class=\"btn sm{{if .full}} ghost{{end}}\" href=\"/timetable?day={{.date}}{{if eq $.lang \"ar\"}}&lang=ar{{end}}\">{{if .mine}}{{.mine.text}}{{else if .full}}{{$.t.waitlist}}{{else}}{{$.t.book}}{{end}}</a></li>{{end}}</ol>\n</div></section>{{end}}\n\n{{if .plans}}<section class=\"plans\" aria-labelledby=\"plans-h\"><div class=\"wrap\">\n<header class=\"sec-head\" data-reveal><p class=\"kicker\">{{.t.plans_kicker}}</p><h2 id=\"plans-h\" class=\"h2\">{{.t.plans_title}}</h2>{{with .dropIn}}<p class=\"muted\">{{.}}</p>{{end}}</header>\n<div class=\"plan-grid\">{{range .plans}}<article class=\"plan{{if .highlight}} hot{{end}}\" data-reveal>{{if .highlight}}<p class=\"plan-flag\">{{$.t.most_popular}}</p>{{end}}<h3>{{.name}}</h3><p class=\"plan-price\">{{.price}}<small>{{.per}}</small></p><p class=\"plan-classes\">{{.classesText}}</p>\n<ul>{{range .perks}}<li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.}}</li>{{end}}</ul><a class=\"btn{{if not .highlight}} ghost{{end}}\" href=\"/membership{{$.qs}}\">{{$.t.choose}}</a></article>{{end}}</div>\n</div></section>{{end}}\n\n<section class=\"story\" aria-labelledby=\"story-h\"><div class=\"wrap story-in\">\n<figure class=\"story-img\" data-reveal>{{if .storyImage}}<img src=\"{{.storyImage}}?w=900\" alt=\"{{.t.story_alt}}\" width=\"900\" height=\"1125\" loading=\"lazy\">{{end}}<span class=\"story-tag\">{{.t.since_line}}</span></figure>\n<div data-reveal><p class=\"kicker\">{{.t.story_kicker}}</p><h2 id=\"story-h\" class=\"h2\">{{.t.story_title}}</h2><p class=\"lead\">{{.story}}</p>\n{{if .coaches}}<ul class=\"coaches\">{{range .coaches}}<li><span class=\"face\">{{if .photo}}<img src=\"{{.photo}}?w=200\" alt=\"\" width=\"64\" height=\"64\" loading=\"lazy\">{{else}}{{.initial}}{{end}}</span><span><b>{{.name}}</b><small>{{.role}}</small></span></li>{{end}}</ul>{{end}}</div>\n</div></section>\n\n{{if .reviews}}<section class=\"reviews\"><div class=\"wrap\"><div class=\"quotes\">{{range .reviews}}<figure class=\"quote\" data-reveal><span class=\"stars\" aria-hidden=\"true\"><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg><svg><use href=\"#i-star\"/></svg></span><blockquote>{{.quote}}</blockquote><figcaption><b>{{.name}}</b>{{with .since}} · {{.}}{{end}}</figcaption></figure>{{end}}</div></div></section>{{end}}\n\n<section class=\"cta-band\"><a class=\"cta-giant\" href=\"/membership{{.qs}}\"><span>{{.t.start_today}}</span><svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a></section>\n{{template \"bottom\" .}}",
+    "icons": "<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs>\n<symbol id=\"i-bolt\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M13.5 2 4 13.5h6.5L9 22l11-12.5h-6.8z\"/></symbol>\n<symbol id=\"i-arrow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"square\"><path d=\"M4 12h15M13 6l6 6-6 6\"/></symbol>\n<symbol id=\"i-pass\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M7 9h4M7 13h7M16 9v6\"/></symbol>\n<symbol id=\"i-clock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></symbol>\n<symbol id=\"i-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"square\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></symbol>\n<symbol id=\"i-star\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z\"/></symbol>\n<symbol id=\"i-user\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5\"/></symbol>\n</defs></svg>",
+    "me": "{{template \"top\" .}}\n<section class=\"wrap narrow page-pad\">\n<header class=\"pg-head\"><p class=\"kicker\">{{.t.member_area}}</p><h1 class=\"h1\">{{.t.my_membership}}</h1></header>\n{{if .joined}}<p class=\"ok\" role=\"status\">{{.t.welcome_in}}</p>{{end}}\n{{with .m}}<div class=\"pass st-{{.status}}\"><div class=\"pass-top\"><span class=\"pass-brand\"><svg aria-hidden=\"true\"><use href=\"#i-bolt\"/></svg>{{$.bizName}}</span><span class=\"tagx st-{{.status}}\">{{.statusText}}</span></div>\n<p class=\"pass-name\">{{.holder}}</p><p class=\"pass-code\" aria-label=\"{{$.t.pass_code}}\">{{.code}}</p><p class=\"pass-plan\">{{.name}} · {{.left}}</p><span class=\"pass-shine\" aria-hidden=\"true\"></span></div>\n<p class=\"muted center small\">{{$.t.show_at_desk}}</p>\n<dl class=\"kv\"><div><dt>{{$.t.plan}}</dt><dd>{{.price}}</dd></div>{{with .renews}}<div><dt>{{$.t.billing}}</dt><dd>{{.}}</dd></div>{{end}}<div><dt>{{$.t.visits}}</dt><dd>{{.visits}}</dd></div></dl>\n{{if and .running (not .ending)}}<form method=\"post\" action=\"/me/stop{{$.qs}}\"><button class=\"linkbtn\">{{$.t.stop_membership}}</button></form>{{end}}\n{{else}}<div class=\"empty\"><p>{{.t.no_membership}}</p><a class=\"btn\" href=\"/membership{{.qs}}\">{{.t.see_plans}}</a></div>{{end}}\n{{if .next}}<h2 class=\"day-h\">{{.t.next_classes}}</h2><ol class=\"sessions\">{{range .next}}<li class=\"sess\"><span class=\"s-name\"><b>{{.name}}</b><small>{{.when}}</small></span></li>{{end}}</ol>{{end}}\n</section>\n{{template \"bottom\" .}}",
+    "membership": "{{template \"top\" .}}\n<section class=\"wrap page-pad\">\n<header class=\"sec-head\"><p class=\"kicker\">{{.t.plans_kicker}}</p><h1 class=\"h1\">{{.t.plans_title}}</h1>{{with .dropIn}}<p class=\"muted\">{{.}}</p>{{end}}</header>\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n<div class=\"plan-grid\">{{range .plans}}<article class=\"plan{{if .highlight}} hot{{end}}\">{{if .highlight}}<p class=\"plan-flag\">{{$.t.most_popular}}</p>{{end}}<h2 class=\"plan-h\">{{.name}}</h2><p class=\"plan-price\">{{.price}}<small>{{.per}}</small></p><p class=\"plan-classes\">{{.classesText}}</p>\n<ul>{{range .perks}}<li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.}}</li>{{end}}</ul>\n{{if $.has}}<a class=\"btn ghost\" href=\"/me{{$.qs}}\">{{$.t.my_membership}}</a>{{else if not $.card}}<p class=\"muted small\">{{$.t.join_at_desk}}</p>{{else if $.user}}<form method=\"post\" action=\"/membership/{{.id}}/join{{$.qs}}\" class=\"join\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><label class=\"sr\" for=\"n{{.id}}\">{{$.t.name}}</label><input id=\"n{{.id}}\" name=\"name\" required placeholder=\"{{$.t.name}}\" autocomplete=\"name\"><label class=\"sr\" for=\"p{{.id}}\">{{$.t.phone}}</label><input id=\"p{{.id}}\" name=\"phone\" placeholder=\"{{$.t.phone}}\" autocomplete=\"tel\"><button class=\"btn{{if not .highlight}} ghost{{end}}\">{{$.t.join_now}}</button></form>{{else}}<a class=\"btn{{if not .highlight}} ghost{{end}}\" href=\"/_rx/auth/login?next={{$.here}}\">{{$.t.sign_in_to_join}}</a>{{end}}\n</article>{{end}}</div>\n<p class=\"center muted small\">{{.t.plans_note}}</p>\n</section>\n{{template \"bottom\" .}}",
+    "not_found": "{{template \"top\" .}}<section class=\"wrap narrow center page-pad\"><p class=\"kicker\">404</p><h1 class=\"h1\">{{.t.not_found_title}}</h1><p class=\"muted\">{{.t.not_found_text}}</p><a class=\"btn\" href=\"/{{.qs}}\">{{.t.back_home}}</a></section>{{template \"bottom\" .}}",
+    "page_js": "<script>\n(function(){\nvar d=document,w=window,reduce=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches;\nvar hd=d.getElementById('hd');function onScroll(){if(hd)hd.classList.toggle('scrolled',w.scrollY>140)}w.addEventListener('scroll',onScroll,{passive:true});onScroll();\nvar rv=[].slice.call(d.querySelectorAll('[data-reveal]'));\nif('IntersectionObserver' in w&&!reduce){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});rv.forEach(function(el,i){el.style.transitionDelay=(i%4)*70+'ms';io.observe(el)})}else rv.forEach(function(el){el.classList.add('in')});\n/* Layers of the hero move at different speeds: the photo, the words and the athlete. */\nvar deep=[].slice.call(d.querySelectorAll('[data-depth]')),tick=false;\nfunction frame(){tick=false;var y=w.scrollY;if(y>w.innerHeight*1.3)return;deep.forEach(function(el){el.style.transform='translate3d(0,'+(y*parseFloat(el.dataset.depth)).toFixed(1)+'px,0)'})}\nif(!reduce&&deep.length){w.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true})}\n/* Numbers count up when they come into view. */\nvar nums=[].slice.call(d.querySelectorAll('[data-count]'));\nif(!reduce&&'IntersectionObserver' in w){var no=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;no.unobserve(e.target);var el=e.target,to=+el.dataset.count,t0=performance.now();(function step(t){var p=Math.min(1,(t-t0)/1400);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)})(t0)})});nums.forEach(function(n){no.observe(n)})}\n})();\n</script>",
+    "staff_denied": "{{template \"top\" .}}<section class=\"wrap narrow center page-pad\"><h1 class=\"h1\">{{.t.desk}}</h1><p class=\"muted\">{{if .user}}{{.t.staff_only}}{{else}}{{.t.staff_sign_in}}{{end}}</p>{{if not .user}}<a class=\"btn\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}</section>{{template \"bottom\" .}}",
+    "timetable": "{{template \"top\" .}}\n<section class=\"wrap page-pad\">\n<header class=\"pg-head\"><p class=\"kicker\">{{.t.this_week}}</p><h1 class=\"h1\">{{.t.timetable}}</h1>\n{{with .member}}<p class=\"member-note\"><svg aria-hidden=\"true\"><use href=\"#i-pass\"/></svg>{{.text}}</p>{{else}}{{with .dropIn}}<p class=\"muted\">{{$.t.dropin_note}} {{.}} · <a href=\"/membership{{$.qs}}\">{{$.t.or_join}}</a></p>{{end}}{{end}}</header>\n{{if .booked}}<p class=\"ok\" role=\"status\">{{.t.booked_ok}}</p>{{end}}{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n<nav class=\"week\" aria-label=\"{{.t.this_week}}\">{{range .week}}<a class=\"wday{{if .on}} on{{end}}\" href=\"/timetable?day={{.date}}{{if eq $.lang \"ar\"}}&lang=ar{{end}}\"{{if .on}} aria-current=\"date\"{{end}}><small>{{.wd}}</small><b>{{.n}}</b><small>{{.mon}}</small></a>{{end}}</nav>\n<h2 class=\"day-h\">{{.dayText}}</h2>\n{{if .sessions}}<ol class=\"sessions big\">{{range .sessions}}<li class=\"sess{{if .past}} past{{end}}\">\n<span class=\"s-time\"><b>{{.start}}</b><small>{{.end}}</small></span>\n<span class=\"s-name\"><b>{{.name}}</b><small>{{with .coach}}{{.}} · {{end}}{{.minutes}} {{$.t.min}} · <span class=\"bars\" aria-label=\"{{$.t.intensity}}\">{{range .bars}}<i class=\"{{if .}}on{{end}}\"></i>{{end}}</span></small></span>\n<span class=\"s-fill\"><i style=\"--f:{{.fill}}%\"></i><small>{{.leftText}}{{if .waiting}} · {{.waiting}} {{$.t.waiting}}{{end}}</small></span>\n<span class=\"s-act\">{{if .mine}}<span class=\"tagx st-{{.mine.status}}\">{{.mine.text}}</span>{{else if .past}}<span class=\"muted small\">{{$.t.started}}</span>{{else if $.user}}<form method=\"post\" action=\"/classes/{{.id}}/book\"><input type=\"hidden\" name=\"date\" value=\"{{.date}}\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><button class=\"btn sm{{if .full}} ghost{{end}}\">{{if .full}}{{$.t.join_waitlist}}{{else if $.member}}{{$.t.book}}{{else}}{{$.t.book_dropin}}{{end}}</button></form>{{else}}<a class=\"btn sm ghost\" href=\"/_rx/auth/login?next={{$.here}}\">{{$.t.sign_in_to_book}}</a>{{end}}</span>\n</li>{{end}}</ol>{{else}}<p class=\"empty\">{{.t.no_classes_day}}</p>{{end}}\n</section>\n{{template \"bottom\" .}}",
+    "top": "<!doctype html><html lang=\"{{.lang}}\" dir=\"{{.dir}}\" style=\"--bg:{{.look.bg}};--accent:{{.look.accent}};--on-accent:{{.look.onAccent}}\"><head>\n<title>{{if .title}}{{.title}}{{if ne .title .bizName}} · {{.bizName}}{{end}}{{else}}{{.bizName}}{{end}}</title>{{template \"head\" .}}</head>\n<body>{{template \"icons\" .}}\n<a class=\"skip\" href=\"#main\">{{.t.skip}}</a>\n<header class=\"hd\" id=\"hd\"><div class=\"wrap hd-in\">\n<a class=\"brand\" href=\"/{{.qs}}\">{{if .look.logo}}<img src=\"{{.look.logo}}?w=240\" alt=\"{{.bizName}}\" width=\"44\" height=\"44\">{{else}}<svg class=\"brand-mark\" aria-hidden=\"true\"><use href=\"#i-bolt\"/></svg>{{end}}<span>{{.bizName}}</span></a>\n<nav class=\"nav\" aria-label=\"{{.t.menu}}\"><a href=\"/timetable{{.qs}}\">{{.t.timetable}}</a><a href=\"/membership{{.qs}}\">{{.t.memberships}}</a>{{if .user}}<a href=\"/bookings{{.qs}}\">{{.t.my_classes}}</a>{{end}}{{if .staff}}<a href=\"/desk{{.qs}}\">{{.t.desk}}</a>{{end}}</nav>\n<div class=\"hd-end\"><a class=\"lang\" href=\"{{if eq .lang \"ar\"}}{{.langEn}}{{else}}{{.langAr}}{{end}}\" lang=\"{{if eq .lang \"ar\"}}en{{else}}ar{{end}}\">{{if eq .lang \"ar\"}}EN{{else}}ع{{end}}</a>\n{{if .user}}<a class=\"pass-link\" href=\"/me{{.qs}}\" aria-label=\"{{.t.my_membership}}\"><svg aria-hidden=\"true\"><use href=\"#i-pass\"/></svg></a>{{else}}<a class=\"hd-cta\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}</div>\n</div></header>\n<main id=\"main\">"
+  },
+  "scripts": {
+    "admin_change": "// After the owner edits a booking in the admin panel: a cancelled class gives back what it used and moves the waitlist up.\nfunction handle(req) {\n  if (req.body.table !== 'bookings' || !req.body.row) return {text: 'ignored'};\n  const bk = bookingById(req.body.row.id);\n  if (!bk || bk.status !== 'cancelled') return {text: 'nothing to do'};\n  const before = req.body.before || {};\n  if (before.status && before.status !== 'booked') return {text: 'nothing to do'};\n  releaseBooking(bk);\n  promoteWaitlist(bk.class_id, bk.date, req.origin);\n  return {text: 'ok'};\n}",
+    "book": "// POST /classes/:id/book (signed in)  form: date, lang. Members book with their membership; others pay a drop-in by card;\n// a full class puts members on the waitlist.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz(), date = String(req.form.date || ''), qa = lang === 'ar' ? '&lang=ar' : '';\n  const back = e => ({redirect: '/timetable?day=' + encodeURIComponent(date) + (e ? '&error=' + e : '&booked=1') + qa});\n  const s = sessionsOf(date, lang, t, req.user.id).find(x => x.id === Number(req.params.id));\n  if (!s || s.past || addDays(dubaiNow().date, 6) < date) return back('error_class');\n  if (s.mine) return back('error_already');\n  const c = db.query('SELECT c.*, p.name AS p_name FROM classes c JOIN programs p ON p.id = c.program_id WHERE c.id = ?', s.id)[0], m = membershipOf(req.user.id);\n  c.name = c.name || c.p_name;\n  const row = (status, via, price) => db.exec(`INSERT INTO bookings (user_id, class_id, date, start, class_name, status, via, member_id, price, paid, customer_name, email, lang)\n    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`, req.user.id, c.id, date, c.start, c.name, status, via, m ? m.id : null, price, m ? m.customer_name : String(req.form.name || '').trim(), req.user.email || '', lang).lastInsertId;\n  if (canBookWith(m)) {\n    if (s.full) { row('waitlist', 'membership', 0); return back('error_waitlisted'); }\n    if (m.classes > 0 && !db.exec('UPDATE members SET classes_used = classes_used + 1 WHERE id = ? AND classes_used < classes', m.id).rowsAffected) return back('error_no_classes');\n    const id = row('booked', 'membership', 0);\n    // Two members may take the last place at the same moment: the later one goes to the waitlist and gets the class back.\n    const n = db.query(\"SELECT COUNT(*) AS n FROM bookings WHERE class_id = ? AND date = ? AND status IN ('booked', 'attended', 'pending') AND id <= ?\", c.id, date, id)[0].n;\n    if (n > c.capacity) { db.exec(\"UPDATE bookings SET status = 'waitlist' WHERE id = ?\", id); releaseBooking(bookingById(id)); return back('error_waitlisted'); }\n    mailBooking(bookingById(id), 'booked', req.origin + '/bookings');\n    return back('');\n  }\n  if (m && m.status === 'active') return back('error_no_classes');\n  if (!(b.drop_in_price > 0) || !b.card_enabled) return {redirect: '/membership' + (lang === 'ar' ? '?lang=ar' : '')};\n  if (s.full) return back('error_full');\n  const id = row('pending', 'dropin', b.drop_in_price);\n  try {\n    const pay = payments.checkout({items: [{name: 'Drop-in: ' + c.name + ', ' + date + ' ' + c.start, price: b.drop_in_price, quantity: 1}], reference: 'booking-' + id,\n      customer_email: req.user.email || '', success_path: '/bookings?placed=' + id + qa, cancel_path: '/timetable?day=' + date + qa});\n    return {redirect: pay.url};\n  } catch (e) {\n    console.error('checkout failed for booking ' + id + ': ' + e);\n    db.exec(\"UPDATE bookings SET status = 'failed' WHERE id = ?\", id);\n    return back('error_payment');\n  }\n}",
+    "bookings": "// GET /bookings (signed in): the customer's classes, upcoming first.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz(), today = dubaiNow().date;\n  const rows = db.query(\"SELECT * FROM bookings WHERE user_id = ? AND status NOT IN ('failed', 'expired') ORDER BY date DESC, start DESC LIMIT 60\", req.user.id).map(x => ({\n    id: x.id, name: x.class_name, when: dateText(x.date, t) + ' · ' + x.start, status: x.status, statusText: t['bk_' + x.status] || x.status, upcoming: x.date >= today,\n    canCancel: canCancel(x, b), via: x.via === 'dropin' ? fill(t.via_dropin, {amount: amount(x.price, t)}) : t.via_membership}));\n  return {template: 'bookings', data: page(req, {title: t.my_classes, seo: {noindex: true}, upcoming: rows.filter(r => r.upcoming).reverse(), past: rows.filter(r => !r.upcoming).slice(0, 20),\n    placed: !!req.query.placed, cancelHours: b.cancel_hours || 0})};\n}",
+    "cancel": "// POST /bookings/:id/cancel (signed in): until cancel_hours before the class. The class or drop-in comes back, the waitlist moves up.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '?lang=ar' : '', b = biz();\n  const bk = db.query('SELECT * FROM bookings WHERE id = ? AND user_id = ?', Number(req.params.id), req.user.id)[0];\n  if (!bk || !canCancel(bk, b)) return {redirect: '/bookings' + qa};\n  if (!db.exec(\"UPDATE bookings SET status = 'cancelled' WHERE id = ? AND status IN ('booked', 'waitlist')\", bk.id).rowsAffected) return {redirect: '/bookings' + qa};\n  if (bk.status === 'booked') { releaseBooking(bk); promoteWaitlist(bk.class_id, bk.date, req.origin); }\n  return {redirect: '/bookings' + qa};\n}",
+    "checkin": "// POST /desk/checkin (staff)  form: code. Checks a member in: their booked class today is marked attended.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '';\n  if (!isStaff(req.user)) return {status: 403, text: 'not on the staff list'};\n  const code = String(req.form.code || '').trim().toUpperCase();\n  const m = db.query(\"SELECT * FROM members WHERE upper(code) = ? AND status NOT IN ('pending', 'failed') ORDER BY id DESC LIMIT 1\", code)[0];\n  const go = (r, n) => ({redirect: '/desk?r=' + r + '&code=' + encodeURIComponent(code) + (n ? '&n=' + encodeURIComponent(n) : '') + qa});\n  if (!m) return go('unknown');\n  if (m.status !== 'active') return go(m.status === 'past_due' ? 'past_due' : 'inactive', m.customer_name);\n  const now = dubaiNow(), stamp = now.date + ' ' + hhmm(now.minutes);\n  const bk = db.query(\"SELECT * FROM bookings WHERE user_id = ? AND date = ? AND status = 'booked' ORDER BY start LIMIT 1\", m.user_id, now.date)[0];\n  if (bk) db.exec(\"UPDATE bookings SET status = 'attended' WHERE id = ?\", bk.id);\n  db.exec('INSERT INTO checkins (member_id, user_id, code, customer_name, at, note) VALUES (?, ?, ?, ?, ?, ?)', m.id, m.user_id, m.code, m.customer_name || m.email, stamp, bk ? bk.class_name + ' ' + bk.start : '');\n  return go('ok', m.customer_name || m.email);\n}",
+    "daily": "// Job every evening: tomorrow's classes with their numbers for the owner and coaches.\nfunction handle(req) {\n  const t = texts('en'), day = addDays(dubaiNow().date, 1);\n  const list = sessionsOf(day, 'en', t, 0);\n  if (!list.length) return {text: 'no classes tomorrow'};\n  const ins = db.query(\"SELECT COUNT(*) AS n FROM checkins WHERE at >= ?\", dubaiNow().date)[0].n;\n  tellOwner('Tomorrow: ' + list.length + ' classes · today ' + ins + ' check-ins',\n    list.map(s => s.start + '  ' + s.name + (s.coach ? ' (' + s.coach + ')' : '') + '  ' + (s.capacity - s.left) + '/' + s.capacity + (s.waiting ? '  +' + s.waiting + ' waiting' : '')).join('\\n'));\n  return {text: 'sent'};\n}",
+    "desk": "// GET /desk (staff): the front desk: check a member in by pass code, and today's check-ins and classes.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), today = dubaiNow().date;\n  if (!isStaff(req.user)) return {template: 'staff_denied', data: page(req, {title: t.desk, seo: {noindex: true}}), status: req.user ? 403 : 200};\n  const ins = db.query(\"SELECT * FROM checkins WHERE created_at >= datetime('now', '-20 hours') ORDER BY id DESC LIMIT 40\").map(c => ({code: c.code, name: c.customer_name || '', at: String(c.at || '').slice(11, 16), note: c.note || ''}));\n  const result = req.query.r ? {ok: req.query.r === 'ok', text: t['desk_' + req.query.r] || '', code: req.query.code || '', name: req.query.n || ''} : null;\n  return {template: 'desk', data: page(req, {title: t.desk, seo: {noindex: true}, ins: ins, result: result, sessions: sessionsOf(today, lang, t, 0)})};\n}",
+    "expire_unpaid": "// Job every 15 minutes: drop-ins unpaid after 30 minutes free their place; memberships never paid are closed after a day.\nfunction handle(req) {\n  const rows = db.query(\"SELECT * FROM bookings WHERE status = 'pending' AND created_at < datetime('now', '-30 minutes')\");\n  for (const bk of rows) { db.exec(\"UPDATE bookings SET status = 'expired' WHERE id = ? AND status = 'pending'\", bk.id); promoteWaitlist(bk.class_id, bk.date, req.origin); }\n  db.exec(\"UPDATE members SET status = 'failed' WHERE status = 'pending' AND created_at < datetime('now', '-1 day')\");\n  return {text: rows.length + ' expired'};\n}",
+    "home": "// GET /: the gym's home page.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz(), today = dubaiNow().date;\n  const kinds = db.query(`SELECT p.*, (SELECT COUNT(*) FROM classes c WHERE c.program_id = p.id AND c.active = 1) AS weekly,\n      (SELECT MIN(minutes) FROM classes c WHERE c.program_id = p.id AND c.active = 1) AS mins FROM programs p WHERE p.active = 1 ORDER BY coalesce(p.position, 99), p.id`)\n    .map((p, i) => ({n: String(i + 1).padStart(2, '0'), name: pick(p, 'name', lang), note: pick(p, 'description', lang) || '', image: p.image || '', minutes: p.mins || 60,\n      bars: [1, 2, 3].map(x => x <= (p.intensity || 2)), weekly: fill(t.n_weekly, {n: p.weekly})}));\n  const upcoming = sessionsOf(today, lang, t, req.user ? req.user.id : 0).filter(s => !s.past).concat(sessionsOf(addDays(today, 1), lang, t, req.user ? req.user.id : 0)).slice(0, 5)\n    .map(s => Object.assign(s, {day: s.date === today ? t.today : t.tomorrow}));\n  const plans = db.query('SELECT * FROM memberships WHERE active = 1 ORDER BY coalesce(position, 99), id LIMIT 3').map(p => planView(p, lang, t));\n  const coaches = db.query('SELECT * FROM coaches WHERE active = 1 ORDER BY coalesce(position, 99), id LIMIT 4').map(c => ({name: c.name, role: pick(c, 'role', lang) || '', photo: c.photo || '', initial: String(c.name || '?').slice(0, 1)}));\n  const reviews = db.query('SELECT * FROM testimonials WHERE active = 1 ORDER BY coalesce(position, 99), id LIMIT 3').map(r => ({quote: pick(r, 'quote', lang), name: r.name, since: pick(r, 'since', lang) || ''}));\n  const words = String(pick(b, 'headline', lang) || '').trim().split(/\\s+/);\n  return {template: 'home', data: page(req, {title: pick(b, 'name', lang), words: words, subLine: pick(b, 'sub_line', lang) || '', intro: pick(b, 'intro', lang) || '',\n    story: pick(b, 'story', lang) || '', heroImage: b.hero_image || '', athleteImage: b.athlete_image || '', storyImage: b.story_image || '',\n    kinds: kinds, upcoming: upcoming, plans: plans, coaches: coaches, reviews: reviews, marquee: String(pick(b, 'marquee', lang) || '').split('|').map(x => x.trim()).filter(x => x),\n    stats: [{n: b.member_count || 0, label: t.stat_members}, {n: db.query('SELECT COUNT(*) AS n FROM classes WHERE active = 1')[0].n, label: t.stat_classes}, {n: b.coach_count || coaches.length, label: t.stat_coaches}, {n: b.years || 0, label: t.stat_years}].filter(s => s.n > 0),\n    dropIn: b.drop_in_price > 0 ? fill(t.drop_in_line, {amount: amount(b.drop_in_price, t)}) : ''})};\n}",
+    "join": "// POST /membership/:id/join (signed in)  form: name, phone, lang. A card subscription (reference member-<id>), monthly or yearly.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '?lang=ar' : '', b = biz();\n  const p = db.query('SELECT * FROM memberships WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!p || !b.card_enabled) return {redirect: '/membership' + qa};\n  if (membershipOf(req.user.id)) return {redirect: '/me' + qa};\n  const name = String(req.form.name || '').trim().slice(0, 80);\n  const id = db.exec(`INSERT INTO members (user_id, membership_id, name, name_ar, interval, classes, classes_used, price, status, customer_name, phone, email, lang)\n    VALUES (?, ?, ?, ?, ?, ?, 0, ?, 'pending', ?, ?, ?, ?)`, req.user.id, p.id, p.name, p.name_ar || '', p.interval === 'year' ? 'year' : 'month', p.classes_per_period || 0,\n    p.price, name, String(req.form.phone || '').trim().slice(0, 30), req.user.email || '', lang).lastInsertId;\n  db.exec('UPDATE members SET code = ? WHERE id = ?', newCode(b.code_prefix, id), id);\n  try {\n    const pay = payments.subscribe({items: [{name: p.name + ' membership', price: p.price, quantity: 1}], interval: p.interval === 'year' ? 'year' : 'month', interval_count: 1,\n      reference: 'member-' + id, customer_email: req.user.email || '', success_path: '/me?joined=1' + (lang === 'ar' ? '&lang=ar' : ''), cancel_path: '/membership' + qa});\n    return {redirect: pay.url};\n  } catch (e) {\n    console.error('subscribe failed for member ' + id + ': ' + e);\n    db.exec(\"UPDATE members SET status = 'failed' WHERE id = ?\", id);\n    return {redirect: '/membership?error=error_payment' + (lang === 'ar' ? '&lang=ar' : '')};\n  }\n}",
+    "mcp_info": "// Tool: opening hours, address, contact and policies.\nfunction handle(req) {\n  const lang = req.params.lang === 'ar' ? 'ar' : 'en', b = biz();\n  return {json: {name: pick(b, 'name', lang), about: pick(b, 'intro', lang), address: pick(b, 'address', lang), whatsapp: b.whatsapp, hours: (b.opens || '06:00') + '-' + (b.closes || '23:00'),\n    cancel_classes_until: (b.cancel_hours || 0) + ' hours before', coaches: db.query('SELECT name, role FROM coaches WHERE active = 1').map(c => c.name + (c.role ? ' (' + c.role + ')' : ''))}};\n}",
+    "mcp_memberships": "// Tool: memberships and the drop-in price.\nfunction handle(req) {\n  const lang = req.params.lang === 'ar' ? 'ar' : 'en', t = texts(lang), b = biz();\n  return {json: {memberships: db.query('SELECT * FROM memberships WHERE active = 1 ORDER BY coalesce(position, 99), id').map(p => ({name: pick(p, 'name', lang),\n    price: 'AED ' + money(p.price) + ' a ' + (p.interval === 'year' ? 'year' : 'month'), classes: p.classes_per_period > 0 ? p.classes_per_period + ' a period' : 'unlimited',\n    perks: String(pick(p, 'perks', lang) || '').split('\\n').filter(x => x.trim())})), drop_in: b.drop_in_price > 0 ? 'AED ' + money(b.drop_in_price) + ' a class' : null,\n    join_at: req.origin + '/membership'}};\n}",
+    "mcp_timetable": "// Tool: the class timetable for a date (or the coming week) with places left.\nfunction handle(req) {\n  const t = texts('en'), days = req.params.date ? [req.params.date] : weekOf(t).map(d => d.date);\n  return {json: {days: days.map(d => ({date: d, classes: sessionsOf(d, req.params.lang === 'ar' ? 'ar' : 'en', t, 0).filter(s => !s.past)\n    .map(s => ({name: s.name, start: s.start, minutes: s.minutes, coach: s.coach, places_left: s.left}))})), book_at: req.origin + '/timetable'}};\n}",
+    "me": "// GET /me (signed in): the member pass (the code the front desk checks in), the membership and the next classes.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), today = dubaiNow().date;\n  const m = db.query(\"SELECT * FROM members WHERE user_id = ? AND status NOT IN ('failed') ORDER BY id DESC LIMIT 1\", req.user.id)[0];\n  const next = db.query(\"SELECT * FROM bookings WHERE user_id = ? AND status = 'booked' AND date >= ? ORDER BY date, start LIMIT 3\", req.user.id, today)\n    .map(x => ({name: x.class_name, when: dateText(x.date, t) + ' · ' + x.start}));\n  const visits = m ? db.query('SELECT COUNT(*) AS n FROM checkins WHERE member_id = ?', m.id)[0].n : 0;\n  return {template: 'me', data: page(req, {title: t.my_membership, seo: {noindex: true}, joined: req.query.joined === '1', next: next,\n    m: m ? {code: m.code, name: pick(m, 'name', lang), holder: m.customer_name || '', status: m.status, statusText: t['ms_' + m.status] || m.status,\n      running: m.status === 'active' || m.status === 'past_due', ending: !!m.ending, visits: fill(t.n_visits, {n: visits}),\n      left: classesLeft(m) === null ? t.unlimited_left : fill(t.classes_left, {n: classesLeft(m)}),\n      renews: m.period_end ? fill(m.ending ? t.ends_on : t.renews_on, {date: dateText(m.period_end, t)}) : '', price: amount(m.price, t) + ' ' + (m.interval === 'year' ? t.per_year : t.per_month)} : null})};\n}",
+    "membership": "// GET /membership: the memberships on offer.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const m = req.user ? membershipOf(req.user.id) : null;\n  return {template: 'membership', data: page(req, {title: t.memberships, plans: db.query('SELECT * FROM memberships WHERE active = 1 ORDER BY coalesce(position, 99), id').map(p => planView(p, lang, t)),\n    has: !!m, card: !!b.card_enabled, dropIn: b.drop_in_price > 0 ? fill(t.drop_in_line, {amount: amount(b.drop_in_price, t)}) : '', error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "on_payment": "// Card payment events. booking-<id>: a drop-in class. member-<id>: a membership (\"paid\" starts it, \"renewed\" starts a new period\n// with its classes back, \"renewal_failed\" makes it past due, \"subscription_cancelled\" ends it).\nfunction handle(req) {\n  const ref = String(req.body.reference || ''), event = req.body.event;\n  if (ref.indexOf('member-') === 0) return memberEvent(req, Number(ref.slice(7)), event);\n  const bk = bookingById(ref.replace('booking-', ''));\n  if (!bk) return {text: 'ignored'};\n  if (event === 'paid') {\n    if (bk.status === 'pending') {\n      db.exec(\"UPDATE bookings SET status = 'booked', paid = 1 WHERE id = ?\", bk.id);\n      mailBooking(bookingById(bk.id), 'booked', req.origin + '/bookings');\n    } else if (!bk.paid) {\n      // Paid after it expired: the place may be gone, so the money goes back.\n      db.exec('UPDATE bookings SET paid = 1 WHERE id = ?', bk.id);\n      bk.paid = 1; releaseBooking(bk);\n    }\n  } else if ((event === 'failed' || event === 'expired') && bk.status === 'pending') {\n    db.exec('UPDATE bookings SET status = ? WHERE id = ?', event, bk.id);\n    promoteWaitlist(bk.class_id, bk.date, req.origin);\n  }\n  return {text: 'ok'};\n}\nfunction memberEvent(req, id, event) {\n  const m = db.query('SELECT * FROM members WHERE id = ?', id)[0];\n  if (!m) return {text: 'ignored'};\n  const end = addDays(dubaiNow().date, m.interval === 'year' ? 365 : 30), t = texts(m.lang === 'ar' ? 'ar' : 'en'), b = biz();\n  if (event === 'paid' && m.status === 'pending') {\n    db.exec(\"UPDATE members SET status = 'active', classes_used = 0, period_end = ? WHERE id = ?\", end, id);\n    if (m.email) try { email.send({to: m.email, subject: fill(t.mail_welcome_subject, {business: b.name}), text: fill(t.mail_welcome_body, {name: m.customer_name || '', code: m.code, plan: m.name, link: req.origin + '/timetable'})}); } catch (e) { console.warn(e); }\n    tellOwner('New member ' + m.code + ': ' + (m.customer_name || m.email), m.name + ', AED ' + money(m.price) + ' a ' + m.interval + '\\n' + (m.phone || ''));\n  } else if (event === 'renewed') {\n    db.exec(\"UPDATE members SET status = 'active', classes_used = 0, period_end = ? WHERE id = ?\", end, id);\n  } else if (event === 'renewal_failed') {\n    db.exec(\"UPDATE members SET status = 'past_due' WHERE id = ? AND status = 'active'\", id);\n    tellOwner('Membership payment failed: ' + m.code + ' ' + (m.customer_name || m.email), 'The card will be retried. Their pass will not check in until it is paid.');\n  } else if (event === 'subscription_cancelled') {\n    db.exec(\"UPDATE members SET status = 'cancelled' WHERE id = ?\", id);\n  } else if ((event === 'failed' || event === 'expired') && m.status === 'pending') {\n    db.exec(\"UPDATE members SET status = 'failed' WHERE id = ?\", id);\n  }\n  return {text: 'ok'};\n}",
+    "stop": "// POST /me/stop (signed in): ends the membership at the end of the period already paid.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '?lang=ar' : '';\n  const m = membershipOf(req.user.id);\n  if (!m || m.ending) return {redirect: '/me' + qa};\n  try {\n    payments.cancel_subscription({reference: 'member-' + m.id, at_period_end: true});\n    db.exec('UPDATE members SET ending = 1 WHERE id = ?', m.id);\n    tellOwner('Membership ending: ' + m.code + ' ' + (m.customer_name || m.email), m.name + ' stops at the end of the paid period (' + (m.period_end || '') + ').');\n  } catch (e) { console.warn('stop failed for member ' + m.id + ': ' + e); }\n  return {redirect: '/me' + qa};\n}",
+    "timetable": "// GET /timetable?day=YYYY-MM-DD: the classes of a day in the coming week, with places left and booking.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz(), week = weekOf(t);\n  const day = week.some(d => d.date === req.query.day) ? req.query.day : week[0].date;\n  const m = req.user ? membershipOf(req.user.id) : null;\n  const err = String(req.query.error || '');\n  return {template: 'timetable', data: page(req, {title: t.timetable, week: week.map(d => Object.assign(d, {on: d.date === day})), day: day, dayText: dateText(day, t),\n    sessions: sessionsOf(day, lang, t, req.user ? req.user.id : 0), member: m ? {left: classesLeft(m), canBook: canBookWith(m), text: classesLeft(m) === null ? t.unlimited_left : fill(t.classes_left, {n: classesLeft(m)})} : null,\n    dropIn: b.drop_in_price > 0 && b.card_enabled ? amount(b.drop_in_price, t) : '', error: err.indexOf('error_') === 0 && t[err] ? t[err] : '', booked: req.query.booked === '1'})};\n}"
+  },
+  "lib": {
+    "common": "function langOf(req) { return (req.query.lang || (req.form && req.form.lang)) === 'ar' ? 'ar' : 'en'; }\nfunction texts(lang) {\n  const t = {};\n  for (const r of db.query('SELECT key, en, ar FROM texts')) t[r.key] = (lang === 'ar' ? r.ar : r.en) || r.en;\n  return t;\n}\nfunction biz() { return db.query('SELECT * FROM business ORDER BY id LIMIT 1')[0] || {}; }\nfunction money(n) { return (Math.round((n || 0) * 100) / 100).toFixed(2); }\nfunction round2(n) { return Math.round((n || 0) * 100) / 100; }\n// An amount with its currency in the page's language, from texts.money: \"AED 42.00\" or \"42.00 د.إ\".\nfunction price(n, t) { return (t.money || 'AED {n}').replace('{n}', money(n)); }\n// Whole amounts without decimals for sentences (\"AED 50\"), kept on one line.\nfunction amount(n, t) { const v = round2(n); return (t.money || 'AED {n}').replace('{n}', v % 1 === 0 ? String(v) : v.toFixed(2)).replace(/ /g, '\\u00a0'); }\nfunction pick(row, field, lang) { return lang === 'ar' && row[field + '_ar'] ? row[field + '_ar'] : row[field]; }\nfunction fill(s, vals) { s = String(s || ''); for (const k in vals) s = s.split('{' + k + '}').join(vals[k]); return s; }\nfunction langLink(req, lang) {\n  const q = [];\n  for (const k in req.query) if (k !== 'lang') q.push(encodeURIComponent(k) + '=' + encodeURIComponent(req.query[k]));\n  if (lang === 'ar') q.push('lang=ar');\n  return req.path + (q.length ? '?' + q.join('&') : '');\n}\n// UAE time (UTC+4, no daylight saving).\nfunction dubaiNow() {\n  const d = new Date(Date.now() + 4 * 3600 * 1000), iso = d.toISOString();\n  return {date: iso.slice(0, 10), minutes: d.getUTCHours() * 60 + d.getUTCMinutes(), weekday: d.getUTCDay()};\n}\nfunction addDays(date, n) { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }\nfunction weekday(date) { return new Date(date + 'T00:00:00Z').getUTCDay(); }\nfunction hhmm(min) { return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }\n// A date in words in the page's language: \"Sat 27 Dec\".\nfunction dateText(date, t) {\n  if (!date) return '';\n  const d = new Date(date + 'T00:00:00Z');\n  return (t.weekdays || 'Sun,Mon,Tue,Wed,Thu,Fri,Sat').split(',')[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + (t.months || 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec').split(',')[d.getUTCMonth()];\n}\n// Theme: brand_color is the page's near-black background, accent_color the loud colour of buttons and highlights.\n// A brand colour too light for white text falls back to the default black.\nfunction hexOf(v) {\n  let s = String(v || '').trim().toLowerCase();\n  if (/^#?[0-9a-f]{3}$/.test(s)) s = s.replace('#', '').split('').map(c => c + c).join('');\n  s = s.replace('#', '');\n  return /^[0-9a-f]{6}$/.test(s) ? '#' + s : '';\n}\nfunction lumOf(hex) {\n  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));\n  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];\n}\nfunction looks(b) {\n  let bg = hexOf(b.brand_color);\n  if (!bg || lumOf(bg) > 0.05) bg = \"#0e0e0f\";\n  let accent = hexOf(b.accent_color);\n  if (!accent) accent = '#ff3b2f';\n  return {bg: bg, accent: accent, onAccent: lumOf(accent) > 0.4 ? '#0e0e0f' : '#ffffff', logo: b.logo || ''};\n}\nfunction page(req, extra) {\n  const lang = langOf(req), b = biz(), t = texts(lang), qs = lang === 'ar' ? '?lang=ar' : '';\n  const base = {lang: lang, dir: lang === 'ar' ? 'rtl' : 'ltr', t: t, user: req.user, b: b, look: looks(b), staff: isStaff(req.user),\n    bizName: pick(b, 'name', lang) || '', tagline: pick(b, 'tagline', lang) || '', address: pick(b, 'address', lang) || '',\n    hoursText: fill(t.hours_line, {open: b.opens || '06:00', close: b.closes || '23:00'}),\n    path: req.path, qs: qs, amp: lang === 'ar' ? '&lang=ar' : '', here: req.path + qs, langEn: langLink(req, 'en'), langAr: langLink(req, 'ar'),\n    wa: (b.whatsapp || '').replace(/[^0-9]/g, '')};\n  for (const k in extra) base[k] = extra[k];\n  base.seo = seoOf(req, base, b, base.seo);\n  return base;\n}\nfunction seoOf(req, d, b, opt) {\n  if (opt && opt.noindex) return {noindex: true};\n  const abs = u => !u ? '' : /^https?:\\/\\//.test(u) ? u : req.origin + u;\n  const out = {description: String(pick(b, 'intro', d.lang) || d.tagline || '').slice(0, 160), image: abs(b.hero_image || b.logo), icon: abs(b.logo)};\n  if (req.path === '/') out.jsonld = {'@context': 'https://schema.org', '@type': 'ExerciseGym', name: d.bizName, url: req.origin + '/',\n    telephone: b.whatsapp || undefined, address: d.address || undefined, image: out.image || undefined, openingHours: 'Mo-Su ' + (b.opens || '06:00') + '-' + (b.closes || '23:00')};\n  return out;\n}\n// Staff are the visitor accounts whose email the owner listed in the staff table (\"*\" lets every signed-in visitor in, for trying it out).\nfunction isStaff(user) {\n  if (!user) return false;\n  const e = String(user.email || '').trim().toLowerCase();\n  return db.query(\"SELECT COUNT(*) AS n FROM staff WHERE active = 1 AND (lower(trim(email)) = ? OR trim(email) = '*')\", e || '-')[0].n > 0;\n}\nfunction notFound(req) { const t = texts(langOf(req)); return {template: 'not_found', data: page(req, {title: t.not_found_title, seo: {noindex: true}}), status: 404}; }",
+    "gym": "// A class is called by its own name, or by its program's.\nfunction className(c, lang) { return pick(c, 'name', lang) || pick(c, 'p_name', lang) || ''; }\n// The customer's running membership, or null. Past-due memberships keep their pass but book no classes.\nfunction membershipOf(userId) {\n  if (!userId) return null;\n  return db.query(\"SELECT * FROM members WHERE user_id = ? AND status IN ('active', 'past_due') ORDER BY id DESC LIMIT 1\", userId)[0] || null;\n}\n// Classes left this period: null for unlimited.\nfunction classesLeft(m) { return !m ? 0 : m.classes > 0 ? Math.max(0, m.classes - (m.classes_used || 0)) : null; }\nfunction canBookWith(m) { return !!m && m.status === 'active' && (m.classes === 0 || m.classes_used < m.classes); }\nfunction planView(p, lang, t) {\n  return {id: p.id, name: pick(p, 'name', lang), note: pick(p, 'description', lang) || '', price: amount(p.price, t), per: p.interval === 'year' ? t.per_year : t.per_month,\n    classesText: p.classes_per_period > 0 ? fill(t.n_classes, {n: p.classes_per_period}) : t.unlimited_classes, highlight: !!p.highlight,\n    perks: String(pick(p, 'perks', lang) || '').split('\\n').map(x => x.trim()).filter(x => x)};\n}\n// The sessions of one day: each weekly class on that weekday, with places taken, the visitor's own booking and whether it has started.\nfunction sessionsOf(date, lang, t, userId) {\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(date || ''))) return [];\n  const now = dubaiNow(), wd = weekday(date);\n  return db.query(`SELECT c.*, p.name AS p_name, p.name_ar AS p_name_ar, p.description, p.description_ar, p.image, p.intensity\n    FROM classes c JOIN programs p ON p.id = c.program_id WHERE c.active = 1 AND p.active = 1 AND c.weekday = ? ORDER BY c.start, c.id`, wd).map(c => {\n    const taken = db.query(\"SELECT COUNT(*) AS n FROM bookings WHERE class_id = ? AND date = ? AND status IN ('booked', 'attended', 'pending')\", c.id, date)[0].n;\n    const waiting = db.query(\"SELECT COUNT(*) AS n FROM bookings WHERE class_id = ? AND date = ? AND status = 'waitlist'\", c.id, date)[0].n;\n    const mine = userId ? db.query(\"SELECT * FROM bookings WHERE class_id = ? AND date = ? AND user_id = ? AND status IN ('booked', 'waitlist', 'attended', 'pending') LIMIT 1\", c.id, date, userId)[0] : null;\n    const p = String(c.start).split(':'), startMin = Number(p[0]) * 60 + Number(p[1]);\n    const past = date < now.date || (date === now.date && startMin <= now.minutes);\n    const left = Math.max(0, c.capacity - taken);\n    return {id: c.id, date: date, name: className(c, lang), program: pick(c, 'p_name', lang), note: pick(c, 'description', lang) || '', coach: c.coach || '',\n      start: c.start, end: hhmm(startMin + (c.minutes || 60)), minutes: c.minutes || 60, image: c.image || '', intensity: c.intensity || 2,\n      bars: [1, 2, 3].map(i => i <= (c.intensity || 2)), capacity: c.capacity, left: left, full: left === 0, waiting: waiting, past: past,\n      leftText: left === 0 ? t.full : fill(left === 1 ? t.one_left : t.places_left, {n: left}), fill: Math.round(100 * Math.min(taken, c.capacity) / Math.max(1, c.capacity)),\n      mine: mine ? {id: mine.id, status: mine.status, text: t['bk_' + mine.status] || mine.status} : null};\n  });\n}\n// The next seven days for the timetable tabs.\nfunction weekOf(t) {\n  const now = dubaiNow(), out = [];\n  for (let i = 0; i < 7; i++) {\n    const d = addDays(now.date, i), parts = dateText(d, t).split(' ');\n    out.push({date: d, wd: i === 0 ? t.today : parts[0], n: parts[1], mon: parts[2]});\n  }\n  return out;\n}\nfunction bookingById(id) { return db.query('SELECT * FROM bookings WHERE id = ?', Number(id))[0]; }\n// A class place freed up: the first on the waitlist takes it (members at once, with an email).\nfunction promoteWaitlist(classId, date, origin) {\n  const c = db.query('SELECT * FROM classes WHERE id = ?', classId)[0];\n  if (!c) return;\n  const taken = db.query(\"SELECT COUNT(*) AS n FROM bookings WHERE class_id = ? AND date = ? AND status IN ('booked', 'attended', 'pending')\", classId, date)[0].n;\n  if (taken >= c.capacity) return;\n  const w = db.query(\"SELECT * FROM bookings WHERE class_id = ? AND date = ? AND status = 'waitlist' ORDER BY id LIMIT 1\", classId, date)[0];\n  if (!w) return;\n  const m = membershipOf(w.user_id);\n  if (!canBookWith(m)) { db.exec(\"UPDATE bookings SET status = 'cancelled' WHERE id = ?\", w.id); return promoteWaitlist(classId, date, origin); }\n  db.exec(\"UPDATE bookings SET status = 'booked', via = 'membership', member_id = ? WHERE id = ?\", m.id, w.id);\n  db.exec('UPDATE members SET classes_used = classes_used + 1 WHERE id = ? AND classes > 0', m.id);\n  mailBooking(bookingById(w.id), 'promoted', origin + '/bookings');\n}\n// Gives back what a cancelled booking used: a class from the membership, or the drop-in payment.\nfunction releaseBooking(bk) {\n  if (bk.via === 'membership' && bk.member_id) db.exec('UPDATE members SET classes_used = MAX(0, classes_used - 1) WHERE id = ? AND classes > 0', bk.member_id);\n  if (bk.via === 'dropin' && bk.paid) {\n    try { payments.refund({reference: 'booking-' + bk.id}); db.exec('UPDATE bookings SET paid = 0, refunded = price WHERE id = ?', bk.id); }\n    catch (e) { console.warn('refund failed for booking ' + bk.id + ': ' + e); }\n  }\n}\n// Members can cancel until cancel_hours before the class starts.\nfunction canCancel(bk, b) {\n  if (bk.status !== 'booked' && bk.status !== 'waitlist') return false;\n  const p = String(bk.start).split(':');\n  const start = Date.parse(bk.date + 'T00:00:00Z') + (Number(p[0]) * 60 + Number(p[1]) - 240) * 60000;\n  return start - Date.now() > (b.cancel_hours || 0) * 3600000;\n}\nfunction mailBooking(bk, kind, link) {\n  if (!bk || !bk.email) return;\n  const t = texts(bk.lang === 'ar' ? 'ar' : 'en'), b = biz();\n  const vals = {name: bk.customer_name || '', class: bk.class_name, when: dateText(bk.date, t) + ' ' + bk.start, business: pick(b, 'name', bk.lang) || b.name, link: link};\n  try { email.send({to: bk.email, subject: fill(t['mail_' + kind + '_subject'], vals), text: fill(t['mail_' + kind + '_body'], vals)}); }\n  catch (e) { console.warn('email failed: ' + e); }\n}\nfunction tellOwner(subject, text) { try { notify.owner({subject: subject, text: text}); } catch (e) { console.warn('notify failed: ' + e); } }\nfunction newCode(prefix, id) { return (prefix || 'GH') + '-' + String(2000 + Number(id)); }"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "script": "home"
+    },
+    {
+      "method": "GET",
+      "path": "/timetable",
+      "script": "timetable"
+    },
+    {
+      "method": "POST",
+      "path": "/classes/:id/book",
+      "script": "book",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/bookings",
+      "script": "bookings",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/bookings/:id/cancel",
+      "script": "cancel",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/membership",
+      "script": "membership"
+    },
+    {
+      "method": "POST",
+      "path": "/membership/:id/join",
+      "script": "join",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/me",
+      "script": "me",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/me/stop",
+      "script": "stop",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/desk",
+      "script": "desk"
+    },
+    {
+      "method": "POST",
+      "path": "/desk/checkin",
+      "script": "checkin",
+      "auth": "user"
+    }
+  ],
+  "on_payment": "on_payment",
+  "on_admin_change": "admin_change",
+  "jobs": [
+    {
+      "name": "expire_unpaid",
+      "script": "expire_unpaid",
+      "every": "15m"
+    },
+    {
+      "name": "daily",
+      "script": "daily",
+      "daily_at": "21:30",
+      "timezone": "Asia/Dubai"
+    }
+  ],
+  "tools": [
+    {
+      "name": "class_timetable",
+      "description": "Classes of this gym for a date (YYYY-MM-DD) or the coming week, with start time, coach and places left.",
+      "script": "mcp_timetable",
+      "read_only": true,
+      "params": [
+        {
+          "name": "date",
+          "type": "string",
+          "description": "YYYY-MM-DD, optional"
+        },
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    },
+    {
+      "name": "memberships",
+      "description": "Memberships with prices, classes included and perks, and the drop-in price.",
+      "script": "mcp_memberships",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    },
+    {
+      "name": "gym_info",
+      "description": "Opening hours, address, contact, coaches and the cancellation rule.",
+      "script": "mcp_info",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "table": "business",
+    "name": "name",
+    "name_ar": "name_ar",
+    "color": "accent_color"
+  },
+  "seo": {
+    "languages": [
+      "en",
+      "ar"
+    ]
+  }
+}

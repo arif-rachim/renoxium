@@ -23,6 +23,15 @@ type DemoImageSet struct {
 }
 
 var demoImageSets = map[string][]DemoImageSet{
+	"gym-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Grit House": {"hero_image": "gym-floor.webp", "athlete_image": "gym-athlete.png", "story_image": "gym-story.webp"},
+	}}, {Table: "programs", Key: "name", Rows: map[string]map[string]string{
+		"Strength Club":   {"image": "gym-strength.webp"},
+		"HIIT 45":         {"image": "gym-hiit.webp"},
+		"Boxing Basics":   {"image": "gym-boxing.webp"},
+		"Lower Body Burn": {"image": "gym-legs.webp"},
+		"Mobility Flow":   {"image": "gym-mobility.webp"},
+	}}},
 	"laundry-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
 		"Fold & Co.": {"hero_image": "laundry-hero.webp", "story_image": "laundry-story.webp", "hanging_image": "laundry-hanging.webp"},
 	}}},
