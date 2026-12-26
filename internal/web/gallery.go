@@ -233,7 +233,7 @@ func (s *Site) useTemplate(w http.ResponseWriter, r *http.Request) {
 	// The app's name comes from the business name; when it is taken, a
 	// number is added (lamsa-salon-2).
 	base := appAddress(business)
-	if len(base) < 3 {
+	if len(base) < 3 || platform.LookalikeName(base) {
 		base = "my-" + strings.TrimPrefix(card.Name, "my-")
 	}
 	var name string
