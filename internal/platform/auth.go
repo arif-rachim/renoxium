@@ -483,12 +483,13 @@ type authData struct {
 	Code, Number string
 	WALink       template.URL
 	Ready        bool
+	Nonce        string // lets the waiting page's script run (wavisitor.go)
 }
 
 func (d authData) templateData() map[string]any {
 	return map[string]any{"csrf": d.CSRF, "next": d.Next, "email": d.Email, "name": d.Name, "phone": d.Phone, "token": d.Token,
 		"error": d.Error, "title": d.Title, "message": d.Message, "link": d.Link, "whatsapp": d.WhatsApp, "preview": d.Preview,
-		"tab": d.Tab, "cc": d.CC, "code": d.Code, "number": d.Number, "waLink": d.WALink, "ready": d.Ready}
+		"tab": d.Tab, "cc": d.CC, "code": d.Code, "number": d.Number, "waLink": d.WALink, "ready": d.Ready, "nonce": d.Nonce}
 }
 
 // authPage renders the app's auth_<page> template if it defines one, else
@@ -536,12 +537,12 @@ func (p *Platform) authPage(w http.ResponseWriter, r *http.Request, st *stage, s
 	data["colorDark"], data["inkDark"] = darkVariant(color), inkOn(darkVariant(color))
 	data["initial"] = strings.ToUpper(string([]rune(initial)[:1]))
 	titles := map[string]string{"login": "sign_in", "phone_code": "enter_code", "email_code": "enter_code", "wa_wait": "continue_wa", "signup": "create_account",
-		"forgot": "forgot_title", "reset": "new_password", "logout": "sign_out"}
+		"forgot": "forgot_title", "reset": "new_password", "logout": "sign_out", "name": "name_title"}
 	data["pageTitle"] = data["t"].(map[string]string)[titles[page]]
 	if page == "message" {
 		data["pageTitle"] = data["title"]
 	}
-	if page != "logout" { // logout is served on the app's own host
+	if page != "logout" && page != "name" { // these are served on the app's own host
 		data["home"] = home
 		if st.name == Preview && p.IsDemo(st.app) {
 			data["demo"] = template.HTML(p.demoInboxBox(r, st.app))

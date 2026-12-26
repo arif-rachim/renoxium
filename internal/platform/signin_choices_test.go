@@ -80,6 +80,13 @@ func TestContinueWithWhatsAppForVisitors(t *testing.T) {
 	if w.Code != 200 || code == "" || !strings.Contains(body, "https://wa.me/971507318075?text=Sign%20me%20in%20to%20") {
 		t.Fatalf("waiting page: %d %s", w.Code, body)
 	}
+	// The sign-in host allows no scripts; the waiting page's own script
+	// carries the nonce its policy names, and may ask for the status.
+	csp := w.Header().Get("Content-Security-Policy")
+	nonce := regexp.MustCompile(`<script nonce="([^"]+)"`).FindStringSubmatch(body)
+	if nonce == nil || !strings.Contains(csp, "script-src 'nonce-"+nonce[1]+"'") || !strings.Contains(csp, "connect-src 'self'") {
+		t.Fatalf("waiting page script blocked: %q", csp)
+	}
 	status := func() string { return v.doAt(v.idHost(), "GET", "/_rx/auth/whatsapp/status", nil).Body.String() }
 	if s := status(); !strings.Contains(s, "pending") {
 		t.Fatalf("status before the message: %s", s)
@@ -115,10 +122,23 @@ func TestContinueWithWhatsAppForVisitors(t *testing.T) {
 	if c := newVisitor(t, p, "club.renoxium.test").submit("/_rx/auth/login", "/_rx/auth/whatsapp/finish", url.Values{}).Code; c != 400 {
 		t.Fatalf("another browser finished: %d", c)
 	}
-	if c := finish(); c != 303 {
-		t.Fatalf("finish: %d", c)
+	// A new visitor is asked their name once, like on Renoxium.
+	if w := v.submit("/_rx/auth/login", "/_rx/auth/whatsapp/finish", url.Values{"next": {"/account"}}); w.Code != 303 || w.Header().Get("Location") != "/_rx/auth/name?next=%2Faccount" {
+		t.Fatalf("finish: %d %s", w.Code, w.Header().Get("Location"))
 	}
-	if w := v.do("GET", "/account", nil); !strings.Contains(w.Body.String(), `"phone":"+971501112222"`) {
+	if w := v.do("GET", "/_rx/auth/name?next=/account", nil); w.Code != 200 || !strings.Contains(w.Body.String(), `action="/_rx/auth/name"`) {
+		t.Fatalf("name page: %d", w.Code)
+	}
+	if w := v.do("POST", "/_rx/auth/name", url.Values{"name": {"  "}, "next": {"/account"}}); w.Code != 400 {
+		t.Fatalf("empty name: %d", w.Code)
+	}
+	if w := v.do("POST", "/_rx/auth/name", url.Values{"name": {"Khalid"}, "next": {"/account"}}); w.Code != 303 || w.Header().Get("Location") != "/account" {
+		t.Fatalf("save name: %d", w.Code)
+	}
+	if w := v.do("GET", "/_rx/auth/name?next=/account", nil); w.Code != 303 {
+		t.Fatalf("asked again after giving a name: %d", w.Code)
+	}
+	if w := v.do("GET", "/account", nil); !strings.Contains(w.Body.String(), `"phone":"+971501112222"`) || !strings.Contains(w.Body.String(), `"name":"Khalid"`) {
 		t.Fatalf("account: %s", w.Body.String())
 	}
 	// STOP within 10 minutes signs that visitor out.

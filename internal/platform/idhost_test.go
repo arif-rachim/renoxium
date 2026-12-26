@@ -38,7 +38,7 @@ func TestSignInHandOver(t *testing.T) {
 	// Mallory signs up and stops at the hand-over link instead of following it.
 	mallory := newVisitor(t, p, host)
 	page := mallory.do("GET", "/_rx/auth/signup?next=/account", nil)
-	form := url.Values{"csrf": {csrfField.FindStringSubmatch(page.Body.String())[1]}, "email": {"mallory@evil.ae"}, "password": {"mallory's password"}, "next": {"/account"}}
+	form := url.Values{"csrf": {csrfField.FindStringSubmatch(page.Body.String())[1]}, "name": {"Mallory"}, "email": {"mallory@evil.ae"}, "password": {"mallory's password"}, "next": {"/account"}}
 	r := httptest.NewRequest("POST", "http://"+id+"/_rx/auth/signup", strings.NewReader(form.Encode()))
 	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	for _, c := range mallory.jar(id) {
@@ -115,7 +115,7 @@ func TestPreviewSignInHostIsPrivate(t *testing.T) {
 	owner := newVisitor(t, p, host)
 	link, _ := url.Parse(p.PreviewLink("club"))
 	owner.do("GET", link.RequestURI(), nil)
-	w := owner.submit("/_rx/auth/signup?next=/account", "/_rx/auth/signup", url.Values{"email": {"test@club.ae"}, "password": {"preview password"}, "next": {"/account"}})
+	w := owner.submit("/_rx/auth/signup?next=/account", "/_rx/auth/signup", url.Values{"name": {"Tester"}, "email": {"test@club.ae"}, "password": {"preview password"}, "next": {"/account"}})
 	if w.Code != 303 || w.Header().Get("Location") != "/account" {
 		t.Fatalf("sign-up on the preview: %d %s", w.Code, w.Body.String())
 	}

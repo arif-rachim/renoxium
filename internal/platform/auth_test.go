@@ -82,7 +82,7 @@ func (b *visitorBrowser) jar(host string) map[string]*http.Cookie {
 
 func signInPage(path string) bool {
 	p, _, _ := strings.Cut(path, "?")
-	return strings.HasPrefix(p, "/_rx/auth/") && p != "/_rx/auth/callback" && p != "/_rx/auth/logout"
+	return strings.HasPrefix(p, "/_rx/auth/") && p != "/_rx/auth/callback" && p != "/_rx/auth/logout" && p != "/_rx/auth/name"
 }
 
 // do sends a request to the app's host and follows redirects to another
