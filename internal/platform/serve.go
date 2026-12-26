@@ -160,6 +160,10 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 		p.servePay(w, r, st)
 		return true
 	}
+	if strings.HasPrefix(r.URL.Path, ZiinaPrefix) {
+		p.serveZiinaReturn(w, r, st)
+		return true
+	}
 	if strings.HasPrefix(r.URL.Path, LivePrefix) {
 		p.serveLive(w, r, st)
 		return true

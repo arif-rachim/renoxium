@@ -202,6 +202,24 @@ set. Without `STRIPE_SECRET_KEY`, live apps cannot take card payments; previews 
 Without the webhook secret, payments are taken but orders are not marked paid. Move to live keys only after
 testing a full payment in the sandbox, and create the live webhook the same way.
 
+### Card payments with Ziina (optional)
+
+Owners without a UAE trade licence can take one-off card payments with their own Ziina account. They paste
+an API key from [ziina.com/business/connect](https://ziina.com/business/connect) ("Other builder or custom")
+on their app's Payments page; Renoxium checks it, stores it encrypted and points the account's webhook at
+`https://<your site>/ziina/webhook`. Card holds and `payments.subscribe` still need Stripe.
+
+In shops, Renoxium's 2% fee on each paid Ziina payment is moved from the owner's Ziina wallet to Renoxium's
+own Ziina account, once at least AED 2 is owed (checked every hour). The fee is not returned on refunds. Set
+the account that receives it:
+
+```bash
+# Renoxium's own Ziina account id (GET https://api-v2.ziina.com/api/account with Renoxium's key: account_id)
+ZIINA_FEE_ACCOUNT_ID=...
+```
+
+Without it, fees are recorded but not moved, and the log says so at start.
+
 ### Renoxium billing: cards on file, shops, work apps and grants (optional)
 
 Each app is paid for by what it does. A simple site is free. A shop pays a 2% Renoxium fee on its card

@@ -153,6 +153,9 @@ func (p *Platform) subscribe(ctx context.Context, st *stage, arg any) (any, erro
 			return nil, err
 		}
 		if pa.StripeAccount == "" || !pa.ChargesEnabled {
+			if za, _ := p.ZiinaAccount(st.app); za.Active() {
+				return nil, errors.New("subscriptions need Stripe: Ziina takes one-off payments only; the owner connects Stripe in the Renoxium admin panel, Payments")
+			}
 			return nil, errors.New("the owner has not finished connecting Stripe yet (Renoxium admin panel, Payments)")
 		}
 		fee = p.feePercent(st.app)
