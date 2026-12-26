@@ -413,6 +413,37 @@ func (s *Store) SessionUser(secret string) (User, error) {
 	return s.User(id)
 }
 
+// SessionCount is how many live browser sessions the user has.
+func (s *Store) SessionCount(userID string) int {
+	var n int
+	s.db.QueryRow(`SELECT count(*) FROM sessions WHERE user_id = ? AND expires_at > ?`, userID, s.now().Unix()).Scan(&n)
+	return n
+}
+
+// EndOtherSessions signs the user out of every browser but the one holding
+// keep, and with assistants also disconnects every AI assistant. It
+// returns how many browsers were signed out.
+func (s *Store) EndOtherSessions(userID, keep string, assistants bool) (int, error) {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	res, err := tx.Exec(`DELETE FROM sessions WHERE user_id = ? AND hash != ?`, userID, hash(keep))
+	if err != nil {
+		return 0, err
+	}
+	n, _ := res.RowsAffected()
+	if assistants {
+		for _, q := range []string{`DELETE FROM tokens WHERE user_id = ?`, `DELETE FROM codes WHERE user_id = ?`, `DELETE FROM grants WHERE user_id = ?`} {
+			if _, err := tx.Exec(q, userID); err != nil {
+				return 0, err
+			}
+		}
+	}
+	return int(n), tx.Commit()
+}
+
 // DeleteSession ends a browser session.
 func (s *Store) DeleteSession(secret string) error {
 	_, err := s.db.Exec(`DELETE FROM sessions WHERE hash = ?`, hash(secret))
