@@ -97,3 +97,6 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | salon-nail-art.webp | https://www.pexels.com/photo/3997384/ (image https://images.pexels.com/photos/3997384/pexels-photo-3997384.jpeg) | Pexels License | square crop, 700 px |
 | salon-hot-stone.webp | https://www.pexels.com/photo/6187652/ (image https://images.pexels.com/photos/6187652/pexels-photo-6187652.jpeg) | Pexels License | square crop, 700 px |
 | salon-face-massage.webp | https://www.pexels.com/photo/6187305/ (image https://images.pexels.com/photos/6187305/pexels-photo-6187305.jpeg) | Pexels License | square crop, 700 px |
+| laundry-hero.webp | https://www.pexels.com/photo/1937336/ (image https://images.pexels.com/photos/1937336/pexels-photo-1937336.jpeg) | Pexels License | 1100 px wide |
+| laundry-story.webp | https://www.pexels.com/photo/4959868/ (image https://images.pexels.com/photos/4959868/pexels-photo-4959868.jpeg) | Pexels License | 4:5 crop, 853 px wide |
+| laundry-hanging.webp | https://www.pexels.com/photo/4641825/ (image https://images.pexels.com/photos/4641825/pexels-photo-4641825.jpeg) | Pexels License | 4:5 crop, 800 px wide |

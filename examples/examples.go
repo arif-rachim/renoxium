@@ -30,6 +30,8 @@ var (
 	clinicQueueUAE []byte
 	//go:embed restaurant-uae.json
 	restaurantUAE []byte
+	//go:embed laundry-uae.json
+	laundryUAE []byte
 	//go:embed salon-uae.json
 	salonUAE []byte
 	//go:embed agent-data.json
@@ -80,6 +82,9 @@ var gallery = map[string]GalleryInfo{
 	"restaurant-uae": {Order: 9, Title: "Restaurant and café ordering",
 		Summary: "Guests scan the QR code on their table or order pickup and delivery from your own site, with add-ons, live order status, a kitchen screen and loyalty stamps, and no commission to delivery apps.",
 		For:     []string{"Restaurants and cafés", "Cloud kitchens", "Bakeries and juice bars"}},
+	"laundry-uae": {Order: 11, Title: "Laundry pickup and delivery",
+		Summary: "Customers fill a basket from the price list, book a pickup window and follow their bag live until it is back, with monthly bag plans.",
+		For:     []string{"Laundries and dry cleaners", "Laundry pickup services", "Ironing and pressing shops"}},
 	"salon-uae": {Order: 10, Title: "Spa and salon with packages",
 		Summary: "Clients book a treatment with their favourite therapist, pay a deposit or nothing, and buy packages of sessions that they use one booking at a time.",
 		For:     []string{"Spas and massage centres", "Hair and nail salons", "Aesthetic and skincare studios"}},
@@ -213,6 +218,15 @@ var all = map[string]Example{
 		"nightly summary with best sellers. Its own dark, organic design (plates scattered across the hero, wave dividers, motion) follows the " +
 		"restaurant's background and accent colours. English and Arabic (right to left), read-only tools for guests' AI assistants. To " +
 		"customise, change the seed rows of restaurant, dishes, addons, dining_tables, delivery_areas, staff and texts, and keep the scripts.", JSON: restaurantUAE},
+	"laundry-uae": {Name: "laundry-uae", Description: "Laundry and dry cleaning with pickup and delivery for the UAE, ready to customise, with its own light, " +
+		"cream concierge design (huge serif headline, curved photo frame, a spinning free-pickup seal, soap bubbles, a van driving along the steps, swinging plan tags). " +
+		"The price list (items: per item, per kg, per bag or per m², in category tabs) fills a basket kept in the browser; /order picks the area (zones with fees), " +
+		"a day and a pickup window (first_slot to last_slot, slot_hours long, orders_per_slot each, from /api/slots), express (express_percent, back next day) and card " +
+		"or cash on delivery. Prices, fees, minimum and free delivery are always computed on the server. Each order gets a bag tag code and is followed live " +
+		"(scheduled, picked up, cleaning, ready, out for delivery, delivered; emails at ready and on the way). Staff listed in staff use /board to move orders on. " +
+		"Monthly bag plans (plans, payments.subscribe, reference plan-<id>) refill bags_left each month and pay bag items at checkout; cancelling gives bags and card " +
+		"payments back. Daily route email, expiry of unpaid card orders, receipts that become tax invoices with a TRN, English and Arabic (right to left), and " +
+		"read-only tools for AI assistants. To customise, change the seed rows of business, items, zones, plans and texts, and keep the scripts.", JSON: laundryUAE},
 	"salon-uae": {Name: "salon-uae", Description: "Bookings and session packages for a UAE spa or salon, ready to customise, with its own dark, calm design " +
 		"(organic photo shapes, round service photos, palm leaves, script headings, drifting light and slow motion). It books like booking-uae: a service, " +
 		"a staff member or anyone, a date and a free time from opening hours, durations and existing bookings; a deposit by card (deposit_percent) or pay at " +

@@ -23,6 +23,9 @@ type DemoImageSet struct {
 }
 
 var demoImageSets = map[string][]DemoImageSet{
+	"laundry-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Fold & Co.": {"hero_image": "laundry-hero.webp", "story_image": "laundry-story.webp", "hanging_image": "laundry-hanging.webp"},
+	}}},
 	"salon-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
 		"Reyan Spa": {"hero_image": "salon-hero.webp", "story_image": "salon-story.webp", "interior_image": "salon-interior.webp"},
 	}}, {Table: "services", Key: "name", Rows: map[string]map[string]string{
