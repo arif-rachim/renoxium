@@ -101,7 +101,7 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | laundry-story.webp | https://www.pexels.com/photo/4959868/ (image https://images.pexels.com/photos/4959868/pexels-photo-4959868.jpeg) | Pexels License | 4:5 crop, 853 px wide |
 | laundry-hanging.webp | https://www.pexels.com/photo/4641825/ (image https://images.pexels.com/photos/4641825/pexels-photo-4641825.jpeg) | Pexels License | 4:5 crop, 800 px wide |
 | gym-floor.webp | https://www.pexels.com/photo/32610333/ (image https://images.pexels.com/photos/32610333/pexels-photo-32610333.jpeg) | Pexels License | 1400 px wide |
-| gym-athlete.png | https://www.pexels.com/photo/2216610/ (image https://images.pexels.com/photos/2216610/pexels-photo-2216610.jpeg) | Pexels License | background removed with rembg (u2net_human_seg), shorts logo painted out, 438 px wide |
+| gym-athlete.png | https://www.pexels.com/photo/12311418/ (image https://images.pexels.com/photos/12311418/pexels-photo-12311418.jpeg) | Pexels License | shirt lettering painted out, background removed with rembg (u2net_human_seg), bottom faded, 700 px wide |
 | gym-story.webp | https://www.pexels.com/photo/16996376/ (image https://images.pexels.com/photos/16996376/pexels-photo-16996376.jpeg) | Pexels License | 4:5 crop, 900 px wide |
 | gym-strength.webp | https://www.pexels.com/photo/2261477/ (image https://images.pexels.com/photos/2261477/pexels-photo-2261477.jpeg) | Pexels License | 4:5 crop, 700 px |
 | gym-hiit.webp | https://www.pexels.com/photo/27433192/ (image https://images.pexels.com/photos/27433192/pexels-photo-27433192.jpeg) | Pexels License | 4:5 crop, 700 px |
