@@ -30,6 +30,8 @@ var (
 	clinicQueueUAE []byte
 	//go:embed restaurant-uae.json
 	restaurantUAE []byte
+	//go:embed salon-uae.json
+	salonUAE []byte
 	//go:embed agent-data.json
 	agentData []byte
 )
@@ -78,6 +80,9 @@ var gallery = map[string]GalleryInfo{
 	"restaurant-uae": {Order: 9, Title: "Restaurant and café ordering",
 		Summary: "Guests scan the QR code on their table or order pickup and delivery from your own site, with add-ons, live order status, a kitchen screen and loyalty stamps, and no commission to delivery apps.",
 		For:     []string{"Restaurants and cafés", "Cloud kitchens", "Bakeries and juice bars"}},
+	"salon-uae": {Order: 10, Title: "Spa and salon with packages",
+		Summary: "Clients book a treatment with their favourite therapist, pay a deposit or nothing, and buy packages of sessions that they use one booking at a time.",
+		For:     []string{"Spas and massage centres", "Hair and nail salons", "Aesthetic and skincare studios"}},
 	"delivery-tracking": {Order: 8, Title: "Live delivery tracking",
 		Summary: "Your courier shares their location from their phone and the customer follows the delivery on a live map.",
 		For:     []string{"Restaurants and grocers", "Couriers", "Any business that delivers"}},
@@ -208,6 +213,15 @@ var all = map[string]Example{
 		"nightly summary with best sellers. Its own dark, organic design (plates scattered across the hero, wave dividers, motion) follows the " +
 		"restaurant's background and accent colours. English and Arabic (right to left), read-only tools for guests' AI assistants. To " +
 		"customise, change the seed rows of restaurant, dishes, addons, dining_tables, delivery_areas, staff and texts, and keep the scripts.", JSON: restaurantUAE},
+	"salon-uae": {Name: "salon-uae", Description: "Bookings and session packages for a UAE spa or salon, ready to customise, with its own dark, calm design " +
+		"(organic photo shapes, round service photos, palm leaves, script headings, drifting light and slow motion). It books like booking-uae: a service, " +
+		"a staff member or anyone, a date and a free time from opening hours, durations and existing bookings; a deposit by card (deposit_percent) or pay at " +
+		"the venue; cancellation with automatic refunds until cancellation_hours before; reminders; optional weekly classes (workshops). On top it sells " +
+		"packages: N sessions of one service at a lower price (packages table), paid by card (reference package-<id>) and valid for valid_days; the " +
+		"client's packages are in client_packages (pending until paid, then active with sessions used). When booking that service the client picks " +
+		"Use my package: a session is taken at once and the booking is confirmed with nothing to pay; cancelling (by the client or in the admin panel) " +
+		"gives the session back. /packages sells them, /packages/mine shows sessions left as dots. English and Arabic (right to left), read-only tools " +
+		"for clients' AI assistants. To customise, change the seed rows of business, services, staff, packages and texts, and keep the scripts.", JSON: salonUAE},
 	"tasks": {Name: "tasks", Description: "Create, edit, toggle and delete records: forms, path parameters, boolean columns, filters and counts.", JSON: tasks},
 }
 

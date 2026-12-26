@@ -23,6 +23,18 @@ type DemoImageSet struct {
 }
 
 var demoImageSets = map[string][]DemoImageSet{
+	"salon-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Reyan Spa": {"hero_image": "salon-hero.webp", "story_image": "salon-story.webp", "interior_image": "salon-interior.webp"},
+	}}, {Table: "services", Key: "name", Rows: map[string]map[string]string{
+		"Blow-dry":             {"image": "salon-blow-dry.webp"},
+		"Haircut & styling":    {"image": "salon-haircut.webp"},
+		"Root colour":          {"image": "salon-hair-colour.webp"},
+		"Signature facial":     {"image": "salon-facial.webp"},
+		"Face & scalp massage": {"image": "salon-face-massage.webp"},
+		"Gel manicure":         {"image": "salon-gel-manicure.webp"},
+		"Nail art":             {"image": "salon-nail-art.webp"},
+		"Hot stone massage":    {"image": "salon-hot-stone.webp"},
+	}}},
 	"restaurant-uae": {{Table: "restaurant", Key: "name", Rows: map[string]map[string]string{
 		"Sumac House": {"hero_image": "restaurant-mixed-grill.webp", "story_image": "restaurant-story.webp"},
 	}}, {Table: "dishes", Key: "name", Rows: map[string]map[string]string{
