@@ -102,7 +102,7 @@ var gallery = map[string]GalleryInfo{
 	"dental-uae": {Order: 18, Title: "Dental and aesthetic clinic",
 		Summary: "Patients book a treatment and a free time online, pay a small card deposit (refunded if they cancel in time), accept a short consent note where needed, and buy treatment plans paid in full or monthly; the front desk marks arrivals, and patients get reminders and a check-up recall.",
 		For:     []string{"Dental clinics", "Aesthetic and skin clinics", "Laser and beauty clinics"}},
-	"kids-uae": {Order: 17, Title: "Nursery, kids' clubs and tutoring",
+	"kids-uae": {Order: 17, Title: "Nursery, kids clubs and tutoring",
 		Summary: "Parents save their child once, enrol for the term and pay in full or in monthly instalments, join a waitlist that offers freed places automatically, or book a trial class; teachers mark arrivals and pick-ups (only by listed people) and share moments, and parents follow it all in a parent app.",
 		For:     []string{"Nurseries and early learning centres", "After-school clubs and activity centres", "Tutoring centres"}},
 	"pet-uae": {Order: 16, Title: "Pet grooming, hotel and daycare",
