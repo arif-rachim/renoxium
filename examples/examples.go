@@ -30,6 +30,8 @@ var (
 	clinicQueueUAE []byte
 	//go:embed restaurant-uae.json
 	restaurantUAE []byte
+	//go:embed gym-uae.json
+	gymUAE []byte
 	//go:embed laundry-uae.json
 	laundryUAE []byte
 	//go:embed salon-uae.json
@@ -82,6 +84,9 @@ var gallery = map[string]GalleryInfo{
 	"restaurant-uae": {Order: 9, Title: "Restaurant and café ordering",
 		Summary: "Guests scan the QR code on their table or order pickup and delivery from your own site, with add-ons, live order status, a kitchen screen and loyalty stamps, and no commission to delivery apps.",
 		For:     []string{"Restaurants and cafés", "Cloud kitchens", "Bakeries and juice bars"}},
+	"gym-uae": {Order: 12, Title: "Gym memberships and classes",
+		Summary: "Members join by card each month or year, book classes from a weekly timetable with a waitlist, and check in at the front desk with their member code.",
+		For:     []string{"Gyms and training clubs", "Boxing, HIIT and CrossFit-style boxes", "Yoga and boutique fitness studios"}},
 	"laundry-uae": {Order: 11, Title: "Laundry pickup and delivery",
 		Summary: "Customers fill a basket from the price list, book a pickup window and follow their bag live until it is back, with monthly bag plans.",
 		For:     []string{"Laundries and dry cleaners", "Laundry pickup services", "Ironing and pressing shops"}},
@@ -218,6 +223,14 @@ var all = map[string]Example{
 		"nightly summary with best sellers. Its own dark, organic design (plates scattered across the hero, wave dividers, motion) follows the " +
 		"restaurant's background and accent colours. English and Arabic (right to left), read-only tools for guests' AI assistants. To " +
 		"customise, change the seed rows of restaurant, dishes, addons, dining_tables, delivery_areas, staff and texts, and keep the scripts.", JSON: restaurantUAE},
+	"gym-uae": {Name: "gym-uae", Description: "Memberships and class booking for a UAE gym or studio, ready to customise, with its own dark, loud design " +
+		"(giant condensed words with a cut-out athlete standing in front of them, a red glow, a tilted moving strip, numbers that count up, programs that turn from grey to colour). " +
+		"Memberships (memberships table) are card subscriptions, monthly or yearly (payments.subscribe, reference member-<id>), with N classes a period or unlimited, " +
+		"refilled on each renewal; past-due members cannot book. The weekly timetable (classes: weekday, start, minutes, capacity, coach, intensity) shows the next seven days " +
+		"with places left; members book with their membership, others pay a drop-in (drop_in_price) by card; full classes have a waitlist that moves up when someone cancels " +
+		"(until cancel_hours before; drop-ins refunded, classes given back). Each member gets a code (GH-2001) on a member pass at /me; staff check members in at /desk, " +
+		"which marks today's class attended. Evening email of tomorrow's numbers, English and Arabic (right to left), read-only tools for AI assistants. " +
+		"To customise, change the seed rows of business, memberships, classes, coaches and texts, and keep the scripts.", JSON: gymUAE},
 	"laundry-uae": {Name: "laundry-uae", Description: "Laundry and dry cleaning with pickup and delivery for the UAE, ready to customise, with its own light, " +
 		"cream concierge design (huge serif headline, curved photo frame, a spinning free-pickup seal, soap bubbles, a van driving along the steps, swinging plan tags). " +
 		"The price list (items: per item, per kg, per bag or per m², in category tabs) fills a basket kept in the browser; /order picks the area (zones with fees), " +
