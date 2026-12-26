@@ -8,6 +8,8 @@ import (
 	"math"
 	"net/http"
 	"net/url"
+	"os"
+	"path/filepath"
 	"runtime"
 	"sort"
 	"strconv"
@@ -290,8 +292,43 @@ func (s *Site) healthTiles(rows []resources.Row, server platform.Usage) []resTil
 func serverMemoryTile(stages int) resTile {
 	var m runtime.MemStats
 	runtime.ReadMemStats(&m)
-	return resTile{Label: "Server memory", Value: fmt.Sprintf("%d MB", m.Sys>>20),
-		Note: fmt.Sprintf("heap %d MB · %s open (closed after %s idle)", m.HeapInuse>>20, plural(stages, "app stage", "app stages"), platform.StageIdle)}
+	note := fmt.Sprintf("heap %d MB · %s open (closed after %s idle)", m.HeapInuse>>20, plural(stages, "app stage", "app stages"), platform.StageIdle)
+	bad := false
+	if used, limit, ok := serviceMemory(); ok {
+		// The whole service, script workers included, against the unit's
+		// MemoryMax: an old unit still caps it at 800 MB on a big server.
+		note = fmt.Sprintf("service %d MB of %d MB (MemoryMax) · ", used>>20, limit>>20) + note
+		bad = used > limit/10*9
+	}
+	return resTile{Label: "Server memory", Value: fmt.Sprintf("%d MB", m.Sys>>20), Note: note, Bad: bad}
+}
+
+// serviceMemory reads the memory use and limit of the server's own cgroup
+// (cgroup v2, as systemd sets it up), so the operator can see which
+// MemoryMax the running unit has. ok is false without a limit or off Linux.
+func serviceMemory() (used, limit uint64, ok bool) {
+	raw, err := os.ReadFile("/proc/self/cgroup")
+	if err != nil {
+		return 0, 0, false
+	}
+	path, found := strings.CutPrefix(strings.TrimSpace(string(raw)), "0::")
+	if !found || strings.Contains(path, "\n") {
+		return 0, 0, false
+	}
+	read := func(name string) (uint64, bool) {
+		b, err := os.ReadFile(filepath.Join("/sys/fs/cgroup", path, name))
+		if err != nil {
+			return 0, false
+		}
+		n, err := strconv.ParseUint(strings.TrimSpace(string(b)), 10, 64)
+		return n, err == nil // "max" means no limit
+	}
+	limit, ok = read("memory.max")
+	if !ok {
+		return 0, 0, false
+	}
+	used, ok = read("memory.current")
+	return used, limit, ok
 }
 
 // resourcePaths are the parts of the Resources section: the server's load,

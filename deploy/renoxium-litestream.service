@@ -1,0 +1,32 @@
+[Unit]
+Description=Renoxium continuous database backup (Litestream)
+After=network-online.target renoxium.service
+Wants=network-online.target
+
+[Service]
+# Litestream keeps its own state next to each database (.live.db-litestream)
+# and must read the WAL files Renoxium writes, so it runs as the same user.
+User=renoxium
+Group=renoxium
+ExecStart=/usr/bin/litestream replicate -config /etc/renoxium/litestream.yml
+# LITESTREAM_ACCESS_KEY_ID, LITESTREAM_SECRET_ACCESS_KEY, LITESTREAM_ENDPOINT
+# and LITESTREAM_BUCKET (mode 600, root only).
+EnvironmentFile=/etc/renoxium/litestream.env
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/renoxium
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target

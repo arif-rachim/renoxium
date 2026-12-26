@@ -1,0 +1,6 @@
+[Unit]
+Description=Renoxium live backup check and new uploads copy
+
+[Service]
+Type=oneshot
+ExecStart=/opt/renoxium/live-backup.sh

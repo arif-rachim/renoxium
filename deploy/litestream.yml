@@ -1,0 +1,39 @@
+# Litestream: continuous backup of Renoxium's databases to Cloudflare R2 (or
+# any S3-compatible storage). Every change reaches the bucket within about a
+# second, so losing the server loses seconds of orders instead of up to a day.
+# The daily archive of backup.sh stays as a second, independent copy.
+#
+# Installed as /etc/renoxium/litestream.yml and run by
+# renoxium-litestream.service. The four ${...} values come from
+# /etc/renoxium/litestream.env (root only); see docs/deploy-ubuntu.md.
+access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}
+endpoint: ${LITESTREAM_ENDPOINT}
+bucket: ${LITESTREAM_BUCKET}
+region: auto
+
+# A full snapshot of each database a day, kept a week: any moment of the
+# last 7 days can be restored.
+snapshot:
+  interval: 24h
+  retention: 168h
+
+dbs:
+  - path: /var/lib/renoxium/platform.db
+    replica:
+      type: s3
+      path: platform.db
+  - path: /var/lib/renoxium/accounts.db
+    replica:
+      type: s3
+      path: accounts.db
+  # Every app's live data, apps/<app>/live.db, including apps created after
+  # Litestream started (watch). Preview databases are throwaway copies of
+  # live data and logs.db only holds logs: neither is replicated.
+  - dir: /var/lib/renoxium/apps
+    pattern: live.db
+    recursive: true
+    watch: true
+    replica:
+      type: s3
+      path: apps

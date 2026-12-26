@@ -25,6 +25,10 @@ var (
 	DiskLowBytes        = 2 << 30 // or below 2 GB
 	DiskCriticalPercent = 3.0     // /healthz fails below this
 	BackupMaxAge        = 26 * time.Hour
+	// ReplicaMaxAge applies once the continuous backup is set up:
+	// deploy/live-backup.sh stamps .last-replica every 5 minutes while
+	// Litestream runs and new uploads reach the off-site copy.
+	ReplicaMaxAge = 15 * time.Minute
 	// RestoreCheckMaxAge applies once a restore drill has passed: past it,
 	// the weekly drill (deploy/restore-check.sh) stopped passing.
 	RestoreCheckMaxAge = 8 * 24 * time.Hour
@@ -60,9 +64,12 @@ type Monitor struct {
 	DataDir   string
 	// Backups is true when backup.sh runs on this server: it writes
 	// DataDir/.last-backup (and .last-offsite after an off-site copy).
-	Backups  bool
-	SiteURL  string
-	Interval time.Duration
+	Backups bool
+	// LiveBackups is true when the continuous backup (Litestream and
+	// deploy/live-backup.sh) is set up on this server.
+	LiveBackups bool
+	SiteURL     string
+	Interval    time.Duration
 
 	mu         sync.Mutex
 	started    time.Time
@@ -80,6 +87,7 @@ type Status struct {
 	DiskPercent   float64 // free
 	NewestBackup  time.Time
 	NewestOffsite time.Time
+	NewestReplica time.Time // zero when the continuous backup is not set up
 	// NewestRestoreCheck is when deploy/restore-check.sh last passed.
 	NewestRestoreCheck time.Time
 	Problems           []string
@@ -91,6 +99,7 @@ func (s Status) DiskFreeGB() string  { return fmt.Sprintf("%.1f", float64(s.Disk
 func (s Status) DiskTotalGB() string { return fmt.Sprintf("%.1f", float64(s.DiskTotal)/(1<<30)) }
 func (s Status) BackupAge() string   { return age(s.NewestBackup) }
 func (s Status) OffsiteAge() string  { return age(s.NewestOffsite) }
+func (s Status) ReplicaAge() string  { return age(s.NewestReplica) }
 
 func age(t time.Time) string {
 	if t.IsZero() {
@@ -184,6 +193,19 @@ func (m *Monitor) Check(ctx context.Context) {
 			msg := "Last passing restore drill: " + age(s.NewestRestoreCheck)
 			problems = append(problems, msg)
 			m.operatorAlert("restore", msg, "The newest backup was not proven restorable this week. Run sudo /opt/renoxium/restore-check.sh to see why.")
+		}
+	}
+
+	if m.LiveBackups {
+		s.NewestReplica = stampTime(filepath.Join(m.DataDir, ".last-replica"))
+		since := s.NewestReplica
+		if since.IsZero() {
+			since = started
+		}
+		if time.Since(since) > ReplicaMaxAge {
+			msg := "Continuous backup stopped: last check " + age(s.NewestReplica)
+			problems = append(problems, msg)
+			m.operatorAlert("replica", msg, "Orders since then are only in the daily backup. See why with: sudo systemctl status renoxium-litestream renoxium-live-backup and sudo journalctl -u renoxium-litestream -n 50")
 		}
 	}
 
