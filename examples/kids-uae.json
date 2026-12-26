@@ -1,0 +1,1949 @@
+{
+  "tables": [
+    {
+      "name": "business",
+      "label": "Business settings",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Business name",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Business name (Arabic)"
+        },
+        {
+          "name": "tagline",
+          "type": "text",
+          "label": "Tagline"
+        },
+        {
+          "name": "tagline_ar",
+          "type": "text",
+          "label": "Tagline (Arabic)"
+        },
+        {
+          "name": "headline",
+          "type": "text",
+          "label": "Headline"
+        },
+        {
+          "name": "headline_ar",
+          "type": "text",
+          "label": "Headline (Arabic)"
+        },
+        {
+          "name": "intro",
+          "type": "text",
+          "label": "Introduction"
+        },
+        {
+          "name": "intro_ar",
+          "type": "text",
+          "label": "Introduction (Arabic)"
+        },
+        {
+          "name": "story",
+          "type": "text",
+          "label": "Your story"
+        },
+        {
+          "name": "story_ar",
+          "type": "text",
+          "label": "Your story (Arabic)"
+        },
+        {
+          "name": "term_name",
+          "type": "text",
+          "label": "Term name",
+          "help": "e.g. Spring term"
+        },
+        {
+          "name": "term_name_ar",
+          "type": "text",
+          "label": "Term name (Arabic)"
+        },
+        {
+          "name": "term_start",
+          "type": "text",
+          "label": "Term starts",
+          "help": "YYYY-MM-DD"
+        },
+        {
+          "name": "term_end",
+          "type": "text",
+          "label": "Term ends",
+          "help": "YYYY-MM-DD"
+        },
+        {
+          "name": "logo",
+          "type": "image",
+          "label": "Logo"
+        },
+        {
+          "name": "story_image",
+          "type": "image",
+          "label": "Story photo",
+          "help": "Landscape. Shown in a soft hill shape."
+        },
+        {
+          "name": "brand_color",
+          "type": "text",
+          "label": "Background colour",
+          "help": "A light colour, e.g. #f8f7ee. Dark colours fall back to it."
+        },
+        {
+          "name": "accent_color",
+          "type": "text",
+          "label": "Button colour",
+          "help": "A dark colour with white text on it, e.g. #2f6b4f (green)."
+        },
+        {
+          "name": "hill_color",
+          "type": "text",
+          "label": "Hill colour",
+          "help": "The soft green of the hills, e.g. #b5d39b."
+        },
+        {
+          "name": "whatsapp",
+          "type": "text",
+          "label": "WhatsApp number",
+          "help": "With country code, e.g. +971501234567"
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "label": "Address"
+        },
+        {
+          "name": "address_ar",
+          "type": "text",
+          "label": "Address (Arabic)"
+        },
+        {
+          "name": "open_time",
+          "type": "text",
+          "label": "Opens",
+          "help": "e.g. 07:30"
+        },
+        {
+          "name": "close_time",
+          "type": "text",
+          "label": "Closes",
+          "help": "e.g. 18:00"
+        },
+        {
+          "name": "offer_hours",
+          "type": "integer",
+          "label": "Waitlist offer held for (hours)"
+        },
+        {
+          "name": "trial_days_ahead",
+          "type": "integer",
+          "label": "Trial classes up to (days ahead)"
+        },
+        {
+          "name": "code_prefix",
+          "type": "text",
+          "label": "Enrolment number prefix",
+          "help": "e.g. LM gives LM-1001"
+        },
+        {
+          "name": "card_enabled",
+          "type": "boolean",
+          "label": "Card payments",
+          "help": "Off: enrolments are confirmed and paid at the office."
+        },
+        {
+          "name": "families",
+          "type": "integer",
+          "label": "Families (shown)"
+        },
+        {
+          "name": "years",
+          "type": "integer",
+          "label": "Years (shown)"
+        },
+        {
+          "name": "teachers",
+          "type": "integer",
+          "label": "Teachers (shown)"
+        }
+      ]
+    },
+    {
+      "name": "programs",
+      "label": "Programmes",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "label": "Programme",
+          "required": true
+        },
+        {
+          "name": "name_ar",
+          "type": "text",
+          "label": "Programme (Arabic)"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "label": "Description"
+        },
+        {
+          "name": "description_ar",
+          "type": "text",
+          "label": "Description (Arabic)"
+        },
+        {
+          "name": "schedule",
+          "type": "text",
+          "label": "When",
+          "help": "e.g. Sun–Thu, 7:30–1:00"
+        },
+        {
+          "name": "schedule_ar",
+          "type": "text",
+          "label": "When (Arabic)"
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Photo"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "required": true,
+          "options": [
+            "nursery",
+            "class",
+            "tutoring"
+          ]
+        },
+        {
+          "name": "icon",
+          "type": "text",
+          "options": [
+            "sun",
+            "leaf",
+            "brush",
+            "book",
+            "note",
+            "star"
+          ]
+        },
+        {
+          "name": "age_from",
+          "type": "integer",
+          "required": true,
+          "label": "From age"
+        },
+        {
+          "name": "age_to",
+          "type": "integer",
+          "required": true,
+          "label": "To age"
+        },
+        {
+          "name": "term_fee",
+          "type": "real",
+          "required": true,
+          "label": "Term fee (AED)"
+        },
+        {
+          "name": "instalments",
+          "type": "integer",
+          "label": "Monthly instalments allowed",
+          "help": "1 to 3."
+        },
+        {
+          "name": "capacity",
+          "type": "integer",
+          "required": true,
+          "label": "Places",
+          "help": "Raising it offers the new places to the waitlist."
+        },
+        {
+          "name": "days",
+          "type": "text",
+          "label": "Class days",
+          "help": "0 Sunday … 6 Saturday, separated by commas. Used for trial classes."
+        },
+        {
+          "name": "trial_spots",
+          "type": "integer",
+          "label": "Trial children a day",
+          "help": "0: no trial classes."
+        },
+        {
+          "name": "trial_price",
+          "type": "real",
+          "label": "Trial class price (AED)",
+          "help": "0 for free."
+        },
+        {
+          "name": "perks",
+          "type": "text",
+          "label": "Included",
+          "help": "One per line."
+        },
+        {
+          "name": "perks_ar",
+          "type": "text",
+          "label": "Included (Arabic)"
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "label": "Shown"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "children",
+      "label": "Children",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Parent account"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "birth_date",
+          "type": "text",
+          "label": "Date of birth"
+        },
+        {
+          "name": "allergies",
+          "type": "text"
+        },
+        {
+          "name": "pickup",
+          "type": "text",
+          "label": "Allowed to pick up",
+          "help": "One name per line."
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "enrolments",
+      "label": "Enrolments",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Parent account"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "label": "Number"
+        },
+        {
+          "name": "child_id",
+          "type": "integer",
+          "ref": "children",
+          "label": "Child"
+        },
+        {
+          "name": "child_name",
+          "type": "text",
+          "label": "Child name"
+        },
+        {
+          "name": "program_id",
+          "type": "integer",
+          "ref": "programs",
+          "label": "Programme"
+        },
+        {
+          "name": "program_name",
+          "type": "text",
+          "label": "Programme name"
+        },
+        {
+          "name": "program_name_ar",
+          "type": "text",
+          "label": "Programme name (Arabic)"
+        },
+        {
+          "name": "fee",
+          "type": "real",
+          "label": "Term fee"
+        },
+        {
+          "name": "parts",
+          "type": "integer",
+          "label": "Instalments"
+        },
+        {
+          "name": "paid_parts",
+          "type": "integer",
+          "label": "Instalments paid"
+        },
+        {
+          "name": "paid",
+          "type": "real",
+          "label": "Paid by card"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "options": [
+            "pending",
+            "waitlist",
+            "offered",
+            "enrolled",
+            "cancelled",
+            "expired"
+          ],
+          "help": "Setting cancelled refunds card payments and offers the place to the waitlist."
+        },
+        {
+          "name": "offered_at",
+          "type": "text",
+          "label": "Place offered at"
+        },
+        {
+          "name": "reminded_part",
+          "type": "integer",
+          "label": "Reminder sent for instalment"
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Parent"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "enrol_payments",
+      "label": "Card payments",
+      "columns": [
+        {
+          "name": "enrolment_id",
+          "type": "integer",
+          "required": true,
+          "ref": "enrolments"
+        },
+        {
+          "name": "reference",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "part",
+          "type": "integer"
+        },
+        {
+          "name": "amount",
+          "type": "real"
+        },
+        {
+          "name": "refunded",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "trials",
+      "label": "Trial classes",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "integer",
+          "required": true,
+          "label": "Parent account"
+        },
+        {
+          "name": "child_id",
+          "type": "integer",
+          "ref": "children"
+        },
+        {
+          "name": "child_name",
+          "type": "text"
+        },
+        {
+          "name": "program_id",
+          "type": "integer",
+          "ref": "programs"
+        },
+        {
+          "name": "program_name",
+          "type": "text"
+        },
+        {
+          "name": "program_name_ar",
+          "type": "text"
+        },
+        {
+          "name": "date",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "price",
+          "type": "real"
+        },
+        {
+          "name": "paid",
+          "type": "real"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true,
+          "options": [
+            "pending",
+            "booked",
+            "attended",
+            "cancelled",
+            "expired"
+          ]
+        },
+        {
+          "name": "customer_name",
+          "type": "text",
+          "label": "Parent"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "lang",
+          "type": "text",
+          "options": [
+            "en",
+            "ar"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "attendance",
+      "label": "Attendance",
+      "columns": [
+        {
+          "name": "child_id",
+          "type": "integer",
+          "required": true,
+          "ref": "children"
+        },
+        {
+          "name": "child_name",
+          "type": "text"
+        },
+        {
+          "name": "program_id",
+          "type": "integer",
+          "ref": "programs"
+        },
+        {
+          "name": "date",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "in_time",
+          "type": "text",
+          "label": "Arrived"
+        },
+        {
+          "name": "out_time",
+          "type": "text",
+          "label": "Picked up"
+        },
+        {
+          "name": "picked_by",
+          "type": "text",
+          "label": "Picked up by"
+        }
+      ]
+    },
+    {
+      "name": "moments",
+      "label": "Moments",
+      "columns": [
+        {
+          "name": "program_id",
+          "type": "integer",
+          "required": true,
+          "ref": "programs",
+          "label": "Class"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "image",
+          "type": "image",
+          "label": "Photo"
+        }
+      ]
+    },
+    {
+      "name": "staff",
+      "label": "Staff",
+      "columns": [
+        {
+          "name": "email",
+          "type": "text",
+          "required": true,
+          "help": "They see the classroom at /classroom. * lets anyone signed in (for trying it)."
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "name": "testimonials",
+      "label": "Reviews",
+      "columns": [
+        {
+          "name": "title",
+          "type": "text",
+          "label": "Title"
+        },
+        {
+          "name": "title_ar",
+          "type": "text",
+          "label": "Title (Arabic)"
+        },
+        {
+          "name": "quote",
+          "type": "text",
+          "label": "Quote",
+          "required": true
+        },
+        {
+          "name": "quote_ar",
+          "type": "text",
+          "label": "Quote (Arabic)"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "child",
+          "type": "text",
+          "label": "Child"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "position",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "texts",
+      "label": "Texts",
+      "columns": [
+        {
+          "name": "key",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "en",
+          "type": "text",
+          "label": "English"
+        },
+        {
+          "name": "ar",
+          "type": "text",
+          "label": "Arabic"
+        }
+      ]
+    }
+  ],
+  "seed": {
+    "business": [
+      {
+        "name": "Little Meadow",
+        "name_ar": "ليتل ميدو",
+        "tagline": "Nursery and kids' clubs, Jumeirah",
+        "tagline_ar": "حضانة ونوادٍ للأطفال، جميرا",
+        "headline": "Grow kind, curious little people",
+        "headline_ar": "نربي صغاراً لطفاء وفضوليين",
+        "intro": "A nursery and after-school clubs for children from 2 to 12, with small groups, a big garden and a parent app that shows you their day.",
+        "intro_ar": "حضانة ونوادٍ بعد المدرسة للأطفال من سنتين إلى 12 سنة، بمجموعات صغيرة وحديقة كبيرة وتطبيق للأهل يريك يومهم.",
+        "story": "Little Meadow began in a villa garden with six children and one sandpit. We still keep groups small, cook lunch every day, and know every child by their favourite song.",
+        "story_ar": "بدأت ليتل ميدو في حديقة فيلا مع ستة أطفال وصندوق رمل واحد. ما زلنا نحافظ على مجموعات صغيرة ونطبخ الغداء يومياً ونعرف كل طفل بأغنيته المفضلة.",
+        "term_name": "Spring term",
+        "term_name_ar": "الفصل الربيعي",
+        "term_start": "2027-01-10",
+        "term_end": "2027-03-25",
+        "logo": "",
+        "story_image": "",
+        "brand_color": "#f8f7ee",
+        "accent_color": "#2f6b4f",
+        "hill_color": "#b5d39b",
+        "whatsapp": "+971501234567",
+        "address": "Villa 7, Street 15, Jumeirah 1, Dubai",
+        "address_ar": "فيلا 7، شارع 15، جميرا 1، دبي",
+        "open_time": "07:30",
+        "close_time": "18:00",
+        "offer_hours": 48,
+        "trial_days_ahead": 21,
+        "code_prefix": "LM",
+        "card_enabled": 1,
+        "families": 640,
+        "years": 9,
+        "teachers": 22
+      }
+    ],
+    "programs": [
+      {
+        "name": "Little Sprouts nursery",
+        "name_ar": "حضانة البراعم الصغيرة",
+        "description": "Mornings of play, songs, garden time and first words in English and Arabic, in groups of eight.",
+        "description_ar": "صباحات من اللعب والأغاني ووقت الحديقة وأولى الكلمات بالعربية والإنجليزية في مجموعات من ثمانية.",
+        "schedule": "Sun–Thu · 7:30–1:00",
+        "schedule_ar": "الأحد–الخميس · 7:30–1:00",
+        "image": "",
+        "kind": "nursery",
+        "icon": "sun",
+        "age_from": 2,
+        "age_to": 3,
+        "term_fee": 9800,
+        "instalments": 3,
+        "capacity": 16,
+        "days": "0,1,2,3,4",
+        "trial_spots": 2,
+        "trial_price": 0,
+        "perks": "Groups of eight\nSnack and lunch\nNap room",
+        "perks_ar": "مجموعات من ثمانية\nوجبة خفيفة وغداء\nغرفة قيلولة",
+        "active": 1,
+        "position": 1
+      },
+      {
+        "name": "Seedlings pre-KG",
+        "name_ar": "تمهيدي البذور",
+        "description": "Letters, numbers and phonics through play, so starting school feels exciting, not scary.",
+        "description_ar": "الحروف والأرقام والأصوات من خلال اللعب، ليصبح بدء المدرسة ممتعاً لا مخيفاً.",
+        "schedule": "Sun–Thu · 7:30–2:00",
+        "schedule_ar": "الأحد–الخميس · 7:30–2:00",
+        "image": "",
+        "kind": "nursery",
+        "icon": "note",
+        "age_from": 3,
+        "age_to": 5,
+        "term_fee": 11400,
+        "instalments": 3,
+        "capacity": 18,
+        "days": "0,1,2,3,4",
+        "trial_spots": 2,
+        "trial_price": 0,
+        "perks": "Phonics in English and Arabic\nSchool-ready skills\nWeekly report",
+        "perks_ar": "الأصوات بالعربية والإنجليزية\nمهارات الاستعداد للمدرسة\nتقرير أسبوعي",
+        "active": 1,
+        "position": 2
+      },
+      {
+        "name": "Messy art club",
+        "name_ar": "نادي الفن الممتع",
+        "description": "Paint, clay and collage after school, with a little exhibition for parents at the end of term.",
+        "description_ar": "رسم وصلصال وكولاج بعد المدرسة، مع معرض صغير للأهل في نهاية الفصل.",
+        "schedule": "Mon & Wed · 3:30–5:00",
+        "schedule_ar": "الإثنين والأربعاء · 3:30–5:00",
+        "image": "",
+        "kind": "class",
+        "icon": "brush",
+        "age_from": 4,
+        "age_to": 9,
+        "term_fee": 1450,
+        "instalments": 2,
+        "capacity": 12,
+        "days": "1,3",
+        "trial_spots": 3,
+        "trial_price": 0,
+        "perks": "All materials included\nApron to keep\nEnd-of-term show",
+        "perks_ar": "كل المواد مشمولة\nمريلة هدية\nمعرض نهاية الفصل",
+        "active": 1,
+        "position": 3
+      },
+      {
+        "name": "Little explorers garden club",
+        "name_ar": "نادي المستكشفين الصغار",
+        "description": "Planting, bugs, weather and outdoor drawing in our shaded garden.",
+        "description_ar": "زراعة وحشرات وطقس ورسم في حديقتنا المظللة.",
+        "schedule": "Tue · 3:30–5:00",
+        "schedule_ar": "الثلاثاء · 3:30–5:00",
+        "image": "",
+        "kind": "class",
+        "icon": "leaf",
+        "age_from": 4,
+        "age_to": 8,
+        "term_fee": 890,
+        "instalments": 1,
+        "capacity": 10,
+        "days": "2",
+        "trial_spots": 2,
+        "trial_price": 50,
+        "perks": "Own planting pot\nNature journal\nShaded garden",
+        "perks_ar": "أصيص زراعة خاص\nدفتر الطبيعة\nحديقة مظللة",
+        "active": 1,
+        "position": 4
+      },
+      {
+        "name": "Montessori maths & STEM",
+        "name_ar": "رياضيات ومونتيسوري",
+        "description": "Hands-on counting, building and simple experiments with Montessori materials.",
+        "description_ar": "عد وبناء وتجارب بسيطة بأدوات مونتيسوري.",
+        "schedule": "Sun & Thu · 3:30–4:30",
+        "schedule_ar": "الأحد والخميس · 3:30–4:30",
+        "image": "",
+        "kind": "class",
+        "icon": "star",
+        "age_from": 5,
+        "age_to": 9,
+        "term_fee": 1290,
+        "instalments": 2,
+        "capacity": 10,
+        "days": "0,4",
+        "trial_spots": 2,
+        "trial_price": 0,
+        "perks": "Montessori materials\nSmall groups\nTake-home projects",
+        "perks_ar": "أدوات مونتيسوري\nمجموعات صغيرة\nمشاريع للبيت",
+        "active": 1,
+        "position": 5
+      },
+      {
+        "name": "Homework & reading club",
+        "name_ar": "نادي الواجبات والقراءة",
+        "description": "Calm homework help and reading in English and Arabic with a qualified teacher.",
+        "description_ar": "مساعدة هادئة في الواجبات وقراءة بالعربية والإنجليزية مع معلمة مؤهلة.",
+        "schedule": "Sun–Thu · 2:30–4:30",
+        "schedule_ar": "الأحد–الخميس · 2:30–4:30",
+        "image": "",
+        "kind": "tutoring",
+        "icon": "book",
+        "age_from": 6,
+        "age_to": 12,
+        "term_fee": 2400,
+        "instalments": 3,
+        "capacity": 14,
+        "days": "0,1,2,3,4",
+        "trial_spots": 2,
+        "trial_price": 0,
+        "perks": "Daily homework help\nGuided reading\nNotes for parents",
+        "perks_ar": "مساعدة يومية في الواجبات\nقراءة موجهة\nملاحظات للأهل",
+        "active": 1,
+        "position": 6
+      }
+    ],
+    "children": [],
+    "enrolments": [],
+    "enrol_payments": [],
+    "trials": [],
+    "attendance": [],
+    "moments": [],
+    "staff": [
+      {
+        "email": "*",
+        "name": "Everyone (demo)",
+        "active": 1
+      }
+    ],
+    "testimonials": [
+      {
+        "title": "Fantastic care, safe place",
+        "title_ar": "رعاية رائعة ومكان آمن",
+        "quote": "The pick-up email with the time and who collected Lily gives me such peace of mind at work.",
+        "quote_ar": "رسالة الاستلام مع الوقت ومن استلم ليلي تمنحني راحة بال كبيرة في العمل.",
+        "name": "Hana M.",
+        "child": "Lily, 3",
+        "active": 1,
+        "position": 1
+      },
+      {
+        "title": "A second home",
+        "title_ar": "بيت ثانٍ",
+        "quote": "Omar runs in every morning. The garden club photos are the highlight of my week.",
+        "quote_ar": "عمر يركض إلى الداخل كل صباح. صور نادي الحديقة أجمل ما في أسبوعي.",
+        "name": "Khalid S.",
+        "child": "Omar, 5",
+        "active": 1,
+        "position": 2
+      },
+      {
+        "title": "Ready for school",
+        "title_ar": "جاهزة للمدرسة",
+        "quote": "After two terms of pre-KG, Maya reads in two languages and loves it. Paying in parts helped a lot.",
+        "quote_ar": "بعد فصلين في التمهيدي تقرأ مايا بلغتين وتحب ذلك. الدفع على أقساط ساعدنا كثيراً.",
+        "name": "Priya R.",
+        "child": "Maya, 5",
+        "active": 1,
+        "position": 3
+      }
+    ],
+    "texts": [
+      {
+        "key": "money",
+        "en": "AED {n}",
+        "ar": "{n} د.إ"
+      },
+      {
+        "key": "weekdays",
+        "en": "Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+        "ar": "الأحد,الإثنين,الثلاثاء,الأربعاء,الخميس,الجمعة,السبت"
+      },
+      {
+        "key": "months",
+        "en": "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec",
+        "ar": "يناير,فبراير,مارس,أبريل,مايو,يونيو,يوليو,أغسطس,سبتمبر,أكتوبر,نوفمبر,ديسمبر"
+      },
+      {
+        "key": "skip",
+        "en": "Skip to content",
+        "ar": "انتقل إلى المحتوى"
+      },
+      {
+        "key": "menu",
+        "en": "Menu",
+        "ar": "القائمة"
+      },
+      {
+        "key": "programs_nav",
+        "en": "Programmes",
+        "ar": "البرامج"
+      },
+      {
+        "key": "trial_nav",
+        "en": "Free trial",
+        "ar": "حصة تجريبية"
+      },
+      {
+        "key": "about_nav",
+        "en": "About us",
+        "ar": "من نحن"
+      },
+      {
+        "key": "family_nav",
+        "en": "Parent app",
+        "ar": "تطبيق الأهل"
+      },
+      {
+        "key": "family_title",
+        "en": "Your family",
+        "ar": "عائلتك"
+      },
+      {
+        "key": "sign_in",
+        "en": "Sign in",
+        "ar": "تسجيل الدخول"
+      },
+      {
+        "key": "class_title",
+        "en": "Classroom",
+        "ar": "الفصل"
+      },
+      {
+        "key": "class_kicker",
+        "en": "For teachers",
+        "ar": "للمعلمين"
+      },
+      {
+        "key": "hours_line",
+        "en": "Open {open} to {close}",
+        "ar": "مفتوح من {open} حتى {close}"
+      },
+      {
+        "key": "visit",
+        "en": "Visit",
+        "ar": "الزيارة"
+      },
+      {
+        "key": "contact",
+        "en": "Contact",
+        "ar": "تواصل"
+      },
+      {
+        "key": "chat_whatsapp",
+        "en": "Chat on WhatsApp",
+        "ar": "تحدث على واتساب"
+      },
+      {
+        "key": "hero_cta",
+        "en": "Find a programme",
+        "ar": "اختر برنامجاً"
+      },
+      {
+        "key": "hero_cta2",
+        "en": "Book a free trial",
+        "ar": "احجز حصة تجريبية"
+      },
+      {
+        "key": "term_badge",
+        "en": "{term} starts {start}",
+        "ar": "{term} يبدأ {start}"
+      },
+      {
+        "key": "art_alt",
+        "en": "A hand-drawn house, trees, a sun and three children on green hills",
+        "ar": "بيت وأشجار وشمس وثلاثة أطفال مرسومة باليد على تلال خضراء"
+      },
+      {
+        "key": "about_kicker",
+        "en": "About us",
+        "ar": "من نحن"
+      },
+      {
+        "key": "about_title",
+        "en": "A meadow to grow in",
+        "ar": "مرج ينمو فيه أطفالكم"
+      },
+      {
+        "key": "about_text",
+        "en": "Mornings in the garden, songs in two languages and teachers who know every child by name. We keep groups small so each child is seen, heard and gently helped to grow.",
+        "ar": "صباحات في الحديقة وأغانٍ بلغتين ومعلمات يعرفن كل طفل باسمه. نحافظ على مجموعات صغيرة ليُرى كل طفل ويُسمع ويُساعد بلطف على النمو."
+      },
+      {
+        "key": "services_kicker",
+        "en": "Every day",
+        "ar": "كل يوم"
+      },
+      {
+        "key": "services_title",
+        "en": "What their day looks like",
+        "ar": "كيف يبدو يومهم"
+      },
+      {
+        "key": "sv_eat",
+        "en": "Eat",
+        "ar": "وجبات"
+      },
+      {
+        "key": "sv_eat_t",
+        "en": "Fresh snacks and lunch, allergy-aware",
+        "ar": "وجبات خفيفة وغداء طازج مع مراعاة الحساسية"
+      },
+      {
+        "key": "sv_sleep",
+        "en": "Rest",
+        "ar": "راحة"
+      },
+      {
+        "key": "sv_sleep_t",
+        "en": "A calm nap room for the little ones",
+        "ar": "غرفة قيلولة هادئة للصغار"
+      },
+      {
+        "key": "sv_nature",
+        "en": "Nature",
+        "ar": "الطبيعة"
+      },
+      {
+        "key": "sv_nature_t",
+        "en": "Garden time, planting and bugs",
+        "ar": "وقت في الحديقة وزراعة وحشرات"
+      },
+      {
+        "key": "sv_play",
+        "en": "Play",
+        "ar": "لعب"
+      },
+      {
+        "key": "sv_play_t",
+        "en": "Climbing, music and messy art",
+        "ar": "تسلق وموسيقى وفن ممتع"
+      },
+      {
+        "key": "programs_kicker",
+        "en": "Programmes",
+        "ar": "البرامج"
+      },
+      {
+        "key": "programs_title",
+        "en": "Nursery, clubs and tutoring",
+        "ar": "حضانة ونوادٍ ودروس"
+      },
+      {
+        "key": "kind_nursery",
+        "en": "Nursery",
+        "ar": "حضانة"
+      },
+      {
+        "key": "kind_class",
+        "en": "Club",
+        "ar": "نادي"
+      },
+      {
+        "key": "kind_tutoring",
+        "en": "Tutoring",
+        "ar": "دروس"
+      },
+      {
+        "key": "ages",
+        "en": "Ages {a}–{b}",
+        "ar": "من {a} إلى {b} سنوات"
+      },
+      {
+        "key": "per_term",
+        "en": "a term",
+        "ar": "للفصل"
+      },
+      {
+        "key": "or_parts",
+        "en": "or {n} × {amount}",
+        "ar": "أو {n} × {amount}"
+      },
+      {
+        "key": "n_left",
+        "en": "{n} places left",
+        "ar": "متبقي {n} أماكن"
+      },
+      {
+        "key": "one_left",
+        "en": "1 place left",
+        "ar": "مكان واحد متبقٍ"
+      },
+      {
+        "key": "waitlist_only",
+        "en": "Full: join the waitlist",
+        "ar": "ممتلئ: انضم لقائمة الانتظار"
+      },
+      {
+        "key": "free",
+        "en": "Free",
+        "ar": "مجانية"
+      },
+      {
+        "key": "trial_kicker",
+        "en": "Try it first",
+        "ar": "جرّب أولاً"
+      },
+      {
+        "key": "trial_title",
+        "en": "Come for a trial class",
+        "ar": "تعال لحصة تجريبية"
+      },
+      {
+        "key": "trial_text",
+        "en": "Pick a programme and a day. Your child joins the class while you have a coffee and a chat with the teacher.",
+        "ar": "اختر برنامجاً ويوماً. ينضم طفلك للفصل بينما تشرب قهوة وتتحدث مع المعلمة."
+      },
+      {
+        "key": "app_kicker",
+        "en": "Parent app",
+        "ar": "تطبيق الأهل"
+      },
+      {
+        "key": "app_title",
+        "en": "Know their day, every day",
+        "ar": "اعرف يومهم، كل يوم"
+      },
+      {
+        "key": "app_text",
+        "en": "Arrival and pick-up times, who collected them, and moments with photos from the class. Pay the term in instalments in two taps.",
+        "ar": "أوقات الوصول والاستلام، ومن استلمهم، ولحظات مع صور من الفصل. ادفع الفصل على أقساط بضغطتين."
+      },
+      {
+        "key": "demo_in",
+        "en": "Arrived 07:52",
+        "ar": "وصل 07:52"
+      },
+      {
+        "key": "demo_out",
+        "en": "Picked up 15:10 by Grandma Noor",
+        "ar": "استلمته الجدة نور 15:10"
+      },
+      {
+        "key": "demo_moment",
+        "en": "We planted sunflowers today! Ask Adam about the worm he found.",
+        "ar": "زرعنا عباد الشمس اليوم! اسأل آدم عن الدودة التي وجدها."
+      },
+      {
+        "key": "story_kicker",
+        "en": "Our story",
+        "ar": "قصتنا"
+      },
+      {
+        "key": "story_title",
+        "en": "Small groups, big hearts",
+        "ar": "مجموعات صغيرة وقلوب كبيرة"
+      },
+      {
+        "key": "story_alt",
+        "en": "Children playing with blocks and paint in a bright playroom",
+        "ar": "أطفال يلعبون بالمكعبات والألوان في غرفة لعب مشرقة"
+      },
+      {
+        "key": "stat_families",
+        "en": "Happy families",
+        "ar": "عائلة سعيدة"
+      },
+      {
+        "key": "stat_years",
+        "en": "Years in Jumeirah",
+        "ar": "سنوات في جميرا"
+      },
+      {
+        "key": "stat_teachers",
+        "en": "Qualified teachers",
+        "ar": "معلمة مؤهلة"
+      },
+      {
+        "key": "reviews_kicker",
+        "en": "Reviews",
+        "ar": "آراء"
+      },
+      {
+        "key": "reviews_title",
+        "en": "From our parents",
+        "ar": "من أولياء الأمور"
+      },
+      {
+        "key": "term_line",
+        "en": "{term}: {start} to {end}",
+        "ar": "{term}: من {start} حتى {end}"
+      },
+      {
+        "key": "age_years",
+        "en": "{n} years",
+        "ar": "{n} سنوات"
+      },
+      {
+        "key": "enrol_title",
+        "en": "Enrol for the term",
+        "ar": "التسجيل للفصل"
+      },
+      {
+        "key": "f_child",
+        "en": "Your child",
+        "ar": "طفلك"
+      },
+      {
+        "key": "f_new_child",
+        "en": "Another child",
+        "ar": "طفل آخر"
+      },
+      {
+        "key": "f_child_name",
+        "en": "Child's name",
+        "ar": "اسم الطفل"
+      },
+      {
+        "key": "f_birth",
+        "en": "Date of birth",
+        "ar": "تاريخ الميلاد"
+      },
+      {
+        "key": "f_allergies",
+        "en": "Allergies",
+        "ar": "الحساسية"
+      },
+      {
+        "key": "f_allergies_ph",
+        "en": "e.g. nuts, dairy",
+        "ar": "مثال: المكسرات، الحليب"
+      },
+      {
+        "key": "f_pickup",
+        "en": "Who may pick them up",
+        "ar": "من يحق له استلامه"
+      },
+      {
+        "key": "f_pickup_hint",
+        "en": "One name per line, exactly as on their ID.",
+        "ar": "اسم واحد في كل سطر، كما في الهوية."
+      },
+      {
+        "key": "f_notes",
+        "en": "Anything the teachers should know",
+        "ar": "ما يجب أن تعرفه المعلمات"
+      },
+      {
+        "key": "f_plan",
+        "en": "How to pay",
+        "ar": "طريقة الدفع"
+      },
+      {
+        "key": "plan_full",
+        "en": "Whole term",
+        "ar": "الفصل كاملاً"
+      },
+      {
+        "key": "plan_split",
+        "en": "In {n} monthly parts",
+        "ar": "على {n} دفعات شهرية"
+      },
+      {
+        "key": "plan_split_note",
+        "en": "{amount} now, the rest every 30 days from the term start",
+        "ar": "{amount} الآن والباقي كل 30 يوماً من بداية الفصل"
+      },
+      {
+        "key": "f_contact",
+        "en": "Parent details",
+        "ar": "بيانات ولي الأمر"
+      },
+      {
+        "key": "f_name",
+        "en": "Your name",
+        "ar": "اسمك"
+      },
+      {
+        "key": "f_phone",
+        "en": "Mobile",
+        "ar": "الجوال"
+      },
+      {
+        "key": "enrol_btn",
+        "en": "Enrol and pay",
+        "ar": "سجّل وادفع"
+      },
+      {
+        "key": "waitlist_btn",
+        "en": "Join the waitlist",
+        "ar": "انضم لقائمة الانتظار"
+      },
+      {
+        "key": "sign_in_enrol",
+        "en": "Sign in to enrol",
+        "ar": "سجل الدخول للتسجيل"
+      },
+      {
+        "key": "trial_form",
+        "en": "Book a trial class",
+        "ar": "احجز حصة تجريبية"
+      },
+      {
+        "key": "f_day",
+        "en": "Day",
+        "ar": "اليوم"
+      },
+      {
+        "key": "trial_btn",
+        "en": "Book the trial",
+        "ar": "احجز الحصة"
+      },
+      {
+        "key": "no_trial",
+        "en": "No trial classes for this programme.",
+        "ar": "لا توجد حصص تجريبية لهذا البرنامج."
+      },
+      {
+        "key": "full",
+        "en": "Full",
+        "ar": "ممتلئ"
+      },
+      {
+        "key": "also",
+        "en": "Other programmes",
+        "ar": "برامج أخرى"
+      },
+      {
+        "key": "error_details",
+        "en": "Please fill in your name and mobile.",
+        "ar": "يرجى إدخال اسمك وجوالك."
+      },
+      {
+        "key": "error_child",
+        "en": "Please choose your child, or give the child's name and date of birth.",
+        "ar": "يرجى اختيار طفلك أو كتابة اسمه وتاريخ ميلاده."
+      },
+      {
+        "key": "error_age",
+        "en": "This programme is for another age group. Have a look at the others.",
+        "ar": "هذا البرنامج لفئة عمرية أخرى. اطلع على البرامج الأخرى."
+      },
+      {
+        "key": "error_dup",
+        "en": "Your child is already enrolled or waiting for this programme.",
+        "ar": "طفلك مسجل أو في الانتظار لهذا البرنامج."
+      },
+      {
+        "key": "error_trial",
+        "en": "That day is full. Please pick another.",
+        "ar": "هذا اليوم ممتلئ. اختر يوماً آخر."
+      },
+      {
+        "key": "error_payment",
+        "en": "The card payment could not start. Please try again.",
+        "ar": "تعذر بدء الدفع بالبطاقة. حاول مرة أخرى."
+      },
+      {
+        "key": "error_cancel",
+        "en": "The term has started. Please talk to us.",
+        "ar": "بدأ الفصل. يرجى التواصل معنا."
+      },
+      {
+        "key": "error_pickup",
+        "en": "That person is not on the child's pick-up list.",
+        "ar": "هذا الشخص ليس في قائمة الاستلام."
+      },
+      {
+        "key": "saved_paid",
+        "en": "Paid, thank you! Your receipt is on its way.",
+        "ar": "تم الدفع، شكراً! الإيصال في الطريق."
+      },
+      {
+        "key": "saved_waitlist",
+        "en": "Your child is on the waitlist. We email you the moment a place frees up.",
+        "ar": "طفلك في قائمة الانتظار. سنراسلك فور توفر مكان."
+      },
+      {
+        "key": "saved_enrolled",
+        "en": "Enrolled! See you on the first day.",
+        "ar": "تم التسجيل! نراكم في اليوم الأول."
+      },
+      {
+        "key": "saved_trial",
+        "en": "Trial class booked. We cannot wait to meet them!",
+        "ar": "تم حجز الحصة التجريبية. لا نطيق الانتظار للقائه!"
+      },
+      {
+        "key": "saved_cancelled",
+        "en": "Cancelled. Any card payment is on its way back.",
+        "ar": "تم الإلغاء. أي مبلغ مدفوع بالبطاقة في طريقه إليك."
+      },
+      {
+        "key": "saved_child",
+        "en": "Saved.",
+        "ar": "تم الحفظ."
+      },
+      {
+        "key": "my_kids",
+        "en": "Children",
+        "ar": "الأطفال"
+      },
+      {
+        "key": "add_child",
+        "en": "Add a child",
+        "ar": "أضف طفلاً"
+      },
+      {
+        "key": "save",
+        "en": "Save",
+        "ar": "حفظ"
+      },
+      {
+        "key": "edit",
+        "en": "Edit",
+        "ar": "تعديل"
+      },
+      {
+        "key": "no_kids",
+        "en": "Add your child once and enrolling takes seconds.",
+        "ar": "أضف طفلك مرة واحدة ويصبح التسجيل في ثوانٍ."
+      },
+      {
+        "key": "pickup_list",
+        "en": "Pick-up",
+        "ar": "الاستلام"
+      },
+      {
+        "key": "none_listed",
+        "en": "Only you",
+        "ar": "أنت فقط"
+      },
+      {
+        "key": "my_enrols",
+        "en": "Programmes",
+        "ar": "البرامج"
+      },
+      {
+        "key": "no_enrols",
+        "en": "No programmes yet.",
+        "ar": "لا برامج بعد."
+      },
+      {
+        "key": "parts_paid",
+        "en": "{n} of {of} paid",
+        "ar": "تم دفع {n} من {of}"
+      },
+      {
+        "key": "next_part",
+        "en": "Next {amount}",
+        "ar": "التالي {amount}"
+      },
+      {
+        "key": "due_on",
+        "en": "due {date}",
+        "ar": "يستحق {date}"
+      },
+      {
+        "key": "pay_next",
+        "en": "Pay",
+        "ar": "ادفع"
+      },
+      {
+        "key": "take_place",
+        "en": "Take the place",
+        "ar": "احجز المكان"
+      },
+      {
+        "key": "leave",
+        "en": "Cancel",
+        "ar": "إلغاء"
+      },
+      {
+        "key": "offer_note",
+        "en": "A place is free for you. Pay to take it before the offer runs out.",
+        "ar": "يوجد مكان متاح لك. ادفع لحجزه قبل انتهاء العرض."
+      },
+      {
+        "key": "en_pending",
+        "en": "Waiting for payment",
+        "ar": "بانتظار الدفع"
+      },
+      {
+        "key": "en_waitlist",
+        "en": "On the waitlist",
+        "ar": "في قائمة الانتظار"
+      },
+      {
+        "key": "en_offered",
+        "en": "Place offered",
+        "ar": "عُرض عليك مكان"
+      },
+      {
+        "key": "en_enrolled",
+        "en": "Enrolled",
+        "ar": "مسجّل"
+      },
+      {
+        "key": "en_cancelled",
+        "en": "Cancelled",
+        "ar": "ملغى"
+      },
+      {
+        "key": "en_expired",
+        "en": "Not paid",
+        "ar": "لم يُدفع"
+      },
+      {
+        "key": "my_trials",
+        "en": "Trial classes",
+        "ar": "الحصص التجريبية"
+      },
+      {
+        "key": "tr_booked",
+        "en": "Booked",
+        "ar": "محجوزة"
+      },
+      {
+        "key": "tr_attended",
+        "en": "Attended",
+        "ar": "حضر"
+      },
+      {
+        "key": "my_visits",
+        "en": "Arrivals and pick-ups",
+        "ar": "الوصول والاستلام"
+      },
+      {
+        "key": "arrived",
+        "en": "Arrived",
+        "ar": "وصل"
+      },
+      {
+        "key": "picked_by",
+        "en": "Picked up by {by}",
+        "ar": "استلمه {by}"
+      },
+      {
+        "key": "no_visits",
+        "en": "Arrival and pick-up times appear here.",
+        "ar": "تظهر هنا أوقات الوصول والاستلام."
+      },
+      {
+        "key": "my_moments",
+        "en": "Moments from class",
+        "ar": "لحظات من الفصل"
+      },
+      {
+        "key": "no_moments",
+        "en": "Teachers share moments and photos here once the term starts.",
+        "ar": "تشارك المعلمات اللحظات والصور هنا بعد بدء الفصل."
+      },
+      {
+        "key": "class_count",
+        "en": "Here now: {here} of {all}",
+        "ar": "الحاضرون الآن: {here} من {all}"
+      },
+      {
+        "key": "mark_in",
+        "en": "Arrived",
+        "ar": "وصل"
+      },
+      {
+        "key": "mark_out",
+        "en": "Picked up by",
+        "ar": "استلمه"
+      },
+      {
+        "key": "no_kids_class",
+        "en": "No children enrolled yet.",
+        "ar": "لا أطفال مسجلون بعد."
+      },
+      {
+        "key": "trials_today",
+        "en": "Trial children",
+        "ar": "أطفال الحصة التجريبية"
+      },
+      {
+        "key": "mark_trial",
+        "en": "Attended",
+        "ar": "حضر"
+      },
+      {
+        "key": "share_moment",
+        "en": "Share a moment with the parents",
+        "ar": "شارك لحظة مع الأهل"
+      },
+      {
+        "key": "f_moment_ph",
+        "en": "e.g. We planted sunflowers today!",
+        "ar": "مثال: زرعنا عباد الشمس اليوم!"
+      },
+      {
+        "key": "show",
+        "en": "Show",
+        "ar": "عرض"
+      },
+      {
+        "key": "send",
+        "en": "Send",
+        "ar": "أرسل"
+      },
+      {
+        "key": "photos_admin",
+        "en": "Add photos to a moment in the admin panel (Moments).",
+        "ar": "أضف صوراً للحظة من لوحة الإدارة (اللحظات)."
+      },
+      {
+        "key": "staff_only",
+        "en": "This page is for the teachers.",
+        "ar": "هذه الصفحة للمعلمات."
+      },
+      {
+        "key": "staff_sign_in",
+        "en": "Sign in with your team account.",
+        "ar": "سجل الدخول بحساب الفريق."
+      },
+      {
+        "key": "not_found_title",
+        "en": "Not found",
+        "ar": "غير موجود"
+      },
+      {
+        "key": "not_found_text",
+        "en": "This page does not exist.",
+        "ar": "هذه الصفحة غير موجودة."
+      },
+      {
+        "key": "back_home",
+        "en": "Back home",
+        "ar": "العودة للرئيسية"
+      },
+      {
+        "key": "oops",
+        "en": "Oops",
+        "ar": "عذراً"
+      },
+      {
+        "key": "mail_enrolled_subject",
+        "en": "{child} is enrolled in {program}",
+        "ar": "تم تسجيل {child} في {program}"
+      },
+      {
+        "key": "mail_enrolled_body",
+        "en": "Hi {name},\n\n{child} is enrolled in {program} for {term}, starting {start}.\n{address}\n\nThe parent app: {link}\n\n{business} · {code}",
+        "ar": "مرحباً {name}،\n\nتم تسجيل {child} في {program} لـ{term} بدءاً من {start}.\n{address}\n\nتطبيق الأهل: {link}\n\n{business} · {code}"
+      },
+      {
+        "key": "mail_waitlist_subject",
+        "en": "{child} is on the waitlist for {program}",
+        "ar": "{child} في قائمة الانتظار لـ{program}"
+      },
+      {
+        "key": "mail_waitlist_body",
+        "en": "Hi {name},\n\n{program} is full for now, so {child} is on the waitlist. We email you the moment a place frees up.\n\n{link}",
+        "ar": "مرحباً {name}،\n\n{program} ممتلئ حالياً، لذا {child} في قائمة الانتظار. سنراسلك فور توفر مكان.\n\n{link}"
+      },
+      {
+        "key": "mail_offer_subject",
+        "en": "A place in {program} for {child}",
+        "ar": "مكان في {program} لـ{child}"
+      },
+      {
+        "key": "mail_offer_body",
+        "en": "Hi {name},\n\nGood news: a place in {program} is free for {child}. It is held for you for {hours} hours. Take it here:\n{link}",
+        "ar": "مرحباً {name}،\n\nخبر سار: يوجد مكان في {program} لـ{child}. محجوز لك لمدة {hours} ساعة. احجزه هنا:\n{link}"
+      },
+      {
+        "key": "mail_due_subject",
+        "en": "Instalment {part} of {parts} for {child}",
+        "ar": "القسط {part} من {parts} لـ{child}"
+      },
+      {
+        "key": "mail_due_body",
+        "en": "Hi {name},\n\nInstalment {part} of {parts} for {child} in {program} ({amount}) is due on {due}. Pay in the parent app:\n{link}",
+        "ar": "مرحباً {name}،\n\nالقسط {part} من {parts} لـ{child} في {program} ({amount}) يستحق في {due}. ادفع في تطبيق الأهل:\n{link}"
+      },
+      {
+        "key": "mail_trial_subject",
+        "en": "Trial class for {child} on {date}",
+        "ar": "حصة تجريبية لـ{child} في {date}"
+      },
+      {
+        "key": "mail_trial_body",
+        "en": "Hi {name},\n\n{child} is booked for a trial class of {program} on {date}.\n{address}\n\n{link}",
+        "ar": "مرحباً {name}،\n\nتم حجز حصة تجريبية لـ{child} في {program} يوم {date}.\n{address}\n\n{link}"
+      },
+      {
+        "key": "mail_trial_tomorrow_subject",
+        "en": "See you tomorrow, {child}!",
+        "ar": "نراك غداً يا {child}!"
+      },
+      {
+        "key": "mail_trial_tomorrow_body",
+        "en": "Hi {name},\n\nA reminder: {child}'s trial class of {program} is tomorrow, {date}.\n{address}",
+        "ar": "مرحباً {name}،\n\nتذكير: حصة {child} التجريبية في {program} غداً، {date}.\n{address}"
+      },
+      {
+        "key": "mail_pickup_subject",
+        "en": "{child} was picked up at {time}",
+        "ar": "تم استلام {child} الساعة {time}"
+      },
+      {
+        "key": "mail_pickup_body",
+        "en": "Hi {name},\n\n{child} was picked up from {program} at {time} by {by}.\n\n{link}",
+        "ar": "مرحباً {name}،\n\nتم استلام {child} من {program} الساعة {time} بواسطة {by}.\n\n{link}"
+      },
+      {
+        "key": "mail_moment_subject",
+        "en": "A moment from {program}",
+        "ar": "لحظة من {program}"
+      },
+      {
+        "key": "mail_moment_body",
+        "en": "Hi {name},\n\n{note}\n\nSee the photos in the parent app: {link}",
+        "ar": "مرحباً {name}،\n\n{note}\n\nشاهد الصور في تطبيق الأهل: {link}"
+      }
+    ]
+  },
+  "templates": {
+    "bottom": "</main>\n<footer class=\"ft\"><svg class=\"ft-wave\" viewBox=\"0 0 1440 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,70 C260,10 460,110 760,60 C1040,14 1220,90 1440,50 L1440,120 L0,120 Z\"/></svg>\n<div class=\"ft-body\"><div class=\"wrap ft-in\">\n<div><p class=\"ft-big\">{{.bizName}}</p><p class=\"ft-line\">{{.tagline}}</p></div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.visit}}</p><p>{{.hoursText}}</p>{{with .address}}<p>{{.}}</p>{{end}}</div>\n<div class=\"ft-col\"><p class=\"ft-h\">{{.t.contact}}</p>{{if .wa}}<p><a href=\"https://wa.me/{{.wa}}\" rel=\"noopener\">{{.t.chat_whatsapp}}</a></p>{{end}}{{if .user}}<p><a href=\"/family{{.qs}}\">{{.t.family_nav}}</a></p>{{else}}<p><a href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a></p>{{end}}</div>\n</div><p class=\"wrap ft-base\">© {{.bizName}}</p></div></footer>\n{{template \"page_js\" .}}</body></html>",
+    "classroom": "{{template \"top\" .}}\n<section class=\"fam-hero\"><div class=\"wrap\"><p class=\"kicker\">{{.t.class_kicker}}</p><h1 class=\"h1\">{{.t.class_title}}</h1>\n<nav class=\"tabs\" aria-label=\"{{.t.programs_nav}}\">{{range .tabs}}<a href=\"/classroom?program={{.id}}{{$.amp}}\"{{if .on}} aria-current=\"page\" class=\"on\"{{end}}>{{.name}}</a>{{end}}</nav>\n<form class=\"dayform\" method=\"get\" action=\"/classroom\"><input type=\"hidden\" name=\"program\" value=\"{{.p.id}}\">{{if eq .lang \"ar\"}}<input type=\"hidden\" name=\"lang\" value=\"ar\">{{end}}<label>{{.t.f_day}}<input type=\"date\" name=\"date\" value=\"{{.date}}\"></label><button class=\"btn sm ghost\" type=\"submit\">{{.t.show}}</button></form>\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}</div>{{template \"hills\" .}}</section>\n<section class=\"fam\"><div class=\"wrap\">\n<div class=\"class-head\"><h2 class=\"h2\">{{.p.name}}</h2><p class=\"pill big\">{{.countText}}</p></div><p class=\"hint\">{{.dateText}} · {{.p.schedule}}</p>\n{{if .kids}}<ul class=\"roll\">{{range .kids}}<li class=\"card{{if .here}} here{{end}}\" id=\"c-{{.id}}\"><div class=\"roll-top\"><span class=\"kid-av\" aria-hidden=\"true\">{{.initial}}</span><div><p class=\"enr-child\">{{.name}}</p><p class=\"hint\">{{.age}}{{with .allergies}} · <span class=\"allergy\">{{.}}</span>{{end}}</p>{{with .notes}}<p class=\"hint\">{{.}}</p>{{end}}</div></div>\n<p class=\"hint\">{{with .inTime}}{{$.t.arrived}} {{.}}{{end}}{{if .outTime}} · {{.outTime}} · {{$.t.mark_out}} {{.by}}{{end}}</p>\n{{if not .inTime}}<form method=\"post\" action=\"/classroom/{{$.p.id}}/mark\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><input type=\"hidden\" name=\"date\" value=\"{{$.date}}\"><input type=\"hidden\" name=\"child\" value=\"{{.id}}\"><input type=\"hidden\" name=\"action\" value=\"in\"><button class=\"btn sm\" type=\"submit\">{{$.t.mark_in}}</button></form>\n{{else if .here}}<form method=\"post\" action=\"/classroom/{{$.p.id}}/mark\" class=\"out\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><input type=\"hidden\" name=\"date\" value=\"{{$.date}}\"><input type=\"hidden\" name=\"child\" value=\"{{.id}}\"><input type=\"hidden\" name=\"action\" value=\"out\">\n<label>{{$.t.mark_out}}<select name=\"by\">{{range .pickup}}<option>{{.}}</option>{{end}}</select></label><button class=\"btn sm ghost\" type=\"submit\">{{$.t.mark_out}}</button></form>{{end}}</li>{{end}}</ul>\n{{else}}<p class=\"empty\">{{.t.no_kids_class}}</p>{{end}}\n{{if .trials}}<h2 class=\"h3\">{{.t.trials_today}}</h2><ul class=\"visits\">{{range .trials}}<li><span><b>{{.child}}</b> · {{.parent}} · {{.phone}}</span>{{if .attended}}<span class=\"pill st-attended\">{{$.t.tr_attended}}</span>{{else}}<form method=\"post\" action=\"/classroom/{{$.p.id}}/trial/{{.id}}\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><button class=\"btn sm ghost\" type=\"submit\">{{$.t.mark_trial}}</button></form>{{end}}</li>{{end}}</ul>{{end}}\n<div class=\"card soft moment-form\"><h2 class=\"h3\">{{.t.share_moment}}</h2><form method=\"post\" action=\"/classroom/{{.p.id}}/moment\" class=\"form\"><input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\"><textarea name=\"note\" rows=\"3\" required maxlength=\"600\" placeholder=\"{{.t.f_moment_ph}}\" aria-label=\"{{.t.share_moment}}\"></textarea><button class=\"btn sm\" type=\"submit\">{{.t.send}}</button></form><p class=\"hint\">{{.t.photos_admin}}</p></div>\n{{if .moments}}<ul class=\"moments\">{{range .moments}}<li class=\"card\">{{if .image}}<img src=\"{{.image}}?w=600\" alt=\"\" width=\"600\" height=\"450\" loading=\"lazy\">{{end}}<p>{{.note}}</p><p class=\"hint\">{{.time}}</p></li>{{end}}</ul>{{end}}\n</div></section>\n{{template \"bottom\" .}}",
+    "css": "<style>\n:root{--ink:#2f362c;--mute:#5c6456;--deep:#43503f;--card:#fffef8;--line:rgba(47,54,44,.14);--stroke:#3b3f36;--sky:#dcece8;--fd:'Fraunces',Georgia,serif;--fb:'Nunito',system-ui,sans-serif;--fh:'Gaegu',cursive;--r:30px;--shadow:0 26px 60px -34px rgba(40,60,30,.45);--wob:255px 18px 225px 18px/18px 225px 18px 255px}\nhtml[lang=ar]{--fd:'El Messiri',system-ui,sans-serif;--fb:'Tajawal',system-ui,sans-serif;--fh:'El Messiri',system-ui,sans-serif}\n*{box-sizing:border-box}html,body{overflow-x:clip}html{scroll-behavior:smooth}\nbody{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 var(--fb);-webkit-font-smoothing:antialiased}\nimg{max-width:100%;height:auto;display:block}a{color:inherit}svg{width:1em;height:1em}\n.wrap{width:min(1180px,100% - 48px);margin-inline:auto}.narrow{width:min(760px,100% - 40px)}.center{text-align:center}\n.skip{position:absolute;inset-inline-start:12px;top:-60px;background:var(--accent);color:#fff;padding:8px 14px;border-radius:12px;z-index:50}.skip:focus{top:12px}\n:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:10px}\n.kicker{margin:0 0 10px;font:700 22px/1.1 var(--fh);color:var(--deep)}\nhtml[lang=ar] .kicker{font-size:17px;font-weight:600}\n.display{margin:0;font:300 clamp(46px,6.4vw,88px)/1.02 var(--fd);letter-spacing:-.03em;font-variation-settings:\"opsz\" 144}\nhtml[lang=ar] .display{letter-spacing:0;line-height:1.3;font-weight:600;font-size:clamp(38px,5.2vw,68px)}\n.h1{margin:0 0 14px;font:300 clamp(38px,4.8vw,64px)/1.06 var(--fd);letter-spacing:-.025em}.h2{margin:0 0 12px;font:400 clamp(28px,3.2vw,40px)/1.12 var(--fd);letter-spacing:-.015em}\n.h3{margin:0 0 14px;font:600 23px/1.25 var(--fd)}html[lang=ar] .h1,html[lang=ar] .h2,html[lang=ar] .h3{letter-spacing:0;line-height:1.35;font-weight:600}\n.display+.lede{margin-top:22px}\n.lede{margin:0;font-size:18.5px;color:var(--mute);max-width:54ch}.hint{margin:6px 0 0;font-size:14px;color:var(--mute)}\n.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 26px;border-radius:999px;border:2px solid var(--accent);background:var(--accent);color:#fff;font:800 16px/1 var(--fb);text-decoration:none;cursor:pointer;transition:transform .35s cubic-bezier(.2,.9,.3,1.4),box-shadow .3s}\n.btn:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 14px 28px -14px var(--accent)}.btn svg{transition:transform .3s}.btn:hover svg{transform:translateX(4px)}html[dir=rtl] .btn svg{transform:scaleX(-1)}html[dir=rtl] .btn:hover svg{transform:scaleX(-1) translateX(4px)}\n.btn.ghost{background:transparent;color:var(--accent)}.btn.light{background:#fff;color:var(--ink);border-color:#fff}.btn.sm{min-height:42px;padding:0 18px;font-size:14px}.btn.wide{width:100%}\n.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}\n.pill{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:rgba(47,54,44,.07);font:700 13px/1.2 var(--fb);white-space:nowrap;margin:0}.pill.big{font-size:15px;padding:8px 16px}\n.k-nursery{background:#f6e3d3}.k-class{background:#e5eed6}.k-tutoring{background:#dfeef2}\n.st-enrolled,.st-attended,.st-booked{background:#dcebd2}.st-waitlist,.st-pending{background:#f4ead0}.st-offered{background:var(--accent);color:#fff}.st-cancelled,.st-expired{background:#f2ddd6;color:#7f2c1a}\n/* header */\n.hd{position:sticky;top:0;z-index:30;transition:background .3s,box-shadow .3s}.hd.scrolled{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--line)}\n.hd-in{display:flex;align-items:center;gap:24px;min-height:78px}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 24px/1 var(--fd);letter-spacing:-.02em}\nhtml[lang=ar] .brand{font-weight:600;letter-spacing:0}.brand img{border-radius:12px}\n.brand-mark{display:grid;place-items:center;width:42px;height:42px;font-size:42px}.brand-mark path{fill:none;stroke:var(--stroke);stroke-width:2.4;stroke-linejoin:round}.brand-mark .bm-h{fill:var(--hill);stroke-width:2}\n.nav{display:flex;gap:26px;margin-inline-start:auto}.nav a{text-decoration:none;font-weight:700;font-size:15px;position:relative}.nav a::after{content:\"\";position:absolute;inset-inline:0;bottom:-6px;height:3px;border-radius:3px;background:var(--hill);transform:scaleX(0);transition:transform .3s}.nav a:hover::after{transform:scaleX(1)}\n.hd-end{display:flex;align-items:center;gap:14px}.hd-link{font-weight:800;text-decoration:none;font-size:15px}\n.lang{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);text-decoration:none;font:800 14px/1 var(--fb)}\n/* load-in */\n.rise{animation:rise .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}@keyframes rise{from{opacity:0;transform:translateY(26px)}}\n[data-reveal]{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*.1s)}[data-reveal].in{opacity:1;transform:none}\n/* hero */\n.hero{position:relative;padding:20px 0 150px;isolation:isolate}\n.hero-sky{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}\n.cloud-blob{position:absolute;background:var(--sky);border-radius:58% 42% 55% 45%/48% 58% 42% 52%;animation:morph 16s ease-in-out infinite}\n.cb1{width:46vw;max-width:640px;aspect-ratio:1.25;top:-140px;inset-inline-end:-8vw}.cb2{width:22vw;max-width:300px;aspect-ratio:1.4;top:34%;inset-inline-end:34%;opacity:.7;animation-duration:20s;animation-direction:reverse}\n@keyframes morph{0%,100%{border-radius:58% 42% 55% 45%/48% 58% 42% 52%}33%{border-radius:44% 56% 40% 60%/58% 42% 58% 42%}66%{border-radius:52% 48% 62% 38%/40% 55% 45% 60%}}\n.hero-in{display:grid;grid-template-columns:1fr 1.08fr;gap:30px;align-items:center;position:relative;z-index:2}\n.term-badge{display:inline-flex;align-items:center;gap:8px;margin:24px 0 0;padding:8px 16px;border:2px dashed var(--stroke);border-radius:var(--wob);font:700 20px/1.2 var(--fh)}html[lang=ar] .term-badge{font-size:16px}\n.hero-art{position:relative;margin-bottom:-120px}\n.meadow{width:100%;height:auto;overflow:visible}\n.meadow path,.meadow circle,.meadow ellipse{stroke:var(--stroke);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;fill:none}\n.meadow .sun-disc{fill:#f6e7a8}.meadow .rays path{stroke:#d9b44a}.meadow .crown{fill:#8fb98a}.meadow .c2{fill:#bcd7a4}.meadow .vein{stroke-width:2}.meadow .trunk{stroke-width:3}\n.meadow .wall{fill:#fffef8}.meadow .win{fill:var(--hill)}.meadow .face{fill:#fbe4d2}.meadow .pink{fill:#f6c9cf}.meadow .lilac{fill:#dccdf0}.meadow .blue{fill:#bcdcef}\n.meadow .hairback,.meadow .hair,.meadow .bun{fill:#e9c46a}.meadow .k3 .hair{fill:#8a5a3c}.meadow .k2 .hair,.meadow .k2 .bun{fill:#c8763f}.meadow .smile{stroke-width:2}\n.meadow .dbody,.meadow .dhead{fill:#f3dcc0}.meadow .ear{fill:#b07a4f}.meadow .grass path{stroke:#6d9a5c}\n.rays{transform-origin:150px 78px;animation:spin 30s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}\n.tree{transform-box:fill-box;transform-origin:50% 100%;animation:sway 6s ease-in-out infinite}.t2{animation-delay:-2s;animation-duration:7s}@keyframes sway{50%{transform:rotate(2.2deg)}}\n.kid{transform-box:fill-box;transform-origin:50% 100%}.k1{animation:sway 4s ease-in-out infinite}.k2{animation:hop 2.6s cubic-bezier(.3,.6,.4,1) infinite}.k3{animation:sway 5s ease-in-out infinite reverse}\n@keyframes hop{0%,60%,100%{transform:none}75%{transform:translateY(-14px)}}\n.tail{transform-box:fill-box;transform-origin:0 100%;animation:wag .5s ease-in-out infinite alternate}@keyframes wag{to{transform:rotate(-24deg)}}\n.hills{position:absolute;inset-inline:0;bottom:-2px;width:100%;height:clamp(120px,16vw,230px);z-index:1}\n.hl3{fill:color-mix(in srgb,var(--hill) 45%,var(--bg))}.hl2{fill:color-mix(in srgb,var(--hill) 72%,var(--bg))}.hl1{fill:var(--hill)}\n/* about + services on the meadow */\n.about{background:var(--hill);position:relative;padding:40px 0 0}\n.about .kicker,.about .lede{color:var(--ink)}\n.about-in{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}\n.about-copy .lede{margin-bottom:24px}\n.pond-wrap{position:relative;min-height:300px}\n.pond{position:absolute;inset:30px -6vw 20px 0;background:color-mix(in srgb,var(--hill) 50%,#fff);border-radius:62% 38% 48% 52%/52% 44% 56% 48%;animation:morph 18s ease-in-out infinite;overflow:hidden}\nhtml[dir=rtl] .pond{inset:30px 0 20px -6vw}\n.duck{position:absolute;width:150px;height:100px;top:36%;inset-inline-start:28%;animation:swim 14s ease-in-out infinite}\n.duck path,.duck circle{stroke:var(--stroke);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}.duck .db{fill:#fffef8}.duck .bk{fill:#f0b44c}.duck .eye{fill:var(--stroke)}.duck .ripple{stroke:#7fa98a}\n@keyframes swim{0%,100%{transform:translateX(0) rotate(-2deg)}50%{transform:translateX(60px) rotate(2deg)}}\nhtml[dir=rtl] .duck{scale:-1 1}\n.pad{position:absolute;width:54px;height:40px;border-radius:50%;background:#8fb98a;border:2px solid var(--stroke);clip-path:polygon(0 0,100% 0,100% 100%,55% 100%,50% 50%,45% 100%,0 100%);animation:bob 5s ease-in-out infinite}\n.p1{top:22%;inset-inline-start:14%}.p2{bottom:22%;inset-inline-end:22%;width:44px;height:32px;animation-delay:-2s}.p3{top:28%;inset-inline-end:12%;width:36px;height:26px;animation-delay:-3.5s}\n@keyframes bob{50%{transform:translateY(5px) rotate(8deg)}}\n.cat{position:absolute;width:62px;height:82px;inset-inline-start:-8px;bottom:6px}\n.cat path,.cat circle{stroke:var(--stroke);stroke-width:2.4;fill:#e8cfa9;stroke-linejoin:round;stroke-linecap:round}.cat .ct{fill:none;transform-box:fill-box;transform-origin:0 100%;animation:wag 1.6s ease-in-out infinite alternate}.cat .eye{fill:var(--stroke)}\n.tuft{position:absolute;width:22px;height:18px}.tuft path{stroke:#55804a;stroke-width:2;fill:none;stroke-linecap:round}.tuft.t1{top:10px;inset-inline-start:40%}.tuft.t2{bottom:0;inset-inline-end:12%}\n.services{padding:90px 0 40px}\n.sv{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;text-align:center}\n.sv h3{margin:16px 0 4px;font:600 20px/1.2 var(--fd)}.sv p{margin:0 auto;max-width:24ch;font-size:15px;color:var(--ink)}\n.sv-blob{display:grid;place-items:center;width:150px;height:150px;margin:0 auto;font-size:76px;color:var(--stroke);border-radius:58% 42% 55% 45%/48% 58% 42% 52%;animation:morph 12s ease-in-out infinite;transition:transform .5s cubic-bezier(.2,.9,.3,1.5)}\n.sv li:nth-child(2) .sv-blob{animation-delay:-3s}.sv li:nth-child(3) .sv-blob{animation-delay:-6s}.sv li:nth-child(4) .sv-blob{animation-delay:-9s}\n.sv li:hover .sv-blob{transform:scale(1.08) rotate(-6deg)}\n.s1{background:#f6e6d6}.s2{background:#f0f8dc}.s3{background:#f8f6cf}.s4{background:#e0f1f3}\n.sv-blob svg{stroke-width:1.6}\n.wave-down{display:block;width:100%;height:90px;background:var(--bg);margin-top:40px}.wave-down path{fill:var(--hill)}\n/* programmes */\n.programs{padding:70px 0 90px}.sec-head{margin-bottom:40px;max-width:640px}\n.pg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:34px 30px}\n.pg>li:nth-child(3n+2){transform:translateY(44px)}.pg>li:nth-child(3n+2).in{transform:translateY(44px)}.pg>li:nth-child(3n+2)[data-reveal]:not(.in){transform:translateY(78px)}\n.pc a{display:flex;flex-direction:column;height:100%;text-decoration:none;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);transition:transform .45s cubic-bezier(.2,.9,.3,1.3)}\n.pc a:hover{transform:translateY(-6px) rotate(-.6deg)}\n.pc-art{position:relative;display:block;padding:14px 14px 0}.pc-art img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:46% 54% 40% 60%/36% 40% 60% 64%;transition:border-radius .8s}\n.pc a:hover .pc-art img{border-radius:54% 46% 58% 42%/44% 56% 44% 56%}\n.pc-ic{position:absolute;bottom:-18px;inset-inline-end:26px;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#f8f6cf;border:2px solid var(--stroke);font-size:32px;color:var(--stroke)}\n.pc-ic.big{width:84px;height:84px;font-size:46px;bottom:-10px}\n.pc-body{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:22px 24px 24px;flex:1}.pc-foot{align-self:stretch}\n.pc-name{font:400 25px/1.15 var(--fd);margin-top:6px}html[lang=ar] .pc-name{font-weight:600}.pc-when{font-size:15px;color:var(--mute)}\n.pc-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:auto;padding-top:12px;flex-wrap:wrap}\n.pc-fee{font:800 19px/1.25 var(--fb)}.pc-fee small{font-weight:600;font-size:13px;color:var(--mute)}.pc-part{display:block}\n.pc-left{font:700 20px/1.1 var(--fh);color:var(--accent)}.pc-left.full{color:#9a4a1c}html[lang=ar] .pc-left{font-size:15px}\n.pg.small{grid-template-columns:repeat(3,1fr)}.pg.small>li{transform:none!important}\n/* trial + parent app */\n.trial{padding:60px 0 100px}\n.trial-in{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}\n.trial-list{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px}\n.trial-list a{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--card);border:2px solid var(--stroke);border-radius:var(--wob);text-decoration:none;font-weight:700;transition:transform .3s,background .3s}\n.trial-list a span:first-child{flex:1}.trial-list a:hover{transform:translateX(6px);background:#f8f6cf}html[dir=rtl] .trial-list a:hover{transform:translateX(-6px)}html[dir=rtl] .trial-list svg{transform:scaleX(-1)}\n.phone-wrap{position:relative;padding:40px;background:var(--sky);border-radius:48% 52% 44% 56%/38% 44% 56% 62%}\n.phone[data-reveal]{opacity:1}.phone{margin:26px auto 0;width:min(300px,100%);padding:12px;border-radius:36px;background:var(--stroke);box-shadow:var(--shadow);transform:rotate(-3deg)}\n.ph-screen{background:#fffef8;border-radius:26px;padding:22px 16px;display:grid;gap:12px;min-height:300px}\n.ph-row{margin:0;display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:16px;background:#f3f6ea;font-size:14px;line-height:1.4;opacity:0;transform:translateY(14px) scale(.96);transition:opacity .6s,transform .7s cubic-bezier(.2,.9,.3,1.3)}\n.phone.in .ph-row{opacity:1;transform:none}.phone.in .ph-row.in2{}\n.ph-row.moment{transition-delay:.7s}.ph-row.out{transition-delay:1.4s}.phone.in .ph-row.moment .ph-pic{animation:wig 3s ease-in-out 2s infinite}@keyframes wig{50%{transform:rotate(-8deg) scale(1.08)}}\n.dot{flex:none;width:10px;height:10px;margin-top:5px;border-radius:50%;background:var(--accent)}.out .dot{background:#d9894a}\n.ph-pic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--hill);font-size:28px;color:var(--stroke)}\n/* story */\n.story{padding:40px 0 120px}\n.story-in{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}\n.story-art{position:relative}.story-art img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:50% 50% 20px 20px/40% 40% 20px 20px;box-shadow:var(--shadow)}\n.story-sun{position:absolute;top:-30px;inset-inline-end:-20px;width:96px;height:96px;padding:14px;border-radius:50%;background:#f6e7a8;color:var(--stroke);animation:spin 24s linear infinite}\n.story-sun use{stroke-width:2}\n.stats{list-style:none;margin:30px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:20px 40px}\n.stats li{display:flex;flex-direction:column}.stats .n{font:300 54px/1 var(--fd);color:var(--accent)}.stats li span:last-child{font-size:14px;font-weight:700;color:var(--mute)}\n/* reviews */\n.reviews{position:relative}\n.wave-up{display:block;width:100%;height:90px}.wave-up path{fill:var(--accent)}\n.rv-body{background:var(--accent);padding:30px 0 120px;color:#fff}\n.rv-h{color:#cfe6b9}\n.rv{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}\n.rv li{position:relative;padding:28px 26px;background:#eef3e6;color:var(--ink);border:2px solid var(--stroke);border-radius:var(--wob)}\n.rv li::after{content:\"\";position:absolute;inset:6px -6px -6px 6px;border:2px solid #cfe6b9;border-radius:var(--wob);z-index:-1}\n.rv li{isolation:auto}.rv{isolation:isolate}\n.rv li:nth-child(2){transform:rotate(1deg)}.rv li:nth-child(3){transform:rotate(-1deg)}\n.rv h3{margin:0 0 10px;font:700 18px/1.3 var(--fb)}.rv p{margin:0;font-size:16px}.rv .who{margin-top:14px;font:700 20px/1.2 var(--fh);color:var(--accent)}html[lang=ar] .rv .who{font-size:16px}\n/* footer */\n.ft{position:relative;margin-top:-1px}.ft-wave{display:block;width:100%;height:80px}.ft-wave path{fill:#22372b}\nmain:has(>.reviews:last-child)+.ft{background:var(--accent)}\n.ft-body{background:#22372b;color:#e6eedd;padding:30px 0 30px}\n.ft-in{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}.ft-big{margin:0;font:300 42px/1.1 var(--fd);color:#cfe6b9}html[lang=ar] .ft-big{font-weight:600}\n.ft-line{margin:8px 0 0;color:#c4d0bb}.ft-h{margin:0 0 8px;font:700 22px/1 var(--fh);color:#cfe6b9}.ft-col p{margin:0 0 6px}html[lang=ar] .ft-h{font-size:17px}\n.ft-base{margin-top:30px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:#aebaa5}\n/* inner pages */\n.pp-hero,.fam-hero{position:relative;padding:30px 0 170px;isolation:isolate}\n.center-hero{padding-top:80px}\n.pp-in{display:grid;grid-template-columns:1.1fr 1fr;gap:50px;align-items:center;position:relative;z-index:2}\n.back{display:inline-flex;align-items:center;gap:8px;margin-bottom:18px;font-weight:700;text-decoration:none}.back svg{transform:scaleX(-1)}html[dir=rtl] .back svg{transform:none}\n.pp-copy .pill{margin-bottom:14px}.pp-when{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-weight:700}\n.perks{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}.perks li{display:flex;align-items:center;gap:6px;font-size:15px}.perks svg{color:var(--accent)}\n.pp-art{position:relative;margin-bottom:-90px}.pp-art img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:46% 54% 40% 60%/36% 40% 60% 64%;box-shadow:var(--shadow);animation:morph2 14s ease-in-out infinite}\n@keyframes morph2{0%,100%{border-radius:46% 54% 40% 60%/36% 40% 60% 64%}50%{border-radius:56% 44% 54% 46%/46% 56% 44% 54%}}\n.pp-forms,.fam,.also{background:var(--hill)}\n.pp-forms{padding:40px 0 60px}.also{padding:20px 0 100px}.fam{padding:30px 0 110px}\n.pp-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:start}\n.card{background:var(--card);border-radius:var(--r);padding:28px;box-shadow:var(--shadow)}.card.soft{background:#f7f9ef}\n.fee-line{margin:0 0 18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;color:var(--mute)}.fee{font:800 26px/1 var(--fb);color:var(--ink)}\n.alert{margin:14px 0;padding:12px 16px;border-radius:16px;background:#f7e0d6;color:#6e2814;font-weight:700}.alert.ok{background:#e2efd6;color:#244a22}\n.form{display:grid;gap:16px}.form label{display:grid;gap:6px;font-weight:700;font-size:14px}\n.form input:not([type=radio]),.form textarea,.form select,.dayform input{width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:16px;background:#fff;font:500 16px/1.4 var(--fb);color:var(--ink)}\n.form textarea{resize:vertical}.form input:focus,.form textarea:focus,.form select:focus{border-color:var(--accent);outline:none}\nfieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0;margin-bottom:8px;font-weight:800;font-size:14px}\n.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}\n.chips{display:flex;flex-wrap:wrap;gap:8px}.chips.col{flex-direction:column}\n.chip{position:relative;cursor:pointer}.chip input,.day input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}\n.chip span{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;padding:10px 16px;border:2px solid var(--line);border-radius:18px;background:#fff;font-weight:700;font-size:15px;transition:border-color .2s,background .2s}\n.chip span svg{display:inline}.chip small{flex-basis:100%;font-weight:600;color:var(--mute);font-size:13px}\n.chip input:checked+span{border-color:var(--accent);background:#eef5e6}.chip input:focus-visible+span,.day input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}\n.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}\n.day{position:relative;flex:none}.day span{display:flex;flex-direction:column;align-items:center;width:64px;padding:8px 0;border:2px solid var(--line);border-radius:20px;background:#fff;font-size:12px}\n.day b{font-size:22px;line-height:1.2}.day input:checked+span{border-color:var(--accent);background:var(--accent);color:#fff}.day.off span{opacity:.45;text-decoration:line-through}\n.fam-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:34px;align-items:start}\n.fam-main>.h3{margin-top:26px}.fam-main>.h3:first-child{margin-top:0}\n.enr,.moments,.visits,.roll{list-style:none;margin:0;padding:0;display:grid;gap:14px}\n.enr-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.enr-child{margin:0;font:600 22px/1.2 var(--fd)}.enr-prog{margin:4px 0 0;color:var(--mute);font-size:14px}\n.bar{height:10px;border-radius:10px;background:#eef1e4;margin-top:16px;overflow:hidden}.bar span{display:block;height:100%;border-radius:10px;background:var(--accent)}\n.enr-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.enr-act form{margin:0}\n.moments{grid-template-columns:repeat(2,1fr)}.moments img{border-radius:20px;margin-bottom:10px;aspect-ratio:4/3;object-fit:cover}.moments p{margin:0}\n.visits li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 16px;background:var(--card);border-radius:18px}.visits form{margin:0 0 0 auto}html[dir=rtl] .visits form{margin:0 auto 0 0}\n.v-day{font:700 18px/1 var(--fh);color:var(--accent);min-width:90px}\n.empty{margin:0;padding:18px 20px;border:2px dashed rgba(47,54,44,.35);border-radius:var(--wob);color:var(--ink)}\n.kid{padding:18px 22px;margin-bottom:12px}.kid summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}.kid summary::-webkit-details-marker{display:none}\n.kid summary small{display:block;color:var(--mute);font-size:13px}.kid .edit{margin-inline-start:auto;font-size:14px;font-weight:700;color:var(--accent)}.kid .form{margin-top:14px}\n.kid-av{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#f8f6cf;border:2px solid var(--stroke);font:600 20px/1 var(--fd)}.kid-av.plus{background:#eef5e6;font-size:22px}\n.tabs{display:flex;gap:8px;overflow-x:auto;margin:16px 0 10px;padding-bottom:4px}.tabs a{flex:none;padding:8px 16px;border-radius:999px;border:2px solid var(--line);text-decoration:none;font-weight:700;font-size:14px;background:#fff}.tabs a.on{background:var(--accent);border-color:var(--accent);color:#fff}\n.dayform{display:flex;gap:10px;align-items:flex-end;margin-top:10px}.dayform label{display:grid;gap:4px;font-weight:700;font-size:14px}\n.class-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}\n.roll{grid-template-columns:repeat(3,1fr);margin:20px 0 30px}.roll .card{padding:20px}.roll .card.here{outline:3px solid var(--accent)}\n.roll-top{display:flex;gap:12px;align-items:flex-start}.roll form{margin-top:12px}.roll .out{display:grid;gap:8px}.roll .out label{display:grid;gap:4px;font-weight:700;font-size:13px}\n.roll select{min-height:42px;padding:6px 10px;border:2px solid var(--line);border-radius:12px;font:600 15px var(--fb);background:#fff}\n.allergy{color:#8a2a17;font-weight:800}\n.moment-form{margin:30px 0 20px}\n@media (max-width:980px){.nav{display:none}.hero-in,.about-in,.trial-in,.story-in,.pp-in,.pp-grid,.fam-grid{grid-template-columns:1fr}\n.hero-art{margin-bottom:-60px;max-width:560px;margin-inline:auto}.pg,.pg.small,.rv{grid-template-columns:1fr 1fr}.pg>li:nth-child(3n+2){transform:none!important}.pg>li:nth-child(2n){transform:translateY(30px)}\n.sv{grid-template-columns:1fr 1fr}.roll{grid-template-columns:1fr 1fr}.pond-wrap{min-height:240px}.pond{inset:10px 0 10px 0}html[dir=rtl] .pond{inset:10px 0}.pp-art{margin-bottom:-60px}.ft-in{grid-template-columns:1fr 1fr}}\n@media (max-width:640px){body{font-size:16px}.wrap{width:calc(100% - 36px)}.hd-in{min-height:66px;gap:12px}.brand{font-size:20px}.hd-link{font-size:14px}\n.hero{padding-bottom:110px}.pg,.pg.small,.rv,.moments,.roll{grid-template-columns:1fr}.pg>li:nth-child(2n){transform:none}.sv{gap:22px 12px}.sv-blob{width:118px;height:118px;font-size:60px}\n.phone-wrap{padding:28px 20px;border-radius:40px}.row2{grid-template-columns:1fr}.card{padding:22px}.ft-in{grid-template-columns:1fr}.story-sun{width:72px;height:72px;inset-inline-end:0}\n.rv li:nth-child(n){transform:none}.cb1{width:80vw;top:-90px}.cb2{display:none}.services{padding-top:60px}}\n@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}[data-reveal]{opacity:1;transform:none}}\n</style>",
+    "family": "{{template \"top\" .}}\n<section class=\"fam-hero\"><div class=\"wrap\"><p class=\"kicker\">{{.t.app_kicker}}</p><h1 class=\"h1\">{{.t.family_title}}</h1>\n{{if eq .saved \"paid\"}}<p class=\"alert ok\" role=\"status\">{{.t.saved_paid}}</p>{{else if eq .saved \"waitlist\"}}<p class=\"alert ok\" role=\"status\">{{.t.saved_waitlist}}</p>{{else if eq .saved \"enrolled\"}}<p class=\"alert ok\" role=\"status\">{{.t.saved_enrolled}}</p>{{else if eq .saved \"trial\"}}<p class=\"alert ok\" role=\"status\">{{.t.saved_trial}}</p>{{else if eq .saved \"cancelled\"}}<p class=\"alert ok\" role=\"status\">{{.t.saved_cancelled}}</p>{{else if eq .saved \"child\"}}<p class=\"alert ok\" role=\"status\">{{.t.saved_child}}</p>{{end}}\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}</div>{{template \"hills\" .}}</section>\n<section class=\"fam\"><div class=\"wrap fam-grid\">\n<div class=\"fam-main\">\n<h2 class=\"h3\">{{.t.my_enrols}}</h2>\n{{if .enrols}}<ul class=\"enr\">{{range .enrols}}<li class=\"card en-{{.status}}\"><div class=\"enr-top\"><div><p class=\"enr-child\">{{.child}}</p><p class=\"enr-prog\">{{.program}} · {{.code}}</p></div><span class=\"pill st-{{.status}}\">{{.statusText}}</span></div>\n{{if .offered}}<p class=\"hint\">{{$.t.offer_note}}</p>{{end}}\n{{if gt .parts 1}}<div class=\"bar\" role=\"img\" aria-label=\"{{.partsText}}\"><span style=\"width:{{.pct}}%\"></span></div><p class=\"hint\">{{.partsText}}{{if .next}} · {{with .nextAmount}}{{.}}{{end}}{{with .nextDue}} · {{.}}{{end}}{{end}}</p>{{end}}\n<div class=\"enr-act\">{{if .canPay}}<form method=\"post\" action=\"/enrolments/{{.id}}/pay\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><button class=\"btn sm\" type=\"submit\">{{if .offered}}{{$.t.take_place}}{{else}}{{$.t.pay_next}} {{.nextAmount}}{{end}}</button></form>{{end}}\n{{if .canCancel}}<form method=\"post\" action=\"/enrolments/{{.id}}/cancel\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><button class=\"btn sm ghost\" type=\"submit\">{{$.t.leave}}</button></form>{{end}}</div></li>{{end}}</ul>\n{{else}}<p class=\"empty\">{{.t.no_enrols}} <a href=\"/{{.qs}}#programs\">{{.t.programs_nav}}</a></p>{{end}}\n<h2 class=\"h3\">{{.t.my_moments}}</h2>\n{{if .moments}}<ul class=\"moments\">{{range .moments}}<li class=\"card\">{{if .image}}<img src=\"{{.image}}?w=700\" alt=\"\" width=\"600\" height=\"450\" loading=\"lazy\">{{end}}<p>{{.note}}</p><p class=\"hint\">{{.program}} · {{.day}} {{.time}}</p></li>{{end}}</ul>\n{{else}}<p class=\"empty\">{{.t.no_moments}}</p>{{end}}\n<h2 class=\"h3\">{{.t.my_visits}}</h2>\n{{if .visits}}<ul class=\"visits\">{{range .visits}}<li><span class=\"v-day\">{{.date}}</span><span><b>{{.child}}</b>{{with .program}} · {{.}}{{end}}</span><span>{{with .inTime}}{{$.t.arrived}} {{.}}{{end}}{{with .outTime}} · {{.}}{{end}}{{with .by}} · {{.}}{{end}}</span></li>{{end}}</ul>\n{{else}}<p class=\"empty\">{{.t.no_visits}}</p>{{end}}\n{{if .trials}}<h2 class=\"h3\">{{.t.my_trials}}</h2><ul class=\"visits\">{{range .trials}}<li><span class=\"v-day\">{{.date}}</span><span><b>{{.child}}</b> · {{.program}}</span><span class=\"pill st-{{.status}}\">{{.statusText}}</span></li>{{end}}</ul>{{end}}\n</div>\n<aside class=\"fam-side\" id=\"kids\"><h2 class=\"h3\">{{.t.my_kids}}</h2>\n{{if not .kids}}<p class=\"empty\">{{.t.no_kids}}</p>{{end}}\n{{range .kids}}<details class=\"card kid\"><summary><span class=\"kid-av\" aria-hidden=\"true\">{{.initial}}</span><span><b>{{.name}}</b>{{with .ageText}}<small>{{.}}</small>{{end}}</span><span class=\"edit\">{{$.t.edit}}</span></summary>\n<p class=\"hint\">{{$.t.pickup_list}}: {{if .pickupList}}{{range $i, $n := .pickupList}}{{if $i}}, {{end}}{{$n}}{{end}}{{else}}{{$.t.none_listed}}{{end}}{{with .allergies}} · {{$.t.f_allergies}}: {{.}}{{end}}</p>\n<form method=\"post\" action=\"/children\" class=\"form\"><input type=\"hidden\" name=\"lang\" value=\"{{$.lang}}\"><input type=\"hidden\" name=\"id\" value=\"{{.id}}\">\n<label>{{$.t.f_child_name}}<input name=\"child_name\" required maxlength=\"60\" value=\"{{.name}}\"></label><label>{{$.t.f_birth}}<input type=\"date\" name=\"birth_date\" required value=\"{{.birth}}\"></label>\n<label>{{$.t.f_allergies}}<input name=\"allergies\" maxlength=\"200\" value=\"{{.allergies}}\"></label><label>{{$.t.f_pickup}}<textarea name=\"pickup\" rows=\"3\" maxlength=\"400\">{{.pickup}}</textarea><span class=\"hint\">{{$.t.f_pickup_hint}}</span></label>\n<label>{{$.t.f_notes}}<textarea name=\"notes\" rows=\"2\" maxlength=\"400\">{{.notes}}</textarea></label><button class=\"btn sm\" type=\"submit\">{{$.t.save}}</button></form></details>{{end}}\n<details class=\"card kid\"{{if not .kids}} open{{end}}><summary><span class=\"kid-av plus\" aria-hidden=\"true\"><svg><use href=\"#i-plus\"/></svg></span><b>{{.t.add_child}}</b></summary>\n<form method=\"post\" action=\"/children\" class=\"form\"><input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\">\n<label>{{.t.f_child_name}}<input name=\"child_name\" required maxlength=\"60\"></label><label>{{.t.f_birth}}<input type=\"date\" name=\"birth_date\" required></label>\n<label>{{.t.f_allergies}}<input name=\"allergies\" maxlength=\"200\" placeholder=\"{{.t.f_allergies_ph}}\"></label><label>{{.t.f_pickup}}<textarea name=\"pickup\" rows=\"3\" maxlength=\"400\"></textarea><span class=\"hint\">{{.t.f_pickup_hint}}</span></label>\n<label>{{.t.f_notes}}<textarea name=\"notes\" rows=\"2\" maxlength=\"400\"></textarea></label><button class=\"btn sm\" type=\"submit\">{{.t.save}}</button></form></details>\n</aside></div></section>\n{{template \"bottom\" .}}",
+    "head": "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\"><meta name=\"theme-color\" content=\"{{.look.bg}}\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&family=Nunito:wght@400;600;700;800&family=Gaegu:wght@400;700&family=El+Messiri:wght@400;600;700&family=Tajawal:wght@400;500;700&display=swap\" rel=\"stylesheet\">\n{{template \"css\" .}}{{with .look.logo}}<link rel=\"apple-touch-icon\" href=\"{{.}}?w=320\">{{end}}\n{{with .seo}}{{if .noindex}}<meta name=\"robots\" content=\"noindex\">{{end}}{{with .description}}<meta name=\"description\" content=\"{{.}}\">{{end}}{{with .image}}<meta property=\"og:image\" content=\"{{.}}\">{{end}}{{with .icon}}<link rel=\"icon\" href=\"{{.}}\">{{end}}{{with .jsonld}}<script type=\"application/ld+json\">{{.}}</script>{{end}}{{end}}",
+    "hills": "<svg class=\"hills\" viewBox=\"0 0 1440 260\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path class=\"hl3\" data-depth=\".04\" d=\"M0 120C220 40 420 30 640 90S1100 150 1440 60V260H0Z\"/><path class=\"hl2\" d=\"M0 170C260 110 460 150 720 140S1180 90 1440 130V260H0Z\"/><path class=\"hl1\" d=\"M0 210C300 170 540 220 820 205S1240 170 1440 190V260H0Z\"/></svg>",
+    "home": "{{template \"top\" .}}\n<section class=\"hero\" aria-labelledby=\"hero-h\">\n<div class=\"hero-sky\" aria-hidden=\"true\"><div class=\"cloud-blob cb1\"></div><div class=\"cloud-blob cb2\"></div></div>\n<div class=\"wrap hero-in\">\n<div class=\"hero-copy\">\n<p class=\"kicker rise\">{{.tagline}}</p>\n<h1 id=\"hero-h\" class=\"display rise\" style=\"--d:.1s\">{{.head1}}</h1>\n<p class=\"lede rise\" style=\"--d:.3s\">{{.intro}}</p>\n<div class=\"cta rise\" style=\"--d:.4s\"><a class=\"btn\" href=\"#programs\">{{.t.hero_cta}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a>{{if .trialFrom}}<a class=\"btn ghost\" href=\"#trial\">{{.t.hero_cta2}}</a>{{end}}</div>\n{{if .term}}<p class=\"term-badge rise\" style=\"--d:.5s\"><svg aria-hidden=\"true\"><use href=\"#i-cal\"/></svg>{{.termBadge}}</p>{{end}}\n</div>\n<div class=\"hero-art rise\" style=\"--d:.2s\">{{template \"meadow\" .}}</div>\n</div>\n{{template \"hills\" .}}\n</section>\n<section class=\"about\" id=\"about\" aria-labelledby=\"about-h\">\n<div class=\"wrap about-in\">\n<div class=\"about-copy\" data-reveal><h2 id=\"about-h\" class=\"h1\">{{.t.about_title}}</h2><p class=\"lede\">{{.t.about_text}}</p><a class=\"btn light\" href=\"#story\">{{.t.story_kicker}}</a></div>\n<div class=\"pond-wrap\" aria-hidden=\"true\"><div class=\"pond\"><span class=\"pad p1\"></span><span class=\"pad p2\"></span><span class=\"pad p3\"></span><svg class=\"duck\" viewBox=\"0 0 120 80\"><path class=\"ripple\" d=\"M10 66c20-6 80-6 100 0\"/><path class=\"db\" d=\"M24 50c0-14 30-16 40-4 4-14 14-24 26-20 10 4 8 16 0 18 4 10-6 22-30 22S24 62 24 50Z\"/><path class=\"bk\" d=\"M98 36l12 2-12 6\"/><circle class=\"eye\" cx=\"88\" cy=\"34\" r=\"2\"/><path class=\"wing\" d=\"M44 50c8 6 18 6 24 0\"/></svg></div>\n<svg class=\"cat\" viewBox=\"0 0 60 80\"><path class=\"cb\" d=\"M14 76c-4-22 2-40 16-40s20 18 16 40Z\"/><path class=\"ch\" d=\"M16 34l-2-16 10 8h12l10-8-2 16c0 10-6 16-14 16s-14-6-14-16Z\"/><path class=\"ct\" d=\"M46 70c10 0 14-10 8-18\"/><circle class=\"eye\" cx=\"24\" cy=\"32\" r=\"1.6\"/><circle class=\"eye\" cx=\"36\" cy=\"32\" r=\"1.6\"/></svg>\n<svg class=\"tuft t1\" viewBox=\"0 0 20 16\"><path d=\"M2 16 6 4l4 12M10 16l4-10 4 10\"/></svg><svg class=\"tuft t2\" viewBox=\"0 0 20 16\"><path d=\"M2 16 6 4l4 12M10 16l4-10 4 10\"/></svg></div>\n</div>\n<div class=\"wrap services\">\n<h2 class=\"h1 center\" data-reveal>{{.t.services_title}}</h2>\n<ul class=\"sv\">\n<li data-reveal style=\"--i:0\"><span class=\"sv-blob s1\"><svg aria-hidden=\"true\"><use href=\"#i-bowl\"/></svg></span><h3>{{.t.sv_eat}}</h3><p>{{.t.sv_eat_t}}</p></li>\n<li data-reveal style=\"--i:1\"><span class=\"sv-blob s2\"><svg aria-hidden=\"true\"><use href=\"#i-cot\"/></svg></span><h3>{{.t.sv_sleep}}</h3><p>{{.t.sv_sleep_t}}</p></li>\n<li data-reveal style=\"--i:2\"><span class=\"sv-blob s3\"><svg aria-hidden=\"true\"><use href=\"#i-tree\"/></svg></span><h3>{{.t.sv_nature}}</h3><p>{{.t.sv_nature_t}}</p></li>\n<li data-reveal style=\"--i:3\"><span class=\"sv-blob s4\"><svg aria-hidden=\"true\"><use href=\"#i-slide\"/></svg></span><h3>{{.t.sv_play}}</h3><p>{{.t.sv_play_t}}</p></li>\n</ul></div>\n<svg class=\"wave-down\" viewBox=\"0 0 1440 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,0 L1440,0 L1440,60 C1180,120 960,30 700,74 C440,118 220,40 0,86 Z\"/></svg>\n</section>\n<section class=\"programs\" id=\"programs\" aria-labelledby=\"pg-h\"><div class=\"wrap\">\n<div class=\"sec-head\"><p class=\"kicker\">{{.t.programs_kicker}}</p><h2 id=\"pg-h\" class=\"h1\">{{.t.programs_title}}</h2>{{with .termLine}}<p class=\"hint\">{{.}}</p>{{end}}</div>\n<ul class=\"pg\">{{range $i, $p := .programs}}\n<li class=\"pc\" data-reveal style=\"--i:{{$i}}\"><a href=\"/programs/{{.id}}{{$.qs}}\">\n<span class=\"pc-art\">{{if .image}}<img src=\"{{.image}}?w=700\" alt=\"\" width=\"600\" height=\"450\" loading=\"lazy\">{{end}}<span class=\"pc-ic\"><svg aria-hidden=\"true\"><use href=\"#i-{{.icon}}\"/></svg></span></span>\n<span class=\"pc-body\"><span class=\"pill k-{{.kind}}\">{{.kindText}} · {{.ages}}</span>\n<span class=\"pc-name\">{{.name}}</span><span class=\"pc-when\">{{.schedule}}</span>\n<span class=\"pc-foot\"><span class=\"pc-fee\">{{.feeText}} <small>{{$.t.per_term}}</small>{{with .partText}}<small class=\"pc-part\">{{.}}</small>{{end}}</span><span class=\"pc-left{{if .full}} full{{end}}\">{{.leftText}}</span></span></span></a></li>{{end}}\n</ul></div></section>\n<section class=\"trial\" id=\"trial\" aria-labelledby=\"tr-h\"><div class=\"wrap trial-in\">\n<div class=\"trial-copy\" data-reveal><p class=\"kicker\">{{.t.trial_kicker}}</p><h2 id=\"tr-h\" class=\"h1\">{{.t.trial_title}}</h2><p class=\"lede\">{{.t.trial_text}}</p>\n<ul class=\"trial-list\">{{range .programs}}{{if .trial}}<li><a href=\"/programs/{{.id}}{{$.qs}}#trial-form\"><span>{{.name}}</span><span class=\"pill\">{{.trialText}}</span><svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></a></li>{{end}}{{end}}</ul></div>\n<div class=\"phone-wrap\" data-reveal style=\"--i:1\"><p class=\"kicker\">{{.t.app_kicker}}</p><h2 class=\"h2\">{{.t.app_title}}</h2><p class=\"lede\">{{.t.app_text}}</p>\n<div class=\"phone\" aria-hidden=\"true\" data-reveal><div class=\"ph-screen\">\n<p class=\"ph-row in\"><span class=\"dot\"></span>{{.t.demo_in}}</p>\n<p class=\"ph-row moment\"><span class=\"ph-pic\"><svg><use href=\"#i-tree\"/></svg></span>{{.t.demo_moment}}</p>\n<p class=\"ph-row out\"><span class=\"dot\"></span>{{.t.demo_out}}</p></div></div></div>\n</div></section>\n<section class=\"story\" id=\"story\" aria-labelledby=\"st-h\"><div class=\"wrap story-in\">\n<div class=\"story-art\" data-reveal>{{with .b.story_image}}<img src=\"{{.}}?w=900\" alt=\"{{$.t.story_alt}}\" width=\"800\" height=\"600\" loading=\"lazy\" data-depth=\".04\">{{end}}<svg class=\"story-sun\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><use href=\"#i-sun\"/></svg></div>\n<div class=\"story-copy\" data-reveal style=\"--i:1\"><p class=\"kicker\">{{.t.story_kicker}}</p><h2 id=\"st-h\" class=\"h1\">{{.t.story_title}}</h2><p class=\"lede\">{{.story}}</p>\n{{if .stats}}<ul class=\"stats\">{{range .stats}}<li><span class=\"n\" data-count=\"{{.n}}\">{{.n}}</span><span>{{.label}}</span></li>{{end}}</ul>{{end}}</div>\n</div></section>\n{{if .reviews}}<section class=\"reviews\" aria-labelledby=\"rv-h\">\n<svg class=\"wave-up\" viewBox=\"0 0 1440 120\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"M0,120 L0,60 C220,10 460,96 760,56 C1060,16 1240,80 1440,40 L1440,120 Z\"/></svg>\n<div class=\"rv-body\"><div class=\"wrap\"><h2 id=\"rv-h\" class=\"h1 rv-h\">{{.t.reviews_title}}</h2>\n<ul class=\"rv\">{{range $i, $r := .reviews}}<li data-reveal style=\"--i:{{$i}}\">{{with .title}}<h3>{{.}}</h3>{{end}}<p>{{.quote}}</p><p class=\"who\">{{.name}}{{with .child}} · {{.}}{{end}}</p></li>{{end}}</ul>\n</div></div></section>{{end}}\n{{template \"bottom\" .}}",
+    "icons": "<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\">\n<symbol id=\"i-paw\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><ellipse cx=\"6\" cy=\"9.5\" rx=\"2.1\" ry=\"2.7\"/><ellipse cx=\"10\" cy=\"5.6\" rx=\"2.1\" ry=\"2.8\"/><ellipse cx=\"14.6\" cy=\"5.6\" rx=\"2.1\" ry=\"2.8\"/><ellipse cx=\"18.4\" cy=\"9.6\" rx=\"2.1\" ry=\"2.7\"/><path d=\"M12.3 11.2c2.6 0 5.6 3.6 5.6 6.2 0 1.8-1.4 2.6-3 2.6-1.1 0-1.8-.5-2.6-.5s-1.6.5-2.7.5c-1.6 0-3-.8-3-2.6 0-2.6 3-6.2 5.7-6.2Z\"/></symbol>\n<symbol id=\"i-heart\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\"><path d=\"M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z\"/></symbol>\n<symbol id=\"i-moon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\"><path d=\"M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z\"/></symbol>\n<symbol id=\"i-bath\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M3.5 12h17v2a6 6 0 0 1-6 6h-5a6 6 0 0 1-6-6v-2Z\"/><path d=\"M6 12V6.5A2.5 2.5 0 0 1 10.5 5\"/><path d=\"M7 20l-1 1.5M17 20l1 1.5\"/></symbol>\n<symbol id=\"i-scissors\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"6\" cy=\"7\" r=\"2.6\"/><circle cx=\"6\" cy=\"17\" r=\"2.6\"/><path d=\"M8.2 8.4 20 17M8.2 15.6 20 7\"/></symbol>\n<symbol id=\"i-blob\" viewBox=\"0 0 200 200\"><path fill=\"currentColor\" d=\"M44,-58C57,-49,67,-34,72,-17C77,0,77,19,68,33C59,47,41,57,22,64C3,71,-17,75,-35,68C-53,61,-69,43,-74,23C-79,3,-73,-19,-61,-35C-49,-51,-31,-61,-12,-65C7,-69,31,-67,44,-58Z\" transform=\"translate(100 100)\"/></symbol>\n<symbol id=\"i-leaf\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20c6-1 12-6 14-15-7 1-13 5-14 15Z\"/><path d=\"M4 20c3-4 6-7 10-10\"/></symbol>\n<symbol id=\"i-sprig\" viewBox=\"0 0 40 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"><path d=\"M20 38V6\"/><path d=\"M20 30c-6-1-9-5-9-9 5 0 9 3 9 9Zm0-8c6-1 9-5 9-9-5 0-9 3-9 9Zm0-8c-5-1-7-4-7-7 4 0 7 2 7 7Z\"/></symbol>\n<symbol id=\"i-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></symbol>\n<symbol id=\"i-arrow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h15m-6-6 6 6-6 6\"/></symbol>\n<symbol id=\"i-users\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.6-3.8 3.2-6 6.5-6s5.9 2.2 6.5 6\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2 .8 3.2 2.8 3.5 5.7\"/></symbol>\n<symbol id=\"i-cal\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"3\"/><path d=\"M3.5 10h17M8 3v4m8-4v4\"/></symbol>\n<symbol id=\"i-clock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/></symbol>\n<symbol id=\"i-pin\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11Z\"/><circle cx=\"12\" cy=\"10\" r=\"2.3\"/></symbol>\n<symbol id=\"i-star\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8Z\"/></symbol>\n<symbol id=\"i-plus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></symbol>\n<symbol id=\"i-minus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M5 12h14\"/></symbol>\n<symbol id=\"i-print\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M7 8V3.5h10V8M7 17H4.5V9.5a1.5 1.5 0 0 1 1.5-1.5h12a1.5 1.5 0 0 1 1.5 1.5V17H17\"/><path d=\"M7 13.5h10v7H7z\"/></symbol>\n<symbol id=\"i-chef\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M7 14.5V20h10v-5.5\"/><path d=\"M7 14.5a4 4 0 0 1-1-7.8 4.5 4.5 0 0 1 8.4-2.4A4 4 0 1 1 17 14.5Z\"/><path d=\"M7 17h10\"/></symbol>\n<symbol id=\"i-spark\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 1.5c.6 5.4 2.6 8.9 10.5 10.5-7.9 1.6-9.9 5.1-10.5 10.5C11.4 17.1 9.4 13.6 1.5 12 9.4 10.4 11.4 6.9 12 1.5Z\"/></symbol>\n<symbol id=\"i-flame\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M12 21c4 0 6.5-2.6 6.5-6.2 0-3.9-3-6.3-4.2-10.3-1.6 1.6-2 3.4-1.8 5-1.5-1-2.5-2.6-2.6-4.2C7.6 7.5 5.5 10.3 5.5 14.8 5.5 18.4 8 21 12 21Z\"/></symbol>\n<symbol id=\"i-truck\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7\"/><circle cx=\"6.5\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/></symbol>\n<symbol id=\"i-pause\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M9 6v12M15 6v12\"/></symbol>\n<symbol id=\"i-skip\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 6l8 6-8 6zM17 6v12\"/></symbol>\n<symbol id=\"i-lock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5\"/></symbol>\n<symbol id=\"i-car\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 15.5V12l2-4.5h10.5L19 11l2 1v3.5H3Z\"/><circle cx=\"7.5\" cy=\"16\" r=\"1.8\"/><circle cx=\"16.5\" cy=\"16\" r=\"1.8\"/><path d=\"M6 11h11\"/></symbol>\n<symbol id=\"i-suv\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.5 15.5V10l2-4h12l2.5 4 2.5 1v4.5h-19Z\"/><circle cx=\"7\" cy=\"16\" r=\"1.8\"/><circle cx=\"17\" cy=\"16\" r=\"1.8\"/><path d=\"M5 10h14\"/></symbol>\n<symbol id=\"i-van\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 16V6.5h12.5l3 4 4 1.5v4H2Z\"/><circle cx=\"6.5\" cy=\"16.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"16.5\" r=\"1.8\"/><path d=\"M14.5 6.5v4H21\"/></symbol>\n<symbol id=\"i-drop\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3Z\"/></symbol>\n<symbol id=\"i-wrench\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5a4 4 0 0 0-2-2Z\"/><path d=\"M14.5 6.5 17 4l3 3-2.5 2.5\"/></symbol>\n<symbol id=\"i-shine\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 2c.5 4.6 2.4 6.5 7 7-4.6.5-6.5 2.4-7 7-.5-4.6-2.4-6.5-7-7 4.6-.5 6.5-2.4 7-7Zm7 11c.3 2.2 1.1 3 3 3.2-1.9.3-2.7 1.1-3 3.3-.3-2.2-1.1-3-3-3.3 1.9-.2 2.7-1 3-3.2Z\"/></symbol>\n<symbol id=\"i-camera\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M3.5 8h4l1.5-2.5h6L16.5 8h4v11h-17Z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/></symbol>\n<symbol id=\"i-x\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"m6 6 12 12M18 6 6 18\"/></symbol>\n<symbol id=\"i-sun\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"24\" cy=\"24\" r=\"8\"/><path d=\"M24 6v5M24 37v5M6 24h5M37 24h5M11 11l3.5 3.5M33.5 33.5 37 37M11 37l3.5-3.5M33.5 14.5 37 11\"/></symbol><symbol id=\"i-brush\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M30 8l10 10-14 14-10-10Z\"/><path d=\"M16 22c-6 0-8 4-8 8 0 3-2 6-4 8 6 1 14 0 16-6 1-3 0-6-4-10Z\"/></symbol><symbol id=\"i-book\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 12c-4-3-10-4-16-3v28c6-1 12 0 16 3 4-3 10-4 16-3V9c-6-1-12 0-16 3Z\"/><path d=\"M24 12v28\"/></symbol><symbol id=\"i-note\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 34V10l20-4v24\"/><circle cx=\"13\" cy=\"34\" r=\"5\"/><circle cx=\"33\" cy=\"30\" r=\"5\"/></symbol><symbol id=\"i-bowl\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 22h36c0 10-8 18-18 18S6 32 6 22Z\"/><path d=\"M14 22c0-4 4-8 10-8M20 8c2 2 2 4 0 6M28 6c2 2 2 4 0 6\"/></symbol><symbol id=\"i-cot\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 14v26M40 14v26M8 22h32M8 34h32M14 22v12M20 22v12M26 22v12M32 22v12\"/><path d=\"M28 10c4 0 6 2 6 6-2-1-4-1-6 0Z\"/></symbol><symbol id=\"i-tree\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M24 42V26\"/><path d=\"M24 6c8 0 12 7 12 13s-5 9-12 9-12-3-12-9 4-13 12-13Z\"/><path d=\"M8 42h32M24 32l-5-4M24 28l6-5\"/></symbol><symbol id=\"i-slide\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 42V14l6-6 6 6v28\"/><path d=\"M10 24h12M10 34h12\"/><path d=\"M22 14c10 0 10 28 20 28\"/></symbol><symbol id=\"i-kids\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"16\" cy=\"12\" r=\"5\"/><circle cx=\"33\" cy=\"15\" r=\"4\"/><path d=\"M16 17l-7 16h14Z\"/><path d=\"M28 20h10v12H28Z\"/><path d=\"M13 33v8M19 33v8M30 32v9M36 32v9\"/></symbol></svg>",
+    "meadow": "<svg class=\"meadow\" viewBox=\"0 0 560 440\" role=\"img\" aria-label=\"{{.t.art_alt}}\">\n<g class=\"sun\"><circle class=\"sun-disc\" cx=\"150\" cy=\"78\" r=\"30\"/><g class=\"rays\">{{range .rays}}<path d=\"M150 36V22\" transform=\"rotate({{.}} 150 78)\"/>{{end}}</g></g>\n<g class=\"tree t1\"><path class=\"trunk\" d=\"M402 330V170\"/><path class=\"crown\" d=\"M402 66c40 0 62 40 62 82s-28 58-62 58-62-16-62-58 22-82 62-82Z\"/><path class=\"vein\" d=\"M402 220v-90M402 168l-22-20M402 186l24-24\"/></g>\n<g class=\"tree t2\"><path class=\"trunk\" d=\"M478 330V218\"/><path class=\"crown c2\" d=\"M478 140c28 0 44 28 44 56s-20 42-44 42-44-12-44-42 16-56 44-56Z\"/><path class=\"vein\" d=\"M478 248v-64M478 214l16-16\"/></g>\n<g class=\"house\"><path class=\"wall\" d=\"M232 330V206l96-92 96 92v124Z\"/><path class=\"win\" d=\"M328 300c-30-20-40-36-40-50 0-14 12-22 22-22 8 0 14 4 18 12 4-8 10-12 18-12 10 0 22 8 22 22 0 14-10 30-40 50Z\"/></g>\n<g class=\"kid k1\"><path class=\"hairback\" d=\"M190 214c-22 0-28 22-24 44 6-6 10-14 10-22 8 8 22 10 36 4 0 8 4 14 8 18 4-26-8-44-30-44Z\"/><circle class=\"face\" cx=\"191\" cy=\"236\" r=\"18\"/><path class=\"body pink\" d=\"M191 256l-26 70h52Z\"/><path class=\"limb\" d=\"M180 326v32M202 326v32M174 274l-20 30M208 274l20 26\"/><path class=\"smile\" d=\"M184 242q7 6 14 0\"/></g>\n<g class=\"kid k2\"><circle class=\"face\" cx=\"262\" cy=\"282\" r=\"14\"/><path class=\"hair\" d=\"M248 278c0-14 8-20 14-20s14 6 14 20c-6-6-18-8-28 0Z\"/><circle class=\"bun\" cx=\"248\" cy=\"268\" r=\"6\"/><circle class=\"bun\" cx=\"276\" cy=\"268\" r=\"6\"/><path class=\"body lilac\" d=\"M262 298l-22 44h44Z\"/><path class=\"limb\" d=\"M254 342v20M270 342v20M246 310l-14 14M278 310l16 10\"/><path class=\"smile\" d=\"M257 287q5 4 10 0\"/></g>\n<g class=\"kid k3\"><circle class=\"face\" cx=\"470\" cy=\"270\" r=\"16\"/><path class=\"hair\" d=\"M454 266c0-16 10-22 16-22 8 0 18 6 16 22-4-8-12-10-16-6-4-4-12-2-16 6Z\"/><path class=\"body blue\" d=\"M452 288h36v40h-36Z\"/><path class=\"limb\" d=\"M460 328v32M480 328v32M452 296l-18 22M488 296l18 18\"/><path class=\"smile\" d=\"M464 276q6 5 12 0\"/></g>\n<g class=\"dog\"><path class=\"dbody\" d=\"M404 380c0-14 12-22 26-22h22c10 0 16 8 16 18v8h-64Z\"/><circle class=\"dhead\" cx=\"398\" cy=\"362\" r=\"14\"/><path class=\"ear\" d=\"M386 354c-8 4-10 16-4 22 4-6 6-14 4-22Z\"/><path class=\"tail\" d=\"M466 368c8-4 12-12 10-20\"/><path class=\"limb\" d=\"M414 384v12M456 384v12\"/></g>\n<g class=\"grass\"><path d=\"M60 380l6-14 4 14M520 398l5-12 4 12M300 404l5-12 4 12\"/></g>\n</svg>",
+    "not_found": "{{template \"top\" .}}\n<section class=\"fam-hero center-hero\"><div class=\"wrap narrow center\"><p class=\"kicker\">{{.t.oops}}</p><h1 class=\"h1\">{{.t.not_found_title}}</h1><p class=\"lede\">{{.t.not_found_text}}</p><div class=\"cta\"><a class=\"btn\" href=\"/{{.qs}}\">{{.t.back_home}}</a></div></div>{{template \"hills\" .}}</section>\n{{template \"bottom\" .}}",
+    "page_js": "<script>\n(function(){\nvar d=document,w=window,reduce=w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches;\nvar hd=d.getElementById('hd');function onScroll(){if(hd)hd.classList.toggle('scrolled',w.scrollY>30)}w.addEventListener('scroll',onScroll,{passive:true});onScroll();\nvar rv=[].slice.call(d.querySelectorAll('[data-reveal]'));\nfunction count(el){var to=parseInt(el.dataset.count,10)||0,t0=null;if(reduce||!to){el.textContent=to.toLocaleString();return}function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1400);el.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString();if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)}\nif('IntersectionObserver' in w&&!reduce){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-count]').forEach(count);io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});rv.forEach(function(el){io.observe(el)})}else rv.forEach(function(el){el.classList.add('in')});\n/* The far hill and the story photo drift slowly as the page scrolls. */\nvar deep=[].slice.call(d.querySelectorAll('[data-depth]')),tick=false;\nfunction frame(){tick=false;var vh=w.innerHeight;deep.forEach(function(el){var r=el.getBoundingClientRect();if(r.bottom<-200||r.top>vh+200)return;el.style.transform='translate3d(0,'+((r.top+r.height/2-vh/2)*-parseFloat(el.dataset.depth)).toFixed(1)+'px,0)'})}\nif(!reduce){w.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(frame)}},{passive:true});frame()}\n/* Forms with a child choice: show the new child fields only for \"another child\" (the server checks everything again). */\n[].forEach.call(d.querySelectorAll('form'),function(f){var nk=f.querySelector('.newkid');if(!nk)return;f.addEventListener('change',function(e){if(e.target.name!=='child')return;var on=e.target.value==='new';nk.hidden=!on;\n[].forEach.call(nk.querySelectorAll('[name=child_name],[name=birth_date]'),function(i){i.required=on})})});\n})();\n</script>",
+    "program": "{{template \"top\" .}}\n<section class=\"pp-hero\"><div class=\"wrap pp-in\">\n<div class=\"pp-copy rise\"><a class=\"back\" href=\"/{{.qs}}#programs\"><svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg>{{.t.programs_nav}}</a>\n<p class=\"pill k-{{.p.kind}}\">{{.p.kindText}} · {{.p.ages}}</p><h1 class=\"h1\">{{.p.name}}</h1><p class=\"lede\">{{.p.note}}</p>\n<p class=\"pp-when\"><svg aria-hidden=\"true\"><use href=\"#i-clock\"/></svg>{{.p.schedule}}</p>{{with .termLine}}<p class=\"pp-when\"><svg aria-hidden=\"true\"><use href=\"#i-cal\"/></svg>{{.}}</p>{{end}}\n{{if .p.perks}}<ul class=\"perks\">{{range .p.perks}}<li><svg aria-hidden=\"true\"><use href=\"#i-check\"/></svg>{{.}}</li>{{end}}</ul>{{end}}</div>\n<div class=\"pp-art rise\" style=\"--d:.15s\">{{if .p.image}}<img src=\"{{.p.image}}?w=900\" alt=\"\" width=\"800\" height=\"600\">{{end}}<span class=\"pc-ic big\"><svg aria-hidden=\"true\"><use href=\"#i-{{.p.icon}}\"/></svg></span></div>\n</div>{{template \"hills\" .}}</section>\n<section class=\"pp-forms\"><div class=\"wrap pp-grid\">\n<div class=\"card\" id=\"enrol\"><h2 class=\"h3\">{{if .p.full}}{{.t.waitlist_btn}}{{else}}{{.t.enrol_title}}{{end}}</h2>\n<p class=\"fee-line\"><span class=\"fee\">{{.p.feeText}}</span> {{.t.per_term}} <span class=\"pc-left{{if .p.full}} full{{end}}\">{{.p.leftText}}</span></p>\n{{with .error}}<p class=\"alert\" role=\"alert\">{{.}}</p>{{end}}\n{{if .user}}<form method=\"post\" action=\"/programs/{{.p.id}}/enrol\" class=\"form\" id=\"enrolf\">\n<input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\">\n<fieldset><legend>{{.t.f_child}}</legend><div class=\"chips\">{{range $i, $k := .kids}}<label class=\"chip\"><input type=\"radio\" name=\"child\" value=\"{{.id}}\"{{if eq $i 0}} checked{{end}}><span>{{.name}}{{with .ageText}} · {{.}}{{end}}</span></label>{{end}}\n<label class=\"chip\"><input type=\"radio\" name=\"child\" value=\"new\"{{if not .kids}} checked{{end}}><span><svg aria-hidden=\"true\"><use href=\"#i-plus\"/></svg>{{if .kids}}{{.t.f_new_child}}{{else}}{{.t.add_child}}{{end}}</span></label></div></fieldset>\n<div class=\"newkid\"{{if .kids}} hidden{{end}}>\n<div class=\"row2\"><label>{{.t.f_child_name}}<input name=\"child_name\" maxlength=\"60\" autocomplete=\"off\"{{if not .kids}} required{{end}}></label><label>{{.t.f_birth}}<input type=\"date\" name=\"birth_date\"{{if not .kids}} required{{end}}></label></div>\n<label>{{.t.f_allergies}}<input name=\"allergies\" maxlength=\"200\" placeholder=\"{{.t.f_allergies_ph}}\"></label>\n<label>{{.t.f_pickup}}<textarea name=\"pickup\" rows=\"2\" maxlength=\"400\"></textarea><span class=\"hint\">{{.t.f_pickup_hint}}</span></label></div>\n{{if and .card (not .p.full) (gt .p.parts 1)}}<fieldset><legend>{{.t.f_plan}}</legend><div class=\"chips col\">\n<label class=\"chip\"><input type=\"radio\" name=\"plan\" value=\"full\" checked><span>{{.t.plan_full}} · {{.p.feeText}}</span></label>\n<label class=\"chip\"><input type=\"radio\" name=\"plan\" value=\"split\"><span>{{.planSplit}}<small>{{.planNote}}</small></span></label></div></fieldset>{{end}}\n<fieldset><legend>{{.t.f_contact}}</legend><div class=\"row2\"><label>{{.t.f_name}}<input name=\"name\" required maxlength=\"80\" autocomplete=\"name\" value=\"{{.prev.customer_name}}\"></label><label>{{.t.f_phone}}<input name=\"phone\" type=\"tel\" required maxlength=\"30\" autocomplete=\"tel\" value=\"{{.prev.phone}}\"></label></div></fieldset>\n<button class=\"btn wide\" type=\"submit\">{{if .p.full}}{{.t.waitlist_btn}}{{else if .card}}{{.t.enrol_btn}}{{else}}{{.t.enrol_title}}{{end}}<svg aria-hidden=\"true\"><use href=\"#i-arrow\"/></svg></button>\n</form>{{else}}<a class=\"btn wide\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in_enrol}}</a>{{end}}</div>\n<div class=\"card soft\" id=\"trial-form\"><h2 class=\"h3\">{{.t.trial_form}}</h2>\n{{if .p.trial}}<p class=\"fee-line\"><span class=\"fee\">{{.p.trialText}}</span></p>\n{{if .user}}<form method=\"post\" action=\"/programs/{{.p.id}}/trial\" class=\"form\"><input type=\"hidden\" name=\"lang\" value=\"{{.lang}}\">\n<fieldset><legend>{{.t.f_day}}</legend><div class=\"days\">{{range .days}}<label class=\"day{{if .full}} off{{end}}\"><input type=\"radio\" name=\"date\" value=\"{{.date}}\"{{if .on}} checked{{end}}{{if .full}} disabled{{end}}><span><small>{{.day}}</small><b>{{.num}}</b><small>{{if .full}}{{$.t.full}}{{else}}{{.month}}{{end}}</small></span></label>{{end}}</div></fieldset>\n<fieldset><legend>{{.t.f_child}}</legend><div class=\"chips\">{{range $i, $k := .kids}}<label class=\"chip\"><input type=\"radio\" name=\"child\" value=\"{{.id}}\"{{if eq $i 0}} checked{{end}}><span>{{.name}}</span></label>{{end}}<label class=\"chip\"><input type=\"radio\" name=\"child\" value=\"new\"{{if not .kids}} checked{{end}}><span><svg aria-hidden=\"true\"><use href=\"#i-plus\"/></svg>{{if .kids}}{{.t.f_new_child}}{{else}}{{.t.add_child}}{{end}}</span></label></div></fieldset>\n<div class=\"newkid\"{{if .kids}} hidden{{end}}><div class=\"row2\"><label>{{.t.f_child_name}}<input name=\"child_name\" maxlength=\"60\"></label><label>{{.t.f_birth}}<input type=\"date\" name=\"birth_date\"></label></div></div>\n<div class=\"row2\"><label>{{.t.f_name}}<input name=\"name\" required maxlength=\"80\" value=\"{{.prev.customer_name}}\"></label><label>{{.t.f_phone}}<input name=\"phone\" type=\"tel\" required maxlength=\"30\" value=\"{{.prev.phone}}\"></label></div>\n<button class=\"btn ghost wide\" type=\"submit\">{{.t.trial_btn}}</button></form>\n{{else}}<a class=\"btn ghost wide\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}\n{{else}}<p class=\"hint\">{{.t.no_trial}}</p>{{end}}</div>\n</div></section>\n{{if .others}}<section class=\"also\"><div class=\"wrap\"><h2 class=\"h2\">{{.t.also}}</h2><ul class=\"pg small\">{{range .others}}<li class=\"pc\"><a href=\"/programs/{{.id}}{{$.qs}}\"><span class=\"pc-art\">{{if .image}}<img src=\"{{.image}}?w=600\" alt=\"\" width=\"600\" height=\"450\" loading=\"lazy\">{{end}}<span class=\"pc-ic\"><svg aria-hidden=\"true\"><use href=\"#i-{{.icon}}\"/></svg></span></span><span class=\"pc-body\"><span class=\"pill k-{{.kind}}\">{{.kindText}} · {{.ages}}</span><span class=\"pc-name\">{{.name}}</span><span class=\"pc-foot\"><span class=\"pc-fee\">{{.feeText}}</span><span class=\"pc-left{{if .full}} full{{end}}\">{{.leftText}}</span></span></span></a></li>{{end}}</ul></div></section>{{end}}\n{{template \"bottom\" .}}",
+    "staff_denied": "{{template \"top\" .}}\n<section class=\"fam-hero center-hero\"><div class=\"wrap narrow center\"><p class=\"kicker\">{{.t.class_kicker}}</p><h1 class=\"h1\">{{.t.staff_only}}</h1>{{if not .user}}<p class=\"lede\">{{.t.staff_sign_in}}</p><div class=\"cta\"><a class=\"btn\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a></div>{{end}}</div>{{template \"hills\" .}}</section>\n{{template \"bottom\" .}}",
+    "top": "<!doctype html><html lang=\"{{.lang}}\" dir=\"{{.dir}}\" style=\"--bg:{{.look.bg}};--accent:{{.look.accent}};--hill:{{.look.hill}}\"><head>\n<title>{{if .title}}{{.title}}{{if ne .title .bizName}} · {{.bizName}}{{end}}{{else}}{{.bizName}}{{end}}</title>{{template \"head\" .}}</head>\n<body>{{template \"icons\" .}}\n<a class=\"skip\" href=\"#main\">{{.t.skip}}</a>\n<header class=\"hd\" id=\"hd\"><div class=\"wrap hd-in\">\n<a class=\"brand\" href=\"/{{.qs}}\">{{if .look.logo}}<img src=\"{{.look.logo}}?w=320\" alt=\"{{.bizName}}\" width=\"40\" height=\"40\">{{else}}<span class=\"brand-mark\" aria-hidden=\"true\"><svg viewBox=\"0 0 48 48\"><path d=\"M8 40V22L24 8l16 14v18Z\"/><path class=\"bm-h\" d=\"M24 34c-6-4-8-7-8-10 0-2.5 2-4 4-4 1.6 0 3 1 4 2.5 1-1.5 2.4-2.5 4-2.5 2 0 4 1.5 4 4 0 3-2 6-8 10Z\"/></svg></span>{{end}}<span class=\"brand-name\">{{.bizName}}</span></a>\n<nav class=\"nav\" aria-label=\"{{.t.menu}}\"><a href=\"/{{.qs}}#programs\">{{.t.programs_nav}}</a><a href=\"/{{.qs}}#trial\">{{.t.trial_nav}}</a><a href=\"/{{.qs}}#about\">{{.t.about_nav}}</a>{{if .user}}<a href=\"/family{{.qs}}\">{{.t.family_nav}}</a>{{end}}{{if .staff}}<a href=\"/classroom{{.qs}}\">{{.t.class_title}}</a>{{end}}</nav>\n<div class=\"hd-end\">{{if not .user}}<a class=\"hd-link\" href=\"/_rx/auth/login?next={{.here}}\">{{.t.sign_in}}</a>{{end}}\n<a class=\"lang\" href=\"{{if eq .lang \"ar\"}}{{.langEn}}{{else}}{{.langAr}}{{end}}\" lang=\"{{if eq .lang \"ar\"}}en{{else}}ar{{end}}\">{{if eq .lang \"ar\"}}EN{{else}}ع{{end}}</a></div>\n</div></header>\n<main id=\"main\">"
+  },
+  "scripts": {
+    "admin_change": "// After the owner edits the admin panel: an enrolment set to cancelled gets its card payments back and its place goes to the waitlist;\n// a capacity raised on a programme offers the new places to the waitlist.\nfunction handle(req) {\n  const row = req.body.row, before = req.body.before || {};\n  if (!row) return {text: 'ok'};\n  if (req.body.table === 'enrolments' && row.status === 'cancelled' && before.status !== 'cancelled') {\n    refundEnrol(enrolById(row.id));\n    if (before.status !== 'waitlist') offerNext(row.program_id, req.origin);\n    return {text: 'refunded'};\n  }\n  if (req.body.table === 'programs' && Number(row.capacity) > Number(before.capacity || 0)) { let n = 0; while (offerNext(row.id, req.origin) && n < 50) n++; return {text: n + ' offered'}; }\n  return {text: 'ok'};\n}",
+    "child_save": "// POST /children (signed in): adds a child, or with id updates one (birth date, allergies, the people allowed to pick them up, one per line).\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', f = req.form || {};\n  const name = String(f.child_name || '').trim().slice(0, 60), birth = isDate(f.birth_date) && f.birth_date <= dubaiNow().date ? f.birth_date : '';\n  if (!name || !birth) return {redirect: '/family?error=error_child' + qa + '#kids'};\n  const vals = [name, birth, String(f.allergies || '').trim().slice(0, 200), String(f.pickup || '').trim().slice(0, 400), String(f.notes || '').trim().slice(0, 300)];\n  if (f.id) {\n    const c = db.query('SELECT * FROM children WHERE id = ? AND user_id = ?', Number(f.id), req.user.id)[0];\n    if (!c) return notFound(req);\n    db.exec('UPDATE children SET name = ?, birth_date = ?, allergies = ?, pickup = ?, notes = ? WHERE id = ?', ...vals, c.id);\n    db.exec('UPDATE enrolments SET child_name = ? WHERE child_id = ?', name, c.id);\n  } else {\n    if (db.query('SELECT COUNT(*) AS n FROM children WHERE user_id = ?', req.user.id)[0].n >= 8) return {redirect: '/family?error=error_child' + qa + '#kids'};\n    db.exec('INSERT INTO children (user_id, name, birth_date, allergies, pickup, notes) VALUES (?, ?, ?, ?, ?, ?)', req.user.id, ...vals);\n  }\n  return {redirect: '/family?saved=child' + qa + '#kids'};\n}",
+    "class_mark": "// POST /classroom/:program/mark (staff): marks a child as arrived, or picked up by one of the people on the child's pick-up list\n// (or the parent account's name); the parent gets an email when their child is picked up.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', f = req.form || {};\n  if (!isStaff(req.user)) return {status: 403, text: 'Staff only'};\n  const pid = Number(req.params.program), date = isDate(f.date) ? f.date : dubaiNow().date;\n  const back = e => ({redirect: '/classroom?program=' + pid + '&date=' + date + (e ? '&error=' + e : '') + qa + '#c-' + Number(f.child)});\n  const e = db.query(\"SELECT * FROM enrolments WHERE program_id = ? AND child_id = ? AND status = 'enrolled' LIMIT 1\", pid, Number(f.child))[0];\n  if (!e) return back('');\n  const c = db.query('SELECT * FROM children WHERE id = ?', e.child_id)[0], now = hhmm(dubaiNow().minutes);\n  const a = db.query('SELECT * FROM attendance WHERE child_id = ? AND program_id = ? AND date = ? ORDER BY id DESC LIMIT 1', c.id, pid, date)[0];\n  if (f.action === 'in' && !(a && !a.out_time)) {\n    db.exec('INSERT INTO attendance (child_id, child_name, program_id, date, in_time, out_time, picked_by) VALUES (?, ?, ?, ?, ?, \\'\\', \\'\\')', c.id, c.name, pid, date, now);\n  } else if (f.action === 'out' && a && !a.out_time) {\n    const by = String(f.by || '').trim(), allowed = lines(c.pickup).concat([e.customer_name]);\n    if (allowed.indexOf(by) < 0) return back('error_pickup');\n    db.exec('UPDATE attendance SET out_time = ?, picked_by = ? WHERE id = ?', now, by, a.id);\n    mailParent(e, 'pickup', req.origin, {time: now, by: by});\n  }\n  return back('');\n}",
+    "class_moment": "// POST /classroom/:program/moment (staff): shares a moment with the parents of the class (photos are added to it in the admin panel, Moments).\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', f = req.form || {};\n  if (!isStaff(req.user)) return {status: 403, text: 'Staff only'};\n  const pid = Number(req.params.program), note = String(f.note || '').trim().slice(0, 500);\n  const p = db.query('SELECT * FROM programs WHERE id = ?', pid)[0];\n  if (p && note) {\n    db.exec(\"INSERT INTO moments (program_id, note, image) VALUES (?, ?, '')\", pid, note);\n    for (const e of db.query(\"SELECT * FROM enrolments WHERE program_id = ? AND status = 'enrolled'\", pid)) mailParent(e, 'moment', req.origin, {note: note});\n  }\n  return {redirect: '/classroom?program=' + pid + (isDate(f.date) ? '&date=' + f.date : '') + qa};\n}",
+    "class_trial": "// POST /classroom/:program/trial/:id (staff): marks a trial child as attended.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '';\n  if (!isStaff(req.user)) return {status: 403, text: 'Staff only'};\n  const tr = trialById(req.params.id);\n  if (tr && tr.status === 'booked') db.exec(\"UPDATE trials SET status = 'attended' WHERE id = ?\", tr.id);\n  return {redirect: '/classroom?program=' + Number(req.params.program) + (tr ? '&date=' + tr.date : '') + qa};\n}",
+    "classroom": "// GET /classroom?program=&date= (staff): a class's children for the day with allergies, arrivals and pick-ups (only by a listed person),\n// today's trial children, and a form to share a moment with the class's parents.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  if (!isStaff(req.user)) return {template: 'staff_denied', data: page(req, {title: t.class_title, seo: {noindex: true}}), status: req.user ? 403 : 200};\n  const list = db.query('SELECT * FROM programs WHERE active = 1 ORDER BY coalesce(position, 99), id');\n  if (!list.length) return {template: 'staff_denied', data: page(req, {title: t.class_title, seo: {noindex: true}})};\n  const p = list.find(x => x.id === Number(req.query.program)) || list[0], date = isDate(req.query.date) ? req.query.date : dubaiNow().date;\n  const kids = db.query(\"SELECT e.id AS eid, e.customer_name AS parent, c.* FROM enrolments e JOIN children c ON c.id = e.child_id WHERE e.program_id = ? AND e.status = 'enrolled' ORDER BY c.name\", p.id).map(c => {\n    const a = db.query('SELECT * FROM attendance WHERE child_id = ? AND program_id = ? AND date = ? ORDER BY id DESC LIMIT 1', c.id, p.id, date)[0];\n    return {id: c.id, name: c.name, initial: Array.from(String(c.name || '?'))[0].toUpperCase(), age: fill(t.age_years, {n: ageAt(c.birth_date, date)}), allergies: c.allergies || '', notes: c.notes || '', pickup: lines(c.pickup).concat(c.parent && lines(c.pickup).indexOf(c.parent) < 0 ? [c.parent] : []),\n      inTime: a ? a.in_time || '' : '', outTime: a ? a.out_time || '' : '', by: a ? a.picked_by || '' : '', here: !!(a && a.in_time && !a.out_time)};\n  });\n  const trials = db.query(\"SELECT * FROM trials WHERE program_id = ? AND date = ? AND status IN ('booked', 'attended') ORDER BY id\", p.id, date).map(x => ({id: x.id, child: x.child_name, parent: x.customer_name, phone: x.phone, attended: x.status === 'attended'}));\n  const moments = db.query('SELECT * FROM moments WHERE program_id = ? ORDER BY id DESC LIMIT 5', p.id).map(m => ({note: m.note || '', image: m.image || '', time: String(m.created_at || '').slice(5, 16)}));\n  return {template: 'classroom', data: page(req, {title: t.class_title, seo: {noindex: true}, p: {id: p.id, name: pick(p, 'name', lang), schedule: pick(p, 'schedule', lang) || ''},\n    tabs: list.map(x => ({id: x.id, name: pick(x, 'name', lang), on: x.id === p.id})), date: date, dateText: dateText(date, t), kids: kids, trials: trials, moments: moments,\n    error: req.query.error && t[req.query.error] ? t[req.query.error] : '', countText: fill(t.class_count, {here: kids.filter(k => k.here).length, all: kids.length})})};\n}",
+    "daily": "// Job every morning: reminds parents of an instalment due within 3 days (once per instalment) and of tomorrow's trial classes.\nfunction handle(req) {\n  const b = biz(), today = dubaiNow().date, soon = addDays(today, 3);\n  let n = 0;\n  for (const e of db.query(\"SELECT * FROM enrolments WHERE status = 'enrolled' AND paid_parts < parts\")) {\n    const next = e.paid_parts + 1, due = partDue(e, next, b);\n    if (!due || due > soon || e.reminded_part >= next) continue;\n    const t = texts(e.lang === 'ar' ? 'ar' : 'en');\n    mailParent(e, 'due', req.origin, {amount: amount(partAmount(e, next), t), due: dateText(due, t), part: next, parts: e.parts});\n    db.exec('UPDATE enrolments SET reminded_part = ? WHERE id = ?', next, e.id); n++;\n  }\n  let tr = 0;\n  for (const x of db.query(\"SELECT * FROM trials WHERE status = 'booked' AND date = ?\", addDays(today, 1))) { mailParent(x, 'trial_tomorrow', req.origin); tr++; }\n  return {text: n + ' instalment reminders, ' + tr + ' trial reminders'};\n}",
+    "enrol": "// POST /programs/:id/enrol (signed in): enrols a child for the term if the age fits. With a place: the first payment by card\n// (the whole fee, or part 1 of the instalments; reference enr-<id>-1). Full: the child joins the waitlist.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), f = req.form || {};\n  const p = db.query('SELECT * FROM programs WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!p) return notFound(req);\n  const back = e => ({redirect: '/programs/' + p.id + '?error=' + e + qa + '#enrol'});\n  const name = String(f.name || '').trim().slice(0, 80), phone = String(f.phone || '').trim().slice(0, 30);\n  if (!name || !phone) return back('error_details');\n  if (f.child === 'new' || !f.child) {\n    const age = ageAt(f.birth_date, b.term_start || dubaiNow().date);\n    if (isDate(f.birth_date) && (age < p.age_from || age > p.age_to)) return back('error_age');\n  }\n  const got = childFromForm(f, req.user);\n  if (got.error) return back(got.error);\n  const c = got.child, age = ageAt(c.birth_date, b.term_start || dubaiNow().date);\n  if (age < p.age_from || age > p.age_to) return back('error_age');\n  if (db.query(\"SELECT COUNT(*) AS n FROM enrolments WHERE child_id = ? AND program_id = ? AND status IN ('enrolled', 'waitlist', 'offered') \", c.id, p.id)[0].n) return back('error_dup');\n  const parts = f.plan === 'split' ? Math.max(1, Math.min(3, p.instalments || 1)) : 1;\n  const full = placesLeft(p, b) < 1;\n  const status = full ? 'waitlist' : b.card_enabled ? 'pending' : 'enrolled';\n  const id = db.exec(`INSERT INTO enrolments (user_id, child_id, child_name, program_id, program_name, program_name_ar, fee, parts, paid_parts, paid, status, customer_name, phone, email, lang, reminded_part)\n    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, ?, ?, ?, ?, ?, 0)`, req.user.id, c.id, c.name, p.id, p.name, p.name_ar || '', round2(p.term_fee), parts, status, name, phone, req.user.email || '', lang).lastInsertId;\n  db.exec('UPDATE enrolments SET code = ? WHERE id = ?', codeOf({id: id}, b), id);\n  const e = enrolById(id);\n  if (full) {\n    mailParent(e, 'waitlist', req.origin);\n    tellOwner('Waitlist ' + e.code + ': ' + c.name + ' for ' + p.name, name + ', ' + phone);\n    return {redirect: '/family?saved=waitlist' + qa};\n  }\n  if (!b.card_enabled) { enrolled(req, e); return {redirect: '/family?saved=enrolled' + qa}; }\n  const go = startCheckout(req, e, 1, '/programs/' + p.id);\n  if (go) return go;\n  db.exec(\"UPDATE enrolments SET status = 'cancelled' WHERE id = ?\", id);\n  return back('error_payment');\n}",
+    "enrol_cancel": "// POST /enrolments/:id/cancel (the parent): leaves the waitlist or an offered place at any time, or an enrolment before the term starts\n// (card payments refunded). The freed place is offered to the next family on the waitlist.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), e = enrolById(req.params.id);\n  if (!e || e.user_id !== req.user.id) return notFound(req);\n  if (!enrolView(e, lang, texts(lang), b).canCancel) return {redirect: '/family?error=error_cancel' + qa};\n  db.exec(\"UPDATE enrolments SET status = 'cancelled' WHERE id = ?\", e.id);\n  refundEnrol(e);\n  if (e.status !== 'waitlist') {\n    tellOwner('Enrolment cancelled: ' + (e.code || codeOf(e, b)), e.child_name + ' in ' + e.program_name + ', ' + e.customer_name);\n    offerNext(e.program_id, req.origin);\n  }\n  return {redirect: '/family?saved=cancelled' + qa};\n}",
+    "enrol_pay": "// POST /enrolments/:id/pay (the parent): pays the next instalment by card (reference enr-<id>-<part>), or the first one of a place offered from the waitlist.\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), e = enrolById(req.params.id);\n  if (!e || e.user_id !== req.user.id) return notFound(req);\n  const v = enrolView(e, lang, texts(lang), b);\n  if (!v.canPay) return {redirect: '/family' + (lang === 'ar' ? '?lang=ar' : '')};\n  return startCheckout(req, e, e.paid_parts + 1, '/family') || {redirect: '/family?error=error_payment' + qa};\n}",
+    "family": "// GET /family (signed in): the parent app: children with allergies and who may pick them up, enrolments with instalments to pay,\n// trial classes, the last arrivals and pick-ups, and moments the teachers shared from the children's classes.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz(), uid = req.user.id;\n  const enrols = db.query(\"SELECT * FROM enrolments WHERE user_id = ? AND status NOT IN ('expired') ORDER BY id DESC LIMIT 30\", uid).map(e => enrolView(e, lang, t, b));\n  const trials = db.query(\"SELECT * FROM trials WHERE user_id = ? AND status IN ('booked', 'attended') ORDER BY date DESC LIMIT 10\", uid).map(x => ({child: x.child_name, program: pick(x, 'program_name', lang),\n    date: dateText(x.date, t), status: x.status, statusText: t['tr_' + x.status] || x.status}));\n  const visits = db.query(`SELECT a.*, p.name AS pname, p.name_ar AS pname_ar FROM attendance a JOIN children c ON c.id = a.child_id LEFT JOIN programs p ON p.id = a.program_id\n    WHERE c.user_id = ? ORDER BY a.date DESC, a.id DESC LIMIT 10`, uid).map(a => ({child: a.child_name, program: lang === 'ar' && a.pname_ar ? a.pname_ar : a.pname || '', date: dateText(a.date, t),\n    inTime: a.in_time || '', outTime: a.out_time || '', by: a.picked_by || ''}));\n  const moments = db.query(`SELECT m.*, p.name AS pname, p.name_ar AS pname_ar FROM moments m JOIN programs p ON p.id = m.program_id\n    WHERE m.program_id IN (SELECT program_id FROM enrolments WHERE user_id = ? AND status = 'enrolled') ORDER BY m.id DESC LIMIT 12`, uid).map(m => ({note: m.note || '', image: m.image || '',\n    program: lang === 'ar' && m.pname_ar ? m.pname_ar : m.pname, day: dateText(String(m.created_at || '').slice(0, 10), t), time: String(m.created_at || '').slice(11, 16)}));\n  return {template: 'family', data: page(req, {title: t.family_title, seo: {noindex: true}, kids: childrenOf(uid, lang, t, b), enrols: enrols, trials: trials, visits: visits, moments: moments,\n    saved: req.query.saved || '', error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "home": "// GET / : the home page: the hand-drawn meadow, programmes, a free trial, the parent app, the story and reviews.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const reviews = db.query('SELECT * FROM testimonials WHERE active = 1 ORDER BY coalesce(position, 99), id LIMIT 3').map(r => ({title: pick(r, 'title', lang) || '', quote: pick(r, 'quote', lang), name: r.name, child: r.child || ''}));\n  const list = programs(lang, t, b);\n  return {template: 'home', data: page(req, {title: '', rays: [0, 45, 90, 135, 180, 225, 270, 315], programs: list, reviews: reviews, trialFrom: list.filter(p => p.trial).length > 0,\n    head1: pick(b, 'headline', lang) || '', intro: pick(b, 'intro', lang) || '', story: pick(b, 'story', lang) || '', term: pick(b, 'term_name', lang) || '', termBadge: fill(t.term_badge, {term: pick(b, 'term_name', lang) || '', start: dateText(b.term_start, t)}),\n    termLine: fill(t.term_line, {term: pick(b, 'term_name', lang) || '', start: dateText(b.term_start, t), end: dateText(b.term_end, t)}),\n    stats: [{n: b.families || 0, label: t.stat_families}, {n: b.years || 0, label: t.stat_years}, {n: b.teachers || 0, label: t.stat_teachers}].filter(s => s.n > 0)})};\n}",
+    "hourly": "// Job every 15 minutes: an unpaid first payment gives its place back after an hour; an offered place not paid within offer_hours goes to the next family.\nfunction handle(req) {\n  const b = biz();\n  const r = db.exec(\"UPDATE enrolments SET status = 'expired' WHERE status = 'pending' AND created_at < datetime('now', '-1 hour')\");\n  db.exec(\"UPDATE trials SET status = 'expired' WHERE status = 'pending' AND created_at < datetime('now', '-1 hour')\");\n  const lapsed = db.query(\"SELECT * FROM enrolments WHERE status = 'offered' AND offered_at < datetime('now', ?)\", '-' + (b.offer_hours || 48) + ' hours');\n  for (const e of lapsed) { db.exec(\"UPDATE enrolments SET status = 'expired' WHERE id = ?\", e.id); offerNext(e.program_id, req.origin); }\n  return {text: r.rowsAffected + ' expired, ' + lapsed.length + ' offers lapsed'};\n}",
+    "mcp_info": "// MCP: address, hours, the term, how enrolment, instalments, the waitlist, trials, pick-up safety and the parent app work.\nfunction handle(req) {\n  const b = biz(), lang = req.params.lang === 'ar' ? 'ar' : 'en';\n  return {json: {business: pick(b, 'name', lang), address: pick(b, 'address', lang) || '', whatsapp: b.whatsapp || '', hours: (b.open_time || '07:30') + '-' + (b.close_time || '18:00'),\n    term: (pick(b, 'term_name', lang) || '') + ': ' + (b.term_start || '') + ' to ' + (b.term_end || ''),\n    enrolling: 'Choose a programme, add the child (birth date checked against the programme ages) and pay the term fee by card, whole or in monthly instalments where offered.',\n    waitlist: 'When a programme is full the child joins the waitlist; a freed place is offered by email for ' + (b.offer_hours || 48) + ' hours.',\n    cancelling: 'Free before the term starts, with card payments refunded. Leaving the waitlist is always free.',\n    pick_up: 'Children are only handed to people on their pick-up list; parents get an email at pick-up.',\n    parent_app: 'Parents see attendance, moments and photos from the class, and pay instalments at /family.', start: req.origin + '/'}};\n}",
+    "mcp_programs": "// MCP: the programmes with ages, schedule, term fee and instalments (AED), places left this term, and trial classes.\nfunction handle(req) {\n  const lang = req.params.lang === 'ar' ? 'ar' : 'en', t = texts(lang), b = biz();\n  return {json: {currency: 'AED', term: (pick(b, 'term_name', lang) || '') + ' ' + (b.term_start || '') + ' to ' + (b.term_end || ''),\n    programmes: programs(lang, t, b).map(p => ({id: p.id, name: p.name, kind: p.kind, ages: p.ageFrom + '-' + p.ageTo, schedule: p.schedule, description: p.note, term_fee: p.fee,\n      instalments: p.parts, places_left: p.left, waitlist: p.full, trial_class: p.trial ? (p.trialPrice > 0 ? 'AED ' + p.trialPrice : 'free') : 'none', enrol: req.origin + '/programs/' + p.id}))}};\n}",
+    "on_payment": "// Runs for each card payment event. References: enr-<id>-<part> (a term fee or one of its instalments: the first enrols the child)\n// and trial-<id> (a paid trial class).\nfunction handle(req) {\n  const ref = String(req.body.reference || ''), event = req.body.event;\n  let m = /^trial-(\\d+)$/.exec(ref);\n  if (m) {\n    const tr = trialById(m[1]);\n    if (!tr) return {text: 'ignored'};\n    if (event === 'paid' && tr.status === 'pending') { db.exec(\"UPDATE trials SET status = 'booked', paid = ? WHERE id = ?\", round2(req.body.amount || 0), tr.id); trialBooked(req, trialById(tr.id)); }\n    else if (event === 'paid' && (tr.status === 'cancelled' || tr.status === 'expired')) { try { payments.refund({reference: ref, reason: 'Trial no longer booked'}); } catch (x) { console.warn(x); } }\n    else if ((event === 'failed' || event === 'expired') && tr.status === 'pending') db.exec(\"UPDATE trials SET status = 'expired' WHERE id = ?\", tr.id);\n    return {text: 'ok'};\n  }\n  m = /^enr-(\\d+)-(\\d+)$/.exec(ref);\n  if (!m) return {text: 'ignored'};\n  const e = enrolById(m[1]);\n  if (!e) return {text: 'ignored'};\n  if (event === 'paid') {\n    if (db.query('SELECT COUNT(*) AS n FROM enrol_payments WHERE reference = ?', ref)[0].n) return {text: 'already recorded'};\n    const amt = round2(req.body.amount || 0);\n    db.exec('INSERT INTO enrol_payments (enrolment_id, reference, part, amount, refunded) VALUES (?, ?, ?, ?, 0)', e.id, ref, Number(m[2]), amt);\n    db.exec('UPDATE enrolments SET paid = paid + ?, paid_parts = paid_parts + 1 WHERE id = ?', amt, e.id);\n    if (e.status === 'pending' || e.status === 'offered') { db.exec(\"UPDATE enrolments SET status = 'enrolled' WHERE id = ?\", e.id); enrolled(req, enrolById(e.id)); }\n    else if (e.status === 'cancelled' || e.status === 'expired') refundEnrol(enrolById(e.id)); // paid after it was cancelled: the money goes back\n  } else if ((event === 'failed' || event === 'expired') && e.status === 'pending' && m[2] === '1') {\n    db.exec(\"UPDATE enrolments SET status = 'expired' WHERE id = ?\", e.id);\n  }\n  return {text: 'ok'};\n}",
+    "program_page": "// GET /programs/:id : one programme with its fee, places left, the enrolment form (child, payment plan) and a trial class form.\nfunction handle(req) {\n  const lang = langOf(req), t = texts(lang), b = biz();\n  const p = db.query('SELECT * FROM programs WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!p) return notFound(req);\n  const v = programView(p, lang, t, b), kids = req.user ? childrenOf(req.user.id, lang, t, b) : [];\n  const prev = req.user ? db.query('SELECT customer_name, phone FROM enrolments WHERE user_id = ? UNION ALL SELECT customer_name, phone FROM trials WHERE user_id = ? LIMIT 1', req.user.id, req.user.id)[0] : null;\n  const days = trialDays(p, b, t), first = days.find(d => !d.full);\n  days.forEach(d => d.on = first && d.date === first.date);\n  return {template: 'program', data: page(req, {title: v.name, p: v, kids: kids, days: days, card: !!b.card_enabled, term: pick(b, 'term_name', lang) || '',\n    termLine: fill(t.term_line, {term: pick(b, 'term_name', lang) || '', start: dateText(b.term_start, t), end: dateText(b.term_end, t)}),\n    planSplit: fill(t.plan_split, {n: v.parts}), planNote: fill(t.plan_split_note, {amount: amount(Math.floor(p.term_fee / v.parts), t)}),\n    others: programs(lang, t, b).filter(o => o.id !== v.id).slice(0, 3), prev: prev || {customer_name: req.user ? req.user.name || '' : '', phone: ''},\n    saved: req.query.saved || '', error: req.query.error && t[req.query.error] ? t[req.query.error] : ''})};\n}",
+    "trial_book": "// POST /programs/:id/trial (signed in): books a trial class on one of the coming class days with a spot left. Free trials are booked at once; paid ones go to checkout (reference trial-<id>).\nfunction handle(req) {\n  const lang = langOf(req), qa = lang === 'ar' ? '&lang=ar' : '', b = biz(), t = texts(lang), f = req.form || {};\n  const p = db.query('SELECT * FROM programs WHERE id = ? AND active = 1', Number(req.params.id))[0];\n  if (!p) return notFound(req);\n  const back = e => ({redirect: '/programs/' + p.id + '?error=' + e + qa + '#trial'});\n  const name = String(f.name || '').trim().slice(0, 80), phone = String(f.phone || '').trim().slice(0, 30);\n  if (!name || !phone) return back('error_details');\n  if (!p.trial_spots) return back('error_trial');\n  const day = trialDays(p, b, t).find(d => d.date === f.date && !d.full);\n  if (!day) return back('error_trial');\n  const got = childFromForm(f, req.user);\n  if (got.error) return back(got.error);\n  const c = got.child, price = round2(p.trial_price || 0), paid = price > 0 && b.card_enabled;\n  const id = db.exec(`INSERT INTO trials (user_id, child_id, child_name, program_id, program_name, program_name_ar, date, price, paid, status, customer_name, phone, email, lang)\n    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)`, req.user.id, c.id, c.name, p.id, p.name, p.name_ar || '', day.date, price, paid ? 'pending' : 'booked', name, phone, req.user.email || '', lang).lastInsertId;\n  const tr = trialById(id);\n  if (!paid) { trialBooked(req, tr); return {redirect: '/family?saved=trial' + qa}; }\n  try {\n    const pay = payments.checkout({items: [{name: 'Trial class: ' + p.name + ' · ' + c.name, price: price, quantity: 1}], reference: 'trial-' + id, customer_email: req.user.email || '',\n      success_path: '/family?saved=trial' + qa, cancel_path: '/programs/' + p.id + (lang === 'ar' ? '?lang=ar' : '')});\n    return {redirect: pay.url};\n  } catch (x) {\n    console.error('checkout failed for trial ' + id + ': ' + x);\n    db.exec(\"UPDATE trials SET status = 'cancelled' WHERE id = ?\", id);\n    return back('error_payment');\n  }\n}"
+  },
+  "lib": {
+    "common": "function langOf(req) { return (req.query.lang || (req.form && req.form.lang)) === 'ar' ? 'ar' : 'en'; }\nfunction texts(lang) {\n  const t = {};\n  for (const r of db.query('SELECT key, en, ar FROM texts')) t[r.key] = (lang === 'ar' ? r.ar : r.en) || r.en;\n  return t;\n}\nfunction biz() { return db.query('SELECT * FROM business ORDER BY id LIMIT 1')[0] || {}; }\nfunction money(n) { return (Math.round((n || 0) * 100) / 100).toFixed(2); }\nfunction round2(n) { return Math.round((n || 0) * 100) / 100; }\n// An amount with its currency in the page's language, from texts.money: \"AED 42.00\" or \"42.00 د.إ\".\nfunction price(n, t) { return (t.money || 'AED {n}').replace('{n}', money(n)); }\n// Whole amounts without decimals for sentences (\"AED 50\"), kept on one line.\nfunction amount(n, t) { const v = round2(n); return (t.money || 'AED {n}').replace('{n}', v % 1 === 0 ? String(v) : v.toFixed(2)).replace(/ /g, '\\u00a0'); }\nfunction pick(row, field, lang) { return lang === 'ar' && row[field + '_ar'] ? row[field + '_ar'] : row[field]; }\nfunction fill(s, vals) { s = String(s || ''); for (const k in vals) s = s.split('{' + k + '}').join(vals[k]); return s; }\nfunction langLink(req, lang) {\n  const q = [];\n  for (const k in req.query) if (k !== 'lang') q.push(encodeURIComponent(k) + '=' + encodeURIComponent(req.query[k]));\n  if (lang === 'ar') q.push('lang=ar');\n  return req.path + (q.length ? '?' + q.join('&') : '');\n}\n// UAE time (UTC+4, no daylight saving).\nfunction dubaiNow() {\n  const d = new Date(Date.now() + 4 * 3600 * 1000), iso = d.toISOString();\n  return {date: iso.slice(0, 10), minutes: d.getUTCHours() * 60 + d.getUTCMinutes(), weekday: d.getUTCDay()};\n}\nfunction addDays(date, n) { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }\nfunction weekday(date) { return new Date(date + 'T00:00:00Z').getUTCDay(); }\nfunction hhmm(min) { return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }\n// A date in words in the page's language: \"Sat 27 Dec\".\nfunction dateText(date, t) {\n  if (!date) return '';\n  const d = new Date(date + 'T00:00:00Z');\n  return (t.weekdays || 'Sun,Mon,Tue,Wed,Thu,Fri,Sat').split(',')[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + (t.months || 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec').split(',')[d.getUTCMonth()];\n}\n// Theme: brand_color is the page's light background (cream), accent_color the dark warm tone of buttons (white text on it),\n// hill_color the soft green of the hills and shapes. Colours that would hurt contrast fall back to the defaults.\nfunction hexOf(v) {\n  let s = String(v || '').trim().toLowerCase();\n  if (/^#?[0-9a-f]{3}$/.test(s)) s = s.replace('#', '').split('').map(c => c + c).join('');\n  s = s.replace('#', '');\n  return /^[0-9a-f]{6}$/.test(s) ? '#' + s : '';\n}\nfunction lumOf(hex) {\n  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));\n  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];\n}\nfunction looks(b) {\n  let bg = hexOf(b.brand_color);\n  if (!bg || lumOf(bg) < 0.7) bg = '#f8f7ee';\n  let accent = hexOf(b.accent_color);\n  if (!accent || lumOf(accent) > 0.16) accent = '#2f6b4f';\n  let hill = hexOf(b.hill_color);\n  if (!hill || lumOf(hill) < 0.25 || lumOf(hill) > 0.75) hill = '#b5d39b';\n  return {bg: bg, accent: accent, hill: hill, logo: b.logo || ''};\n}\nfunction page(req, extra) {\n  const lang = langOf(req), b = biz(), t = texts(lang), qs = lang === 'ar' ? '?lang=ar' : '';\n  const base = {lang: lang, dir: lang === 'ar' ? 'rtl' : 'ltr', t: t, user: req.user, b: b, look: looks(b), staff: isStaff(req.user),\n    bizName: pick(b, 'name', lang) || '', tagline: pick(b, 'tagline', lang) || '', address: pick(b, 'address', lang) || '',\n    hoursText: fill(t.hours_line, {open: b.open_time || '08:00', close: b.close_time || '20:00'}),\n    path: req.path, qs: qs, amp: lang === 'ar' ? '&lang=ar' : '', here: req.path + qs, langEn: langLink(req, 'en'), langAr: langLink(req, 'ar'),\n    wa: (b.whatsapp || '').replace(/[^0-9]/g, '')};\n  for (const k in extra) base[k] = extra[k];\n  base.seo = seoOf(req, base, b, base.seo);\n  return base;\n}\nfunction seoOf(req, d, b, opt) {\n  if (opt && opt.noindex) return {noindex: true};\n  const abs = u => !u ? '' : /^https?:\\/\\//.test(u) ? u : req.origin + u;\n  const out = {description: String(pick(b, 'intro', d.lang) || d.tagline || '').slice(0, 160), image: abs(b.hero_image || b.logo), icon: abs(b.logo)};\n  if (req.path === '/') out.jsonld = {'@context': 'https://schema.org', '@type': 'ChildCare', name: d.bizName, url: req.origin + '/',\n    telephone: b.whatsapp || undefined, address: d.address || undefined, image: out.image || undefined, priceRange: 'AED'};\n  return out;\n}\n// Staff are the visitor accounts whose email the owner listed in the staff table (\"*\" lets every signed-in visitor in, for trying it out).\nfunction isStaff(user) {\n  if (!user) return false;\n  const e = String(user.email || '').trim().toLowerCase();\n  return db.query(\"SELECT COUNT(*) AS n FROM staff WHERE active = 1 AND (lower(trim(email)) = ? OR trim(email) = '*')\", e || '-')[0].n > 0;\n}\nfunction notFound(req) { const t = texts(langOf(req)); return {template: 'not_found', data: page(req, {title: t.not_found_title, seo: {noindex: true}}), status: 404}; }",
+    "kids": "const KINDS = ['nursery', 'class', 'tutoring'];\n// Enrolments that hold a place: enrolled, card payments started in the last hour, and places offered from the waitlist.\nfunction isDate(s) { return /^\\d{4}-\\d{2}-\\d{2}$/.test(String(s || '')); }\nfunction lines(s) { return String(s || '').split('\\n').map(x => x.trim()).filter(x => x); }\nfunction enrolById(id) { return db.query('SELECT * FROM enrolments WHERE id = ?', Number(id))[0]; }\nfunction trialById(id) { return db.query('SELECT * FROM trials WHERE id = ?', Number(id))[0]; }\nfunction codeOf(e, b) { return (b.code_prefix || 'LM') + '-' + (1000 + e.id); }\nfunction ageAt(birth, date) {\n  if (!isDate(birth) || !isDate(date)) return -1;\n  let y = Number(date.slice(0, 4)) - Number(birth.slice(0, 4));\n  if (date.slice(5) < birth.slice(5)) y--;\n  return y;\n}\nfunction held(programId, b) {\n  return db.query(`SELECT COUNT(*) AS n FROM enrolments WHERE program_id = ? AND (status = 'enrolled' OR (status = 'pending' AND created_at > datetime('now', '-1 hour'))\n    OR (status = 'offered' AND offered_at > datetime('now', ?)))`, programId, '-' + (b.offer_hours || 48) + ' hours')[0].n;\n}\nfunction placesLeft(p, b) { return Math.max(0, (p.capacity || 0) - held(p.id, b)); }\nfunction partAmount(e, k) {\n  const each = Math.floor(e.fee / e.parts);\n  return round2(k < e.parts ? each : e.fee - each * (e.parts - 1));\n}\n// Part k (1-based) is due on enrolment for k = 1, then every 30 days from the term start.\nfunction partDue(e, k, b) { return k <= 1 ? '' : addDays(b.term_start || dubaiNow().date, (k - 1) * 30); }\nfunction programView(p, lang, t, b) {\n  const left = placesLeft(p, b), parts = Math.max(1, Math.min(3, p.instalments || 1));\n  return {id: p.id, name: pick(p, 'name', lang), note: pick(p, 'description', lang) || '', image: p.image || '', kind: p.kind, kindText: t['kind_' + p.kind] || p.kind,\n    ages: fill(t.ages, {a: p.age_from, b: p.age_to}), ageFrom: p.age_from, ageTo: p.age_to, schedule: pick(p, 'schedule', lang) || '', icon: p.icon || 'sun',\n    fee: round2(p.term_fee), feeText: amount(p.term_fee, t), parts: parts, partText: parts > 1 ? fill(t.or_parts, {n: parts, amount: amount(Math.floor(p.term_fee / parts), t)}) : '',\n    left: left, leftText: left > 0 ? fill(left === 1 ? t.one_left : t.n_left, {n: left}) : t.waitlist_only, full: left < 1,\n    trial: p.trial_spots > 0, trialPrice: round2(p.trial_price || 0), trialText: p.trial_price > 0 ? amount(p.trial_price, t) : t.free, perks: lines(pick(p, 'perks', lang))};\n}\nfunction programs(lang, t, b) { return db.query('SELECT * FROM programs WHERE active = 1 ORDER BY coalesce(position, 99), id').map(p => programView(p, lang, t, b)); }\nfunction childrenOf(userId, lang, t, b) {\n  const start = b.term_start || dubaiNow().date;\n  return db.query('SELECT * FROM children WHERE user_id = ? ORDER BY id', userId).map(c => ({id: c.id, name: c.name, initial: Array.from(String(c.name || '?'))[0].toUpperCase(), birth: c.birth_date || '', age: ageAt(c.birth_date, start),\n    ageText: ageAt(c.birth_date, start) >= 0 ? fill(t.age_years, {n: ageAt(c.birth_date, start)}) : '', allergies: c.allergies || '', pickup: c.pickup || '', pickupList: lines(c.pickup), notes: c.notes || ''}));\n}\n// The child a form is for: one of the parent's children, or a new one from the form's child fields. Returns {child} or {error}.\nfunction childFromForm(f, user) {\n  if (f.child && f.child !== 'new') {\n    const c = db.query('SELECT * FROM children WHERE id = ? AND user_id = ?', Number(f.child), user.id)[0];\n    return c ? {child: c} : {error: 'error_child'};\n  }\n  const name = String(f.child_name || '').trim().slice(0, 60), birth = isDate(f.birth_date) ? f.birth_date : '';\n  if (!name || !birth || birth > dubaiNow().date) return {error: 'error_child'};\n  const id = db.exec('INSERT INTO children (user_id, name, birth_date, allergies, pickup, notes) VALUES (?, ?, ?, ?, ?, ?)', user.id, name, birth,\n    String(f.allergies || '').trim().slice(0, 200), String(f.pickup || '').trim().slice(0, 400), '').lastInsertId;\n  return {child: db.query('SELECT * FROM children WHERE id = ?', id)[0]};\n}\nfunction enrolView(e, lang, t, b) {\n  const next = e.paid_parts < e.parts ? e.paid_parts + 1 : 0;\n  return {id: e.id, code: e.code || codeOf(e, b), child: e.child_name, program: pick(e, 'program_name', lang), status: e.status, statusText: t['en_' + e.status] || e.status,\n    fee: amount(e.fee, t), paid: amount(e.paid || 0, t), parts: e.parts, paidParts: e.paid_parts, partsText: e.parts > 1 ? fill(t.parts_paid, {n: e.paid_parts, of: e.parts}) : '',\n    next: next, nextAmount: next ? amount(partAmount(e, next), t) : '', nextDue: next && partDue(e, next, b) ? dateText(partDue(e, next, b), t) : '',\n    pct: Math.round(e.paid_parts / e.parts * 100), canPay: !!b.card_enabled && next > 0 && (e.status === 'enrolled' || (e.status === 'offered' && e.paid_parts === 0)),\n    canCancel: ['waitlist', 'offered'].indexOf(e.status) >= 0 || (e.status === 'enrolled' && dubaiNow().date < (b.term_start || '9999')), waiting: e.status === 'waitlist', offered: e.status === 'offered'};\n}\nfunction tellOwner(subject, text) { try { notify.owner({subject: subject, text: text}); } catch (e) { console.warn('notify failed: ' + e); } }\nfunction mailParent(row, kind, origin, extra) {\n  if (!row.email) return;\n  const lang = row.lang === 'ar' ? 'ar' : 'en', t = texts(lang), b = biz();\n  const vals = {name: row.customer_name, child: row.child_name, program: pick(row, 'program_name', lang), business: pick(b, 'name', lang) || b.name, address: pick(b, 'address', lang) || '',\n    link: origin + '/family', code: row.code || '', term: pick(b, 'term_name', lang) || '', start: dateText(b.term_start, t), date: row.date ? dateText(row.date, t) : '', time: ''};\n  for (const x in extra || {}) vals[x] = extra[x];\n  try { email.send({to: row.email, subject: fill(t['mail_' + kind + '_subject'], vals), text: fill(t['mail_' + kind + '_body'], vals)}); } catch (e) { console.warn('email failed: ' + e); }\n}\n// Refunds every card payment of an enrolment not refunded yet.\nfunction refundEnrol(e) {\n  let back = 0;\n  for (const p of db.query('SELECT * FROM enrol_payments WHERE enrolment_id = ? AND refunded = 0', e.id)) {\n    try { payments.refund({reference: p.reference, reason: 'Enrolment cancelled'}); db.exec('UPDATE enrol_payments SET refunded = 1 WHERE id = ?', p.id); back += p.amount; } catch (x) { console.warn('refund failed for ' + p.reference + ': ' + x); }\n  }\n  if (back) db.exec('UPDATE enrolments SET paid = max(0, paid - ?) WHERE id = ?', back, e.id);\n  return back;\n}\n// When a place frees up, the first family on the waitlist is offered it for offer_hours.\nfunction offerNext(programId, origin) {\n  const b = biz(), p = db.query('SELECT * FROM programs WHERE id = ?', programId)[0];\n  if (!p || placesLeft(p, b) < 1) return null;\n  const w = db.query(\"SELECT * FROM enrolments WHERE program_id = ? AND status = 'waitlist' ORDER BY id LIMIT 1\", programId)[0];\n  if (!w) return null;\n  db.exec(\"UPDATE enrolments SET status = 'offered', offered_at = datetime('now') WHERE id = ?\", w.id);\n  mailParent(w, 'offer', origin, {hours: b.offer_hours || 48});\n  return w.id;\n}\nfunction startCheckout(req, e, part, back) {\n  const lang = e.lang === 'ar' ? 'ar' : 'en', qa = lang === 'ar' ? '&lang=ar' : '';\n  try {\n    const amt = partAmount(e, part);\n    const pay = payments.checkout({items: [{name: e.program_name + ' · ' + e.child_name + (e.parts > 1 ? ' (' + part + '/' + e.parts + ')' : ''), price: amt, quantity: 1}],\n      reference: 'enr-' + e.id + '-' + part, customer_email: req.user.email || '', success_path: '/family?saved=paid' + qa, cancel_path: back + (lang === 'ar' ? '?lang=ar' : '')});\n    return {redirect: pay.url};\n  } catch (x) { console.error('checkout failed for enrolment ' + e.id + ': ' + x); return null; }\n}\nfunction trialDays(p, b, t) {\n  const days = String(p.days || '0,1,2,3,4').split(',').map(Number), out = [], first = addDays(dubaiNow().date, 1);\n  for (let i = 0; i < (b.trial_days_ahead || 21) && out.length < 8; i++) {\n    const d = addDays(first, i);\n    if (days.indexOf(weekday(d)) < 0) continue;\n    const used = db.query(\"SELECT COUNT(*) AS n FROM trials WHERE program_id = ? AND date = ? AND (status = 'booked' OR (status = 'pending' AND created_at > datetime('now', '-1 hour')))\", p.id, d)[0].n;\n    out.push({date: d, day: (t.weekdays || '').split(',')[weekday(d)], num: Number(d.slice(8)), month: (t.months || '').split(',')[Number(d.slice(5, 7)) - 1], full: used >= (p.trial_spots || 0)});\n  }\n  return out;\n}\nfunction enrolled(req, e) {\n  mailParent(e, 'enrolled', req.origin);\n  tellOwner('Enrolled ' + (e.code || '') + ': ' + e.child_name + ' in ' + e.program_name, e.customer_name + ', ' + e.phone + '\\n' + req.origin + '/classroom?program=' + e.program_id);\n}\nfunction trialBooked(req, tr) {\n  mailParent(tr, 'trial', req.origin);\n  tellOwner('Trial class: ' + tr.child_name + ' in ' + tr.program_name + ' on ' + tr.date, tr.customer_name + ', ' + tr.phone);\n}"
+  },
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "script": "home"
+    },
+    {
+      "method": "GET",
+      "path": "/programs/:id",
+      "script": "program_page"
+    },
+    {
+      "method": "POST",
+      "path": "/programs/:id/enrol",
+      "script": "enrol",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/programs/:id/trial",
+      "script": "trial_book",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/family",
+      "script": "family",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/children",
+      "script": "child_save",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/enrolments/:id/pay",
+      "script": "enrol_pay",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/enrolments/:id/cancel",
+      "script": "enrol_cancel",
+      "auth": "user"
+    },
+    {
+      "method": "GET",
+      "path": "/classroom",
+      "script": "classroom"
+    },
+    {
+      "method": "POST",
+      "path": "/classroom/:program/mark",
+      "script": "class_mark",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/classroom/:program/trial/:id",
+      "script": "class_trial",
+      "auth": "user"
+    },
+    {
+      "method": "POST",
+      "path": "/classroom/:program/moment",
+      "script": "class_moment",
+      "auth": "user"
+    }
+  ],
+  "on_payment": "on_payment",
+  "on_admin_change": "admin_change",
+  "jobs": [
+    {
+      "name": "hourly",
+      "script": "hourly",
+      "every": "15m"
+    },
+    {
+      "name": "daily",
+      "script": "daily",
+      "daily_at": "08:00",
+      "timezone": "Asia/Dubai"
+    }
+  ],
+  "tools": [
+    {
+      "name": "kids_programmes",
+      "description": "The nursery, clubs and tutoring programmes with ages, schedule, term fee and instalments (AED), places left this term, and trial classes.",
+      "script": "mcp_programs",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    },
+    {
+      "name": "kids_info",
+      "description": "Address, hours, the term dates, and how enrolment, instalments, the waitlist, cancelling, trial classes, pick-up safety and the parent app work.",
+      "script": "mcp_info",
+      "read_only": true,
+      "params": [
+        {
+          "name": "lang",
+          "type": "string",
+          "description": "en (default) or ar"
+        }
+      ]
+    }
+  ],
+  "brand": {
+    "table": "business",
+    "name": "name",
+    "name_ar": "name_ar",
+    "color": "accent_color"
+  },
+  "seo": {
+    "languages": [
+      "en",
+      "ar"
+    ]
+  }
+}

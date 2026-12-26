@@ -40,6 +40,8 @@ var (
 	garageUAE []byte
 	//go:embed pet-uae.json
 	petUAE []byte
+	//go:embed kids-uae.json
+	kidsUAE []byte
 	//go:embed laundry-uae.json
 	laundryUAE []byte
 	//go:embed salon-uae.json
@@ -95,6 +97,9 @@ var gallery = map[string]GalleryInfo{
 	"garage-uae": {Order: 15, Title: "Car wash, detailing and garage bookings",
 		Summary: "Drivers book a wash, detailing or a service by car size and time, follow their car on a live job card with before and after photos, approve extra work before it is done, and pay by card or at the garage; a monthly wash club brings them back.",
 		For:     []string{"Car wash and detailing studios", "Independent garages and service centres", "Tyre, AC and quick-service shops"}},
+	"kids-uae": {Order: 17, Title: "Nursery, kids' clubs and tutoring",
+		Summary: "Parents save their child once, enrol for the term and pay in full or in monthly instalments, join a waitlist that offers freed places automatically, or book a trial class; teachers mark arrivals and pick-ups (only by listed people) and share moments, and parents follow it all in a parent app.",
+		For:     []string{"Nurseries and early learning centres", "After-school clubs and activity centres", "Tutoring centres"}},
 	"pet-uae": {Order: 16, Title: "Pet grooming, hotel and daycare",
 		Summary: "Pet parents save their pet's profile once, book grooming by size and time or nights in the pet hotel (only with vaccines valid until check-out), pay by card or at pick-up, and follow a live report card with photos and moods from the team; a monthly grooming club brings them back.",
 		For:     []string{"Pet groomers and pet spas", "Pet hotels, boarding and daycare", "Mobile grooming vans"}},
@@ -271,6 +276,16 @@ var all = map[string]Example{
 		"card subscription (reference club-<id>) with washes a month. Staff move jobs on and propose extra work at /garage; emails go out when extra work needs approval and when the car is ready, " +
 		"a day before, and reminder_months after a service. English and Arabic (right to left), read-only tools for AI assistants. " +
 		"To customise, change the seed rows of business, services, clubs and texts, and keep the scripts.", JSON: garageUAE},
+	"kids-uae": {Name: "kids-uae", Description: "Term enrolment for a UAE nursery, kids' club or tutoring centre, ready to customise, with its own soft, hand-drawn design " +
+		"(a cream page with a pale blue cloud shape, a line-drawn house, trees, sun and children on layered green hills, a pond with a swimming duck, services in soft changing blobs, " +
+		"photos in organic shapes and reviews on hand-drawn cards). Parents keep their children (children: birth_date, allergies, pickup list of people allowed to collect them) at /family. " +
+		"Programmes (programs: kind nursery/class/tutoring, age_from to age_to at the term start, term_fee, instalments 1 to 3, capacity places, class days, trial_spots and trial_price) " +
+		"are enrolled at /programs/<id>: with a place, the term is paid by card in full or in monthly parts (payments.checkout, reference enr-<id>-<part>, parts due every 30 days from term_start, " +
+		"a reminder email 3 days before); when full, the child joins the waitlist, and a freed place (a cancel, or the owner raising capacity) is offered to the next child for offer_hours. " +
+		"Trial classes are booked on the class days (free or paid, reference trial-<id>). Each enrolment gets a number (LM-1001). Parents cancel before the term starts (card payments refunded); " +
+		"the owner setting an enrolment to cancelled refunds it too. Teachers (staff table) mark arrivals and pick-ups at /classroom (only by people on the child's pick-up list or the parent; " +
+		"the parent gets an email), mark trial children and share moments (photos added in the admin panel) that parents see in the parent app. English and Arabic (right to left), " +
+		"read-only tools for AI assistants. To customise, change the seed rows of business, programs, testimonials and texts, and keep the scripts.", JSON: kidsUAE},
 	"pet-uae": {Name: "pet-uae", Description: "Grooming and pet hotel bookings for a UAE pet spa, ready to customise, with its own soft, organic design " +
 		"(a cream page, a sage shape that keeps changing form with a cut-out dog breaking out of it, walking paw prints, a turning badge, photos in blob shapes, wavy section edges and a cat peeking over the hotel). " +
 		"Visitors keep their pets (pets: species dog/cat, breed, size small/medium/large, vaccine_until) at /bookings and pick one, or add a new one, in every booking form. " +
