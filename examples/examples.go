@@ -44,6 +44,8 @@ var (
 	kidsUAE []byte
 	//go:embed dental-uae.json
 	dentalUAE []byte
+	//go:embed wholesale-uae.json
+	wholesaleUAE []byte
 	//go:embed laundry-uae.json
 	laundryUAE []byte
 	//go:embed salon-uae.json
@@ -99,6 +101,9 @@ var gallery = map[string]GalleryInfo{
 	"garage-uae": {Order: 15, Title: "Car wash, detailing and garage bookings",
 		Summary: "Drivers book a wash, detailing or a service by car size and time, follow their car on a live job card with before and after photos, approve extra work before it is done, and pay by card or at the garage; a monthly wash club brings them back.",
 		For:     []string{"Car wash and detailing studios", "Independent garages and service centres", "Tyre, AC and quick-service shops"}},
+	"wholesale-uae": {Order: 19, Title: "B2B wholesale ordering portal",
+		Summary: "Restaurants, cafés and shops apply for a trade account; once approved they see their own tier prices with volume breaks, order by the carton above a minimum, pick a delivery day, and pay by card or on account with net terms; invoices, one-tap reorder and a dispatch page for the warehouse.",
+		For:     []string{"Food and pantry wholesalers", "HORECA distributors", "Packaging and cleaning supply traders"}},
 	"dental-uae": {Order: 18, Title: "Dental and aesthetic clinic",
 		Summary: "Patients book a treatment and a free time online, pay a small card deposit (refunded if they cancel in time), accept a short consent note where needed, and buy treatment plans paid in full or monthly; the front desk marks arrivals, and patients get reminders and a check-up recall.",
 		For:     []string{"Dental clinics", "Aesthetic and skin clinics", "Laser and beauty clinics"}},
@@ -281,6 +286,16 @@ var all = map[string]Example{
 		"card subscription (reference club-<id>) with washes a month. Staff move jobs on and propose extra work at /garage; emails go out when extra work needs approval and when the car is ready, " +
 		"a day before, and reminder_months after a service. English and Arabic (right to left), read-only tools for AI assistants. " +
 		"To customise, change the seed rows of business, services, clubs and texts, and keep the scripts.", JSON: garageUAE},
+	"wholesale-uae": {Name: "wholesale-uae", Description: "A B2B wholesale ordering portal for a UAE pantry supplier, ready to customise, with its own clean catalog design (warm paper " +
+		"background, thin ink borders, arched product photos in a three-column grid whose middle column is staggered, an add-to-cart line with an arrow that darts on hover, " +
+		"floating cut-out products bobbing over a morphing sand blob, a turning next-day-delivery stamp, a category ticker, a delivery truck that drives along a dashed road through the four steps, " +
+		"a warehouse photo in a wobbling organic mask and wave dividers). Trade accounts (accounts: status pending/approved/rejected, tier_id, credit_enabled, credit_limit, net_days) are approved " +
+		"automatically (business.auto_approve, Standard tier, card only) or by the owner in the admin panel; prices stay hidden until then. Products (products: category, pack, unit_price per carton, volume_qty and volume_price, moq, stock) get the tier's " +
+		"discount (tiers.discount_pct). The cart (cart_items) checks the minimum order and stock, adds a delivery fee below free_delivery_from and VAT; orders are paid by card (reference ord-<id>) " +
+		"or on account within the credit limit with an invoice due net_days later, invoices on account are paid by card later (inv-<id>-<n>). Stock is held when ordering and released on cancel or " +
+		"when an unpaid card order lapses (job every 15 minutes); daily reminders for invoices due and overdue; /desk is the dispatch page (placed, packed, out for delivery, delivered, with an email when it leaves). " +
+		"Setting an order to cancelled in the admin panel refunds card payments and restocks; approving an account emails a welcome. English and Arabic (right to left), read-only tools for AI assistants. " +
+		"To customise, change the seed rows of business, tiers, products and texts, and keep the scripts.", JSON: wholesaleUAE},
 	"dental-uae": {Name: "dental-uae", Description: "Online booking for a UAE dental and aesthetic clinic, ready to customise, with its own calm, organic design " +
 		"(a warm stone page, a portrait photo in a breathing arch with a drawn leaf sprig growing beside it, frosted cards overlapping the hero, a treatment list whose photo follows the pointer, " +
 		"a soft sage band with a four-step process that draws itself, plans, reviews, questions and a rounded call-to-action). Treatments (treatments: category dental/aesthetic, duration_min, price, " +
