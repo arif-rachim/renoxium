@@ -176,11 +176,11 @@ func main() {
 		slog.Warn("STRIPE_SECRET_KEY is not set: live apps cannot take card payments; previews simulate checkout")
 	}
 	// Ziina: owners paste their own API key; this is only where Renoxium's
-	// fee on their Ziina payments goes (Renoxium's Ziina account id).
-	cfg.ZiinaFeeAccount = strings.TrimSpace(os.Getenv("ZIINA_FEE_ACCOUNT_ID"))
+	// fee on their Ziina payments goes: Renoxium's ziiname or account id.
+	cfg.ZiinaFeeAccount = strings.TrimSpace(os.Getenv("ZIINA_FEE_ACCOUNT"))
 	cfg.ZiinaBaseURL = os.Getenv("ZIINA_API_BASE")
 	if cfg.ZiinaFeeAccount == "" {
-		slog.Warn("ZIINA_FEE_ACCOUNT_ID is not set: fees on Ziina payments are recorded but not moved")
+		slog.Warn("ZIINA_FEE_ACCOUNT is not set: fees on Ziina payments are recorded but not moved")
 	}
 	if base := os.Getenv("FETCH_API_BASE"); base != "" {
 		// End-to-end tests only: every http.fetch goes to <base>/<host>/<path>

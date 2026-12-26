@@ -69,8 +69,9 @@ type Config struct {
 	// Stripe takes payments for live apps on their owners' Stripe
 	// accounts. Nil turns live checkout off; previews always simulate it.
 	Stripe *stripe.Client
-	// ZiinaFeeAccount is Renoxium's own Ziina account id, where the fee on
-	// Ziina payments of shops is moved. Empty: fees are recorded, not moved.
+	// ZiinaFeeAccount is Renoxium's own Ziina account, where the fee on
+	// Ziina payments of shops is moved: its ziiname or account id. Empty:
+	// fees are recorded, not moved.
 	ZiinaFeeAccount string
 	// ZiinaBaseURL replaces Ziina's API address. Tests only.
 	ZiinaBaseURL string

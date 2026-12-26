@@ -214,8 +214,8 @@ own Ziina account, once at least AED 2 is owed (checked every hour). The fee is 
 the account that receives it:
 
 ```bash
-# Renoxium's own Ziina account id (GET https://api-v2.ziina.com/api/account with Renoxium's key: account_id)
-ZIINA_FEE_ACCOUNT_ID=...
+# Renoxium's own Ziina account: its ziiname (shown in the Ziina app, with or without @) or its account id
+ZIINA_FEE_ACCOUNT=renoxium
 ```
 
 Without it, fees are recorded but not moved, and the log says so at start.

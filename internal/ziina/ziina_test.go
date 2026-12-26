@@ -26,3 +26,9 @@ func TestNewUUID(t *testing.T) {
 		t.Fatalf("uuid %q", u)
 	}
 }
+
+func TestIsAccountID(t *testing.T) {
+	if !IsAccountID("3fa85f64-5717-4562-b3fc-2c963f66afa6") || IsAccountID("renoxium") || IsAccountID("@3fa85f64-5717-4562-b3fc-2c963f66afa") {
+		t.Fatal("IsAccountID")
+	}
+}

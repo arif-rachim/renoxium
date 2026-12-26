@@ -270,12 +270,17 @@ type Transfer struct {
 	OperationID string `json:"operation_id"`
 }
 
-// CreateTransfer moves amount (smallest unit) from the key's wallet to the
-// account toAccountID. operationID is a UUID chosen by the caller: Ziina
-// does not repeat a transfer sent again with the same operationID.
-func (c *Client) CreateTransfer(ctx context.Context, operationID, toAccountID string, amount int64, currency, message string) (Transfer, error) {
-	in := map[string]any{"operation_id": operationID, "to_account_ids": []string{toAccountID}, "amount": amount,
-		"currency_code": strings.ToUpper(currency)}
+// CreateTransfer moves amount (smallest unit) from the key's wallet to
+// the account to: an account id (a UUID) or a ziiname (with or without @).
+// operationID is a UUID chosen by the caller: Ziina does not repeat a
+// transfer sent again with the same operationID.
+func (c *Client) CreateTransfer(ctx context.Context, operationID, to string, amount int64, currency, message string) (Transfer, error) {
+	in := map[string]any{"operation_id": operationID, "amount": amount, "currency_code": strings.ToUpper(currency)}
+	if IsAccountID(to) {
+		in["to_account_ids"] = []string{to}
+	} else {
+		in["to_ziinames"] = []string{strings.TrimPrefix(to, "@")}
+	}
 	if message != "" {
 		in["message"] = message
 	}
@@ -287,4 +292,25 @@ func (c *Client) CreateTransfer(ctx context.Context, operationID, toAccountID st
 func (c *Client) GetTransfer(ctx context.Context, id string) (Transfer, error) {
 	var t Transfer
 	return t, c.do(ctx, http.MethodGet, "/transfer/"+pathEscape(id), nil, &t)
+}
+
+// IsAccountID reports whether s is a Ziina account id (a UUID) rather than
+// a ziiname.
+func IsAccountID(s string) bool {
+	if len(s) != 36 {
+		return false
+	}
+	for i, r := range s {
+		switch i {
+		case 8, 13, 18, 23:
+			if r != '-' {
+				return false
+			}
+		default:
+			if !(r >= '0' && r <= '9' || r >= 'a' && r <= 'f' || r >= 'A' && r <= 'F') {
+				return false
+			}
+		}
+	}
+	return true
 }

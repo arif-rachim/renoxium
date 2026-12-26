@@ -107,7 +107,7 @@ func TestLiveCheckoutThroughZiina(t *testing.T) {
 	fz := &fakeZiina{status: "onboarding"}
 	srv := fz.server(t)
 	p, err := platform.New(platform.Config{DataDir: t.TempDir(), AppsDomain: "renoxium.test", PublicScheme: "https", SiteURL: "https://renoxium.test",
-		ZiinaBaseURL: srv.URL, ZiinaFeeAccount: "acc_renoxium", OwnerPlan: func(string) string { return "free" }}, sandbox.NewGoja())
+		ZiinaBaseURL: srv.URL, ZiinaFeeAccount: "@renoxium", OwnerPlan: func(string) string { return "free" }}, sandbox.NewGoja())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -226,7 +226,7 @@ func TestLiveCheckoutThroughZiina(t *testing.T) {
 		t.Fatalf("collected %d after the retry", n)
 	}
 	if len(fz.transfers) != 2 || fz.transfers[0]["operation_id"] != fz.transfers[1]["operation_id"] || fz.transfers[1]["amount"] != 1000.0 ||
-		fz.transfers[1]["to_account_ids"].([]any)[0] != "acc_renoxium" {
+		fz.transfers[1]["to_ziinames"].([]any)[0] != "renoxium" {
 		t.Fatalf("transfers: %v", fz.transfers)
 	}
 	if za, _ := p.ZiinaAccount("oud"); za.FeesOwed != 0 {
@@ -248,7 +248,7 @@ func TestZiinaFeesWaitUntilTwoDirhams(t *testing.T) {
 	fz := &fakeZiina{status: "active"}
 	srv := fz.server(t)
 	p, err := platform.New(platform.Config{DataDir: t.TempDir(), AppsDomain: "renoxium.test", PublicScheme: "https",
-		ZiinaBaseURL: srv.URL, ZiinaFeeAccount: "acc_renoxium", OwnerPlan: func(string) string { return "free" }}, sandbox.NewGoja())
+		ZiinaBaseURL: srv.URL, ZiinaFeeAccount: "@renoxium", OwnerPlan: func(string) string { return "free" }}, sandbox.NewGoja())
 	if err != nil {
 		t.Fatal(err)
 	}
