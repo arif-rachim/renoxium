@@ -172,13 +172,40 @@ func (p *Platform) serveAuth(w http.ResponseWriter, r *http.Request, st *stage) 
 		p.servePhone(w, r, st, page)
 		return
 	}
+	if page == "whatsapp" || strings.HasPrefix(page, "whatsapp/") {
+		if !p.visitorWAOn(st) {
+			http.Redirect(w, r, AuthPrefix+"login", http.StatusSeeOther)
+			return
+		}
+		switch {
+		case page == "whatsapp" && r.Method == http.MethodPost:
+			p.startVisitorWA(w, r, st)
+		case page == "whatsapp/status" && r.Method == http.MethodGet:
+			p.visitorWAStatus(w, r, st)
+		case page == "whatsapp/finish" && r.Method == http.MethodPost:
+			p.finishVisitorWA(w, r, st)
+		case page == "whatsapp" && r.Method == http.MethodGet:
+			// A reload of the waiting page: the code is gone, start again
+			// unless the message already came.
+			p.authPage(w, r, st, http.StatusOK, "wa_wait", authData{Next: localPath(r.URL.Query().Get("next")), Ready: p.visitorWAState(r, st) == "ready"})
+		default:
+			http.NotFound(w, r)
+		}
+		return
+	}
 	switch {
 	case page == "signup" && r.Method == http.MethodGet:
 		p.authPage(w, r, st, http.StatusOK, "signup", authData{Next: localPath(r.URL.Query().Get("next"))})
 	case page == "signup" && r.Method == http.MethodPost:
 		p.signup(w, r, st)
 	case page == "login" && r.Method == http.MethodGet:
-		p.authPage(w, r, st, http.StatusOK, "login", authData{Next: localPath(r.URL.Query().Get("next"))})
+		p.authPage(w, r, st, http.StatusOK, "login", authData{Next: localPath(r.URL.Query().Get("next")), Tab: r.URL.Query().Get("tab")})
+	case page == "email" && r.Method == http.MethodGet:
+		p.authPage(w, r, st, http.StatusOK, "login", authData{Next: localPath(r.URL.Query().Get("next")), Tab: "email"})
+	case page == "email" && r.Method == http.MethodPost:
+		p.sendEmailCode(w, r, st)
+	case page == "email/verify" && r.Method == http.MethodPost:
+		p.verifyEmailCode(w, r, st)
 	case page == "login" && r.Method == http.MethodPost:
 		p.login(w, r, st)
 	case page == "forgot" && r.Method == http.MethodGet:
@@ -257,6 +284,7 @@ func (p *Platform) login(w http.ResponseWriter, r *http.Request, st *stage) {
 	if !p.allow("login:"+st.app+":"+ip, 10, 15*time.Minute) || !p.allow("login:"+st.app+":"+addr+":"+ip, 10, 15*time.Minute) ||
 		!p.allow("login-account:"+st.app+":"+addr, 100, time.Hour) {
 		data.Error = "Too many attempts. Try again in 15 minutes."
+		data.Tab = "password"
 		p.authPage(w, r, st, http.StatusTooManyRequests, "login", data)
 		return
 	}
@@ -268,6 +296,7 @@ func (p *Platform) login(w http.ResponseWriter, r *http.Request, st *stage) {
 	}
 	if err != nil || !password.Check(hash, r.PostFormValue("password")) {
 		data.Error = "Wrong email or password."
+		data.Tab = "password"
 		p.authPage(w, r, st, http.StatusUnauthorized, "login", data)
 		return
 	}
@@ -447,11 +476,19 @@ type authData struct {
 	CSRF, Next, Email, Name, Phone, Token, Error, Title, Message, Link string
 	WhatsApp                                                           bool
 	Preview                                                            bool // the owner's private preview: no message is sent
+	// Tab is the sign-in page's open choice: "wa" (WhatsApp code), "email"
+	// (email code) or "password".
+	Tab, CC string
+	// The "Continue with WhatsApp" waiting page (wavisitor.go).
+	Code, Number string
+	WALink       template.URL
+	Ready        bool
 }
 
 func (d authData) templateData() map[string]any {
 	return map[string]any{"csrf": d.CSRF, "next": d.Next, "email": d.Email, "name": d.Name, "phone": d.Phone, "token": d.Token,
-		"error": d.Error, "title": d.Title, "message": d.Message, "link": d.Link, "whatsapp": d.WhatsApp, "preview": d.Preview}
+		"error": d.Error, "title": d.Title, "message": d.Message, "link": d.Link, "whatsapp": d.WhatsApp, "preview": d.Preview,
+		"tab": d.Tab, "cc": d.CC, "code": d.Code, "number": d.Number, "waLink": d.WALink, "ready": d.Ready}
 }
 
 // authPage renders the app's auth_<page> template if it defines one, else
@@ -459,6 +496,16 @@ func (d authData) templateData() map[string]any {
 func (p *Platform) authPage(w http.ResponseWriter, r *http.Request, st *stage, status int, page string, d authData) {
 	d.CSRF = p.csrf(w, r)
 	d.WhatsApp = p.whatsappAvailable(st)
+	if page == "phone" { // one sign-in page, opened at the WhatsApp code
+		page, d.Tab = "login", "wa"
+	}
+	switch {
+	case d.Tab == "wa" && !d.WhatsApp, d.Tab != "wa" && d.Tab != "email" && d.Tab != "password":
+		d.Tab = "wa"
+		if !d.WhatsApp {
+			d.Tab = "email"
+		}
+	}
 	d.Preview = st.name == Preview && !p.IsDemo(st.app)
 	// Only the platform's own pages: an app's template here would run the
 	// owner's markup and scripts on the page where visitors type passwords.
@@ -468,6 +515,8 @@ func (p *Platform) authPage(w http.ResponseWriter, r *http.Request, st *stage, s
 	lang := authLang(r, d.Next)
 	data := d.templateData()
 	data["lang"], data["dir"], data["t"] = lang, "ltr", authWords(lang)
+	data["waButton"] = p.visitorWAOn(st)
+	data["countries"] = signInCountries
 	if lang == "ar" {
 		data["dir"] = "rtl"
 	}
@@ -486,7 +535,7 @@ func (p *Platform) authPage(w http.ResponseWriter, r *http.Request, st *stage, s
 	data["brand"], data["color"], data["ink"], data["host"] = brand, color, inkOn(color), host
 	data["colorDark"], data["inkDark"] = darkVariant(color), inkOn(darkVariant(color))
 	data["initial"] = strings.ToUpper(string([]rune(initial)[:1]))
-	titles := map[string]string{"login": "sign_in", "phone": "with_whatsapp", "phone_code": "enter_code", "signup": "create_account",
+	titles := map[string]string{"login": "sign_in", "phone_code": "enter_code", "email_code": "enter_code", "wa_wait": "continue_wa", "signup": "create_account",
 		"forgot": "forgot_title", "reset": "new_password", "logout": "sign_out"}
 	data["pageTitle"] = data["t"].(map[string]string)[titles[page]]
 	if page == "message" {

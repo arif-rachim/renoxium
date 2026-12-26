@@ -162,7 +162,14 @@ func (s *Site) takeWhatsAppSignIn(ctx context.Context, m whatsapp.Incoming) bool
 			slog.Error("stop whatsapp sign-in", "err", err)
 		}
 		if n == 0 {
-			return false // an ordinary STOP: the agent's opt-out handles it
+			// Maybe a STOP to a sign-in to one of the apps; else an
+			// ordinary STOP, which the agent's opt-out handles.
+			ok, reply := s.platform.TakeVisitorWhatsAppSignIn(ctx, m.From, m.Text)
+			if ok {
+				slog.Warn("app visitor whatsapp sign-in stopped by its number")
+				s.waSignInReply(ctx, m.From, reply)
+			}
+			return ok
 		}
 		slog.Warn("whatsapp sign-in stopped by its number", "requests", n)
 		s.waSignInReply(ctx, m.From, "Done. That sign-in to Renoxium was stopped: the browser is signed out and every AI assistant connected to your account was disconnected (connect yours again from your assistant). If you did not send the sign-in message yourself, someone may have asked you to: never send it for anyone else.")
@@ -170,7 +177,12 @@ func (s *Site) takeWhatsAppSignIn(ctx context.Context, m whatsapp.Incoming) bool
 	}
 	code := accounts.FindWhatsAppSignInCode(m.Text)
 	if code == "" {
-		return false
+		// A sign-in to one of the apps (platform/wavisitor.go).
+		ok, reply := s.platform.TakeVisitorWhatsAppSignIn(ctx, m.From, m.Text)
+		if ok && reply != "" {
+			s.waSignInReply(ctx, m.From, reply)
+		}
+		return ok
 	}
 	if err := s.accounts.ConfirmWhatsAppSignIn(code, m.From); err != nil {
 		if errors.Is(err, accounts.ErrAlreadyConfirmed) {

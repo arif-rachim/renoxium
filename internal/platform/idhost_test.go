@@ -83,7 +83,7 @@ func TestSignInHandOver(t *testing.T) {
 	tok, _ := url.QueryUnescape(strings.SplitN(resetLink, "token=", 2)[1])
 	opener := newVisitor(t, p, host)
 	if w := opener.submit(resetLink, "/_rx/auth/reset", url.Values{"token": {tok}, "password": {"a brand new password"}}); w.Code != 200 ||
-		!strings.Contains(w.Body.String(), "<h1>Sign in</h1>") || opener.cookies["__Host-rx_session"] != nil {
+		!strings.Contains(w.Body.String(), "<h1>Sign in or create an account</h1>") || opener.cookies["__Host-rx_session"] != nil {
 		t.Fatalf("after a reset from an emailed link: %d", w.Code)
 	}
 	if w := opener.submit("/_rx/auth/login", "/_rx/auth/login", url.Values{"email": {"mallory@evil.ae"}, "password": {"a brand new password"}}); w.Code != 303 {

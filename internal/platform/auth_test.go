@@ -275,7 +275,7 @@ func TestVisitorAccounts(t *testing.T) {
 	// The app's host serves no sign-in page itself, and what is posted to it
 	// (by a page the owner wrote, say) is not read: it only redirects.
 	if w := v.doAt(host, "POST", "/_rx/auth/login", url.Values{"email": {"salma@mail.ae"}, "password": {"salma's password"}}); w.Code != 200 ||
-		!strings.Contains(w.Body.String(), "<h1>Sign in</h1>") || v.cookies["__Host-rx_session"] != nil {
+		!strings.Contains(w.Body.String(), "<h1>Sign in or create an account</h1>") || v.cookies["__Host-rx_session"] != nil {
 		t.Fatalf("a password posted to the app's host: %d", w.Code)
 	}
 	if w := v.submit("/_rx/auth/login", "/_rx/auth/login", url.Values{"email": {"salma@mail.ae"}, "password": {"salma's password"}, "next": {"//evil.example/x"}}); w.Code != 303 || w.Header().Get("Location") != "/" {

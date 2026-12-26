@@ -3,7 +3,6 @@ package platform
 import (
 	"context"
 	"crypto/rand"
-	"crypto/subtle"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -12,7 +11,6 @@ import (
 	"net/http"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/arif-rachim/renoxium/internal/whatsapp"
 )
@@ -77,8 +75,13 @@ const previewCodesPerHour = 30
 
 func (p *Platform) sendPhoneCode(w http.ResponseWriter, r *http.Request, st *stage) {
 	next := localPath(r.PostFormValue("next"))
-	phone, ok := whatsapp.Normalize(r.PostFormValue("phone"))
-	data := authData{Next: next, Phone: r.PostFormValue("phone")}
+	raw := strings.TrimSpace(r.PostFormValue("phone"))
+	if cc := strings.Trim(r.PostFormValue("cc"), "+ "); cc != "" && raw != "" && !strings.HasPrefix(raw, "+") && !strings.HasPrefix(raw, "00") {
+		// The country picker and the number typed without it.
+		raw = "+" + cc + strings.TrimPrefix(strings.ReplaceAll(raw, " ", ""), "0")
+	}
+	phone, ok := whatsapp.Normalize(raw)
+	data := authData{Next: next, Phone: r.PostFormValue("phone"), CC: r.PostFormValue("cc")}
 	if !ok {
 		data.Error = "Enter your WhatsApp number with the country code, for example +971 50 123 4567."
 		p.authPage(w, r, st, http.StatusBadRequest, "phone", data)
@@ -171,54 +174,24 @@ func (p *Platform) verifyPhoneCode(w http.ResponseWriter, r *http.Request, st *s
 	data := authData{Next: next, Phone: phone}
 	ctx := r.Context()
 
-	// Guesses are limited per number across every code sent to it, and per
-	// visitor address, so asking for new codes does not buy more guesses.
-	if !p.allowDurable("phone-verify:"+st.app+":"+phone, phoneGuessesPerHour, time.Hour) || !p.allow("phone-verify-ip:"+st.app+":"+p.clientIP(r), 30, time.Hour) {
+	switch p.checkCode(ctx, st, phone, code, r) {
+	case codeLimited:
 		data.Error = "Too many attempts. Try again in an hour."
 		p.authPage(w, r, st, http.StatusTooManyRequests, "phone", data)
 		return
-	}
-	// Count the attempt before comparing, in one statement, so parallel
-	// requests cannot test more codes than the limit allows.
-	res, err := st.admin.ExecContext(ctx, `UPDATE rx_phone_codes SET attempts = attempts + 1 WHERE phone = ? AND attempts < ? AND expires_at >= ?`,
-		phone, phoneCodeAttempts, time.Now().Unix())
-	var want string
-	if n, _ := rowsAffected(res, err); n == 1 {
-		err = st.admin.QueryRowContext(ctx, `SELECT code_hash FROM rx_phone_codes WHERE phone = ?`, phone).Scan(&want)
-	} else {
-		err = errors.New("no live code")
-	}
-	if err != nil {
+	case codeExpired:
 		data.Error = "This code has expired. Ask for a new one."
 		p.authPage(w, r, st, http.StatusBadRequest, "phone", data)
 		return
-	}
-	if subtle.ConstantTimeCompare([]byte(sha(phone+":"+code)), []byte(want)) != 1 {
+	case codeWrong:
 		data.Error = "That code is not right. Check the WhatsApp message and try again."
 		p.authPage(w, r, st, http.StatusUnauthorized, "phone_code", data)
 		return
 	}
-	// A code works once.
-	res, err = st.admin.ExecContext(ctx, `DELETE FROM rx_phone_codes WHERE phone = ? AND code_hash = ?`, phone, want)
-	if n, err := rowsAffected(res, err); err != nil || n != 1 {
-		data.Error = "This code has expired. Ask for a new one."
-		p.authPage(w, r, st, http.StatusBadRequest, "phone", data)
+	id, err := p.visitorByPhone(ctx, st, phone, r.PostFormValue("name"))
+	if err != nil {
+		http.Error(w, "could not create the account", http.StatusInternalServerError)
 		return
-	}
-
-	var id int64
-	if err := st.admin.QueryRowContext(ctx, `SELECT id FROM rx_users WHERE phone = ?`, phone).Scan(&id); err != nil {
-		name := strings.TrimSpace(r.PostFormValue("name"))
-		if utf8.RuneCountInString(name) > 80 {
-			name = string([]rune(name)[:80])
-		}
-		res, err := st.admin.ExecContext(ctx, `INSERT INTO rx_users (phone, name, verified_at) VALUES (?, ?, datetime('now'))`, phone, name)
-		if err != nil {
-			http.Error(w, "could not create the account", http.StatusInternalServerError)
-			return
-		}
-		id, _ = res.LastInsertId()
-		p.event(st, "auth", "info", "", fmt.Sprintf("visitor #%d signed up with WhatsApp", id))
 	}
 	p.finishAuth(w, r, st, id, next)
 }
