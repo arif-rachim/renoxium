@@ -18,6 +18,16 @@ schedule every demo gets around the current day (`internal/platform/demodata.go`
 | screen-listing.webp | listings-uae: the boutique home page with its hero, photo and search bar (scrolled past the announcement bar) |
 | screen-clinic.webp | clinic-queue-uae: the boutique home page with its headline, the live call chip and the demo's hero photo (Unsplash, see `examples/demo-images/CREDITS.md`) |
 | screen-delivery.webp | delivery-tracking: a delivery on the live map, with its progress. Map data © OpenStreetMap contributors (ODbL), tiles by openstreetmap.org, attribution visible in the image |
+| screen-restaurant.webp | restaurant-uae: the home page with its hero (taken 26 Dec 2026; wide-restaurant.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
+| screen-salon.webp | salon-uae: the home page with its hero (taken 26 Dec 2026; wide-salon.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
+| screen-laundry.webp | laundry-uae: the home page with its hero (taken 26 Dec 2026; wide-laundry.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
+| screen-gym.webp | gym-uae: the home page with its hero (taken 26 Dec 2026; wide-gym.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
+| screen-catering.webp | catering-uae: the home page with its hero (taken 26 Dec 2026; wide-catering.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
+| screen-mealprep.webp | mealprep-uae: the home page with its hero (taken 26 Dec 2026; wide-mealprep.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
+| screen-garage.webp | garage-uae: the home page with its hero (taken 26 Dec 2026; wide-garage.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
+| screen-pet.webp | pet-uae: the home page with its hero (taken 26 Dec 2026; wide-pet.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
+| screen-kids.webp | kids-uae: the home page with its hero (taken 26 Dec 2026; wide-kids.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
+| screen-dental.webp | dental-uae: the home page with its hero (taken 26 Dec 2026; wide-dental.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
 | screen-admin-calendar.webp | booking-uae: the owner's admin panel, bookings calendar day view (1280x800 desktop, cropped to the calendar, 1400 pixels wide), showing the demo's own bookings for the day |
 | screen-booking-ar.webp, screen-home-service-ar.webp, screen-reservation-ar.webp, screen-quote-portal-ar.webp, screen-listing-ar.webp, screen-clinic-ar.webp | the same home pages in Arabic (`?lang=ar`), for the Arabic home page `/ar` |
 | wide-*.webp (eight files) | each demo's home page at desktop size (1280x800, stored 960x600), for the template cards in the console |
