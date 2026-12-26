@@ -180,7 +180,7 @@ var demoImageSets = map[string][]DemoImageSet{
 		"Pest control (apartment)":            {"image": "home-pest-control.webp"},
 	}}},
 	"reservation-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
-		"Sahara Bay Tours & Rentals": {"hero_image": "tour-hero.webp", "story_image": "tour-story.webp"},
+		"Sahara Bay Tours & Rentals": {"hero_image": "tour-hero.webp", "hero_front": "tour-hero-front.png", "story_image": "tour-story.webp"},
 	}}, {Table: "items", Key: "name", Rows: map[string]map[string]string{
 		"Evening Desert Safari with BBQ Dinner": {"image": "tour-safari.webp"},
 		"Marina Dhow Dinner Cruise":             {"image": "tour-dhow.webp"},
