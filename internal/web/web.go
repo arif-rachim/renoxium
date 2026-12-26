@@ -1800,7 +1800,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{range .Entries}}<tr><td>{{.Time}}</td><td>{{.ActorLabel}}</td><td>{{.Channel}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>{{end}}</tbody></table></div>
 {{else}}<p class="muted">Nothing yet.</p>{{end}}</section>{{template "appbottom"}}{{end}}
 
-{{define "admin_payments"}}{{template "apptop" .}}<div class="pagehead"><div><h1>Payments</h1><p class="sub">Card payments through your Stripe account.</p></div></div>
+{{define "admin_payments"}}{{template "apptop" .}}<div class="pagehead"><div><h1>Payments</h1><p class="sub">Card payments through your Stripe or Ziina account.</p></div></div>
 <div class="bento fill" style="grid-template-columns:minmax(280px,1fr) minmax(0,2.4fr)">
 <section class="panel bcell"><div class="ph"><h2>Stripe</h2></div>
 {{if not .Account.StripeConfigured}}<p>Card payments are not available on this Renoxium server yet.</p>
@@ -1813,6 +1813,17 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{else if .Account.ChargesEnabled}}<p class="ok">Stripe is connected and ready to take payments.</p><p class="muted">Account {{.Account.StripeAccount}}. Refund payments and take card holds below; manage payouts and disputes in your Stripe Dashboard.</p>
 {{else}}<p>Your Stripe account is connected but not ready to take payments yet{{if .Account.DetailsSubmitted}}: Stripe is reviewing your details{{end}}.</p>
 <form method="post" action="/apps/{{.App}}/payments/connect"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Continue Stripe setup</button></form>{{end}}
+<div class="ph" style="margin-top:24px"><h2>Ziina</h2></div>
+{{if .Ziina.Connected}}<p class="ok">Ziina is connected{{with .Ziina.DisplayName}} ({{.}}{{with $.Ziina.Ziiname}}, @{{.}}{{end}}){{end}}.</p>
+<p class="muted">One-off card payments on your live app go to your Ziina account. Card holds and subscriptions still use Stripe. Key {{.Ziina.KeyHint}}.{{if not .Ziina.WebhookOK}} Payments are confirmed when the shopper returns to your site.{{end}}{{if gt .Ziina.FeesOwed 0.0}} Renoxium fee waiting to be moved: AED {{printf "%.2f" .Ziina.FeesOwed}}.{{end}}</p>
+<form method="post" action="/apps/{{.App}}/payments/ziina/disconnect" onsubmit="return confirm('Disconnect Ziina? Live payments go back to Stripe.')"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="secondary">Disconnect Ziina</button></form>
+{{else}}<p>No trade licence? Take one-off card payments with your <a href="https://ziina.com" target="_blank" rel="noopener noreferrer">Ziina</a> account instead. Subscriptions and card holds still need Stripe.</p>
+<ol class="muted"><li>Finish the sign-up in the Ziina app (Emirates ID, about 4 minutes).</li><li>Open <a href="https://ziina.com/business/connect" target="_blank" rel="noopener noreferrer">ziina.com/business/connect</a>, choose <strong>Other builder or custom</strong> and copy the API key. Ziina shows it only once.</li><li>Paste it here.</li></ol>
+<form method="post" action="/apps/{{.App}}/payments/ziina"><input type="hidden" name="csrf" value="{{.CSRF}}">
+<label for="ziina-key">Ziina API key</label><input id="ziina-key" name="key" type="text" autocomplete="off" spellcheck="false" required>
+{{if .Fee}}<label class="check"><input type="checkbox" name="agree_fee" value="1" required> I agree that Renoxium moves its {{.Fee}}% fee on each Ziina payment from my Ziina account to Renoxium's. The fee is not returned when I refund a shopper. (<a href="/apps/{{.App}}/plan">see Plan</a>)</label>{{end}}
+<p class="muted">The key is stored encrypted. Renoxium uses it only to create payments and refunds for this app{{if .Fee}} and to move its fee{{end}}.</p>
+<button>Connect Ziina</button></form>{{end}}
 {{with .Notice}}<p class="ok" role="status">{{.}}</p>{{end}}{{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
 </section>
 <section class="panel bcell" data-long><div class="ph" style="align-items:center"><h2 style="margin:0">All payments <span class="muted" style="font-weight:400">({{.Total}})</span></h2><nav class="seg" aria-label="Status">{{range .Filters}}<a href="{{.Href}}"{{if .Current}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav></div>

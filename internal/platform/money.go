@@ -226,7 +226,13 @@ func (p *Platform) refundPayment(ctx context.Context, st *stage, id string, mino
 	if utf8.RuneCountInString(reason) > 200 {
 		return pm, errors.New("reason must be at most 200 characters")
 	}
-	if st.name == Live {
+	if st.name == Live && strings.HasPrefix(pm.ID, ziinaIDPrefix) {
+		// Renoxium's fee stays: it pays for the service, not the goods.
+		if err := p.refundZiina(ctx, st, pm, minor); err != nil {
+			p.event(st, "payment", "error", "", fmt.Sprintf("refund of %s not made: %v", pm.Reference, err))
+			return pm, err
+		}
+	} else if st.name == Live {
 		account, err := p.connected(st)
 		if err != nil {
 			return pm, err

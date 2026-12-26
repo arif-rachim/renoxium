@@ -69,6 +69,12 @@ type Config struct {
 	// Stripe takes payments for live apps on their owners' Stripe
 	// accounts. Nil turns live checkout off; previews always simulate it.
 	Stripe *stripe.Client
+	// ZiinaFeeAccount is Renoxium's own Ziina account, where the fee on
+	// Ziina payments of shops is moved: its ziiname or account id. Empty:
+	// fees are recorded, not moved.
+	ZiinaFeeAccount string
+	// ZiinaBaseURL replaces Ziina's API address. Tests only.
+	ZiinaBaseURL string
 	// WhatsApp sends sign-in codes from live. Nil turns phone sign-in off
 	// on live; preview always offers it, with codes in the app log.
 	WhatsApp whatsapp.Sender
@@ -504,6 +510,10 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 		return nil, err
 	}
 	if err := pl.ensureJobTable(); err != nil {
+		db.Close()
+		return nil, err
+	}
+	if err := pl.ensureZiinaTables(); err != nil {
 		db.Close()
 		return nil, err
 	}

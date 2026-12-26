@@ -56,6 +56,14 @@ type Payment struct {
 	paymentIntent                              string
 }
 
+// provider names where the money went: Stripe or Ziina.
+func (pm Payment) provider() string {
+	if strings.HasPrefix(pm.ID, ziinaIDPrefix) {
+		return "Ziina"
+	}
+	return "Stripe"
+}
+
 // Refundable is what is left to refund, in major units.
 func (pm Payment) Refundable() float64 {
 	if pm.Status != "paid" && pm.Status != "partially_refunded" {
@@ -253,6 +261,13 @@ func (p *Platform) checkout(ctx context.Context, st *stage, arg any) (any, error
 	if st.name == Preview {
 		id = "sim_" + secretToken()[:24]
 		url = PayPrefix + id
+	} else if za, _ := p.ZiinaAccount(st.app); za.Active() && !in.Hold {
+		// One-off payments go to the owner's Ziina account when it is
+		// connected; Renoxium's fee is moved from it once paid.
+		if id, url, err = p.ziinaCheckout(ctx, st, in, total); err != nil {
+			p.event(st, "payment", "error", "", "Ziina checkout not created: "+err.Error())
+			return nil, err
+		}
 	} else {
 		if p.cfg.Stripe == nil {
 			return nil, errors.New("payments are not set up on this Renoxium server")
@@ -262,6 +277,9 @@ func (p *Platform) checkout(ctx context.Context, st *stage, arg any) (any, error
 			return nil, err
 		}
 		if pa.StripeAccount == "" || !pa.ChargesEnabled {
+			if in.Hold && za.Active() {
+				return nil, errors.New("card holds need Stripe: Ziina takes one-off payments only; the owner connects Stripe in the Renoxium admin panel, Payments")
+			}
 			return nil, errors.New("the owner has not finished connecting Stripe yet (Renoxium admin panel, Payments)")
 		}
 		base := p.URL(st.app, Live)
@@ -343,8 +361,8 @@ func (p *Platform) afterStatusChange(ctx context.Context, st *stage, id, event s
 		subject := fmt.Sprintf("Payment received: %s %.2f for %s", strings.ToUpper(pm.Currency), pm.Amount, pm.Reference)
 		p.whatsappOwner(st, subject)
 		p.mailOwner(ctx, st, subject,
-			fmt.Sprintf("A card payment was completed.\n\nReference: %s\nAmount: %s %.2f\nCustomer: %s %s\n\nThe money is in your Stripe account.",
-				pm.Reference, strings.ToUpper(pm.Currency), pm.Amount, pm.CustomerName, pm.CustomerEmail))
+			fmt.Sprintf("A card payment was completed.\n\nReference: %s\nAmount: %s %.2f\nCustomer: %s %s\n\nThe money is in your %s account.",
+				pm.Reference, strings.ToUpper(pm.Currency), pm.Amount, pm.CustomerName, pm.CustomerEmail, pm.provider()))
 	}
 	p.runPaymentHook(ctx, st, pm, event)
 	return nil
