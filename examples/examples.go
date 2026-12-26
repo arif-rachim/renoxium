@@ -42,6 +42,8 @@ var (
 	petUAE []byte
 	//go:embed kids-uae.json
 	kidsUAE []byte
+	//go:embed dental-uae.json
+	dentalUAE []byte
 	//go:embed laundry-uae.json
 	laundryUAE []byte
 	//go:embed salon-uae.json
@@ -97,6 +99,9 @@ var gallery = map[string]GalleryInfo{
 	"garage-uae": {Order: 15, Title: "Car wash, detailing and garage bookings",
 		Summary: "Drivers book a wash, detailing or a service by car size and time, follow their car on a live job card with before and after photos, approve extra work before it is done, and pay by card or at the garage; a monthly wash club brings them back.",
 		For:     []string{"Car wash and detailing studios", "Independent garages and service centres", "Tyre, AC and quick-service shops"}},
+	"dental-uae": {Order: 18, Title: "Dental and aesthetic clinic",
+		Summary: "Patients book a treatment and a free time online, pay a small card deposit (refunded if they cancel in time), accept a short consent note where needed, and buy treatment plans paid in full or monthly; the front desk marks arrivals, and patients get reminders and a check-up recall.",
+		For:     []string{"Dental clinics", "Aesthetic and skin clinics", "Laser and beauty clinics"}},
 	"kids-uae": {Order: 17, Title: "Nursery, kids' clubs and tutoring",
 		Summary: "Parents save their child once, enrol for the term and pay in full or in monthly instalments, join a waitlist that offers freed places automatically, or book a trial class; teachers mark arrivals and pick-ups (only by listed people) and share moments, and parents follow it all in a parent app.",
 		For:     []string{"Nurseries and early learning centres", "After-school clubs and activity centres", "Tutoring centres"}},
@@ -276,6 +281,15 @@ var all = map[string]Example{
 		"card subscription (reference club-<id>) with washes a month. Staff move jobs on and propose extra work at /garage; emails go out when extra work needs approval and when the car is ready, " +
 		"a day before, and reminder_months after a service. English and Arabic (right to left), read-only tools for AI assistants. " +
 		"To customise, change the seed rows of business, services, clubs and texts, and keep the scripts.", JSON: garageUAE},
+	"dental-uae": {Name: "dental-uae", Description: "Online booking for a UAE dental and aesthetic clinic, ready to customise, with its own calm, organic design " +
+		"(a warm stone page, a portrait photo in a breathing arch with a drawn leaf sprig growing beside it, frosted cards overlapping the hero, a treatment list whose photo follows the pointer, " +
+		"a soft sage band with a four-step process that draws itself, plans, reviews, questions and a rounded call-to-action). Treatments (treatments: category dental/aesthetic, duration_min, price, " +
+		"deposit, an optional consent note the patient must tick, recall_months) are booked at /treatments/<id>: a day and a free time (open_time to close_time every slot_minutes, chairs at once, open_days); " +
+		"the deposit is paid by card (payments.checkout, reference dep-<id>) and the rest at the clinic. Treatment plans (plans: sessions of one treatment, price, instalments 1 to 3) are bought from the home page " +
+		"in full or in monthly parts (reference plan-<id>-<part>, parts due every 30 days, a reminder 3 days before) and each session is then booked with no payment. Patients see and cancel visits at /me " +
+		"until cancel_hours before (deposit refunded, plan session returned); the owner setting an appointment or a plan to cancelled refunds it too. The front desk (staff table) marks arrived, done or no-show " +
+		"at /desk (a no-show keeps the deposit). Emails: booked, the day before, plan parts, and a check-up recall recall_months after a done treatment. Bookings and payments only, no medical records. " +
+		"English and Arabic (right to left), read-only tools for AI assistants. To customise, change the seed rows of business, treatments, plans, testimonials, faqs and texts, and keep the scripts.", JSON: dentalUAE},
 	"kids-uae": {Name: "kids-uae", Description: "Term enrolment for a UAE nursery, kids' club or tutoring centre, ready to customise, with its own soft, hand-drawn design " +
 		"(a cream page with a pale blue cloud shape, a line-drawn house, trees, sun and children on layered green hills, a pond with a swimming duck, services in soft changing blobs, " +
 		"photos in organic shapes and reviews on hand-drawn cards). Parents keep their children (children: birth_date, allergies, pickup list of people allowed to collect them) at /family. " +
