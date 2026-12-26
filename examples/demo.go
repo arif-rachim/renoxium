@@ -39,6 +39,18 @@ var demoImageSets = map[string][]DemoImageSet{
 		"Oil & filter service":  {"image": "garage-service.webp"},
 		"Brake check & pads":    {"image": "garage-brakes.webp"},
 	}}},
+	"wholesale-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
+		"Souq Supply Co.": {"float_1": "ws-cut-oil.png", "float_2": "ws-cut-honey.png", "float_3": "ws-cut-dates.png", "story_image": "ws-warehouse.webp"},
+	}}, {Table: "products", Key: "name", Rows: map[string]map[string]string{
+		"Extra virgin olive oil":      {"image": "ws-olive-oil.webp"},
+		"Medjool dates":               {"image": "ws-dates.webp"},
+		"Black pepper, whole":         {"image": "ws-pepper.webp"},
+		"Seven spice blend":           {"image": "ws-herbs.webp"},
+		"Sidr honey":                  {"image": "ws-honey.webp"},
+		"Aged basmati rice":           {"image": "ws-rice.webp"},
+		"Pulses & grains mix":         {"image": "ws-grains.webp"},
+		"Arabica beans, medium roast": {"image": "ws-coffee.webp"},
+	}}},
 	"dental-uae": {{Table: "business", Key: "name", Rows: map[string]map[string]string{
 		"Lumen Clinic": {"hero_image": "lumen-hero.webp", "story_image": "lumen-room.webp"},
 	}}, {Table: "treatments", Key: "name", Rows: map[string]map[string]string{

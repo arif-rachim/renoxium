@@ -28,6 +28,7 @@ schedule every demo gets around the current day (`internal/platform/demodata.go`
 | screen-pet.webp | pet-uae: the home page with its hero (taken 26 Dec 2026; wide-pet.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
 | screen-kids.webp | kids-uae: the home page with its hero (taken 26 Dec 2026; wide-kids.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
 | screen-dental.webp | dental-uae: the home page with its hero (taken 26 Dec 2026; wide-dental.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
+| screen-wholesale.webp | wholesale-uae: the home page with its hero (taken 26 Dec 2026; wide-wholesale.webp is the same page on a 1280x800 desktop, 960 pixels wide) |
 | screen-admin-calendar.webp | booking-uae: the owner's admin panel, bookings calendar day view (1280x800 desktop, cropped to the calendar, 1400 pixels wide), showing the demo's own bookings for the day |
 | screen-booking-ar.webp, screen-home-service-ar.webp, screen-reservation-ar.webp, screen-quote-portal-ar.webp, screen-listing-ar.webp, screen-clinic-ar.webp | the same home pages in Arabic (`?lang=ar`), for the Arabic home page `/ar` |
 | wide-*.webp (eight files) | each demo's home page at desktop size (1280x800, stored 960x600), for the template cards in the console |
