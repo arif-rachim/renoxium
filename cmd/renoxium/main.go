@@ -366,7 +366,16 @@ func main() {
 	go p.RunJobs(context.Background(), jobsEvery)
 	go p.RunTraffic(context.Background(), time.Minute)
 	go p.RunStageEviction(context.Background())
-	go p.RunWhatsAppJobs(context.Background(), platform.WhatsAppWorkers, platform.WhatsAppPoll)
+	waWorkers := platform.WhatsAppWorkers
+	if v := strings.TrimSpace(os.Getenv("WA_AGENT_WORKERS")); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n <= 0 || n > 200 {
+			slog.Error("WA_AGENT_WORKERS must be a number from 1 to 200", "value", v)
+			os.Exit(1)
+		}
+		waWorkers = n
+	}
+	go p.RunWhatsAppJobs(context.Background(), waWorkers, platform.WhatsAppPoll)
 	go func() { // photos stored before uploads were shrunk; a one-off pass, a few a second at most
 		if n := p.FitStoredPhotos(context.Background(), 300*time.Millisecond); n > 0 {
 			slog.Info("stored photos made to fit", "files", n)
