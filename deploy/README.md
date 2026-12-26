@@ -97,8 +97,9 @@ sudo cloudflared service install
   within 30 seconds. `unsuspend APP` brings it back.
 - Agents cannot publish on their own: `publish` returns a link the owner opens on the Renoxium site to confirm.
 - `preview.key` in the data directory signs preview links. It is created on first start; keep it with the backups.
-- Data lives in `/var/lib/renoxium`: `platform.db`, `accounts.db` and one folder per app. Back up that
-  directory; backups are not automated yet.
+- Data lives in `/var/lib/renoxium`: `platform.db`, `accounts.db` and one folder per app. `backup.sh` makes a
+  daily archive and Litestream (`litestream.yml`, `renoxium-litestream.service`) copies every change to R2
+  within seconds: see "Automatic backups" in [docs/deploy-ubuntu.md](../docs/deploy-ubuntu.md).
 
 ## Automatic deploys from CI
 

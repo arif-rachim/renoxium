@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/arif-rachim/renoxium/internal/appdef"
+	"github.com/arif-rachim/renoxium/internal/sandbox"
 )
 
 // After a change is applied, every GET route of the app is rendered once on
@@ -45,6 +46,10 @@ func (p *Platform) checkRoutes(ctx context.Context, st *stage, def *appdef.App) 
 // checkRoutesSeen is checkRoutes that also says which templates the checked
 // pages rendered; nil when that is not known.
 func (p *Platform) checkRoutesSeen(ctx context.Context, st *stage, def *appdef.App) (checks []Check, seen map[string]bool) {
+	// No visitor waits for these pages: when many owners build at once, their
+	// checks share the background workers and leave the pool's reserve to
+	// visitors of live apps.
+	ctx = sandbox.Background(ctx)
 	if strict := newStrictChecker(def); strict != nil {
 		ctx = context.WithValue(ctx, strictKey{}, strict)
 		seen = strict.seen
