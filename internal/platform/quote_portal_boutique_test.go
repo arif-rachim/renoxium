@@ -7,8 +7,8 @@ import (
 	"github.com/arif-rachim/renoxium/internal/appdef"
 )
 
-// The boutique theme of quote-portal-uae: navy and gold, a photo hero with a
-// diagonal lower edge and a licence badge, a strip of highlights, numbers
+// The boutique theme of quote-portal-uae: espresso and brass, a photo hero with a
+// soft curved lower edge and a licence line, a strip of highlights, numbers
 // counted from the packages and the settings (the years in business only
 // when the owner set them), about with the service areas, every package in
 // one row with arrows and its typical duration, four steps, what every quote

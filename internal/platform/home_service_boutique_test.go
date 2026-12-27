@@ -18,7 +18,7 @@ import (
 func TestHomeServiceUAEBoutiqueTheme(t *testing.T) {
 	e := newExampleEnv(t, "home-service-uae", nil)
 	home := e.get("/", "").Body
-	for _, want := range []string{`data-font="boutique"`, "--brand:#1f3a2e", "Gilda+Display", `class="h-hero"`, "Cleaning · AC · Handyman",
+	for _, want := range []string{`data-font="boutique"`, "--brand:#a85a3f", "Gilda+Display", `class="h-hero"`, "Cleaning · AC · Handyman",
 		`<h1>Home care, <span class="accent">done right.</span></h1>`, "Trained, insured crews for cleaning", `class="btn hdr-cta"`, `class="h-nav"`,
 		`class="h-card" href="/s/1"`, `<span class="h-badge"><svg class="ico"`, "AED 40.00", "Pest control (apartment)", "Everything your home needs.",
 		`id="why"`, "Care you can count on.", "Trained, insured crews", "Clear prices", "On time", "Pay your way",

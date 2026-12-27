@@ -29,11 +29,11 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | booking-facial.webp | https://images.unsplash.com/photo-1570172619644-dfd03ed5d881 | Unsplash License | resized |
 | booking-moroccan-bath.webp | https://images.unsplash.com/photo-1596178060671-7a80dc8059ea | Unsplash License | resized |
 | booking-makeup-class.webp | https://images.unsplash.com/photo-1596462502278-27bfdc403348 | Unsplash License | resized |
-| home-cleaning.webp | https://images.unsplash.com/photo-1563453392212-326f5e854473 | Unsplash License | resized |
+| home-cleaning.webp | https://www.pexels.com/photo/15073429/ (woman in a white headscarf wiping a marble kitchen counter) | Pexels License | 4:3 crop, 960 px wide; the bottle label blurred |
 | home-deep-cleaning.webp | https://images.unsplash.com/photo-1628177142898-93e36e4e3a50 | Unsplash License | resized |
 | home-sofa.webp | https://images.unsplash.com/photo-1555041469-a586c61ea9bc | Unsplash License | resized |
 | home-ac.webp | https://images.unsplash.com/photo-1621905251189-08b45d6a269e | Unsplash License | resized |
-| home-handyman.webp | https://stocksnap.io/photo/handyman-tools-UUUGZVEU0R ("Handyman Tools", via Openverse) | CC0 1.0 | resized |
+| home-handyman.webp | https://www.pexels.com/photo/834892/ (drill, screws and a floor plan on a wooden table) | Pexels License | 4:3 crop, 960 px wide |
 | home-pest-control.webp | https://images.unsplash.com/photo-1581578017093-cd30fce4eeb7 | Unsplash License | resized |
 | tour-safari.webp | https://images.unsplash.com/photo-1473580044384-7ba9967e16a0 | Unsplash License | resized |
 | tour-dhow.webp | https://www.rawpixel.com/image/8811907 (rawpixel, via Openverse) | CC0 1.0 | resized |
@@ -55,18 +55,24 @@ Unsplash photos are under the [Unsplash License](https://unsplash.com/license) a
 | listing-townhouse.webp | https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3 | Unsplash License | resized |
 | listing-office.webp | https://images.unsplash.com/photo-1497366811353-6870744d04b2 | Unsplash License | resized |
 | listing-retail.webp | https://images.unsplash.com/photo-1497366216548-37526070297c | Unsplash License | resized |
-| delivery-hero.webp | https://images.unsplash.com/photo-1563241527-3004b7be0ffd | Unsplash License | 4:5 crop, bouquet for the florist demo banner |
+| delivery-hero.webp | https://www.pexels.com/photo/40074088/ (image https://images.pexels.com/photos/40074088/pexels-photo-40074088.jpeg) | Pexels License | lower part, 1200 x 1119 |
+| delivery-peony.webp | https://www.pexels.com/photo/36625157/ (image https://images.pexels.com/photos/36625157/pexels-photo-36625157.jpeg) | Pexels License | 4:5 crop, 720 x 900 |
+| delivery-roses.webp | https://www.pexels.com/photo/18294723/ (image https://images.pexels.com/photos/18294723/pexels-photo-18294723.jpeg) | Pexels License | 4:5 crop, 720 x 900 |
+| delivery-orchid.webp | https://www.pexels.com/photo/20723167/ (image https://images.pexels.com/photos/20723167/pexels-photo-20723167.jpeg) | Pexels License | 4:5 crop, 720 x 900 |
+| delivery-tulips.webp | https://www.pexels.com/photo/6515689/ (image https://images.pexels.com/photos/6515689/pexels-photo-6515689.jpeg) | Pexels License | 4:5 crop, 720 x 900 |
+| delivery-birthday.webp | https://www.pexels.com/photo/36399735/ (image https://images.pexels.com/photos/36399735/pexels-photo-36399735.jpeg) | Pexels License | 4:5 crop, 720 x 900 |
 | delivery-story.webp | https://images.unsplash.com/photo-1457089328109-e5d9bd499191 | Unsplash License | 4:5 crop, florist story image |
 | listings-hero.webp | https://images.unsplash.com/photo-1512453979798-5ea266f8880c (Dubai skyline over Sheikh Zayed Road at dawn) | Unsplash License | 2000 px wide; two developer signs on towers under construction blurred |
 | listings-story.webp | https://images.unsplash.com/photo-1597659840241-37e2b9c2f55f (Burj Khalifa at night from below) | Unsplash License | 4:5 crop, 1040 px wide |
 | listings-permit-qr.webp | Generated for the demo; the QR code reads "Sample permit QR code for the Marsa Homes demo. Not a real permit." | CC0 1.0 | none |
-| tour-hero.webp | https://images.unsplash.com/photo-1489493585363-d69421e0edd3 (camel caravan on dunes) | Unsplash License | 2000 px wide, colour toned down |
+| tour-hero.webp | https://images.unsplash.com/photo-1489493585363-d69421e0edd3 (camel caravan on dunes) | Unsplash License | 1600 px wide, colour toned down |
+| tour-hero-front.png | the same photo as tour-hero.webp | Unsplash License | top 400 px with the sky cut out (transparent PNG, 256 colours), so the big word sits behind the dunes |
 | tour-story.webp | https://images.unsplash.com/photo-1549944850-84e00be4203b (camels resting at a desert camp) | Unsplash License | 4:5 crop, colour toned down |
 | party-majlis-tent.webp | https://images.unsplash.com/photo-1784749464954-3603b21a7a0d (outdoor majlis lounge under a canopy) | Unsplash License | 4:5 crop, 960 px wide |
-| home-hero.webp | https://images.unsplash.com/photo-1600210492486-724fe5c67fb0 (sunlit living room) | Unsplash License | 2000 px wide; the book cover on the side table blurred |
-| home-story.webp | https://images.unsplash.com/photo-1584622650111-993a426fbf0a (bathroom vanity) | Unsplash License | 4:5 crop of the vanity, 960 px wide |
-| quote-hero.webp | https://commons.wikimedia.org/wiki/File:Dubai_skyline_unsplash.jpg (Business Bay at night, Robert Bock, first published on Unsplash) | CC0 1.0 | 2000 px wide, the sign on one tower blurred |
-| quote-story.webp | https://wordpress.org/photos/photo/468654c9a0/ (Skyscraper in Business Bay, Dubai; WordPress Photo Directory) | CC0 1.0 | resized to 900 x 1200 |
+| home-hero.webp | https://www.pexels.com/photo/32922275/ (beige sofa, cushions and flowers on a round side table) | Pexels License | 1200 px wide |
+| home-story.webp | https://www.pexels.com/photo/7302676/ (eucalyptus sprig in a ceramic vase with its shadow, Cup of Couple) | Pexels License | 4:5 crop, 960 px wide |
+| quote-hero.webp | https://www.pexels.com/photo/7063741/ (image https://images.pexels.com/photos/7063741/pexels-photo-7063741.jpeg) | Pexels License | cropped to 4:5, 1200 x 1500 |
+| quote-story.webp | https://www.pexels.com/photo/33761232/ (image https://images.pexels.com/photos/33761232/pexels-photo-33761232.jpeg) | Pexels License | cropped to 3:4, 900 x 1200 |
 | quote-mainland.webp | https://stocksnap.io/photo/table-chairs-7OPWOSQFXS (Benjamin Child, via Openverse) | CC0 1.0 | 3:2 crop |
 | quote-free-zone.webp | https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvaXMxODM5Ny1pbWFnZS1rd3lzYWJqOC5qcGc.jpg ("Dubai Buildings", rawpixel public domain, via Openverse) | CC0 1.0 | resized |
 | quote-golden-visa.webp | https://stocksnap.io/photo/work-bag-96E1A8F1CB (Alejandro Escamilla, via Openverse) | CC0 1.0 | 3:2 crop |
