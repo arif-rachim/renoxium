@@ -78,14 +78,47 @@ func isBot(ua string) bool {
 	return false
 }
 
+// prefetched tells whether the browser asked for a page ahead of time
+// (a prefetch, or a page prepared by Speculation Rules): nobody sees it yet.
+func prefetched(r *http.Request) bool {
+	return r.Header.Get("Purpose") == "prefetch" || strings.Contains(r.Header.Get("Sec-Purpose"), "prefetch")
+}
+
 // trafficHit counts one answered request, if it was a person viewing a page.
+// A page the browser prepared ahead of time counts when it is shown, by the
+// beacon the page sends then (trafficShown).
 func (p *Platform) trafficHit(app string, r *http.Request, out result) {
 	if r.Method != http.MethodGet || out.status != http.StatusOK || !strings.HasPrefix(out.contentType, "text/html") ||
-		strings.HasPrefix(r.URL.Path, "/_rx/") || r.Header.Get("Purpose") == "prefetch" || isBot(r.UserAgent()) {
+		strings.HasPrefix(r.URL.Path, "/_rx/") || prefetched(r) {
+		return
+	}
+	p.trafficCount(app, r, r.URL.Path)
+}
+
+// TrafficShownPath receives the beacon of a page that the browser prepared
+// in the background and has now shown: POST /_rx/view?p=/the/page.
+const TrafficShownPath = "/_rx/view"
+
+// trafficShown counts the view of a prepared page once it is shown. It
+// answers 204 whatever happens: the beacon reads nothing.
+func (p *Platform) trafficShown(w http.ResponseWriter, r *http.Request, app string, st *stage, count bool) {
+	w.WriteHeader(http.StatusNoContent)
+	path := r.URL.Query().Get("p")
+	if !count || r.Method != http.MethodPost || !strings.HasPrefix(path, "/") || strings.HasPrefix(path, "//") || strings.HasPrefix(path, "/_rx/") {
+		return
+	}
+	if route, _ := st.def.Match(http.MethodGet, path); route == nil {
+		return
+	}
+	p.trafficCount(app, r, path)
+}
+
+// trafficCount adds one view of path, unless a bot asked.
+func (p *Platform) trafficCount(app string, r *http.Request, path string) {
+	if isBot(r.UserAgent()) {
 		return
 	}
 	day := dubaiDay(time.Now())
-	path := r.URL.Path
 	if len(path) > 120 {
 		path = path[:120]
 	}
