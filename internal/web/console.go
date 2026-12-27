@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/arif-rachim/renoxium/internal/accounts"
+	"github.com/arif-rachim/renoxium/internal/appdef"
 	"github.com/arif-rachim/renoxium/internal/applog"
 	"github.com/arif-rachim/renoxium/internal/platform"
 )
@@ -203,7 +204,9 @@ func newChart(title string, days []platform.DayCount, value func(platform.DayCou
 			h = 2 // a small day stays visible
 		}
 		c.Bars = append(c.Bars, bar{Height: math.Round(h*10) / 10, Tip: dayLabel(d.Day) + ": " + tip(d), Today: i == len(days)-1})
-		c.Rows = append(c.Rows, [2]string{dayLabel(d.Day), tip(d)})
+		if v > 0 { // the table lists the days with something, newest first
+			c.Rows = append([][2]string{{dayLabel(d.Day), tip(d)}}, c.Rows...)
+		}
 	}
 	if n := len(days); n > 0 {
 		c.Ticks = []string{shortDay(days[0].Day), shortDay(days[n/2].Day), "Today"}
@@ -329,9 +332,9 @@ func (s *Site) adminApp(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	kpis := []kpi{
-		{Label: "Visitors", Value: fmtInt(traffic.Visitors), Note: "people, counted once a day", Change: vc, Up: vu, Down: vd, Href: trafficHref},
-		{Label: "Page views", Value: fmtInt(traffic.Views), Change: pc, Up: pu, Down: pd, Href: trafficHref},
-		{Label: "Card sales", Value: fmtMoney(currency, salesSum), Note: plural(salesCount, "payment", "payments"), Href: salesHref},
+		{Label: "Visitors", Value: fmtInt(traffic.Visitors), Note: "People who opened your site", Change: vc, Up: vu, Down: vd, Href: trafficHref},
+		{Label: "Page views", Value: fmtInt(traffic.Views), Note: "Pages they opened in all", Change: pc, Up: pu, Down: pd, Href: trafficHref},
+		{Label: "Card sales", Value: fmtMoney(currency, salesSum), Note: plural(salesCount, "payment", "payments") + " by card", Href: salesHref},
 		{Label: "New customer accounts", Value: fmtInt(signupSum), Note: fmtInt(customers) + " signed up in all", Href: customersHref},
 	}
 	visitorsChart := newChart("Visitors per day", traffic.Days,
@@ -351,20 +354,30 @@ func (s *Site) adminApp(w http.ResponseWriter, r *http.Request) {
 
 	stats, _ := s.platform.TableStats(ctx, app)
 	tables, _ := s.platform.Tables(app)
+	seeded := s.platform.SeededTablesFor(ctx, app)
 	type tile struct {
 		Label, Href, Rows, Week string
 	}
-	var tiles []tile
+	// The tables are split in two: what customers send in (orders,
+	// bookings), checked every day, and what the owner set up (products,
+	// prices, texts), changed now and then.
+	var work, content []tile
 	for i, t := range tables {
 		ti := tile{Label: tableLabel(t), Href: "/apps/" + app + "/t/" + t.Name}
+		daily := dailyTable(t, seeded[t.Name])
 		if i < len(stats) {
 			ti.Rows = plural(stats[i].Rows, "row", "rows")
-			if stats[i].Week > 0 {
-				ti.Week = "+" + fmtInt(stats[i].Week) + " this week"
+			if daily && stats[i].Week > 0 {
+				ti.Week = "+" + fmtInt(stats[i].Week) + " new this week"
 			}
 		}
-		tiles = append(tiles, ti)
+		if daily {
+			work = append(work, ti)
+		} else {
+			content = append(content, ti)
+		}
 	}
+	agent := s.agentCard(u, app, demo, sh.IsOwner)
 	var recent []platform.Payment
 	if sh.IsOwner {
 		recent, _, _ = s.platform.PaymentsPage(ctx, app, "", 1)
@@ -403,10 +416,67 @@ func (s *Site) adminApp(w http.ResponseWriter, r *http.Request) {
 		"Shell": sh, "Info": info, "Days": days, "Periods": periodLinks, "KPIs": kpis,
 		"VisitorsChart": visitorsChart, "SalesChart": salesChart, "TrafficHref": trafficHref, "SalesHref": salesHref,
 		"Pages": shares(traffic.Pages), "Sources": shares(traffic.Sources),
-		"Tiles": tiles, "Recent": recent, "Problems": plainProblems(problems),
+		"Work": work, "Content": content, "Agent": agent, "Recent": recent, "Problems": plainProblems(problems),
 		"MCPURL": s.platform.LiveMCPURL(app), "Jobs": plainJobs(s.platform.JobStates(app)),
 		"Example": strings.TrimPrefix(app, platform.DemoPrefix),
 	})
+}
+
+// dailyTable tells the tables customers fill (orders, bookings, enquiries)
+// from the ones the owner sets up (products, prices, texts): by name first,
+// then by whether the app gives the table starting rows.
+func dailyTable(t appdef.Table, seeded bool) bool {
+	if t.Calendar != nil {
+		return true
+	}
+	name := strings.ToLower(t.Name)
+	// Set-up words first: "delivery_areas" is a price list, not deliveries.
+	for _, c := range []string{"text", "testimonial", "review", "highlight", "faq", "staff", "team", "setting", "business", "product", "service", "price", "zone", "area", "slot", "tier", "class", "course", "program", "coach"} {
+		if strings.Contains(name, c) {
+			return false
+		}
+	}
+	for _, w := range []string{"order", "booking", "appointment", "reservation", "lead", "enquir", "inquir", "request", "ticket", "deliver", "job", "enrol", "subscri", "checkin", "message", "payment", "quote", "trial", "attendance", "signup", "registration", "application", "rsvp"} {
+		if strings.Contains(name, w) {
+			return true
+		}
+	}
+	return !seeded
+}
+
+// agentView is the WhatsApp agent's box on the overview.
+type agentView struct {
+	State   string // "demo", "on", "off", "none" or "soon"
+	Number  string
+	Replies int
+	Href    string
+}
+
+// agentCard says whether a WhatsApp agent answers for this app, so the
+// owner sees it beside the orders it brings in.
+func (s *Site) agentCard(u accounts.User, app string, demo, owner bool) *agentView {
+	if demo {
+		return &agentView{State: "demo", Href: "/pricing#agent"}
+	}
+	if !owner {
+		return nil
+	}
+	accs, _ := s.platform.WhatsAppAccounts(u.ID)
+	for _, a := range accs {
+		if s.platform.WhatsAppStoreApp(u.ID, a.ID) != app {
+			continue
+		}
+		v := &agentView{State: "off", Number: a.DisplayNumber, Href: "/account/whatsapp"}
+		if a.AgentEnabled {
+			v.State = "on"
+			v.Replies, _ = s.platform.AgentRunsToday(u.ID)
+		}
+		return v
+	}
+	if len(accs) > 0 || s.platform.WhatsAppSignupOn() {
+		return &agentView{State: "none", Href: "/account/whatsapp/agent"}
+	}
+	return &agentView{State: "soon", Href: "/pricing#agent"}
 }
 
 // --- tables ---

@@ -32,6 +32,23 @@ func (p *Platform) TablesFor(ctx context.Context, app string) ([]appdef.Table, e
 	return st.def.Tables, nil
 }
 
+// SeededTablesFor names the tables of that same stage that the definition
+// fills with starting rows: content the owner set up (products, prices,
+// texts), as opposed to tables customers fill (orders, bookings).
+func (p *Platform) SeededTablesFor(ctx context.Context, app string) map[string]bool {
+	st, err := p.loadStage(app, p.AdminStageFor(ctx, app))
+	if err != nil || st == nil {
+		return nil
+	}
+	out := map[string]bool{}
+	for name, rows := range st.def.Seed {
+		if len(rows) > 0 {
+			out[name] = true
+		}
+	}
+	return out
+}
+
 func (p *Platform) liveTable(ctx context.Context, app, table string) (*stage, appdef.Table, error) {
 	return p.stageTable(app, p.AdminStageFor(ctx, app), table)
 }
