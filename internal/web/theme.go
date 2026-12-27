@@ -55,7 +55,7 @@ html:root body.app .seg::before{content:"";position:absolute;inset-inline-end:-3
 html:root body.app .seg:has(a:nth-child(2)[aria-current])::before{transform:rotate(0)}
 html:root body.app .seg:has(a:nth-child(3)[aria-current])::before{transform:rotate(60deg)}
 html:root body.app .seg:has(a:nth-child(4)[aria-current])::before{transform:rotate(120deg)}
-html:root body.app .seg:has(a:nth-child(5)){margin-inline-end:0}html:root body.app .seg:has(a:nth-child(5))::before,html:root body.app .seg:has(a:nth-child(5))::after{display:none}
+html:root body.app .seg:has(a:nth-child(5)){margin-inline-end:0;overflow-x:auto;max-width:100%;scrollbar-width:none}html:root body.app .seg:has(a:nth-child(5))::before,html:root body.app .seg:has(a:nth-child(5))::after{display:none}
 /* Tabs, pills and badges. */
 html:root body.app .tabs{border-bottom-color:#dccfb2}html:root body.app .tabs a[aria-current]{border-bottom:3px solid #c9a227;color:var(--brand);font-weight:600}
 html:root body.app .navbadge{background:var(--g-gold);color:#2a1d04;box-shadow:0 0 0 1px rgb(0 0 0 / .1)}
