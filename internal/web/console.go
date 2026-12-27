@@ -60,19 +60,36 @@ var setupWords = []string{"text", "setting", "business", "faq", "testimonial", "
 func appBottom(sh appShell, daily, offer *shellLink, inbox bool) []bottomLink {
 	b := []bottomLink{{Label: "Home", Href: sh.Main[0].Href, Icon: "home", Current: sh.Main[0].Current}}
 	if daily != nil {
-		b = append(b, bottomLink{Label: daily.Label, Href: daily.Href, Icon: "bag", Current: daily.Current})
+		b = append(b, bottomLink{Label: shortLabel(daily.Label), Href: daily.Href, Icon: "bag", Current: daily.Current})
 	}
 	if inbox {
 		b = append(b, bottomLink{Label: "Inbox", Href: "/account/whatsapp", Icon: "chat"})
 	}
 	if offer != nil {
-		b = append(b, bottomLink{Label: offer.Label, Href: offer.Href, Icon: "box", Current: offer.Current})
+		b = append(b, bottomLink{Label: shortLabel(offer.Label), Href: offer.Href, Icon: "box", Current: offer.Current})
 	}
 	if len(b) < 4 && len(sh.Business) > 0 {
 		l := sh.Business[0]
-		b = append(b, bottomLink{Label: l.Label, Href: l.Href, Icon: "card", Current: l.Current})
+		b = append(b, bottomLink{Label: shortLabel(l.Label), Href: l.Href, Icon: "card", Current: l.Current})
 	}
 	return b
+}
+
+// shortLabel fits a table's name under a bottom bar icon: "Bookings and enquiries" becomes "Bookings",
+// "Services (appointments)" becomes "Services".
+func shortLabel(s string) string {
+	for _, cut := range []string{" (", " and ", " & ", ",", " / "} {
+		if i := strings.Index(s, cut); i > 0 {
+			s = s[:i]
+		}
+	}
+	s = strings.TrimSpace(s)
+	if len([]rune(s)) > 11 {
+		if i := strings.IndexByte(s, ' '); i > 0 {
+			s = s[:i]
+		}
+	}
+	return s
 }
 
 // shell builds the navigation of an app; current is the href of this page.

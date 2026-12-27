@@ -897,7 +897,7 @@ func (l *limiter) allow(key string) bool {
 
 // --- templates ---
 
-var pages = template.Must(template.New("").Parse(brandDefines + marbleDefines + `
+var pages = template.Must(template.New("").Parse(brandDefines + themeDefines + `
 {{define "top"}}{{template "head" .}}<body>{{template "pubnav" false}}<main>{{end}}
 {{define "wide"}}{{template "head" .}}<body>{{template "pubnav" false}}<main class="wide">{{end}}
 {{define "auth"}}{{template "head" .}}<body class="auth">{{template "pubnav" true}}<div class="authwrap"><main>{{end}}
@@ -1159,8 +1159,8 @@ body.app .dash.bento{gap:12px}body.app .dash :is(.panel){background:var(--card);
 body.app .dash .tables a{padding:12px 0}body.app .dash .tables a:last-child{border-bottom:0;padding-bottom:2px}body.app .dash .tables a{display:flex;justify-content:space-between;align-items:baseline;gap:12px}body.app .dash .tables a strong{font-weight:500}body.app .dash .tables span{text-align:end;flex:none}
 body.app .dash.bento>:first-child{border-top:1px solid var(--line);padding-top:16px}body.app .dash .fitchart{min-height:0}body.app .dash .chart .empty{height:auto;min-height:96px}
 body.app:has(.dash) .note{border-radius:12px;font-size:14px}}
-{{template "marble"}}</style></head>{{end}}
-{{define "fonts"}}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">{{end}}
+{{template "apptheme"}}</style></head>{{end}}
+{{define "fonts"}}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">{{end}}
 {{define "bottom"}}</main></body></html>{{end}}
 
 {{define "welcome"}}{{template "auth" "Welcome"}}<div class="card"><h1>Renoxium</h1>
@@ -1375,7 +1375,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <button class="link" name="decision" value="deny">Don't connect</button>
 <p class="fine">You can disconnect {{.Client}} at any time in Account settings.</p></form>{{template "authbottom"}}{{end}}
 
-{{define "demo_note"}}<p class="note" style="border:1px dashed var(--accent);background:var(--accent-soft)">
+{{define "demo_note"}}<p class="note" style="border:0;background:var(--accent-soft);margin-bottom:20px">
 This is the owner's admin panel of a template demo, shown read-only. In your own app you add, change and delete here, on your phone or computer. The data is public and deleted every hour.</p>{{end}}
 
 {{define "admin_app"}}{{template "apptop" .}}
@@ -1833,7 +1833,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{define "admin_activity"}}{{template "apptop" .}}
 <div class="pagehead"><div><h1>Activity</h1><p class="sub">Who changed, published and managed {{.App}}, newest first. Kept for a year.</p></div></div>
 <section class="panel bcell" data-long>{{if .Entries}}<div class="tablebox" style="border:0;max-height:none"><table class="rx"><thead><tr><th>When</th><th>Who</th><th>Where</th><th>What</th><th>Detail</th></tr></thead><tbody>
-{{range .Entries}}<tr><td>{{.Time}}</td><td>{{.ActorLabel}}</td><td>{{.Channel}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>{{end}}</tbody></table></div>
+{{range .Entries}}<tr><td class="t">{{.Time}}</td><td data-label="Who">{{.ActorLabel}}</td><td data-label="Where">{{.Channel}}</td><td data-label="What">{{.Action}}</td><td data-label="Detail">{{.Detail}}</td></tr>{{end}}</tbody></table></div>
 {{else}}<p class="muted">Nothing yet.</p>{{end}}</section>{{template "appbottom"}}{{end}}
 
 {{define "admin_payments"}}{{template "apptop" .}}<div class="pagehead"><div><h1>Payments</h1><p class="sub">Card payments through your Stripe or Ziina account.</p></div></div>
