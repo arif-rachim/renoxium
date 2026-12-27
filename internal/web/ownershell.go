@@ -17,6 +17,7 @@ type ownerShell struct {
 	Name, Initial                      string // the person's name, and the letter in the avatar
 	Verified, Operator, SingleApp      bool
 	Main, Account, Ops                 []shellLink
+	Bottom                             []bottomLink // the bar at the foot of a phone's screen
 }
 
 func planName(plan string) string {
@@ -43,6 +44,7 @@ func (s *Site) ownerShell(u accounts.User, title, current, csrf string) ownerShe
 		sh.Main = []shellLink{link("Your app", "/apps/"+s.SingleApp)}
 		sh.Account = []shellLink{link("Account settings", "/account")}
 		sh.SingleApp = true
+		sh.Bottom = []bottomLink{{Label: "Your app", Href: "/apps/" + s.SingleApp, Icon: "home"}, {Label: "Account", Href: "/account", Icon: "user", Current: current == "/account"}}
 		return sh
 	}
 	if u.EmailConfirmed && s.isOperator(u.Email) {
@@ -52,6 +54,14 @@ func (s *Site) ownerShell(u accounts.User, title, current, csrf string) ownerShe
 		sh.Ops = []shellLink{link("Overview", "/operator"), link("Accounts", "/operator/accounts"), link("Apps", "/operator/apps"), wa,
 			link("Resources", "/operator/resources"), link("Growth", "/operator/growth")}
 	}
+	sh.Bottom = []bottomLink{{Label: "Apps", Href: "/", Icon: "home", Current: current == "/"}}
+	for _, l := range sh.Main {
+		if l.Href == "/account/whatsapp" {
+			sh.Bottom = append(sh.Bottom, bottomLink{Label: "Inbox", Href: l.Href, Icon: "chat", Current: l.Current})
+		}
+	}
+	sh.Bottom = append(sh.Bottom, bottomLink{Label: "Templates", Href: "/templates", Icon: "grid", Current: current == "/templates"},
+		bottomLink{Label: "Billing", Href: "/billing", Icon: "card", Current: current == "/billing"})
 	return sh
 }
 
@@ -142,7 +152,7 @@ var billingNotices = map[string]string{
 }
 
 const ownerTemplates = `
-{{define "owntop"}}{{template "head" .Shell.Title}}<body class="app own">{{if .Shell.SingleApp}}{{template "nav" "single"}}{{else}}{{template "nav"}}{{end}}<div class="shell">{{template "ownnav" .Shell}}<main class="appmain">{{end}}
+{{define "owntop"}}{{template "head" .Shell.Title}}<body class="app own">{{if .Shell.SingleApp}}{{template "nav" "single"}}{{else}}{{template "nav"}}{{end}}{{template "bnav" .Shell.Bottom}}<div class="shell">{{template "ownnav" .Shell}}<main class="appmain">{{end}}
 {{define "ownnav"}}<aside class="sidenav" id="sidemenu" aria-label="Account"><div class="who"><span class="avatar" aria-hidden="true">{{.Initial}}</span><div class="id"><strong>{{or .Name .Email}}</strong>{{if .Name}}<span class="sub">{{.Email}}</span>{{end}}{{if .SingleApp}}<span class="pill plan-{{.Plan}}">{{.PlanName}} plan</span>{{else}}<a class="pill plan-{{.Plan}}" href="/billing">{{.PlanName}} plan</a>{{end}}</div></div>
 <nav><h3>Workspace</h3>{{template "navlist" .Main}}<h3>Account</h3>{{template "navlist" .Account}}{{with .Ops}}<h3>Operator</h3>{{template "navlist" .}}{{end}}</nav>
 <form class="signout" method="post" action="/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="secondary">Sign out</button></form></aside>
