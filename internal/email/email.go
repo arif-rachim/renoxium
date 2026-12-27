@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -44,8 +45,33 @@ type Resend struct {
 	Client   *http.Client
 }
 
-// Send implements Sender.
+// ErrExampleAddress is returned for a recipient at a domain reserved for
+// examples, which no mail can reach and Resend refuses.
+var ErrExampleAddress = errors.New("example address: no mail can reach it")
+
+// ExampleAddress reports whether an email address is at a domain reserved
+// for examples (RFC 2606, RFC 6761): example.com, .net and .org, and names
+// under .example, .test, .invalid and .localhost. Seed data often uses them.
+func ExampleAddress(addr string) bool {
+	at := strings.LastIndex(addr, "@")
+	if at < 0 {
+		return false
+	}
+	domain := strings.ToLower(strings.TrimRight(strings.TrimSpace(addr[at+1:]), ">. "))
+	for _, d := range []string{"example.com", "example.net", "example.org", "example", "test", "invalid", "localhost"} {
+		if domain == d || strings.HasSuffix(domain, "."+d) {
+			return true
+		}
+	}
+	return false
+}
+
+// Send implements Sender. A message to an example address is not sent:
+// it returns ErrExampleAddress without calling Resend.
 func (r *Resend) Send(ctx context.Context, m Message) error {
+	if ExampleAddress(m.To) {
+		return ErrExampleAddress
+	}
 	from := r.From
 	if m.FromName != "" {
 		if addr, err := mail.ParseAddress(r.From); err == nil {

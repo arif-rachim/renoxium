@@ -3,6 +3,7 @@ package email
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -39,5 +40,27 @@ func TestResendError(t *testing.T) {
 	err := (&Resend{Key: "k", From: "x@renoxium.com", Endpoint: srv.URL}).Send(context.Background(), Message{To: "a@b.ae", Subject: "s", Text: "t"})
 	if err == nil || !strings.Contains(err.Error(), "422") || !strings.Contains(err.Error(), "not verified") {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+// Demo apps' scheduled emails went to salesmen at example.com, which Resend
+// refuses with 422, so every run of their jobs failed (27 Dec 2026).
+func TestResendSkipsExampleAddresses(t *testing.T) {
+	called := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { called = true }))
+	defer srv.Close()
+	err := (&Resend{Key: "k", From: "x@renoxium.com", Endpoint: srv.URL}).Send(context.Background(), Message{To: "salesman@example.com", Subject: "s", Text: "t"})
+	if !errors.Is(err, ErrExampleAddress) || called {
+		t.Fatalf("err = %v, Resend called: %v", err, called)
+	}
+	for addr, want := range map[string]bool{
+		"ali@example.com": true, "Ali@EXAMPLE.COM": true, "sara@shop.example.org": true, "a@example.net": true,
+		"a@demo.test": true, "a@x.invalid": true, "a@localhost": true, "a@example.com.": true,
+		"a@gmail.com": false, "a@myexample.com": false, "a@example.com.ae": false, "a@testing.ae": false,
+		"not an address": false, "developer@renoxium.com": false,
+	} {
+		if got := ExampleAddress(addr); got != want {
+			t.Errorf("ExampleAddress(%q) = %v, want %v", addr, got, want)
+		}
 	}
 }

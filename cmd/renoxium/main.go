@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -375,7 +376,13 @@ func main() {
 	site.Monitor = mon
 	go mon.Run(context.Background())
 	jobsEvery, _ := time.ParseDuration(os.Getenv("JOBS_CHECK_EVERY")) // default 30s
-	go p.RunJobs(context.Background(), jobsEvery)
+	// background ends at shutdown, before the databases close, so the job
+	// loops stop instead of logging "sql: database is closed".
+	background, stopBackground := context.WithCancel(context.Background())
+	defer stopBackground()
+	var loops sync.WaitGroup
+	loops.Add(1)
+	go func() { defer loops.Done(); p.RunJobs(background, jobsEvery) }()
 	go p.RunTraffic(context.Background(), time.Minute)
 	go p.RunStageEviction(context.Background())
 	go p.RunZiinaFees(context.Background(), time.Hour)
@@ -388,7 +395,8 @@ func main() {
 		}
 		waWorkers = n
 	}
-	go p.RunWhatsAppJobs(context.Background(), waWorkers, platform.WhatsAppPoll)
+	loops.Add(1)
+	go func() { defer loops.Done(); p.RunWhatsAppJobs(background, waWorkers, platform.WhatsAppPoll) }()
 	go func() { // photos stored before uploads were shrunk; a one-off pass, a few a second at most
 		if n := p.FitStoredPhotos(context.Background(), 300*time.Millisecond); n > 0 {
 			slog.Info("stored photos made to fit", "files", n)
@@ -442,6 +450,17 @@ func main() {
 	shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	srv.Shutdown(shutdown)
+	// The job loops stop claiming work; WhatsApp jobs already running finish
+	// (they do not use the loop's context). Whatever is still running after
+	// the wait is put back in line at the next start, as after a crash.
+	stopBackground()
+	done := make(chan struct{})
+	go func() { loops.Wait(); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(20 * time.Second):
+		slog.Warn("shutdown: background jobs still running; they resume at the next start")
+	}
 }
 
 // fetchTo sends every request to one test server, keeping the original host
