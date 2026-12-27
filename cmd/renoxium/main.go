@@ -120,7 +120,11 @@ func main() {
 	}
 	var mailer email.Sender = email.Log{}
 	if key := os.Getenv("RESEND_API_KEY"); key != "" {
-		mailer = &email.Resend{Key: key, From: *emailFrom, Endpoint: os.Getenv("RESEND_API_URL")}
+		// RESEND_API_URL points at a stand-in mail service (the browser
+		// tests' fake), which takes the example addresses that the real
+		// Resend refuses; production leaves it unset.
+		endpoint := os.Getenv("RESEND_API_URL")
+		mailer = &email.Resend{Key: key, From: *emailFrom, Endpoint: endpoint, SendExampleAddresses: endpoint != ""}
 	} else {
 		slog.Warn("RESEND_API_KEY is not set: emails are written to the log instead of being sent")
 	}

@@ -43,6 +43,10 @@ type Resend struct {
 	From     string // e.g. "Renoxium <no-reply@renoxium.com>"; the domain must be verified in Resend
 	Endpoint string // default https://api.resend.com/emails
 	Client   *http.Client
+	// SendExampleAddresses sends to example addresses too. Set it only for a
+	// stand-in mail service, such as the fake one the browser tests run,
+	// whose test accounts are at e2e.test; the real Resend refuses them.
+	SendExampleAddresses bool
 }
 
 // ErrExampleAddress is returned for a recipient at a domain reserved for
@@ -67,9 +71,10 @@ func ExampleAddress(addr string) bool {
 }
 
 // Send implements Sender. A message to an example address is not sent:
-// it returns ErrExampleAddress without calling Resend.
+// it returns ErrExampleAddress without calling Resend, unless
+// SendExampleAddresses is set.
 func (r *Resend) Send(ctx context.Context, m Message) error {
-	if ExampleAddress(m.To) {
+	if ExampleAddress(m.To) && !r.SendExampleAddresses {
 		return ErrExampleAddress
 	}
 	from := r.From

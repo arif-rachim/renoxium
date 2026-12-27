@@ -64,3 +64,15 @@ func TestResendSkipsExampleAddresses(t *testing.T) {
 		}
 	}
 }
+
+// The browser tests sign in with accounts at e2e.test through a fake Resend;
+// skipping example addresses there broke every sign-in (27 Dec 2026).
+func TestResendSendsExampleAddressesToStandIn(t *testing.T) {
+	called := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { called = true }))
+	defer srv.Close()
+	err := (&Resend{Key: "k", From: "x@renoxium.com", Endpoint: srv.URL, SendExampleAddresses: true}).Send(context.Background(), Message{To: "owner@e2e.test", Subject: "s", Text: "t"})
+	if err != nil || !called {
+		t.Fatalf("err = %v, Resend called: %v", err, called)
+	}
+}
