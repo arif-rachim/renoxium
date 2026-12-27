@@ -40,6 +40,39 @@ type appShell struct {
 	SingleApp                      bool   // on the owner's own server: no list of apps to go back to
 	Throttle                       string // the operator's throttle notice, while it lasts
 	Main, Data, Business, Settings []shellLink
+	Bottom                         []bottomLink // the bar at the foot of a phone's screen
+}
+
+// bottomLink is one button of the bar at the foot of the screen on phones;
+// Icon names a drawing in the "bnav" template.
+type bottomLink struct {
+	Label, Href, Icon string
+	Current           bool
+}
+
+// setupWords mark the tables that hold the site's own texts and settings, not its
+// products: they are left out of the phone's bottom bar.
+var setupWords = []string{"text", "setting", "business", "faq", "testimonial", "review", "highlight", "page", "about", "hero", "banner", "contact"}
+
+// appBottom picks the phone's bottom bar of an app: its overview, the first table
+// customers fill (orders, bookings), the first table of what it sells, the
+// owner's WhatsApp inbox when there is one, and Menu for the rest.
+func appBottom(sh appShell, daily, offer *shellLink, inbox bool) []bottomLink {
+	b := []bottomLink{{Label: "Home", Href: sh.Main[0].Href, Icon: "home", Current: sh.Main[0].Current}}
+	if daily != nil {
+		b = append(b, bottomLink{Label: daily.Label, Href: daily.Href, Icon: "bag", Current: daily.Current})
+	}
+	if inbox {
+		b = append(b, bottomLink{Label: "Inbox", Href: "/account/whatsapp", Icon: "chat"})
+	}
+	if offer != nil {
+		b = append(b, bottomLink{Label: offer.Label, Href: offer.Href, Icon: "box", Current: offer.Current})
+	}
+	if len(b) < 4 && len(sh.Business) > 0 {
+		l := sh.Business[0]
+		b = append(b, bottomLink{Label: l.Label, Href: l.Href, Icon: "card", Current: l.Current})
+	}
+	return b
 }
 
 // shell builds the navigation of an app; current is the href of this page.
@@ -68,14 +101,24 @@ func (s *Site) shell(r *http.Request, u accounts.User, app, title, current strin
 		return shellLink{Label: label, Href: href, Current: href == current}
 	}
 	sh.Main = []shellLink{link("Overview", base)}
+	var daily, offer *shellLink
 	if tables, err := s.platform.TablesFor(r.Context(), app); err == nil {
+		seeded := s.platform.SeededTablesFor(r.Context(), app)
 		for _, t := range tables {
 			l := link(tableLabel(t), base+"/t/"+t.Name)
 			l.Current = strings.HasPrefix(current, l.Href+"/") || current == l.Href
 			sh.Data = append(sh.Data, l)
+			if dailyTable(t, seeded[t.Name]) {
+				if daily == nil {
+					daily = &l
+				}
+			} else if offer == nil && !containsAny(strings.ToLower(t.Name+" "+l.Label), setupWords) {
+				offer = &l
+			}
 		}
 	}
 	if demo {
+		sh.Bottom = appBottom(sh, daily, offer, false)
 		return sh
 	}
 	if t, ok := s.platform.ThrottleOf(app); ok {
@@ -96,7 +139,17 @@ func (s *Site) shell(r *http.Request, u accounts.User, app, title, current strin
 	} else if sh.IsEditor {
 		sh.Settings = []shellLink{link("Notifications", base+"/notifications"), link("Activity", base+"/activity")}
 	}
+	sh.Bottom = appBottom(sh, daily, offer, sh.IsOwner && s.SingleApp == "" && (s.waSignupOn() || s.platform.TenantHasWhatsAppData(u.ID)))
 	return sh
+}
+
+func containsAny(s string, words []string) bool {
+	for _, w := range words {
+		if strings.Contains(s, w) {
+			return true
+		}
+	}
+	return false
 }
 
 // --- pagination ---
