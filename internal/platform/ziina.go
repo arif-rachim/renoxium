@@ -195,6 +195,7 @@ func (p *Platform) ConnectZiina(ctx context.Context, app, key string, agreedFee 
 	if err != nil {
 		return ZiinaAccount{}, err
 	}
+	p.resumeCards(app)
 	return p.ZiinaAccount(app)
 }
 

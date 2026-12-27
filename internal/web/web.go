@@ -1413,6 +1413,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <p class="muted">Live data is backed up before the change.</p>
 {{with .Public}}<div class="flash" role="status"><p><strong>Anyone can see this without signing in:</strong></p><ul>{{range .}}<li>{{.}}</li>{{end}}</ul><p class="muted">If a table should stay private (stock, customers, staff, orders), ask your assistant to put that page behind sign-in before you publish.</p></div>{{end}}
 {{with .Link}}<div class="flash" role="status"><p><strong>Reached by link only (no sign-in, but only with the page's own link):</strong></p><ul>{{range .}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+{{with .GoLive}}<div class="flash" role="status"><p><strong>On the live site:</strong></p><ul>{{range .}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
 {{with .Starting}}<div class="flash" role="status"><p><strong>The live site starts with these rows:</strong> {{.}}. Made-up examples (test orders, visits) would go live too; ask your assistant to remove them first, or leave them out here.</p>
 <fieldset><legend>Publish without the starting rows of:</legend>{{range $.SeedTables}}<label><input type="checkbox" name="skip_seed" value="{{.}}"> {{.}}</label>{{end}}</fieldset>
 <p class="muted">A table left out starts empty on the live site; the preview keeps its rows. Rows already on the live site are never removed.</p></div>{{end}}

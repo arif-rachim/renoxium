@@ -53,6 +53,14 @@ func TestFindSignInCode(t *testing.T) {
 	if source != "email" || !got.Found || got.Link != "https://t-app--preview-id.renoxium.test/_rx/auth/verify?token=abc" || got.Subject != "Confirm your email" || got.Code != "" {
 		t.Fatalf("email: %+v", got)
 	}
+	// A sign-in code by email, the way the preview logs it.
+	coded := append([]applog.Event{{Message: "not sent from preview: to fatima@e2e.test, \"Your Bait Al Mandi code: 090663\"\nYour code to sign in to Bait Al Mandi is 090663.\n", Time: "t6"}}, events...)
+	if got := findSignInCode(coded, "t-app", "fatima@e2e.test"); !got.Found || got.Code != "090663" || got.Time != "t6" || got.Link != "" {
+		t.Fatalf("email code: %+v", got)
+	}
+	if got := findSignInCode(coded, "t-app", "sara@example.com"); got.Code != "" || got.Subject != "Confirm your email" {
+		t.Fatalf("another person's email code was given: %+v", got)
+	}
 	none := findSignInCode(events, "t-app", "+971500000000")
 	if none.Found || !strings.Contains(none.Note, "No sign-in code was asked for yet with +971500000000 on the preview of t-app") ||
 		!strings.Contains(none.Note, "asks for a code on the preview's sign-in page") {

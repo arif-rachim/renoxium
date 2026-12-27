@@ -313,6 +313,7 @@ type PublishResult struct {
 	LiveVersion int      `json:"live_version"`
 	LiveURL     string   `json:"live_url"`
 	Migrations  []string `json:"migrations,omitempty" jsonschema:"schema changes applied to the live database"`
+	Notes       []string `json:"notes,omitempty" jsonschema:"what the publish changed on the live site beyond the version: staff rows for trying the app out removed, card payments switched off until the owner can charge; tell the owner"`
 }
 
 var (
@@ -403,6 +404,11 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 			db.Close()
 			return nil, err
 		}
+	}
+	// 1 while a publish has switched card payments off until the app can charge (see golive.go).
+	if _, err := db.Exec(`ALTER TABLE apps ADD COLUMN card_paused INTEGER NOT NULL DEFAULT 0`); err != nil && !strings.Contains(err.Error(), "duplicate column") {
+		db.Close()
+		return nil, err
 	}
 	// A non-empty reason takes the app offline (see Suspend).
 	if _, err := db.Exec(`ALTER TABLE apps ADD COLUMN suspended TEXT NOT NULL DEFAULT ''`); err != nil && !strings.Contains(err.Error(), "duplicate column") {
@@ -923,6 +929,9 @@ func (p *Platform) rebuildPreview(name string, def *appdef.App) (migrations []st
 	if err != nil {
 		return nil, carry, "database migration failed on preview: " + err.Error(), nil
 	}
+	if carry.FromLive {
+		p.previewCardsOn(name, prev, def)
+	}
 	if err := tenantdb.RestoreVisitors(prev, visitors); err != nil {
 		slog.Warn("keep preview visitors", "app", name, "err", err) // they sign in again
 	}
@@ -977,14 +986,16 @@ func (p *Platform) PublishWithoutSeed(name string, version int, skipSeed []strin
 		}
 		p.pruneBackups(name)
 	}
-	seed := def.Seed
+	// "Anyone signed in" staff rows are for trying the app out: never live.
+	seed, _ := seedWithoutWildcards(def, def.Seed)
 	if len(skipSeed) > 0 {
-		seed = make(map[string][]map[string]any, len(def.Seed))
-		for t, rows := range def.Seed {
+		kept := make(map[string][]map[string]any, len(seed))
+		for t, rows := range seed {
 			if !slices.Contains(skipSeed, t) {
-				seed[t] = rows
+				kept[t] = rows
 			}
 		}
+		seed = kept
 	}
 	migrations, err := tenantdb.Migrate(live, def.Tables, seed)
 	if err != nil {
@@ -994,8 +1005,9 @@ func (p *Platform) PublishWithoutSeed(name string, version int, skipSeed []strin
 		return PublishResult{}, err
 	}
 	p.dropStage(name, Live)
+	notes := p.afterPublish(name, def)
 	p.funnel(p.ownerOf(name), FunnelPublish, name, guessTemplate(def))
-	return PublishResult{LiveVersion: version, LiveURL: p.URL(name, Live), Migrations: migrations}, nil
+	return PublishResult{LiveVersion: version, LiveURL: p.URL(name, Live), Migrations: migrations, Notes: notes}, nil
 }
 
 // Logs returns events for an app.

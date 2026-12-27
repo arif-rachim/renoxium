@@ -97,6 +97,9 @@ func (p *Platform) savePaymentAccount(app string, a stripe.Account) error {
 	_, err := p.db.Exec(`INSERT INTO payment_accounts (app, stripe_account, charges_enabled, details_submitted, updated_at) VALUES (?, ?, ?, ?, ?)
 		ON CONFLICT (app) DO UPDATE SET charges_enabled = excluded.charges_enabled, details_submitted = excluded.details_submitted,
 		updated_at = excluded.updated_at`, app, a.ID, a.ChargesEnabled, a.DetailsSubmitted, now())
+	if err == nil {
+		p.resumeCards(app)
+	}
 	return err
 }
 
@@ -565,6 +568,9 @@ func (p *Platform) HandleStripeEvent(ctx context.Context, e stripe.Event) error 
 		}
 		_, err := p.db.ExecContext(ctx, `UPDATE payment_accounts SET charges_enabled = ?, details_submitted = ?, updated_at = ? WHERE stripe_account = ?`,
 			a.ChargesEnabled, a.DetailsSubmitted, now(), a.ID)
+		if err == nil && a.ChargesEnabled {
+			p.resumeCardsForStripe(a.ID)
+		}
 		return err
 	case "charge.refunded":
 		var c stripe.Charge
