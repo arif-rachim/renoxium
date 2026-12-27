@@ -383,7 +383,12 @@ func (p *Platform) sendEmail(ctx context.Context, st *stage, m email.Message) er
 		p.event(st, "email", "error", "", "email not sent: the daily email limit was reached: "+m.Subject)
 		return errors.New("the daily email limit was reached")
 	}
-	if err := p.cfg.Mailer.Send(ctx, m); err != nil {
+	if err := p.cfg.Mailer.Send(ctx, m); errors.Is(err, email.ErrExampleAddress) {
+		// Seed data often has addresses at example.com: the scheduled
+		// emails of demo apps failed on every run (27 Dec 2026).
+		p.event(st, "email", "warn", "", fmt.Sprintf("email not sent: %s is an example address that cannot receive mail: %q", m.To, m.Subject))
+		return nil
+	} else if err != nil {
 		// The mail service's answer can name the platform's own account;
 		// the app log, which the owner and their agent read, gets a plain line.
 		slog.Error("visitor email", "app", st.app, "err", err)
