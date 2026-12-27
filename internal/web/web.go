@@ -1833,7 +1833,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{define "admin_activity"}}{{template "apptop" .}}
 <div class="pagehead"><div><h1>Activity</h1><p class="sub">Who changed, published and managed {{.App}}, newest first. Kept for a year.</p></div></div>
 <section class="panel bcell" data-long>{{if .Entries}}<div class="tablebox" style="border:0;max-height:none"><table class="rx"><thead><tr><th>When</th><th>Who</th><th>Where</th><th>What</th><th>Detail</th></tr></thead><tbody>
-{{range .Entries}}<tr><td>{{.Time}}</td><td>{{.ActorLabel}}</td><td>{{.Channel}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>{{end}}</tbody></table></div>
+{{range .Entries}}<tr><td class="t">{{.Time}}</td><td data-label="Who">{{.ActorLabel}}</td><td data-label="Where">{{.Channel}}</td><td data-label="What">{{.Action}}</td><td data-label="Detail">{{.Detail}}</td></tr>{{end}}</tbody></table></div>
 {{else}}<p class="muted">Nothing yet.</p>{{end}}</section>{{template "appbottom"}}{{end}}
 
 {{define "admin_payments"}}{{template "apptop" .}}<div class="pagehead"><div><h1>Payments</h1><p class="sub">Card payments through your Stripe or Ziina account.</p></div></div>

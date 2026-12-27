@@ -7,8 +7,8 @@ package web
 // It is added at the end of the shared style sheet and only touches body.app, so public and sign-in pages
 // keep their look. The "html:root body.app" prefix lets it win over the page's own later style blocks without !important.
 const themeDefines = `{{define "apptheme"}}
-body.app{color-scheme:light;--series:#1b2f5b;--brand:#1b2f5b;--fg:#16213a;--muted:#646b7b;--bg:#f3f4f7;--card:#fff;--line:#e6e8ee;--accent:#1b2f5b;--accent-ink:#fff;--accent-soft:#e9edf6;--gold:#c9a227;--gold-ink:#1b2f5b;--navy:#1b2f5b;--navy-ink:#c9d1e2;--radius:16px;--shadow:0 1px 2px rgb(16 24 40 / .06),0 2px 6px rgb(16 24 40 / .05)}
-@media (prefers-color-scheme:dark){body.app{color-scheme:dark;--series:#9db3e0;--brand:#eef2f8;--fg:#eef2f8;--muted:#a3adc2;--bg:#0d1422;--card:#161f33;--line:#26314a;--accent:#9db3e0;--accent-ink:#0d1422;--accent-soft:#1d2a45;--navy:#14213d;--shadow:0 1px 2px rgb(0 0 0 / .4)}}
+body.app{color-scheme:light;--series:#1b2f5b;--brand:#1b2f5b;--fg:#16213a;--muted:#646b7b;--bg:#f3f4f7;--card:#fff;--line:#e6e8ee;--accent:#1b2f5b;--accent-ink:#fff;--accent-soft:#e9edf6;--gold:#c9a227;--gold-ink:#1b2f5b;--navy:#1b2f5b;--navy-ink:#c9d1e2;--btn:#1b2f5b;--btn-ink:#fff;--btn-hover:#24407a;--radius:16px;--shadow:0 1px 2px rgb(16 24 40 / .06),0 2px 6px rgb(16 24 40 / .05)}
+@media (prefers-color-scheme:dark){body.app{color-scheme:dark;--series:#9db3e0;--brand:#eef2f8;--fg:#eef2f8;--muted:#a3adc2;--bg:#0d1422;--card:#161f33;--line:#26314a;--accent:#9db3e0;--accent-ink:#0d1422;--accent-soft:#1d2a45;--navy:#14213d;--btn:#9db3e0;--btn-ink:#0d1422;--btn-hover:#b7c8ea;--shadow:0 1px 2px rgb(0 0 0 / .4)}}
 html:root body.app{background:var(--bg);overflow-x:clip}
 /* Top bar: solid navy. */
 html:root body.app .bar-top{background:var(--navy);border-bottom:0;box-shadow:none;color:#fff}
@@ -18,17 +18,18 @@ html:root body.app .menubtn{background:rgb(255 255 255 / .08);border-color:trans
 html:root body.app :is(.panel,.kpi,.tile,.card,.tier,.plan,.tablebox,.appcard,.empty){background:var(--card);border:0;border-radius:var(--radius);box-shadow:var(--shadow)}
 html:root body.app :is(.note,.flash){border:0;border-radius:12px;background:var(--accent-soft);color:var(--fg)}
 html:root body.app .tables a{border:0;border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
+html:root body.app .panel .tables a{box-shadow:none;background:none}html:root body.app .panel .tables a:hover{background:var(--accent-soft)}
 html:root body.app :is(a.kpi,.dashk .kpi):hover{box-shadow:0 4px 14px rgb(16 24 40 / .1)}
 /* Buttons: navy for the main action, white for the rest. */
-html:root body.app :is(button,.button):not(.secondary):not(.danger):not(.menubtn):not(.ccbtn):not(.bmore):not(.tlinks button){background:var(--navy);color:#fff;border:0;border-radius:999px;box-shadow:none}
-html:root body.app :is(button,.button):not(.secondary):not(.danger):not(.menubtn):not(.ccbtn):not(.bmore):not(.tlinks button):hover{background:#24407a}
+html:root body.app :is(button,.button):not(.secondary):not(.danger):not(.menubtn):not(.ccbtn):not(.bmore):not(.tlinks button){background:var(--btn);color:var(--btn-ink);border:0;border-radius:999px;box-shadow:none}
+html:root body.app :is(button,.button):not(.secondary):not(.danger):not(.menubtn):not(.ccbtn):not(.bmore):not(.tlinks button):hover{background:var(--btn-hover)}
 html:root body.app :is(button,.button).secondary{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;box-shadow:none}
 html:root body.app button.danger{border-radius:999px}
 html:root body.app :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--card);border-color:var(--line);box-shadow:none}
 /* Check boxes become plain switches. */
 html:root body.app input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:44px;height:26px;margin:0;padding:0;border:0;border-radius:99px;background:#cfd4de;cursor:pointer;transition:background-color .2s}
 html:root body.app input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0 / .2);transition:transform .2s cubic-bezier(.3,.8,.2,1)}
-html:root body.app input[type=checkbox]:checked{background:var(--navy)}
+html:root body.app input[type=checkbox]:checked{background:var(--btn)}
 html:root body.app input[type=checkbox]:checked::after{transform:translateX(18px)}
 html:root body.app input[type=checkbox]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* Period selector: a light track, the chosen period in navy. */
@@ -42,7 +43,7 @@ html:root body.app .navbadge{background:var(--gold);color:var(--gold-ink)}
 html:root body.app :is(.pill,.tag){border-color:var(--line)}
 /* Charts: navy bars, today in gold. */
 html:root body.app .chart .b i{background:var(--series);border-radius:5px 5px 2px 2px}html:root body.app .chart .b.today i{background:var(--gold)}
-html:root body.app .chart{padding-top:14px}html:root body.app .chart .top{top:-6px;background:none;padding:0}
+html:root body.app .chart .empty{border:0;background:var(--bg);border-radius:12px}html:root body.app .chart{padding-top:14px}html:root body.app .chart .top{top:-6px;background:none;padding:0}
 html:root body.app :is(.bars .tr,.meter .tr) i{background:var(--series)}
 /* Banners: solid navy. */
 html:root body.app :is(.welcome,.dash .agent){background:var(--navy);color:#eef2f8;border:0;box-shadow:none}
@@ -51,16 +52,19 @@ html:root body.app .welcome .button:not(.secondary){background:#fff;color:var(--
 html:root body.app .avatar{background:var(--accent-soft);color:var(--brand)}
 /* Side menu on a computer: a solid navy column, gold for the page you are on. */
 @media(min-width:1000px){
-html:root body.app .sidenav{background:var(--navy);color:#e7ecf4;border:0;border-radius:20px;box-shadow:none;padding:24px 14px}
+html:root body.app .sidenav{background:var(--navy);color:#e7ecf4;border:0;border-radius:20px;box-shadow:none;padding:20px 12px;margin-top:20px}
+html:root body.app .appmain{padding-top:20px}html:root body.app .appmain>:first-child{margin-top:0}
+/* One left edge for everything in the menu: the back link, the app's name, its address, the headings and the links. */
+html:root body.app .sidenav :is(a.back,.who,h3,.datastage){margin-inline:0;padding-inline:12px}html:root body.app .sidenav a.back{display:block}
 html:root body.app .sidenav :is(strong,a,li a){color:#e7ecf4}html:root body.app .sidenav :is(h3,.sub,a.back){color:#93a2bf}html:root body.app .sidenav a.back:hover{color:#fff}
-html:root body.app .sidenav .who{padding:0 6px}html:root body.app .sidenav .pill{background:rgb(255 255 255 / .08);border-color:transparent;color:#e7ecf4}
+html:root body.app .sidenav .pill{background:rgb(255 255 255 / .08);border-color:transparent;color:#e7ecf4}
 html:root body.app .sidenav a.site{color:#fff}
-html:root body.app .sidenav li a{border:0;border-radius:10px;padding:8px 12px}
+html:root body.app .sidenav li a{border:0;border-radius:10px;padding:8px 12px;border-inline-start:0}
 html:root body.app .sidenav li a:hover{background:rgb(255 255 255 / .06)}
 html:root body.app .sidenav li a[aria-current]{background:rgb(255 255 255 / .1);color:var(--gold);font-weight:600}
 html:root body.app .sidenav .navbadge{background:var(--gold);color:var(--gold-ink)}
 html:root body.app .sidenav .signout button{background:transparent;color:#e7ecf4;border:1px solid rgb(255 255 255 / .2)}}
-@media(min-width:1000px) and (min-height:600px){html:root body.app .sidenav{height:auto;max-height:calc(100% - 32px);align-self:start}}
+@media(min-width:1000px) and (min-height:600px){html:root body.app .sidenav{height:auto;max-height:calc(100% - 40px);align-self:start}}
 /* Phones and tablets: the opened menu is navy too. */
 @media(max-width:999px){
 html:root body.app .sidenav li a{border-color:var(--line);background:var(--card)}html:root body.app .sidenav li a[aria-current]{background:var(--navy);color:#fff;border-color:transparent}
