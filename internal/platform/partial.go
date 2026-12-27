@@ -518,7 +518,9 @@ func (p *Platform) CreateForBusiness(ctx context.Context, owner, name, example s
 	if len(problems) > 0 {
 		return AppInfo{}, ApplyResult{}, left, fmt.Errorf("example %s: %s", example, strings.Join(problems, "; "))
 	}
+	photos := samplePhotos(def, example) // matched on the example's own rows, before its name changes
 	if business = strings.TrimSpace(business); business != "" && def.Brand != nil {
+		renameExample(def, example, business)
 		if rows := def.Seed[def.Brand.Table]; len(rows) > 0 {
 			rows[0][def.Brand.Name] = business
 			if def.Brand.NameAr != "" {
@@ -527,6 +529,9 @@ func (p *Platform) CreateForBusiness(ctx context.Context, owner, name, example s
 		}
 	}
 	plain, _ := appdef.Parse(e.JSON) // the example with only the business's name, if the data is refused
+	if business != "" && plain.Brand != nil {
+		renameExample(plain, example, business)
+	}
 	if plain.Brand != nil && def.Brand != nil {
 		if rows, ok := def.Seed[def.Brand.Table]; ok && len(rows) > 0 && len(plain.Seed[plain.Brand.Table]) > 0 {
 			plain.Seed[plain.Brand.Table][0][def.Brand.Name] = rows[0][def.Brand.Name]
@@ -551,6 +556,15 @@ func (p *Platform) CreateForBusiness(ctx context.Context, owner, name, example s
 	if err != nil {
 		return AppInfo{}, ApplyResult{}, left, err
 	}
+	// The owner's copy: the example's sample photos, and its staff pages for
+	// the owner instead of for anyone signed in.
+	p.givePhotos(name, photos, def, plain)
+	ownerEmail := ""
+	if p.cfg.OwnerEmail != nil {
+		ownerEmail, _ = p.cfg.OwnerEmail(owner)
+	}
+	ownStaff(def, ownerEmail)
+	ownStaff(plain, ownerEmail)
 	res, err := p.ApplyChange(ctx, name, def)
 	if err != nil {
 		return info, res, left, err

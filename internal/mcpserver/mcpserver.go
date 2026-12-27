@@ -12,6 +12,7 @@ import (
 	"log/slog"
 	"net/http"
 	"reflect"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -688,6 +689,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		LinkPages         []platform.PublicRead  `json:"link_pages,omitempty" jsonschema:"pages without sign-in marked access token whose script looks rows up by the link's path parameter: reached by link only, not listed in public_data"`
 		LinkPagesNote     string                 `json:"link_pages_note,omitempty"`
 		StartingRows      map[string]int         `json:"starting_rows,omitempty" jsonschema:"on a first publish: how many seed rows each table starts with on the live site; made-up history (visits, orders) shows here. The confirm page lets the owner publish a table without its starting rows"`
+		GoLive            []string               `json:"go_live,omitempty" jsonschema:"what publishing will change on the live site beyond the version (staff rows for trying the app out left out, card payments switched off until the owner connects Stripe or Ziina); tell the owner before they confirm"`
 	}
 	addTool(s, &mcp.Tool{Name: "publish", Title: toolAnnotations["publish"].Title, Annotations: toolAnnotations["publish"],
 		Description: "Ask to make a version live (also to roll back to an earlier version). This call changes nothing live: it only returns confirm_url. The user opens that link, signed in to Renoxium, and chooses Publish; only then does the version go live (live data is backed up first and only additive schema changes are applied). The user agrees before it is called. confirm_url goes in the reply as a full URL; the version is live only after the user confirms there."},
@@ -731,6 +733,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 				out.LinkPagesNote = platform.LinkReadsNote
 			}
 			out.StartingRows = p.StartingRows(in.App, version)
+			out.GoLive = p.PublishWarnings(in.App, version)
 			return nil, out, nil
 		})
 
@@ -1248,7 +1251,7 @@ func pickCode(s string) string {
 type signInCode struct {
 	Found     bool   `json:"found" jsonschema:"false when no sign-in code was asked for yet with this phone or email on the preview"`
 	For       string `json:"for" jsonschema:"the phone number or email looked for, as the sign-in page writes it"`
-	Code      string `json:"code,omitempty" jsonschema:"the WhatsApp sign-in code to type on the sign-in page"`
+	Code      string `json:"code,omitempty" jsonschema:"the sign-in code (WhatsApp or email) to type on the sign-in page"`
 	Link      string `json:"link,omitempty" jsonschema:"the sign-in email's link, opened in the browser where the person signs in"`
 	Subject   string `json:"subject,omitempty" jsonschema:"the sign-in email's subject"`
 	Time      string `json:"time,omitempty" jsonschema:"when it was asked for, in UTC"`
@@ -1269,6 +1272,9 @@ func signInAddress(raw string) (who, source string, err error) {
 	}
 	return "", "", errors.New("phone_or_email takes a WhatsApp number (e.g. +971501234567) or an email address")
 }
+
+// emailCodeRE is the subject of a sign-in code email (platform/emailcode.go).
+var emailCodeRE = regexp.MustCompile(`^Your .+ code: (\d{6})$`)
 
 // Sign-in emails, by subject: what their link does and how long it works.
 var signInEmails = map[string]string{
@@ -1298,8 +1304,17 @@ func findSignInCode(events []applog.Event, app, who string) signInCode {
 			head, body, _ := strings.Cut(c, "\n")
 			to, quoted, _ := strings.Cut(head, ", ")
 			subject, err := strconv.Unquote(quoted)
+			if err != nil || strings.ToLower(to) != who {
+				continue
+			}
+			// A sign-in code by email: "Your <business> code: 123456".
+			if m := emailCodeRE.FindStringSubmatch(subject); m != nil {
+				out.Found, out.Code, out.Subject, out.Time, out.LocalTime = true, m[1], subject, e.Time, e.LocalTime
+				out.Note = "The newest email sign-in code for " + who + " on the preview of " + app + ". A code works for 10 minutes; asking again replaces it."
+				return out
+			}
 			what, isSignIn := signInEmails[subject]
-			if err != nil || !isSignIn || strings.ToLower(to) != who {
+			if !isSignIn {
 				continue
 			}
 			for _, f := range strings.Fields(body) {

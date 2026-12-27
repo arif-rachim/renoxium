@@ -405,17 +405,18 @@ func TestQuotePortalUAEExample(t *testing.T) {
 	if r := as(client, "POST", "/quotes/4/pay", map[string]string{"method": "card"}); r.Location != "/quotes/4?done=done_paid" {
 		t.Fatalf("paying a paid quote: %+v", r)
 	}
-	// Card rows of quote 4 follow the three ledger rows made on live: the balance of 945 = 900 + 45 VAT.
-	has("receipt of the balance", as(client, "GET", "/quotes/4/invoice/5", nil).Body, ">900.00<", ">45.00<", "AED 945.00", "Balance: VAT registration", "Card")
+	// Card rows of quote 4 follow the two ledger rows made on live (the live card attempt made none: publishing
+	// switched card payments off while Stripe is not connected): the balance of 945 = 900 + 45 VAT.
+	has("receipt of the balance", as(client, "GET", "/quotes/4/invoice/4", nil).Body, ">900.00<", ">45.00<", "AED 945.00", "Balance: VAT registration", "Card")
 	has("emails to the client", mails(), `not sent from preview: to fatima@mail.ae, "You accepted quote #4 from Bayan Business Setup"`,
 		"Total: AED 1575.00 including VAT\nDeposit: AED 630.00\n", `not sent from preview: to fatima@mail.ae, "Payment received: AED 630.00 for quote #4"`,
-		"We received your payment of AED 630.00 (Deposit) for: ", "/quotes/4/invoice/4")
+		"We received your payment of AED 630.00 (Deposit) for: ", "/quotes/4/invoice/3")
 
 	// Privacy holds on preview too.
 	if r := as("omar@mail.ae", "GET", "/quotes/4", nil); r.Status != 404 {
 		t.Fatalf("someone else's quote on preview: %d", r.Status)
 	}
-	if r := as("omar@mail.ae", "GET", "/quotes/4/invoice/5", nil); r.Status != 404 {
+	if r := as("omar@mail.ae", "GET", "/quotes/4/invoice/4", nil); r.Status != 404 {
 		t.Fatalf("someone else's receipt on preview: %d", r.Status)
 	}
 
@@ -581,7 +582,7 @@ func TestQuotePortalUAEExample(t *testing.T) {
 		t.Fatalf("cancel without refund: %s %v\n%s", a.Body, a.Admin.Row, logText(a))
 	}
 	q4 = as(client, "GET", "/quotes/4", nil).Body
-	has("cancelled quote", q4, `<dd class="status s-cancelled">Cancelled</dd>`, "AED 630.00", "AED 945.00", `href="/quotes/4/invoice/5"`)
+	has("cancelled quote", q4, `<dd class="status s-cancelled">Cancelled</dd>`, "AED 630.00", "AED 945.00", `href="/quotes/4/invoice/4"`)
 	hasNot("cancelled quote", q4, "Refunded", "Pay by card")
 	hasNot("emails after cancelling", mails(), "Refund of")
 	a = admin(platform.TestAdminInput{Action: "update", Table: "quotes", ID: 4, Values: map[string]any{"refund_on_cancel": true}})
@@ -597,9 +598,9 @@ func TestQuotePortalUAEExample(t *testing.T) {
 	}
 	q4 = as(client, "GET", "/quotes/4", nil).Body
 	has("refunded quote", q4, "Refunded to you", "AED 1575.00", "Refunded: AED 630.00", "Refunded: AED 945.00", `<dd class="status s-cancelled">Cancelled</dd>`)
-	hasNot("refunded quote", q4, `href="/quotes/4/invoice/5"`)
+	hasNot("refunded quote", q4, `href="/quotes/4/invoice/4"`)
 	// The ledger keeps what was paid and what went back; saving again refunds nothing more.
-	for id, amount := range map[int64]float64{4: 630, 5: 945} {
+	for id, amount := range map[int64]float64{3: 630, 4: 945} {
 		pr := admin(platform.TestAdminInput{Action: "update", Table: "quote_payments", ID: id, Values: map[string]any{}})
 		if pr.Admin.Row["status"] != "refunded" || pr.Admin.Row["amount"] != amount || pr.Admin.Row["refunded_amount"] != amount {
 			t.Fatalf("ledger row %d after the refund: %v", id, pr.Admin.Row)

@@ -252,3 +252,15 @@ func DemoImageFiles() []string {
 	sort.Strings(out)
 	return out
 }
+
+// brandAliases are short forms of an example business's name that its
+// texts use besides the full name (in English and Arabic), such as "Welcome
+// to Reyan" for Reyan Spa. A copy for a real business gets its own name in
+// their place.
+var brandAliases = map[string][]string{
+	"salon-uae":  {"Reyan", "ريان"},
+	"garage-uae": {"Redline"},
+}
+
+// BrandAliases gives the short forms of an example business's name.
+func BrandAliases(example string) []string { return brandAliases[example] }

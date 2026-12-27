@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"github.com/arif-rachim/renoxium/internal/appdef"
+	"github.com/arif-rachim/renoxium/internal/stripe"
 	"testing"
 	"time"
 )
@@ -189,4 +190,16 @@ func (p *Platform) WhatsAppContactsForTest() int {
 	var n int
 	p.db.QueryRow(`SELECT count(*) FROM wa_contacts`).Scan(&n)
 	return n
+}
+
+// ConnectStripeForTest links a Stripe account that can charge to an app, as
+// finishing Stripe's onboarding does (without calling Stripe).
+func ConnectStripeForTest(t *testing.T, p *Platform, app string) {
+	t.Helper()
+	if p.cfg.Stripe == nil {
+		p.cfg.Stripe = &stripe.Client{}
+	}
+	if err := p.savePaymentAccount(app, stripe.Account{ID: "acct_" + app, ChargesEnabled: true, DetailsSubmitted: true}); err != nil {
+		t.Fatal(err)
+	}
 }

@@ -75,7 +75,7 @@ func (s *Site) publishForm(w http.ResponseWriter, r *http.Request) {
 	render(w, http.StatusOK, "publish", map[string]any{"Shell": sh, "Info": info, "Version": version, "CSRF": s.csrfToken(w, r),
 		"Rollback": version < info.LiveVersion, "Plan": pl, "Unsaved": platform.UnsavedSummary(s.platform.UnsavedPreviewChanges(app)),
 		"Public": platform.PublicReadsText(s.platform.PublicReadsOf(app, version)), "Link": platform.LinkReadsText(s.platform.LinkReadsOf(app, version)),
-		"Starting": startingRowsText(starting), "SeedTables": sortedKeys(starting)})
+		"Starting": startingRowsText(starting), "SeedTables": sortedKeys(starting), "GoLive": s.platform.PublishWarnings(app, version)})
 }
 
 func (s *Site) publishConfirm(w http.ResponseWriter, r *http.Request) {
@@ -117,7 +117,11 @@ func (s *Site) publishConfirm(w http.ResponseWriter, r *http.Request) {
 	}
 	// Just published: the owner now looks at live data, not the preview's.
 	http.SetCookie(w, &http.Cookie{Name: previewDataCookie, Path: "/apps/" + app, MaxAge: -1, HttpOnly: true, Secure: s.secure, SameSite: http.SameSiteLaxMode})
-	render(w, http.StatusOK, "notice", map[string]any{"Signed": true, "Title": "Published", "Message": fmt.Sprintf("Version %d is live at %s.", res.LiveVersion, res.LiveURL),
+	msg := fmt.Sprintf("Version %d is live at %s.", res.LiveVersion, res.LiveURL)
+	for _, n := range res.Notes {
+		msg += " Renoxium " + n + "."
+	}
+	render(w, http.StatusOK, "notice", map[string]any{"Signed": true, "Title": "Published", "Message": msg,
 		"Link": res.LiveURL, "LinkText": "Open the live site", "Back": "/apps/" + app})
 }
 
