@@ -38,3 +38,11 @@ func TestAppBottom(t *testing.T) {
 		t.Fatal("Home should be marked as the current page")
 	}
 }
+
+func TestShortLabel(t *testing.T) {
+	for in, want := range map[string]string{"Bookings and enquiries": "Bookings", "Services (appointments)": "Services", "Orders": "Orders", "Customer messages": "Customer", "Gift cards": "Gift cards"} {
+		if got := shortLabel(in); got != want {
+			t.Errorf("shortLabel(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
