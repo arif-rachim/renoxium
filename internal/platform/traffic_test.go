@@ -91,3 +91,43 @@ func TestAdminQuery(t *testing.T) {
 		t.Fatalf("bad sort or size: %d rows, %v", len(rows), err)
 	}
 }
+
+// A page the browser prepares ahead (prefetch or prerender) is not a view; the
+// beacon a prerendered page sends when the person actually opens it is.
+func TestTrafficSkipsPreparedPagesUntilShown(t *testing.T) {
+	p := newPlatform(t)
+	ctx := context.Background()
+	p.CreateApp("usr_test", "al-noor")
+	p.ApplyChange(ctx, "al-noor", catalog(t))
+	if _, err := p.Publish("al-noor", 0); err != nil {
+		t.Fatal(err)
+	}
+	const chrome = "Mozilla/5.0 (iPhone) Safari/604.1"
+	send := func(method, host, path, purpose string) int {
+		r := httptest.NewRequest(method, "http://"+host+path, nil)
+		r.Header.Set("User-Agent", chrome)
+		if purpose != "" {
+			r.Header.Set("Sec-Purpose", purpose)
+		}
+		r.RemoteAddr = "10.0.0.9:1234"
+		w := httptest.NewRecorder()
+		p.ServeApp(w, r)
+		return w.Code
+	}
+	send("GET", liveHost, "/products/1", "prefetch;prerender")
+	send("GET", liveHost, "/products/1", "prefetch")
+	if rep := p.Traffic("al-noor", 7); rep.Views != 0 {
+		t.Fatalf("prepared pages counted: %d views", rep.Views)
+	}
+	if code := send("POST", liveHost, platform.TrafficShownPath+"?p=/products/1", ""); code != 204 {
+		t.Fatalf("beacon status %d", code)
+	}
+	send("GET", liveHost, platform.TrafficShownPath+"?p=/products/1", "")    // not a beacon
+	send("POST", liveHost, platform.TrafficShownPath+"?p=/no-such-page", "") // unknown page
+	send("POST", liveHost, platform.TrafficShownPath+"?p=//evil.com", "")
+	send("POST", previewHost, platform.TrafficShownPath+"?p=/products/1", "")
+	rep := p.Traffic("al-noor", 7)
+	if rep.Views != 1 || len(rep.Pages) != 1 || rep.Pages[0].Name != "/products/1" {
+		t.Fatalf("views %d, pages %+v", rep.Views, rep.Pages)
+	}
+}

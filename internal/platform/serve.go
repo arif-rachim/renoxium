@@ -148,6 +148,10 @@ func (p *Platform) ServeApp(w http.ResponseWriter, r *http.Request) bool {
 		p.browserLog(w, r, st)
 		return true
 	}
+	if r.URL.Path == TrafficShownPath {
+		p.trafficShown(w, r, app, st, stageName == Live || demo)
+		return true
+	}
 	if strings.HasPrefix(r.URL.Path, AuthPrefix) {
 		p.serveAuthApp(w, r, st)
 		return true
