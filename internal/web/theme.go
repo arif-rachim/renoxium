@@ -92,10 +92,8 @@ html:root body.app:has(.dash) :is(.kpi,.panel),html:root body.app .dash :is(.pan
 html:root body.app .dash .agent{background:var(--leather);box-shadow:inset 0 0 0 3px #c9a227}}
 
 /* Overview: the heading sits on a stitched leather band, and each figure has a gold coin with its drawing. */
-html:root body.app .appmain>.pagehead:has(.seg){background:var(--leather);border-radius:28px 90px 0 0;padding:24px 28px 54px;box-shadow:inset 0 3px 0 #c9a227;position:relative;isolation:isolate;overflow:hidden;margin-bottom:0}
-html:root body.app .appmain>.pagehead:has(.seg)::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:40px;z-index:2;background:var(--bg) var(--marble-page) center/cover fixed;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 22C200 44 380 4 600 18S980 40 1200 12V40H0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 22C200 44 380 4 600 18S980 40 1200 12V40H0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-html:root body.app .appmain>.pagehead:has(.seg)::before{content:"";position:absolute;left:0;right:0;bottom:6px;height:40px;z-index:1;background:#d2a955;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 16C200 38 380 -2 600 12S980 34 1200 6' fill='none' stroke='black' stroke-width='2.4' stroke-dasharray='9 7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 16C200 38 380 -2 600 12S980 34 1200 6' fill='none' stroke='black' stroke-width='2.4' stroke-dasharray='9 7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-html:root body.app .appmain>.pagehead:has(.seg)+*{margin-top:6px}
+html:root body.app .appmain>.pagehead:has(.seg){background:var(--leather);border-radius:22px;padding:22px 24px;outline:2px dashed rgb(210 169 85 / .5);outline-offset:-9px;box-shadow:inset 0 0 0 3px #c9a227,0 18px 30px -18px rgb(19 32 58 / .7);position:relative;isolation:isolate;overflow:hidden}
+html:root body.app .appmain>.pagehead:has(.seg)::before{content:"";position:absolute;right:-30px;top:-40px;width:320px;height:260px;z-index:-1;opacity:.4;background:var(--pattern);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 68%);mask-image:radial-gradient(circle,#000 0,transparent 68%)}
 html:root body.app .appmain>.pagehead:has(.seg) h1{color:#fff}html:root body.app .appmain>.pagehead:has(.seg) .sub{color:#c8d1e2}
 html:root body.app .appmain>.pagehead:has(.seg) .button.secondary{background:transparent;color:#fff;border-color:rgb(226 198 117 / .6);box-shadow:none}
 html:root body.app .appmain>.pagehead:has(.seg) .seg::after{box-shadow:0 0 0 3px #0d182c,0 0 0 4px rgb(210 169 85 / .6),0 6px 12px rgb(0 0 0 / .5)}
@@ -107,19 +105,6 @@ html:root body.app [aria-label=Figures] .kpi:nth-child(2){--ki:url("data:image/s
 html:root body.app [aria-label=Figures] .kpi:nth-child(3){--ki:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='2' y='5' width='20' height='14' rx='3'/%3E%3Cpath d='M2 10h20'/%3E%3C/svg%3E")}
 html:root body.app [aria-label=Figures] .kpi:nth-child(4){--ki:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E")}
 
-/* Organic shapes: cards are not all alike. Corners alternate, the first figure is wider, the gold coins sit half
-   outside their card, and a soft gold light glows behind the overview. Numbers and tables keep straight lines. */
-html:root body.app :is(.kpis,.bento,.grid2,.tiers,.settings-grid)>:nth-child(odd){border-radius:44px 44px 44px 8px}
-html:root body.app :is(.kpis,.bento,.grid2,.tiers,.settings-grid)>:nth-child(even){border-radius:8px 44px 44px 44px}
-html:root body.app .dash .agent{border-radius:999px 40px 40px 999px}
-@media(min-width:1000px){html:root body.app [aria-label=Figures]{grid-template-columns:1.35fr 1fr 1fr 1fr;margin-top:26px}}
-@media(max-width:999px){html:root body.app [aria-label=Figures]{margin-top:24px;row-gap:30px}html:root body.app .dash .agent{border-radius:30px 30px 30px 10px}}
-html:root body.app [aria-label=Figures] .kpi{padding-top:34px;overflow:visible}
-html:root body.app [aria-label=Figures] .kpi::before{top:-18px;left:18px;width:44px;height:44px;box-shadow:0 0 0 4px var(--bg),inset 0 1px 0 rgb(255 255 255 / .7),0 6px 12px rgb(60 40 10 / .35)}
-html:root body.app [aria-label=Figures] .kpi::after{top:-5px;left:31px}
-@media(min-width:1000px){html:root body.app [aria-label=Figures] .kpi:first-child .v{font-size:34px}}
-html:root body.app .appmain:has(.dash){position:relative;isolation:isolate}
-html:root body.app .appmain:has(.dash)::before{content:"";position:absolute;z-index:-1;right:0;top:220px;width:min(520px,80%);height:420px;border-radius:50%;background:radial-gradient(closest-side,rgb(201 162 39 / .18),transparent);pointer-events:none}
 /* Bottom bar on phones and tablets: stitched leather with gold for the page you are on. */
 .bnav{display:none}
 @media(max-width:999px){
@@ -157,14 +142,33 @@ html:root body.app :is(.tier,.appcard):hover{transform:translateY(-2px)}
 html:root body.app .sidenav li a{transition:background-color .2s,color .2s,padding .2s}html:root body.app .sidenav li a:not([aria-current]):hover{padding-inline-start:18px}
 html:root body.app .bnav :is(a,button):active svg{animation:rx-pop .3s ease}
 html:root body.app .navbadge{animation:rx-pop .5s ease .6s both}
-html:root body.app.menu-open .sidenav{animation:rx-rise .25s ease-out both}
-/* Moving between pages: the top bar, side menu and bottom bar stay put while the page itself cross-fades and rises. */
+/* Moving between pages through the menus: the top bar, side menu and bottom bar stay put; the gold pill of the
+   current page glides to the item just chosen (a shared element across the two pages), and the page itself slides
+   out to one side as the new one slides and settles in from the other. */
 html:root body.app .bar-top{view-transition-name:rx-top}html:root body.app .bnav{view-transition-name:rx-bnav}
-@media(min-width:1000px){html:root body.app .sidenav{view-transition-name:rx-side}}
 html:root body.app .appmain{view-transition-name:rx-main}
-::view-transition-old(rx-main){animation:.18s ease-in both rx-fade-out}
-::view-transition-new(rx-main){animation:.32s cubic-bezier(.2,.8,.2,1) both rx-rise}
-@keyframes rx-fade-out{to{opacity:0}}
+html:root body.app .bnav [aria-current]{view-transition-name:rx-bpill}
+@media(min-width:1000px){html:root body.app .sidenav{view-transition-name:rx-side}html:root body.app .sidenav li a[aria-current]{view-transition-name:rx-pill}}
+::view-transition-group(rx-pill),::view-transition-group(rx-bpill){animation-duration:.5s;animation-timing-function:cubic-bezier(.3,.8,.2,1)}
+::view-transition-old(rx-pill),::view-transition-old(rx-bpill){animation:.12s ease-out both rx-fade-out}
+::view-transition-new(rx-pill),::view-transition-new(rx-bpill){animation:.3s ease-in .12s both rx-fade-in}
+::view-transition-old(rx-main){animation:.16s cubic-bezier(.4,0,1,1) both rx-slide-out}
+::view-transition-new(rx-main){animation:.45s cubic-bezier(.2,.8,.2,1) .14s both rx-slide-in}
+@keyframes rx-fade-out{to{opacity:0}}@keyframes rx-fade-in{from{opacity:0}}
+@keyframes rx-slide-out{to{opacity:0;transform:translateX(-28px) scale(.985)}}
+@keyframes rx-slide-in{from{opacity:0;transform:translateX(36px) scale(.985)}}
+/* The phone's menu opens as a circle growing from the Menu button, its items arriving one after another,
+   and the three lines of the button turn into a cross. */
+@keyframes rx-reveal{from{clip-path:circle(0 at calc(100% - 52px) calc(100% - 44px))}to{clip-path:circle(160% at calc(100% - 52px) calc(100% - 44px))}}
+@media(max-width:999px){html:root body.app.menu-open .sidenav{animation:rx-reveal .5s cubic-bezier(.4,0,.2,1) both}
+html:root body.app.menu-open .sidenav :is(.who,h3,li,.datastage,.signout){animation:rx-rise .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:.12s}
+html:root body.app.menu-open .sidenav li:nth-child(2){animation-delay:.16s}html:root body.app.menu-open .sidenav li:nth-child(3){animation-delay:.2s}
+html:root body.app.menu-open .sidenav li:nth-child(4){animation-delay:.24s}html:root body.app.menu-open .sidenav li:nth-child(5){animation-delay:.28s}
+html:root body.app.menu-open .sidenav li:nth-child(n+6){animation-delay:.32s}}
+html:root body.app .bmore svg path{transition:transform .3s cubic-bezier(.3,.8,.2,1),opacity .2s;transform-origin:12px 12px}
+html:root body.app.menu-open .bmore svg path:nth-child(1){transform:translateY(5px) rotate(45deg)}
+html:root body.app.menu-open .bmore svg path:nth-child(2){opacity:0}
+html:root body.app.menu-open .bmore svg path:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 @media (prefers-reduced-motion:reduce){html:root body.app .seg::before{transition:none}}
 {{end}}`
