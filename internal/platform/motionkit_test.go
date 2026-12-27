@@ -136,9 +136,10 @@ var transitionCases = []struct {
 // the luxury one use different card markup). With a photo the name sits on
 // the element that carries the mask, never on a photo inside a frame: a
 // snapshot of the bare photo is a rectangle, and the shape would vanish while
-// it moves. Without a photo the card's title carries a name instead and moves
-// into the page's h1, in a box of its own (class vtt) so the text is sized as
-// text. A row never names both.
+// it moves. The card's title carries a name too, with or without a photo, and
+// moves into the page's h1, in a box of its own (class vtt) so the text is
+// sized as text. Without photos no photo name is left behind, except on a
+// row whose frame shows initials instead (an agent).
 func TestListAndDetailShareATransitionName(t *testing.T) {
 	for _, c := range transitionCases {
 		for _, font := range []string{"boutique", "modern", "atelier"} {
@@ -160,51 +161,58 @@ func TestListAndDetailShareATransitionName(t *testing.T) {
 				}
 				for _, n := range c.navs {
 					where := c.example + " (" + font + kind + ") " + n.list
-					want, never := n.photo, n.title
-					if !withPhotos && n.title != "" {
-						want, never = n.title, n.photo
+					var wants []string
+					never := ""
+					if withPhotos || n.title == "" { // a row with no title name (an agent) keeps its frame: initials stand in for the photo
+						wants = append(wants, n.photo)
+					} else {
+						never = n.photo
 					}
-					// check tells whether name sits on the right kind of element of a page.
-					check := func(page, name, tag, body string) {
-						t.Helper()
-						if want == n.title && n.title != "" {
-							if !strings.Contains(body, `<span class="vtt" style="view-transition-name:`+name+`">`) {
-								t.Errorf("%s: on %s, %s is on <%s>: a title's name belongs on a span of class vtt around the text", where, page, name, tag)
-							}
-						} else if tag == "img" && !c.photoCarriesMask {
-							t.Errorf("%s: on %s, %s is on <%s>: the name belongs on the element that carries the mask", where, page, name, tag)
-						}
+					if n.title != "" {
+						wants = append(wants, n.title)
 					}
 					list := e.get(n.list, "")
 					names := transitionNames(t, where, list.Body)
-					found := 0
-					for name, tag := range names {
-						if never != "" && strings.HasPrefix(name, never) {
-							t.Errorf("%s: %s is named although the row has %s", where, name, map[bool]string{true: "a photo", false: "no photo"}[withPhotos])
+					for _, want := range wants {
+						// check tells whether name sits on the right kind of element of a page.
+						check := func(page, name, tag, body string) {
+							t.Helper()
+							if want == n.title {
+								if !strings.Contains(body, `<span class="vtt" style="view-transition-name:`+name+`">`) {
+									t.Errorf("%s: on %s, %s is on <%s>: a title's name belongs on a span of class vtt around the text", where, page, name, tag)
+								}
+							} else if tag == "img" && !c.photoCarriesMask {
+								t.Errorf("%s: on %s, %s is on <%s>: the name belongs on the element that carries the mask", where, page, name, tag)
+							}
 						}
-						if !strings.HasPrefix(name, want) {
-							continue
+						found := 0
+						for name, tag := range names {
+							if !strings.HasPrefix(name, want) {
+								continue
+							}
+							found++
+							check(n.list, name, tag, list.Body)
+							path := fmt.Sprintf(n.detail, strings.TrimPrefix(name, want))
+							detail := e.get(path, "")
+							if detail.Status != 200 {
+								t.Errorf("%s: %s answers %d", where, path, detail.Status)
+								continue
+							}
+							there := transitionNames(t, c.example+" ("+font+kind+") "+path, detail.Body)
+							if tag, ok := there[name]; !ok {
+								t.Errorf("%s: %s has no element named %s, so the card's %s cannot move to it", where, path, name, map[bool]string{true: "title", false: "photo"}[want == n.title])
+							} else {
+								check(path, name, tag, detail.Body)
+							}
 						}
-						found++
-						check(n.list, name, tag, list.Body)
-						path := fmt.Sprintf(n.detail, strings.TrimPrefix(name, want))
-						detail := e.get(path, "")
-						if detail.Status != 200 {
-							t.Errorf("%s: %s answers %d", where, path, detail.Status)
-							continue
-						}
-						there := transitionNames(t, c.example+" ("+font+kind+") "+path, detail.Body)
-						if tag, ok := there[name]; !ok {
-							t.Errorf("%s: %s has no element named %s, so the card's focal object cannot move to it", where, path, name)
-						} else {
-							check(path, name, tag, detail.Body)
-						}
-						if other := never + strings.TrimPrefix(name, want); never != "" && there[other] != "" {
-							t.Errorf("%s: %s names both %s and %s", where, path, name, other)
+						if found == 0 {
+							t.Errorf("%s: no card carries a view-transition-name %s…", where, want)
 						}
 					}
-					if found == 0 {
-						t.Errorf("%s: no card carries a view-transition-name %s…", where, want)
+					for name := range names {
+						if never != "" && strings.HasPrefix(name, never) {
+							t.Errorf("%s: %s is named although the row has no photo", where, name)
+						}
 					}
 				}
 				// Arabic pages carry the same names.
