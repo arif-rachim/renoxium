@@ -194,6 +194,8 @@ func (p *Platform) serveAuth(w http.ResponseWriter, r *http.Request, st *stage) 
 		return
 	}
 	switch {
+	case page == "test-visitor" && r.Method == http.MethodPost:
+		p.testVisitorSignIn(w, r, st)
 	case page == "signup" && r.Method == http.MethodGet:
 		p.authPage(w, r, st, http.StatusOK, "signup", authData{Next: localPath(r.URL.Query().Get("next"))})
 	case page == "signup" && r.Method == http.MethodPost:
@@ -489,12 +491,16 @@ type authData struct {
 	WALink       template.URL
 	Ready        bool
 	Nonce        string // lets the waiting page's script run (wavisitor.go)
+	// The preview's test accounts (testsignin.go); nil elsewhere.
+	TestVisitors []testVisitorItem
+	TestSignIn   bool
 }
 
 func (d authData) templateData() map[string]any {
 	return map[string]any{"csrf": d.CSRF, "next": d.Next, "email": d.Email, "name": d.Name, "phone": d.Phone, "token": d.Token,
 		"error": d.Error, "title": d.Title, "message": d.Message, "link": d.Link, "whatsapp": d.WhatsApp, "preview": d.Preview,
-		"tab": d.Tab, "cc": d.CC, "code": d.Code, "number": d.Number, "waLink": d.WALink, "ready": d.Ready, "nonce": d.Nonce}
+		"tab": d.Tab, "cc": d.CC, "code": d.Code, "number": d.Number, "waLink": d.WALink, "ready": d.Ready, "nonce": d.Nonce,
+		"testVisitors": d.TestVisitors, "testSignIn": d.TestSignIn}
 }
 
 // authPage renders the app's auth_<page> template if it defines one, else
@@ -513,6 +519,9 @@ func (p *Platform) authPage(w http.ResponseWriter, r *http.Request, st *stage, s
 		}
 	}
 	d.Preview = st.name == Preview && !p.IsDemo(st.app)
+	if page == "login" && p.testSignInOn(st) {
+		d.TestSignIn, d.TestVisitors = true, p.testVisitors(r.Context(), st)
+	}
 	// Only the platform's own pages: an app's template here would run the
 	// owner's markup and scripts on the page where visitors type passwords.
 	if d.Link == "/" {
@@ -527,7 +536,10 @@ func (p *Platform) authPage(w http.ResponseWriter, r *http.Request, st *stage, s
 		data["dir"] = "rtl"
 	}
 	data["error"], data["title"], data["message"] = translateAuth(d.Error, lang), translateAuth(d.Title, lang), translateAuth(d.Message, lang)
-	brand, color := p.brandOf(r.Context(), st, lang)
+	look := p.brandLook(r.Context(), st, lang)
+	brand, color := look.Name, look.Color
+	data["logo"], data["bg"], data["mode"] = look.Logo, look.Background, look.Mode
+	data["welcomeTitle"], data["welcomeText"] = look.Title, look.Lead
 	if brand == "" {
 		brand = nameInWords(st.app) // not "This site": an app written without brand
 	}

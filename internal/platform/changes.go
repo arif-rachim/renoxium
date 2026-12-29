@@ -229,8 +229,9 @@ func brandWarnings(app string, def *appdef.App) []string {
 		// noor-distribution, written without an example, had no brand: its
 		// sign-in page said "This site" until the owner complained.
 		return []string{fmt.Sprintf("visitors sign in, but the app has no brand: the sign-in pages show %q, made from the app's name. "+
-			"Add a settings table with one row for the business (its name, colour) and set brand to it, e.g. "+
-			`{"table": "settings", "name": "business_name"}`, nameInWords(app))}
+			"Add a settings table with one row for the business and set brand to it (patch_app {brand} on an existing app), e.g. "+
+			`{"table": "settings", "name": "business_name", "color": "brand_color", "logo": "logo"}; `+
+			"it can also set the background (dots, plain, gradient), mode (auto, light, dark) and welcome_title / welcome_text, each a column the owner edits", nameInWords(app))}
 	}
 	rows := def.Seed[def.Brand.Table]
 	if len(rows) <= 1 {

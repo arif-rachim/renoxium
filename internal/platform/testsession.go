@@ -38,21 +38,18 @@ type TestVisitor struct {
 
 // actAs fills in how a person signs in to the preview as v, and switches.
 func (p *Platform) actAs(app string, v *TestVisitor) {
-	page, how := AuthPrefix+"login", ""
-	switch {
-	case v.Phone != "":
-		page = AuthPrefix + "phone"
-		how = "enter " + v.Phone + "; the preview sends no WhatsApp, so the code is in get_logs {kind: \"codes\"} right after they ask for it"
-	default:
-		how = "use \"Forgot password\" with " + v.Email + " (a test visitor has no password); the preview sends no email, so the reset link is in " +
-			"get_logs {kind: \"codes\"} right after they ask for it"
+	login := v.Email
+	if login == "" {
+		login = v.Phone
 	}
-	v.SignInURL, v.SignOutURL = p.previewPageURL(app, page), p.previewPageURL(app, AuthPrefix+"logout")
+	v.SignInURL, v.SignOutURL = p.previewPageURL(app, AuthPrefix+"login"), p.previewPageURL(app, AuthPrefix+"logout")
 	v.Note = "Preview only: the preview keeps its visitors and their sign-ins across changes, and never copies them to the live site. " +
 		"The test tools act as this visitor with as_visitor (view_page, submit_form, try_page, screenshot_preview). " +
-		"For a person to act as them in a browser: open " + v.SignInURL + " and " + how + ". Sign-in pages are on a separate address of the preview " +
-		"(" + p.IDURL(app, Preview) + ") that sends the browser back when done. A browser stays signed in as one visitor at a time: preview pages show " +
-		"\"Signed in as ... · Sign out\" at the top; to switch visitors, press Sign out there (or open " + v.SignOutURL + "), then open the sign-in link again."
+		"For a person to act as them in a browser: open " + v.SignInURL + " and tap " + v.Name + " (" + login + ") under \"Test accounts\": " +
+		"no code and no password are needed (do not send them to \"Forgot password\" or a WhatsApp code). That list is on the preview's sign-in page only, " +
+		"which opens on a separate address of the preview (" + p.IDURL(app, Preview) + ") and sends the browser back when done; it can also make a new test account. " +
+		"A browser stays signed in as one visitor at a time: preview pages show \"Signed in as ... · Sign out · Switch account\" at the top; " +
+		"Switch account opens the sign-in page again to tap another account."
 }
 
 // TestVisitorInput describes the visitor to make; every field is optional.

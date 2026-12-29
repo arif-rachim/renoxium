@@ -87,6 +87,13 @@ func (p *Platform) serveAuthApp(w http.ResponseWriter, r *http.Request, st *stag
 			st.admin.ExecContext(r.Context(), `DELETE FROM rx_sessions WHERE hash = ?`, sha(c.Value))
 		}
 		p.cookie(w, p.cookieName(visitorSessionCookie), "", -time.Second)
+		// "Switch account" on the preview's bar (previewbar.go) goes on to
+		// the sign-in page, back to the page it was pressed on.
+		r.Body = http.MaxBytesReader(w, r.Body, 16<<10)
+		if st.name == Preview && r.PostFormValue("switch") != "" {
+			http.Redirect(w, r, AuthPrefix+"login?next="+url.QueryEscape(localPath(r.PostFormValue("next"))), http.StatusSeeOther)
+			return
+		}
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 	default:
 		state := ""
@@ -154,8 +161,9 @@ func (p *Platform) serveID(w http.ResponseWriter, r *http.Request, st *stage) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	// No scripts at all on these pages. Forms post here, and a finished
 	// sign-in redirects to the app's host, which form-action must name too
-	// (browsers apply it to the redirect after a form).
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' "+
+	// (browsers apply it to the redirect after a form). Images come only
+	// from the app's own host: the business's logo (brandLook).
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src "+p.URL(st.app, st.name)+"; frame-ancestors 'none'; base-uri 'none'; form-action 'self' "+
 		p.URL(st.app, st.name))
 	if stt := r.URL.Query().Get("state"); len(stt) >= 32 && len(stt) <= 128 {
 		p.cookie(w, p.cookieName(authFlowCookie), stt, authFlowTTL)
