@@ -135,7 +135,7 @@ func (p *Platform) startVisitorWA(w http.ResponseWriter, r *http.Request, st *st
 	// The sign-in host allows no scripts (serveID); this page needs its one
 	// script, which asks every two seconds whether the message came.
 	nonce := secretToken()
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; connect-src 'self'; "+
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; connect-src 'self'; img-src "+p.URL(st.app, st.name)+"; "+
 		"frame-ancestors 'none'; base-uri 'none'; form-action 'self' "+p.URL(st.app, st.name))
 	p.authPage(w, r, st, http.StatusOK, "wa_wait", authData{Next: next, Code: code, WALink: template.URL(link), Number: "+" + p.visitorWANumber(), Nonce: nonce})
 }

@@ -666,6 +666,7 @@ type Patch struct {
 	Lib             map[string]string           `json:"lib,omitempty" jsonschema:"lib entries (shared script code) to add or replace, by name"`
 	DeleteLib       []string                    `json:"delete_lib,omitempty" jsonschema:"names of lib entries to remove"`
 	OnAdminChange   *string                     `json:"on_admin_change,omitempty" jsonschema:"if set, replaces on_admin_change; empty turns it off"`
+	Brand           *appdef.Brand               `json:"brand,omitempty" jsonschema:"if set, replaces brand: the settings table and columns the sign-in pages read (name, colour, logo, background, mode, welcome text); add the columns in tables in the same patch"`
 }
 
 // ApplyPatch merges a patch into the newest version and applies the result
@@ -703,6 +704,9 @@ func (p *Platform) ApplyPatch(ctx context.Context, app string, patch Patch) (App
 	}
 	if patch.OnAdminChange != nil {
 		def.OnAdminChange = *patch.OnAdminChange
+	}
+	if patch.Brand != nil {
+		def.Brand = patch.Brand
 	}
 	var problems []string
 	for _, k := range patch.DeleteTemplates {

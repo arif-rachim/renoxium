@@ -124,6 +124,27 @@ type Brand struct {
 	Name   string `json:"name" jsonschema:"text column with the business's name"`
 	NameAr string `json:"name_ar,omitempty" jsonschema:"text column with the business's Arabic name"`
 	Color  string `json:"color,omitempty" jsonschema:"text column with the brand colour as #rrggbb"`
+	// How the sign-in pages look. Each is a column of the same table, read
+	// from its first row, so the owner changes them in the admin panel; a
+	// missing or invalid value falls back to the default.
+	Logo           string `json:"logo,omitempty" jsonschema:"image column with the business's logo (one of the app's own uploaded images); default: the first letter of the name"`
+	Background     string `json:"background,omitempty" jsonschema:"text column with the sign-in pages' background: dots (default), plain or gradient"`
+	Mode           string `json:"mode,omitempty" jsonschema:"text column with the sign-in pages' mode: auto (default, follows the phone), light or dark"`
+	WelcomeTitle   string `json:"welcome_title,omitempty" jsonschema:"text column with the sign-in page's heading in English (at most 80 characters); default: Sign in or create an account"`
+	WelcomeTitleAr string `json:"welcome_title_ar,omitempty" jsonschema:"text column with the sign-in page's heading in Arabic (at most 80 characters)"`
+	WelcomeText    string `json:"welcome_text,omitempty" jsonschema:"text column with the line under the heading in English (at most 240 characters); plain text, no HTML"`
+	WelcomeTextAr  string `json:"welcome_text_ar,omitempty" jsonschema:"text column with the line under the heading in Arabic (at most 240 characters)"`
+}
+
+// BrandTextColumns are the brand's text columns, by field, as set.
+func (b *Brand) BrandTextColumns() []string {
+	var out []string
+	for _, c := range []string{b.Name, b.NameAr, b.Color, b.Background, b.Mode, b.WelcomeTitle, b.WelcomeTitleAr, b.WelcomeText, b.WelcomeTextAr} {
+		if c != "" {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 // MaxLibs is how many lib entries an app may have.
@@ -475,16 +496,22 @@ func (a *App) Validate() []string {
 		if bt == nil {
 			add("brand: table %q is not defined", b.Table)
 		} else {
-			for _, c := range []string{b.Name, b.NameAr, b.Color} {
-				if c == "" {
-					continue
-				}
+			for _, c := range b.BrandTextColumns() {
 				found := false
 				for _, col := range bt.Columns {
 					found = found || (col.Name == c && col.Type == "text")
 				}
 				if !found {
 					add("brand: table %q has no text column %q", b.Table, c)
+				}
+			}
+			if b.Logo != "" {
+				found := false
+				for _, col := range bt.Columns {
+					found = found || (col.Name == b.Logo && col.Type == "image")
+				}
+				if !found {
+					add("brand: table %q has no image column %q for the logo", b.Table, b.Logo)
 				}
 			}
 			if b.Name == "" {

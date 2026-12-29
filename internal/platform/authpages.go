@@ -8,6 +8,9 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode/utf8"
+
+	"github.com/arif-rachim/renoxium/internal/files"
 )
 
 // The visitor sign-in pages are the platform's own (see idhost.go): nothing
@@ -37,33 +40,112 @@ var hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 // brandOf reads the business's name and colour for the platform's pages.
 // Anything missing or malformed falls back to the app's address and navy.
 func (p *Platform) brandOf(ctx context.Context, st *stage, lang string) (name, color string) {
-	color = "#13203a"
+	l := p.brandLook(ctx, st, lang)
+	return l.Name, l.Color
+}
+
+// authLook is how the sign-in pages look, from the app's brand row. Every
+// value is checked here: a missing or invalid one is the default. Nothing
+// of it is markup: the templates escape the text, and the CSS takes only
+// the listed words and a #rrggbb colour.
+type authLook struct {
+	Name, Color string
+	Logo        string // a whole URL of one of the app's own images, or ""
+	Background  string // dots, plain or gradient
+	Mode        string // auto, light or dark
+	Title, Lead string // the sign-in page's heading and line, or "" for the default
+}
+
+const (
+	maxWelcomeTitle = 80
+	maxWelcomeText  = 240
+)
+
+var (
+	authBackgrounds = map[string]bool{"dots": true, "plain": true, "gradient": true}
+	authModes       = map[string]bool{"auto": true, "light": true, "dark": true}
+	logoPathRE      = regexp.MustCompile(`^/_rx/files/([0-9a-f]{16,128})\.([a-z0-9]{2,5})$`)
+)
+
+// welcomeText is a welcome value if it is short enough and one line of
+// plain text; otherwise "" (the default wording).
+func welcomeText(v any, max int) string {
+	s, _ := v.(string)
+	s = strings.TrimSpace(s)
+	if s == "" || utf8.RuneCountInString(s) > max || strings.ContainsAny(s, "\r\n\x00") {
+		return ""
+	}
+	return s
+}
+
+func (p *Platform) brandLook(ctx context.Context, st *stage, lang string) authLook {
+	l := authLook{Color: "#13203a", Background: "dots", Mode: "auto"}
 	b := st.def.Brand
-	if b == nil {
-		return "", color
+	if b == nil || b.Name == "" {
+		return l
 	}
-	cols := []string{quote(b.Name)}
-	if b.NameAr != "" {
-		cols = append(cols, quote(b.NameAr)+" AS name_ar")
+	cols := []string{quote(b.Name) + " AS b_name"}
+	add := func(col, alias string) {
+		if col != "" {
+			cols = append(cols, quote(col)+" AS "+alias)
+		}
 	}
-	if b.Color != "" {
-		cols = append(cols, quote(b.Color)+" AS color")
+	add(b.NameAr, "b_name_ar")
+	add(b.Color, "b_color")
+	add(b.Logo, "b_logo")
+	add(b.Background, "b_background")
+	add(b.Mode, "b_mode")
+	if lang == "ar" {
+		add(b.WelcomeTitleAr, "b_title")
+		add(b.WelcomeTextAr, "b_lead")
+	} else {
+		add(b.WelcomeTitle, "b_title")
+		add(b.WelcomeText, "b_lead")
 	}
 	rows, err := st.db.Query(ctx, "SELECT "+strings.Join(cols, ", ")+" FROM "+quote(b.Table)+" ORDER BY id LIMIT 1", nil)
 	if err != nil || len(rows) == 0 {
-		return "", color
+		return l
 	}
-	name, _ = rows[0][b.Name].(string)
-	if ar, _ := rows[0]["name_ar"].(string); lang == "ar" && strings.TrimSpace(ar) != "" {
+	row := rows[0]
+	name, _ := row["b_name"].(string)
+	if ar, _ := row["b_name_ar"].(string); lang == "ar" && strings.TrimSpace(ar) != "" {
 		name = ar
 	}
-	if c, _ := rows[0]["color"].(string); hexColor.MatchString(c) {
-		color = c
+	if c, _ := row["b_color"].(string); hexColor.MatchString(c) {
+		l.Color = c
 	}
 	if r := []rune(strings.TrimSpace(name)); len(r) > 60 {
 		name = string(r[:60])
 	}
-	return strings.TrimSpace(name), color
+	l.Name = strings.TrimSpace(name)
+	if v, _ := row["b_background"].(string); authBackgrounds[strings.ToLower(strings.TrimSpace(v))] {
+		l.Background = strings.ToLower(strings.TrimSpace(v))
+	}
+	if v, _ := row["b_mode"].(string); authModes[strings.ToLower(strings.TrimSpace(v))] {
+		l.Mode = strings.ToLower(strings.TrimSpace(v))
+	}
+	l.Title = welcomeText(row["b_title"], maxWelcomeTitle)
+	l.Lead = welcomeText(row["b_lead"], maxWelcomeText)
+	if v, _ := row["b_logo"].(string); v != "" {
+		l.Logo = p.logoURL(st, strings.TrimSpace(v))
+	}
+	return l
+}
+
+// logoURL is the address of a logo the sign-in pages may show: only an
+// image the app itself uploaded, served from the app's own host (the only
+// image source their policy allows). Anything else is "".
+func (p *Platform) logoURL(st *stage, v string) string {
+	m := logoPathRE.FindStringSubmatch(v)
+	if m == nil {
+		return ""
+	}
+	var ctype string
+	if p.db.QueryRow(`SELECT b.content_type FROM app_files f JOIN blobs b ON b.hash = f.hash WHERE f.app = ? AND f.hash = ?`, st.app, m[1]).Scan(&ctype) != nil ||
+		!strings.HasPrefix(ctype, "image/") || files.Allowed[ctype] != m[2] {
+		return ""
+	}
+	return p.URL(st.app, st.name) + v + "?w=192"
 }
 
 // darkVariant keeps a brand colour that would vanish on the dark theme's
@@ -162,6 +244,11 @@ var authText = map[string][2]string{
 	"i_sent":          {"I sent it", "أرسلتها"},
 	"name_title":      {"What's your name?", "ما اسمك؟"},
 	"name_lead":       {"So %s knows who you are. We ask only once.", "حتى يعرفك %s. نسأل مرة واحدة فقط."},
+	"test_accounts":   {"Test accounts", "حسابات تجريبية"},
+	"test_lead":       {"Preview only. Tap an account to sign in as it. No code needed.", "للمعاينة فقط. اضغط على حساب لتسجيل الدخول به. لا حاجة إلى رمز."},
+	"test_new":        {"New test account", "حساب تجريبي جديد"},
+	"test_name":       {"Name (optional)", "الاسم (اختياري)"},
+	"test_make":       {"Make it and sign in", "أنشئه وسجّل الدخول"},
 }
 
 // authArabic translates the messages the handlers write in English.
@@ -194,6 +281,8 @@ var authArabic = map[string]string{
 	"That sign-in took too long or was stopped. Tap Continue with WhatsApp again.":              "استغرق تسجيل الدخول وقتًا طويلًا أو أُلغي. اضغط المتابعة عبر واتساب مرة أخرى.",
 	"That code is not right. Check the email and try again.":                                    "الرمز غير صحيح. تحقق من البريد وحاول مرة أخرى.",
 	"Please enter your name.": "يرجى إدخال اسمك.",
+	"That test account is gone. Pick another one or make a new one.":         "لم يعد هذا الحساب التجريبي موجودًا. اختر حسابًا آخر أو أنشئ حسابًا جديدًا.",
+	"Test accounts exist only on the owner's private preview.":               "الحسابات التجريبية موجودة فقط في المعاينة الخاصة بالمالك.",
 	"We could not send the email just now. Check the address and try again.": "تعذر إرسال البريد الآن. تحقق من العنوان وحاول مرة أخرى.",
 }
 
@@ -244,14 +333,16 @@ var defaultAuthPages = template.Must(template.New("").Funcs(authFuncs).Parse(`
 {{define "top"}}<!doctype html><html lang="{{.lang}}" dir="{{.dir}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><meta name="theme-color" content="{{.color}}"><title>{{.pageTitle}}{{with .brand}} · {{.}}{{end}}</title>
 <style>
-:root{color-scheme:light dark;--brand:{{.color}};--on-brand:{{.ink}};--fg:#141a26;--muted:#5b6474;--bg:#f5f4f2;--card:#fff;--line:#e3e0db;--field:#fbfaf8;--bad:#b42318;--ok:#167a43;--wa:#25d366}
-@media (prefers-color-scheme:dark){:root{--brand:{{.colorDark}};--on-brand:{{.inkDark}};--fg:#eef0f4;--muted:#a3abb9;--bg:#0f1218;--card:#181c24;--line:#2c3240;--field:#11151c;--bad:#ff8a80;--ok:#5fd394}}
+{{if eq .mode "dark"}}:root{color-scheme:dark;{{template "darkvars" .}}}{{else}}:root{color-scheme:{{if eq .mode "light"}}light{{else}}light dark{{end}};--brand:{{.color}};--on-brand:{{.ink}};--fg:#141a26;--muted:#5b6474;--bg:#f5f4f2;--card:#fff;--line:#e3e0db;--field:#fbfaf8;--bad:#b42318;--ok:#167a43;--wa:#25d366}
+{{if ne .mode "light"}}@media (prefers-color-scheme:dark){:root{ {{- template "darkvars" .}}}}{{end}}{{end}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;color:var(--fg);padding:28px 16px 36px;
-background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--brand) 22%,transparent) 1.2px,transparent 1.3px);background-size:22px 22px;
-font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic","Geeza Pro",Tahoma,sans-serif}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;color:var(--fg);padding:28px 16px 36px;background-color:var(--bg);
+{{if eq .bg "dots"}}background-image:radial-gradient(color-mix(in srgb,var(--brand) 22%,transparent) 1.2px,transparent 1.3px);background-size:22px 22px;
+{{else if eq .bg "gradient"}}background-image:linear-gradient(165deg,color-mix(in srgb,var(--brand) 30%,var(--bg)) 0,color-mix(in srgb,var(--brand) 10%,var(--bg)) 260px,var(--bg) 560px);background-repeat:no-repeat;
+{{end}}font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic","Geeza Pro",Tahoma,sans-serif}
 .top{width:100%;max-width:420px;display:flex;align-items:center;gap:12px;margin:4px 0 16px}
 .mono{width:46px;height:46px;border-radius:12px;background:var(--brand);color:var(--on-brand);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:21px;flex:none}
+.logo{width:auto;height:46px;max-width:140px;object-fit:contain;flex:none;border-radius:10px}
 .top strong{display:block;font-size:17px;line-height:1.25}.top .addr{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 [dir=rtl] .top .addr{text-align:right}
 main{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:16px;padding:26px 24px 24px;box-shadow:0 1px 2px rgb(0 0 0 / .04),0 16px 36px -24px rgb(0 0 0 / .3)}
@@ -291,8 +382,15 @@ details[open] summary{color:var(--fg);font-weight:600}
 .note{font-size:13px;color:var(--muted)}
 .foot{max-width:420px;width:100%;margin-top:18px;font-size:13px;color:var(--muted);text-align:center}.foot a{color:var(--muted)}
 .foot p{margin:4px 0}
+.tests{margin:0 0 22px;padding:14px;border:1px dashed var(--line);border-radius:12px;background:var(--field)}
+.tests h2{font-size:15px;margin:0 0 2px}.tests .hint{margin:0 0 10px}
+.tests form{margin:0}.tests .acct{margin-top:8px;min-height:0;padding:9px 12px;justify-content:flex-start;text-align:start;background:var(--card);color:var(--fg);border:1px solid var(--line);font-weight:400}
+.acct b{font-weight:600}.acct span{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.tests details{margin-top:12px;padding-top:10px}.tests summary{font-size:14px}.tests label{margin-top:10px}.tests button{margin-top:12px;min-height:44px}
 </style></head><body>
-<header class="top"><span class="mono" aria-hidden="true">{{.initial}}</span><div><strong>{{if .brand}}{{.brand}}{{else}}{{.t.this_site}}{{end}}</strong><span class="addr" dir="ltr">{{.host}}</span></div></header><main>{{end}}
+<header class="top">{{if .logo}}<img class="logo" src="{{.logo}}" alt="" width="46" height="46">{{else}}<span class="mono" aria-hidden="true">{{.initial}}</span>{{end}}<div><strong>{{if .brand}}{{.brand}}{{else}}{{.t.this_site}}{{end}}</strong><span class="addr" dir="ltr">{{.host}}</span></div></header><main>{{end}}
+
+{{define "darkvars"}}--brand:{{.colorDark}};--on-brand:{{.inkDark}};--fg:#eef0f4;--muted:#a3abb9;--bg:#0f1218;--card:#181c24;--line:#2c3240;--field:#11151c;--bad:#ff8a80;--ok:#5fd394;--wa:#25d366{{end}}
 
 {{define "end"}}</main>{{with .demo}}{{.}}{{end}}{{if .home}}<footer class="foot"><p>{{fill .t.secured (or .brand .host)}}</p><p><a href="{{.home}}">{{.t.back_to}} {{.host}}</a></p></footer>{{end}}</body></html>{{end}}
 
@@ -300,7 +398,11 @@ details[open] summary{color:var(--fg);font-weight:600}
 {{define "hidden"}}<input type="hidden" name="csrf" value="{{.csrf}}"><input type="hidden" name="next" value="{{.next}}"><input type="hidden" name="lang" value="{{.lang}}">{{end}}
 {{define "waglyph"}}<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.3.6 4.5 1.8 6.5L3 29l6.9-1.8c1.9 1 4 1.6 6.1 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.1 1.1-4-.3-.4c-1.1-1.7-1.6-3.6-1.6-5.6C5.3 10 10.1 5.3 16 5.3S26.7 10 26.7 15.8 21.9 26.4 16 26.4zm5.9-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>{{end}}
 
-{{define "login"}}{{template "top" .}}<h1>{{.t.signin_title}}</h1><p class="lead">{{.t.signin_lead}}</p>{{template "error" .}}
+{{define "login"}}{{template "top" .}}<h1>{{or .welcomeTitle .t.signin_title}}</h1><p class="lead">{{or .welcomeText .t.signin_lead}}</p>{{template "error" .}}
+{{if .testSignIn}}<section class="tests" aria-labelledby="tests-h"><h2 id="tests-h">{{.t.test_accounts}}</h2><p class="hint">{{.t.test_lead}}</p>
+{{range .testVisitors}}<form method="post" action="/_rx/auth/test-visitor">{{template "hidden" $}}<input type="hidden" name="id" value="{{.ID}}"><button class="acct"><b>{{.Name}}</b><span dir="ltr">{{.Login}}</span></button></form>{{end}}
+<details{{if not .testVisitors}} open{{end}}><summary>{{.t.test_new}}</summary><form method="post" action="/_rx/auth/test-visitor">{{template "hidden" .}}<input type="hidden" name="new" value="1">
+<label for="test-name">{{.t.test_name}}</label><input id="test-name" name="name" maxlength="100" autocomplete="off"><button>{{.t.test_make}}</button></form></details></section>{{end}}
 {{if .waButton}}<form method="post" action="/_rx/auth/whatsapp">{{template "hidden" .}}<button class="wabtn">{{template "waglyph"}}{{.t.continue_wa}}</button></form>
 <div class="or">{{.t.or_code}}</div>{{end}}
 <div class="choose">{{if .whatsapp}}<div class="tabs" role="radiogroup">

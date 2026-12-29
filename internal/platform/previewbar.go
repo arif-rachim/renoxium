@@ -27,7 +27,10 @@ func withToolRequest(ctx context.Context) context.Context {
 var visitorBar = template.Must(template.New("bar").Parse(`<div id="rx-preview-visitor" style="all:initial;display:block;box-sizing:border-box;width:100%;` +
 	`padding:6px 12px;background:#13203a;color:#fff;font:13px/1.5 system-ui,-apple-system,sans-serif;text-align:center">` +
 	`Preview · Signed in as <b style="font-weight:600">{{.who}}</b> · <form method="post" action="/_rx/auth/logout" style="display:inline;margin:0">` +
-	`<button type="submit" style="all:unset;cursor:pointer;text-decoration:underline;color:#fff;font:inherit">Sign out</button></form></div>`))
+	`<button type="submit" style="all:unset;cursor:pointer;text-decoration:underline;color:#fff;font:inherit">Sign out</button></form> · ` +
+	`<form method="post" action="/_rx/auth/logout" style="display:inline;margin:0"><input type="hidden" name="switch" value="1">` +
+	`<input type="hidden" name="next" value="{{.next}}">` +
+	`<button type="submit" style="all:unset;cursor:pointer;text-decoration:underline;color:#fff;font:inherit">Switch account</button></form></div>`))
 
 // withVisitorBar adds the signed-in bar to a preview page a browser asked
 // for.
@@ -57,7 +60,7 @@ func (p *Platform) withVisitorBar(st *stage, r *http.Request, out result) result
 	}
 	at += end + 1
 	var bar bytes.Buffer
-	if visitorBar.Execute(&bar, map[string]string{"who": who}) != nil {
+	if visitorBar.Execute(&bar, map[string]string{"who": who, "next": localPath(r.URL.RequestURI())}) != nil {
 		return out
 	}
 	body := make([]byte, 0, len(out.body)+bar.Len())

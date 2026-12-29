@@ -183,6 +183,9 @@ Testing signed-in flows and seeing pages on preview:
   email; then submit_form {"app": "sparkle-clean", "path": "/book", "form": {...}, "as_visitor": "<that email>",
   "follow_redirects": true} sends the form as that visitor and returns the page it lands on, the hops in redirects and every hop's log.
   Test visitors stay on the preview across changes; clear_test_rows removes them.
+- A person tries the preview as a test visitor in their own browser by tapping it under "Test accounts" on the preview's
+  sign-in page (/_rx/auth/login): no code or password, and a "New test account" form there makes one. Preview pages show
+  "Signed in as ... · Sign out · Switch account". Never send them to Forgot password or a code for a test visitor.
 - To exercise the real sign-up pages, keep cookies with a session: view_page {"path": "/_rx/auth/signup?next=/bookings", "session":
   "s1", "follow_redirects": true}, then submit_form to /_rx/auth/signup with form {name, email, password, next} in the same session;
   later calls with session "s1" are signed in. Sessions are preview only and last an hour.
@@ -195,7 +198,12 @@ Visitor accounts (sign-in for the app's own users, e.g. customers or members):
   Link to /_rx/auth/signup, /_rx/auth/login, /_rx/auth/forgot (password reset by email) and /_rx/auth/logout on the app;
   add ?next=/path to sign-up and sign-in links to return there afterwards. The sign-in pages themselves are Renoxium's own
   and open on a separate address (<app>--id...) where nothing of the app runs, so visitors' passwords are typed only
-  there; they cannot be restyled and templates named auth_* are not used. Posting a form to /_rx/auth/login from a page of
+  there; templates named auth_* are not used and no HTML, CSS or script of the app reaches them. They look like the business
+  through "brand": {"table": "settings", "name": "business_name", "name_ar", "color" (#rrggbb), "logo" (an image column),
+  "background" (dots, plain or gradient), "mode" (auto, light or dark), "welcome_title", "welcome_title_ar", "welcome_text",
+  "welcome_text_ar"}: each names a column of that one-row settings table (text, the logo an image), so the owner changes them in
+  the admin panel and the sign-in pages follow at once. A missing or invalid value uses the default; welcome text is plain
+  text (title up to 80, text up to 240 characters). patch_app {brand} sets it on an existing app. Posting a form to /_rx/auth/login from a page of
   the app does not sign anyone in: it opens the sign-in page.
   Sign out with <form method="post" action="/_rx/auth/logout"><button>Sign out</button></form> (no token needed),
   or link to /_rx/auth/logout, which asks for confirmation.
@@ -947,7 +955,7 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 		platform.TestVisitorInput
 	}
 	addTool(s, &mcp.Tool{Name: "create_test_visitor", Title: toolAnnotations["create_test_visitor"].Title, Annotations: toolAnnotations["create_test_visitor"],
-		Description: "Add a confirmed visitor account without a password to the app's private preview, to test pages that need a signed-in visitor: then call view_page, submit_form (or screenshot_preview) with as_visitor set to its email. Only the preview changes; the preview keeps its visitors (and their sign-ins) across changes; the visitor does not reach the live site. Returns the existing visitor when the email or phone is already in the preview. For a person to act as the visitor in their own browser, the result gives sign_in_url (the link to open) and sign_out_url (to switch visitors); preview pages show who the browser is signed in as, with a Sign out button. The preview sends no WhatsApp or email: when someone signs in on the preview and asks for their code, get_sign_in_code returns it (get_logs {kind: \"codes\"} lists all of them)."},
+		Description: "Add a confirmed visitor account without a password to the app's private preview, to test pages that need a signed-in visitor: then call view_page, submit_form (or screenshot_preview) with as_visitor set to its email. Only the preview changes; the preview keeps its visitors (and their sign-ins) across changes; the visitor does not reach the live site. Returns the existing visitor when the email or phone is already in the preview. For a person to act as the visitor in their own browser, give them sign_in_url: the preview's sign-in page lists every test visitor under \"Test accounts\", and one tap signs in as it: no code, no password and no Forgot password are needed; it can also make a new test account. Preview pages show who the browser is signed in as, with Sign out and Switch account. A code is needed only for an account that is not a test visitor: the preview sends no WhatsApp or email, so get_sign_in_code returns it (get_logs {kind: \"codes\"} lists all of them)."},
 		func(ctx context.Context, req *mcp.CallToolRequest, in visitorIn) (*mcp.CallToolResult, platform.TestVisitor, error) {
 			if err := owns(p, req, in.App); err != nil {
 				return nil, platform.TestVisitor{}, err

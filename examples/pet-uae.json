@@ -216,6 +216,52 @@
           "name": "groomers",
           "type": "integer",
           "label": "Team size (shown)"
+        },
+        {
+          "name": "signin_background",
+          "type": "text",
+          "label": "Sign-in page background",
+          "help": "How the page where customers sign in looks behind the form: dots (default), plain or gradient. It uses your brand colour.",
+          "options": [
+            "dots",
+            "plain",
+            "gradient"
+          ]
+        },
+        {
+          "name": "signin_mode",
+          "type": "text",
+          "label": "Sign-in page mode",
+          "help": "auto (default) follows the customer's phone: light by day, dark if they use dark mode. light or dark keeps it the same for everyone.",
+          "options": [
+            "auto",
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "name": "welcome_title",
+          "type": "text",
+          "label": "Sign-in heading",
+          "help": "Optional. The heading of the sign-in page, up to 80 characters, e.g. Welcome back. Leave empty for: Sign in or create an account."
+        },
+        {
+          "name": "welcome_title_ar",
+          "type": "text",
+          "label": "Sign-in heading (Arabic)",
+          "help": "Optional. The same heading in Arabic, up to 80 characters."
+        },
+        {
+          "name": "welcome_text",
+          "type": "text",
+          "label": "Sign-in welcome line",
+          "help": "Optional. One line under the heading, up to 240 characters. Plain text only."
+        },
+        {
+          "name": "welcome_text_ar",
+          "type": "text",
+          "label": "Sign-in welcome line (Arabic)",
+          "help": "Optional. The same line in Arabic, up to 240 characters."
         }
       ]
     },
@@ -923,7 +969,9 @@
         "card_enabled": 1,
         "pets_served": 18600,
         "years": 7,
-        "groomers": 14
+        "groomers": 14,
+        "signin_background": "dots",
+        "signin_mode": "auto"
       }
     ],
     "services": [
@@ -2382,7 +2430,14 @@
     "table": "business",
     "name": "name",
     "name_ar": "name_ar",
-    "color": "accent_color"
+    "color": "accent_color",
+    "logo": "logo",
+    "background": "signin_background",
+    "mode": "signin_mode",
+    "welcome_title": "welcome_title",
+    "welcome_title_ar": "welcome_title_ar",
+    "welcome_text": "welcome_text",
+    "welcome_text_ar": "welcome_text_ar"
   },
   "seo": {
     "languages": [
