@@ -173,3 +173,36 @@ func TestWhatsAppQueuePerTenant(t *testing.T) {
 		t.Fatalf("busy tenant ran %d jobs at once, want %d", m, whatsAppPerTenant(8))
 	}
 }
+
+// Cleaning up old jobs keeps the newest one, so a new job never reuses an
+// id: its send keys would match an old reply and nothing would be sent.
+func TestWhatsAppJobIDsNotReused(t *testing.T) {
+	p := queuePlatform(t)
+	for i := 0; i < 3; i++ {
+		if err := p.EnqueueWhatsAppJob("u1", 1, "step", nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	old := time.Now().Add(-whatsAppDoneKept - time.Hour).Unix()
+	if _, err := p.db.Exec(`UPDATE wa_jobs SET status = 'done', created_at = ?`, old); err != nil {
+		t.Fatal(err)
+	}
+	var top int64
+	p.db.QueryRow(`SELECT max(id) FROM wa_jobs`).Scan(&top)
+	if err := p.cleanWhatsAppJobs(time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	var left int
+	p.db.QueryRow(`SELECT count(*) FROM wa_jobs`).Scan(&left)
+	if left != 1 {
+		t.Fatalf("%d jobs left, want the newest only", left)
+	}
+	if err := p.EnqueueWhatsAppJob("u1", 1, "step", nil); err != nil {
+		t.Fatal(err)
+	}
+	var id int64
+	p.db.QueryRow(`SELECT max(id) FROM wa_jobs WHERE status = 'pending'`).Scan(&id)
+	if id <= top {
+		t.Fatalf("new job got id %d, already used (top was %d)", id, top)
+	}
+}

@@ -157,7 +157,7 @@ func (p *Platform) RunWhatsAppJobs(ctx context.Context, workers int, poll time.D
 		now := time.Now()
 		if now.Sub(cleaned) >= time.Hour {
 			cleaned = now
-			if _, err := p.db.Exec(`DELETE FROM wa_jobs WHERE status = 'done' AND created_at < ?`, now.Add(-whatsAppDoneKept).Unix()); err != nil {
+			if err := p.cleanWhatsAppJobs(now); err != nil {
 				slog.Error("whatsapp jobs: clean up", "err", err)
 			}
 		}
@@ -261,4 +261,15 @@ func (p *Platform) runWhatsAppJob(ctx context.Context, j WhatsAppJob) {
 		status, attempts, runAfter, clipBytes(err.Error(), 1000), j.TenantID, j.ID); dbErr != nil {
 		slog.Error("whatsapp jobs: record failure", "id", j.ID, "err", dbErr)
 	}
+}
+
+// cleanWhatsAppJobs deletes finished jobs older than whatsAppDoneKept, but
+// never the newest job. wa_jobs ids come from SQLite's rowid, which starts
+// again at max(id)+1: emptied, the table would hand out ids already used,
+// and a reply's send keys (job:<id>:...) would match an old job's stored
+// messages, so the new job would count as answered and send nothing.
+func (p *Platform) cleanWhatsAppJobs(now time.Time) error {
+	_, err := p.db.Exec(`DELETE FROM wa_jobs WHERE status = 'done' AND created_at < ? AND id < (SELECT max(id) FROM wa_jobs)`,
+		now.Add(-whatsAppDoneKept).Unix())
+	return err
 }
