@@ -133,3 +133,33 @@ func TestAccountPage(t *testing.T) {
 		}
 	}
 }
+
+// The operator account (developer@renoxium.com) and any account listed in
+// RENOXIUM_OPERATORS cannot delete itself: no form, and the POST is refused.
+func TestOperatorCannotDeleteAccount(t *testing.T) {
+	e := newEnv(t)
+	e.site.Operators = []string{"ops@renoxium.ae"}
+	for _, email := range []string{"developer@renoxium.com", "ops@renoxium.ae"} {
+		c := e.browser()
+		e.signup(c, email)
+		r, _ := c.Get(e.base + "/account")
+		if page := read(t, r); strings.Contains(page, "Delete my account") || !strings.Contains(page, "cannot be deleted") {
+			t.Fatalf("%s: delete form still shown", email)
+		}
+		form := url.Values{"csrf": {e.csrf(c, "/account")}, "confirm": {email}}
+		r, _ = c.PostForm(e.base+"/account/delete", form)
+		if page := read(t, r); r.StatusCode != http.StatusForbidden || !strings.Contains(page, "cannot be deleted") {
+			t.Fatalf("%s: delete answered %d", email, r.StatusCode)
+		}
+		if u, err := e.acc.UserByIdent(email, "email"); err != nil || u.ID == "" {
+			t.Fatalf("%s: account is gone", email)
+		}
+	}
+	// A normal account still can.
+	c := e.browser()
+	e.signup(c, "fatima@shop.ae")
+	r, _ := c.PostForm(e.base+"/account/delete", url.Values{"csrf": {e.csrf(c, "/account")}, "confirm": {"fatima@shop.ae"}})
+	if page := read(t, r); r.StatusCode != 200 || !strings.Contains(page, "Account deleted") {
+		t.Fatalf("normal delete: %d", r.StatusCode)
+	}
+}
