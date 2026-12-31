@@ -88,6 +88,10 @@ func TestLandingAndLegalPages(t *testing.T) {
 	if p := read(t, r); r.StatusCode != 200 || !strings.Contains(p, "Delete account") || !strings.Contains(p, `href="/account"`) || !strings.Contains(p, "mailto:legal@renoxium.test") {
 		t.Fatalf("data deletion: %d %s", r.StatusCode, p)
 	}
+	r, _ = http.Get(e.base + "/data-deletion")
+	if p := read(t, r); !strings.Contains(p, "a business that uses Renoxium on WhatsApp") {
+		t.Error("data deletion does not tell a merchant's WhatsApp customers how to delete what the agent kept")
+	}
 	r, _ = http.Get(e.base + "/privacy")
 	if p := read(t, r); !strings.Contains(p, `href="/data-deletion"`) {
 		t.Fatal("the privacy policy does not link to data deletion")
