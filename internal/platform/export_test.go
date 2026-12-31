@@ -203,3 +203,12 @@ func ConnectStripeForTest(t *testing.T, p *Platform, app string) {
 		t.Fatal(err)
 	}
 }
+
+// SeedTrafficDay adds page views to an app's traffic for one UAE day.
+func SeedTrafficDay(t *testing.T, p *Platform, app, day string, views int) {
+	t.Helper()
+	if _, err := p.db.Exec(`INSERT INTO traffic_days (app, day, views) VALUES (?, ?, ?)
+		ON CONFLICT (app, day) DO UPDATE SET views = views + excluded.views`, app, day, views); err != nil {
+		t.Fatal(err)
+	}
+}

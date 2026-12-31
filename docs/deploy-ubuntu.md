@@ -171,7 +171,8 @@ Without both keys there is no check. Set both or neither: a secret without a sit
 
 Store owners connect their own Stripe account in the admin panel (Payments). Renoxium creates each
 merchant account with the full Stripe Dashboard, Stripe fees paid by the merchant and Stripe covering
-negative balances, and charges shoppers directly on the merchant's account. Renoxium takes no fee.
+negative balances, and charges shoppers directly on the merchant's account. In shops, Renoxium takes a 2%
+application fee on each card payment (see Renoxium billing below).
 
 1. In the Stripe Dashboard of the Renoxium platform account (start in the sandbox), copy the secret key from
    Developers, API keys.
