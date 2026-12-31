@@ -44,6 +44,16 @@ const (
 	ShopStaff = 2
 )
 
+// Fair use: the page views by people (traffic_days, bots not counted) one
+// live app is expected to stay under each month. They are not enforced by
+// code: past them Renoxium reviews the app and may ask the owner to move to
+// a paid plan or agree a price (Terms of Service, "Fair use").
+const (
+	FairUseStaticViews = 30000  // a free site: pages and pictures only
+	FairUseShopViews   = 100000 // a shop paying ShopFeePercent of card payments
+	FairUseWorkViews   = 50000  // a work app at WorkAppPriceAED a month
+)
+
 // paying statuses keep a work app's subscription in force; past_due gives
 // Stripe's retries time.
 var workPaying = map[string]bool{"active": true, "trialing": true, "past_due": true}
