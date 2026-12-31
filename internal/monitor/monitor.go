@@ -232,12 +232,46 @@ func (m *Monitor) Check(ctx context.Context) {
 	m.ownerAlerts(errs)
 	problems = append(problems, m.resourceAlerts()...)
 	problems = append(problems, m.whatsAppAlerts()...)
+	m.fairUseAlerts()
 
 	m.mu.Lock()
 	s.Alerts = m.status.Alerts
 	s.Problems = problems
 	m.status = s
 	m.mu.Unlock()
+}
+
+// fairUseAlerts emails the owner and the operators once when an app's page
+// views this month reach 80%, and once when they reach 100%, of its fair use
+// figure (Terms of Service, "Fair use"). Nothing is paused.
+func (m *Monitor) fairUseAlerts() {
+	kinds := map[string]string{"static": "a free site", platform.KindShop: "a shop", platform.KindWork: "a work app"}
+	for _, f := range m.Platform.FairUseDue(time.Now()) {
+		what := kinds[f.Kind]
+		if f.Percent < 100 {
+			m.Platform.MailOwner(f.App, fmt.Sprintf("%d%% of this month's fair use traffic", f.Percent),
+				fmt.Sprintf("%s has had %s page views this month, %d%% of the %s a month that %s is expected to stay under (Terms of Service, \"Fair use\": %s/terms).\n\n"+
+					"Nothing changes now and your app keeps running. If it goes well past this figure, Renoxium will contact you first about moving to a paid plan or a price for the extra traffic.\n"+
+					"See your traffic at %s/apps/%s.", f.App, commas(f.Views), f.Percent, commas(f.Limit), what, m.SiteURL, m.SiteURL, f.App))
+		} else {
+			m.Platform.MailOwner(f.App, "Past this month's fair use traffic",
+				fmt.Sprintf("%s has had %s page views this month, past the %s a month that %s is expected to stay under (Terms of Service, \"Fair use\": %s/terms).\n\n"+
+					"Your app keeps running: it is not paused for traffic. Renoxium will review it and contact you about moving to a paid plan or a price for the extra traffic.\n"+
+					"See your traffic at %s/apps/%s.", f.App, commas(f.Views), commas(f.Limit), what, m.SiteURL, m.SiteURL, f.App))
+		}
+		m.operatorAlert(fmt.Sprintf("fairuse:%s:%s:%d", f.App, f.Month, f.Percent),
+			fmt.Sprintf("%s (%s) reached %d%% of its fair use traffic: %s of %s page views this month", f.App, what, f.Percent, commas(f.Views), commas(f.Limit)),
+			fmt.Sprintf("The owner has been emailed too. Owner: %s\nApp: %s/operator/resources/%s", m.Platform.OwnerOf(f.App), m.SiteURL, f.App))
+	}
+}
+
+// commas writes n with a comma between thousands: 50000 is "50,000".
+func commas(n int) string {
+	out := strconv.Itoa(n)
+	for i := len(out) - 3; i > 0; i -= 3 {
+		out = out[:i] + "," + out[i:]
+	}
+	return out
 }
 
 // whatsAppAlerts tells the operator when the WhatsApp agent's sends, model,
