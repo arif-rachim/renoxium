@@ -471,11 +471,12 @@ const growthTemplate = `{{define "growth"}}<style>
 .growth .forms{display:flex;gap:16px 28px;flex-wrap:wrap;align-items:flex-end;margin:14px 0 12px}.growth .forms form{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
 .growth .seg{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;border-radius:999px}.growth .seg::-webkit-scrollbar{display:none}.growth .seg a{flex:none;white-space:nowrap}
 /* Phones: each funnel stage is a short card, so every figure can be read without scrolling sideways. */
-@media(max-width:760px){.growth .funnel,.growth .funnel tbody{display:block}.growth .funnel thead{display:none}
+@media(max-width:999px){.growth .funnel,.growth .funnel tbody{display:block}.growth .funnel thead{display:none}
 .growth .funnel tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .growth .funnel td{display:block;border:0;padding:0;text-align:start;white-space:normal;max-width:none}.growth .funnel td.stage{grid-column:1/-1;font-weight:600;order:-2}.growth .funnel td.stage .snote{font-weight:400}
 .growth .funnel td.barcell{grid-column:1/-1;order:-1}.growth .funnel td.barcell .gb{display:block;height:6px}
 .growth .funnel td[data-label]::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted)}.growth .funnel td.n{font-variant-numeric:tabular-nums}}
+@media(max-width:560px){.growth .funnel tr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .growth .forms label{margin:0 0 4px}.growth .forms input{width:190px;padding:8px 10px}.growth .forms button{margin:0;padding:8px 14px}
 </style><div class="pagehead"><div><h1>Growth</h1><p class="sub">Owner accounts only: operators, the template demos and owners of a suspended app are left out. Figures refresh every few minutes.</p></div>
 <div class="acts"><a class="button secondary" href="/operator/growth.csv{{with .Cohort}}?cohort={{.}}{{end}}">Download funnel CSV</a></div></div>{{template "tabs" .Tabs}}

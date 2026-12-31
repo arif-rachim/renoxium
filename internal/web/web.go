@@ -1179,7 +1179,7 @@ body.app:has(.dash) .note{border-radius:12px;font-size:14px}}
 
 {{define "dashboard"}}{{template "owntop" .}}{{template "owncss"}}<style>
 .dash{display:grid;gap:20px}@media(min-width:1100px){.dash{grid-template-columns:minmax(0,1fr) 320px;align-items:start}}
-.apps{display:grid;gap:16px}@media(min-width:640px){.apps{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
+.apps{display:grid;gap:16px}@media(min-width:640px){.apps{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}}
 .appcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;overflow:hidden;transition:border-color .15s,box-shadow .15s}
 .appcard .body{padding:16px 20px 18px;display:flex;flex-direction:column;gap:12px}
 .appcard .cover{flex:none;aspect-ratio:16/10;position:relative;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);border-bottom:1px solid var(--line);text-decoration:none;overflow:hidden}
@@ -1203,7 +1203,7 @@ body.app:has(.dash) .note{border-radius:12px;font-size:14px}}
 .dashk .flag{margin-top:8px;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--sun-soft);color:var(--fg)}
 .dashk .flag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sun)}.dashk .kpi.bad .flag{background:color-mix(in srgb,var(--bad) 14%,var(--card));color:var(--bad)}.dashk .kpi.bad .flag::before{background:var(--bad);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.dashk .kpi.bad .flag::before{animation:none}.dashk .kpi{transition:none}}
-.showing{margin:0 0 12px;font-size:15px}
+.showing{margin:0 0 12px;font-size:15px}@media(min-width:700px) and (max-width:1099px){body.app .kpis.dashk{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1100px){body.app .kpis.dashk{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .appcard.has-errors{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.appcard.has-wait{border-color:color-mix(in srgb,var(--sun) 55%,var(--line))}
 .cbadge{position:absolute;top:10px;inset-inline-end:10px;z-index:1;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;box-shadow:0 4px 12px rgb(0 0 0 / .18)}
 .cbadge.bad{background:var(--bad);color:#fff}.cbadge.wait{background:var(--sun);color:#fff}
@@ -1446,6 +1446,9 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 /* Suspending needs a reason: the button stays quiet until one is typed, so a stray click does nothing. */
 .optable input[name=reason]{width:150px;min-height:38px;padding:6px 10px;font-size:14px}.optable form:has(input[name=reason]:placeholder-shown) button.danger{opacity:.5}
 .toolbar .search button{flex:none;white-space:nowrap}
+/* Figures: even rows on every screen, the last tile widened rather than left alone. */
+@media(max-width:699px){html body.app .kpis.opkpis{grid-template-columns:repeat(2,minmax(0,1fr))}html body.app .kpis.opkpis>:last-child:nth-child(odd){grid-column:span 2}}
+@media(min-width:700px) and (max-width:1099px){html body.app .kpis.opkpis{grid-template-columns:repeat(3,minmax(0,1fr))}html body.app .kpis.opkpis>:nth-child(5):last-child{grid-column:span 2}html body.app .kpis.opkpis:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
 .alerts{margin:0 0 16px}.alerts li{margin:4px 0}
 .report{padding:12px 0;border-bottom:1px solid var(--line)}.report:last-child{border-bottom:0}.report p{margin:0 0 6px;overflow-wrap:anywhere}.report.done{opacity:.75}
 .handled>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
@@ -1462,7 +1465,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 </style>{{template "wacss"}}
 <div class="pagehead"><div>{{if eq .Tab "overview"}}<h1>Platform</h1><p class="sub">Accounts, apps and abuse reports across Renoxium.</p>{{else if eq .Tab "accounts"}}<h1>Accounts</h1><p class="sub">Every Renoxium account and its plan.</p>{{else if eq .Tab "apps"}}<h1>Apps</h1><p class="sub">Every app on Renoxium: live versions, payments and suspensions.</p>{{else if eq .Tab "whatsapp-account"}}<h1>WhatsApp account</h1><p class="sub">Numbers, message templates and webhook of Renoxium's WhatsApp Business Account.</p>{{else}}<h1>WhatsApp</h1><p class="sub">Messages people send to Renoxium's own number.</p>{{end}}</div></div>
 {{if eq .Tab "overview"}}{{with .Health}}{{range .Problems}}<p class="flash bad error">{{.}}</p>{{end}}{{end}}
-<div class="kpis">
+<div class="kpis opkpis">
 <div class="kpi"><div class="l">Accounts</div><div class="v">{{.Accounts}}</div><div class="n">Free {{index .PerPlan "free"}} · Members {{index .PerPlan "member"}} ({{.Granted}} granted)</div></div>
 <div class="kpi"><div class="l">Subscription revenue</div><div class="v">AED {{.MRR}}</div><div class="n">per month · {{.WorkApps}} work app subscription{{if ne .WorkApps 1}}s{{end}}</div></div>
 <div class="kpi"><div class="l">Apps</div><div class="v">{{.Stats.Apps}}</div><div class="n">{{.Stats.LiveApps}} live · {{.Stats.SuspendedApps}} suspended · {{.Stats.StripeReady}} take cards</div></div>
