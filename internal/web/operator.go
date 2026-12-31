@@ -107,7 +107,7 @@ func (s *Site) operatorView(w http.ResponseWriter, r *http.Request, tab string) 
 	render(w, http.StatusOK, "operator", map[string]any{"Q": q, "Health": health, "CSRF": csrf, "Accounts": total, "PerPlan": perPlan,
 		"Granted": granted, "WorkApps": workApps, "MRR": mrr, "Stats": stats, "Users": users, "Apps": apps, "Reports": reports, "OpenReports": open,
 		"Tab": tab, "Here": here,
-		"SearchHint": map[string]string{"accounts": "Search by email", "apps": "Search by app name or owner's email"}[tab],
+		"SearchHint": map[string]string{"accounts": "Search by name, email or WhatsApp", "apps": "Search by app name or owner's email"}[tab],
 		"Shell":      s.ownerShell(op, map[string]string{"overview": "Platform", "accounts": "Accounts", "apps": "Apps"}[tab], here, csrf)})
 }
 
