@@ -19,6 +19,7 @@ var waTenantAllowed = map[string]string{
 	"ApplyWhatsAppEcho":           "deduplicates Meta's message IDs, which are global",
 	"UpdateMessageStatus":         "delivery updates name only Meta's message ID",
 	"RunWhatsAppJobs":             "the queue's daily cleanup covers every tenant",
+	"cleanWhatsAppJobs":           "the queue's cleanup covers every tenant",
 	"pruneWhatsAppMessages":       "retention covers every tenant",
 	"SetWhatsAppAccountHealth":    "Meta's health webhooks name only the number",
 	"agentRunsTodayAll":           "the global daily cap counts every tenant",
