@@ -105,7 +105,7 @@ func (s *Site) operatorView(w http.ResponseWriter, r *http.Request, tab string) 
 	csrf := s.csrfToken(w, r)
 	here := map[string]string{"overview": "/operator", "accounts": "/operator/accounts", "apps": "/operator/apps"}[tab]
 	render(w, http.StatusOK, "operator", map[string]any{"Q": q, "Health": health, "CSRF": csrf, "Accounts": total, "PerPlan": perPlan,
-		"Granted": granted, "WorkApps": workApps, "MRR": mrr, "Stats": stats, "Users": users, "Apps": apps, "Reports": reports, "OpenReports": open,
+		"Granted": granted, "WorkApps": workApps, "MRR": mrr, "Stats": stats, "Users": users, "Apps": apps, "Reports": reports, "OpenReports": open, "HandledReports": len(reports) - open, "ShowHandled": r.URL.Query().Get("handled") != "",
 		"Tab": tab, "Here": here,
 		"SearchHint": map[string]string{"accounts": "Search by name, email or WhatsApp", "apps": "Search by app name or owner's email"}[tab],
 		"Shell":      s.ownerShell(op, map[string]string{"overview": "Platform", "accounts": "Accounts", "apps": "Apps"}[tab], here, csrf)})
@@ -173,5 +173,5 @@ func (s *Site) operatorResolve(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	http.Redirect(w, r, "/operator", http.StatusSeeOther)
+	http.Redirect(w, r, "/operator?handled=1#handled", http.StatusSeeOther)
 }

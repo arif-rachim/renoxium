@@ -1441,8 +1441,24 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{template "appbottom"}}{{end}}
 
 {{define "operator"}}{{template "owntop" .}}{{template "owncss"}}<style>
-.optable td{white-space:nowrap}.optable form.inline input{width:150px}.optable .em{max-width:280px;overflow:hidden;text-overflow:ellipsis}
+.optable td{white-space:nowrap}.optable form.inline{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;margin:0}.optable form.inline :is(input,select){width:auto;margin:0}.optable form.inline button{margin:0;flex:none;white-space:nowrap}.optable .em{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.optable td.wrap{white-space:normal;min-width:110px}
+/* Suspending needs a reason: the button stays quiet until one is typed, so a stray click does nothing. */
+.optable input[name=reason]{width:150px;min-height:38px;padding:6px 10px;font-size:14px}.optable form:has(input[name=reason]:placeholder-shown) button.danger{opacity:.5}
+.toolbar .search button{flex:none;white-space:nowrap}
 .alerts{margin:0 0 16px}.alerts li{margin:4px 0}
+.report{padding:12px 0;border-bottom:1px solid var(--line)}.report:last-child{border-bottom:0}.report p{margin:0 0 6px;overflow-wrap:anywhere}.report.done{opacity:.75}
+.handled>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+/* Phones and tablets: each row of an operator table is a card with labels, so every column and action stays in view. */
+@media(max-width:1099px){.optable.cards,.optable.cards tbody{display:block}.optable.cards thead{display:none}
+.optable.cards tr{display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 10px}
+.optable.cards td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:6px 0;white-space:normal;text-align:end;max-width:none;overflow:visible;overflow-wrap:anywhere;min-width:0}
+.optable.cards td::before{content:attr(data-label);color:var(--muted);font-size:13px;flex:none;text-align:start}
+.optable.cards td.t{display:block;text-align:start;font-weight:600;font-size:16px}.optable.cards td.t::before{display:none}
+.optable.cards td.act{display:block;text-align:start;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}.optable.cards td.act::before{display:none}
+.optable.cards form.inline{flex-wrap:wrap}.optable.cards form.inline :is(input,select){flex:1 1 160px;min-height:44px}.optable.cards form.inline button{min-height:44px}
+.scroll:has(>.optable.cards){overflow:visible}}
+@media(max-width:760px){.optable.cards tr{border-radius:14px;border:1px solid var(--line)!important;padding:10px 14px!important}}
 </style>{{template "wacss"}}
 <div class="pagehead"><div>{{if eq .Tab "overview"}}<h1>Platform</h1><p class="sub">Accounts, apps and abuse reports across Renoxium.</p>{{else if eq .Tab "accounts"}}<h1>Accounts</h1><p class="sub">Every Renoxium account and its plan.</p>{{else if eq .Tab "apps"}}<h1>Apps</h1><p class="sub">Every app on Renoxium: live versions, payments and suspensions.</p>{{else if eq .Tab "whatsapp-account"}}<h1>WhatsApp account</h1><p class="sub">Numbers, message templates and webhook of Renoxium's WhatsApp Business Account.</p>{{else}}<h1>WhatsApp</h1><p class="sub">Messages people send to Renoxium's own number.</p>{{end}}</div></div>
 {{if eq .Tab "overview"}}{{with .Health}}{{range .Problems}}<p class="flash bad error">{{.}}</p>{{end}}{{end}}
@@ -1454,14 +1470,15 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{with .Health}}<div class="kpi"><div class="l">Server</div><div class="v">{{.DiskFreeGB}} GB</div><div class="n">free of {{.DiskTotalGB}} GB · backup {{.BackupAge}} · off-site {{.OffsiteAge}}{{if not .NewestReplica.IsZero}} · continuous {{.ReplicaAge}}{{end}}</div></div>{{end}}
 </div>
 <div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
-<section class="panel col"><div class="ph"><h2>Abuse reports <span class="muted">({{.OpenReports}} open)</span></h2></div><div class="grow" data-long>{{if .Reports}}{{range .Reports}}<div class="report{{if .Resolved}} done{{end}}"><p><strong>{{.Address}}</strong> <span class="muted">{{.CreatedAt}}{{with .Contact}} · {{.}}{{end}}</span></p><p>{{.Details}}</p>
-{{if not .Resolved}}<form method="post" action="/operator/abuse/{{.ID}}/resolve"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="secondary" style="margin-top:0">Mark handled</button></form>{{end}}</div>{{end}}{{else}}<p class="muted">No abuse reports.</p>{{end}}</div></section>
+<section class="panel col"><div class="ph"><h2>Abuse reports <span class="muted">({{.OpenReports}} open)</span></h2></div><div class="grow" data-long>{{if .Reports}}{{range .Reports}}{{if not .Resolved}}<div class="report"><p><strong>{{.Address}}</strong> <span class="muted">{{.CreatedAt}}{{with .Contact}} · {{.}}{{end}}</span></p><p>{{.Details}}</p>
+<form method="post" action="/operator/abuse/{{.ID}}/resolve"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="secondary" style="margin-top:0">Mark handled</button></form></div>{{end}}{{end}}{{if not .OpenReports}}<p class="muted">No open reports.</p>{{end}}
+{{if .HandledReports}}<details class="handled" id="handled"{{if .ShowHandled}} open{{end}}><summary>Handled ({{.HandledReports}})</summary>{{range .Reports}}{{if .Resolved}}<div class="report done"><p><strong>{{.Address}}</strong> <span class="muted">{{.CreatedAt}}{{with .Contact}} · {{.}}{{end}}</span></p><p>{{.Details}}</p></div>{{end}}{{end}}</details>{{end}}{{else}}<p class="muted">No abuse reports.</p>{{end}}</div></section>
 <section class="panel col"><div class="ph"><h2>Recent alerts</h2><span class="muted">disk, backups and error spikes, checked every 5 minutes</span></div><div class="grow" data-long>{{with .Health}}{{if .Alerts}}<ul class="alerts" style="padding-inline-start:18px">{{range .Alerts}}<li>{{.}}</li>{{end}}</ul>{{else}}<p class="muted">No alerts.</p>{{end}}{{else}}<p class="muted">Monitoring is off on this server.</p>{{end}}
 <p class="muted" style="margin-top:14px">Card fees and subscription payments are in the Stripe Dashboard.</p></div></section></div>
 {{else if eq .Tab "accounts"}}<form method="get" class="toolbar"><div class="search" style="display:flex;gap:6px;flex:1 1 300px;min-width:260px;max-width:460px"><input name="q" value="{{.Q}}" placeholder="{{.SearchHint}}" aria-label="Search" style="margin:0"><button class="secondary" style="margin:0">Search</button></div>{{if .Q}}<a href="{{.Here}}">Clear</a>{{end}}</form>
-<section class="panel col fill"><div class="ph"><h2>Accounts</h2><span class="muted">An account is a member when it has a card saved. Granting membership here makes it a member by agreement: its apps pay no shop fee and need no work app subscription.</span></div><div class="scroll grow" data-long><table class="optable"><thead><tr><th>Name</th><th>Email</th><th>WhatsApp</th><th>Plan</th><th>Joined</th><th>Grant</th></tr></thead><tbody>
-{{range .Users}}<tr><td class="em">{{with .Name}}{{.}}{{else}}<span class="muted">no name</span>{{end}}</td><td class="em">{{with .Email}}<a href="/operator/apps?q={{.}}">{{.}}</a>{{else}}<span class="muted">no email</span>{{end}}{{if not .Verified}} <span class="muted">unconfirmed</span>{{end}}</td><td>{{with .Phone}}{{.}}{{else}}<span class="muted">none</span>{{end}}</td><td><span class="tag">{{.Plan}}{{with .Status}} <span class="muted">{{.}}</span>{{end}}</span></td><td class="muted">{{.CreatedAt}}</td>
-<td><form method="post" action="/operator/plan" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="user" value="{{.ID}}"><input type="hidden" name="q" value="{{$.Q}}">
+<section class="panel col fill"><div class="ph"><h2>Accounts</h2><span class="muted">An account is a member when it has a card saved. Granting membership here makes it a member by agreement: its apps pay no shop fee and need no work app subscription.</span></div><div class="scroll grow" data-long><table class="optable cards"><thead><tr><th>Name</th><th>Email</th><th>WhatsApp</th><th>Plan</th><th>Joined</th><th>Grant</th></tr></thead><tbody>
+{{range .Users}}<tr><td class="em t">{{with .Name}}{{.}}{{else}}<span class="muted">no name</span>{{end}}</td><td class="em" data-label="Email">{{with .Email}}<a href="/operator/apps?q={{.}}">{{.}}</a>{{else}}<span class="muted">no email</span>{{end}}{{if not .Verified}} <span class="muted">unconfirmed</span>{{end}}</td><td data-label="WhatsApp">{{with .Phone}}{{.}}{{else}}<span class="muted">none</span>{{end}}</td><td class="wrap" data-label="Plan"><span class="tag">{{.Plan}}{{with .Status}} <span class="muted">{{.}}</span>{{end}}</span></td><td class="muted" data-label="Joined">{{.CreatedAt}}</td>
+<td class="act"><form method="post" action="/operator/plan" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="user" value="{{.ID}}"><input type="hidden" name="q" value="{{$.Q}}">
 <select name="plan" aria-label="Plan"><option value="free">no grant</option><option value="member">member by agreement</option></select><button class="secondary">Set</button></form></td></tr>{{end}}
 </tbody></table></div></section>
 
@@ -1516,11 +1533,11 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <button>Submit to Meta</button><p class="fine">POST /{WABA_ID}/message_templates. Meta reviews it; the status shows in the list above.</p></form></details></section>
 {{end}}
 {{else}}<form method="get" class="toolbar"><div class="search" style="display:flex;gap:6px;flex:1 1 300px;min-width:260px;max-width:460px"><input name="q" value="{{.Q}}" placeholder="{{.SearchHint}}" aria-label="Search" style="margin:0"><button class="secondary" style="margin:0">Search</button></div>{{if .Q}}<a href="{{.Here}}">Clear</a>{{end}}</form>
-<section class="panel col fill"><div class="ph"><h2>Apps</h2></div><div class="scroll grow" data-long><table class="optable"><thead><tr><th>App</th><th>Owner</th><th>Live</th><th>Stripe</th><th></th></tr></thead><tbody>
-{{range .Apps}}<tr><td><a href="{{.LiveURL}}" target="_blank" rel="noopener">{{.Name}}</a>{{with .Suspended}} <span class="error">suspended: {{.}}</span>{{end}}</td><td class="em">{{.OwnerEmail}}</td>
-<td>{{if .LiveVersion}}<span class="pill live">v{{.LiveVersion}}</span>{{else}}<span class="muted">not published</span>{{end}}</td><td>{{if .ChargesEnabled}}<span class="ok">ready</span>{{else if .StripeAccount}}setting up{{else}}<span class="muted">none</span>{{end}}</td>
-<td><form method="post" action="/operator/suspend" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="app" value="{{.Name}}"><input type="hidden" name="q" value="{{$.Q}}">
-{{if .Suspended}}<button class="secondary" name="action" value="unsuspend">Bring back</button>{{else}}<input name="reason" placeholder="Reason" aria-label="Reason"><button class="danger" name="action" value="suspend" style="margin:0">Suspend</button>{{end}}</form></td></tr>{{end}}
+<section class="panel col fill"><div class="ph"><h2>Apps</h2></div><div class="scroll grow" data-long><table class="optable cards"><thead><tr><th>App</th><th>Owner</th><th>Live</th><th>Stripe</th><th>Suspend</th></tr></thead><tbody>
+{{range .Apps}}<tr><td class="t"><a href="{{.LiveURL}}" target="_blank" rel="noopener">{{.Name}}</a>{{with .Suspended}} <span class="error">suspended: {{.}}</span>{{end}}</td><td class="em" data-label="Owner">{{with .OwnerEmail}}{{.}}{{else}}<span class="muted">none</span>{{end}}</td>
+<td data-label="Live">{{if .LiveVersion}}<span class="pill live">v{{.LiveVersion}}</span>{{else}}<span class="muted">not published</span>{{end}}</td><td data-label="Stripe">{{if .ChargesEnabled}}<span class="ok">ready</span>{{else if .StripeAccount}}setting up{{else}}<span class="muted">none</span>{{end}}</td>
+<td class="act"><form method="post" action="/operator/suspend" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="app" value="{{.Name}}"><input type="hidden" name="q" value="{{$.Q}}">
+{{if .Suspended}}<button class="secondary" name="action" value="unsuspend">Bring back</button>{{else}}<input name="reason" placeholder="Reason to suspend" aria-label="Reason" required><button class="danger" name="action" value="suspend" style="margin:0">Suspend</button>{{end}}</form></td></tr>{{end}}
 </tbody></table></div></section>
 {{end}}{{template "appbottom"}}{{end}}
 
@@ -1567,7 +1584,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{if .SignedOutDone}}<p class="flash ok">Signed out of {{.SignedOut}} other {{if eq .SignedOut 1}}browser{{else}}browsers{{end}}{{if .SignedOutAssistants}}, and every AI assistant was disconnected{{end}}. This browser stays signed in.</p>{{end}}
 <p class="muted">Your account is signed in on {{.Sessions}} {{if eq .Sessions 1}}browser{{else}}browsers{{end}}, this one included. Lost a phone, or see something you did not do? Sign out everywhere else.</p>
 <form method="post" action="/account/sessions/end"><input type="hidden" name="csrf" value="{{.CSRF}}">
-<label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input type="checkbox" name="assistants" value="1" style="width:auto;margin:0"> Also disconnect every AI assistant</label>
+<label style="display:flex;gap:8px;align-items:center;font-weight:normal"><input type="checkbox" name="assistants" value="1"> Also disconnect every AI assistant</label>
 <button class="secondary">Sign out of other browsers</button></form></section>
 <section class="panel bcell"><div class="ph"><h2>Export your data</h2></div><p class="muted">A zip file with your account details and, for each app, its definition, its live data and its uploaded photos and files.</p>
 <a class="button secondary" href="/account/export" style="margin-top:4px">Download export</a></section>
@@ -1580,12 +1597,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{define "billing"}}{{template "owntop" .}}{{template "owncss"}}
 <div class="pagehead"><div><h1>Plan and billing</h1><p class="sub">How your apps are paid for, what you have used this month, and payments.</p></div></div>
 {{with .Notice}}<p class="flash" role="status">{{.}}</p>{{end}}
-<div class="bento fill bill">{{if .AgentOK}}<section class="panel col" id="agent-plan"><div class="ph"><h2>WhatsApp agent</h2>{{if or (eq .Agent.Kind "paid") (eq .Agent.Kind "included")}}<span class="pill live">{{if eq .Agent.Kind "included"}}included{{else if eq .Agent.Status "past_due"}}payment due{{else}}active{{end}}</span>{{else if eq .Agent.Kind "trial"}}<span class="pill plain">trial</span>{{end}}</div>
-<p class="name" style="margin:0">{{.Agent.Name}}{{if .Agent.Price}} <span class="per">AED {{.Agent.Price}} a month</span>{{end}}</p>
-{{if .Agent.Quota}}<div class="meters"><div class="meter{{if .Agent.Warn}} warn{{end}}"><div class="top"><span>Replies {{if eq .Agent.Kind "trial"}}in the trial{{else}}this month{{end}}</span><span><b>{{.Agent.Used}}</b> of {{.Agent.Quota}}</span></div><div class="tr" role="progressbar" aria-label="Agent replies" aria-valuenow="{{.Agent.Pct}}" aria-valuemin="0" aria-valuemax="100"><i style="width:{{.Agent.Pct}}%"></i></div></div></div>
-<p class="muted" style="margin:6px 0 0">{{if .Agent.Exhausted}}Used up: the agent is paused until {{.Agent.Resets}}.{{else if eq .Agent.Kind "trial"}}The trial ends on {{.Agent.Resets}}.{{else}}Resets on {{.Agent.Resets}}.{{end}}</p>{{else if eq .Agent.Kind "none"}}<p class="muted">Switching the agent on starts a 14-day free trial.</p>{{else if eq .Agent.Kind "ended"}}<p class="muted">The trial or plan has ended: the agent does not answer until you choose a plan.</p>{{end}}
-<div class="acts" style="margin-top:10px"><a class="button" href="/account/whatsapp/agent#plan">{{if eq .Agent.Kind "paid"}}Change plan{{else}}Choose a plan{{end}}</a></div></section>{{end}}
-<div class="grid2"><section class="panel"><div class="hero"><div><p class="muted" style="margin:0">Your account: <strong>{{if .Granted}}Member by agreement{{else if .Member}}Member{{else}}Free{{end}}</strong></p>
+<div class="billstack bill"><section class="panel planstat"><div class="hero"><div><p class="muted" style="margin:0">Your account: <strong>{{if .Granted}}Member by agreement{{else if .Member}}Member{{else}}Free{{end}}</strong></p>
 <p class="name">{{if .Member}}Up to {{.MaxApps}} apps{{else}}Up to {{.FreeApps}} apps{{end}} <span class="per">{{.AppCount}} used</span></p>
 {{if .Granted}}<p><span class="pill plain">granted</span> <span class="muted">Given by Renoxium: your apps pay no shop fee and need no work app subscription.</span></p>
 {{else if .HasCard}}<p><span class="pill live">card saved</span> <span class="muted">{{.Card}}</span></p>
@@ -1593,19 +1605,22 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{else}}{{if .CardExpired}}<p><span class="pill wait">card expired</span> <span class="muted">{{.Card}}</span></p>{{end}}
 <p class="muted">A free account may have {{.FreeApps}} apps. Save a card to create up to {{.MaxApps}}: saving a card charges nothing, and your apps keep running if you remove it later.</p>
 <p class="muted">Each app is paid for on its own: simple sites are free, shops pay {{.Fee}}% of their card payments, work apps AED {{.WorkPrice}} a month each.</p>{{end}}</div>
-{{if not .Granted}}<div><div class="acts">{{if and .Ready (not .HasCard)}}<form method="post" action="/billing/card"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Save a card</button></form>{{end}}
+{{if not .Granted}}<div class="hero-acts"><div class="acts">{{if and .Ready (not .HasCard)}}<form method="post" action="/billing/card"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Save a card</button></form>{{end}}
 {{if .CanManage}}<form method="post" action="/billing/portal"><input type="hidden" name="csrf" value="{{.CSRF}}"><button{{if not .HasCard}} class="secondary"{{end}}>Manage billing</button></form>{{end}}</div>
 {{if .CanManage}}<p class="fine" style="margin-top:8px">Replace or remove your card, manage work app subscriptions and download invoices.</p>{{end}}</div>{{end}}</div></section>
-
-<details class="panel usage"{{if .UsageWarn}} open{{end}}><summary class="ph"><h2>Other usage</h2><span class="muted">{{if .UsageWarn}}nearly used up{{else}}all within limits{{end}}</span></summary><p class="muted" style="margin:8px 0">Resets on the 1st of each month.</p><div class="meters">
-{{range .Meters}}<div class="meter{{if .Warn}} warn{{end}}"><div class="top"><span>{{.Label}}</span><span><b>{{.Used}}{{.Unit}}</b> of {{.Quota}}{{.Unit}}</span></div><div class="tr" role="progressbar" aria-label="{{.Label}}" aria-valuenow="{{.Pct}}" aria-valuemin="0" aria-valuemax="100"><i style="width:{{.Pct}}%"></i></div></div>{{end}}
-</div></details>
-
-</div><section class="panel col"><div class="ph"><h2>Your apps</h2><span class="muted">Choose each app's plan on its Plan page.</span></div>
+<section class="panel usage"><div class="ph"><h2>Usage this month</h2><span class="muted">{{if .UsageWarn}}nearly used up{{else}}all within limits{{end}}</span></div><p class="help">Resets on the 1st of each month.</p><div class="meters">{{range .Meters}}<div class="meter{{if .Warn}} warn{{end}}"><div class="top"><span>{{.Label}}</span><span><b>{{.Used}}{{.Unit}}</b> of {{.Quota}}{{.Unit}}</span></div><div class="tr" role="progressbar" aria-label="{{.Label}}" aria-valuenow="{{.Pct}}" aria-valuemin="0" aria-valuemax="100"><i style="width:{{.Pct}}%"></i></div></div>{{end}}
+</div></section>
+{{if .AgentOK}}<section class="panel" id="agent-plan"><div class="ph"><h2>WhatsApp agent</h2>{{if or (eq .Agent.Kind "paid") (eq .Agent.Kind "included")}}<span class="pill live">{{if eq .Agent.Kind "included"}}included{{else if eq .Agent.Status "past_due"}}payment due{{else}}active{{end}}</span>{{else if eq .Agent.Kind "trial"}}<span class="pill plain">trial</span>{{end}}</div>
+<p class="name" style="margin:0">{{.Agent.Name}}{{if .Agent.Price}} <span class="per">AED {{.Agent.Price}} a month</span>{{end}}</p>
+{{if .Agent.Quota}}<div class="meters"><div class="meter{{if .Agent.Warn}} warn{{end}}"><div class="top"><span>Replies {{if eq .Agent.Kind "trial"}}in the trial{{else}}this month{{end}}</span><span><b>{{.Agent.Used}}</b> of {{.Agent.Quota}}</span></div><div class="tr" role="progressbar" aria-label="Agent replies" aria-valuenow="{{.Agent.Pct}}" aria-valuemin="0" aria-valuemax="100"><i style="width:{{.Agent.Pct}}%"></i></div></div></div>
+<p class="muted" style="margin:6px 0 0">{{if .Agent.Exhausted}}Used up: the agent is paused until {{.Agent.Resets}}.{{else if eq .Agent.Kind "trial"}}The trial ends on {{.Agent.Resets}}.{{else}}Resets on {{.Agent.Resets}}.{{end}}</p>{{else if eq .Agent.Kind "none"}}<p class="muted">Switching the agent on starts a 14-day free trial.</p>{{else if eq .Agent.Kind "ended"}}<p class="muted">The trial or plan has ended: the agent does not answer until you choose a plan.</p>{{end}}
+<div class="acts" style="margin-top:10px"><a class="button" href="/account/whatsapp/agent#plan">{{if eq .Agent.Kind "paid"}}Change plan{{else}}Choose a plan{{end}}</a></div></section>{{end}}
+<section class="panel"><div class="ph"><h2>Your apps</h2><span class="muted">Choose each app's plan on its Plan page.</span></div>
 {{if .AppPlans}}<div class="scroll"><table><thead><tr><th>App</th><th>Plan</th><th>Status</th><th></th></tr></thead><tbody>
 {{range .AppPlans}}<tr><td><strong>{{.App}}</strong></td><td>{{.Label}}</td><td>{{if .Ready}}<span class="ok">{{.Status}}</span>{{else}}{{.Status}}{{end}}</td><td><a href="/apps/{{.App}}/plan">Plan</a></td></tr>{{end}}
 </tbody></table></div>{{else}}<p class="muted">No apps yet.</p>{{end}}
-<details class="compare" style="margin-top:14px"><summary><strong>Compare app prices</strong></summary><div class="tiers" style="margin-top:10px;padding-top:12px">{{range .Plans}}<div class="tier">
+</section>
+<section class="panel prices"><details class="compare"{{if not .AppPlans}} open{{end}}><summary><strong>Compare app prices</strong></summary><div class="tiers" style="margin-top:10px;padding-top:12px">{{range .Plans}}<div class="tier">
 <h3>{{.Name}}</h3><span class="tag">{{.Tagline}}</span><p class="price">{{.Price}}</p>
 <ul>{{range .Features}}<li>{{.}}</li>{{end}}</ul>{{if eq .ID "enterprise"}}<a class="button secondary" href="/support">Contact Renoxium</a>{{end}}</div>{{end}}</div></details>
 <p class="fine">Cards are kept by Stripe. Work app subscriptions are paid by card through Stripe; cancel any time.</p></section></div>{{template "appbottom"}}{{end}}

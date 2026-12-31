@@ -189,7 +189,14 @@ body.own .sidenav .who strong{font-size:14px;font-weight:500;overflow:hidden;tex
 .kv{display:grid;grid-template-columns:auto 1fr;gap:10px 20px;margin:0;font-size:15px}.kv dt{color:var(--muted);font-size:14px}.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .danger-zone{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.danger-zone h2{color:var(--bad)}
 .settings-grid{display:grid;gap:16px;align-items:start}@media(min-width:1100px){.settings-grid{grid-template-columns:1fr 1fr}}.settings-grid .panel+.panel{margin-top:0}
-.settings-grid label:first-of-type{margin-top:4px}.settings-grid button{margin-top:16px}
+.settings-grid label:first-of-type{margin-top:4px}.settings-grid .idtabs label{margin-top:0}html body.app .idf .help{margin:6px 0 0;max-width:none}.settings-grid button{margin-top:16px}
+/* Plan and billing: one column of cards in reading order (plan, usage, agent, apps, prices); on a wide screen plan and usage sit side by side. Text never shares a row with the buttons, so it cannot be squeezed. */
+.billstack{display:grid;gap:16px;align-content:start;grid-template-columns:minmax(0,1fr)}.billstack>*{margin:0!important;min-width:0}
+@media(min-width:1200px){.billstack{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.billstack>:not(.planstat):not(.usage){grid-column:1/-1}}
+.planstat .hero{display:flex;flex-direction:column;align-items:stretch;gap:14px}.planstat .hero p{max-width:68ch}.planstat .hero-acts .fine{margin-top:8px}
+.billstack .usage .meters{margin-top:4px}.billstack .ph{flex-wrap:wrap}
+/* Account settings: at most two columns on a computer, each card as tall as its content; sign-in and security first, export and delete last. */
+@media(min-width:1000px){.settings-grid.bento{display:block!important;columns:2;column-gap:16px}.settings-grid.bento>*{break-inside:avoid;display:block;width:100%;margin:0 0 16px!important;grid-area:auto!important}}
 .appmain .card{border-radius:var(--radius)}.appmain .card+.card,.appmain .card+.panel,.appmain .panel+.card{margin-top:16px}
 </style>{{end}}`
 
