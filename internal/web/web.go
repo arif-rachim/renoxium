@@ -1210,11 +1210,11 @@ body.app:has(.dash) .note{border-radius:12px;font-size:14px}}
 .appcard .alert{display:block;font-size:14px;border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--fg)}.appcard .alert strong{font-weight:600}
 .appcard .alert.bad{background:color-mix(in srgb,var(--bad) 10%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 35%,transparent)}.appcard .alert.bad strong{color:var(--bad)}
 .appcard .alert.wait{background:var(--sun-soft)}.appcard .alert::after{content:" →"}.appcard .alert:hover{text-decoration:underline}
-@media(min-width:1100px) and (min-height:600px){.dash{grid-template-rows:minmax(0,1fr)}.dash>.bcell{display:flex;flex-direction:column;height:100%}.dash .apps{flex:none;align-content:start}.dash .empty{flex:1}
+@media(min-width:1100px) and (min-height:600px){.dash{grid-template-rows:minmax(0,1fr)}.dash>.bcell{display:flex;flex-direction:column;height:100%}.dash .apps{flex:none;align-content:start}.dash .empty{flex:none}.dash>.bcell:has(>.empty){height:auto;align-self:start}
 .side{height:100%;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);overflow:hidden}.side .panel{overflow:auto;scrollbar-width:thin}}
 </style>
 <div class="pagehead"><div><h1>Your apps</h1><p class="sub"><a href="/billing">{{.Plan}} plan</a> · {{.Total}} of {{.AppLimit}} app{{if ne .AppLimit 1}}s{{end}} used</p></div>
-<div class="acts"><a class="button secondary" href="/templates">Browse templates</a><a class="button" href="/connect">New app</a></div></div>
+<div class="acts"><a class="button secondary" href="/templates">Browse templates</a>{{if .Total}}<a class="button" href="/connect">New app</a>{{end}}</div></div>
 {{if not .User.Verified}}<form class="flash" method="post" action="/verify/resend" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><span><strong>Confirm your email.</strong> You need it to publish apps and to reset your password if you forget it.</span><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="secondary" style="margin:0">Send the link again</button></form>{{end}}
 {{if .Total}}<nav class="kpis dashk" aria-label="Your apps at a glance">
 <a class="kpi" href="/#apps"{{if not .Show}} aria-current="true"{{end}}><div class="l">Apps</div><div class="v">{{.Total}}</div><div class="n">of {{.AppLimit}} on your plan</div></a>
@@ -1229,7 +1229,7 @@ body.app:has(.dash) .note{border-radius:12px;font-size:14px}}
 {{else if .Total}}<p class="muted">None right now.</p>
 {{else}}<div class="empty"><h2>No apps yet</h2><p>Connect Renoxium to ChatGPT or Claude, then ask for what you need. Your assistant starts from a finished template and shows you a preview before anything goes live.</p>
 <p class="say">"Build me an online store for my perfume shop in Dubai."</p><p class="say">"Make a booking site for my salon with three stylists."</p>
-<p style="margin-top:16px"><a href="/templates">See the templates you can start from</a></p></div>{{end}}
+<div class="acts" style="margin-top:18px;display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center"><a class="button" href="/connect" style="margin:0">Connect ChatGPT or Claude</a><a href="/templates">See the templates you can start from</a></div></div>{{end}}
 {{if .Shared}}<h2 style="margin:28px 0 12px;font-size:18px">Shared with you</h2><div class="apps">{{range .Shared}}{{template "app_card" .}}{{end}}</div>{{end}}
 </div><aside class="side"><section class="panel"><div class="ph"><h2>Build or change an app</h2></div>
 <ol class="steps"><li><div>Add Renoxium to your AI assistant once: install it from the plugin directory in ChatGPT or Claude (<a href="/connect">steps</a>), or add this address as a custom connector:<div class="copy"><input id="mcp" readonly value="{{.MCP}}" aria-label="Connector address" onfocus="this.select()"><button type="button" class="secondary" onclick="var i=document.getElementById('mcp');i.select();navigator.clipboard&&navigator.clipboard.writeText(i.value);this.textContent='Copied'">Copy</button></div></div></li>

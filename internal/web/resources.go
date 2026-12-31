@@ -840,6 +840,14 @@ main.wide{max-width:1400px}.res th,.res td{padding-left:7px;padding-right:7px}
 .res .namebar{display:block;height:6px;border-radius:3px;background:var(--series)}.res pre.msg{white-space:pre-wrap;font:12.5px/1.45 ui-monospace,monospace;margin:4px 0 0;overflow-wrap:anywhere}
 .res .notice{border:1px solid var(--sun);background:var(--sun-soft);border-radius:10px;padding:10px 14px;margin:10px 0}
 @media(min-width:1000px) and (min-height:600px){.res .prices.grow{align-content:space-evenly}.res .fitchart>.chart>.plot{height:auto}.res .fitcharts{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:8px 24px}.res .fitchart h2.ch{margin:0 0 6px}}.res .tiles{grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px}.res .tile{padding:12px}
+/* Even rows of tiles: two columns on a phone, four (or three for six tiles) from a tablet up; with an odd count the last tile spans two, so none is left alone. */
+.res .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.res .tiles>:last-child:nth-child(odd){grid-column:span 2}
+@media(min-width:700px){.res .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.res .tiles>:last-child:nth-child(odd){grid-column:auto}
+.res .tiles:has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.res .tiles:has(>:nth-child(7):last-child)>:last-child{grid-column:span 2}
+.res .tiles:has(>:nth-child(5):last-child)>:last-child{grid-column:span 4}}
+@media(min-width:1400px){.res .tiles:has(>:nth-child(6):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}}
+.res .tile{min-width:0}.res .tile .muted{overflow-wrap:anywhere}
+.res .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.res .seg a{white-space:nowrap;flex:none}
 </style>`
 
 const resourcesTemplate = `{{define "operator_resources"}}{{template "owntop" .}}{{template "owncss"}}` + resourcesCSS + `

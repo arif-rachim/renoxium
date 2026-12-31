@@ -469,6 +469,13 @@ const growthTemplate = `{{define "growth"}}<style>
 .growth .tile .hint{font-size:13px}.growth .good{color:var(--live)}.growth .warn{color:var(--sun)}
 @media(min-width:1000px) and (min-height:600px){.growth .econ{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;overflow:hidden}.growth .econ .tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.growth td{padding-top:7px;padding-bottom:7px}.growth .snote{font-size:12px;line-height:1.3}.growth td.stage{max-width:none}}
 .growth .forms{display:flex;gap:16px 28px;flex-wrap:wrap;align-items:flex-end;margin:14px 0 12px}.growth .forms form{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.growth .seg{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;border-radius:999px}.growth .seg::-webkit-scrollbar{display:none}.growth .seg a{flex:none;white-space:nowrap}
+/* Phones: each funnel stage is a short card, so every figure can be read without scrolling sideways. */
+@media(max-width:760px){.growth .funnel,.growth .funnel tbody{display:block}.growth .funnel thead{display:none}
+.growth .funnel tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.growth .funnel td{display:block;border:0;padding:0;text-align:start;white-space:normal;max-width:none}.growth .funnel td.stage{grid-column:1/-1;font-weight:600;order:-2}.growth .funnel td.stage .snote{font-weight:400}
+.growth .funnel td.barcell{grid-column:1/-1;order:-1}.growth .funnel td.barcell .gb{display:block;height:6px}
+.growth .funnel td[data-label]::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted)}.growth .funnel td.n{font-variant-numeric:tabular-nums}}
 .growth .forms label{margin:0 0 4px}.growth .forms input{width:190px;padding:8px 10px}.growth .forms button{margin:0;padding:8px 14px}
 </style><div class="pagehead"><div><h1>Growth</h1><p class="sub">Owner accounts only: operators, the template demos and owners of a suspended app are left out. Figures refresh every few minutes.</p></div>
 <div class="acts"><a class="button secondary" href="/operator/growth.csv{{with .Cohort}}?cohort={{.}}{{end}}">Download funnel CSV</a></div></div>{{template "tabs" .Tabs}}
@@ -476,8 +483,8 @@ const growthTemplate = `{{define "growth"}}<style>
 {{if or (eq .Tab "funnel") (eq .Tab "templates")}}<nav class="seg" aria-label="Sign-up cohort">{{range .Cohorts}}<a href="{{.Href}}"{{if .Current}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav>{{end}}
 {{if eq .Tab "funnel"}}
 <h2 style="margin-top:8px">Funnel <span class="muted">· {{.Owners}} owners, {{.CohortLabel}}</span></h2>
-<div class="scroll grow"><table><thead><tr><th>Stage</th><th class="n">Owners</th><th></th><th class="n">Of previous</th><th class="n">Of sign-ups</th><th class="n">Median from previous</th></tr></thead><tbody>
-{{range .Funnel}}<tr><td class="stage">{{.Name}}{{with .Note}}<div class="snote">{{.}}</div>{{end}}</td><td class="n">{{.Count}}</td><td class="barcell"><span class="gb" style="width:{{.Width}}%"></span></td><td class="n">{{.OfPrev}}</td><td class="n">{{.OfSignups}}</td><td class="n">{{.Median}}</td></tr>{{end}}
+<div class="scroll grow"><table class="funnel"><thead><tr><th>Stage</th><th class="n">Owners</th><th></th><th class="n">Of previous</th><th class="n">Of sign-ups</th><th class="n">Median from previous</th></tr></thead><tbody>
+{{range .Funnel}}<tr><td class="stage">{{.Name}}{{with .Note}}<div class="snote">{{.}}</div>{{end}}</td><td class="n" data-label="Owners">{{.Count}}</td><td class="barcell"><span class="gb" style="width:{{.Width}}%"></span></td><td class="n" data-label="Of previous">{{.OfPrev}}</td><td class="n" data-label="Of sign-ups">{{.OfSignups}}</td><td class="n" data-label="Median from previous">{{.Median}}</td></tr>{{end}}
 </tbody></table></div>
 <p class="muted">Owners: how many reached the stage. Of previous: of those who reached the stage before, the share who reached this one too.</p>
 

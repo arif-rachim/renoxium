@@ -53,7 +53,7 @@ html:root body.app .avatar{background:var(--accent-soft);color:var(--brand)}
 /* Side menu on a computer: a solid navy column, gold for the page you are on. */
 @media(min-width:1000px){
 html:root body.app .sidenav{background:var(--navy);color:#e7ecf4;border:0;border-radius:20px;box-shadow:none;padding:20px 12px;margin-top:20px}
-html:root body.app .appmain{padding-top:20px}html:root body.app .appmain>:first-child{margin-top:0}
+html:root body.app .appmain{padding-top:20px;padding-inline-end:14px;scrollbar-gutter:stable}html:root body.app .appmain>:first-child{margin-top:0}
 /* One left edge for everything in the menu: the back link, the app's name, its address, the headings and the links. */
 html:root body.app .sidenav :is(a.back,.who,h3,.datastage){margin-inline:0;padding-inline:12px}html:root body.app .sidenav a.back{display:block}
 html:root body.app .sidenav :is(strong,a,li a){color:#e7ecf4}html:root body.app .sidenav :is(h3,.sub,a.back){color:#93a2bf}html:root body.app .sidenav a.back:hover{color:#fff}

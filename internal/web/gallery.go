@@ -115,7 +115,7 @@ const galleryCardsCSS = `.tcards{display:grid;gap:14px;grid-template-columns:1fr
 .tcard .pic{display:block;flex:none;aspect-ratio:16/10;background:var(--bg);border-bottom:1px solid var(--line);overflow:hidden}
 .tcard .pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
 .tcards[data-scrollpage]{flex:none;grid-auto-rows:auto}
-.tcard .tx{padding:12px 14px 14px}
+.tcard .tx{padding:12px 14px 14px;flex:1;display:flex;flex-direction:column}.tcard .tx .use{margin-top:auto}
 .tcard h3{font-size:16px;margin:0 0 2px}.tcard .job{font-size:12.5px;color:var(--muted);margin:0 0 6px}
 .tcard p.sum{margin:0 0 8px;font-size:13.5px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .tcard .tlinks{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13.5px;align-items:center}
