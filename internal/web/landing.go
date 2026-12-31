@@ -1,9 +1,9 @@
 package web
 
 import (
+	"bytes"
 	"crypto/subtle"
 	"github.com/arif-rachim/renoxium/internal/platform"
-	"bytes"
 	"html/template"
 	"io"
 	"net/http"
