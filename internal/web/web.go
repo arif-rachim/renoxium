@@ -1441,7 +1441,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{template "appbottom"}}{{end}}
 
 {{define "operator"}}{{template "owntop" .}}{{template "owncss"}}<style>
-.optable td{white-space:nowrap}.optable form.inline{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;margin:0}.optable form.inline :is(input,select){width:auto;margin:0}.optable form.inline button{margin:0;flex:none;white-space:nowrap}.optable .em{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.optable td{white-space:nowrap}.optable form.inline{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;margin:0}.optable form.inline :is(input,select){width:auto;margin:0}.optable form.inline button{margin:0;flex:none;white-space:nowrap;padding:7px 16px;min-height:38px}.optable .em{max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .optable td.wrap{white-space:normal;min-width:110px}
 /* Suspending needs a reason: the button stays quiet until one is typed, so a stray click does nothing. */
 .optable input[name=reason]{width:150px;min-height:38px;padding:6px 10px;font-size:14px}.optable form:has(input[name=reason]:placeholder-shown) button.danger{opacity:.5}
@@ -1721,7 +1721,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <section class="panel bcell"><div class="ph"><h2>Shop</h2>{{if eq .Plan.Kind "shop"}}<span class="pill live">chosen</span>{{end}}</div>
 <p class="price">AED 0 <small>+ {{.Fee}}% of card payments</small></p>
 <ul><li>For an app that takes money from its customers by card</li><li>Nothing to pay when nobody pays you</li><li>Your own domain, {{.ShopStaff}} staff</li></ul>
-{{if eq .Plan.Kind "shop"}}{{if .Plan.StripeReady}}<p class="ok">Stripe is connected: the shop takes card payments.</p>{{else}}<p>The shop can go live now. Connect Stripe so it can take card payments: <a class="button" href="/apps/{{.App}}/payments">Connect Stripe</a></p>{{end}}
+{{if eq .Plan.Kind "shop"}}{{if .Plan.StripeReady}}<p class="ok">Stripe is connected: the shop takes card payments.</p>{{else}}<p>The shop can go live now. Connect Stripe so it can take card payments.</p><p><a class="button" href="/apps/{{.App}}/payments" style="margin:0">Connect Stripe</a></p>{{end}}
 {{else}}<form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="shop"><button class="secondary">Make it a shop</button></form>{{end}}</section>
 <section class="panel bcell"><div class="ph"><h2>Work app</h2>{{if eq .Plan.Kind "work"}}<span class="pill {{if .Plan.WorkPaid}}live{{else}}wait{{end}}">{{if .Plan.WorkPaid}}{{.Plan.WorkStatus}}{{else}}chosen{{end}}</span>{{end}}</div>
 <p class="price">AED {{.Price}} <small>/ month</small></p>
