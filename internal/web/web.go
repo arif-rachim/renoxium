@@ -1997,6 +1997,9 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{else if eq .Kind "ol"}}<ol{{if gt .Start 1}} start="{{.Start}}"{{end}}>{{range .Items}}<li>{{.}}</li>{{end}}</ol>
 {{else if eq .Kind "img"}}<figure class="shot"><a href="{{.Src}}" target="_blank" rel="noopener"><img src="{{.Src}}" alt="{{.Text}}" loading="lazy"></a></figure>{{else}}<p>{{.Text}}</p>{{end}}{{end}}</details>
 {{end}}</div></div>{{end}}
+{{define "support_console"}}{{template "owntop" .}}{{template "owncss"}}<style>.supportdoc{max-width:820px;font-size:15.5px;line-height:1.6}.supportdoc h2{font-size:18px;margin:22px 0 8px}.supportdoc h2:first-child{margin-top:0}.supportdoc p{margin:0 0 10px}.supportdoc code{overflow-wrap:anywhere}</style>
+<div class="pagehead"><div><h1>Support</h1><p class="sub">Help with your Renoxium account, your apps and the Renoxium connector in ChatGPT and Claude.</p></div></div>
+<section class="panel supportdoc">{{.Body}}</section>{{template "appbottom"}}{{end}}
 {{define "connect"}}{{if .Shell}}{{template "owntop" .}}{{template "owncss"}}<style>.connect>h1:first-child{display:none}.connect{font-size:15px}</style>
 <div class="pagehead"><div><h1>Connect and help</h1><p class="sub">Add Renoxium to ChatGPT or Claude once, then ask for a new app or a change. No credits: changes are never counted.</p></div><div class="acts"><a class="button secondary" href="/support">Support</a></div></div>{{template "connect_body" .}}{{template "appbottom"}}{{else}}{{template "wide" "Connect"}}{{template "connect_body" .}}{{template "bottom"}}{{end}}{{end}}
 
