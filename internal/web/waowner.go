@@ -739,7 +739,7 @@ const waCSS = `
 /* The box has a real height that follows the screen: the list and the messages scroll inside it, the answer box stays in view. */
 .appmain>.wabox.fill,.wabox{flex:none!important;height:clamp(460px,calc(100dvh - 250px),980px);min-height:460px!important}
 .wachat{overflow:auto;scrollbar-width:thin}.wa{min-height:180px}
-.wachat>.wahead{flex-wrap:wrap;row-gap:8px}.wachat>.wahead>div{flex:1 1 240px;min-width:0}.wachat>.wahead strong{overflow-wrap:anywhere}
+.wachat>*{flex-shrink:0}.wachat>.wa{flex:1 1 0}.wachat>.wahead{flex-wrap:wrap;row-gap:8px}.wachat>.wahead>div{flex:1 1 180px;min-width:0}.wachat>.wahead strong{overflow-wrap:anywhere}
 .wahead .modes span{white-space:nowrap}.wachat>.wahead>form:not(.modes){margin-inline-start:auto}
 @media (max-width:999px){.appmain>.wabox.fill,.wabox{height:clamp(460px,calc(100dvh - 300px),900px)}}
 @media (max-width:800px){.appmain>.wabox.fill,.wabox{grid-template-columns:minmax(0,1fr);height:clamp(440px,calc(100dvh - 170px),900px)}.wacompose{flex-direction:column;align-items:stretch}.wahead{flex-wrap:wrap}.wabox.picked .walist,.wabox:not(.picked) .wachat{display:none}.walist{border:0}.waback{display:inline}}

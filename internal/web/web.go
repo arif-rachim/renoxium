@@ -1210,7 +1210,7 @@ body.app:has(.dash) .note{border-radius:12px;font-size:14px}}
 .appcard .alert{display:block;font-size:14px;border-radius:10px;padding:10px 12px;text-decoration:none;color:var(--fg)}.appcard .alert strong{font-weight:600}
 .appcard .alert.bad{background:color-mix(in srgb,var(--bad) 10%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 35%,transparent)}.appcard .alert.bad strong{color:var(--bad)}
 .appcard .alert.wait{background:var(--sun-soft)}.appcard .alert::after{content:" →"}.appcard .alert:hover{text-decoration:underline}
-@media(min-width:1100px) and (min-height:600px){.dash{grid-template-rows:minmax(0,1fr)}.dash>.bcell{display:flex;flex-direction:column;height:100%}.dash .apps{flex:none;align-content:start}.dash .empty{flex:none}.dash>.bcell:has(>.empty){height:auto;align-self:start}
+@media(min-width:1100px) and (min-height:600px){.dash{grid-template-rows:minmax(0,1fr)}.dash>.bcell{display:flex;flex-direction:column;height:100%}.dash .apps{flex:none;align-content:start}.dash .empty{flex:none}.dash>.bcell:has(>.empty){height:auto;align-self:start}.dash:has(.empty)>.side{height:auto;grid-template-rows:none;align-self:start}
 .side{height:100%;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);overflow:hidden}.side .panel{overflow:auto;scrollbar-width:thin}}
 </style>
 <div class="pagehead"><div><h1>Your apps</h1><p class="sub"><a href="/billing">{{.Plan}} plan</a> · {{.Total}} of {{.AppLimit}} app{{if ne .AppLimit 1}}s{{end}} used</p></div>
