@@ -105,7 +105,7 @@ func (s *Site) renderAccount(w http.ResponseWriter, r *http.Request, u accounts.
 			workApps++
 		}
 	}
-	data := map[string]any{"User": u, "CSRF": csrf, "Apps": apps, "Billing": b, "PlanName": planName(b.Plan), "Connections": s.connections(u.ID), "WorkApps": workApps, "Sessions": s.accounts.SessionCount(u.ID),
+	data := map[string]any{"User": u, "CSRF": csrf, "Undeletable": s.undeletable(u), "Apps": apps, "Billing": b, "PlanName": planName(b.Plan), "Connections": s.connections(u.ID), "WorkApps": workApps, "Sessions": s.accounts.SessionCount(u.ID),
 		"Shell": s.ownerShell(u, "Account", "/account", csrf), "LinkField": s.identField("l", nil, linkMethod(u)), "Change": ""}
 	for k, v := range extra {
 		data[k] = v
@@ -180,6 +180,17 @@ func (s *Site) exportAccount(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// operatorAccount is the Renoxium operator's own account. It runs the
+// platform (operator pages, alerts, the WhatsApp number), so it can never be
+// deleted, even if RENOXIUM_OPERATORS is left empty.
+const operatorAccount = "developer@renoxium.com"
+
+// undeletable reports whether the account must not delete itself: the
+// operator account and every account listed in RENOXIUM_OPERATORS.
+func (s *Site) undeletable(u accounts.User) bool {
+	return strings.EqualFold(strings.TrimSpace(u.Email), operatorAccount) || s.isOperator(u.Email)
+}
+
 // deleteAccount removes the account and all its apps after the owner
 // confirms with their email or number (and password, when the account has one). A running paid subscription is
 // cancelled at Stripe first, so nobody is billed for a deleted account.
@@ -191,6 +202,10 @@ func (s *Site) deleteAccount(w http.ResponseWriter, r *http.Request) {
 	}
 	if !s.limiter.allow("delete:" + u.ID) {
 		http.Error(w, "too many attempts; try again later", http.StatusTooManyRequests)
+		return
+	}
+	if s.undeletable(u) {
+		s.renderAccount(w, r, u, http.StatusForbidden, map[string]any{"DeleteError": "This is the Renoxium operator account, so it cannot be deleted."})
 		return
 	}
 	typed := strings.Join(strings.Fields(r.PostFormValue("confirm")), "")

@@ -261,19 +261,21 @@ func (s *Store) deleteUser(tx *sql.Tx, userID string) error {
 // UserRow is one account as the Renoxium operator sees it.
 type UserRow struct {
 	ID, Email, Phone, CreatedAt, Plan, Status string
+	Name                                      string // first and last name; "" until given
 	Verified                                  bool
 }
 
 // Users lists accounts for the operator, newest first, optionally filtered
-// by email or WhatsApp number.
+// by email, WhatsApp number or name.
 func (s *Store) Users(search string, limit int) ([]UserRow, error) {
-	q := `SELECT u.id, coalesce(u.email, ''), coalesce(u.phone, ''), u.created_at, u.verified_at IS NOT NULL, ` + planSQL + `, coalesce(b.status, '')
+	q := `SELECT u.id, coalesce(u.email, ''), coalesce(u.phone, ''), u.created_at, u.verified_at IS NOT NULL, ` + planSQL + `, coalesce(b.status, ''),
+		trim(u.first_name || ' ' || u.last_name)
 		FROM users u LEFT JOIN billing b ON b.user_id = u.id`
 	args := []any{s.now().Unix()}
 	if search != "" {
-		q += ` WHERE u.email LIKE ? ESCAPE '\' OR u.phone LIKE ? ESCAPE '\'`
+		q += ` WHERE u.email LIKE ? ESCAPE '\' OR u.phone LIKE ? ESCAPE '\' OR (u.first_name || ' ' || u.last_name) LIKE ? ESCAPE '\'`
 		like := "%" + strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(strings.ToLower(search)) + "%"
-		args = append(args, like, like)
+		args = append(args, like, like, like)
 	}
 	q += ` ORDER BY u.created_at DESC LIMIT ?`
 	args = append(args, limit)
@@ -285,7 +287,7 @@ func (s *Store) Users(search string, limit int) ([]UserRow, error) {
 	out := []UserRow{}
 	for rows.Next() {
 		var u UserRow
-		if err := rows.Scan(&u.ID, &u.Email, &u.Phone, &u.CreatedAt, &u.Verified, &u.Plan, &u.Status); err != nil {
+		if err := rows.Scan(&u.ID, &u.Email, &u.Phone, &u.CreatedAt, &u.Verified, &u.Plan, &u.Status, &u.Name); err != nil {
 			return nil, err
 		}
 		out = append(out, u)

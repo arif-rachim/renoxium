@@ -44,6 +44,20 @@ func TestOperatorPanel(t *testing.T) {
 			t.Errorf("operator page lacks %q", want)
 		}
 	}
+	// Accounts show the name and WhatsApp number, and search finds them.
+	zara, _ := e.acc.UserByEmail("zara@shop.ae")
+	if _, err := e.acc.SetName(zara.ID, "Zara", "Haddad"); err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{"", "haddad"} {
+		r, _ := ops.Get(e.base + "/operator/accounts?q=" + q)
+		body := read(t, r)
+		for _, want := range []string{"<th>Name</th>", "<th>WhatsApp</th>", "Zara Haddad", "zara@shop.ae"} {
+			if !strings.Contains(body, want) {
+				t.Errorf("accounts?q=%s lacks %q", q, want)
+			}
+		}
+	}
 	csrf := e.csrf(ops, "/operator")
 	post := func(path string, form url.Values) int {
 		form.Set("csrf", csrf)
