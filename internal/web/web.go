@@ -1573,11 +1573,11 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <button class="secondary">Sign out of other browsers</button></form></section>
 <section class="panel bcell"><div class="ph"><h2>Export your data</h2></div><p class="muted">A zip file with your account details and, for each app, its definition, its live data and its uploaded photos and files.</p>
 <a class="button secondary" href="/account/export" style="margin-top:4px">Download export</a></section>
-<form class="panel danger-zone bcell" method="post" action="/account/delete"><div class="ph"><h2>Delete account</h2></div>
+{{if .Undeletable}}<section class="panel danger-zone bcell"><div class="ph"><h2>Delete account</h2></div><p>This is the Renoxium operator account. It runs the platform, so it cannot be deleted.</p>{{with .DeleteError}}<p class="flash bad error">{{.}}</p>{{end}}</section>{{else}}<form class="panel danger-zone bcell" method="post" action="/account/delete"><div class="ph"><h2>Delete account</h2></div>
 <p>This deletes your account and {{len .Apps}} app(s) with all their data, for good. Export first if you want a copy.{{if .WorkApps}} Your work app subscriptions are cancelled at once, without a refund for the rest of the period.{{end}}</p>{{with .DeleteError}}<p class="flash bad error">{{.}}</p>{{end}}
 <input type="hidden" name="csrf" value="{{.CSRF}}"><label for="confirm">Type {{if .User.Email}}your email address{{else}}your WhatsApp number{{end}} ({{.User.Label}}) to confirm</label><input id="confirm" name="confirm" autocomplete="off" required>
 {{if .User.HasPassword}}<label for="dpassword">Password</label><input id="dpassword" name="password" type="password" autocomplete="current-password" required>{{end}}
-<button class="danger">Delete my account</button></form></div>{{template "appbottom"}}{{end}}
+<button class="danger">Delete my account</button></form>{{end}}</div>{{template "appbottom"}}{{end}}
 
 {{define "billing"}}{{template "owntop" .}}{{template "owncss"}}
 <div class="pagehead"><div><h1>Plan and billing</h1><p class="sub">How your apps are paid for, what you have used this month, and payments.</p></div></div>
