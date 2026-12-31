@@ -104,6 +104,11 @@ func TestLandingAndLegalPages(t *testing.T) {
 	if p := read(t, r); !strings.Contains(p, fmt.Sprintf("Renoxium takes %d%% of each card payment as its platform fee", platform.FreePlanFeePercent)) || !strings.Contains(p, "Stripe charges its own payment processing fees") || strings.Contains(p, " % ") {
 		t.Fatalf("terms payments: %s", p)
 	}
+	// Fair use names the page views each kind of app is expected to stay under.
+	r, _ = http.Get(e.base + "/terms")
+	if p := read(t, r); !strings.Contains(p, "<h2>Fair use</h2>") || !strings.Contains(p, "a free site of pages and pictures 30,000, a shop 100,000, a work app 50,000") {
+		t.Fatalf("terms fair use: %s", p)
+	}
 	// The home page in Arabic: right to left, the same sections, Arabic demos, and a way back to English.
 	r, _ = http.Get(e.base + "/ar")
 	ar := read(t, r)

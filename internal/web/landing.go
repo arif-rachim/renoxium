@@ -175,7 +175,8 @@ func (s *Site) legalOrDefaults() Legal {
 func (s *Site) legalPage(name string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		landingPages.ExecuteTemplate(w, name, map[string]any{"Legal": s.legalOrDefaults(), "Base": s.base, "Fee": platform.FreePlanFeePercent})
+		landingPages.ExecuteTemplate(w, name, map[string]any{"Legal": s.legalOrDefaults(), "Base": s.base, "Fee": platform.FreePlanFeePercent,
+			"FairStatic": thousands(platform.FairUseStaticViews), "FairShop": thousands(platform.FairUseShopViews), "FairWork": thousands(platform.FairUseWorkViews)})
 	}
 }
 
@@ -1012,6 +1013,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <h2>Your store</h2><p>You are the seller in your store. You are responsible for your products, prices, descriptions, taxes and VAT, deliveries, refunds and customer service, and for following the laws that apply to your business, including consumer and data protection law.</p>
 <h2>Payments</h2><p>Card payments go to your own Stripe account. Stripe charges its own payment processing fees on each payment. On top of Stripe's fees, for a shop, Renoxium takes {{.Fee}}% of each card payment as its platform fee; a work app pays its monthly subscription instead. Renoxium does not hold shoppers' money.</p>
 <h2>Plans and billing</h2><p>A free account may have 3 apps. Saving a card with Renoxium makes the account a member, which may have up to 50; saving a card charges nothing by itself. Work app subscriptions are billed monthly in advance through Stripe and renew until you cancel. You can cancel at any time; a subscription stays active until the end of the paid month, and a work app whose subscription has ended is paused until it is renewed. Prices may change with 30 days' notice.</p>
+<h2>Fair use</h2><p>Free sites, shops and work apps are priced for the traffic of a small business. As a guide, one live app is expected to stay under these page views by people each month (search engines and other bots are not counted): a free site of pages and pictures {{.FairStatic}}, a shop {{.FairShop}}, a work app {{.FairWork}}. A work app is meant for its own team and the customers it serves, not as a public service for very large numbers of users. We review apps that go well past these figures, or that use an unusual amount of server resources, and we will contact you before changing anything: we may ask you to move to a paid plan or agree a price for the extra traffic. We will not pause an app for traffic alone without telling you first, unless it puts the service for others at risk.</p>
 <h2>Acceptable use</h2><p>Do not use Renoxium for illegal goods or services, fraud, phishing, malware, content that infringes others' rights, or to send spam. We may suspend a store or account that breaks these rules or that is reported and found to be harmful, and we will tell you why.</p>
 <h2>Availability and liability</h2><p>We work to keep the service running and your data safe, but the service is provided as it is, without a guarantee that it will always be available or error-free. To the extent the law allows, Renoxium is not liable for indirect losses or lost profits, and its total liability is limited to the fees you paid in the three months before the claim.</p>
 <h2>Ending</h2><p>You can delete your account at any time. We may end the service for an account with notice, or right away for serious breaches of these terms.</p>
