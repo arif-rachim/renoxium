@@ -603,6 +603,19 @@ func (s *Site) ownerWhatsAppEnabled(w http.ResponseWriter, r *http.Request) {
 
 const ownerWhatsAppTemplates = `
 {{define "wacss"}}<style>` + waCSS + `</style>{{end}}
+{{define "walive"}}<script>(function(){
+/* New WhatsApp messages appear while the inbox is open: every 10 s (only while the tab is visible)
+   the page is fetched again and only the conversation list, the messages and the chat status are
+   swapped. The answer being typed, the focus and a scrolled-up message list are kept. */
+var busy=false,t;function q(s,r){return(r||document).querySelector(s)}
+function swap(s,d){var a=q(s),b=q(s,d);if(!a||!b||a.innerHTML===b.innerHTML)return;if(a.contains(document.activeElement))return;a.innerHTML=b.innerHTML}
+function sync(){if(document.hidden||busy)return;busy=true;
+fetch(location.href,{credentials:"same-origin",cache:"no-store"}).then(function(r){return r.ok&&!r.redirected?r.text():null}).then(function(h){busy=false;if(!h)return;
+var d=new DOMParser().parseFromString(h,"text/html");swap(".walist ul",d);swap(".wachat>.wahead>div",d);swap(".sidenav a[href='/operator/whatsapp']",d);
+var m=q("#wamsgs"),n=q("#wamsgs",d);if(m&&n&&m.innerHTML!==n.innerHTML){var end=m.scrollHeight-m.scrollTop-m.clientHeight<80;m.innerHTML=n.innerHTML;if(end)m.scrollTop=m.scrollHeight}
+var c=q(".wacompose"),nc=q(".wacompose",d);if(c&&nc&&c.tagName!==nc.tagName){var ta=q("textarea",c);if(!ta||!ta.value)c.replaceWith(nc)}
+}).catch(function(){busy=false})}
+t=setInterval(sync,10000);document.addEventListener("visibilitychange",sync)})()</script>{{end}}
 {{define "ownerwa"}}{{template "owntop" .}}{{template "owncss"}}{{template "wacss"}}<style>
 .wa li.bad{background:color-mix(in srgb,var(--bad) 12%,var(--bg))}.wa .st{font-size:11px;margin-inline-start:6px}
 .walist .pill.need{background:var(--sun-soft);border-color:transparent}.wahead .modes{display:flex;gap:8px;align-items:center;margin-inline-start:auto}.wahead .modes+form{margin-inline-start:0}
@@ -636,7 +649,7 @@ const ownerWhatsAppTemplates = `
 <label><input type="checkbox" name="confirm" value="1" required> Delete {{.DisplayName}} and all their messages for good, for example because they asked you to.</label><button class="danger">Delete for good</button></form></details>
 {{else}}<p class="muted" style="margin:auto">Choose a conversation.</p>{{end}}</div></section>
 <script>(function(){var m=document.getElementById("wamsgs");if(m)m.scrollTop=m.scrollHeight;var f=document.querySelector(".wacompose textarea");
-if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();f.form.requestSubmit()}})})()</script>
+if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();f.form.requestSubmit()}})})()</script>{{template "walive"}}
 {{template "appbottom"}}{{end}}
 {{define "ownerwaagent"}}{{template "owntop" .}}{{template "owncss"}}<style>
 .kentry{border-top:1px solid var(--line);padding:12px 0}.kentry:first-of-type{border-top:0}.kentry summary{cursor:pointer}.kentry pre{white-space:pre-wrap;font:inherit;margin:6px 0}
