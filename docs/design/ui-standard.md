@@ -15,6 +15,8 @@ own public pages (the templates in `examples/*.json`) follow `docs/design/templa
 - Wide tables become labelled cards on phones and tablets. Text never shares a line with a button if it
   could get squeezed: stack them.
 - Check every change at 360, 390, 820, 1234 and 1600 px wide, light and dark.
+- Gold is never text on a light background (it fails contrast): use `--gold-text` for gold words and numbers.
+- Keyboard focus is a visible outline: navy on light areas, gold on navy (top bar, side menu, bottom bar).
 
 ## 2. Motion and speed
 
@@ -139,14 +141,44 @@ on images until they arrive.
 **Code boxes**: any input with `data-mask="otp"` or `autocomplete="one-time-code"` shows as six boxes over one
 real box, so paste and the phone's code fill still work.
 
-## 5. Writing
+## 5. Messages and confirmations
+
+**Message boxes**: `<p class="flash">` (or `<div class="flash">` with paragraphs and lists inside). Pick the kind by
+what it means, not by the colour you want:
+
+| Class | For | Icon |
+| --- | --- | --- |
+| `flash` | information | circled i |
+| `flash ok` | something worked ("Saved.") | check |
+| `flash warn` | a risk the owner should weigh: privacy, money, data going live or being lost | triangle |
+| `flash bad` | an error, or something that cannot be undone | octagon |
+
+The box brings its own padding, icon and colours (light and dark), so never add `style` padding or colours to it.
+Put long technical lists (routes, codes) in a `<details>` inside the box, with the plain summary first.
+
+**Confirmations**: never `onsubmit="return confirm(…)"`. Give the form `data-confirm="Delete Oud Gift Set?"`,
+`data-confirm-detail="What happens and whether it can be undone."` and `data-confirm-ok="Delete Oud Gift Set"`.
+The page opens one dialog (template `rxconfirm`, included with the console's bottom bar) with a red button that
+names the action and a Cancel button that has the focus. Add `data-confirm-safe` when the action is not
+destructive. A confirmation page (publish, delete app) says what changes in a `<ul class="facts">` list, and ends
+with `<div class="actions">`: one main button with a specific label ("Publish version 21"), then a secondary
+"Not now" or "Cancel" link.
+
+**Titles**: a row's page is titled by the row's name (`rowName`), not "Products #4".
+
+## 6. Writing
 
 - Labels are short and in plain words; help text goes in `<p class="muted help">` under the box.
 - Errors say what to type, with an example: "Write the date like 05-Jan-2027."
 
-## 6. Tests
+## 7. Tests
 
 - Go tests render the real pages (`internal/web/*_test.go`). A form change usually needs the test that
   posts that form updated, such as `TestAdminPanel`.
 - For screenshots, save a page's HTML from a Go test and open it with Playwright at 390 px
   (`isMobile`, `hasTouch`) and at 1280 px, then tap the dropdowns.
+- `e2e/tests/16-dashboard-layout.spec.mjs` opens the main owner and operator screens at 375, 768 and 1280 px and
+  fails when the page scrolls sideways, something sticks out of the window, or a message box has no padding.
+  Add a new console screen to its list.
+- Plain words on screens for owners: no routes, HTTP methods, table names, internal ids or raw codes. Technical
+  screens (API, Connections, operator pages, logs) may show them.

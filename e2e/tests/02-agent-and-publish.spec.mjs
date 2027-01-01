@@ -168,7 +168,7 @@ test('builder tools: create, apply, patch, test, upload, logs, publish, roll bac
   // Roll back to version 1 through the same confirmation.
   const back = await agent.call('publish', { app, version: 1 });
   await page.goto(back.confirm_url);
-  await expect(page.getByRole('heading', { name: 'Roll back version 1?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Roll back to version 1?' })).toBeVisible();
   await page.getByRole('button', { name: 'Roll back' }).click();
   expect(await (await page.request.get(appURL(app))).text()).toContain('Notes v1');
 

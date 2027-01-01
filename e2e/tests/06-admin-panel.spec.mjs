@@ -43,8 +43,8 @@ test('products: add with a photo, edit, hide, search, delete; the shop follows',
   }
 
   // A wrong value is shown on its field and nothing is saved.
-  await page.evaluate(() => document.querySelector('#f-price').setAttribute('type', 'text'));
-  await page.fill('#f-price', 'cheap');
+  // The field only takes digits as you type, so the wrong value is put in directly, as an old browser could send it.
+  await page.evaluate(() => { const i = document.querySelector('#f-price'); i.setAttribute('type', 'text'); i.removeAttribute('data-mask'); i.value = 'cheap'; });
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('.error')).toContainText('Check the highlighted fields');
 
@@ -60,7 +60,15 @@ test('products: add with a photo, edit, hide, search, delete; the shop follows',
   await expect(page.locator('body')).toContainText('Nothing matches');
 
   await page.goto(`/apps/${shop.app}/t/products/${id}`);
-  await page.getByRole('button', { name: `Delete Products #${id}` }).or(page.getByRole('button', { name: new RegExp(`^Delete .*#${id}$`) })).click();
+  // The row's page is titled by its name; Delete asks first, in a dialog that names the row.
+  await expect(page.getByRole('heading', { level: 1, name: 'Saffron Rose' })).toBeVisible();
+  await page.locator('.pagehead').getByRole('button', { name: 'Delete', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Delete Saffron Rose?' });
+  await expect(dialog).toContainText('cannot be undone');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page).toHaveURL(new RegExp(`/t/products/${id}$`));
+  await page.locator('.pagehead').getByRole('button', { name: 'Delete', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Delete Saffron Rose' }).click();
   await page.waitForURL(new RegExp(`/apps/${shop.app}/t/products$`));
   expect(await (await page.request.get(shop.live + '/')).text()).not.toContain('Saffron Rose');
   expect((await page.request.get(`${shop.live}/p/${id}`)).status()).toBe(404);
@@ -171,8 +179,8 @@ test('the owner deletes a visitor account', async ({ browser }) => {
 
   const { page } = shop;
   await page.goto(`/apps/${shop.app}/visitors?q=${encodeURIComponent(address)}`);
-  page.once('dialog', (d) => d.accept()); // the panel asks before deleting
   await page.locator('tr', { hasText: address }).getByRole('button', { name: 'Delete' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete account' }).click(); // the panel asks before deleting
   await page.waitForLoadState('networkidle');
   await page.goto(`/apps/${shop.app}/visitors?q=${encodeURIComponent(address)}`);
   await expect(page.locator('body')).toContainText('Nobody matches');
