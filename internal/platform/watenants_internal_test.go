@@ -25,6 +25,7 @@ var waTenantAllowed = map[string]string{
 	"agentRunsTodayAll":           "the global daily cap counts every tenant",
 	"WhatsAppHealth":              "the operator's health totals cover every tenant",
 	"OldestPendingWhatsAppJob":    "the monitor looks at the whole queue",
+	"retryWhatsAppSyncs":          "the hourly sync sweep covers every tenant",
 	"ensureWhatsAppAccounts":      "schema",
 	"ensureWhatsAppConversations": "schema",
 	"ensureWhatsAppJobs":          "schema",

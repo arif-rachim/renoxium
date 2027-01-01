@@ -41,6 +41,7 @@ func VerifySignature(payload []byte, header, appSecret string) bool {
 type Incoming struct {
 	ID            string // Meta's message ID (wamid...), unique; Meta may deliver it more than once
 	PhoneNumberID string // the number it was sent to
+	WABAID        string // the WhatsApp Business Account the webhook names (entry ID)
 	From          string // sender in E.164 form, e.g. +971501234567
 	Name          string // sender's WhatsApp profile name, when given
 	Type          string // text, image, audio, button, interactive, ...
@@ -86,14 +87,58 @@ type AccountUpdate struct {
 type Echo struct {
 	ID            string // Meta's message ID
 	PhoneNumberID string // the business number
+	WABAID        string // entry ID
 	To            string // the customer in E.164 form
 	Type          string
 	Text          string
 	Time          time.Time
 }
 
+// History is one chunk of a coexistence number's chat history from the
+// WhatsApp Business app, sent after SyncAppData(SyncHistory).
+type History struct {
+	WABAID, PhoneNumberID string
+	Phase, Chunk          int
+	Progress              int // 100 when the history is complete
+	Threads               []HistoryThread
+	ErrorCode             int // e.g. CodeHistoryDeclined; then no threads
+}
+
+// HistoryThread is one chat of the history.
+type HistoryThread struct {
+	Phone    string // the customer in E.164 form; "" when Meta only gave a business-scoped ID
+	Messages []HistoryMessage
+}
+
+// HistoryMessage is one message of a history thread. From is the customer
+// (E.164) for their messages and the business number for the business's.
+type HistoryMessage struct {
+	ID, From, Type, Text, Status string
+	Time                         time.Time
+}
+
+// CodeHistoryDeclined is the history webhook's error when the business
+// chose not to share its chat history.
+const CodeHistoryDeclined = 2593109
+
+// StateSync is a batch of contacts from the WhatsApp Business app
+// (smb_app_state_sync).
+type StateSync struct {
+	WABAID, PhoneNumberID string
+	Contacts              []SyncContact
+}
+
+// SyncContact is one contact added, edited or removed in the app.
+type SyncContact struct {
+	Phone  string // E.164; "" when unavailable
+	Name   string // full name, or first name
+	Action string // add or remove
+}
+
 // Event is what one webhook request carries.
 type Event struct {
+	History        []History
+	Contacts       []StateSync
 	Echoes         []Echo
 	Messages       []Incoming
 	Statuses       []Status
@@ -140,6 +185,37 @@ func ParseWebhook(payload []byte) (Event, error) {
 					WABAInfo      struct {
 						WABAID string `json:"waba_id"`
 					} `json:"waba_info"`
+					History []struct {
+						Metadata struct {
+							Phase      int `json:"phase"`
+							ChunkOrder int `json:"chunk_order"`
+							Progress   int `json:"progress"`
+						} `json:"metadata"`
+						Threads []struct {
+							ID       string `json:"id"`
+							Messages []struct {
+								rawMessage
+								HistoryContext struct {
+									Status string `json:"status"`
+								} `json:"history_context"`
+							} `json:"messages"`
+						} `json:"threads"`
+						Errors []struct {
+							Code int `json:"code"`
+						} `json:"errors"`
+					} `json:"history"`
+					StateSync []struct {
+						Type    string `json:"type"`
+						Action  string `json:"action"`
+						Contact struct {
+							FullName    string `json:"full_name"`
+							FirstName   string `json:"first_name"`
+							PhoneNumber string `json:"phone_number"`
+						} `json:"contact"`
+					} `json:"state_sync"`
+					Errors []struct {
+						Code int `json:"code"`
+					} `json:"errors"`
 					Statuses []struct {
 						ID          string `json:"id"`
 						RecipientID string `json:"recipient_id"`
@@ -169,12 +245,46 @@ func ParseWebhook(payload []byte) (Event, error) {
 			v := c.Value
 			switch c.Field {
 			case "messages":
+			case "history":
+				for _, h := range v.History {
+					out := History{WABAID: e.ID, PhoneNumberID: v.Metadata.PhoneNumberID, Phase: h.Metadata.Phase, Chunk: h.Metadata.ChunkOrder, Progress: h.Metadata.Progress}
+					if len(h.Errors) > 0 {
+						out.ErrorCode = h.Errors[0].Code
+					}
+					for _, th := range h.Threads {
+						t := HistoryThread{Phone: e164(th.ID)}
+						for _, m := range th.Messages {
+							t.Messages = append(t.Messages, HistoryMessage{ID: m.ID, From: e164(m.From), Type: m.Type, Text: m.text(),
+								Status: m.HistoryContext.Status, Time: unixTime(m.Timestamp)})
+						}
+						out.Threads = append(out.Threads, t)
+					}
+					ev.History = append(ev.History, out)
+				}
+				if len(v.History) == 0 && len(v.Errors) > 0 {
+					ev.History = append(ev.History, History{WABAID: e.ID, PhoneNumberID: v.Metadata.PhoneNumberID, ErrorCode: v.Errors[0].Code})
+				}
+				continue
+			case "smb_app_state_sync":
+				out := StateSync{WABAID: e.ID, PhoneNumberID: v.Metadata.PhoneNumberID}
+				for _, st := range v.StateSync {
+					if st.Type != "contact" {
+						continue
+					}
+					name := strings.TrimSpace(st.Contact.FullName)
+					if name == "" {
+						name = strings.TrimSpace(st.Contact.FirstName)
+					}
+					out.Contacts = append(out.Contacts, SyncContact{Phone: e164(digits(st.Contact.PhoneNumber)), Name: name, Action: st.Action})
+				}
+				ev.Contacts = append(ev.Contacts, out)
+				continue
 			case "smb_message_echoes":
 				for _, m := range v.MessageEchoes {
 					if m.To == "" { // the customer's number is unknown (business-scoped ID only)
 						continue
 					}
-					ev.Echoes = append(ev.Echoes, Echo{ID: m.ID, PhoneNumberID: v.Metadata.PhoneNumberID, To: e164(m.To),
+					ev.Echoes = append(ev.Echoes, Echo{ID: m.ID, PhoneNumberID: v.Metadata.PhoneNumberID, WABAID: e.ID, To: e164(m.To),
 						Type: m.Type, Text: m.text(), Time: unixTime(m.Timestamp)})
 				}
 				continue
@@ -209,7 +319,7 @@ func ParseWebhook(payload []byte) (Event, error) {
 				names[ct.WaID] = ct.Profile.Name
 			}
 			for _, m := range v.Messages {
-				in := Incoming{ID: m.ID, PhoneNumberID: v.Metadata.PhoneNumberID, From: e164(m.From), Name: names[m.From],
+				in := Incoming{ID: m.ID, PhoneNumberID: v.Metadata.PhoneNumberID, WABAID: e.ID, From: e164(m.From), Name: names[m.From],
 					Type: m.Type, Time: unixTime(m.Timestamp)}
 				in.Text = m.text()
 				ev.Messages = append(ev.Messages, in)
@@ -274,6 +384,17 @@ func describe(kind, text string) string {
 		return kind + " " + text
 	}
 	return kind
+}
+
+// digits keeps only the digits of a phone number such as "+1 650-555-1234".
+func digits(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		if r >= '0' && r <= '9' {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }
 
 func e164(waID string) string {

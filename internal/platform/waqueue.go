@@ -160,6 +160,7 @@ func (p *Platform) RunWhatsAppJobs(ctx context.Context, workers int, poll time.D
 			if err := p.cleanWhatsAppJobs(now); err != nil {
 				slog.Error("whatsapp jobs: clean up", "err", err)
 			}
+			p.retryWhatsAppSyncs(ctx, now)
 		}
 		if now.Sub(pruned) >= 24*time.Hour {
 			pruned = now

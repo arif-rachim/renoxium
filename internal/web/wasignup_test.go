@@ -3,63 +3,49 @@ package web_test
 import (
 	"context"
 	"encoding/json"
-	"io"
 	"net/http"
-	"net/http/httptest"
 	"net/url"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 
 	"github.com/arif-rachim/renoxium/internal/appdef"
 	"github.com/arif-rachim/renoxium/internal/platform"
 	"github.com/arif-rachim/renoxium/internal/whatsapp"
+	"github.com/arif-rachim/renoxium/internal/whatsapp/watest"
 )
 
-// signupGraph is Meta's Graph API for Embedded Signup.
-type signupGraph struct {
-	mu    sync.Mutex
-	calls []string
-}
-
-func (g *signupGraph) log() string {
-	g.mu.Lock()
-	defer g.mu.Unlock()
-	return strings.Join(g.calls, ",")
-}
-
-func newSignupEnv(t *testing.T, on bool) (*env, *signupGraph) {
+func newSignupEnv(t *testing.T, on bool) (*env, *watest.Graph) {
 	t.Helper()
-	g := &signupGraph{}
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		g.mu.Lock()
-		g.calls = append(g.calls, r.Method+" "+r.URL.Path)
-		g.mu.Unlock()
-		switch {
-		case strings.HasSuffix(r.URL.Path, "/oauth/access_token"):
-			if r.URL.Query().Get("code") != "good-code" {
-				w.WriteHeader(400)
-				io.WriteString(w, `{"error":{"message":"This authorization code has expired","code":100}}`)
-				return
-			}
-			io.WriteString(w, `{"access_token":"biz-token","token_type":"bearer"}`)
-		case strings.HasSuffix(r.URL.Path, "/subscribed_apps"), strings.HasSuffix(r.URL.Path, "/register"):
-			io.WriteString(w, `{"success":true}`)
-		default:
-			json.NewEncoder(w).Encode(map[string]string{"display_phone_number": "+971 50 000 0777", "verified_name": "Flower Shop"})
-		}
-	}))
-	t.Cleanup(srv.Close)
+	g := watest.NewGraph(t)
+	g.Edit(func(g *watest.Graph) {
+		g.Codes = map[string]string{"good-code": "biz-token", "rival-code": "rival-token"}
+		g.Tokens["biz-token"] = watest.GraphToken{AppID: "4242", WABAs: []string{"70001"}}
+		g.Tokens["rival-token"] = watest.GraphToken{AppID: "4242", WABAs: []string{"70001"}}
+		g.WABAs = map[string]watest.GraphWABA{"70001": {Business: "7000001", Numbers: []watest.GraphNumber{{ID: "77777", Display: "+971 50 000 0777", Name: "Flower Shop"}}}}
+	})
 	e := newEnvPlans(t, false, func(c *platform.Config) {
 		if on {
-			c.WhatsAppOnboarding = &whatsapp.Onboarding{AppID: "4242", AppSecret: "app-secret", BaseURL: srv.URL}
+			c.WhatsAppOnboarding = &whatsapp.Onboarding{AppID: "4242", AppSecret: "app-secret", BaseURL: g.URL}
 		}
 	})
 	if on {
 		e.site.WhatsApp.SignupAppID, e.site.WhatsApp.SignupConfigID = "4242", "cfg-9"
 	}
 	return e, g
+}
+
+// signupPost posts one signup call and reads its JSON answer.
+func signupPost(t *testing.T, e *env, c *http.Client, path string, v url.Values) (int, map[string]any) {
+	t.Helper()
+	r, err := c.PostForm(e.base+"/account/whatsapp/connect/"+path, v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out map[string]any
+	json.NewDecoder(r.Body).Decode(&out)
+	r.Body.Close()
+	return r.StatusCode, out
 }
 
 func TestWhatsAppConnectPage(t *testing.T) {
@@ -76,37 +62,50 @@ func TestWhatsAppConnectPage(t *testing.T) {
 	}
 	r, _ = c.Get(e.base + "/account/whatsapp/connect")
 	body := read(t, r)
-	if r.StatusCode != 200 || !strings.Contains(body, "connect.facebook.net/en_US/sdk.js") ||
-		!strings.Contains(body, `"cfg-9"`) || !strings.Contains(body, "whatsapp_business_app_onboarding") {
+	if r.StatusCode != 200 || !strings.Contains(body, "connect.facebook.net/en_US/sdk.js") || !strings.Contains(body, `"cfg-9"`) ||
+		!strings.Contains(body, `"v27.0"`) || !strings.Contains(body, "whatsapp_business_app_onboarding") ||
+		!strings.Contains(body, `data-mode="cloud_api"`) || !strings.Contains(body, `data-mode="coexistence"`) || !strings.Contains(body, "Not connected") {
 		t.Fatalf("connect page %d: %s", r.StatusCode, body)
 	}
 	if strings.Contains(body, "app-secret") {
 		t.Fatal("app secret on the page")
 	}
 	token := e.csrf(c, "/account/whatsapp/connect")
-	post := func(v url.Values) (int, map[string]string) {
-		r, err := c.PostForm(e.base+"/account/whatsapp/connect", v)
-		if err != nil {
-			t.Fatal(err)
-		}
-		var out map[string]string
-		json.NewDecoder(r.Body).Decode(&out)
-		r.Body.Close()
-		return r.StatusCode, out
-	}
-	if code, _ := post(url.Values{"code": {"good-code"}, "waba_id": {"70001"}, "phone_number_id": {"77777"}}); code != 403 {
+	if code, _ := signupPost(t, e, c, "start", url.Values{"mode": {"cloud_api"}}); code != 403 {
 		t.Fatalf("without csrf: %d", code)
 	}
-	if code, out := post(url.Values{"csrf": {token}, "code": {"old-code"}, "waba_id": {"70001"}, "phone_number_id": {"77777"}}); code != 400 || !strings.Contains(out["error"], "expired") {
+	start := func(c *http.Client, token string) string {
+		code, out := signupPost(t, e, c, "start", url.Values{"csrf": {token}, "mode": {"cloud_api"}, "business_name": {"Flower Shop Dubai"}})
+		id, _ := out["id"].(string)
+		if code != 200 || id == "" || out["status"] != "waiting" {
+			t.Fatalf("start: %d %v", code, out)
+		}
+		return id
+	}
+
+	// An expired code ends the try; the page can show why.
+	id := start(c, token)
+	if code, out := signupPost(t, e, c, "code", url.Values{"csrf": {token}, "id": {id}, "code": {"old-code"}}); code != 200 || out["status"] != "failed" ||
+		!strings.Contains(out["error"].(string), "expired") || out["retryable"] == true {
 		t.Fatalf("expired code: %d %v", code, out)
 	}
-	code, out := post(url.Values{"csrf": {token}, "code": {"good-code"}, "waba_id": {"70001"}, "phone_number_id": {"77777"},
-		"event": {"FINISH"}, "business_name": {"Flower Shop Dubai"}})
-	if code != 200 || !strings.HasPrefix(out["redirect"], "/account/whatsapp/agent?flash=") || !strings.Contains(out["redirect"], "business.facebook.com") {
+
+	// Code first, then Meta's event; the answer never holds the token.
+	id = start(c, token)
+	code, out := signupPost(t, e, c, "code", url.Values{"csrf": {token}, "id": {id}, "code": {"good-code"}})
+	if code != 200 || out["status"] != "connected" || !strings.HasPrefix(out["redirect"].(string), "/account/whatsapp/agent?flash=") ||
+		!strings.Contains(out["redirect"].(string), "business.facebook.com") {
 		t.Fatalf("connect: %d %v", code, out)
 	}
-	if !strings.Contains(g.log(), "POST /v27.0/77777/register") {
-		t.Fatalf("calls %s", g.log())
+	raw, _ := json.Marshal(out)
+	if strings.Contains(string(raw), "biz-token") || strings.Contains(string(raw), g.PINs["77777"]) {
+		t.Fatalf("secret in the answer: %s", raw)
+	}
+	if code, out := signupPost(t, e, c, "event", url.Values{"csrf": {token}, "id": {id}, "event": {"FINISH"}, "waba_id": {"70001"}, "phone_number_id": {"77777"}}); code != 200 || out["status"] != "connected" {
+		t.Fatalf("late event: %d %v", code, out)
+	}
+	if g.Count("/77777/register") != 1 {
+		t.Fatalf("calls %v", g.Calls())
 	}
 	u, _ := e.acc.UserByEmail("florist@shop.test")
 	acc, ok, _ := e.p.WhatsAppAccountByNumber("77777")
@@ -116,29 +115,47 @@ func TestWhatsAppConnectPage(t *testing.T) {
 	if prof, _ := e.p.AgentProfile(u.ID); prof.BusinessName != "Flower Shop Dubai" {
 		t.Fatalf("profile %+v", prof)
 	}
-	// Agent page: the number, with a disconnect form.
+	// Agent page: the number, the PIN button, a payment reminder and a disconnect form.
 	r, _ = c.Get(e.base + "/account/whatsapp/agent")
 	body = read(t, r)
-	if !strings.Contains(body, "50 000 0777") || !strings.Contains(body, `action="/account/whatsapp/disconnect"`) {
+	if !strings.Contains(body, "50 000 0777") || !strings.Contains(body, `action="/account/whatsapp/disconnect"`) ||
+		!strings.Contains(body, `action="/account/whatsapp/pin"`) || !strings.Contains(body, "Add a payment method") {
 		t.Fatalf("agent page: %s", body)
 	}
+	if strings.Contains(body, g.PINs["77777"]) {
+		t.Fatal("PIN shown without asking")
+	}
+	// The owner asks for the PIN: shown on a page of its own.
+	token = e.csrf(c, "/account/whatsapp/agent")
+	r, _ = c.PostForm(e.base+"/account/whatsapp/pin", url.Values{"csrf": {token}, "account_id": {itoa(acc.ID)}})
+	if body := read(t, r); r.StatusCode != 200 || !strings.Contains(body, g.PINs["77777"]) || r.Header.Get("Cache-Control") != "no-store" {
+		t.Fatalf("pin page %d", r.StatusCode)
+	}
 
-	// Another account cannot connect the same number.
+	// Another account cannot connect the same number...
 	c2 := e.browser()
 	e.signup(c2, "rival@shop.test")
 	t2 := e.csrf(c2, "/account/whatsapp/connect")
-	r, _ = c2.PostForm(e.base+"/account/whatsapp/connect", url.Values{"csrf": {t2}, "code": {"good-code"}, "waba_id": {"70001"}, "phone_number_id": {"77777"}})
-	if body := read(t, r); r.StatusCode != 400 || !strings.Contains(body, "already connected to another Renoxium account") {
-		t.Fatalf("taken: %d %s", r.StatusCode, body)
+	id2 := start(c2, t2)
+	if code, out := signupPost(t, e, c2, "code", url.Values{"csrf": {t2}, "id": {id2}, "code": {"rival-code"}}); code != 200 || out["status"] != "failed" ||
+		!strings.Contains(out["error"].(string), "another Renoxium account") {
+		t.Fatalf("taken: %d %v", code, out)
 	}
-	// ...nor disconnect it.
+	// ...nor read the first account's try, nor its PIN, nor disconnect it.
+	if code, _ := signupPost(t, e, c2, "retry", url.Values{"csrf": {t2}, "id": {id}}); code != 404 {
+		t.Fatalf("other account's try: %d", code)
+	}
+	r, _ = c2.PostForm(e.base+"/account/whatsapp/pin", url.Values{"csrf": {t2}, "account_id": {itoa(acc.ID)}})
+	if read(t, r); r.StatusCode != 404 {
+		t.Fatalf("other account's PIN: %d", r.StatusCode)
+	}
 	r, _ = c2.PostForm(e.base+"/account/whatsapp/disconnect", url.Values{"csrf": {t2}, "account_id": {itoa(acc.ID)}, "confirm": {"1"}})
 	if read(t, r); r.StatusCode != 404 {
 		t.Fatalf("other account's disconnect: %d", r.StatusCode)
 	}
 
-	// Disconnect needs the box ticked, then removes the number.
-	token = e.csrf(c, "/account/whatsapp/agent")
+	// Disconnect needs the box ticked, then removes the number, which the
+	// connect page then shows as disconnected.
 	r, _ = c.PostForm(e.base+"/account/whatsapp/disconnect", url.Values{"csrf": {token}, "account_id": {itoa(acc.ID)}})
 	read(t, r)
 	if _, ok, _ := e.p.WhatsAppAccountByNumber("77777"); !ok {
@@ -149,8 +166,37 @@ func TestWhatsAppConnectPage(t *testing.T) {
 	if _, ok, _ := e.p.WhatsAppAccountByNumber("77777"); ok {
 		t.Fatal("number kept")
 	}
-	if !strings.HasSuffix(g.log(), "DELETE /v27.0/70001/subscribed_apps") {
-		t.Fatalf("calls %s", g.log())
+	if calls := g.Calls(); calls[len(calls)-1] != "DELETE /70001/subscribed_apps" {
+		t.Fatalf("calls %v", calls)
+	}
+	r, _ = c.Get(e.base + "/account/whatsapp/connect")
+	if body := read(t, r); !strings.Contains(body, "Disconnected") || !strings.Contains(body, "you disconnected it here") {
+		t.Fatalf("connect page after disconnect: %s", body)
+	}
+}
+
+// Meta's window closed or failed: the try ends with the reason, and
+// Meta's session ID for support is on the connect page.
+func TestWhatsAppConnectCancel(t *testing.T) {
+	e, g := newSignupEnv(t, true)
+	c := e.browser()
+	e.signup(c, "florist@shop.test")
+	token := e.csrf(c, "/account/whatsapp/connect")
+	_, out := signupPost(t, e, c, "start", url.Values{"csrf": {token}, "mode": {"coexistence"}})
+	id := out["id"].(string)
+	code, out := signupPost(t, e, c, "event", url.Values{"csrf": {token}, "id": {id}, "event": {"ERROR"}, "session_id": {"sess-42"}, "error_code": {"524126"}, "error_message": {"Number not eligible"}})
+	if code != 200 || out["status"] != "failed" || out["session_id"] != "sess-42" || out["error_code"] != "524126" {
+		t.Fatalf("error: %d %v", code, out)
+	}
+	r, _ := c.Get(e.base + "/account/whatsapp/connect")
+	if body := read(t, r); !strings.Contains(body, "Number not eligible") || !strings.Contains(body, "sess-42") {
+		t.Fatalf("connect page: %s", body)
+	}
+	if code, out := signupPost(t, e, c, "start", url.Values{"csrf": {token}, "mode": {"something"}}); code != 400 || out["error"] == nil {
+		t.Fatalf("bad mode: %d %v", code, out)
+	}
+	if len(g.Calls()) != 0 {
+		t.Fatalf("Meta called: %v", g.Calls())
 	}
 }
 

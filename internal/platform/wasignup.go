@@ -3,7 +3,6 @@ package platform
 import (
 	"context"
 	"crypto/rand"
-	"database/sql"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -16,24 +15,15 @@ import (
 )
 
 // A merchant connects their own WhatsApp number with Meta's Embedded
-// Signup (docs/whatsapp-embedded-signup.md). The browser hands the server
-// a short-lived code and the number's IDs; ConnectWhatsApp finishes the
-// onboarding with Meta and stores the number for the merchant's account.
+// Signup (docs/whatsapp-embedded-signup.md). Each try is a row in
+// wa_signups (wasignups.go): the browser hands over the short-lived code
+// at once and the number's IDs when Meta's window reports them, and the
+// server finishes the onboarding step by step, checking every ID with the
+// merchant's token before using it.
 
 // DefaultAgentFallback is the fallback message a new merchant's agent
 // starts with.
 const DefaultAgentFallback = "Thanks for your message. We will get back to you soon."
-
-// WhatsAppConnect is what the signup popup returned.
-type WhatsAppConnect struct {
-	Code          string
-	WABAID        string
-	PhoneNumberID string
-	// Coexistence is true when the number stays in the WhatsApp Business
-	// app (event FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING): no registration.
-	Coexistence  bool
-	BusinessName string
-}
 
 // ErrSignupOff is returned when connecting numbers is not configured.
 var ErrSignupOff = errors.New("connecting WhatsApp numbers is not set up on this server")
@@ -42,88 +32,14 @@ var ErrSignupOff = errors.New("connecting WhatsApp numbers is not set up on this
 // from the merchant pages.
 var ErrOwnNumber = errors.New("Renoxium's own number is managed by the server settings")
 
+// ErrWABATaken is returned when a WhatsApp Business Account is connected
+// to another tenant.
+var ErrWABATaken = errors.New("this WhatsApp Business account is connected to another Renoxium account")
+
 var metaID = regexp.MustCompile(`^[0-9]{5,25}$`)
 
 // WhatsAppSignupOn reports whether merchants can connect numbers.
 func (p *Platform) WhatsAppSignupOn() bool { return p.cfg.WhatsAppOnboarding != nil }
-
-// ConnectWhatsApp exchanges the code, subscribes Renoxium's app to the
-// merchant's WhatsApp Business Account, registers a new number, and stores
-// it for tenantID with the agent off. A number of another tenant is refused
-// before Meta is called (ErrNumberTaken).
-func (p *Platform) ConnectWhatsApp(ctx context.Context, tenantID string, in WhatsAppConnect) (WAAccount, error) {
-	o := p.cfg.WhatsAppOnboarding
-	if o == nil {
-		return WAAccount{}, ErrSignupOff
-	}
-	if tenantID == "" || in.Code == "" || !metaID.MatchString(in.WABAID) || !metaID.MatchString(in.PhoneNumberID) {
-		return WAAccount{}, errors.New("the signup did not return a number; try again")
-	}
-	if p.ownNumber(in.PhoneNumberID) {
-		return WAAccount{}, ErrOwnNumber
-	}
-	var owner string
-	if err := p.db.QueryRow(`SELECT tenant_id FROM wa_accounts WHERE phone_number_id = ?`, in.PhoneNumberID).Scan(&owner); err == nil && owner != tenantID {
-		return WAAccount{}, ErrNumberTaken
-	} else if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return WAAccount{}, err
-	}
-	token, err := o.ExchangeCode(ctx, in.Code)
-	if err != nil {
-		return WAAccount{}, fmt.Errorf("Meta did not accept the signup (it is valid for 5 minutes): %w", err)
-	}
-	if err := o.SubscribeApp(ctx, token, in.WABAID); err != nil {
-		return WAAccount{}, fmt.Errorf("Meta refused to connect Renoxium to your WhatsApp account: %w", err)
-	}
-	pin := ""
-	if !in.Coexistence {
-		if pin, err = randomPIN(); err != nil {
-			return WAAccount{}, err
-		}
-		if err := o.RegisterNumber(ctx, token, in.PhoneNumberID, pin); err != nil {
-			return WAAccount{}, fmt.Errorf("Meta refused to register the number: %w", err)
-		}
-	}
-	info, err := o.Number(ctx, token, in.PhoneNumberID)
-	if err != nil {
-		slog.Warn("whatsapp connect: number details not read", "tenant", tenantID, "err", err)
-	}
-	acc := WAAccount{TenantID: tenantID, WABAID: in.WABAID, PhoneNumberID: in.PhoneNumberID,
-		DisplayNumber: info.DisplayPhoneNumber, Coexistence: in.Coexistence}
-	if err := p.UpsertWhatsAppAccount(acc, token); err != nil {
-		return WAAccount{}, err
-	}
-	var sealedPIN []byte
-	if pin != "" {
-		if sealedPIN, err = p.seal(waPINScope, in.PhoneNumberID, []byte(pin)); err != nil {
-			return WAAccount{}, err
-		}
-	}
-	if _, err := p.db.Exec(`UPDATE wa_accounts SET coexistence = ?, pin = coalesce(?, pin), health = 'ok', health_reason = '', health_at = 0
-		WHERE tenant_id = ? AND phone_number_id = ?`, in.Coexistence, sealedPIN, tenantID, in.PhoneNumberID); err != nil {
-		return WAAccount{}, err
-	}
-	if _, err := p.AgentProfile(tenantID); errors.Is(err, sql.ErrNoRows) {
-		name := strings.TrimSpace(in.BusinessName)
-		if name == "" {
-			name = info.VerifiedName
-		}
-		if name == "" {
-			name = "Our business"
-		}
-		if err := p.SaveAgentProfile(AgentProfile{TenantID: tenantID, BusinessName: clipRunes(name, 200), Fallback: DefaultAgentFallback}); err != nil {
-			return WAAccount{}, err
-		}
-	} else if err != nil {
-		return WAAccount{}, err
-	}
-	a, ok, err := p.WhatsAppAccountByNumber(in.PhoneNumberID)
-	if err != nil || !ok {
-		return WAAccount{}, fmt.Errorf("whatsapp connect: number not stored: %v", err)
-	}
-	slog.Info("whatsapp number connected", "tenant", tenantID, "account", a.ID, "coexistence", in.Coexistence)
-	return a, nil
-}
 
 // waPINScope seals the two-step verification PIN set at registration.
 const waPINScope = "wa-pin"
@@ -134,6 +50,25 @@ func randomPIN() (string, error) {
 		return "", err
 	}
 	return fmt.Sprintf("%06d", n.Int64()), nil
+}
+
+// WhatsAppPIN returns the two-step verification PIN Renoxium set (or the
+// owner typed) for one of the tenant's numbers. "" when there is none,
+// such as for a number that stays in the WhatsApp Business app.
+func (p *Platform) WhatsAppPIN(tenantID string, accountID int64) (string, error) {
+	var phone string
+	var sealed []byte
+	if err := p.db.QueryRow(`SELECT phone_number_id, pin FROM wa_accounts WHERE tenant_id = ? AND id = ?`, tenantID, accountID).Scan(&phone, &sealed); err != nil {
+		return "", err
+	}
+	if len(sealed) == 0 {
+		return "", nil
+	}
+	plain, err := p.open(waPINScope, phone, sealed)
+	if err != nil {
+		return "", errors.New("the PIN cannot be read")
+	}
+	return string(plain), nil
 }
 
 // IsOwnWhatsAppNumber reports whether a number is Renoxium's own, which
@@ -196,6 +131,18 @@ func (p *Platform) removeWhatsAppAccount(a WAAccount, reason string) error {
 		reason, time.Now().Unix(), a.TenantID, a.TenantID, a.ID); err != nil {
 		return err
 	}
+	// The owner's pages show the number as disconnected, and why, until it
+	// is connected again. Its PIN is kept for that.
+	var pin []byte
+	if err := tx.QueryRow(`SELECT pin FROM wa_accounts WHERE tenant_id = ? AND id = ?`, a.TenantID, a.ID).Scan(&pin); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`INSERT INTO wa_disconnects (tenant_id, phone_number_id, display_number, reason, at, pin) VALUES (?, ?, ?, ?, ?, ?)
+		ON CONFLICT (tenant_id, phone_number_id) DO UPDATE SET display_number = excluded.display_number, reason = excluded.reason, at = excluded.at,
+		pin = coalesce(excluded.pin, wa_disconnects.pin)`,
+		a.TenantID, a.PhoneNumberID, a.DisplayNumber, reason, time.Now().Unix(), pin); err != nil {
+		return err
+	}
 	if _, err := tx.Exec(`DELETE FROM wa_accounts WHERE tenant_id = ? AND id = ?`, a.TenantID, a.ID); err != nil {
 		return err
 	}
@@ -249,6 +196,10 @@ func (p *Platform) ApplyWhatsAppEcho(e whatsapp.Echo) (ok bool, err error) {
 	acc, found, err := p.WhatsAppAccountByNumber(e.PhoneNumberID)
 	if err != nil || !found {
 		return false, err
+	}
+	if !acc.FromWABA(e.WABAID) {
+		slog.Warn("whatsapp echo for a number of another WhatsApp Business account, dropped", "phone_number_id", e.PhoneNumberID)
+		return false, nil
 	}
 	tx, err := p.db.Begin()
 	if err != nil {
