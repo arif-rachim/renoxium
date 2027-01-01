@@ -1607,10 +1607,10 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <p class="name">{{if .Member}}Up to {{.MaxApps}} apps{{else}}Up to {{.FreeApps}} apps{{end}} <span class="per">{{.AppCount}} used</span></p>
 {{if .Granted}}<p><span class="pill plain">granted</span> <span class="muted">Given by Renoxium: your apps pay no shop fee and need no work app subscription.</span></p>
 {{else if .HasCard}}<p><span class="pill live">card saved</span> <span class="muted">{{.Card}}</span></p>
-<p class="muted">Saving a card charges nothing. Each app is still paid for on its own: simple sites are free, shops pay {{.Fee}}% of their card payments, work apps AED {{.WorkPrice}} a month each.</p>
+<p class="muted">Saving a card charges nothing. Each app is still paid for on its own: simple sites are free, shops pay {{.Fee}}% of their card payments, work apps AED {{.WorkPrice}} a month each, plus {{.Fee}}% of any card payments.</p>
 {{else}}{{if .CardExpired}}<p><span class="pill wait">card expired</span> <span class="muted">{{.Card}}</span></p>{{end}}
 <p class="muted">A free account may have {{.FreeApps}} apps. Save a card to create up to {{.MaxApps}}: saving a card charges nothing, and your apps keep running if you remove it later.</p>
-<p class="muted">Each app is paid for on its own: simple sites are free, shops pay {{.Fee}}% of their card payments, work apps AED {{.WorkPrice}} a month each.</p>{{end}}</div>
+<p class="muted">Each app is paid for on its own: simple sites are free, shops pay {{.Fee}}% of their card payments, work apps AED {{.WorkPrice}} a month each, plus {{.Fee}}% of any card payments.</p>{{end}}</div>
 {{if not .Granted}}<div class="hero-acts"><div class="acts">{{if and .Ready (not .HasCard)}}<form method="post" action="/billing/card"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Save a card</button></form>{{end}}
 {{if .CanManage}}<form method="post" action="/billing/portal"><input type="hidden" name="csrf" value="{{.CSRF}}"><button{{if not .HasCard}} class="secondary"{{end}}>Manage billing</button></form>{{end}}</div>
 {{if .CanManage}}<p class="fine" style="margin-top:8px">Replace or remove your card, manage work app subscriptions and download invoices.</p>{{end}}</div>{{end}}</div></section>
@@ -1731,7 +1731,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{else}}<form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="shop"><button class="secondary">Make it a shop</button></form>{{end}}</section>
 <section class="panel bcell"><div class="ph"><h2>Work app</h2>{{if eq .Plan.Kind "work"}}<span class="pill {{if .Plan.WorkPaid}}live{{else}}wait{{end}}">{{if .Plan.WorkPaid}}{{.Plan.WorkStatus}}{{else}}chosen{{end}}</span>{{end}}</div>
 <p class="price">AED {{.Price}} <small>/ month</small></p>
-<ul><li>For an app that does not charge its customers: a CRM, a queue, staff attendance, a members' portal</li><li>Also for a shop paid only in cash or by bank transfer</li><li>Your own domain, {{.Users}} staff included{{if .Seats}}; each one more AED {{.SeatPrice}} a month, up to {{.MaxUsers}}{{end}}</li></ul>
+<ul><li>For an app that does not charge its customers: a CRM, a queue, staff attendance, a members' portal</li><li>Also for a shop paid only in cash or by bank transfer</li><li>Card payments, if it takes any: {{.Fee}}%, as in a shop</li><li>Your own domain, {{.Users}} staff included{{if .Seats}}; each one more AED {{.SeatPrice}} a month, up to {{.MaxUsers}}{{end}}</li></ul>
 {{if .Plan.WorkPaid}}<p class="muted">{{if .Plan.WorkSeats}}AED {{.Monthly}} a month: AED {{.Price}} with {{.Users}} staff, plus {{.Plan.WorkSeats}} more at AED {{.SeatPrice}}. {{end}}{{with .PeriodEnd}}Renews {{.}}. {{end}}Paid by card through Stripe.</p>
 <form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="manage"><button class="secondary">Manage subscription</button></form>
 {{else if not .Ready}}<p class="muted">Work app subscriptions are not available on this server yet.</p>
@@ -1866,7 +1866,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <div class="bento fill" style="grid-template-columns:minmax(280px,1fr) minmax(0,2.4fr)">
 <section class="panel bcell"><div class="ph"><h2>Stripe</h2></div>
 {{if not .Account.StripeConfigured}}<p>Card payments are not available on this Renoxium server yet.</p>
-{{else if not .Account.StripeAccount}}<p>Connect a Stripe account to take card payments. Shoppers pay you directly; Stripe's fees are charged to your Stripe account{{if .Fee}}, and as a shop Renoxium takes {{.Fee}}% of each card payment (<a href="/apps/{{.App}}/plan">see Plan</a>){{else}}, and Renoxium takes no fee{{end}}.</p>
+{{else if not .Account.StripeAccount}}<p>Connect a Stripe account to take card payments. Shoppers pay you directly; Stripe's fees are charged to your Stripe account{{if .Fee}}, and Renoxium takes {{.Fee}}% of each card payment (<a href="/apps/{{.App}}/plan">see Plan</a>){{else}}, and Renoxium takes no fee{{end}}.</p>
 <div class="note"><p><strong>Before you start, have these ready.</strong> Stripe checks every business by law, and its form takes 15–30 minutes. In the UAE it usually asks for:</p>
 <ul><li>the trade licence and the memorandum of association (for a company)</li><li>the passport and Emirates ID or visa of the owner and of each person owning 25% or more</li>
 <li>the business address and phone number</li><li>a UAE bank account in the business's name (IBAN), for payouts</li></ul>

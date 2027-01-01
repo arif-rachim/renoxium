@@ -102,8 +102,9 @@ func TestPlansDecideFeeAndPublishing(t *testing.T) {
 		t.Fatalf("granted fee = %q", fee)
 	}
 
-	// A work app pays its subscription instead of the fee, on a member's
-	// account too, and pauses when the subscription ends.
+	// A work app pays its subscription and, on card payments, the same 2%
+	// as a shop, on a member's account too; it pauses when the
+	// subscription ends.
 	for _, owner := range []string{"usr_free", "usr_member"} {
 		app := strings.TrimPrefix(owner, "usr_") + "-work"
 		p.CreateApp(owner, app)
@@ -118,7 +119,7 @@ func TestPlansDecideFeeAndPublishing(t *testing.T) {
 		}
 		connect(app)
 		do(t, p, "POST", app+".renoxium.test", "/buy", url.Values{})
-		if fee := fs.sessions[len(fs.sessions)-1].Get("payment_intent_data[application_fee_amount]"); fee != "" {
+		if fee := fs.sessions[len(fs.sessions)-1].Get("payment_intent_data[application_fee_amount]"); fee != "1000" {
 			t.Fatalf("%s fee = %q", app, fee)
 		}
 		if got := p.StaffLimit(app); got != platform.WorkAppUsers {

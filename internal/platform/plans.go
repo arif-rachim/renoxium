@@ -21,8 +21,8 @@ const (
 	planGranted = "granted"
 )
 
-// FreePlanFeePercent is Renoxium's cut of card payments in shops. Work apps
-// pay their subscription instead; apps of granted accounts pay neither.
+// FreePlanFeePercent is Renoxium's cut of card payments in shops and work
+// apps alike; apps of granted accounts pay none.
 const FreePlanFeePercent = 2
 
 // AppsPerPlan is how many apps an account may create on each plan.
@@ -69,10 +69,10 @@ func (p *Platform) granted(app string) bool { return p.planOf(p.ownerOf(app)) ==
 func ForgetPlan(owner string) { planCache.Delete(owner) }
 
 // applicationFee is Renoxium's cut of a card payment, in the smallest unit:
-// shops pay it, free and member accounts alike; work apps pay their
-// subscription instead, and apps of granted accounts pay nothing.
+// shops and work apps pay it (a work app on top of its subscription), free
+// and member accounts alike; apps of granted accounts pay nothing.
 func (p *Platform) applicationFee(app string, total int64) int64 {
-	if p.cfg.SelfHosted || p.granted(app) || p.workPaid(app) { // a direct charge has no platform to pay
+	if p.cfg.SelfHosted || p.granted(app) { // a direct charge has no platform to pay
 		return 0
 	}
 	return int64(math.Round(float64(total) * FreePlanFeePercent / 100))
