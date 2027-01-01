@@ -49,7 +49,15 @@ func (s *Site) registerOwnerWhatsApp() {
 	s.mux.HandleFunc("POST /account/whatsapp/agent/actions", s.ownerWhatsAppStoreActions)
 	s.mux.HandleFunc("POST /account/whatsapp/agent/datastore", s.ownerWhatsAppDataStore)
 	s.mux.HandleFunc("GET /account/whatsapp/connect", s.ownerWhatsAppConnectPage)
-	s.mux.HandleFunc("POST /account/whatsapp/connect", s.ownerWhatsAppConnect)
+	s.mux.HandleFunc("POST /account/whatsapp/connect/start", s.ownerWhatsAppSignupStart)
+	s.mux.HandleFunc("POST /account/whatsapp/connect/code", s.ownerWhatsAppSignupCode)
+	s.mux.HandleFunc("POST /account/whatsapp/connect/event", s.ownerWhatsAppSignupEvent)
+	s.mux.HandleFunc("POST /account/whatsapp/connect/pick", s.ownerWhatsAppSignupPick)
+	s.mux.HandleFunc("POST /account/whatsapp/connect/pin", s.ownerWhatsAppSignupPIN)
+	s.mux.HandleFunc("POST /account/whatsapp/connect/retry", s.ownerWhatsAppSignupRetry)
+	s.mux.HandleFunc("GET /account/whatsapp/connect/status", s.ownerWhatsAppSignupStatus)
+	s.mux.HandleFunc("POST /account/whatsapp/pin", s.ownerWhatsAppShowPIN)
+	s.mux.HandleFunc("POST /account/whatsapp/sync", s.ownerWhatsAppSync)
 	s.mux.HandleFunc("POST /account/whatsapp/disconnect", s.ownerWhatsAppDisconnect)
 }
 
@@ -689,6 +697,10 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <details class="agstep{{if .Steps.Number}} done{{end}}" id="numbers"{{if eq .Open 1}} open{{end}}><summary><span class="dot">{{if .Steps.Number}}&#10003;{{else}}1{{end}}</span><span><strong>Connect your number</strong><span class="muted">{{with .Accounts}}{{range $i, $a := .}}{{if $i}}, {{end}}{{with .DisplayNumber}}{{.}}{{else}}Number {{$a.PhoneNumberID}}{{end}}{{end}}{{else}}Your WhatsApp Business number{{end}}</span></span></summary><div class="body">
 {{range .Accounts}}<p style="margin:0 0 6px"><strong>{{with .DisplayNumber}}{{.}}{{else}}Number {{.PhoneNumberID}}{{end}}</strong></p>
 {{if and (ne .Health "ok") (ne .Health "")}}<p class="flash warn" style="margin:6px 0">Meta warned about this number: {{.Health}} ({{.HealthReason}}, {{.HealthAt.Format "2 Jan 15:04"}} UTC). The agent does not answer until Renoxium FZC clears it; write to developer@renoxium.com.</p>{{end}}
+{{if not (index $.Own .ID)}}{{if .Coexistence}}<p class="muted" style="margin:6px 0">Contacts and chat history from the WhatsApp Business app: {{if and .SyncContactsID .SyncHistoryID (ne .SyncContactsID "pending") (ne .SyncHistoryID "pending")}}asked from Meta (request {{.SyncHistoryID}}).{{else}}not synced yet.{{end}}</p>
+{{with .SyncError}}<p class="flash warn" style="margin:6px 0">{{.}}</p>{{end}}{{if and .SyncError (or (eq .SyncContactsID "") (eq .SyncHistoryID ""))}}<form method="post" action="/account/whatsapp/sync" style="margin:6px 0"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{.ID}}"><button class="secondary">Try the sync again</button></form>{{end}}
+{{else}}<form method="post" action="/account/whatsapp/pin" style="margin:6px 0"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{.ID}}"><button class="secondary">Show the two-step verification PIN</button></form>{{end}}
+<p class="fine" style="margin:6px 0">Meta bills your WhatsApp messages. <a href="https://business.facebook.com/wa/manage/home/" target="_blank" rel="noopener">Add a payment method in WhatsApp Manager</a> if you have not yet.</p>{{end}}
 {{if $.SignupOn}}{{if not (index $.Own .ID)}}<details class="disc"><summary>Disconnect this number</summary><form method="post" action="/account/whatsapp/disconnect"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{.ID}}">
 <label><input type="checkbox" name="confirm" value="1" required> Disconnect {{with .DisplayNumber}}{{.}}{{else}}this number{{end}} from Renoxium. The agent stops answering on it; your conversations stay here.{{if .Coexistence}} The WhatsApp Business app keeps working.{{end}}</label><button class="danger">Disconnect</button></form></details>{{end}}{{end}}
 {{else}}<p class="muted">No number is connected. Meta opens a window where you choose your WhatsApp Business number; Meta bills its message fees to you directly.</p>{{end}}
