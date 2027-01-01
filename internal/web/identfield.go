@@ -282,6 +282,9 @@ type identField struct {
 	Email     string
 	Countries []country
 	Limited   bool // only some countries are listed
+	// Group names the WhatsApp/email switch for screen readers ("Send the
+	// code by" when empty); PhoneHelp and EmailHelp add a line under each.
+	Group, PhoneHelp, EmailHelp string
 }
 
 // identField builds the field, keeping what r's form held. method is the

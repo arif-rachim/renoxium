@@ -24,7 +24,7 @@ func TestStaffAccess(t *testing.T) {
 	if code, _ := add("sara@shop.ae"); code != 303 {
 		t.Fatalf("add staff: %d", code)
 	}
-	if msg := e.mail.last(t, "sara@shop.ae", "staff_invite"); !strings.Contains(msg.Text, "/apps/omar-shop") || msg.ReplyTo != "omar@shop.ae" {
+	if msg := e.mail.last(t, "sara@shop.ae", "staff_invite"); !strings.Contains(msg.Text, "/invite/") || msg.ReplyTo != "omar@shop.ae" {
 		t.Fatalf("invite: %+v", msg)
 	}
 

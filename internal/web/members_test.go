@@ -212,3 +212,93 @@ func TestTransferApp(t *testing.T) {
 		t.Fatal("transfer not in the activity log")
 	}
 }
+
+// TestMembersByWhatsApp adds staff by WhatsApp number: the owner gets a link
+// to send on WhatsApp, and the person signs in with that number to join.
+func TestMembersByWhatsApp(t *testing.T) {
+	e, owner := editorEnv(t)
+	v := url.Values{"csrf": {e.csrf(owner, "/apps/omar-shop/members")}, "method": {"whatsapp"}, "country": {"AE"}, "phone": {"050 123 4567"}, "role": {"staff"}}
+	r, _ := owner.PostForm(e.base+"/apps/omar-shop/members", v)
+	loc := r.Header.Get("Location")
+	if read(t, r); r.StatusCode != 303 || !strings.Contains(loc, "shared=") {
+		t.Fatalf("add by number: %d %s", r.StatusCode, loc)
+	}
+	r, _ = owner.Get(e.base + loc)
+	page := read(t, r)
+	if !strings.Contains(page, "971501234567</strong>") || !strings.Contains(page, "https://wa.me/971501234567?text=") || !strings.Contains(page, "Send on WhatsApp") {
+		t.Fatalf("share box missing:\n%s", page)
+	}
+	link := inviteRE.FindString(page[strings.Index(page, "invite-link"):])
+	if link == "" || !strings.HasPrefix(link, "/invite/") {
+		t.Fatal("no invitation link on the page")
+	}
+	// The share box is shown once per link: a reload of the plain page has none.
+	if r, _ := owner.Get(e.base + "/apps/omar-shop/members"); strings.Contains(read(t, r), "Send on WhatsApp") {
+		t.Fatal("share box shown without the redirect")
+	}
+	if r, _ := owner.Get(e.base + "/apps/omar-shop/members"); !strings.Contains(read(t, r), "has not opened the link yet") {
+		t.Fatal("not-joined staff not marked")
+	}
+
+	// An email account cannot take it.
+	other := e.browser()
+	e.signup(other, "nadia@shop.ae")
+	if r, _ := other.Get(e.base + link); !strings.Contains(read(t, r), "in to Renoxium with that WhatsApp number") {
+		t.Fatal("wrong account not told to use the number")
+	}
+
+	// The number's owner signs in with WhatsApp and opens the app.
+	staff := e.browser()
+	e.signIn(staff, "+971501234567", "/")
+	if r, _ := staff.Get(e.base + link); !strings.Contains(read(t, r), "Help run omar-shop") {
+		t.Fatal("staff invite page")
+	}
+	if r, _ := staff.PostForm(e.base+link, url.Values{"csrf": {e.csrf(staff, link)}}); r.StatusCode != 303 || r.Header.Get("Location") != "/apps/omar-shop" {
+		t.Fatalf("join: %d", r.StatusCode)
+	}
+	if r, _ := staff.Get(e.base + "/apps/omar-shop/t/products"); r.StatusCode != 200 {
+		t.Fatalf("staff data: %d", r.StatusCode)
+	}
+	if r, _ := staff.Get(e.base + "/apps/omar-shop/payments"); r.StatusCode == 200 {
+		t.Fatalf("staff payments: %d", r.StatusCode)
+	}
+	if r, _ := owner.Get(e.base + "/apps/omar-shop/members"); strings.Contains(read(t, r), "has not opened the link yet") {
+		t.Fatal("joined staff still marked")
+	}
+	// Removing the number ends access.
+	owner.PostForm(e.base+"/apps/omar-shop/members/remove", url.Values{"csrf": {e.csrf(owner, "/apps/omar-shop/members")}, "email": {"+971501234567"}})
+	if r, _ := staff.Get(e.base + "/apps/omar-shop/t/products"); r.StatusCode != 404 {
+		t.Fatalf("removed staff: %d", r.StatusCode)
+	}
+}
+
+// TestMembersStaffLink: staff added by email get the invitation link too,
+// and the owner can make a new one.
+func TestMembersStaffLink(t *testing.T) {
+	e, owner := editorEnv(t)
+	r, _ := owner.PostForm(e.base+"/apps/omar-shop/members", url.Values{"csrf": {e.csrf(owner, "/apps/omar-shop/members")}, "email": {"sam@shop.ae"}})
+	read(t, r)
+	first := inviteRE.FindString(e.mail.last(t, "sam@shop.ae", "staff_invite").Text)
+	if first == "" {
+		t.Fatal("staff email has no invitation link")
+	}
+	r, _ = owner.PostForm(e.base+"/apps/omar-shop/members/link", url.Values{"csrf": {e.csrf(owner, "/apps/omar-shop/members")}, "email": {"sam@shop.ae"}})
+	loc := r.Header.Get("Location")
+	if read(t, r); r.StatusCode != 303 {
+		t.Fatalf("new link: %d", r.StatusCode)
+	}
+	r, _ = owner.Get(e.base + loc)
+	page := read(t, r)
+	second := inviteRE.FindString(page[strings.Index(page, "invite-link"):])
+	if second == "" || second == first {
+		t.Fatal("no new link")
+	}
+	sam := e.browser()
+	e.signup(sam, "sam@shop.ae")
+	if r, _ := sam.Get(e.base + first); r.StatusCode != 404 {
+		t.Fatalf("old link still works: %d", r.StatusCode)
+	}
+	if r, _ := sam.PostForm(e.base+second, url.Values{"csrf": {e.csrf(sam, second)}}); r.StatusCode != 303 {
+		t.Fatalf("join: %d", r.StatusCode)
+	}
+}

@@ -40,10 +40,13 @@ var errPublishForbidden = fmt.Errorf("ask the app's owner to publish, or to allo
 type Caller struct {
 	UserID, Email  string
 	EmailConfirmed bool
+	// Phone is the account's WhatsApp number (E.164), proved with a code.
+	Phone string
 }
 
 // RoleOf returns the caller's role on app ("" for none) and whether they
-// may publish it. Editors are matched by account, staff by confirmed email.
+// may publish it. Editors are matched by account, staff by account, by
+// confirmed email or by WhatsApp number.
 func (p *Platform) RoleOf(c Caller, app string) (role string, mayPublish bool) {
 	if c.UserID != "" && p.CheckOwner(c.UserID, app) == nil {
 		return RoleOwner, true
@@ -56,6 +59,9 @@ func (p *Platform) RoleOf(c Caller, app string) (role string, mayPublish bool) {
 		}
 	}
 	if c.EmailConfirmed && c.Email != "" && p.IsStaff(app, c.Email) {
+		return RoleStaff, false
+	}
+	if c.Phone != "" && p.IsStaff(app, c.Phone) {
 		return RoleStaff, false
 	}
 	return "", false
@@ -92,8 +98,8 @@ func (p *Platform) Can(c Caller, app string, a Action) error {
 // SharedApps lists the apps the caller helps run as an active editor or
 // staff member (not the ones they own), with the role on each.
 func (p *Platform) SharedApps(c Caller) ([]AppInfo, []string, error) {
-	rows, err := p.db.Query(`SELECT app, role FROM app_members WHERE status = 'active' AND ((user_id != '' AND user_id = ?) OR (role = 'staff' AND email = ? AND ?))
-		ORDER BY app`, c.UserID, strings.ToLower(c.Email), c.EmailConfirmed && c.Email != "")
+	rows, err := p.db.Query(`SELECT app, role FROM app_members WHERE status = 'active' AND ((user_id != '' AND user_id = ?) OR (role = 'staff' AND email = ? AND ?)
+		OR (role = 'staff' AND email = ? AND ?)) ORDER BY app`, c.UserID, strings.ToLower(c.Email), c.EmailConfirmed && c.Email != "", c.Phone, c.Phone != "")
 	if err != nil {
 		return nil, nil, err
 	}

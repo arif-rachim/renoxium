@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+
+	"github.com/arif-rachim/renoxium/internal/whatsapp"
 )
 
 // GrantedStaff is how many members (staff and editors) each app of a
@@ -26,12 +28,39 @@ const (
 	MemberPending = "pending"
 )
 
-// Member is a person who helps run an app.
+// Member is a person who helps run an app. Email is how the owner named
+// them: an email address, or a WhatsApp number in E.164 form (+9715...).
 type Member struct {
 	Email, UserID, Role, Status, InvitedBy string
 	MayPublish                             bool
 	InviteExpires                          int64
 	CreatedAt                              string
+}
+
+// IsPhone reports whether the member was added by WhatsApp number.
+func (m Member) IsPhone() bool { return strings.HasPrefix(m.Email, "+") }
+
+// Joined reports whether the member opened the invitation (or, for an
+// editor, accepted it) with their Renoxium account.
+func (m Member) Joined() bool { return m.UserID != "" }
+
+// normalizeContact turns what the owner typed into a member's contact: a
+// lower-cased email address, or a WhatsApp number in E.164 form.
+func normalizeContact(raw string) (string, bool) {
+	raw = strings.TrimSpace(raw)
+	if strings.Contains(raw, "@") {
+		return normalizeEmail(raw)
+	}
+	n, ok := whatsapp.Normalize(raw)
+	return n, ok && strings.HasPrefix(n, "+")
+}
+
+// contactOf normalizes a contact for a lookup, keeping raw when it is neither.
+func contactOf(raw string) string {
+	if c, ok := normalizeContact(raw); ok {
+		return c
+	}
+	return strings.ToLower(strings.TrimSpace(raw))
 }
 
 func (p *Platform) ensureStaffTable() error {
@@ -129,9 +158,9 @@ func (p *Platform) staffLimitFor(app, owner string) int {
 // checkNewMember validates an email for a new member of app and checks the
 // member limit. It returns the normalized email.
 func (p *Platform) checkNewMember(app, email string) (string, error) {
-	email = strings.ToLower(strings.TrimSpace(email))
-	if _, ok := normalizeEmail(email); !ok {
-		return "", errors.New("enter a valid email address")
+	email, ok := normalizeContact(email)
+	if !ok {
+		return "", errors.New("enter a valid email address or WhatsApp number (with the country code)")
 	}
 	if limit := p.StaffLimit(app); p.MemberCount(app) >= limit {
 		if limit == 0 {
@@ -148,9 +177,11 @@ func (p *Platform) checkNewMember(app, email string) (string, error) {
 	return email, nil
 }
 
-// AddStaff gives an email staff access to an app, within the plan's limit.
+// AddStaff gives an email or WhatsApp number staff access to an app,
+// within the plan's limit. Access works at once for an account that
+// proved that email or number; InviteLink makes the link that tells them.
 func (p *Platform) AddStaff(app, email, by string) error {
-	email = strings.ToLower(strings.TrimSpace(email))
+	email = contactOf(email)
 	var role string
 	if p.db.QueryRow(`SELECT role FROM app_members WHERE app = ? AND email = ?`, app, email).Scan(&role) == nil {
 		if role == RoleStaff {
@@ -168,14 +199,14 @@ func (p *Platform) AddStaff(app, email, by string) error {
 
 // RemoveStaff ends an email's staff access.
 func (p *Platform) RemoveStaff(app, email string) error {
-	_, err := p.db.Exec(`DELETE FROM app_members WHERE app = ? AND email = ? AND role = 'staff'`, app, strings.ToLower(email))
+	_, err := p.db.Exec(`DELETE FROM app_members WHERE app = ? AND email = ? AND role = 'staff'`, app, contactOf(email))
 	return err
 }
 
-// IsStaff reports whether an email has staff access to an app.
+// IsStaff reports whether an email or WhatsApp number has staff access to an app.
 func (p *Platform) IsStaff(app, email string) bool {
 	var n int
-	p.db.QueryRow(`SELECT count(*) FROM app_members WHERE app = ? AND email = ? AND role = 'staff' AND status = 'active'`, app, strings.ToLower(email)).Scan(&n)
+	p.db.QueryRow(`SELECT count(*) FROM app_members WHERE app = ? AND email = ? AND role = 'staff' AND status = 'active'`, app, contactOf(email)).Scan(&n)
 	return n > 0
 }
 
