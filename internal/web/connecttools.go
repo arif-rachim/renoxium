@@ -73,7 +73,7 @@ var _ = template.Must(pages.Parse(`
 <ul>
 <li>A Renoxium account is required (free to create). A free account may have {{.FreeApps}} apps; a member (an owner who saved a card with Renoxium, which charges nothing by itself) up to {{.MemberApps}}.</li>
 <li>No credits and no per-request charges: building and changing apps through the assistant is not counted.</li>
-<li>Shop: AED 0 a month. Card payments go to the owner's own Stripe account; Stripe charges its own payment processing fees, and on top of them Renoxium takes {{.Fee}}% of each card payment as its platform fee. Renoxium does not hold shoppers' money. A work app pays a monthly subscription instead. See <a href="/terms">Terms</a>.</li>
+<li>Shop: AED 0 a month. Card payments go to the owner's own Stripe account; Stripe charges its own payment processing fees, and on top of them Renoxium takes {{.Fee}}% of each card payment as its platform fee. Renoxium does not hold shoppers' money. A work app pays a monthly subscription, and the same {{.Fee}}% on any card payments it takes. See <a href="/terms">Terms</a>.</li>
 <li>Built for businesses in the United Arab Emirates (AED prices, English and Arabic apps).</li>
 </ul>
 
