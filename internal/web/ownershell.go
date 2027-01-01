@@ -16,7 +16,7 @@ type ownerShell struct {
 	Title, Email, Plan, PlanName, CSRF string
 	Name, Initial                      string // the person's name, and the letter in the avatar
 	Verified, Operator, SingleApp      bool
-	Main, Account, Ops                 []shellLink
+	Main, Account, Help, Ops           []shellLink
 	Bottom                             []bottomLink // the bar at the foot of a phone's screen
 }
 
@@ -35,14 +35,17 @@ func (s *Site) ownerShell(u accounts.User, title, current, csrf string) ownerShe
 		return shellLink{Label: label, Href: href, Current: href == current}
 	}
 	sh := ownerShell{Title: title, Email: u.Label(), Name: u.Name(), Initial: avatarInitial(u), Plan: plan, PlanName: planName(plan), CSRF: csrf, Verified: u.Verified,
-		Main:    []shellLink{link("Your apps", "/"), link("Templates", "/templates"), link("Academy", "/academy")},
-		Account: []shellLink{link("Plan and billing", "/billing"), link("Account settings", "/account"), link("Connect and help", "/connect")}}
+		Main:    []shellLink{link("Your apps", "/")},
+		Account: []shellLink{link("Plan and billing", "/billing"), link("Account settings", "/account")},
+		Help:    []shellLink{link("Connect and help", "/connect"), link("Academy", "/academy"), link("Support", "/support")}}
 	if s.SingleApp == "" && (s.waSignupOn() || s.platform.TenantHasWhatsAppData(u.ID)) {
 		sh.Main = append(sh.Main, link("WhatsApp", "/account/whatsapp"))
 	}
+	sh.Main = append(sh.Main, link("Templates", "/templates"))
 	if s.SingleApp != "" { // a self-hosted server: one app, no Renoxium service pages
 		sh.Main = []shellLink{link("Your app", "/apps/"+s.SingleApp)}
 		sh.Account = []shellLink{link("Account settings", "/account")}
+		sh.Help = nil
 		sh.SingleApp = true
 		sh.Bottom = []bottomLink{{Label: "Your app", Href: "/apps/" + s.SingleApp, Icon: "home"}, {Label: "Account", Href: "/account", Icon: "user", Current: current == "/account"}}
 		return sh
@@ -154,8 +157,39 @@ var billingNotices = map[string]string{
 const ownerTemplates = `
 {{define "owntop"}}{{template "head" .Shell.Title}}<body class="app own">{{if .Shell.SingleApp}}{{template "nav" "single"}}{{else}}{{template "nav"}}{{end}}{{template "bnav" .Shell.Bottom}}<div class="shell">{{template "ownnav" .Shell}}<main class="appmain">{{end}}
 {{define "ownnav"}}<aside class="sidenav" id="sidemenu" aria-label="Account"><div class="who"><span class="avatar" aria-hidden="true">{{.Initial}}</span><div class="id"><strong>{{or .Name .Email}}</strong>{{if .Name}}<span class="sub">{{.Email}}</span>{{end}}{{if .SingleApp}}<span class="pill plan-{{.Plan}}">{{.PlanName}} plan</span>{{else}}<a class="pill plan-{{.Plan}}" href="/billing">{{.PlanName}} plan</a>{{end}}</div></div>
-<nav><h3>Workspace</h3>{{template "navlist" .Main}}<h3>Account</h3>{{template "navlist" .Account}}{{with .Ops}}<h3>Operator</h3>{{template "navlist" .}}{{end}}</nav>
-<form class="signout" method="post" action="/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="secondary">Sign out</button></form></aside>
+<nav><h3>Workspace</h3>{{template "navlist" .Main}}<h3>Account</h3>{{template "navlist" .Account}}{{with .Help}}<h3>Help</h3>{{template "navlist" .}}{{end}}{{with .Ops}}<div class="opsgroup"><h3>Operator</h3>{{template "navlist" .}}</div>{{end}}</nav>
+<form class="signout" method="post" action="/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="secondary">Sign out</button></form></aside><style>
+/* Account menu: an icon for each item (drawn by CSS, so the links' own HTML stays as it is), Operator set apart, Sign out always in view. */
+body.own .sidenav li a{display:flex;align-items:center;gap:10px}
+body.own .sidenav li a::before{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:var(--i) center/18px no-repeat;mask:var(--i) center/18px no-repeat;opacity:.8}
+body.own .sidenav li a[aria-current]::before{opacity:1}body.own .sidenav li a .navbadge{margin-inline-start:auto}
+body.own .sidenav li a:is([href='/'],[href^='/apps/']){--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'/%3E%3C/svg%3E")}
+body.own .sidenav li a:is([href='/account/whatsapp'],[href='/operator/whatsapp']){--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z'/%3E%3C/svg%3E")}
+body.own .sidenav li a[href='/templates']{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'/%3E%3C/svg%3E")}
+body.own .sidenav li a[href='/billing']{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18v12H3zM3 10h18M7 15h3'/%3E%3C/svg%3E")}
+body.own .sidenav li a[href='/account']{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E")}
+body.own .sidenav li a[href='/connect']{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4'/%3E%3C/svg%3E")}
+body.own .sidenav li a[href='/academy']{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14'/%3E%3C/svg%3E")}
+body.own .sidenav li a[href='/support']{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01'/%3E%3C/svg%3E")}
+body.own .sidenav li a[href='/operator']{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13h8V3H3zM13 21h8V11h-8zM13 3h8v6h-8zM3 21h8v-6H3z'/%3E%3C/svg%3E")}
+body.own .sidenav li a[href='/operator/accounts']{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3'/%3E%3C/svg%3E")}
+body.own .sidenav li a[href='/operator/apps']{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 3 7.5l9 4.5 9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5'/%3E%3C/svg%3E")}
+body.own .sidenav li a[href='/operator/resources']{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01'/%3E%3C/svg%3E")}
+body.own .sidenav li a[href='/operator/growth']{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8M15 7h6v6'/%3E%3C/svg%3E")}
+body.own .sidenav .opsgroup{margin-top:16px;padding:4px 0 6px;border-radius:14px;background:rgb(0 0 0 / .16);box-shadow:inset 0 0 0 1px rgb(201 162 39 / .28)}
+body.own .sidenav .opsgroup h3{color:var(--gold)!important;margin-top:8px}
+@media(min-width:1000px) and (min-height:600px){html:root body.own .sidenav{display:flex;flex-direction:column;overflow:hidden}
+body.own .sidenav>.who{flex:none}body.own .sidenav>nav{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgb(255 255 255 / .25) transparent;margin-inline:-4px;padding-inline:4px}
+html:root body.own .sidenav li a{padding:6px 12px}html:root body.own .sidenav h3{margin:12px 0 4px}html:root body.own .sidenav .who{margin-bottom:6px}
+body.own .sidenav>.signout{flex:none;padding-top:10px;border-top:1px solid rgb(255 255 255 / .12);margin-top:10px}body.own .sidenav>.signout button{margin-top:0}}
+/* Phones and tablets: the profile lives in the Menu, so a page starts with its title. */
+@media(max-width:999px){body.own:not(.menu-open) .sidenav{display:none}
+body.own.menu-open .sidenav .who{padding-bottom:14px;border-bottom:1px solid rgb(255 255 255 / .12)}
+body.own.menu-open .sidenav li a{display:flex;min-height:48px;padding:10px 14px}
+body.own.menu-open .sidenav li a::before{width:20px;height:20px;-webkit-mask-size:20px;mask-size:20px}
+body.own.menu-open .sidenav .opsgroup{padding:4px 6px 8px;margin-top:22px}body.own.menu-open .sidenav .opsgroup h3{margin:12px 8px 6px}}
+</style>
+
 {{if .Operator}}<script>(function(){var a=document.querySelector('.sidenav a[href="/operator/whatsapp"]');if(!a)return;
 function show(n){var b=a.querySelector(".navbadge");if(!n){if(b)b.remove();return}if(!b){b=document.createElement("span");b.className="navbadge";a.append(b)}b.textContent=n;b.setAttribute("aria-label",n+" new")}
 function check(){if(document.hidden)return;fetch("/operator/whatsapp/count",{credentials:"same-origin",cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d)show(d.unhandled)}).catch(function(){})}
@@ -189,7 +223,14 @@ body.own .sidenav .who strong{font-size:14px;font-weight:500;overflow:hidden;tex
 .kv{display:grid;grid-template-columns:auto 1fr;gap:10px 20px;margin:0;font-size:15px}.kv dt{color:var(--muted);font-size:14px}.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .danger-zone{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.danger-zone h2{color:var(--bad)}
 .settings-grid{display:grid;gap:16px;align-items:start}@media(min-width:1100px){.settings-grid{grid-template-columns:1fr 1fr}}.settings-grid .panel+.panel{margin-top:0}
-.settings-grid label:first-of-type{margin-top:4px}.settings-grid button{margin-top:16px}
+.settings-grid label:first-of-type{margin-top:4px}.settings-grid .idtabs label{margin-top:0}html body.app .idf .help{margin:6px 0 0;max-width:none}.settings-grid button{margin-top:16px}
+/* Plan and billing: one column of cards in reading order (plan, usage, agent, apps, prices); on a wide screen plan and usage sit side by side. Text never shares a row with the buttons, so it cannot be squeezed. */
+.billstack{display:grid;gap:16px;align-content:start;grid-template-columns:minmax(0,1fr)}.billstack>*{margin:0!important;min-width:0}
+@media(min-width:1200px){.billstack{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.billstack>:not(.planstat):not(.usage){grid-column:1/-1}}
+.planstat .hero{display:flex;flex-direction:column;align-items:stretch;gap:14px}.planstat .hero p{max-width:68ch}.planstat .hero-acts .fine{margin-top:8px}
+.billstack .usage .meters{margin-top:4px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}body.own .bento.fill{align-items:start}.billstack .ph{flex-wrap:wrap}
+/* Account settings: at most two columns on a computer, each card as tall as its content; sign-in and security first, export and delete last. */
+@media(min-width:1000px){.settings-grid.bento{display:block!important;columns:2;column-gap:16px}.settings-grid.bento>*{break-inside:avoid;display:block;width:100%;margin:0 0 16px!important;grid-area:auto!important}}
 .appmain .card{border-radius:var(--radius)}.appmain .card+.card,.appmain .card+.panel,.appmain .panel+.card{margin-top:16px}
 </style>{{end}}`
 

@@ -1,6 +1,7 @@
 package web
 
 import (
+	"bytes"
 	"crypto/subtle"
 	"github.com/arif-rachim/renoxium/internal/platform"
 	"html/template"
@@ -99,7 +100,16 @@ func (s *Site) registerLanding() {
 	s.mux.HandleFunc("GET /data-deletion", s.legalPage("data-deletion"))
 	s.mux.HandleFunc("GET /support", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		landingPages.ExecuteTemplate(w, "support", map[string]any{"Legal": s.legalOrDefaults(), "Base": s.base, "MCP": s.base + "/mcp", "Abuse": s.AbuseEmail})
+		data := map[string]any{"Legal": s.legalOrDefaults(), "Base": s.base, "MCP": s.base + "/mcp", "Abuse": s.AbuseEmail}
+		// Signed in, the page sits in the console like Connect and help, with the same text.
+		if u, ok := s.currentUser(r); ok && s.SingleApp == "" {
+			var body bytes.Buffer
+			if err := landingPages.ExecuteTemplate(&body, "support_body", data); err == nil {
+				render(w, http.StatusOK, "support_console", map[string]any{"Shell": s.ownerShell(u, "Support", "/support", s.csrfToken(w, r)), "Body": template.HTML(body.String())})
+				return
+			}
+		}
+		landingPages.ExecuteTemplate(w, "support", data)
 	})
 	// /contact is the address people guess (and old links and monitors
 	// still use); the contact page itself lives at /support.
@@ -993,7 +1003,9 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 
 {{define "support"}}{{template "lhead" "Support | Renoxium"}}{{template "legaltop" .}}
 <h1>Support</h1><p class="meta">Help with your Renoxium account, your apps and the Renoxium connector in ChatGPT and Claude.</p>
-<h2>Contact us</h2><p>{{with .Legal.Email}}Write to <a href="mailto:{{.}}">{{.}}</a>{{else}}Sign in and write to us from your account{{end}} with your account email and, if it is about an app, its address. We answer within two working days (UAE time), in English or Arabic.</p>
+{{template "support_body" .}}</main></div>
+{{template "footer" .Legal}}</body></html>{{end}}
+{{define "support_body"}}<h2>Contact us</h2><p>{{with .Legal.Email}}Write to <a href="mailto:{{.}}">{{.}}</a>{{else}}Sign in and write to us from your account{{end}} with your account email and, if it is about an app, its address. We answer within two working days (UAE time), in English or Arabic.</p>
 {{with .Legal.AgentLink}}<p><a href="{{.}}" rel="noopener">Chat with our agent on WhatsApp</a>. Answered by an AI agent. A person can take over at any time.</p>{{end}}
 <h2>Connect Renoxium to your AI assistant</h2><p>Install Renoxium from the plugin directory in ChatGPT or Claude, or add it as a custom connector with this address. Then sign in with your Renoxium account when asked:</p>
 <p><code>{{.MCP}}</code></p><p>Step-by-step instructions for each assistant are on <a href="/connect">Connect</a>.</p>
@@ -1003,8 +1015,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <p><b>Something on my site does not work.</b> Ask your assistant to read the app's log and fix it; it can see errors from your visitors' pages. You can also undo a change by publishing an earlier version in your admin panel.</p>
 <p><b>Is there a limit on changes?</b> No. Renoxium has no credits: ask your assistant to build and change your apps as often as you like, on every plan.</p>
 <p><b>I want to stop using Renoxium.</b> On the Account page you can download all your data and delete your account. Removing the connector from your assistant ends its access right away.</p>
-<h2>More</h2><p><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="/abuse">Report a site</a>{{with .Abuse}} (or <a href="mailto:{{.}}">{{.}}</a>){{end}}</p></main></div>
-{{template "footer" .Legal}}</body></html>{{end}}
+<h2>More</h2><p><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="/abuse">Report a site</a>{{with .Abuse}} (or <a href="mailto:{{.}}">{{.}}</a>){{end}}</p>{{end}}
 
 {{define "terms"}}{{template "lhead" "Terms of Service | Renoxium"}}{{template "legaltop" .}}
 <h1>Terms of Service</h1><p class="meta">{{.Legal.Company}}{{with .Legal.Address}}, {{.}}{{end}}</p>

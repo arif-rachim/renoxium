@@ -53,7 +53,7 @@ html:root body.app .avatar{background:var(--accent-soft);color:var(--brand)}
 /* Side menu on a computer: a solid navy column, gold for the page you are on. */
 @media(min-width:1000px){
 html:root body.app .sidenav{background:var(--navy);color:#e7ecf4;border:0;border-radius:20px;box-shadow:none;padding:20px 12px;margin-top:20px}
-html:root body.app .appmain{padding-top:20px}html:root body.app .appmain>:first-child{margin-top:0}
+html:root body.app .appmain{padding-top:20px;padding-inline-end:14px;scrollbar-gutter:stable}html:root body.app .appmain>:first-child{margin-top:0}
 /* One left edge for everything in the menu: the back link, the app's name, its address, the headings and the links. */
 html:root body.app .sidenav :is(a.back,.who,h3,.datastage){margin-inline:0;padding-inline:12px}html:root body.app .sidenav a.back{display:block}
 html:root body.app .sidenav :is(strong,a,li a){color:#e7ecf4}html:root body.app .sidenav :is(h3,.sub,a.back){color:#93a2bf}html:root body.app .sidenav a.back:hover{color:#fff}
@@ -63,7 +63,16 @@ html:root body.app .sidenav li a{border:0;border-radius:10px;padding:8px 12px;bo
 html:root body.app .sidenav li a:hover{background:rgb(255 255 255 / .06)}
 html:root body.app .sidenav li a[aria-current]{background:rgb(255 255 255 / .1);color:var(--gold);font-weight:600}
 html:root body.app .sidenav .navbadge{background:var(--gold);color:var(--gold-ink)}
-html:root body.app .sidenav .signout button{background:transparent;color:#e7ecf4;border:1px solid rgb(255 255 255 / .2)}}
+html:root body.app .sidenav .signout button{background:transparent;color:#e7ecf4;border:1px solid rgb(255 255 255 / .2)}
+/* A long menu on a short screen scrolls with a visible, quiet scrollbar, so nothing below the fold is hidden. */
+html:root body.app .sidenav{scrollbar-width:thin;scrollbar-color:rgb(255 255 255 / .28) transparent}
+html:root body.app:not(.own) .sidenav li a{padding:6px 12px}}
+/* Cards are as tall as their content: no stretched white blocks beside a longer neighbour. */
+html:root body.app .bento.fill:not(.ovw){align-items:start}
+@media(min-width:1000px){
+/* The app overview's agent banner: on a laptop its text gets a row of its own instead of a narrow middle column. */
+}
+@media(min-width:1000px) and (max-width:1399px) and (min-height:600px){html:root body.app .ovw.dash .agent{grid-template-columns:minmax(0,1fr) auto}html:root body.app .ovw.dash .agent .help{grid-column:1/-1;grid-row:2}}
 @media(min-width:1000px) and (min-height:600px){html:root body.app .sidenav{height:auto;max-height:calc(100% - 40px);align-self:start}}
 /* Phones and tablets: the opened menu is navy too. */
 @media(max-width:999px){
