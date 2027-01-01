@@ -359,6 +359,17 @@ func convert(t appdef.Table, values map[string]string) ([]string, []any, FieldEr
 				continue
 			}
 			v = raw
+		case len(c.Options) > 0 && c.Input == "tags":
+			for _, x := range strings.Split(raw, ",") { // several options, kept as "a, b"
+				if !slices.Contains(c.Options, strings.TrimSpace(x)) {
+					ferr[c.Name] = "choose from: " + strings.Join(c.Options, ", ")
+					break
+				}
+			}
+			if ferr[c.Name] != "" {
+				continue
+			}
+			v = raw
 		case len(c.Options) > 0 && !slices.Contains(c.Options, raw):
 			ferr[c.Name] = "choose one of: " + strings.Join(c.Options, ", ")
 			continue

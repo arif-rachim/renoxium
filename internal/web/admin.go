@@ -246,7 +246,15 @@ type field struct {
 	OwnerOnly                                    bool                 // file columns seen by staff: no link, no delete
 	Mask                                         string               // number boxes: "int" or "dec" (see uikit.go)
 	Date, Time                                   string               // datetime columns: dd-Mmm-yyyy and hh:mm
+	DateOnly                                     bool                 // datetime columns with input date: no time box
+	RangeStart, RangeEnd                         string               // a start/end pair of datetime columns: the other box's id
 	Phone                                        phoneField           // phone columns: country list and number
+	Unit, Min, Max, Step                         string               // number fields (adminfields.go)
+	MaxLen                                       int
+	Stars                                        []int
+	Hours, Minutes                               string          // duration
+	Picked                                       map[string]bool // chips and tags
+	Pair                                         *field          // location: the longitude beside the latitude
 }
 
 func (s *Site) adminForm(w http.ResponseWriter, r *http.Request) {
@@ -294,36 +302,26 @@ func (s *Site) renderForm(w http.ResponseWriter, r *http.Request, status int, ap
 	hasImage := false
 	for _, c := range t.Columns {
 		f := field{Name: c.Name, Label: columnLabel(c), Help: c.Help, Type: c.Type, Value: values[c.Name], Required: c.Required, Error: errs[c.Name]}
-		switch {
-		case len(c.Options) > 0:
-			f.Input, f.Options = "select", c.Options
+		f.Input = widgetFor(t, c)
+		switch f.Input {
+		case "skip":
+			continue
+		case "select":
+			f.Options = c.Options
 			if f.Value != "" && !slices.Contains(c.Options, f.Value) {
 				f.Options = append([]string{f.Value}, c.Options...)
 			}
-		}
-		switch c.Type {
-		case "boolean":
-			f.Input, f.Checked = "checkbox", f.Value == "1"
-		case "integer", "real":
-			f.Input, f.Mask = "number", "int"
-			if c.Type == "real" {
-				f.Mask = "dec"
+		case "checkbox":
+			f.Checked = f.Value == "1"
+		case "refselect":
+			if choices, err := s.platform.RefChoices(r.Context(), app, c); err == nil {
+				f.Choices = choices
+			} else {
+				f.Input = "number"
 			}
-			if c.Ref != "" {
-				if choices, err := s.platform.RefChoices(r.Context(), app, c); err == nil {
-					f.Input, f.Choices = "refselect", choices
-				}
-			}
-		case "datetime":
-			f.Input = "datetime"
-			f.Date, f.Time = splitDateTime(f.Value)
-		case "json":
-			f.Input = "textarea"
-		case "image":
-			f.Input = "image"
+		case "image", "signature":
 			hasImage = true
 		case "file":
-			f.Input = "file"
 			f.OwnerOnly = !isOwner
 			if pf, err := s.platform.PrivateFileInfo(app, s.platform.AdminStageFor(r.Context(), app), f.Value); err == nil {
 				f.FileName = pf.Name
@@ -331,19 +329,15 @@ func (s *Site) renderForm(w http.ResponseWriter, r *http.Request, status int, ap
 					f.FileName = "Document"
 				}
 			}
-		default:
-			if f.Input == "select" {
-				break
-			}
-			f.Input = "text"
-			if len(f.Value) > 80 || strings.ContainsAny(f.Value, "\n") || longText(c.Name) {
+		case "phone":
+			f.Phone = s.phoneFieldFor("f-"+c.Name, c.Name, r.PostFormValue(c.Name+"__country"), f.Value, false)
+			f.Phone.Required = c.Required
+		case "text":
+			if len(f.Value) > 80 || strings.ContainsAny(f.Value, "\n") {
 				f.Input = "textarea"
-			} else if c.Type == "text" && phoneColumn(c.Name) {
-				f.Input = "phone"
-				f.Phone = s.phoneFieldFor("f-"+c.Name, c.Name, r.PostFormValue(c.Name+"__country"), f.Value, false)
-				f.Phone.Required = c.Required
 			}
 		}
+		s.fillWidget(r, t, c, &f, values)
 		fields = append(fields, f)
 	}
 	var other string
@@ -423,6 +417,13 @@ func (s *Site) adminSave(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, c := range t.Columns {
 		values[c.Name] = r.PostFormValue(c.Name)
+		if v, msg := readWidget(r, t, c, values[c.Name]); msg != "" {
+			values[c.Name] = v
+			uploadErrs[c.Name] = msg
+			continue
+		} else {
+			values[c.Name] = v
+		}
 		switch {
 		case c.Type == "datetime" && (r.PostForm.Has(c.Name+"__date") || r.PostForm.Has(c.Name+"__time")):
 			v, msg := joinDateTime(r.PostFormValue(c.Name+"__date"), r.PostFormValue(c.Name+"__time"))

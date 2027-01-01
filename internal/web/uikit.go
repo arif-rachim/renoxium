@@ -54,8 +54,9 @@ html.rxs-lock,html.rxs-lock body{overflow:hidden}
 .rxmask .rxcal{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;margin:0;padding:0;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer}
 html:root body .rxmask .rxcal{background:none;color:var(--muted);border:0;box-shadow:none}
 .rxmask .rxcal::before{content:"";display:block;width:18px;height:18px;margin:auto;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat}
-.rxmask input[data-mask=date]{padding-inline-end:44px}
-.rxmask .rxnative{position:absolute;inset-inline-end:6px;bottom:0;width:34px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+.rxmask input[data-mask=date],.rxmask input[data-mask=time]{padding-inline-end:44px}
+.rxmask .rxclock::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+@media(min-width:761px){.rxsheet{justify-content:center;align-items:center}.rxsheet .rxs-panel{width:min(460px,92vw);max-height:80vh;border-radius:20px;transform:translateY(12px);opacity:0;transition:transform .2s,opacity .2s}.rxsheet.on .rxs-panel{opacity:1;transform:none}.rxsheet .rxs-grab{visibility:hidden;padding-top:4px}}
 .dtf{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
 input[data-mask]{font-variant-numeric:tabular-nums}
 </style>
@@ -118,7 +119,7 @@ var monDone=MON.indexOf(mon)>=0;if(!monDone)yr="";
 return day+(dayDone&&(mon||!del)?"-":"")+mon+(monDone&&(yr||!del)?"-":"")+yr}
 function fmtTime(v,del){var s=v.replace(/\D/g,"").slice(0,4),h=s.slice(0,2),mi=s.slice(2);if(h.length>=1&&+h[0]>2){h="0"+s[0];mi=s.slice(1,3)}if(h.length===2&&+h>23){h=h[0];mi=""}
 if(mi.length&&+mi[0]>5)mi="";return h+(h.length===2&&(mi||!del)?":":"")+mi}
-function iso(v){var m=v.match(/^(\d{2})-([A-Za-z]{3})-(\d{4})$/);if(!m)return"";var i=MON.indexOf(m[2][0].toUpperCase()+m[2].slice(1).toLowerCase());return i<0?"":m[3]+"-"+String(i+1).padStart(2,"0")+"-"+m[1]}
+function iso(v){var m=v.match(/^(\d{2})-([A-Za-z]{3})-(\d{4})$/);if(!m)return"";var i=MON.indexOf(m[2][0].toUpperCase()+m[2].slice(1).toLowerCase());if(i<0||new Date(+m[3],i,+m[1]).getDate()!==+m[1])return"";return m[3]+"-"+String(i+1).padStart(2,"0")+"-"+m[1]}
 function enhanceMask(el){if(el.dataset.rxm)return;el.dataset.rxm=1;var k=el.dataset.mask;
 var ph={int:"0",dec:"0.0",date:"dd-mmm-yyyy",time:"hh:mm"}[k];if(ph&&!el.placeholder)el.placeholder=ph;
 el.setAttribute("inputmode",k==="dec"?"decimal":k==="date"?"text":"numeric");el.autocomplete="off";if(k==="date"||k==="time")el.maxLength=k==="date"?11:5;
@@ -127,16 +128,14 @@ out=k==="int"?fmtNum(v,false):k==="dec"?fmtNum(v,true):k==="date"?fmtDate(v,del)
 if(atEnd||k==="date"||k==="time"){el.setSelectionRange(out.length,out.length);return}
 var p=0,n=0;while(p<out.length&&n<digitsBefore){if(/[\d.A-Za-z-]/.test(out[p]))n++;p++}el.setSelectionRange(p,p)}
 el.addEventListener("input",run);if(el.value)run();
-if(k==="date"&&!el.closest(".rxmask")){var w=d.createElement("span");w.className="rxmask";el.parentNode.insertBefore(w,el);w.appendChild(el);
-var nat=d.createElement("input");nat.type="date";nat.tabIndex=-1;nat.className="rxnative";nat.setAttribute("aria-hidden","true");
-var cal=d.createElement("button");cal.type="button";cal.className="rxcal";cal.setAttribute("aria-label","Pick a date");w.append(cal,nat);
-cal.addEventListener("click",function(){nat.value=iso(el.value);try{nat.showPicker()}catch(_){nat.focus();nat.click()}});
-nat.addEventListener("change",function(){var m=nat.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return;el.value=m[3]+"-"+MON[+m[2]-1]+"-"+m[1];el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}))})}}
+if((k==="date"||k==="time")&&!el.closest(".rxmask")){var w=d.createElement("span");w.className="rxmask";el.parentNode.insertBefore(w,el);w.appendChild(el);
+var cal=d.createElement("button");cal.type="button";cal.className=k==="date"?"rxcal":"rxcal rxclock";cal.setAttribute("aria-label",k==="date"?"Pick a date":"Pick a time");w.appendChild(cal);
+cal.addEventListener("click",function(){if(window.rxFields)window.rxFields[k==="date"?"calendar":"slots"](el)})}}
 /* Thousands commas are only for the eye: the form sends the plain number. */
 d.addEventListener("submit",function(e){[].forEach.call(e.target.querySelectorAll('input[data-mask=int],input[data-mask=dec]'),function(el){el.value=el.value.replace(/,/g,"")})},true);
 function all(){[].forEach.call(d.querySelectorAll("select"),enhanceSelect);[].forEach.call(d.querySelectorAll("input[data-mask]"),enhanceMask)}
 if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",all);else all();
-window.rxKit={refresh:all}})()</script>{{end}}
+window.rxKit={refresh:all,MON:MON,iso:iso,labelOf:labelOf}})()</script>{{template "uifields"}}{{end}}
 
 {{define "phonefield"}}<div class="phone">
 <select class="cc" name="{{.CountryName}}" id="{{.CountryID}}" aria-label="Country">{{range .Countries}}<option value="{{.ISO}}" data-flag="{{.Flag}}" data-code="+{{.Code}}" data-name="{{.Name}}"{{if eq .ISO $.Country}} selected{{end}}>{{.Flag}} {{.Name}} (+{{.Code}})</option>{{end}}</select>

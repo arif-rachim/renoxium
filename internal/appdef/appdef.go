@@ -8,6 +8,7 @@ import (
 	"html"
 	"html/template"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -251,6 +252,22 @@ type Column struct {
 	// Ref makes an integer column hold the id of a row of another table.
 	Ref      string `json:"ref,omitempty" jsonschema:"integer columns only: the table whose row id this column holds, e.g. salesmen; the admin panel shows a drop-down of that table's rows by name and shows the name in lists"`
 	RefLabel string `json:"ref_label,omitempty" jsonschema:"with ref: the column of the other table shown as the row's name; default its first text column"`
+	// Input, Unit, Min, Max and MaxLength choose and shape the admin panel's field; most columns need none,
+	// as the panel guesses from the type and the name (price -> money, email, barcode, latitude/longitude ...).
+	Input     string   `json:"input,omitempty" jsonschema:"admin panel field, only when the guess from the name is wrong: integer: stepper, slider, rating (1-5 stars), percent, duration (minutes), money; real: money, percent, slider; text: chips (options as buttons), tags (several options, kept as 'a, b'), email, url, instagram, barcode (scan with the camera), color, secret (hidden, with a show button), textarea, text; image: photo, signature; datetime: datetime, date"`
+	Unit      string   `json:"unit,omitempty" jsonschema:"admin panel: the unit shown beside a number, e.g. AED, kg, %; money defaults to AED"`
+	Min       *float64 `json:"min,omitempty" jsonschema:"admin panel: the smallest number allowed (stepper, slider, money, percent)"`
+	Max       *float64 `json:"max,omitempty" jsonschema:"admin panel: the largest number allowed; a slider needs it (default 100)"`
+	MaxLength int      `json:"max_length,omitempty" jsonschema:"admin panel: the most characters a text may have; a counter shows what is left"`
+}
+
+// ColumnInputs lists the admin panel fields each column type may ask for with input.
+var ColumnInputs = map[string][]string{
+	"integer":  {"stepper", "slider", "rating", "percent", "duration", "money", "number"},
+	"real":     {"money", "percent", "slider", "number"},
+	"text":     {"chips", "tags", "email", "url", "instagram", "barcode", "color", "secret", "textarea", "text", "select", "phone"},
+	"image":    {"photo", "signature"},
+	"datetime": {"datetime", "date"},
 }
 
 // Route maps a method and path to a template or a script.
@@ -353,6 +370,15 @@ func (a *App) Validate() []string {
 			}
 			if len(c.Options) > 0 && c.Type != "text" {
 				add("table %q: column %q: options are only for text columns", t.Name, c.Name)
+			}
+			if c.Input != "" && !slices.Contains(ColumnInputs[c.Type], c.Input) {
+				add("table %q: column %q: input %q does not fit a %s column (use one of: %s)", t.Name, c.Name, c.Input, c.Type, strings.Join(ColumnInputs[c.Type], ", "))
+			}
+			if (c.Input == "chips" || c.Input == "tags") && len(c.Options) == 0 {
+				add("table %q: column %q: input %s needs options", t.Name, c.Name, c.Input)
+			}
+			if c.Min != nil && c.Max != nil && *c.Min > *c.Max {
+				add("table %q: column %q: min is above max", t.Name, c.Name)
 			}
 			if len(c.Options) > 100 || len(c.Label) > 80 || len(c.Help) > 300 {
 				add("table %q: column %q: keep label under 80 characters, help under 300 and at most 100 options", t.Name, c.Name)

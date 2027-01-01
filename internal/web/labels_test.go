@@ -29,7 +29,7 @@ func TestAdminLabelsAndOptions(t *testing.T) {
 		t.Fatal("list misses the column label")
 	}
 	page := get("/apps/huda-shop/t/orders/1")
-	for _, want := range []string{"Who ordered", `<select id="f-status" name="status">`, "<option selected>pending</option>", "<option>shipped</option>", "leaves the shop"} {
+	for _, want := range []string{"Who ordered", `<input type="radio" name="status" value="pending" id="f-status" checked>`, `<input type="radio" name="status" value="shipped">`, "leaves the shop"} {
 		if !strings.Contains(page, want) {
 			t.Fatalf("form misses %q:\n%s", want, page)
 		}
