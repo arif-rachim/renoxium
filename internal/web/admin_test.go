@@ -120,13 +120,27 @@ func TestAdminPanel(t *testing.T) {
 		t.Fatalf("add: %d %s", r.StatusCode, loc)
 	}
 	code, page := get(alice, loc)
-	if code != 200 || !strings.Contains(page, "Saved.") || !strings.Contains(page, `value="2026-12-01T09:30"`) ||
+	if code != 200 || !strings.Contains(page, "Saved.") || !strings.Contains(page, `value="01-Dec-2026"`) || !strings.Contains(page, `value="09:30"`) ||
 		!strings.Contains(page, `checked`) || !strings.Contains(page, "&lt;script&gt;") || strings.Contains(page, "<script>alert") {
 		t.Fatalf("edit page: %d %s", code, page)
 	}
 	row, err := e.p.AdminGet(context.Background(), "al-noor", "products", 2)
 	if err != nil || row["price_aed"] != 95.5 || row["stock"] != int64(12) || row["active"] != int64(1) || row["available_from"] != "2026-12-01 09:30:00" {
 		t.Fatalf("stored row: %v %v", row, err)
+	}
+
+	// The masked boxes: thousands commas, and the date and time typed as 02-Jan-2027 and 8:15.
+	r, _ = post(alice, "/apps/al-noor/t/products/2", url.Values{"name": {"Musk"}, "price_aed": {"1,095.5"}, "stock": {"1,200"},
+		"available_from__date": {"02-Jan-2027"}, "available_from__time": {"8:15"}})
+	if r.StatusCode != http.StatusSeeOther {
+		t.Fatalf("masked edit: %d", r.StatusCode)
+	}
+	if row, _ := e.p.AdminGet(context.Background(), "al-noor", "products", 2); row["price_aed"] != 1095.5 || row["stock"] != int64(1200) || row["available_from"] != "2027-01-02 08:15:00" {
+		t.Fatalf("masked row: %v", row)
+	}
+	r, page = post(alice, "/apps/al-noor/t/products/2", url.Values{"name": {"Musk"}, "price_aed": {"1"}, "available_from__date": {"31-Feb-2027"}})
+	if r.StatusCode != 422 || !strings.Contains(page, "Write the date like 05-Jan-2027") || !strings.Contains(page, `value="31-Feb-2027"`) {
+		t.Fatalf("bad date: %d %s", r.StatusCode, page)
 	}
 
 	// Validation errors keep the typed values and explain the problem.

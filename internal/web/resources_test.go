@@ -118,7 +118,7 @@ func TestOperatorResources(t *testing.T) {
 	if code, _ := post("/operator/resources/prices", url.Values{"cpu_hour": {"-3"}}, true); code != 400 {
 		t.Fatalf("negative price: %d", code)
 	}
-	if r, _ := ops.Get(e.base + "/operator/prices"); !strings.Contains(read(t, r), `name="cpu_hour" inputmode="decimal" value="0.2"`) {
+	if r, _ := ops.Get(e.base + "/operator/prices"); !strings.Contains(read(t, r), `name="cpu_hour" data-mask="dec" value="0.2"`) {
 		t.Error("saved price not shown")
 	}
 

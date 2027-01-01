@@ -508,9 +508,9 @@ const growthTemplate = `{{define "growth"}}<style>
 </tbody></table></div>
 <div class="forms"><form method="post" action="/operator/growth"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="spend"><input type="hidden" name="cohort" value="{{.Cohort}}">
 <div><label for="g-month">Month</label><input id="g-month" name="month" type="month" value="{{.ThisMonth}}" max="{{.ThisMonth}}" required></div>
-<div><label for="g-spend">Marketing spend (AED)</label><input id="g-spend" name="spend" inputmode="numeric" pattern="[0-9, ]+" placeholder="1500" required></div><button class="secondary">Save spend</button></form>
+<div><label for="g-spend">Marketing spend (AED)</label><input id="g-spend" name="spend" data-mask="int" pattern="[0-9, ]+" placeholder="1500" required></div><button class="secondary">Save spend</button></form>
 <form method="post" action="/operator/growth"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="margin"><input type="hidden" name="cohort" value="{{.Cohort}}">
-<div><label for="g-margin">Gross margin (%)</label><input id="g-margin" name="margin" type="number" min="1" max="100" value="{{.E.GrossMarginPct}}" required></div><button class="secondary">Save margin</button></form></div>
+<div><label for="g-margin">Gross margin (%)</label><input id="g-margin" name="margin" data-mask="int" value="{{.E.GrossMarginPct}}" required></div><button class="secondary">Save margin</button></form></div>
 <p class="muted">MRR counts paid account plans, of which there are none now; ARPA leaves out card fees. LTV needs at least 5 paying accounts and at least one cancellation in the last 30 days.</p></div></div>
 
 {{else}}<h2 style="margin-top:8px">Activation by template <span class="muted">· {{.CohortLabel}}</span></h2>

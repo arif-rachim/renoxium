@@ -877,7 +877,7 @@ const resourcesTemplate = `{{define "operator_resources"}}{{template "owntop" .}
 </details>
 {{else}}<h2 style="margin-top:0" id="prices">Unit prices and fair use</h2>
 <form class="col grow" method="post" action="/operator/resources/prices"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="window" value="{{.Window.Key}}"><div class="prices grow">
-{{range .Prices}}<div><label for="p-{{.Key}}">{{.Label}} <span class="muted">({{.Unit}})</span></label><input id="p-{{.Key}}" name="{{.Key}}" inputmode="decimal" value="{{.Value}}"></div>{{end}}</div>
+{{range .Prices}}<div><label for="p-{{.Key}}">{{.Label}} <span class="muted">({{.Unit}})</span></label><input id="p-{{.Key}}" name="{{.Key}}" data-mask="dec" value="{{.Value}}"></div>{{end}}</div>
 <button class="secondary">Save prices</button></form>{{end}}</div>{{template "appbottom"}}{{end}}
 
 {{define "rescell"}}<td class="n"><span class="cell"><span{{if .Bad}} class="bad"{{end}}>{{.Text}}</span>{{if .Width}}<span class="cb{{if .Bad}} bad{{end}}" style="width:{{.Width}}%"></span>{{end}}</span></td>{{end}}
@@ -908,7 +908,7 @@ const resourcesTemplate = `{{define "operator_resources"}}{{template "owntop" .}
 <form method="post" action="/operator/resources/{{.App}}/action"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="window" value="{{.Window.Key}}">
 <h2>Throttle for a while</h2><p class="muted">Only this app is limited; other apps keep their slots. The owner sees a notice in the admin panel until it ends.</p>
 <label for="t-slots">Scripts at the same time</label><select id="t-slots" name="slots"><option value="1">1</option><option value="0">normal ({{.MaxSlots}})</option></select>
-<label for="t-min">Script runs a minute <span class="muted">(empty: no budget)</span></label><input id="t-min" name="per_minute" inputmode="numeric" placeholder="e.g. 30">
+<label for="t-min">Script runs a minute <span class="muted">(empty: no budget)</span></label><input id="t-min" name="per_minute" data-mask="int" placeholder="e.g. 30">
 <label for="t-hours">Until</label><select id="t-hours" name="hours"><option value="1">1 hour from now</option><option value="6">6 hours from now</option><option value="24" selected>24 hours from now</option><option value="72">3 days from now</option><option value="168">7 days from now</option></select>
 <label for="t-reason">Reason <span class="muted">(the owner sees it)</span></label><input id="t-reason" name="reason" maxlength="200" placeholder="long-running scripts slowed other apps">
 <button name="action" value="throttle">Throttle</button>{{if .Throttled}} <button class="secondary" name="action" value="unthrottle">End throttle now</button>{{end}}</form>

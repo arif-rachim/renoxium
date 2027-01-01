@@ -21,11 +21,12 @@ html:root body.app .tables a{border:0;border-radius:12px;background:var(--card);
 html:root body.app .panel .tables a{box-shadow:none;background:none}html:root body.app .panel .tables a:hover{background:var(--accent-soft)}
 html:root body.app :is(a.kpi,.dashk .kpi):hover{box-shadow:0 4px 14px rgb(16 24 40 / .1)}
 /* Buttons: navy for the main action, white for the rest. */
-html:root body.app :is(button,.button):not(.secondary):not(.danger):not(.menubtn):not(.ccbtn):not(.bmore):not(.tlinks button){background:var(--btn);color:var(--btn-ink);border:0;border-radius:999px;box-shadow:none}
-html:root body.app :is(button,.button):not(.secondary):not(.danger):not(.menubtn):not(.ccbtn):not(.bmore):not(.tlinks button):hover{background:var(--btn-hover)}
+html:root body.app :is(button,.button):not(.secondary):not(.danger):not(.menubtn):not(.ccbtn):not(.rxsel):not(.rxs-opt):not(.rxs-x):not(.rxcal):not(.bmore):not(.tlinks button){background:var(--btn);color:var(--btn-ink);border:0;border-radius:999px;box-shadow:none}
+html:root body.app :is(button,.button):not(.secondary):not(.danger):not(.menubtn):not(.ccbtn):not(.rxsel):not(.rxs-opt):not(.rxs-x):not(.rxcal):not(.bmore):not(.tlinks button):hover{background:var(--btn-hover)}
 html:root body.app :is(button,.button).secondary{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;box-shadow:none}
 html:root body.app button.danger{border-radius:999px}
 html:root body.app :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--card);border-color:var(--line);box-shadow:none}
+html:root body.app .phone .ccbtn{background:var(--card)}
 /* Check boxes become plain switches. */
 html:root body.app input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:44px;height:26px;margin:0;padding:0;border:0;border-radius:99px;background:#cfd4de;cursor:pointer;transition:background-color .2s}
 html:root body.app input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0 / .2);transition:transform .2s cubic-bezier(.3,.8,.2,1)}

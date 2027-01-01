@@ -16,7 +16,8 @@ func (s *Site) renderAlerts(w http.ResponseWriter, r *http.Request, app string, 
 	used, quota := s.platform.WhatsAppUsage(u.ID)
 	u0, _ := s.currentUser(r)
 	render(w, status, "admin_alerts", map[string]any{"Shell": s.shell(r, u0, app, "Notifications", "/apps/"+app+"/notifications", false), "App": app, "Phone": s.platform.AlertPhoneOf(app), "CSRF": s.csrfToken(w, r),
-		"Error": errText, "Available": s.platform.WhatsAppAlertsAvailable(), "Email": u.Email, "Used": used, "Quota": quota})
+		"Error": errText, "Available": s.platform.WhatsAppAlertsAvailable(), "Email": u.Email, "Used": used, "Quota": quota,
+		"PhoneField": s.phoneFieldFor("phone", "phone", r.PostFormValue("country"), r.PostFormValue("phone"), true)})
 }
 
 func (s *Site) alertsPage(w http.ResponseWriter, r *http.Request) {
@@ -38,7 +39,7 @@ func (s *Site) alertsAction(w http.ResponseWriter, r *http.Request) {
 	var err error
 	switch r.PostFormValue("action") {
 	case "send":
-		err = s.platform.StartAlertPhone(r.Context(), app, r.PostFormValue("phone"))
+		err = s.platform.StartAlertPhone(r.Context(), app, joinPhone(r.PostFormValue("country"), r.PostFormValue("phone")))
 	case "confirm":
 		err = s.platform.ConfirmAlertPhone(app, r.PostFormValue("code"))
 	case "remove":

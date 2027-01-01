@@ -897,7 +897,7 @@ func (l *limiter) allow(key string) bool {
 
 // --- templates ---
 
-var pages = template.Must(template.New("").Parse(brandDefines + themeDefines + `
+var pages = template.Must(template.New("").Parse(brandDefines + themeDefines + uikitDefines + `
 {{define "top"}}{{template "head" .}}<body>{{template "pubnav" false}}<main>{{end}}
 {{define "wide"}}{{template "head" .}}<body>{{template "pubnav" false}}<main class="wide">{{end}}
 {{define "auth"}}{{template "head" .}}<body class="auth">{{template "pubnav" true}}<div class="authwrap"><main>{{end}}
@@ -968,9 +968,9 @@ input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);
 .idtabs input:checked+label{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgb(0 0 0 / .12)}
 .idtabs input:focus-visible+label{outline:2px solid var(--accent);outline-offset:1px}
 .idf:has(input[value=email]:checked) .idwa,.idf:has(input[value=whatsapp]:checked) .idem{display:none}
-.idf .phone{position:relative;display:flex;gap:8px}.idf .phone input[type=tel]{flex:1;min-width:0}
-.idf select.cc{width:auto;max-width:45%}
-.idf .phone .ccbtn{flex:none;width:auto;margin:0;min-height:0;gap:6px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font-weight:500}
+.phone{position:relative;display:flex;gap:8px}.phone input[type=tel]{flex:1;min-width:0}
+.phone select.cc{width:auto;max-width:45%}
+.phone .ccbtn{flex:none;width:auto;margin:0;min-height:0;gap:6px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font-weight:500}
 .ccbtn::after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-inline-start:2px}
 .ccpop{position:absolute;z-index:30;top:calc(100% + 6px);inset-inline:0;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0 / .16);padding:8px}
 .ccpop input{margin:0 0 6px}.ccpop ul{list-style:none;margin:0;padding:0;max-height:260px;overflow-y:auto}
@@ -1157,7 +1157,7 @@ body.app .dash.bento{gap:12px}body.app .dash :is(.panel){background:var(--card);
 body.app .dash .tables a{padding:12px 0}body.app .dash .tables a:last-child{border-bottom:0;padding-bottom:2px}body.app .dash .tables a{display:flex;justify-content:space-between;align-items:baseline;gap:12px}body.app .dash .tables a strong{font-weight:500}body.app .dash .tables span{text-align:end;flex:none}
 body.app .dash.bento>:first-child{border-top:1px solid var(--line);padding-top:16px}body.app .dash .fitchart{min-height:0}body.app .dash .chart .empty{height:auto;min-height:96px}
 body.app:has(.dash) .note{border-radius:12px;font-size:14px}}
-{{template "apptheme"}}</style></head>{{end}}
+{{template "apptheme"}}</style>{{template "uikit"}}</head>{{end}}
 {{define "fonts"}}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">{{end}}
 {{define "bottom"}}</main></body></html>{{end}}
 
@@ -1270,39 +1270,11 @@ body.app:has(.dash) .note{border-radius:12px;font-size:14px}}
 {{define "identfield"}}<div class="idf">{{if .WhatsApp}}<div class="idtabs" role="radiogroup" aria-label="Send the code by">
 <input type="radio" name="method" value="whatsapp" id="{{.ID}}-wa"{{if ne .Method "email"}} checked{{end}}><label for="{{.ID}}-wa">WhatsApp</label>
 <input type="radio" name="method" value="email" id="{{.ID}}-em"{{if eq .Method "email"}} checked{{end}}><label for="{{.ID}}-em">Email</label></div>
-<div class="idwa"><label for="{{.ID}}-phone">WhatsApp number</label><div class="phone">
-<select class="cc" name="country" id="{{.ID}}-country" aria-label="Country">{{range .Countries}}<option value="{{.ISO}}" data-flag="{{.Flag}}" data-code="+{{.Code}}" data-name="{{.Name}}"{{if eq .ISO $.Country}} selected{{end}}>{{.Flag}} {{.Name}} (+{{.Code}})</option>{{end}}</select>
-<input id="{{.ID}}-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" value="{{.Phone}}" placeholder="50 123 4567"></div>
+<div class="idwa"><label for="{{.ID}}-phone">WhatsApp number</label>{{template "phonefield" .PhoneField}}
 <p class="help muted">Without the 0 at the start.{{if .Limited}} Number from another country? Use your email.{{end}}</p></div>
 <div class="idem"><label for="{{.ID}}-email">Email</label><input id="{{.ID}}-email" name="email" type="email" autocomplete="email" value="{{.Email}}" placeholder="you@example.com"></div>
 {{else}}<input type="hidden" name="method" value="email"><label for="{{.ID}}-email">Email</label><input id="{{.ID}}-email" name="email" type="email" autocomplete="email" required value="{{.Email}}" placeholder="you@example.com">{{end}}</div>
-<script>(function(){if(window.ccPicker)return;window.ccPicker=1;
-function norm(t){return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ+]/g,"")}
-function enhance(sel){if(sel.dataset.done)return;sel.dataset.done=1;var box=sel.parentNode,id=sel.id+"-list";
-var btn=document.createElement("button");btn.type="button";btn.className="ccbtn";btn.setAttribute("aria-haspopup","listbox");btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-controls",id);
-var pop=document.createElement("div");pop.className="ccpop";pop.hidden=true;
-var q=document.createElement("input");q.type="search";q.placeholder="Search country or code";q.setAttribute("aria-label","Search country or code");q.autocomplete="off";
-var ul=document.createElement("ul");ul.id=id;ul.setAttribute("role","listbox");ul.setAttribute("aria-label","Country");pop.append(q,ul);
-var items=[].map.call(sel.options,function(o,i){var li=document.createElement("li");li.setAttribute("role","option");li.dataset.i=i;
-li.innerHTML='<span class="fl"></span><span class="nm"></span><span class="cd"></span>';li.children[0].textContent=o.dataset.flag;li.children[1].textContent=o.dataset.name;li.children[2].textContent=o.dataset.code;
-li.dataset.k=norm(o.dataset.name+" "+o.dataset.code+" "+o.value);ul.append(li);return li});
-var active=-1;
-function show(){var o=sel.options[sel.selectedIndex];btn.innerHTML='<span class="fl"></span><span class="cd"></span>';btn.children[0].textContent=o.dataset.flag;btn.children[1].textContent=o.dataset.code;btn.setAttribute("aria-label","Country: "+o.dataset.name+" "+o.dataset.code)}
-function visible(){return items.filter(function(li){return !li.hidden})}
-function mark(li){items.forEach(function(x){x.classList.remove("on");x.setAttribute("aria-selected","false")});if(!li)return;li.classList.add("on");li.setAttribute("aria-selected","true");li.scrollIntoView({block:"nearest"})}
-function filter(){var t=norm(q.value.trim());items.forEach(function(li){li.hidden=t!==""&&li.dataset.k.indexOf(t)<0});var v=visible();mark(v[0]);active=0}
-function open(){pop.hidden=false;btn.setAttribute("aria-expanded","true");q.value="";filter();mark(items[sel.selectedIndex]);active=visible().indexOf(items[sel.selectedIndex]);q.focus()}
-function close(f){pop.hidden=true;btn.setAttribute("aria-expanded","false");if(f)btn.focus()}
-function pick(li){sel.selectedIndex=+li.dataset.i;show();close();var ph=box.querySelector('input[type=tel]');if(ph)ph.focus()}
-btn.addEventListener("click",function(){pop.hidden?open():close(true)});
-q.addEventListener("input",filter);
-q.addEventListener("keydown",function(e){var v=visible();if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();active=Math.max(0,Math.min(v.length-1,active+(e.key==="ArrowDown"?1:-1)));mark(v[active])}
-else if(e.key==="Enter"){e.preventDefault();if(v[active])pick(v[active])}else if(e.key==="Escape"){e.preventDefault();close(true)}});
-ul.addEventListener("click",function(e){var li=e.target.closest("li");if(li)pick(li)});
-document.addEventListener("click",function(e){if(!pop.hidden&&!box.contains(e.target))close()});
-sel.hidden=true;box.insertBefore(btn,sel);box.append(pop);show()}
-function all(){document.querySelectorAll("select.cc").forEach(enhance)}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",all);else all()})()</script>{{end}}
+{{end}}
 
 {{define "login"}}{{template "auth" "Sign in"}}<div class="card"><h1>Sign in or create an account</h1>
 <p class="muted" style="margin-top:0">{{if .WASignIn}}Send us one WhatsApp message, or get a 6-digit code.{{else}}We send you a 6-digit code.{{end}} No password needed; a new number or address gets an account straight away.</p>
@@ -1703,7 +1675,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <section class="panel bcell"><div class="ph"><h2>WhatsApp</h2></div>{{if not .Available}}<p class="muted">WhatsApp notices are not available on this Renoxium server yet.</p>
 {{else if not .Phone}}<p>Get them on WhatsApp too. We send a code to confirm the number.</p>
 <form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="send">
-<label for="phone">WhatsApp number</label><input id="phone" name="phone" type="tel" placeholder="+971 50 123 4567" required autocomplete="tel"><button>Send code</button></form>
+<label for="phone">WhatsApp number</label>{{template "phonefield" .PhoneField}}<p class="help muted">Without the 0 at the start.</p><button>Send code</button></form>
 {{else if not .Phone.Confirmed}}<p>We sent a code to <strong>{{.Phone.Phone}}</strong> on WhatsApp.</p>
 <form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="confirm">
 <label for="code">Code</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required><button>Confirm</button></form>
@@ -1883,9 +1855,9 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{range .Payments}}<tr><td data-label="Date">{{.CreatedAt}}</td><td class="t" data-label="Order">{{.Reference}}</td><td data-label="Paid for">{{with index $.PaidFor .ID}}{{if .Table}}<a href="/apps/{{$.App}}/t/{{.Table}}/{{.RowID}}">{{.Table}} #{{.RowID}}</a>{{end}}{{if and .Table .Items}}<br>{{end}}{{with .Items}}<span class="muted">{{.}}</span>{{end}}{{end}}</td><td data-label="Status"><span class="tag">{{if eq .Status "authorized"}}card hold{{with .HoldExpiresAt}}, take by {{.}} UTC{{end}}{{else}}{{.Status}}{{end}}</span></td>
 <td class="num" data-label="Amount"><span>{{printf "%.2f" .Amount}} <span class="cur">{{.Currency}}</span></span>{{if gt .Refunded 0.0}}<br><span class="muted">{{printf "%.2f" .Refunded}} refunded</span>{{end}}</td><td data-label="Customer">{{.CustomerEmail}}</td>
 <td class="act">{{if $.Shell.PreviewData}}{{else if gt .Refundable 0.0}}<form method="post" action="/apps/{{$.App}}/payments/{{.ID}}/refund" class="inline" onsubmit="return confirm('Refund this payment to the card?')"><input type="hidden" name="csrf" value="{{$.CSRF}}">
-<input name="amount" inputmode="decimal" placeholder="{{printf "%.2f" .Refundable}}" aria-label="Amount to refund (empty = {{printf "%.2f" .Refundable}})" style="width:7em;margin:0"> <button class="secondary" style="margin:0;padding:4px 10px">Refund</button></form>
+<input name="amount" data-mask="dec" placeholder="{{printf "%.2f" .Refundable}}" aria-label="Amount to refund (empty = {{printf "%.2f" .Refundable}})" style="width:7em;margin:0"> <button class="secondary" style="margin:0;padding:4px 10px">Refund</button></form>
 {{else if eq .Status "authorized"}}<form method="post" action="/apps/{{$.App}}/payments/{{.ID}}/capture" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}">
-<input name="amount" inputmode="decimal" placeholder="{{printf "%.2f" .Authorized}}" aria-label="Amount to take (empty = all {{printf "%.2f" .Authorized}})" style="width:7em;margin:0"> <button style="margin:0;padding:4px 10px">Capture</button></form>
+<input name="amount" data-mask="dec" placeholder="{{printf "%.2f" .Authorized}}" aria-label="Amount to take (empty = all {{printf "%.2f" .Authorized}})" style="width:7em;margin:0"> <button style="margin:0;padding:4px 10px">Capture</button></form>
 <form method="post" action="/apps/{{$.App}}/payments/{{.ID}}/release" class="inline" onsubmit="return confirm('Release the hold? Nothing is charged.')"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="secondary" style="margin:0;padding:4px 10px">Release</button></form>{{end}}</td></tr>{{end}}
 </tbody></table></div>{{template "pager" .Pager}}{{if .Shell.PreviewData}}<p class="muted" style="margin-top:12px">Simulated payments from tests of the preview: no money moved, and there is nothing to refund.</p>{{else}}<p class="muted" style="margin-top:12px">Refund: leave the amount empty to refund everything that is left, or type part of it. In a shop Renoxium's fee is refunded with it. Card holds: capture all or part (e.g. a damage charge) before the date shown, or release them; most cards drop a hold after about 7 days.</p>{{end}}
 {{else}}<p class="muted" style="margin:0">{{if .Filter}}No payments with this status.{{else}}No payments yet.{{end}}</p>{{with .PreviewPayments}}<p class="muted">{{.}} simulated payment(s) from tests of the preview are in the preview's data. <a href="/apps/{{$.App}}/data-stage?stage=preview&amp;back=/apps/{{$.App}}/payments">Show the preview's payments</a></p>{{end}}{{end}}
@@ -1925,7 +1897,10 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{else if eq .Input "refselect"}}<select id="f-{{.Name}}" name="{{.Name}}"{{if .Required}} required{{end}}>{{if not .Required}}<option value=""></option>{{end}}{{$v := .Value}}{{range .Choices}}<option value="{{.ID}}"{{if eq (printf "%d" .ID) $v}} selected{{end}}>{{.Label}}</option>{{end}}</select>
 {{else if eq .Input "select"}}<select id="f-{{.Name}}" name="{{.Name}}"{{if .Required}} required{{end}}>{{if not .Required}}<option value=""></option>{{end}}{{$v := .Value}}{{range .Options}}<option{{if eq . $v}} selected{{end}}>{{.}}</option>{{end}}</select>
 {{else if eq .Input "textarea"}}<textarea id="f-{{.Name}}" name="{{.Name}}"{{if eq .Type "json"}} class="json"{{end}}{{if .Required}} required{{end}}>{{.Value}}</textarea>
-{{else}}<input id="f-{{.Name}}" name="{{.Name}}" type="{{.Input}}" value="{{.Value}}"{{if eq .Type "real"}} step="any"{{end}}{{if eq .Type "integer"}} step="1"{{end}}{{if .Required}} required{{end}}>{{end}}{{end}}
+{{else if eq .Input "number"}}<input id="f-{{.Name}}" name="{{.Name}}" type="text" data-mask="{{.Mask}}" inputmode="{{if eq .Mask "dec"}}decimal{{else}}numeric{{end}}" placeholder="{{if eq .Mask "dec"}}0.0{{else}}0{{end}}" autocomplete="off" value="{{.Value}}"{{if .Required}} required{{end}}>
+{{else if eq .Input "datetime"}}<div class="dtf"><input id="f-{{.Name}}" name="{{.Name}}__date" type="text" data-mask="date" placeholder="dd-mmm-yyyy" aria-label="{{.Label}}: date" autocomplete="off" value="{{.Date}}"{{if .Required}} required{{end}}><input id="f-{{.Name}}-time" name="{{.Name}}__time" type="text" data-mask="time" inputmode="numeric" placeholder="hh:mm" aria-label="{{.Label}}: time" autocomplete="off" value="{{.Time}}"></div>
+{{else if eq .Input "phone"}}{{template "phonefield" .Phone}}
+{{else}}<input id="f-{{.Name}}" name="{{.Name}}" type="{{.Input}}" value="{{.Value}}"{{if .Required}} required{{end}}>{{end}}{{end}}
 {{with .Help}}<p class="muted help">{{.}}</p>{{end}}{{with .Error}}<p class="field-error">{{.}}</p>{{end}}</div>{{end}}</div>
 {{if .Demo}}</fieldset>{{end}}</form>
 {{template "appbottom"}}{{end}}
