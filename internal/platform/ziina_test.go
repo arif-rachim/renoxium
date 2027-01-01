@@ -116,8 +116,9 @@ func TestLiveCheckoutThroughZiina(t *testing.T) {
 	p.CreateApp("usr_test", "oud")
 	p.ApplyChange(ctx, "oud", shopWithCheckout())
 	p.SetAppKind("oud", platform.KindShop)
-	if _, err := p.Publish("oud", 0); err != nil {
-		t.Fatal(err)
+	// A shop goes live only once card payments can reach its owner.
+	if _, err := p.Publish("oud", 0); err == nil || !strings.Contains(err.Error(), "/apps/oud/payments") {
+		t.Fatalf("shop published without card payments: %v", err)
 	}
 	host := "oud.renoxium.test"
 
@@ -136,6 +137,9 @@ func TestLiveCheckoutThroughZiina(t *testing.T) {
 	za, err := p.ConnectZiina(ctx, "oud", "zk_live_merchant_key_123", true)
 	if err != nil || !za.Active() || za.AccountID != "acc_merchant" || za.KeyHint != "…_123" || !za.WebhookOK || za.FeeAgreedAt == "" {
 		t.Fatalf("connect: %+v %v", za, err)
+	}
+	if _, err := p.Publish("oud", 0); err != nil {
+		t.Fatal(err)
 	}
 	if len(fz.webhooks) != 1 || fz.webhooks[0]["url"] != "https://renoxium.test/ziina/webhook" || len(fz.webhooks[0]["secret"]) < 32 {
 		t.Fatalf("webhook: %v", fz.webhooks)
@@ -259,10 +263,10 @@ func TestZiinaFeesWaitUntilTwoDirhams(t *testing.T) {
 	shop.Scripts["buy"] = strings.Replace(shop.Scripts["buy"], "price: 250, quantity: 2", "price: 25, quantity: 1", 1)
 	p.ApplyChange(ctx, "tea", shop)
 	p.SetAppKind("tea", platform.KindShop)
-	if _, err := p.Publish("tea", 0); err != nil {
+	if _, err := p.ConnectZiina(ctx, "tea", "zk_live_merchant_key_123", true); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := p.ConnectZiina(ctx, "tea", "zk_live_merchant_key_123", true); err != nil {
+	if _, err := p.Publish("tea", 0); err != nil {
 		t.Fatal(err)
 	}
 	pay := func(n int) {

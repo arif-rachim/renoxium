@@ -50,7 +50,7 @@ func TestScriptEmailBudgetPerAccount(t *testing.T) {
 	for _, app := range []string{"club", "club-two"} {
 		p.CreateApp("usr_sender", app)
 		p.ApplyChange(context.Background(), app, mailApp())
-		p.SetAppKind(app, platform.KindShop) // a member chooses how each app is paid for, too
+		platform.ZiinaShop(t, p, app) // a member chooses how each app is paid for, too
 		if _, err := p.Publish(app, 0); err != nil {
 			t.Fatal(err)
 		}
@@ -223,7 +223,7 @@ func TestWhatsAppNewNumbers(t *testing.T) {
 	defer p.Close()
 	p.CreateApp("usr_free", "club")
 	p.ApplyChange(context.Background(), "club", membersApp())
-	p.SetAppKind("club", platform.KindShop) // a shop without Stripe keeps the free limits
+	platform.ZiinaShop(t, p, "club") // a shop paid through Ziina keeps the free limits
 	if _, err := p.Publish("club", 0); err != nil {
 		t.Fatal(err)
 	}

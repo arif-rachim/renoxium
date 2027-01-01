@@ -1422,7 +1422,8 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <p class="muted">A table left out starts empty on the live site; the preview keeps its rows. Rows already on the live site are never removed.</p></div>{{end}}
 {{with .Unsaved}}<p class="flash warn" role="note"><span><strong>Not in this version:</strong> these rows were changed only in the preview's test data and will not go live: {{.}}. Ask your assistant to save them in the app first.</span></p>{{end}}
 {{if .Plan.Ready}}<input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="version" value="{{.Version}}">
-<div class="actions"><button>{{$verb}} version {{.Version}}</button><a class="button secondary" href="/apps/{{.Info.App}}">Not now</a></div>{{else}}<p class="flash" role="status"><span>Before it goes live, choose how this app is paid for.</span></p>
+<div class="actions"><button>{{$verb}} version {{.Version}}</button><a class="button secondary" href="/apps/{{.Info.App}}">Not now</a></div>{{else if eq .Plan.Kind "shop"}}<p class="flash" role="status"><span>Before this shop goes live, connect Stripe or Ziina so it can take card payments. An app paid only in cash or by transfer is a work app instead.</span></p>
+<div class="actions"><a class="button" href="/apps/{{.Info.App}}/payments">Connect card payments</a><a class="button secondary" href="/apps/{{.Info.App}}/plan">Choose a plan</a></div>{{else}}<p class="flash" role="status"><span>Before it goes live, choose how this app is paid for.</span></p>
 <div class="actions"><a class="button" href="/apps/{{.Info.App}}/plan">Choose a plan</a><a class="button secondary" href="/apps/{{.Info.App}}">Not now</a></div>{{end}}</form>{{template "appbottom"}}{{end}}
 
 {{define "admin_list"}}{{template "apptop" .}}
@@ -1725,8 +1726,8 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <p class="muted">Renoxium decides this from the app itself. As soon as it has tables, scripts or sign-in, it needs one of the two plans beside.</p></section>
 <section class="panel bcell"><div class="ph"><h2>Shop</h2>{{if eq .Plan.Kind "shop"}}<span class="pill live">chosen</span>{{end}}</div>
 <p class="price">AED 0 <small>+ {{.Fee}}% of card payments</small></p>
-<ul><li>For an app that takes money from its customers by card</li><li>Nothing to pay when nobody pays you</li><li>Your own domain, {{.ShopStaff}} staff</li></ul>
-{{if eq .Plan.Kind "shop"}}{{if .Plan.StripeReady}}<p class="ok">Stripe is connected: the shop takes card payments.</p>{{else}}<p>The shop can go live now. Connect Stripe so it can take card payments.</p><p><a class="button" href="/apps/{{.App}}/payments" style="margin:0">Connect Stripe</a></p>{{end}}
+<ul><li>For an app that takes money from its customers by card (Stripe or Ziina connected before it goes live)</li><li>Nothing to pay when nobody pays you</li><li>Your own domain, {{.ShopStaff}} staff</li></ul>
+{{if eq .Plan.Kind "shop"}}{{if .Plan.Ready}}<p class="ok">Card payments are connected: the shop can go live.</p>{{else}}<p>Connect Stripe or Ziina first: a shop goes live only once it can take card payments.</p><p><a class="button" href="/apps/{{.App}}/payments" style="margin:0">Connect card payments</a></p>{{end}}
 {{else}}<form method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="shop"><button class="secondary">Make it a shop</button></form>{{end}}</section>
 <section class="panel bcell"><div class="ph"><h2>Work app</h2>{{if eq .Plan.Kind "work"}}<span class="pill {{if .Plan.WorkPaid}}live{{else}}wait{{end}}">{{if .Plan.WorkPaid}}{{.Plan.WorkStatus}}{{else}}chosen{{end}}</span>{{end}}</div>
 <p class="price">AED {{.Price}} <small>/ month</small></p>

@@ -4,11 +4,15 @@
 // repeated webhooks, owner notices by email and WhatsApp, and the sales tiles.
 import { test, expect } from '@playwright/test';
 import { RENOXIUM } from '../env.mjs';
-import { person, ownerWithStore, email, waitEmail, waitWhatsApp, fake, connectStripe, addToCart, fillCheckout, placeOrder } from '../lib.mjs';
+import { person, ownerWithStore, email, waitEmail, waitWhatsApp, fake, connectStripe, confirmPublish, addToCart, fillCheckout, placeOrder } from '../lib.mjs';
 
 let shop;
 test.beforeAll(async ({ browser }) => {
-  shop = await ownerWithStore(browser);
+  // A shop goes live only once Stripe can take its payments, so it stays on
+  // the preview until the onboarding test below has connected Stripe.
+  shop = await ownerWithStore(browser, { publish: false });
+  await shop.page.goto(`/apps/${shop.app}/plan`);
+  await shop.page.getByRole('button', { name: 'Make it a shop' }).click();
 });
 
 async function shopper(browser) {
@@ -58,6 +62,10 @@ test('onboarding: explanation first, then leave, review pending, ready', async (
   // Only one Stripe account per app, however often the owner clicks.
   const accounts = (await fake.get('/stripe/accounts')).filter((a) => a.email === shop.email);
   expect(accounts).toHaveLength(1);
+
+  // Now the shop may go live.
+  const pub = await shop.agent.call('publish', { app: shop.app });
+  await confirmPublish(page, pub.confirm_url);
 });
 
 test('owner turns on WhatsApp notices with a code', async () => {
