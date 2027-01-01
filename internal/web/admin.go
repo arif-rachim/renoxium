@@ -244,6 +244,9 @@ type field struct {
 	Choices                                      []platform.RefChoice // ref columns: the other table's rows
 	FileName                                     string               // file columns: the stored file's name, "" if it is gone
 	OwnerOnly                                    bool                 // file columns seen by staff: no link, no delete
+	Mask                                         string               // number boxes: "int" or "dec" (see uikit.go)
+	Date, Time                                   string               // datetime columns: dd-Mmm-yyyy and hh:mm
+	Phone                                        phoneField           // phone columns: country list and number
 }
 
 func (s *Site) adminForm(w http.ResponseWriter, r *http.Request) {
@@ -302,14 +305,18 @@ func (s *Site) renderForm(w http.ResponseWriter, r *http.Request, status int, ap
 		case "boolean":
 			f.Input, f.Checked = "checkbox", f.Value == "1"
 		case "integer", "real":
-			f.Input = "number"
+			f.Input, f.Mask = "number", "int"
+			if c.Type == "real" {
+				f.Mask = "dec"
+			}
 			if c.Ref != "" {
 				if choices, err := s.platform.RefChoices(r.Context(), app, c); err == nil {
 					f.Input, f.Choices = "refselect", choices
 				}
 			}
 		case "datetime":
-			f.Input = "datetime-local"
+			f.Input = "datetime"
+			f.Date, f.Time = splitDateTime(f.Value)
 		case "json":
 			f.Input = "textarea"
 		case "image":
@@ -331,6 +338,10 @@ func (s *Site) renderForm(w http.ResponseWriter, r *http.Request, status int, ap
 			f.Input = "text"
 			if len(f.Value) > 80 || strings.ContainsAny(f.Value, "\n") || longText(c.Name) {
 				f.Input = "textarea"
+			} else if c.Type == "text" && phoneColumn(c.Name) {
+				f.Input = "phone"
+				f.Phone = s.phoneFieldFor("f-"+c.Name, c.Name, r.PostFormValue(c.Name+"__country"), f.Value, false)
+				f.Phone.Required = c.Required
 			}
 		}
 		fields = append(fields, f)
@@ -412,6 +423,18 @@ func (s *Site) adminSave(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, c := range t.Columns {
 		values[c.Name] = r.PostFormValue(c.Name)
+		switch {
+		case c.Type == "datetime" && (r.PostForm.Has(c.Name+"__date") || r.PostForm.Has(c.Name+"__time")):
+			v, msg := joinDateTime(r.PostFormValue(c.Name+"__date"), r.PostFormValue(c.Name+"__time"))
+			values[c.Name] = v
+			if msg != "" {
+				uploadErrs[c.Name] = msg
+			}
+		case c.Type == "integer" || c.Type == "real":
+			values[c.Name] = strings.ReplaceAll(strings.TrimSpace(values[c.Name]), ",", "") // 1,250 is 1250
+		case c.Type == "text" && r.PostForm.Has(c.Name+"__country"):
+			values[c.Name] = joinPhone(r.PostFormValue(c.Name+"__country"), values[c.Name])
+		}
 		if c.Type == "file" && !isOwner {
 			// Staff can neither remove a visitor's document nor point the
 			// row at another one: the stored value stays.
