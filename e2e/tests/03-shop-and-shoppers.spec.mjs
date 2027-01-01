@@ -1,10 +1,11 @@
 // A published store-uae shop as shoppers see it: catalogue, Arabic, product
 // options, cart, discount codes, visitor accounts (email and WhatsApp),
 // cash-on-delivery orders with their emails, the invoice, the badge, the
-// shop's own MCP for shoppers' AI assistants, and the preview's simulated checkout.
+// shop's own MCP for shoppers' AI assistants, the preview's simulated checkout,
+// and a shop refused until it can take card payments.
 import { test, expect } from '@playwright/test';
 import { appURL, idURL } from '../env.mjs';
-import { person, ownerWithStore, email, waitEmail, waitWhatsApp, linkIn, mcp, fake, addToCart, fillCheckout, placeOrder } from '../lib.mjs';
+import { person, ownerWithStore, email, waitEmail, waitWhatsApp, linkIn, mcp, fake, addToCart, fillCheckout, placeOrder, storeExample } from '../lib.mjs';
 
 let shop; // one shop for the whole file
 test.beforeAll(async ({ browser }) => {
@@ -179,16 +180,19 @@ test('cash on delivery: discount code, order page, emails to shopper and owner, 
   await expect(shop.page.locator('tbody')).toContainText('WELCOME10');
 });
 
-test('card payment is refused politely while Stripe is not connected', async ({ browser }) => {
-  const { page } = await person(browser);
-  await visitorSignUp(page, shop.live);
-  await addToCart(page, shop.live, 'Amber Night');
-  await page.goto(shop.live + '/cart');
-  await fillDelivery(page, 'card');
-  await placeOrder(page);
-  await expect(page).toHaveURL(/\/cart\?error=error_payment/);
-  await expect(page.locator('body')).toContainText('Card payment is not available right now.');
-  expect((await fake.stripeCalls()).filter((c) => c.path === '/v1/checkout/sessions' && c.form.metadata?.rx_app === shop.app)).toHaveLength(0);
+test('a shop goes live only once it can take card payments', async () => {
+  const { page, agent } = shop;
+  const app = `${shop.app}-cash`;
+  await agent.call('create_app', { app });
+  await agent.call('apply_change', { app, definition: storeExample() });
+  const pub = await agent.call('publish', { app });
+  await page.goto(`/apps/${app}/plan`);
+  await page.getByRole('button', { name: 'Make it a shop' }).click();
+  await expect(page.locator('body')).toContainText('a shop goes live only once it can take card payments');
+  await page.goto(pub.confirm_url);
+  await expect(page.locator('body')).toContainText('Before this shop goes live, connect Stripe or Ziina');
+  await expect(page.getByRole('button', { name: /Publish/ })).toHaveCount(0);
+  expect((await agent.call('publish', { app })).note).toContain('connect Stripe or Ziina');
 });
 
 test("the shop's MCP for shoppers' AI assistants needs no sign-in", async () => {

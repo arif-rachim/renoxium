@@ -209,7 +209,12 @@ export async function choosePlan(page, app, plan = 'shop') {
   if (plan === 'shop') {
     const make = page.getByRole('button', { name: 'Make it a shop' });
     if (await make.count()) await make.click();
-    await expect(page.locator('body')).toContainText(/the shop (can go live|takes card payments)/i);
+    // A shop goes live only once it can take card payments.
+    if (await page.getByRole('link', { name: 'Connect card payments' }).count()) {
+      await connectStripe(page, app);
+      await page.goto(`/apps/${app}/plan`);
+    }
+    await expect(page.locator('body')).toContainText(/the shop can go live/i);
     return;
   }
   await page.getByRole('button', { name: /^(Make it a work app|Subscribe), AED 99 a month$/ }).click();
@@ -231,12 +236,14 @@ export async function confirmPublish(page, confirmURL, { plan = 'shop' } = {}) {
 }
 
 // buildStore creates a store-uae app through the agent and publishes it.
-export async function buildStore(page, agent, app, { shopName = 'E2E Perfumes', whatsapp = '+971500000001', plan = 'shop' } = {}) {
+// With publish: false it stays on the preview.
+export async function buildStore(page, agent, app, { shopName = 'E2E Perfumes', whatsapp = '+971500000001', plan = 'shop', publish = true } = {}) {
   await agent.call('create_app', { app });
   const def = storeExample();
   def.seed.store[0].name = shopName;
   if ('whatsapp' in def.seed.store[0]) def.seed.store[0].whatsapp = whatsapp;
   const applied = await agent.call('apply_change', { app, definition: def });
+  if (!publish) return { def, applied, live: appURL(app), preview: appURL(app, true) };
   const pub = await agent.call('publish', { app });
   await confirmPublish(page, pub.confirm_url, { plan });
   return { def, applied, pub, live: appURL(app), preview: appURL(app, true) };
@@ -275,10 +282,13 @@ export async function ownerWithStore(browser, opts = {}) {
   return { ...owner, email: address, token, agent, app, ...store };
 }
 
-// connectStripe runs the (fake) Stripe onboarding to the end.
+// connectStripe runs the (fake) Stripe onboarding to the end; an app whose
+// Stripe is connected already (a shop, before it went live) is left as is.
 export async function connectStripe(page, app, choice = 'Submit and activate') {
   await page.goto(`/apps/${app}/payments`);
-  await page.getByRole('button', { name: /Connect Stripe|Continue Stripe setup/ }).click();
+  const start = page.getByRole('button', { name: /Connect Stripe|Continue Stripe setup/ });
+  if (!(await start.count())) return;
+  await start.click();
   await page.getByRole('button', { name: choice }).click();
   await page.waitForURL(new RegExp(`/apps/${app}/payments`));
 }

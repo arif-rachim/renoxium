@@ -223,7 +223,7 @@ Visitor accounts (sign-in for the app's own users, e.g. customers or members):
 - Emails (confirmation and reset) are sent from live only. On preview they are written to get_logs, links included.
 - Test with create_test_visitor and as_visitor (above), or follow the real sign-up in a session.
 
-Payments (card payments through the owner's own Stripe account; in a shop Renoxium takes a 2% fee, on free and member accounts alike; a paid work app and accounts by agreement with Renoxium pay none):
+Payments (card payments through the owner's own Stripe account; in a shop Renoxium takes a 2% fee, on free and member accounts alike; a shop publishes only with Stripe or Ziina connected; a paid work app and accounts by agreement with Renoxium pay none):
 - Never collect card details yourself. In a script, create the order first, then call
   payments.checkout({items: [{name, price, quantity}], reference, success_path, cancel_path, customer_email})
   and return {redirect: result.url}. price is in AED with at most 2 decimals (250 or 99.5, not fils); quantity defaults to 1;
@@ -742,6 +742,11 @@ func New(p *platform.Platform, opts Options) *mcp.Server {
 			}
 			out.StartingRows = p.StartingRows(in.App, version)
 			out.GoLive = p.PublishWarnings(in.App, version)
+			// Tell the owner now what the confirm page will ask for first
+			// (a plan, a work app subscription, or a shop's card payments).
+			if pl, err := p.AppPlan(in.App); err == nil && !pl.Ready && pl.Problem != "" {
+				out.Note = "Before the owner can confirm: " + pl.Problem
+			}
 			return nil, out, nil
 		})
 

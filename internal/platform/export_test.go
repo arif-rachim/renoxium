@@ -156,6 +156,20 @@ func ReadyShop(t *testing.T, p *Platform, app string) {
 	}
 }
 
+// ZiinaShop makes an app a shop whose card payments go to a Ziina account,
+// so it may go live and keeps the free limits (Stripe has not checked who
+// the owner is).
+func ZiinaShop(t *testing.T, p *Platform, app string) {
+	t.Helper()
+	if err := p.SetAppKind(app, KindShop); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.db.Exec(`INSERT OR IGNORE INTO ziina_accounts (app, account_id, key, hint, status, updated_at)
+		VALUES (?, ?, x'00', '0000', 'active', ?)`, app, "ziina_"+app, now()); err != nil {
+		t.Fatal(err)
+	}
+}
+
 // PaidWorkApp makes an app a work app with a subscription in force.
 func PaidWorkApp(t *testing.T, p *Platform, app string) {
 	t.Helper()

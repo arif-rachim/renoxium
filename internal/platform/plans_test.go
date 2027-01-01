@@ -44,7 +44,8 @@ func TestPlansDecideFeeAndPublishing(t *testing.T) {
 	}
 
 	// A free or member account's app with server code goes live only once
-	// the owner chose how it is paid for; a shop may connect Stripe afterwards.
+	// the owner chose how it is paid for, and a shop only once Stripe or
+	// Ziina can take its card payments.
 	for _, app := range []string{"free-shop", "member-shop"} {
 		if _, err := p.Publish(app, 0); err == nil || !strings.Contains(err.Error(), "https://www.renoxium.test/apps/"+app+"/plan") {
 			t.Fatalf("%s: publish without a plan: %v", app, err)
@@ -53,8 +54,17 @@ func TestPlansDecideFeeAndPublishing(t *testing.T) {
 			t.Fatalf("%s is included", app)
 		}
 		p.SetAppKind(app, platform.KindShop)
+		if _, err := p.Publish(app, 0); err == nil || !strings.Contains(err.Error(), "https://www.renoxium.test/apps/"+app+"/payments") {
+			t.Fatalf("%s: shop published without card payments: %v", app, err)
+		}
+		platform.ZiinaShop(t, p, app)
 		if _, err := p.Publish(app, 0); err != nil {
 			t.Fatalf("%s: shop: %v", app, err)
+		}
+		// A live shop stays live when its owner disconnects card payments;
+		// only its next publish asks for them again.
+		if err := p.DisconnectZiina(app); err != nil {
+			t.Fatal(err)
 		}
 	}
 	if _, q := p.WhatsAppUsage("usr_free"); q != platform.WhatsAppCodesPerPlan["free"] {
@@ -239,7 +249,7 @@ func TestWhatsAppQuotaPerPlan(t *testing.T) {
 	delete(def.Templates, "auth_login")
 	p.CreateApp("usr_free", "club")
 	p.ApplyChange(context.Background(), "club", def)
-	p.SetAppKind("club", platform.KindShop) // a shop without Stripe keeps the free limits
+	platform.ZiinaShop(t, p, "club") // a shop paid through Ziina keeps the free limits
 	if _, err := p.Publish("club", 0); err != nil {
 		t.Fatal(err)
 	}
