@@ -21,8 +21,8 @@ html:root body.app .tables a{border:0;border-radius:12px;background:var(--card);
 html:root body.app .panel .tables a{box-shadow:none;background:none}html:root body.app .panel .tables a:hover{background:var(--accent-soft)}
 html:root body.app :is(a.kpi,.dashk .kpi):hover{box-shadow:0 4px 14px rgb(16 24 40 / .1)}
 /* Buttons: navy for the main action, white for the rest. */
-html:root body.app :is(button,.button):not(.secondary):not(.danger):not(.menubtn):not(.ccbtn):not(.rxsel):not(.rxs-opt):not(.rxs-x):not(.rxcal):not(:is(.rxstep,.rxaff,.rxcalp,.rxslots,.rxhint,td.rxact) button):not(.bmore):not(.tlinks button){background:var(--btn);color:var(--btn-ink);border:0;border-radius:999px;box-shadow:none}
-html:root body.app :is(button,.button):not(.secondary):not(.danger):not(.menubtn):not(.ccbtn):not(.rxsel):not(.rxs-opt):not(.rxs-x):not(.rxcal):not(:is(.rxstep,.rxaff,.rxcalp,.rxslots,.rxhint,td.rxact) button):not(.bmore):not(.tlinks button):hover{background:var(--btn-hover)}
+html:root body.app :is(button,.button):not(.secondary):not(.danger):not(.menubtn):not(.ccbtn):not(.rxsel):not(.rxs-opt):not(.rxs-x):not(.rxcal):not(:is(.rxstep,.rxaff,.rxcalp,.rxslots,.rxhint,td.rxact) button):not(.bmore):not(.tlinks button):not(.lv-sbtn):not(.lv-swbtn){background:var(--btn);color:var(--btn-ink);border:0;border-radius:999px;box-shadow:none}
+html:root body.app :is(button,.button):not(.secondary):not(.danger):not(.menubtn):not(.ccbtn):not(.rxsel):not(.rxs-opt):not(.rxs-x):not(.rxcal):not(:is(.rxstep,.rxaff,.rxcalp,.rxslots,.rxhint,td.rxact) button):not(.bmore):not(.tlinks button):not(.lv-sbtn):not(.lv-swbtn):hover{background:var(--btn-hover)}
 html:root body.app :is(button,.button).secondary{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;box-shadow:none}
 html:root body.app button.danger{border-radius:999px}
 html:root body.app :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:var(--card);border-color:var(--line);box-shadow:none}

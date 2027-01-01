@@ -18,7 +18,7 @@ test('products: add with a photo, edit, hide, search, delete; the shop follows',
   const { page } = shop;
   await page.goto(`/apps/${shop.app}`);
   await page.locator('.sidenav').getByRole('link', { name: 'Products', exact: true }).click();
-  await expect(page.locator('.pagehead .sub')).toContainText('4 rows');
+  await expect(page.locator('.lv-count')).toContainText('4 rows');
 
   await page.getByRole('link', { name: 'Add' }).click();
   await page.fill('#f-name', 'Saffron Rose');
@@ -183,7 +183,7 @@ test('the owner deletes a visitor account', async ({ browser }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Delete account' }).click(); // the panel asks before deleting
   await page.waitForLoadState('networkidle');
   await page.goto(`/apps/${shop.app}/visitors?q=${encodeURIComponent(address)}`);
-  await expect(page.locator('body')).toContainText('Nobody matches');
+  await expect(page.locator('body')).toContainText('Nothing matches');
   // Their session ends with the account.
   await v.page.goto(shop.live + '/orders');
   await expect(v.page).toHaveURL(/_rx\/auth\/login/);

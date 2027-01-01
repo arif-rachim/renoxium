@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -72,27 +73,134 @@ func (s *Site) renderPayments(w http.ResponseWriter, r *http.Request, u accounts
 	if zerr != nil {
 		slog.Error("ziina account", "app", app, "err", zerr)
 	}
-	filter := r.URL.Query().Get("status")
+	qv := r.URL.Query()
+	filter, view := qv.Get("status"), qv.Get("view")
 	if !slices.Contains([]string{"", "paid", "pending", "authorized", "refunded", "released", "failed", "expired"}, filter) {
 		filter = ""
 	}
-	page := pageParam(r)
-	list, total, _ := s.platform.PaymentsPage(r.Context(), app, filter, page)
-	subs, _, _ := s.platform.SubscriptionsPage(r.Context(), app, 1)
+	if view != "subscriptions" {
+		view = ""
+	}
+	page, size, search := pageParam(r), listSize(r), qv.Get("q")
+	csrf := s.csrfToken(w, r)
+	_, subCount, _ := s.platform.SubscriptionsSearch(r.Context(), app, "", 1, 1)
+	keepSize := ""
+	if qv.Get("size") != "" {
+		keepSize = "&size=" + strconv.Itoa(size)
+	}
 	var filters []shellLink
 	for _, f := range []struct{ v, l string }{{"", "All"}, {"paid", "Paid"}, {"pending", "Waiting"}, {"authorized", "Card holds"}, {"refunded", "Refunded"}} {
-		filters = append(filters, shellLink{Label: f.l, Href: "?status=" + f.v, Current: f.v == filter})
+		filters = append(filters, shellLink{Label: f.l, Href: "?status=" + f.v + keepSize, Current: view == "" && f.v == filter})
 	}
-	// Simulated payments of preview tests are in the preview's data: say
-	// where they are when live has none.
-	previewPayments := 0
-	if !platform.PreviewData(r.Context()) && total == 0 && filter == "" && !s.platform.IsDemo(app) {
-		previewPayments = s.platform.PaymentCount(r.Context(), app, platform.Preview)
+	if subCount > 0 || view != "" {
+		filters = append(filters, shellLink{Label: "Subscriptions", Href: "?view=subscriptions" + keepSize, Current: view != ""})
 	}
+	lv := &ListView{ID: "payments", Title: "Payments", Noun: "payment", SearchHint: "Search by order or customer",
+		Page: page, PageSize: size, Query: search, Filters: filters, CSRF: csrf}
+	preview := platform.PreviewData(r.Context())
+	if view == "" {
+		list, total, _ := s.platform.PaymentsSearch(r.Context(), app, filter, search, page, size)
+		paidFor := s.platform.PaymentsPaidFor(r.Context(), app, list)
+		lv.Total = total
+		lv.Columns = []ListColumn{{Key: "ref", Label: "Order"}, {Key: "for", Label: "Paid for", Mobile: "hidden"}, {Key: "status", Label: "Status", Type: "status", Mobile: "secondary"},
+			{Key: "amount", Label: "Amount", Type: "money", Mobile: "secondary"}, {Key: "customer", Label: "Customer", Tablet: "hidden"}, {Key: "created_at", Label: "Date", Type: "date", Tablet: "show"}}
+		for _, pm := range list {
+			row := ListRow{Name: pm.Reference, Values: map[string]any{"ref": pm.Reference, "customer": pm.CustomerEmail, "created_at": pm.CreatedAt}}
+			st := pm.Status
+			if st == "authorized" {
+				st = "card hold"
+				if pm.HoldExpiresAt != "" {
+					st += ", take by " + pm.HoldExpiresAt + " UTC"
+				}
+			}
+			row.Values["status"] = st
+			m := ListMoney{Amount: pm.Amount, Currency: pm.Currency}
+			if pm.Refunded > 0 {
+				m.Sub = fmt.Sprintf("%.2f refunded", pm.Refunded)
+			}
+			row.Values["amount"] = m
+			if pf, ok := paidFor[pm.ID]; ok {
+				v := ListValue{Sub: pf.Items}
+				if pf.Table != "" {
+					v.Text, v.Href = fmt.Sprintf("%s #%d", pf.Table, pf.RowID), fmt.Sprintf("/apps/%s/t/%s/%d", app, pf.Table, pf.RowID)
+				} else {
+					v.Text, v.Sub = pf.Items, ""
+				}
+				row.Values["for"] = v
+			}
+			base := "/apps/" + app + "/payments/" + pm.ID
+			switch {
+			case preview:
+			case pm.Refundable() > 0:
+				left := fmt.Sprintf("%.2f", pm.Refundable())
+				row.Actions = []ListAction{{Label: "Refund", Style: "secondary", Post: base + "/refund",
+					Input:   &ListInput{Name: "amount", Mask: "dec", Placeholder: left, Label: "Amount to refund (empty = " + left + ")"},
+					Confirm: "Refund this payment?", ConfirmOK: "Refund to the card",
+					ConfirmDetail: "The amount you typed, or all " + left + " " + pm.Currency + " left when the box is empty, goes back to the customer's card. This cannot be undone."}}
+			case pm.Status == "authorized":
+				held := fmt.Sprintf("%.2f", pm.Authorized)
+				row.Actions = []ListAction{{Label: "Capture", Post: base + "/capture", Input: &ListInput{Name: "amount", Mask: "dec", Placeholder: held, Label: "Amount to take (empty = all " + held + ")"}},
+					{Label: "Release", Style: "secondary", Post: base + "/release", Confirm: "Release the card hold?", ConfirmOK: "Release the hold",
+						ConfirmDetail: "Nothing is charged and the hold on " + held + " " + pm.Currency + " ends. You cannot take the money later."}}
+			}
+			lv.Rows = append(lv.Rows, row)
+		}
+		if preview {
+			lv.Note = "Simulated payments from tests of the preview: no money moved, and there is nothing to refund."
+		} else if total > 0 {
+			lv.Note = "Refund: leave the amount empty to refund everything that is left, or type part of it. In a shop Renoxium's fee is refunded with it. Card holds: capture all or part (e.g. a damage charge) before the date shown, or release them; most cards drop a hold after about 7 days."
+		}
+		lv.EmptyState = "No payments yet."
+		if filter != "" {
+			lv.EmptyState = "No payments with this status."
+		}
+		// Simulated payments of preview tests are in the preview's data: say where they are when live has none.
+		if !preview && total == 0 && filter == "" && search == "" && !s.platform.IsDemo(app) {
+			if n := s.platform.PaymentCount(r.Context(), app, platform.Preview); n > 0 {
+				lv.EmptyState = fmt.Sprintf("No payments yet. %d simulated payment(s) from tests of the preview are in the preview's data.", n)
+				lv.EmptyLink = ListAction{Label: "Show the preview's payments", Href: "/apps/" + app + "/data-stage?stage=preview&back=/apps/" + app + "/payments"}
+			}
+		}
+	} else {
+		subs, total, _ := s.platform.SubscriptionsSearch(r.Context(), app, search, page, size)
+		lv.Title, lv.Noun, lv.Total = "Subscriptions", "subscription", total
+		lv.Columns = []ListColumn{{Key: "ref", Label: "Reference"}, {Key: "status", Label: "Status", Type: "status"}, {Key: "amount", Label: "Amount", Type: "money"},
+			{Key: "next", Label: "Next payment", Type: "date"}, {Key: "customer", Label: "Customer"}}
+		for _, sb := range subs {
+			st := sb.Status
+			if sb.CancelAtPeriodEnd && sb.Status != "canceled" {
+				st += ", ends at period end"
+			}
+			every := sb.Interval
+			if sb.IntervalCount > 1 {
+				every = fmt.Sprintf("%d %ss", sb.IntervalCount, sb.Interval)
+			}
+			row := ListRow{Name: sb.Reference, Values: map[string]any{"ref": sb.Reference, "status": st, "customer": sb.CustomerEmail,
+				"amount": ListMoney{Amount: sb.Amount, Currency: sb.Currency, Sub: fmt.Sprintf("every %s · %d paid", every, sb.PaymentsMade)}}}
+			if sb.Status != "canceled" && !sb.CancelAtPeriodEnd {
+				row.Values["next"] = sb.CurrentPeriodEnd
+			}
+			if sb.Status != "canceled" {
+				who := "The customer is"
+				if sb.CustomerEmail != "" {
+					who = sb.CustomerEmail + " is"
+				}
+				row.Actions = []ListAction{{Label: "Cancel", Style: "danger", Post: "/apps/" + app + "/subscriptions/" + sb.ID + "/cancel",
+					Select:  &ListSelect{Name: "when", Label: "When", Options: []listKeep{{"At period end", "period_end"}, {"Now", "now"}}},
+					Confirm: "Cancel this subscription?", ConfirmOK: "Cancel subscription",
+					ConfirmDetail: who + " not charged again, now or at the end of the period, as you chose. Payments already made are not refunded."}}
+			}
+			lv.Rows = append(lv.Rows, row)
+		}
+		lv.EmptyState = "No subscriptions yet."
+		lv.Note = "Cancelling never refunds a payment already made; refund it under All payments if needed."
+	}
+	// The account cards fold into one line once payments can flow, so the list
+	// gets the screen; they stay open while something needs the owner's action.
+	setupOpen := problem != "" || (pa.StripeAccount != "" && !pa.ChargesEnabled) ||
+		(!pa.ChargesEnabled && !za.Connected && lv.Total == 0 && filter == "" && view == "" && lv.Query == "")
 	render(w, status, "admin_payments", map[string]any{"Shell": s.shell(r, u, app, "Payments", "/apps/"+app+"/payments", false),
-		"App": app, "Account": pa, "Ziina": za, "Payments": list, "PaidFor": s.platform.PaymentsPaidFor(r.Context(), app, list), "Subscriptions": subs,
-		"Total": total, "Pager": newPager(r, page, platform.AdminPageSize, total), "PreviewPayments": previewPayments,
-		"Filters": filters, "Filter": filter, "CSRF": s.csrfToken(w, r), "Fee": fee, "Notice": notice, "Error": problem})
+		"App": app, "Account": pa, "Ziina": za, "List": lv.Build(r), "SetupOpen": setupOpen, "CSRF": csrf, "Fee": fee, "Notice": notice, "Error": problem})
 }
 
 // paymentAction refunds a paid payment (all, or the amount typed), or

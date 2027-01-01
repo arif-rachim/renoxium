@@ -121,6 +121,15 @@ func toInt(v any) int {
 // PaymentsPage is one page of an app's payments, newest first, with the
 // total. status narrows to one status ("" for all).
 func (p *Platform) PaymentsPage(ctx context.Context, app, status string, page int) ([]Payment, int, error) {
+	return p.PaymentsSearch(ctx, app, status, "", page, AdminPageSize)
+}
+
+// PaymentsSearch is PaymentsPage narrowed to payments whose reference,
+// customer email or name holds search, with size rows on a page.
+func (p *Platform) PaymentsSearch(ctx context.Context, app, status, search string, page, size int) ([]Payment, int, error) {
+	if size < 1 {
+		size = AdminPageSize
+	}
 	st, err := p.loadStage(app, p.AdminStageFor(ctx, app))
 	if err != nil || st == nil {
 		return nil, 0, err
@@ -128,20 +137,39 @@ func (p *Platform) PaymentsPage(ctx context.Context, app, status string, page in
 	if page < 1 {
 		page = 1
 	}
-	where, args := "", []any{}
+	var conds []string
+	var args []any
 	if status != "" {
-		where, args = "WHERE status = ? ", append(args, status)
+		conds, args = append(conds, "status = ?"), append(args, status)
+	}
+	if search = strings.TrimSpace(search); search != "" {
+		like := "%" + likeEscape(search) + "%"
+		conds = append(conds, `(reference LIKE ? ESCAPE '\' OR customer_email LIKE ? ESCAPE '\' OR customer_name LIKE ? ESCAPE '\')`)
+		args = append(args, like, like, like)
+	}
+	where := ""
+	if len(conds) > 0 {
+		where = "WHERE " + strings.Join(conds, " AND ") + " "
 	}
 	var total int
 	if err := st.admin.QueryRowContext(ctx, `SELECT count(*) FROM rx_payments `+where, args...).Scan(&total); err != nil {
 		return nil, 0, err
 	}
-	list, err := queryPayments(ctx, st, where+`ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?`, append(args, AdminPageSize, (page-1)*AdminPageSize)...)
+	list, err := queryPayments(ctx, st, where+`ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?`, append(args, size, (page-1)*size)...)
 	return list, total, err
 }
 
 // SubscriptionsPage is one page of an app's subscriptions, newest first.
 func (p *Platform) SubscriptionsPage(ctx context.Context, app string, page int) ([]Subscription, int, error) {
+	return p.SubscriptionsSearch(ctx, app, "", page, AdminPageSize)
+}
+
+// SubscriptionsSearch is SubscriptionsPage narrowed to subscriptions whose
+// reference, customer email or name holds search, with size rows on a page.
+func (p *Platform) SubscriptionsSearch(ctx context.Context, app, search string, page, size int) ([]Subscription, int, error) {
+	if size < 1 {
+		size = AdminPageSize
+	}
 	st, err := p.loadStage(app, p.AdminStageFor(ctx, app))
 	if err != nil || st == nil {
 		return nil, 0, err
@@ -149,12 +177,18 @@ func (p *Platform) SubscriptionsPage(ctx context.Context, app string, page int) 
 	if page < 1 {
 		page = 1
 	}
-	const where = `WHERE status != 'pending' AND status != 'expired' `
+	where := `WHERE status != 'pending' AND status != 'expired' `
+	var args []any
+	if search = strings.TrimSpace(search); search != "" {
+		like := "%" + likeEscape(search) + "%"
+		where += `AND (reference LIKE ? ESCAPE '\' OR customer_email LIKE ? ESCAPE '\' OR customer_name LIKE ? ESCAPE '\') `
+		args = append(args, like, like, like)
+	}
 	var total int
-	if err := st.admin.QueryRowContext(ctx, `SELECT count(*) FROM rx_subscriptions `+where).Scan(&total); err != nil {
+	if err := st.admin.QueryRowContext(ctx, `SELECT count(*) FROM rx_subscriptions `+where, args...).Scan(&total); err != nil {
 		return nil, 0, err
 	}
-	list, err := querySubscriptions(ctx, st, where+`ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?`, AdminPageSize, (page-1)*AdminPageSize)
+	list, err := querySubscriptions(ctx, st, where+`ORDER BY created_at DESC, rowid DESC LIMIT ? OFFSET ?`, append(args, size, (page-1)*size)...)
 	return list, total, err
 }
 

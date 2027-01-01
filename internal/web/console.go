@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"math"
 	"net/http"
-	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -551,57 +550,101 @@ func (s *Site) agentCard(u accounts.User, app string, demo, owner bool) *agentVi
 
 // --- tables ---
 
-type column struct {
-	Name, Label, Type string
-	SortHref, SortDir string // the link that sorts by this column, and "asc"/"desc" when it is the sort
-	Shown             bool
-}
-
-// cell is one value of a row as the list shows it.
-type cell struct {
-	Label, Text, Image, Pill string
-	Full                     string // the whole value when Text is cut short, for a tooltip
-	Title                    bool   // the row's name in the card view
-}
-
-type listRow struct {
-	ID    int64
-	Cells []cell
-	Name  string // what the row is called in a question such as "Delete Oud Gift Set?": its title cell, or #id
-	Test  bool   // the assistant's test row, in preview data
-}
-
-// defaultColumns picks what a table shows before the owner chooses: up to
-// five columns, skipping long text, JSON and links to other rows (*_id),
-// which read badly in a row, with a name-like column first: on a phone it
-// becomes the title of the row's card.
-func defaultColumns(cols []string, types map[string]string, refs map[string]bool) []string {
-	var out []string
-	for _, c := range cols {
-		if t := types[c]; t == "json" || longText(c) || (strings.HasSuffix(c, "_id") && !refs[c]) { // a ref shows a name
-			continue
-		}
-		if out = append(out, c); len(out) == 5 {
-			break
+// defaultColumns picks what a table shows before the owner chooses: its
+// first photo, a name-like column (the row's title), its status and its
+// total or price, then other columns in table order up to five, skipping
+// long text, JSON, links to other rows (*_id) and the Arabic twin (_ar) of a
+// column already shown. They keep the table's order, the title first.
+func defaultColumns(t appdef.Table) []string {
+	usable := func(c appdef.Column) bool {
+		return c.Type != "json" && !longText(c.Name) && !(strings.HasSuffix(c.Name, "_id") && c.Ref == "")
+	}
+	picked := map[string]bool{}
+	var image, title string
+	for _, c := range t.Columns {
+		if image == "" && c.Type == "image" {
+			image = c.Name
 		}
 	}
-	for i, c := range out {
-		if nameLike(c) {
-			copy(out[1:i+1], out[:i])
-			out[0] = c
+	for _, c := range t.Columns {
+		if title == "" && usable(c) && c.Type == "text" && nameLike(c.Name) && !strings.HasSuffix(c.Name, "_ar") {
+			title = c.Name
+		}
+	}
+	for _, c := range t.Columns {
+		if title == "" && usable(c) && c.Type == "text" && len(c.Options) == 0 {
+			title = c.Name
+		}
+	}
+	picked[title] = title != ""
+	find := func(ok func(appdef.Column) bool) {
+		for _, c := range t.Columns {
+			if !picked[c.Name] && usable(c) && ok(c) {
+				picked[c.Name] = true
+				return
+			}
+		}
+	}
+	find(func(c appdef.Column) bool { return len(c.Options) > 0 && hasWord(c.Name, "status", "state", "stage") })
+	find(func(c appdef.Column) bool { return listColumnType(t, c) == "money" && hasWord(c.Name, "total") })
+	find(func(c appdef.Column) bool { return listColumnType(t, c) == "money" })
+	n := 0
+	for _, v := range picked {
+		if v {
+			n++
+		}
+	}
+	for _, c := range t.Columns {
+		if n >= 5 {
 			break
+		}
+		if picked[c.Name] || !usable(c) || c.Type == "image" || (strings.HasSuffix(c.Name, "_ar") && picked[strings.TrimSuffix(c.Name, "_ar")]) {
+			continue
+		}
+		picked[c.Name] = true
+		n++
+	}
+	var out []string
+	if image != "" {
+		out = append(out, image)
+	}
+	if title != "" {
+		out = append(out, title)
+	}
+	for _, c := range t.Columns {
+		if picked[c.Name] && c.Name != title {
+			out = append(out, c.Name)
 		}
 	}
 	return out
 }
 
 func nameLike(col string) bool {
-	for _, w := range []string{"name", "title", "reference", "subject", "code"} {
+	for _, w := range []string{"name", "title", "reference", "subject", "code", "key"} {
 		if strings.Contains(col, w) {
 			return true
 		}
 	}
 	return false
+}
+
+// listColumnType is how the list shows a column: a photo, a status pill, a
+// date, money, a number or text.
+func listColumnType(t appdef.Table, c appdef.Column) string {
+	switch {
+	case len(c.Options) > 0 || c.Type == "boolean":
+		return "status"
+	case c.Type == "image":
+		return "image"
+	case c.Type == "datetime":
+		return "date"
+	case (c.Type == "integer" || c.Type == "real") && c.Ref == "":
+		if widgetFor(t, c) == "money" {
+			return "money"
+		}
+		return "number"
+	}
+	return "text"
 }
 
 func (s *Site) adminList(w http.ResponseWriter, r *http.Request) {
@@ -627,67 +670,82 @@ func (s *Site) adminList(w http.ResponseWriter, r *http.Request) {
 	}
 	q := platform.ListQuery{Search: qv.Get("q"), Page: pageParam(r), Sort: qv.Get("sort"), Asc: qv.Get("dir") == "asc"}
 	q.PageSize, _ = strconv.Atoi(qv.Get("size"))
-	if !slices.Contains(platform.PageSizes, q.PageSize) {
-		q.PageSize = platform.AdminPageSize
+	if !slices.Contains(ListPageSizes, q.PageSize) {
+		q.PageSize = ListPageSize
 	}
 	rows, total, err := s.platform.AdminQuery(r.Context(), app, table, q)
 	if err != nil {
 		serverError(w, err)
 		return
 	}
-	types := map[string]string{"id": "integer", "created_at": "datetime"}
-	labels := map[string]string{"id": "#", "created_at": "Created"}
-	options := map[string]bool{}
+	byName := map[string]appdef.Column{"created_at": {Name: "created_at", Type: "datetime"}}
 	var names []string
 	for _, c := range t.Columns {
-		types[c.Name], labels[c.Name] = c.Type, columnLabel(c)
-		options[c.Name] = len(c.Options) > 0
+		byName[c.Name] = c
 		names = append(names, c.Name)
+	}
+	labelOf := func(name string) string {
+		if name == "created_at" {
+			return "Created"
+		}
+		return columnLabel(byName[name])
 	}
 	// The columns to show: the owner's choice (cols=a,b) or the default.
 	var shown []string
-	if raw := qv.Get("cols"); raw != "" {
-		for _, c := range strings.Split(raw, ",") {
-			if _, ok := types[c]; ok && c != "id" && !slices.Contains(shown, c) {
+	chosen := qv.Get("cols") != ""
+	if chosen {
+		for _, c := range strings.Split(qv.Get("cols"), ",") {
+			if _, ok := byName[c]; ok && !slices.Contains(shown, c) {
 				shown = append(shown, c)
 			}
 		}
 	}
 	if len(shown) == 0 {
-		refs := map[string]bool{}
-		for _, c := range t.Columns {
-			refs[c.Name] = c.Ref != ""
-		}
-		shown = append(defaultColumns(names, types, refs), "created_at")
+		chosen = false
+		shown = append(defaultColumns(t), "created_at")
 	}
-	sortHref := func(col string) (string, string) {
-		v := r.URL.Query()
-		v.Del("page")
-		v.Set("sort", col)
-		dir := ""
-		if q.Sort == col || (q.Sort == "" && col == "id") {
-			dir = "desc"
-			if q.Asc {
-				dir = "asc"
+	// On a phone the second line shows the status and the money first.
+	var second []string
+	for _, pass := range []func(string) bool{
+		func(typ string) bool { return typ == "status" },
+		func(typ string) bool { return typ == "money" },
+	} {
+		for _, name := range shown {
+			if len(second) < 2 && pass(listColumnType(t, byName[name])) && !slices.Contains(second, name) {
+				second = append(second, name)
 			}
 		}
-		if dir == "desc" {
-			v.Set("dir", "asc")
-		} else {
-			v.Del("dir")
+	}
+	var cols []ListColumn
+	for _, name := range shown {
+		c := byName[name]
+		lc := ListColumn{Key: name, Label: labelOf(name), Type: listColumnType(t, c), Sortable: true}
+		if lc.Type == "money" && !strings.Contains(lc.Label, "AED") {
+			lc.Currency = c.Unit
+			if lc.Currency == "" {
+				lc.Currency = "AED"
+			}
 		}
-		return "?" + v.Encode(), dir
+		if slices.Contains(second, name) {
+			lc.Mobile = "secondary"
+		}
+		if name == "created_at" && chosen {
+			lc.Tablet = "show" // asked for through Columns
+		}
+		cols = append(cols, lc)
 	}
-	var cols []column
-	idHref, idDir := sortHref("id")
-	cols = append(cols, column{Name: "id", Label: "#", SortHref: idHref, SortDir: idDir, Shown: true})
-	for _, c := range shown {
-		h, d := sortHref(c)
-		cols = append(cols, column{Name: c, Label: labels[c], Type: types[c], SortHref: h, SortDir: d, Shown: true})
+	if len(second) > 0 && len(second) < 2 {
+		// One status or amount: the next visible column joins it.
+		for i := range cols {
+			if cols[i].Mobile == "" && cols[i].Type != "image" && cols[i].Key != "created_at" && i > 0 && !titleCandidate(cols, i) {
+				cols[i].Mobile = "secondary"
+				break
+			}
+		}
 	}
-	var choices []column
-	for _, c := range append(slices.Clone(names), "created_at") {
-		choices = append(choices, column{Name: c, Label: labels[c], Shown: slices.Contains(shown, c)})
+	var choices []ListColumn
+	for _, name := range append(slices.Clone(names), "created_at") {
+		choices = append(choices, ListColumn{Key: name, Label: labelOf(name), Shown: slices.Contains(shown, name)})
 	}
 	isOwner := !demo && s.isOwnerOf(u, app)
 	liveURL := ""
@@ -701,7 +759,7 @@ func (s *Site) adminList(w http.ResponseWriter, r *http.Request) {
 	// A ref column shows the other table's row by name, not its id.
 	refNames := map[string]map[int64]string{}
 	for _, c := range t.Columns {
-		if c.Ref == "" {
+		if c.Ref == "" || !slices.Contains(shown, c.Name) {
 			continue
 		}
 		if choices, err := s.platform.RefChoices(r.Context(), app, c); err == nil {
@@ -712,61 +770,68 @@ func (s *Site) adminList(w http.ResponseWriter, r *http.Request) {
 			refNames[c.Name] = names
 		}
 	}
-	var list []listRow
+	base := "/apps/" + app + "/t/" + table
+	var list []ListRow
 	for _, row := range rows {
-		lr := listRow{ID: row["id"].(int64)}
-		lr.Test = tests[lr.ID]
-		for i, c := range cols[1:] {
-			ce := cell{Label: c.Label, Title: i == 0}
-			switch types[c.Name] {
-			case "file":
-				name := s.privateFileName(r.Context(), app, row[c.Name])
-				if !isOwner && name != "" && name != "(file deleted)" {
-					name = "Document" // staff do not see visitors' documents, not even their names
+		id := row["id"].(int64)
+		lr := ListRow{ID: id, Href: base + "/" + strconv.FormatInt(id, 10), Values: map[string]any{}}
+		lr.Edit, lr.Delete = lr.Href, lr.Href+"/delete"
+		if tests[id] {
+			lr.Badge, lr.BadgeTip = "test", "Added by your assistant's tests"
+		}
+		for _, name := range shown {
+			c, v := byName[name], row[name]
+			switch {
+			case c.Type == "file":
+				fn := s.privateFileName(r.Context(), app, v)
+				if !isOwner && fn != "" && fn != "(file deleted)" {
+					fn = "Document" // staff do not see visitors' documents, not even their names
 				}
-				ce.Text = short(name)
-			case "image":
-				if v, _ := row[c.Name].(string); v != "" {
-					ce.Image = liveURL + v + "?w=96"
+				v = fn
+			case c.Type == "image":
+				if p, _ := v.(string); p != "" {
+					v = liveURL + p + "?w=96"
 				}
-			default:
-				full := display(row[c.Name], types[c.Name])
-				if names := refNames[c.Name]; names != nil && row[c.Name] != nil {
-					if n, ok := names[toID(row[c.Name])]; ok {
-						full = n
-					}
-				}
-				text := short(full)
-				if text != full {
-					ce.Full = strings.Join(strings.Fields(full), " ")
-				}
-				if (options[c.Name] || types[c.Name] == "boolean") && text != "" {
-					ce.Pill = text
-				} else {
-					ce.Text = text
+			case c.Type == "boolean" && v != nil:
+				v = toID(v) != 0
+			case refNames[name] != nil && v != nil:
+				if n, ok := refNames[name][toID(v)]; ok {
+					v = n
 				}
 			}
-			lr.Cells = append(lr.Cells, ce)
-		}
-		lr.Name = "#" + strconv.FormatInt(lr.ID, 10)
-		if len(lr.Cells) > 0 && lr.Cells[0].Text != "" {
-			lr.Name = lr.Cells[0].Text
+			lr.Values[name] = v
 		}
 		list = append(list, lr)
 	}
-	keep := url.Values{}
-	for _, k := range []string{"q", "sort", "dir", "size"} {
-		if v := qv.Get(k); v != "" {
-			keep.Set(k, v)
+	lv := &ListView{
+		Title: tableLabel(t), Columns: cols, Choices: choices, Rows: list, HasID: true,
+		Total: total, Page: q.Page, PageSize: q.PageSize, Sort: q.Sort, Asc: q.Asc, Query: q.Search,
+		ReadOnly: demo, CSRF: s.csrfToken(w, r),
+		EmptyLink: ListAction{Label: "Add the first one", Href: base + "/new"},
+		Head:      []ListAction{{Label: "Add", Href: base + "/new"}},
+	}
+	if t.Calendar != nil {
+		lv.Views = []shellLink{{Label: "List", Href: base, Current: true}, {Label: "Calendar", Href: base + "/calendar"}}
+	}
+	sh := s.shell(r, u, app, tableLabel(t), base, demo)
+	render(w, http.StatusOK, "admin_list", map[string]any{
+		"Shell": sh, "App": app, "List": lv.Build(r), "Notice": s.hookNotice(r, app),
+	})
+}
+
+// titleCandidate is true for the column a phone shows as the row's title.
+func titleCandidate(cols []ListColumn, i int) bool {
+	for j, c := range cols {
+		if c.Mobile == "title" {
+			return j == i
 		}
 	}
-	sh := s.shell(r, u, app, tableLabel(t), "/apps/"+app+"/t/"+table, demo)
-	render(w, http.StatusOK, "admin_list", map[string]any{
-		"Shell": sh, "App": app, "Table": table, "Label": tableLabel(t), "Columns": cols, "Rows": list, "Choices": choices,
-		"Query": q.Search, "Total": total, "Pager": newPager(r, q.Page, q.PageSize, total), "Size": q.PageSize, "Sizes": platform.PageSizes,
-		"Keep": keep, "ColsParam": qv.Get("cols"),
-		"HasCalendar": t.Calendar != nil, "Notice": s.hookNotice(r, app), "Demo": demo, "CSRF": s.csrfToken(w, r),
-	})
+	for j, c := range cols {
+		if c.Type == "" || c.Type == "text" {
+			return j == i
+		}
+	}
+	return false
 }
 
 func (s *Site) adminVisitors(w http.ResponseWriter, r *http.Request) {
@@ -774,16 +839,31 @@ func (s *Site) adminVisitors(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	page := pageParam(r)
+	page, size := pageParam(r), listSize(r)
 	q := r.URL.Query().Get("q")
-	list, total, err := s.platform.Visitors(r.Context(), app, q, page)
+	list, total, err := s.platform.VisitorsPage(r.Context(), app, q, page, size)
 	if err != nil {
 		serverError(w, err)
 		return
 	}
+	csrf := s.csrfToken(w, r)
+	var rows []ListRow
+	for _, v := range list {
+		name := v.Name
+		if name == "" {
+			name = "account #" + strconv.FormatInt(v.ID, 10)
+		}
+		rows = append(rows, ListRow{ID: v.ID, Name: name, Values: map[string]any{"name": ListValue{Text: v.Name}, "email": v.Email, "phone": v.Phone,
+			"verified": v.Verified, "files": v.Files, "created_at": v.CreatedAt},
+			Actions: []ListAction{{Label: "Delete", Style: "danger", Post: fmt.Sprintf("/apps/%s/visitors/%d/delete", app, v.ID),
+				Confirm: "Delete " + name + "'s account?", ConfirmDetail: "Their sign-in and the files they uploaded are deleted and they are signed out. This cannot be undone.", ConfirmOK: "Delete account"}}})
+	}
+	lv := &ListView{Title: "Customer accounts", Noun: "account", SearchHint: "Search customers", HasID: true, Rows: rows, Total: total, Page: page, PageSize: size, Query: q, CSRF: csrf,
+		EmptyState: "No customer accounts yet. They appear when people sign up on your site.",
+		Columns: []ListColumn{{Key: "name", Label: "Name"}, {Key: "email", Label: "Email"}, {Key: "phone", Label: "WhatsApp"}, {Key: "verified", Label: "Confirmed", Type: "status"},
+			{Key: "files", Label: "Files", Type: "number"}, {Key: "created_at", Label: "Joined", Type: "date"}}}
 	render(w, http.StatusOK, "admin_visitors", map[string]any{
-		"Shell": s.shell(r, u, app, "Customers", "/apps/"+app+"/visitors", false),
-		"App":   app, "Visitors": list, "Total": total, "Query": q, "Pager": newPager(r, page, platform.AdminPageSize, total), "CSRF": s.csrfToken(w, r),
+		"Shell": s.shell(r, u, app, "Customers", "/apps/"+app+"/visitors", false), "App": app, "List": lv.Build(r),
 	})
 }
 

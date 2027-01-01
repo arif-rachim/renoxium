@@ -52,7 +52,7 @@ func TestOperatorPanel(t *testing.T) {
 	for _, q := range []string{"", "haddad"} {
 		r, _ := ops.Get(e.base + "/operator/accounts?q=" + q)
 		body := read(t, r)
-		for _, want := range []string{"<th>Name</th>", "<th>WhatsApp</th>", "Zara Haddad", "zara@shop.ae"} {
+		for _, want := range []string{">Name</th>", ">WhatsApp</th>", "Zara Haddad", "zara@shop.ae"} {
 			if !strings.Contains(body, want) {
 				t.Errorf("accounts?q=%s lacks %q", q, want)
 			}

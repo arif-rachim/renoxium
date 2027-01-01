@@ -49,12 +49,6 @@ func (s *Site) isOperator(email string) bool {
 	return false
 }
 
-type operatorApp struct {
-	platform.AppRow
-	OwnerEmail string
-	LiveURL    string
-}
-
 func (s *Site) operatorPage(tab string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) { s.operatorView(w, r, tab) }
 }
@@ -74,22 +68,79 @@ func (s *Site) operatorView(w http.ResponseWriter, r *http.Request, tab string) 
 	// Account plans cost nothing; work apps are each their own subscription.
 	workApps := s.platform.PaidWorkApps()
 	mrr := platform.WorkAppPriceAED * workApps
-	users, _ := s.accounts.Users(q, 100)
+	page, size := pageParam(r), listSize(r)
+	var list *ListView
+	csrf := s.csrfToken(w, r)
 	appSearch := q
 	if u, err := s.accounts.UserByEmail(q); err == nil {
 		appSearch = u.ID // searching an owner's email lists their apps
 	}
-	rows, _ := s.platform.AllApps(appSearch, 100)
-	emails := map[string]string{}
-	apps := make([]operatorApp, 0, len(rows))
-	for _, a := range rows {
-		if _, seen := emails[a.Owner]; !seen {
-			if u, err := s.accounts.User(a.Owner); err == nil {
-				emails[a.Owner] = u.Label()
+	switch tab {
+	case "accounts":
+		users, _ := s.accounts.Users(q, 100000)
+		list = &ListView{ID: "accounts", Title: "Accounts", Noun: "account", SearchHint: "Search by name, email or WhatsApp", Total: len(users), Page: page, PageSize: size, Query: q, CSRF: csrf,
+			Note:    "An account is a member when it has a card saved. Granting membership here makes it a member by agreement: its apps pay no shop fee and need no work app subscription.",
+			Columns: []ListColumn{{Key: "name", Label: "Name"}, {Key: "email", Label: "Email"}, {Key: "phone", Label: "WhatsApp", Tablet: "hidden"}, {Key: "plan", Label: "Plan", Type: "status"}, {Key: "created_at", Label: "Joined", Type: "date"}}}
+		from, to := pageOf(len(users), page, size)
+		for _, u := range users[from:to] {
+			name := ListValue{Text: u.Name}
+			if u.Name == "" {
+				name = ListValue{Text: "no name", Tone: "muted"}
 			}
+			email := ListValue{Text: u.Email, Href: "/operator/apps?q=" + url.QueryEscape(u.Email)}
+			if u.Email == "" {
+				email = ListValue{Text: "no email", Tone: "muted"}
+			} else if !u.Verified {
+				email.Sub = "unconfirmed"
+			}
+			plan := u.Plan
+			if u.Status != "" {
+				plan += " " + u.Status
+			}
+			list.Rows = append(list.Rows, ListRow{Name: u.Email, Values: map[string]any{"name": name, "email": email, "phone": u.Phone, "plan": plan, "created_at": u.CreatedAt},
+				Actions: []ListAction{{Label: "Set plan", Style: "secondary", Post: "/operator/plan", Hidden: []listKeep{{"user", u.ID}, {"q", q}},
+					Select: &ListSelect{Name: "plan", Label: "Plan", Options: []listKeep{{"no grant", "free"}, {"member by agreement", "member"}}}}}})
 		}
-		info, _ := s.platform.Info(a.Name)
-		apps = append(apps, operatorApp{AppRow: a, OwnerEmail: emails[a.Owner], LiveURL: info.LiveURL})
+		list.Build(r)
+	case "apps":
+		rows, _ := s.platform.AllApps(appSearch, 100000)
+		list = &ListView{ID: "apps", Title: "Apps", Noun: "app", SearchHint: "Search by app name or owner's email", Total: len(rows), Page: page, PageSize: size, Query: q, CSRF: csrf,
+			Columns: []ListColumn{{Key: "app", Label: "App"}, {Key: "owner", Label: "Owner"}, {Key: "live", Label: "Live", Type: "status"}, {Key: "stripe", Label: "Stripe", Type: "status"}}}
+		from, to := pageOf(len(rows), page, size)
+		emails := map[string]string{}
+		for _, a := range rows[from:to] {
+			if _, seen := emails[a.Owner]; !seen {
+				if u, err := s.accounts.User(a.Owner); err == nil {
+					emails[a.Owner] = u.Label()
+				}
+			}
+			info, _ := s.platform.Info(a.Name)
+			app := ListValue{Text: a.Name, Href: info.LiveURL, External: true}
+			if a.Suspended != "" {
+				app.Sub, app.Tone = "suspended: "+a.Suspended, "bad"
+			}
+			owner := ListValue{Text: emails[a.Owner], Full: emails[a.Owner]}
+			if owner.Text == "" {
+				owner = ListValue{Text: "none", Tone: "muted"}
+			}
+			live := "not published"
+			if a.LiveVersion > 0 {
+				live = "v" + strconv.Itoa(a.LiveVersion)
+			}
+			stripe := "none"
+			if a.ChargesEnabled {
+				stripe = "ready"
+			} else if a.StripeAccount != "" {
+				stripe = "setting up"
+			}
+			act := ListAction{Label: "Suspend", Style: "danger", Post: "/operator/suspend", Name: "action", Value: "suspend", Hidden: []listKeep{{"app", a.Name}, {"q", q}},
+				Input: &ListInput{Name: "reason", Placeholder: "Reason", Label: "Reason to suspend", Required: true}}
+			if a.Suspended != "" {
+				act = ListAction{Label: "Bring back", Style: "secondary", Post: "/operator/suspend", Name: "action", Value: "unsuspend", Hidden: []listKeep{{"app", a.Name}, {"q", q}}}
+			}
+			list.Rows = append(list.Rows, ListRow{Name: a.Name, Values: map[string]any{"app": app, "owner": owner, "live": live, "stripe": stripe}, Actions: []ListAction{act}})
+		}
+		list.Build(r)
 	}
 	reports, _ := s.platform.AbuseReports(50)
 	open := 0
@@ -102,13 +153,11 @@ func (s *Site) operatorView(w http.ResponseWriter, r *http.Request, tab string) 
 	if s.Monitor != nil {
 		health = s.Monitor.Status()
 	}
-	csrf := s.csrfToken(w, r)
 	here := map[string]string{"overview": "/operator", "accounts": "/operator/accounts", "apps": "/operator/apps"}[tab]
 	render(w, http.StatusOK, "operator", map[string]any{"Q": q, "Health": health, "CSRF": csrf, "Accounts": total, "PerPlan": perPlan,
-		"Granted": granted, "WorkApps": workApps, "MRR": mrr, "Stats": stats, "Users": users, "Apps": apps, "Reports": reports, "OpenReports": open, "HandledReports": len(reports) - open, "ShowHandled": r.URL.Query().Get("handled") != "",
+		"Granted": granted, "WorkApps": workApps, "MRR": mrr, "Stats": stats, "List": list, "Reports": reports, "OpenReports": open, "HandledReports": len(reports) - open, "ShowHandled": r.URL.Query().Get("handled") != "",
 		"Tab": tab, "Here": here,
-		"SearchHint": map[string]string{"accounts": "Search by name, email or WhatsApp", "apps": "Search by app name or owner's email"}[tab],
-		"Shell":      s.ownerShell(op, map[string]string{"overview": "Platform", "accounts": "Accounts", "apps": "Apps"}[tab], here, csrf)})
+		"Shell": s.ownerShell(op, map[string]string{"overview": "Platform", "accounts": "Accounts", "apps": "Apps"}[tab], here, csrf)})
 }
 
 func (s *Site) operatorPlan(w http.ResponseWriter, r *http.Request) {

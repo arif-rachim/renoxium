@@ -22,6 +22,14 @@ type VisitorRow struct {
 
 // Visitors lists one page of an app's live visitor accounts, newest first.
 func (p *Platform) Visitors(ctx context.Context, app, search string, page int) ([]VisitorRow, int, error) {
+	return p.VisitorsPage(ctx, app, search, page, AdminPageSize)
+}
+
+// VisitorsPage is Visitors with size rows on a page.
+func (p *Platform) VisitorsPage(ctx context.Context, app, search string, page, size int) ([]VisitorRow, int, error) {
+	if size < 1 {
+		size = AdminPageSize
+	}
 	st, err := p.loadStage(app, p.AdminStage(app))
 	if err != nil || st == nil {
 		return nil, 0, err
@@ -40,7 +48,7 @@ func (p *Platform) Visitors(ctx context.Context, app, search string, page int) (
 		page = 1
 	}
 	rows, err := st.admin.QueryContext(ctx, "SELECT id, coalesce(email, ''), coalesce(phone, ''), name, verified_at, created_at FROM rx_users"+where+" ORDER BY id DESC LIMIT ? OFFSET ?",
-		append(args, AdminPageSize, (page-1)*AdminPageSize)...)
+		append(args, size, (page-1)*size)...)
 	if err != nil {
 		return nil, 0, err
 	}
