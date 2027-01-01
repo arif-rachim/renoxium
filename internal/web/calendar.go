@@ -416,7 +416,7 @@ func calendarBack(r *http.Request, app, table string) string {
 }
 
 var calendarPages = template.Must(template.Must(pages.Clone()).Parse(`
-{{define "cal_item"}}<a class="ev {{.Class}}" href="{{.Link}}"{{if .Height}} style="top:{{.Top}}px;height:{{.Height}}px;left:{{.Left}}%;width:{{.Width}}%"{{end}}>
+{{define "cal_item"}}<a class="ev {{.Class}}" href="{{.Link}}" title="{{with .Time}}{{.}} {{end}}{{with .Range}}{{.}} {{end}}{{.Title}}{{with .Status}} ({{.}}){{end}}"{{if .Height}} style="top:{{.Top}}px;height:{{.Height}}px;left:{{.Left}}%;width:{{.Width}}%"{{end}}>
 {{with .Time}}<span class="t">{{.}}</span> {{end}}{{with .Range}}<span class="t">{{.}}</span> {{end}}<span class="n">{{.Title}}</span>{{with .Status}} <span class="s">{{.}}</span>{{end}}{{if .ShowLane}}<span class="l">{{.Lane}}</span>{{end}}</a>{{end}}
 
 {{define "admin_calendar"}}{{template "apptop" .}}<style>
@@ -441,7 +441,7 @@ var calendarPages = template.Must(template.Must(pages.Clone()).Parse(`
 <nav class="tabs"><a href="/apps/{{.App}}/t/{{.Table}}">List</a><a href="{{.Self}}" aria-current="page">Calendar</a></nav>
 <div class="calbar"><a class="button secondary{{if eq .View "day"}} on{{end}}" href="{{.DayLink}}">Day</a><a class="button secondary{{if eq .View "week"}} on{{end}}" href="{{.WeekLink}}">Week</a>
 <a class="button secondary" href="{{.Prev}}" aria-label="Previous" rel="prev">‹</a><a class="button secondary" href="{{.Today}}">Today</a><a class="button secondary" href="{{.Next}}" aria-label="Next" rel="next">›</a>
-<form method="get"><input type="hidden" name="view" value="{{.View}}">{{if .All}}<input type="hidden" name="all" value="1">{{end}}<input type="date" name="date" value="{{.Date}}" aria-label="Date" onchange="this.form.submit()"><button class="secondary">Go</button></form>
+<form method="get"><input type="hidden" name="view" value="{{.View}}">{{if .All}}<input type="hidden" name="all" value="1">{{end}}<input type="date" name="date" value="{{.Date}}" aria-label="Date" onchange="this.form.submit()"><button class="secondary">Show</button></form>
 {{if not .Demo}}<a class="button" href="{{.AddLink}}">Add</a>{{end}}</div>
 <p><strong>{{.Title}}</strong>{{with .Hidden}} · <a href="{{$.Toggle}}">{{if $.All}}Hide {{.}}{{else}}Show {{.}}{{end}}</a>{{end}}</p>
 {{if .Capped}}<p class="note">Showing the first {{.Limit}} items only. Use the day view to see the rest.</p>{{end}}

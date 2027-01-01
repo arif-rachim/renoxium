@@ -2053,21 +2053,21 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <p>{{.Inviter}} added {{.Invite.Email}} as staff of <strong>{{.Invite.App}}</strong> on Renoxium.</p>
 <ul><li>Staff manage the app's data: products, orders, discount codes, photos and customers.</li>
 <li>Changing the app, payments, the plan, the domain and members stay with the owner.</li></ul>
-{{with .Error}}<p class="error" role="alert">{{.}}</p>{{else}}<form method="post" action="/invite/{{.Token}}"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Open {{.Invite.App}}</button></form>{{end}}
+{{with .Error}}<p class="flash bad" role="alert">{{.}}</p>{{else}}<form method="post" action="/invite/{{.Token}}"><input type="hidden" name="csrf" value="{{.CSRF}}"><div class="actions"><button>Open {{.Invite.App}}</button><a class="button secondary" href="/">Not now</a></div></form>{{end}}
 {{else}}<h1>Help build {{.Invite.App}}</h1>
 <p>{{.Inviter}} invited {{.Invite.Email}} to be an editor of <strong>{{.Invite.App}}</strong> on Renoxium.</p>
 <ul><li>Editors change and test the app, in the browser or with their own AI assistant connected to Renoxium.</li>
 <li>{{if .Invite.MayPublish}}You may publish new versions.{{else}}The owner publishes new versions.{{end}}</li>
 <li><strong>Editors can see and change all of this app's data.</strong></li>
 <li>Payments, the plan, the domain, members, renaming and deleting stay with the owner.</li></ul>
-{{with .Error}}<p class="error" role="alert">{{.}}</p>{{else}}<form method="post" action="/invite/{{.Token}}"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Accept and open {{.Invite.App}}</button></form>{{end}}{{end}}</div>{{template "bottom"}}{{end}}
+{{with .Error}}<p class="flash bad" role="alert">{{.}}</p>{{else}}<form method="post" action="/invite/{{.Token}}"><input type="hidden" name="csrf" value="{{.CSRF}}"><div class="actions"><button>Accept and open {{.Invite.App}}</button><a class="button secondary" href="/">Not now</a></div></form>{{end}}{{end}}</div>{{template "bottom"}}{{end}}
 
 {{define "transfer_offer"}}{{template "signedtop" "Take over an app"}}<div class="card"><h1>Take over {{.Transfer.App}}</h1>
 <p>{{.From}} offers you <strong>{{.Transfer.App}}</strong> on Renoxium. You would become its owner, with its payments, plan, domain and members, and {{.From}} would stay on as an editor who may publish.</p>
 <ul>{{if .HasPayments}}<li>Payments keep going to the Stripe account connected to this app until you connect your own.</li>{{end}}
 {{if .HasDomain}}<li>Your custom domain keeps working; its verification code changes on the Domain page.</li>{{end}}
 <li>The app counts toward your account's apps.</li></ul>
-{{with .Error}}<p class="error" role="alert">{{.}}</p>{{else}}<form method="post" action="/transfer/{{.Token}}"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Become the owner of {{.Transfer.App}}</button></form>{{end}}</div>{{template "bottom"}}{{end}}
+{{with .Error}}<p class="flash bad" role="alert">{{.}}</p>{{else}}<form method="post" action="/transfer/{{.Token}}"><input type="hidden" name="csrf" value="{{.CSRF}}"><div class="actions"><button>Become the owner of {{.Transfer.App}}</button><a class="button secondary" href="/">Not now</a></div></form>{{end}}</div>{{template "bottom"}}{{end}}
 
 {{define "notfound"}}{{template "top" "Page not found"}}<div class="card"><h1>This page does not exist</h1><p>The address may be mistyped, or the page was moved.</p><p><a class="button" href="/">Go to Renoxium</a></p></div>{{template "bottom"}}{{end}}
 
