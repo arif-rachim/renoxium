@@ -20,8 +20,6 @@ import (
 // local strings and are shown as stored.
 const calendarZone = "Asia/Dubai"
 
-const calendarColours = 8
-
 type calItem struct {
 	ID                       int64
 	Title, Time, Lane, Range string
@@ -392,16 +390,25 @@ func shortDate(d string) string {
 	return t.Format("2 Jan")
 }
 
-// statusClass gives a status value a stable colour: its place in the
-// column's options, or a hash of the value.
+// statusClass gives a status value a stable colour. Green (st1) and red
+// (st2) carry a meaning, so only statuses that mean done or stopped get
+// them: "completed" must not look like an error. Any other status takes a
+// neutral colour from its place in the column's options, or a hash of it.
 func statusClass(v string, options []string) string {
+	switch w := strings.ToLower(strings.TrimSpace(v)); w {
+	case "completed", "complete", "done", "finished", "delivered", "paid", "served", "closed":
+		return "st1"
+	case "cancelled", "canceled", "rejected", "failed", "no_show", "no-show", "noshow", "declined":
+		return "st2"
+	}
 	n := slices.Index(options, v)
 	if n < 0 {
 		h := fnv.New32a()
 		h.Write([]byte(v))
 		n = int(h.Sum32())
 	}
-	return "st" + strconv.Itoa(n%calendarColours)
+	neutral := []int{0, 3, 4, 5, 6, 7}
+	return "st" + strconv.Itoa(neutral[n%len(neutral)])
 }
 
 // calendarBack returns the calendar page a row form was opened from (the
