@@ -56,7 +56,7 @@ html:root body.app .lv-titles h1{margin:0;font-size:30px;line-height:1.15}html:r
 .lv-search{display:flex;gap:6px;flex:1 1 180px;min-width:150px;max-width:380px;margin:0}
 html:root body.app .lv-search input{margin:0;min-width:0;flex:1}
 html:root body.app .lv-tools :is(.button,button,summary){margin:0;white-space:nowrap}
-.lv-menu .lv-mset{border:0;padding:0;margin:0 0 8px}.lv-menu legend{color:var(--muted);font-size:14px;padding:0;margin-bottom:4px}
+.lv-menu:not([open])>.menu{display:none}.lv-menu .lv-mset{border:0;padding:0;margin:0 0 8px}.lv-menu legend{color:var(--muted);font-size:14px;padding:0;margin-bottom:4px}
 .lv-active{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:0;font-size:14px;color:var(--muted)}.lv-active strong{color:var(--fg)}
 html:root body.app .lv-card{display:flex;flex-direction:column;min-height:0;background:var(--card);border:0;border-radius:var(--radius);box-shadow:var(--shadow)}
 .lv-body{min-height:0;scrollbar-width:thin}
@@ -80,7 +80,7 @@ html:root body.app .lv .lvt :is(td,th):is(.c-number,.c-money){text-align:end}.lv
 .lvt td img{width:28px;height:28px;object-fit:cover;border-radius:6px;display:block}
 .lvt td .lv-sub{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
 .lvt td .muted{color:var(--muted)}.lvt td .bad{color:var(--bad)}.lvt td .ok{color:var(--live)}
-.lvt td.c-act{overflow:visible}.lvt .lv-form{display:inline-flex;gap:6px;align-items:center;margin:0}.lvt .lv-form :is(input,select){width:auto;min-width:0;max-width:10em;margin:0;padding:5px 8px;min-height:32px}.lvt .lv-form button,.lvt td.c-act .button{margin:0;padding:5px 12px;min-height:32px}
+.lvt td.c-act{overflow:visible}@media(min-width:1000px){html:root body.app .lv .lvt td.c-act{padding-block:2px}html:root body.app .lv .lvt :is(.lv-form input,.lv-form select,.lv-form button,td.c-act .button){min-height:30px;height:30px;padding-block:3px}}.lvt .lv-form{display:inline-flex;gap:6px;align-items:center;margin:0}.lvt .lv-form :is(input,select){width:auto;min-width:0;max-width:10em;margin:0;padding:5px 8px;min-height:32px}.lvt .lv-form button,.lvt td.c-act .button{margin:0;padding:5px 12px;min-height:32px}
 .lv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .lv-note{margin:10px 2px 0;color:var(--muted);font-size:14px;line-height:1.5;max-width:60em}
 .lv-empty{padding:24px 20px}.lv-empty p{margin:0}
@@ -122,7 +122,7 @@ html:root body.app .lv-inline .lv-foot{position:sticky;bottom:0;z-index:6;backgr
 html:root body.app .lv-card{overflow:hidden}
 html:root body.app .lv-titles h1{font-size:24px}
 .lv-bar .lv-search,.lv-foot{display:none}
-.lv-tools{flex:0 1 auto}
+.lv-tools{flex:0 1 auto;min-width:0;max-width:100%}.lv-tools:has(.seg){flex:1 1 100%;justify-content:flex-start}.lv-tools .seg{min-width:0;max-width:100%;flex:0 1 auto;overflow-x:auto}
 .lv-monly{display:block}.lv-msize{display:block}
 html:root body.app .lv table.lvt{display:block;min-width:0}html:root body.app .lv .lvt thead{display:none}html:root body.app .lv .lvt tbody{display:block}
 html:root body.app .lv .lvt tr{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-height:var(--lv-row-m);padding:10px 16px;border-bottom:1px solid var(--line)}

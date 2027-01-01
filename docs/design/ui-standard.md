@@ -94,6 +94,14 @@ In the admin panel a text column whose name holds `phone`, `mobile`, `whatsapp` 
 Check boxes are drawn as switches on signed-in pages (`theme.go`). In the admin form a boolean column is a
 big switch row with its help text beside it (`.rxswitch`).
 
+## 3a. List pages: always `ListView`
+
+Every list with search, sorting, pages or a column picker, in the console, the admin panel or the operator
+pages, renders through `ListView` (`internal/web/listview.go`). A page passes columns, rows and config; it
+has no table markup, pager, toolbar or responsive CSS of its own. New list pages must use it. How, with a
+minimal and a full example: [listview.md](listview.md). Small static tables (a dashboard's last 10 rows, DNS
+records) are not lists and keep a plain table.
+
 ## 4. The admin panel's row form
 
 Each column gets a field from `widgetFor` (`internal/web/adminfields.go`): the column's `input` when the app

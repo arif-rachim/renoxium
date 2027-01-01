@@ -226,7 +226,7 @@ Renoxium runs behind Cloudflare Tunnel in production. See [deploy/README.md](dep
 | `cmd/renoxium` | Server entry point |
 | `internal/` | Platform packages |
 | `examples/` | App templates and gallery metadata |
-| `docs/` | Plans, roadmap and design notes; UI rules for the console and admin panel: [docs/design/ui-standard.md](docs/design/ui-standard.md) |
+| `docs/` | Plans, roadmap and design notes; UI rules for the console and admin panel: [docs/design/ui-standard.md](docs/design/ui-standard.md); every list page uses `ListView`: [docs/design/listview.md](docs/design/listview.md) |
 | `deploy/` | Production deployment |
 | `e2e/` | End-to-end suite against fake Stripe, Resend and WhatsApp |
 | `brand/` | Logo, icons, social images and usage rules |

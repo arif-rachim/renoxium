@@ -95,7 +95,7 @@ func (s *Site) operatorView(w http.ResponseWriter, r *http.Request, tab string) 
 			}
 			plan := u.Plan
 			if u.Status != "" {
-				plan += " · " + u.Status
+				plan += " " + u.Status
 			}
 			list.Rows = append(list.Rows, ListRow{Name: u.Email, Values: map[string]any{"name": name, "email": email, "phone": u.Phone, "plan": plan, "created_at": u.CreatedAt},
 				Actions: []ListAction{{Label: "Set plan", Style: "secondary", Post: "/operator/plan", Hidden: []listKeep{{"user", u.ID}, {"q", q}},
@@ -157,7 +157,7 @@ func (s *Site) operatorView(w http.ResponseWriter, r *http.Request, tab string) 
 	render(w, http.StatusOK, "operator", map[string]any{"Q": q, "Health": health, "CSRF": csrf, "Accounts": total, "PerPlan": perPlan,
 		"Granted": granted, "WorkApps": workApps, "MRR": mrr, "Stats": stats, "List": list, "Reports": reports, "OpenReports": open, "HandledReports": len(reports) - open, "ShowHandled": r.URL.Query().Get("handled") != "",
 		"Tab": tab, "Here": here,
-		"Shell":      s.ownerShell(op, map[string]string{"overview": "Platform", "accounts": "Accounts", "apps": "Apps"}[tab], here, csrf)})
+		"Shell": s.ownerShell(op, map[string]string{"overview": "Platform", "accounts": "Accounts", "apps": "Apps"}[tab], here, csrf)})
 }
 
 func (s *Site) operatorPlan(w http.ResponseWriter, r *http.Request) {

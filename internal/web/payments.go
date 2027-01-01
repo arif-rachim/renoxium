@@ -95,7 +95,7 @@ func (s *Site) renderPayments(w http.ResponseWriter, r *http.Request, u accounts
 	if subCount > 0 || view != "" {
 		filters = append(filters, shellLink{Label: "Subscriptions", Href: "?view=subscriptions" + keepSize, Current: view != ""})
 	}
-	lv := &ListView{ID: "payments", Title: "All payments", Noun: "payment", SearchHint: "Search by order or customer", Inline: true,
+	lv := &ListView{ID: "payments", Title: "Payments", Noun: "payment", SearchHint: "Search by order or customer",
 		Page: page, PageSize: size, Query: search, Filters: filters, CSRF: csrf}
 	preview := platform.PreviewData(r.Context())
 	if view == "" {
@@ -195,8 +195,12 @@ func (s *Site) renderPayments(w http.ResponseWriter, r *http.Request, u accounts
 		lv.EmptyState = "No subscriptions yet."
 		lv.Note = "Cancelling never refunds a payment already made; refund it under All payments if needed."
 	}
+	// The account cards fold into one line once payments can flow, so the list
+	// gets the screen; they stay open while something needs the owner's action.
+	setupOpen := problem != "" || (pa.StripeAccount != "" && !pa.ChargesEnabled) ||
+		(!pa.ChargesEnabled && !za.Connected && lv.Total == 0 && filter == "" && view == "" && lv.Query == "")
 	render(w, status, "admin_payments", map[string]any{"Shell": s.shell(r, u, app, "Payments", "/apps/"+app+"/payments", false),
-		"App": app, "Account": pa, "Ziina": za, "List": lv.Build(r), "CSRF": csrf, "Fee": fee, "Notice": notice, "Error": problem})
+		"App": app, "Account": pa, "Ziina": za, "List": lv.Build(r), "SetupOpen": setupOpen, "CSRF": csrf, "Fee": fee, "Notice": notice, "Error": problem})
 }
 
 // paymentAction refunds a paid payment (all, or the amount typed), or
