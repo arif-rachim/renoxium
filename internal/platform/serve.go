@@ -629,8 +629,17 @@ const baseStyle = `<style>[hidden]{display:none!important}</style>`
 // headSnippet is what the platform puts right after <head>: the base style
 // and the telemetry script.
 func headSnippet(rid string) string {
-	return baseStyle + strings.Replace(telemetryJS, "__RID__", template.JSEscapeString(rid), 1)
+	return baseStyle + strings.Replace(telemetryJS, "__RID__", template.JSEscapeString(rid), 1) + dirJS
 }
+
+// dirJS gives every text box the app's page has, or adds later, dir="auto",
+// so Arabic typed into it reads right to left on its own. Boxes for numbers,
+// phones, emails, links, passwords and codes read left to right. A dir the
+// app's own HTML sets is kept.
+const dirJS = `<script>(function(){function f(r){if(!r.querySelectorAll)return;var l=r.matches&&r.matches("input,textarea")?[r]:r.querySelectorAll("input:not([dir]),textarea:not([dir])");for(var i=0;i<l.length;i++){var e=l[i];if(e.hasAttribute("dir"))continue;var t=(e.getAttribute("type")||"text").toLowerCase(),m=(e.getAttribute("inputmode")||"").toLowerCase();
+if(/^(tel|email|url|number|password)$/.test(t)||/^(tel|email|url|numeric|decimal)$/.test(m))e.dir="ltr";else if(t==="text"||t==="search"||e.tagName==="TEXTAREA")e.dir="auto"}}
+function go(){f(document);new MutationObserver(function(x){for(var i=0;i<x.length;i++)for(var j=0;j<x[i].addedNodes.length;j++)if(x[i].addedNodes[j].nodeType===1)f(x[i].addedNodes[j])}).observe(document.body||document.documentElement,{childList:true,subtree:true})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>`
 
 // telemetryJS reports browser errors to /_rx/log. It is small on purpose.
 const telemetryJS = `<script>(function(){var r="__RID__",n=0;function s(l,m){if(n++>20)return;try{navigator.sendBeacon("/_rx/log",JSON.stringify({rid:r,level:l,message:String(m).slice(0,2000),page:location.pathname}))}catch(e){}}
