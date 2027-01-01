@@ -36,6 +36,18 @@ type NumberInfo struct {
 // ErrNoOnboarding is returned when the app ID or secret is missing.
 var ErrNoOnboarding = errors.New("WHATSAPP_APP_ID and WHATSAPP_APP_SECRET are needed to connect numbers")
 
+// DefaultVersion is the Graph API version of the signup calls and the
+// browser's FB.init when WHATSAPP_SIGNUP_API_VERSION is not set.
+const DefaultVersion = "v27.0"
+
+// VersionOrDefault is the Graph API version these calls use.
+func (o *Onboarding) VersionOrDefault() string {
+	if o.Version == "" {
+		return DefaultVersion
+	}
+	return o.Version
+}
+
 // ExchangeCode trades the code from the signup popup (valid 5 minutes)
 // for the merchant's business token.
 func (o *Onboarding) ExchangeCode(ctx context.Context, code string) (string, error) {
@@ -82,11 +94,129 @@ func (o *Onboarding) Number(ctx context.Context, token, phoneNumberID string) (N
 	return out, err
 }
 
-func (o *Onboarding) call(ctx context.Context, method, edge, token string, query url.Values, body, out any) (err error) {
-	version, base := o.Version, o.BaseURL
-	if version == "" {
-		version = "v27.0"
+// TokenInfo is what Meta says about a business token (debug_token).
+type TokenInfo struct {
+	AppID     string
+	Valid     bool
+	ExpiresAt int64    // Unix seconds; 0 means it does not expire
+	WABAIDs   []string // WhatsApp Business Accounts the token may manage or message for
+}
+
+// HasWABA reports whether the token was granted the WhatsApp Business
+// Account.
+func (t TokenInfo) HasWABA(id string) bool {
+	for _, w := range t.WABAIDs {
+		if w == id {
+			return true
+		}
 	}
+	return false
+}
+
+// DebugToken asks Meta about a business token with the app's own token
+// (app ID and secret), so a token from another app or without access to
+// a WhatsApp Business Account is caught before it is used.
+func (o *Onboarding) DebugToken(ctx context.Context, token string) (TokenInfo, error) {
+	if o.AppID == "" || o.AppSecret == "" {
+		return TokenInfo{}, ErrNoOnboarding
+	}
+	var out struct {
+		Data struct {
+			AppID          string `json:"app_id"`
+			IsValid        bool   `json:"is_valid"`
+			ExpiresAt      int64  `json:"expires_at"`
+			GranularScopes []struct {
+				Scope     string   `json:"scope"`
+				TargetIDs []string `json:"target_ids"`
+			} `json:"granular_scopes"`
+		} `json:"data"`
+	}
+	q := url.Values{"input_token": {token}, "access_token": {o.AppID + "|" + o.AppSecret}}
+	if err := o.call(ctx, http.MethodGet, "debug_token", "", q, nil, &out); err != nil {
+		return TokenInfo{}, err
+	}
+	info := TokenInfo{AppID: out.Data.AppID, Valid: out.Data.IsValid, ExpiresAt: out.Data.ExpiresAt}
+	seen := map[string]bool{}
+	for _, g := range out.Data.GranularScopes {
+		if g.Scope != "whatsapp_business_management" && g.Scope != "whatsapp_business_messaging" {
+			continue
+		}
+		for _, id := range g.TargetIDs {
+			if !seen[id] {
+				seen[id] = true
+				info.WABAIDs = append(info.WABAIDs, id)
+			}
+		}
+	}
+	return info, nil
+}
+
+// SignupNumber is one number of a merchant's WhatsApp Business Account.
+type SignupNumber struct {
+	ID                 string `json:"id"`
+	DisplayPhoneNumber string `json:"display_phone_number"`
+	VerifiedName       string `json:"verified_name"`
+	// IsOnBizApp is true for a number that stays in the WhatsApp Business
+	// app (coexistence); nil when Meta did not say.
+	IsOnBizApp   *bool  `json:"is_on_biz_app,omitempty"`
+	PlatformType string `json:"platform_type,omitempty"`
+}
+
+// PhoneNumbers lists the numbers of a WhatsApp Business Account.
+func (o *Onboarding) PhoneNumbers(ctx context.Context, token, wabaID string) ([]SignupNumber, error) {
+	var out struct {
+		Data []SignupNumber `json:"data"`
+	}
+	err := o.call(ctx, http.MethodGet, url.PathEscape(wabaID)+"/phone_numbers", token,
+		url.Values{"fields": {"id,display_phone_number,verified_name,is_on_biz_app,platform_type"}, "limit": {"100"}}, nil, &out)
+	return out.Data, err
+}
+
+// OwnerBusiness reads the ID of the business portfolio that owns a
+// WhatsApp Business Account.
+func (o *Onboarding) OwnerBusiness(ctx context.Context, token, wabaID string) (string, error) {
+	var out struct {
+		Owner struct {
+			ID string `json:"id"`
+		} `json:"owner_business_info"`
+	}
+	err := o.call(ctx, http.MethodGet, url.PathEscape(wabaID), token, url.Values{"fields": {"owner_business_info"}}, nil, &out)
+	return out.Owner.ID, err
+}
+
+// Sync types of SyncAppData, for a number that stays in the WhatsApp
+// Business app. Each can be asked once, within 24 hours of onboarding.
+const (
+	SyncContacts = "smb_app_state_sync"
+	SyncHistory  = "history"
+)
+
+// SyncAppData asks Meta to send the WhatsApp Business app's contacts or
+// chat history as webhooks, and returns Meta's request ID.
+func (o *Onboarding) SyncAppData(ctx context.Context, token, phoneNumberID, syncType string) (string, error) {
+	var out struct {
+		RequestID string `json:"request_id"`
+	}
+	err := o.call(ctx, http.MethodPost, url.PathEscape(phoneNumberID)+"/smb_app_data", token, nil,
+		map[string]string{"messaging_product": "whatsapp", "sync_type": syncType}, &out)
+	return out.RequestID, err
+}
+
+// ErrorCode is Meta's error code in err, or 0.
+func ErrorCode(err error) int {
+	var we *Error
+	if errors.As(err, &we) {
+		return we.Code
+	}
+	return 0
+}
+
+// CodePINMismatch is Meta's error when a number already has a two-step
+// verification PIN and register was sent another one.
+const CodePINMismatch = 133005
+
+func (o *Onboarding) call(ctx context.Context, method, edge, token string, query url.Values, body, out any) (err error) {
+	version, base := o.VersionOrDefault(), o.BaseURL
 	if base == "" {
 		base = "https://graph.facebook.com"
 	}

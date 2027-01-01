@@ -45,6 +45,8 @@ type WhatsAppInbox struct {
 	// merchant connects their own number (WHATSAPP_APP_ID and
 	// WHATSAPP_ES_CONFIG_ID). Empty: merchants cannot connect numbers.
 	SignupAppID, SignupConfigID string
+	// SignupVersion is the Graph API version of FB.init (default v27.0).
+	SignupVersion string
 }
 
 func (s *Site) registerWhatsApp() {
@@ -111,7 +113,9 @@ func (s *Site) whatsappWebhook(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "whatsapp webhooks are not configured", http.StatusServiceUnavailable)
 		return
 	}
-	payload, err := readLimited(w, r, 1<<20)
+	// History chunks from the WhatsApp Business app can be larger than a
+	// message webhook.
+	payload, err := readLimited(w, r, 8<<20)
 	if err != nil {
 		return
 	}
@@ -161,6 +165,28 @@ func (s *Site) whatsappWebhook(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// Chat history and contacts of a coexistence number, sent once after
+	// connecting: stored for the owner, never answered.
+	for _, h := range ev.History {
+		n, err := s.platform.ApplyWhatsAppHistory(h)
+		if err != nil {
+			slog.Error("store whatsapp history", "phone_number_id", h.PhoneNumberID, "err", err)
+			s.platform.CountWebhookError()
+			http.Error(w, "try again", http.StatusInternalServerError)
+			return
+		}
+		slog.Info("whatsapp history received", "phone_number_id", h.PhoneNumberID, "phase", h.Phase, "chunk", h.Chunk, "progress", h.Progress, "new", n, "error_code", h.ErrorCode)
+	}
+	for _, c := range ev.Contacts {
+		n, err := s.platform.ApplyWhatsAppContacts(c)
+		if err != nil {
+			slog.Error("store whatsapp contacts", "phone_number_id", c.PhoneNumberID, "err", err)
+			s.platform.CountWebhookError()
+			http.Error(w, "try again", http.StatusInternalServerError)
+			return
+		}
+		slog.Info("whatsapp contacts received", "phone_number_id", c.PhoneNumberID, "stored", n)
+	}
 	// Meta's warnings about a number or the account: health, for the agent
 	// and the monitor. A failure here is logged, never retried by Meta.
 	for _, q := range ev.Quality {
@@ -191,6 +217,12 @@ func (s *Site) whatsappWebhook(w http.ResponseWriter, r *http.Request) {
 			s.platform.CountWebhookError()
 			http.Error(w, "try again", http.StatusInternalServerError)
 			return
+		}
+		if agent && !acc.FromWABA(m.WABAID) {
+			// A connected number named under another WhatsApp Business
+			// account: not this tenant's, so no tenant gets it.
+			slog.Warn("whatsapp message for a number of another WhatsApp Business account, dropped", "phone_number_id", m.PhoneNumberID)
+			continue
 		}
 		if agent {
 			_, conversationID, isNew, err := s.platform.RecordInboundAndEnqueue(acc, m, "reply")

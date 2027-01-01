@@ -25,6 +25,20 @@ type WAAccount struct {
 	HealthReason  string
 	HealthAt      time.Time
 	Coexistence   bool // the number stays in the WhatsApp Business app too
+	BusinessID    string
+	// TokenExpires is when Meta says the business token expires; zero when
+	// it does not, or for numbers connected before Renoxium asked.
+	TokenExpires time.Time
+	ConnectedAt  time.Time
+	// For coexistence: Meta's request IDs of the one-time contacts and
+	// history syncs ("" until asked), and the last sync problem.
+	SyncContactsID, SyncHistoryID, SyncError string
+}
+
+// FromWABA reports whether a webhook naming wabaID may be for this number:
+// true when either side does not know its WhatsApp Business Account.
+func (a WAAccount) FromWABA(wabaID string) bool {
+	return wabaID == "" || a.WABAID == "" || wabaID == a.WABAID
 }
 
 func (p *Platform) ensureWhatsAppAccounts() error {
@@ -39,12 +53,18 @@ func (p *Platform) ensureWhatsAppAccounts() error {
 		`ALTER TABLE wa_accounts ADD COLUMN health_reason TEXT NOT NULL DEFAULT ''`,
 		`ALTER TABLE wa_accounts ADD COLUMN health_at INTEGER NOT NULL DEFAULT 0`,
 		`ALTER TABLE wa_accounts ADD COLUMN coexistence INTEGER NOT NULL DEFAULT 0`,
-		`ALTER TABLE wa_accounts ADD COLUMN pin BLOB`} {
+		`ALTER TABLE wa_accounts ADD COLUMN pin BLOB`,
+		`ALTER TABLE wa_accounts ADD COLUMN business_id TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE wa_accounts ADD COLUMN token_expires_at INTEGER NOT NULL DEFAULT 0`,
+		`ALTER TABLE wa_accounts ADD COLUMN connected_at INTEGER NOT NULL DEFAULT 0`,
+		`ALTER TABLE wa_accounts ADD COLUMN sync_contacts_id TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE wa_accounts ADD COLUMN sync_history_id TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE wa_accounts ADD COLUMN sync_error TEXT NOT NULL DEFAULT ''`} {
 		if _, err := p.db.Exec(alter); err != nil && !strings.Contains(err.Error(), "duplicate column") {
 			return err
 		}
 	}
-	return nil
+	return p.ensureWhatsAppSignups()
 }
 
 // waTokenScope is the seal scope of WhatsApp access tokens; the phone number
@@ -78,14 +98,22 @@ func (p *Platform) UpsertWhatsAppAccount(a WAAccount, token string) error {
 	return err
 }
 
-const waAccountColumns = `id, tenant_id, waba_id, phone_number_id, display_number, agent_enabled, health, health_reason, health_at, coexistence`
+const waAccountColumns = `id, tenant_id, waba_id, phone_number_id, display_number, agent_enabled, health, health_reason, health_at, coexistence,
+	business_id, token_expires_at, connected_at, sync_contacts_id, sync_history_id, sync_error`
 
 func scanWAAccount(row interface{ Scan(...any) error }) (WAAccount, error) {
 	var a WAAccount
-	var at int64
-	err := row.Scan(&a.ID, &a.TenantID, &a.WABAID, &a.PhoneNumberID, &a.DisplayNumber, &a.AgentEnabled, &a.Health, &a.HealthReason, &at, &a.Coexistence)
+	var at, expires, connected int64
+	err := row.Scan(&a.ID, &a.TenantID, &a.WABAID, &a.PhoneNumberID, &a.DisplayNumber, &a.AgentEnabled, &a.Health, &a.HealthReason, &at, &a.Coexistence,
+		&a.BusinessID, &expires, &connected, &a.SyncContactsID, &a.SyncHistoryID, &a.SyncError)
 	if at > 0 {
 		a.HealthAt = time.Unix(at, 0).UTC()
+	}
+	if expires > 0 {
+		a.TokenExpires = time.Unix(expires, 0).UTC()
+	}
+	if connected > 0 {
+		a.ConnectedAt = time.Unix(connected, 0).UTC()
 	}
 	return a, err
 }

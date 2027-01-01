@@ -315,6 +315,7 @@ func main() {
 		AutoReply: os.Getenv("WHATSAPP_AUTO_REPLY")}
 	if cfg.WhatsAppOnboarding != nil {
 		site.WhatsApp.SignupAppID, site.WhatsApp.SignupConfigID = cfg.WhatsAppOnboarding.AppID, strings.TrimSpace(os.Getenv("WHATSAPP_ES_CONFIG_ID"))
+		site.WhatsApp.SignupVersion = cfg.WhatsAppOnboarding.VersionOrDefault()
 	}
 	if wa := whatsappFromEnv(); wa != nil {
 		site.WhatsApp.Replier, site.WhatsApp.PhoneNumberID = wa, wa.PhoneNumberID

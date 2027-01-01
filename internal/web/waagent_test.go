@@ -313,3 +313,49 @@ func TestWhatsAppQualityWebhook(t *testing.T) {
 		t.Fatalf("other field: %d", code)
 	}
 }
+
+// Coexistence webhooks: an echo of the owner's reply from the WhatsApp
+// Business app is stored as outgoing and never answered, history is
+// stored without waking the agent, and a message named under another
+// WhatsApp Business account reaches no tenant.
+func TestWhatsAppCoexistenceWebhooks(t *testing.T) {
+	a := newAgentEnv(t, 0)
+	now := time.Now().Unix()
+	echo := fmt.Sprintf(`{"object":"whatsapp_business_account","entry":[{"id":"waba","changes":[{"field":"smb_message_echoes","value":{"messaging_product":"whatsapp",
+"metadata":{"display_phone_number":"971500000123","phone_number_id":"123"},"message_echoes":[{"from":"971500000123","to":"971501234567","id":"wamid.e1","timestamp":"%d","type":"text","text":{"body":"I will call you"}}]}}]}]}`, now)
+	if code := a.post(echo, "app-secret"); code != 200 {
+		t.Fatalf("echo: %d", code)
+	}
+	a.post(echo, "app-secret") // Meta delivers it twice
+	a.idle()
+	if a.count(`SELECT count(*) FROM wa_messages WHERE wa_message_id = 'wamid.e1' AND direction = 'out' AND author = 'owner'`) != 1 ||
+		a.count(`SELECT count(*) FROM wa_jobs`) != 0 || len(a.meta.texts()) != 0 {
+		t.Fatalf("echo: jobs %d sent %q", a.count(`SELECT count(*) FROM wa_jobs`), a.meta.texts())
+	}
+	// The customer answers: the owner has the conversation, the agent stays quiet.
+	a.post(waMsg("wamid.c1", "text", `"text":{"body":"ok thanks"}`), "app-secret")
+	a.idle()
+	if len(a.meta.texts()) != 0 || len(a.agent.Calls()) != 0 {
+		t.Fatalf("agent answered after the owner's echo: %q", a.meta.texts())
+	}
+
+	// Another WhatsApp Business account naming number 123: dropped.
+	other := strings.Replace(waMsg("wamid.x1", "text", `"text":{"body":"hi"}`), `"entry":[{`, `"entry":[{"id":"other-waba",`, 1)
+	if code := a.post(other, "app-secret"); code != 200 {
+		t.Fatalf("other waba: %d", code)
+	}
+	if a.count(`SELECT count(*) FROM wa_messages WHERE wa_message_id = 'wamid.x1'`) != 0 {
+		t.Fatal("message of another WhatsApp Business account stored")
+	}
+
+	history := fmt.Sprintf(`{"object":"whatsapp_business_account","entry":[{"id":"waba","changes":[{"field":"history","value":{"messaging_product":"whatsapp",
+"metadata":{"display_phone_number":"971500000123","phone_number_id":"123"},"history":[{"metadata":{"phase":0,"chunk_order":1,"progress":100},
+"threads":[{"id":"971509999999","messages":[{"from":"971509999999","id":"wamid.h1","timestamp":"%d","type":"text","text":{"body":"old question"},"history_context":{"status":"read"}}]}]}]}}]}]}`, now-3600)
+	if code := a.post(history, "app-secret"); code != 200 {
+		t.Fatalf("history: %d", code)
+	}
+	a.idle()
+	if a.count(`SELECT count(*) FROM wa_messages WHERE wa_message_id = 'wamid.h1' AND direction = 'in'`) != 1 || len(a.meta.texts()) != 0 || len(a.agent.Calls()) != 0 {
+		t.Fatalf("history: sent %q", a.meta.texts())
+	}
+}
