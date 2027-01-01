@@ -108,8 +108,8 @@ button.busy{opacity:.7;pointer-events:none}
 /* Swipe a row */
 @media(max-width:760px){
 table.rx[data-swipe] tr{position:relative;overflow:hidden;touch-action:pan-y}
-table.rx[data-swipe] tr>td:not(.rxact){transform:translateX(var(--dx,0));transition:transform .2s}
-table.rx[data-swipe] tr.drag>td:not(.rxact){transition:none}
+table.rx[data-swipe] tr>td:not(.rxact):not(.lv-swact){transform:translateX(var(--dx,0));transition:transform .2s}
+table.rx[data-swipe] tr.drag>td:not(.rxact):not(.lv-swact){transition:none}
 table.rx[data-swipe] td.rxact{position:absolute;top:0;bottom:0;right:0;display:flex;gap:0;padding:0;opacity:0;transition:opacity .2s;pointer-events:none}
 table.rx[data-swipe] td.rxact::before{display:none}
 table.rx[data-swipe] tr.open td.rxact,table.rx[data-swipe] tr.drag td.rxact{opacity:1;pointer-events:auto}

@@ -88,5 +88,7 @@ toolbar and pager stick to the screen instead. Prefer folding the other content 
 - Add an option to `ListView` only when more than one page can use it; otherwise raise it in review.
 - Do not format dates, money or status in the page: give the raw value and the column `Type`.
 - Buttons inside rows are `ListAction`s; a button that deletes or takes money needs `Confirm`.
+  On phones they come out when the row is swiped left; an action with an `Input` or `Select` opens its form in a
+  sheet from the bottom. Tablets and desktops show them in the row.
 - Icon-only buttons need an `aria-label` (the search icon has one).
 - Check a new list at 375, 820 and 1440px wide, and at 1024×600.
