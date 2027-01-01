@@ -1425,22 +1425,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 <div class="actions"><button>{{$verb}} version {{.Version}}</button><a class="button secondary" href="/apps/{{.Info.App}}">Not now</a></div>{{else}}<p class="flash" role="status"><span>Before it goes live, choose how this app is paid for.</span></p>
 <div class="actions"><a class="button" href="/apps/{{.Info.App}}/plan">Choose a plan</a><a class="button secondary" href="/apps/{{.Info.App}}">Not now</a></div>{{end}}</form>{{template "appbottom"}}{{end}}
 
-{{define "admin_list"}}{{template "apptop" .}}
-<div class="pagehead"><div><h1>{{.Label}}</h1><p class="sub">{{.Pager.Of}} {{if eq .Total 1}}row{{else}}rows{{end}}{{if .Query}} matching "{{.Query}}"{{end}}</p></div>
-<div class="acts">{{if .HasCalendar}}<nav class="seg" aria-label="View"><a href="/apps/{{.App}}/t/{{.Table}}" aria-current="true">List</a><a href="/apps/{{.App}}/t/{{.Table}}/calendar">Calendar</a></nav>{{end}}
-{{if not .Demo}}<a class="button" href="/apps/{{.App}}/t/{{.Table}}/new">Add</a>{{end}}</div></div>
-{{with .Notice}}<p class="flash bad" role="alert">{{.}}</p>{{end}}
-<div class="toolbar"><form class="search" method="get" role="search">{{range $k, $v := .Keep}}{{if ne $k "q"}}<input type="hidden" name="{{$k}}" value="{{index $v 0}}">{{end}}{{end}}{{with .ColsParam}}<input type="hidden" name="cols" value="{{.}}">{{end}}
-<input name="q" value="{{.Query}}" placeholder="Search {{.Label}}" aria-label="Search"><button class="secondary">Search</button></form><span class="sp"></span>
-<details class="pick"><summary>Columns</summary><form class="menu" method="get">{{range $k, $v := .Keep}}<input type="hidden" name="{{$k}}" value="{{index $v 0}}">{{end}}
-<p class="muted" style="margin:0 0 4px">Show these columns</p>{{range .Choices}}<label><input type="checkbox" name="c" value="{{.Name}}"{{if .Shown}} checked{{end}}> {{.Label}}</label>{{end}}<button>Apply</button></form></details></div>
-{{if .Rows}}<div class="tablebox fill"><table class="rx"{{if and .CSRF (not .Demo)}} data-swipe data-csrf="{{.CSRF}}"{{end}}><thead><tr>{{range .Columns}}<th scope="col"{{with .SortDir}} aria-sort="{{if eq . "asc"}}ascending{{else}}descending{{end}}"{{end}}><a href="{{.SortHref}}">{{.Label}}{{with .SortDir}}<span class="dir" aria-hidden="true">{{if eq . "asc"}}↑{{else}}↓{{end}}</span>{{end}}</a></th>{{end}}</tr></thead><tbody>
-{{range .Rows}}{{$id := .ID}}<tr data-edit="/apps/{{$.App}}/t/{{$.Table}}/{{$id}}" data-del="/apps/{{$.App}}/t/{{$.Table}}/{{$id}}/delete" data-name="{{.Name}}"><td class="id" data-label="#"><a href="/apps/{{$.App}}/t/{{$.Table}}/{{$id}}" aria-label="Open row {{$id}}">#{{$id}}</a>{{if .Test}} <span class="pill plain" title="Added by your assistant's tests">test</span>{{end}}</td>{{range .Cells}}<td{{if .Title}} class="t"{{end}} data-label="{{.Label}}"{{with .Full}} title="{{.}}"{{else}}{{with .Text}} title="{{.}}"{{end}}{{end}}>{{if .Image}}<img src="{{.Image}}" alt="" loading="lazy">{{else if .Pill}}<span class="tag">{{.Pill}}</span>{{else if .Title}}<a href="/apps/{{$.App}}/t/{{$.Table}}/{{$id}}" style="color:inherit;text-decoration:none">{{if .Text}}{{.Text}}{{else}}—{{end}}</a>{{else}}{{.Text}}{{end}}</td>{{end}}</tr>{{end}}
-</tbody></table></div>
-<div class="pager">{{template "pager" .Pager}}<form method="get">{{range $k, $v := .Keep}}{{if ne $k "size"}}<input type="hidden" name="{{$k}}" value="{{index $v 0}}">{{end}}{{end}}{{with .ColsParam}}<input type="hidden" name="cols" value="{{.}}">{{end}}
-<label for="size" class="muted" style="margin:0;font-weight:400">Rows per page</label><select id="size" name="size" onchange="this.form.submit()">{{range .Sizes}}<option{{if eq . $.Size}} selected{{end}}>{{.}}</option>{{end}}</select><noscript><button class="secondary">Go</button></noscript></form></div>
-{{else}}<div class="panel"><p style="margin:0">{{if .Query}}Nothing matches "{{.Query}}". <a href="?">Clear the search</a>{{else}}No rows yet.{{if not .Demo}} <a href="/apps/{{.App}}/t/{{.Table}}/new">Add the first one</a>.{{end}}{{end}}</p></div>{{end}}
-{{template "appbottom"}}{{end}}
+{{define "admin_list"}}{{template "apptop" .}}{{with .Notice}}<p class="flash bad" role="alert">{{.}}</p>{{end}}{{template "listview" .List}}{{template "appbottom"}}{{end}}
 
 {{define "operator"}}{{template "owntop" .}}{{template "owncss"}}<style>
 .optable td{white-space:nowrap}.optable form.inline{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;margin:0}.optable form.inline :is(input,select){width:auto;margin:0}.optable form.inline input[name=reason]{width:10em;min-width:0}.optable form.inline button{margin:0;flex:none;white-space:nowrap;padding:7px 16px;min-height:38px}.optable .em{max-width:220px;overflow:hidden;text-overflow:ellipsis}

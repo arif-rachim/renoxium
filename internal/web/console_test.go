@@ -47,14 +47,14 @@ func TestConsoleListsAndDashboard(t *testing.T) {
 		t.Fatal("period 7 days not selected")
 	}
 
-	// Pages of 50 by default, numbered; sizes and sorting in the address.
+	// Pages of 25 by default, numbered; sizes and sorting in the address.
 	_, page, _ = get("/apps/al-noor/t/orders")
-	if !strings.Contains(page, "1–50 of 121") || strings.Count(page, `<td class="id"`) != 50 || !strings.Contains(page, `data-label="Customer name"`) {
+	if !strings.Contains(page, "1–25 of 121") || strings.Count(page, `<td class="c-id"`) != 25 || !strings.Contains(page, `>Customer name<`) {
 		t.Fatalf("first page: %s", page)
 	}
-	_, page, _ = get("/apps/al-noor/t/orders?page=3&size=25")
-	if !strings.Contains(page, "51–75 of 121") || strings.Count(page, `<td class="id"`) != 25 {
-		t.Fatal("page 3 of 25")
+	_, page, _ = get("/apps/al-noor/t/orders?page=2&size=50")
+	if !strings.Contains(page, "51–100 of 121") || strings.Count(page, `<td class="c-id"`) != 50 {
+		t.Fatal("page 2 of 50")
 	}
 	_, page, _ = get("/apps/al-noor/t/orders?sort=customer_name&dir=asc&size=25")
 	if i, j := strings.Index(page, "Customer 000"), strings.Index(page, "Customer 001"); i < 0 || j < i {
@@ -68,7 +68,7 @@ func TestConsoleListsAndDashboard(t *testing.T) {
 		t.Fatalf("column picker: %v %d %s", err, r.StatusCode, r.Header.Get("Location"))
 	}
 	_, page, _ = get("/apps/al-noor/t/products?cols=name,stock")
-	if !strings.Contains(page, `data-label="Stock"`) || strings.Contains(page, `data-label="Price aed"`) {
+	if !strings.Contains(page, `>Stock<`) || strings.Contains(page, `>Price aed<`) {
 		t.Fatal("chosen columns not shown")
 	}
 	// A column that does not exist is ignored, not passed to the database.

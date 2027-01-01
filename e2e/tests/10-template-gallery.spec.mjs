@@ -53,7 +53,7 @@ test('template gallery and demos', async ({ browser }) => {
   await expect(page.locator('body')).toContainText('read-only');
   await page.locator('.tables').getByRole('link', { name: /Services/ }).click();
   await expect(page.getByRole('link', { name: 'Add', exact: true })).toHaveCount(0);
-  await page.locator('tbody td.id a').first().click();
+  await page.locator('tbody td.c-id a').first().click();
   await expect(page.locator('fieldset[disabled]')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Save' })).toHaveCount(0);
   await page.goto('/apps/demo-booking-uae/t/bookings/calendar');
