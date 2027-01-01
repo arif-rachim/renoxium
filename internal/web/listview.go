@@ -452,4 +452,3 @@ func moneyText(f float64) string {
 	}
 	return s
 }
-
