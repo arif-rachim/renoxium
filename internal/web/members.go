@@ -20,18 +20,23 @@ func (s *Site) activityPage(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	entries, err := s.platform.Activity(app, 200)
+	page, size, q := pageParam(r), listSize(r), r.URL.Query().Get("q")
+	entries, total, err := s.platform.ActivityPage(app, q, page, size)
 	if err != nil {
 		serverError(w, err)
 		return
 	}
-	for i := range entries {
-		entries[i].Channel, entries[i].Action = activityChannel(entries[i].Channel), activityAction(entries[i].Action)
+	var rows []ListRow
+	for _, e := range entries {
+		rows = append(rows, ListRow{Values: map[string]any{"at": e.At, "who": e.ActorLabel, "where": activityChannel(e.Channel), "what": activityAction(e.Action), "detail": e.Detail}})
 	}
-	render(w, http.StatusOK, "admin_activity", map[string]any{"Shell": s.shell(r, u, app, "Activity", "/apps/"+app+"/activity", false), "App": app, "Entries": entries})
+	lv := &ListView{Title: "Activity", Noun: "entry", Nouns: "entries", SearchHint: "Search by person, action or detail", Rows: rows, Total: total, Page: page, PageSize: size, Query: q,
+		EmptyState: "Nothing yet. Who changed, published and managed the app shows here, newest first, for a year.",
+		Columns: []ListColumn{{Key: "at", Label: "When", Type: "date", Mobile: "secondary"}, {Key: "who", Label: "Who", Mobile: "secondary"}, {Key: "where", Label: "Where", Mobile: "hidden", Tablet: "hidden"},
+			{Key: "what", Label: "What", Mobile: "title"}, {Key: "detail", Label: "Detail", Mobile: "hidden"}}}
+	render(w, http.StatusOK, "admin_activity", map[string]any{"Shell": s.shell(r, u, app, "Activity", "/apps/"+app+"/activity", false), "App": app, "List": lv.Build(r)})
 }
 
-// activityChannel says in words where a change was made: "mcp:ChatGPT" is "AI assistant (ChatGPT)".
 func activityChannel(ch string) string {
 	switch {
 	case ch == "web":

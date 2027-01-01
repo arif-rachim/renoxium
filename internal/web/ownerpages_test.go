@@ -67,7 +67,7 @@ func TestPaymentsListShowsWhatEachPaidFor(t *testing.T) {
 	owner.Get(e.base + "/apps/lina-shop/data-stage?stage=preview&back=/apps/lina-shop/payments")
 	r, _ = owner.Get(e.base + "/apps/lina-shop/payments")
 	page = read(t, r)
-	for _, want := range []string{"<th>Date</th>", "<th>Paid for</th>", "order-1", `href="/apps/lina-shop/t/orders/1"`, "orders #1", "2 × Cake", "80.00", "paid",
+	for _, want := range []string{">Date</th>", ">Paid for</th>", "order-1", `href="/apps/lina-shop/t/orders/1"`, "orders #1", "2 × Cake", "80.00", "paid",
 		"Simulated payments from tests of the preview"} {
 		if !strings.Contains(page, want) {
 			t.Fatalf("payments page on preview data lacks %q: %s", want, page)

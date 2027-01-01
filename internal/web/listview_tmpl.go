@@ -5,9 +5,9 @@ import "html/template"
 // The ListView's templates and its CSS. Pages render {{template "listview" .List}}
 // with a built *ListView and add no layout of their own.
 const listviewDefines = `
-{{define "listview"}}<section class="lv" id="{{.ID}}" data-lv>{{template "listtoolbar" .}}<div class="lv-card">{{template "datatable" .}}{{template "listpager" .}}</div>{{template "mobilelistbar" .}}</section>{{template "lvassets"}}{{end}}
+{{define "listview"}}<section class="lv{{if .Inline}} lv-inline{{end}}" id="{{.ID}}" data-lv>{{template "listtoolbar" .}}<div class="lv-card">{{template "datatable" .}}{{template "listpager" .}}</div>{{with .Note}}<p class="lv-note">{{.}}</p>{{end}}{{template "mobilelistbar" .}}</section>{{template "lvassets"}}{{end}}
 
-{{define "listtoolbar"}}<div class="lv-bar"><div class="lv-titles"><h1>{{.Title}}</h1><span class="lv-count" role="status">{{.Count}}{{if .Query}} matching “<bdi>{{.Query}}</bdi>”{{end}}</span></div>
+{{define "listtoolbar"}}<div class="lv-bar"><div class="lv-titles">{{if .Inline}}<h2>{{.Title}}</h2>{{else}}<h1>{{.Title}}</h1>{{end}}<span class="lv-count" role="status">{{.Count}}{{if .Query}} matching “<bdi>{{.Query}}</bdi>”{{end}}</span></div>
 <div class="lv-tools">{{with .Views}}<nav class="seg" aria-label="View">{{range .}}<a href="{{.Href}}"{{if .Current}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav>{{end}}
 {{with .Filters}}<nav class="seg" aria-label="Show">{{range .}}<a href="{{.Href}}"{{if .Current}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav>{{end}}
 {{if not .NoSearch}}<form class="lv-search" method="get" role="search">{{range .SearchKeep}}<input type="hidden" name="{{.Name}}" value="{{.Value}}">{{end}}<input type="search" name="q" value="{{.Query}}" placeholder="{{.SearchHint}}" aria-label="{{.SearchHint}}" enterkeyhint="search" autocomplete="off"><button class="secondary">Search</button></form>{{end}}
@@ -50,7 +50,7 @@ const listviewCSS = `
 html:root body.app .lv{display:flex;flex-direction:column;min-width:0;margin:0}
 .lv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:12px}
 .lv-titles{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-width:0;margin-inline-end:auto}
-html:root body.app .lv-titles h1{margin:0;font-size:30px;line-height:1.15}
+html:root body.app .lv-titles h1{margin:0;font-size:30px;line-height:1.15}html:root body.app .lv-titles h2{margin:0;font-size:22px;line-height:1.2}
 .lv-count{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
 .lv-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;flex:1 1 0}
 .lv-search{display:flex;gap:6px;flex:1 1 180px;min-width:150px;max-width:380px;margin:0}
@@ -82,6 +82,7 @@ html:root body.app .lv .lvt :is(td,th):is(.c-number,.c-money){text-align:end}.lv
 .lvt td .muted{color:var(--muted)}.lvt td .bad{color:var(--bad)}.lvt td .ok{color:var(--live)}
 .lvt td.c-act{overflow:visible}.lvt .lv-form{display:inline-flex;gap:6px;align-items:center;margin:0}.lvt .lv-form :is(input,select){width:auto;min-width:0;max-width:10em;margin:0;padding:5px 8px;min-height:32px}.lvt .lv-form button,.lvt td.c-act .button{margin:0;padding:5px 12px;min-height:32px}
 .lv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lv-note{margin:10px 2px 0;color:var(--muted);font-size:14px;line-height:1.5;max-width:60em}
 .lv-empty{padding:24px 20px}.lv-empty p{margin:0}
 .lv-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px var(--lv-px);border-top:1px solid var(--line);font-size:14px;flex:none}
 .lv-range{color:var(--muted);font-variant-numeric:tabular-nums}
@@ -95,21 +96,27 @@ html:root body.app .lv .lvt :is(td,th):is(.c-number,.c-money){text-align:end}.lv
 @media(min-width:761px) and (max-width:999px){html:root body.app .lv .lvt td{height:var(--lv-row-touch)}html:root body.app .lv .lvt :is(th,td).t-hide{display:none}html:root body.app .lv-titles h1{font-size:26px}}
 /* Desktop, tall enough: the list fills what is left of the screen; only its rows scroll, the header stays, the pager sits under the last row */
 @media(min-width:1000px) and (min-height:620px){
-html:root body.app .appmain>.lv{flex:1 1 0!important;min-height:260px!important;margin-bottom:0}
-html:root body.app .lv-card{flex:0 1 auto;overflow:hidden}
-.lv-body{flex:0 1 auto;overflow:auto}}
+html:root body.app .appmain>.lv:not(.lv-inline){flex:1 1 0!important;min-height:260px!important;margin-bottom:0}
+html:root body.app .lv:not(.lv-inline) .lv-card{flex:0 1 auto;overflow:hidden}
+.lv:not(.lv-inline) .lv-body{flex:0 1 auto;overflow:auto}}
 /* Tablet, tall enough: the same, and the pager sits right above the bottom bar */
 @media(min-width:761px) and (max-width:999px) and (min-height:620px){
-html:has(.appmain>.lv){height:100%}
-html:root body.app:has(.appmain>.lv){height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:var(--lv-bnav)!important}
-body.app:has(.appmain>.lv)>:not(.shell){flex:none}
-html:root body.app:has(.appmain>.lv) .shell{flex:1 1 0;min-height:0;display:flex;flex-direction:column;width:100%}
-body.app:has(.appmain>.lv) .shell>:not(.appmain){flex:none}
-html:root body.app .appmain:has(>.lv){flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:auto;padding-bottom:12px}
-.appmain:has(>.lv)>*{flex:none}
-html:root body.app .appmain>.lv{flex:1 1 0;min-height:260px}
-html:root body.app .lv-card{flex:1 1 0;overflow:hidden}
-.lv-body{flex:1 1 0;overflow:auto}}
+html:has(.appmain>.lv:not(.lv-inline)){height:100%}
+html:root body.app:has(.appmain>.lv:not(.lv-inline)){height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:var(--lv-bnav)!important}
+body.app:has(.appmain>.lv:not(.lv-inline))>:not(.shell){flex:none}
+html:root body.app:has(.appmain>.lv:not(.lv-inline)) .shell{flex:1 1 0;min-height:0;display:flex;flex-direction:column;width:100%}
+body.app:has(.appmain>.lv:not(.lv-inline)) .shell>:not(.appmain){flex:none}
+html:root body.app .appmain:has(>.lv:not(.lv-inline)){flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:auto;padding-bottom:12px}
+.appmain:has(>.lv:not(.lv-inline))>*{flex:none}
+html:root body.app .appmain>.lv:not(.lv-inline){flex:1 1 0;min-height:260px}
+html:root body.app .lv:not(.lv-inline) .lv-card{flex:1 1 0;overflow:hidden}
+.lv:not(.lv-inline) .lv-body{flex:1 1 0;overflow:auto}}
+/* A list below other content: the page scrolls; the toolbar sticks to the top, the pager to the bottom (above the bottom bar on tablets) */
+@media(min-width:761px){
+html:root body.app .lv-inline .lv-bar{position:sticky;top:0;z-index:6;margin:0;padding:10px 0;background:var(--bg)}
+html:root body.app .lv-inline .lvt th{top:var(--lv-bar-h,60px)}
+html:root body.app .lv-inline .lv-foot{position:sticky;bottom:0;z-index:6;background:var(--card);border-radius:0 0 var(--radius) var(--radius)}}
+@media(min-width:761px) and (max-width:999px){html:root body.app .lv-inline .lv-foot{bottom:var(--lv-bnav)}}
 /* Phones: one card of compact rows split by thin lines, and a bar above the bottom navigation with search and the pager */
 @media(max-width:760px){
 html:root body.app .lv-card{overflow:hidden}
@@ -154,7 +161,10 @@ d.addEventListener("click",function(e){var b=e.target.closest(".lv-sbtn");if(b){
 var c=e.target.closest(".lv-mclose");if(c){close(c.form);return}
 var tr=e.target.closest(".lvt tbody tr[data-href]");if(!tr||e.defaultPrevented||e.target.closest("a,button,input,select,textarea,label,form,td.rxact,td.c-act")||tr.classList.contains("open")||String(window.getSelection?getSelection():""))return;
 if(e.metaKey||e.ctrlKey){window.open(tr.dataset.href);return}location.href=tr.dataset.href});
-d.addEventListener("keydown",function(e){if(e.key!=="Escape")return;var f=d.querySelector(".lv-msearch:not([hidden])");if(f)close(f)})})()`
+d.addEventListener("keydown",function(e){if(e.key!=="Escape")return;var f=d.querySelector(".lv-msearch:not([hidden])");if(f)close(f)});
+/* A list below other content: its header sits under the sticky toolbar */
+function bars(){d.querySelectorAll(".lv-inline").forEach(function(s){var b=s.querySelector(".lv-bar");if(!b||s.dataset.lvh)return;s.dataset.lvh=1;var set=function(){s.style.setProperty("--lv-bar-h",b.offsetHeight+"px")};set();if(window.ResizeObserver)new ResizeObserver(set).observe(b)})}
+if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",bars);else bars()})()`
 
 func init() {
 	template.Must(pages.Parse(listviewDefines))

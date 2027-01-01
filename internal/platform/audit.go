@@ -3,6 +3,7 @@ package platform
 import (
 	"context"
 	"log/slog"
+	"strings"
 	"time"
 )
 
@@ -66,6 +67,41 @@ func (p *Platform) Activity(app string, limit int) ([]ActivityEntry, error) {
 		out = append(out, e)
 	}
 	return out, rows.Err()
+}
+
+// ActivityPage is one page of the app's activity, newest first, narrowed to
+// entries whose person, action or detail holds search, with the total.
+func (p *Platform) ActivityPage(app, search string, page, size int) ([]ActivityEntry, int, error) {
+	if page < 1 {
+		page = 1
+	}
+	if size < 1 {
+		size = AdminPageSize
+	}
+	where, args := `WHERE app = ?`, []any{app}
+	if search = strings.TrimSpace(search); search != "" {
+		like := "%" + likeEscape(search) + "%"
+		where += ` AND (actor_label LIKE ? ESCAPE '\' OR action LIKE ? ESCAPE '\' OR detail LIKE ? ESCAPE '\' OR channel LIKE ? ESCAPE '\')`
+		args = append(args, like, like, like, like)
+	}
+	var total int
+	if err := p.db.QueryRow(`SELECT count(*) FROM app_audit `+where, args...).Scan(&total); err != nil {
+		return nil, 0, err
+	}
+	rows, err := p.db.Query(`SELECT at, actor, actor_label, channel, action, detail FROM app_audit `+where+` ORDER BY at DESC, id DESC LIMIT ? OFFSET ?`, append(args, size, (page-1)*size)...)
+	if err != nil {
+		return nil, 0, err
+	}
+	defer rows.Close()
+	out := []ActivityEntry{}
+	for rows.Next() {
+		var e ActivityEntry
+		if err := rows.Scan(&e.At, &e.Actor, &e.ActorLabel, &e.Channel, &e.Action, &e.Detail); err != nil {
+			return nil, 0, err
+		}
+		out = append(out, e)
+	}
+	return out, total, rows.Err()
 }
 
 // cleanAudit deletes entries older than ActivityKeep and keeps at most

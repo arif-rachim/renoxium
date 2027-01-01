@@ -839,16 +839,31 @@ func (s *Site) adminVisitors(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	page := pageParam(r)
+	page, size := pageParam(r), listSize(r)
 	q := r.URL.Query().Get("q")
-	list, total, err := s.platform.Visitors(r.Context(), app, q, page)
+	list, total, err := s.platform.VisitorsPage(r.Context(), app, q, page, size)
 	if err != nil {
 		serverError(w, err)
 		return
 	}
+	csrf := s.csrfToken(w, r)
+	var rows []ListRow
+	for _, v := range list {
+		name := v.Name
+		if name == "" {
+			name = "account #" + strconv.FormatInt(v.ID, 10)
+		}
+		rows = append(rows, ListRow{ID: v.ID, Name: name, Values: map[string]any{"name": ListValue{Text: v.Name}, "email": v.Email, "phone": v.Phone,
+			"verified": v.Verified, "files": v.Files, "created_at": v.CreatedAt},
+			Actions: []ListAction{{Label: "Delete", Style: "danger", Post: fmt.Sprintf("/apps/%s/visitors/%d/delete", app, v.ID),
+				Confirm: "Delete " + name + "'s account?", ConfirmDetail: "Their sign-in and the files they uploaded are deleted and they are signed out. This cannot be undone.", ConfirmOK: "Delete account"}}})
+	}
+	lv := &ListView{Title: "Customer accounts", Noun: "account", SearchHint: "Search customers", HasID: true, Rows: rows, Total: total, Page: page, PageSize: size, Query: q, CSRF: csrf,
+		EmptyState: "No customer accounts yet. They appear when people sign up on your site.",
+		Columns: []ListColumn{{Key: "name", Label: "Name"}, {Key: "email", Label: "Email"}, {Key: "phone", Label: "WhatsApp"}, {Key: "verified", Label: "Confirmed", Type: "status"},
+			{Key: "files", Label: "Files", Type: "number"}, {Key: "created_at", Label: "Joined", Type: "date"}}}
 	render(w, http.StatusOK, "admin_visitors", map[string]any{
-		"Shell": s.shell(r, u, app, "Customers", "/apps/"+app+"/visitors", false),
-		"App":   app, "Visitors": list, "Total": total, "Query": q, "Pager": newPager(r, page, platform.AdminPageSize, total), "CSRF": s.csrfToken(w, r),
+		"Shell": s.shell(r, u, app, "Customers", "/apps/"+app+"/visitors", false), "App": app, "List": lv.Build(r),
 	})
 }
 

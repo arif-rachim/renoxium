@@ -46,6 +46,8 @@ type ListView struct {
 	EmptyState string       // text when there are no rows at all
 	EmptyLink  ListAction   // e.g. "Add the first one"
 	ReadOnly   bool         // a demo: no swipe, no row actions, no Add
+	Inline     bool         // the page has more above the list: the page scrolls, and the toolbar and the pager stick to the screen's edges
+	Note       string       // a line of help under the list
 	CSRF       string       // swipe's Delete posts with it
 
 	// Set by Build.
@@ -61,6 +63,23 @@ type ListView struct {
 	IDSortHref string
 	IDSortDir  string
 	ShowSizes  bool
+}
+
+// listSize reads the page size from the address: one of ListPageSizes, else ListPageSize.
+func listSize(r *http.Request) int {
+	n, _ := strconv.Atoi(r.URL.Query().Get("size"))
+	for _, s := range ListPageSizes {
+		if n == s {
+			return n
+		}
+	}
+	return ListPageSize
+}
+
+// pageOf cuts one page out of a list held in memory; n is the list's length.
+func pageOf(n, page, size int) (from, to int) {
+	from = min(max(page-1, 0)*size, n)
+	return from, min(from+size, n)
 }
 
 // ListPageSize is the rows on one page unless the owner picks 50 or 100.
@@ -259,7 +278,7 @@ func (lv *ListView) Build(r *http.Request) *ListView {
 	if lv.HasID {
 		lv.IDSortHref, lv.IDSortDir = lv.sortHref(r, "id")
 	}
-	lv.ShowSizes = lv.Total > lv.Sizes[0] || lv.PageSize != lv.Sizes[0]
+	lv.ShowSizes = len(lv.Sizes) > 1 && (lv.Total > lv.Sizes[0] || lv.PageSize != lv.Sizes[0])
 
 	now := time.Now().UTC()
 	lv.Swipe = lv.CSRF != "" && !lv.ReadOnly

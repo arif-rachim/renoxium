@@ -257,10 +257,15 @@ func TestAdminMoneyActions(t *testing.T) {
 	event("evt_in_1", "invoice.paid", map[string]any{"id": "in_1", "billing_reason": "subscription_create", "amount_paid": 30000, "currency": "aed",
 		"parent": map[string]any{"subscription_details": map[string]any{"subscription": "sub_1", "metadata": meta}}})
 	_, body = page(owner)
+	if !strings.Contains(body, "view=subscriptions") {
+		t.Fatalf("no subscriptions view: %s", body)
+	}
+	r, _ = owner.Get(e.base + "/apps/rana-cars/payments?view=subscriptions")
+	body = read(t, r)
 	subID := meta["rx_subscription"]
-	if !strings.Contains(body, "Subscriptions") || !strings.Contains(body, "300.00 <span class=\"cur\">aed</span></span> every month") || !strings.Contains(body, "2030-03-17 17:46:40") ||
+	if !strings.Contains(body, "Subscriptions") || !strings.Contains(body, `300.00</span> <span class="cur">aed</span><span class="lv-sub">every month`) || !strings.Contains(body, "17 Mar 2030, 17:46:40 UTC") ||
 		!strings.Contains(body, `action="/apps/rana-cars/subscriptions/`+subID+`/cancel"`) {
-		t.Fatalf("subscriptions not listed: %s", body)
+		t.Fatalf("subscriptions not listed: %s", body[strings.Index(body, "lv-body"):])
 	}
 	cancel := func(c *http.Client, csrf, when string) (int, string) {
 		r, _ := c.PostForm(e.base+"/apps/rana-cars/subscriptions/"+subID+"/cancel", url.Values{"csrf": {csrf}, "when": {when}})

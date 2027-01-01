@@ -1432,25 +1432,14 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 .optable td.wrap{white-space:normal;min-width:110px}
 /* Suspending needs a reason: the button stays quiet until one is typed, so a stray click does nothing. */
 .optable input[name=reason]{width:150px;min-height:38px;padding:6px 10px;font-size:14px}.optable form:has(input[name=reason]:placeholder-shown) button.danger{opacity:.5}
-.toolbar .search button{flex:none;white-space:nowrap}
 /* Figures: even rows on every screen, the last tile widened rather than left alone. */
 @media(max-width:699px){html body.app .kpis.opkpis{grid-template-columns:repeat(2,minmax(0,1fr))}html body.app .kpis.opkpis>:last-child:nth-child(odd){grid-column:span 2}}
 @media(min-width:700px) and (max-width:1099px){html body.app .kpis.opkpis{grid-template-columns:repeat(3,minmax(0,1fr))}html body.app .kpis.opkpis>:nth-child(5):last-child{grid-column:span 2}html body.app .kpis.opkpis:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
 .alerts{margin:0 0 16px}.alerts li{margin:4px 0}
 .report{padding:12px 0;border-bottom:1px solid var(--line)}.report:last-child{border-bottom:0}.report p{margin:0 0 6px;overflow-wrap:anywhere}.report.done{opacity:.75}
 .handled>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
-/* Phones and tablets: each row of an operator table is a card with labels, so every column and action stays in view. */
-@media(max-width:1099px){.optable.cards,.optable.cards tbody{display:block}.optable.cards thead{display:none}
-.optable.cards tr{display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 10px}
-.optable.cards td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:6px 0;white-space:normal;text-align:end;max-width:none;overflow:visible;overflow-wrap:anywhere;min-width:0}
-.optable.cards td::before{content:attr(data-label);color:var(--muted);font-size:13px;flex:none;text-align:start}
-.optable.cards td.t{display:block;text-align:start;font-weight:600;font-size:16px}.optable.cards td.t::before{display:none}
-.optable.cards td.act{display:block;text-align:start;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}.optable.cards td.act::before{display:none}
-.optable.cards form.inline{flex-wrap:wrap}.optable.cards form.inline :is(input,select){flex:1 1 160px;min-height:44px}.optable.cards form.inline button{min-height:44px}
-.scroll:has(>.optable.cards){overflow:visible}}
-@media(max-width:760px){.optable.cards tr{border-radius:14px;border:1px solid var(--line)!important;padding:10px 14px!important}}
 </style>{{template "wacss"}}
-<div class="pagehead"><div>{{if eq .Tab "overview"}}<h1>Platform</h1><p class="sub">Accounts, apps and abuse reports across Renoxium.</p>{{else if eq .Tab "accounts"}}<h1>Accounts</h1><p class="sub">Every Renoxium account and its plan.</p>{{else if eq .Tab "apps"}}<h1>Apps</h1><p class="sub">Every app on Renoxium: live versions, payments and suspensions.</p>{{else if eq .Tab "whatsapp-account"}}<h1>WhatsApp account</h1><p class="sub">Numbers, message templates and webhook of Renoxium's WhatsApp Business Account.</p>{{else}}<h1>WhatsApp</h1><p class="sub">Messages people send to Renoxium's own number.</p>{{end}}</div></div>
+{{if not (or (eq .Tab "accounts") (eq .Tab "apps"))}}<div class="pagehead"><div>{{if eq .Tab "overview"}}<h1>Platform</h1><p class="sub">Accounts, apps and abuse reports across Renoxium.</p>{{else if eq .Tab "accounts"}}<h1>Accounts</h1><p class="sub">Every Renoxium account and its plan.</p>{{else if eq .Tab "apps"}}<h1>Apps</h1><p class="sub">Every app on Renoxium: live versions, payments and suspensions.</p>{{else if eq .Tab "whatsapp-account"}}<h1>WhatsApp account</h1><p class="sub">Numbers, message templates and webhook of Renoxium's WhatsApp Business Account.</p>{{else}}<h1>WhatsApp</h1><p class="sub">Messages people send to Renoxium's own number.</p>{{end}}</div></div>{{end}}
 {{if eq .Tab "overview"}}{{with .Health}}{{range .Problems}}<p class="flash bad error">{{.}}</p>{{end}}{{end}}
 <div class="kpis opkpis">
 <div class="kpi"><div class="l">Accounts</div><div class="v">{{.Accounts}}</div><div class="n">Free {{index .PerPlan "free"}} · Members {{index .PerPlan "member"}} ({{.Granted}} granted)</div></div>
@@ -1465,12 +1454,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{if .HandledReports}}<details class="handled" id="handled"{{if .ShowHandled}} open{{end}}><summary>Handled ({{.HandledReports}})</summary>{{range .Reports}}{{if .Resolved}}<div class="report done"><p><strong>{{.Address}}</strong> <span class="muted">{{.CreatedAt}}{{with .Contact}} · {{.}}{{end}}</span></p><p>{{.Details}}</p></div>{{end}}{{end}}</details>{{end}}{{else}}<p class="muted">No abuse reports.</p>{{end}}</div></section>
 <section class="panel col"><div class="ph"><h2>Recent alerts</h2><span class="muted">disk, backups and error spikes, checked every 5 minutes</span></div><div class="grow" data-long>{{with .Health}}{{if .Alerts}}<ul class="alerts" style="padding-inline-start:18px">{{range .Alerts}}<li>{{.}}</li>{{end}}</ul>{{else}}<p class="muted">No alerts.</p>{{end}}{{else}}<p class="muted">Monitoring is off on this server.</p>{{end}}
 <p class="muted" style="margin-top:14px">Card fees and subscription payments are in the Stripe Dashboard.</p></div></section></div>
-{{else if eq .Tab "accounts"}}<form method="get" class="toolbar"><div class="search" style="display:flex;gap:6px;flex:1 1 300px;min-width:260px;max-width:460px"><input name="q" value="{{.Q}}" placeholder="{{.SearchHint}}" aria-label="Search" style="margin:0"><button class="secondary" style="margin:0">Search</button></div>{{if .Q}}<a href="{{.Here}}">Clear</a>{{end}}</form>
-<section class="panel col fill"><div class="ph"><h2>Accounts</h2><span class="muted">An account is a member when it has a card saved. Granting membership here makes it a member by agreement: its apps pay no shop fee and need no work app subscription.</span></div><div class="scroll grow" data-long><table class="optable cards"><thead><tr><th>Name</th><th>Email</th><th>WhatsApp</th><th>Plan</th><th>Joined</th><th>Grant</th></tr></thead><tbody>
-{{range .Users}}<tr><td class="em t">{{with .Name}}{{.}}{{else}}<span class="muted">no name</span>{{end}}</td><td class="em" data-label="Email">{{with .Email}}<a href="/operator/apps?q={{.}}">{{.}}</a>{{else}}<span class="muted">no email</span>{{end}}{{if not .Verified}} <span class="muted">unconfirmed</span>{{end}}</td><td data-label="WhatsApp">{{with .Phone}}{{.}}{{else}}<span class="muted">none</span>{{end}}</td><td class="wrap" data-label="Plan"><span class="tag">{{.Plan}}{{with .Status}} <span class="muted">{{.}}</span>{{end}}</span></td><td class="muted" data-label="Joined">{{.CreatedAt}}</td>
-<td class="act"><form method="post" action="/operator/plan" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="user" value="{{.ID}}"><input type="hidden" name="q" value="{{$.Q}}">
-<select name="plan" aria-label="Plan"><option value="free">no grant</option><option value="member">member by agreement</option></select><button class="secondary">Set plan</button></form></td></tr>{{end}}
-</tbody></table></div></section>
+{{else if eq .Tab "accounts"}}{{template "listview" .List}}
 
 {{else if eq .Tab "whatsapp"}}<div class="watop">{{with .Flash}}<p class="flash" style="margin:0">{{.}}</p>{{end}}{{if not .Webhook}}<p class="flash bad error" style="margin:0">Incoming messages are off: set WHATSAPP_APP_SECRET and WHATSAPP_VERIFY_TOKEN, then add {{.WebhookURL}} as the callback URL in the Meta app (field: messages).</p>{{end}}
 <a class="button secondary" href="/operator/whatsapp/account" style="margin:0 0 0 auto">Numbers, templates and webhook</a></div>
@@ -1522,13 +1506,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <label for="texamples">Example values, one per line, for {{"{{"}}1{{"}}"}}, {{"{{"}}2{{"}}"}}...</label><textarea id="texamples" name="examples" rows="2">{{.Examples}}</textarea>
 <button>Submit to Meta</button><p class="fine">POST /{WABA_ID}/message_templates. Meta reviews it; the status shows in the list above.</p></form></details></section>
 {{end}}
-{{else}}<form method="get" class="toolbar"><div class="search" style="display:flex;gap:6px;flex:1 1 300px;min-width:260px;max-width:460px"><input name="q" value="{{.Q}}" placeholder="{{.SearchHint}}" aria-label="Search" style="margin:0"><button class="secondary" style="margin:0">Search</button></div>{{if .Q}}<a href="{{.Here}}">Clear</a>{{end}}</form>
-<section class="panel col fill"><div class="ph"><h2>Apps</h2></div><div class="scroll grow" data-long><table class="optable cards"><thead><tr><th>App</th><th>Owner</th><th>Live</th><th>Stripe</th><th>Suspend</th></tr></thead><tbody>
-{{range .Apps}}<tr><td class="t"><a href="{{.LiveURL}}" target="_blank" rel="noopener">{{.Name}}</a>{{with .Suspended}} <span class="error">suspended: {{.}}</span>{{end}}</td><td class="em" data-label="Owner"{{with .OwnerEmail}} title="{{.}}"{{end}}>{{with .OwnerEmail}}{{.}}{{else}}<span class="muted">none</span>{{end}}</td>
-<td data-label="Live">{{if .LiveVersion}}<span class="pill live">v{{.LiveVersion}}</span>{{else}}<span class="muted">not published</span>{{end}}</td><td data-label="Stripe">{{if .ChargesEnabled}}<span class="ok">ready</span>{{else if .StripeAccount}}setting up{{else}}<span class="muted">none</span>{{end}}</td>
-<td class="act"><form method="post" action="/operator/suspend" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="app" value="{{.Name}}"><input type="hidden" name="q" value="{{$.Q}}">
-{{if .Suspended}}<button class="secondary" name="action" value="unsuspend">Bring back</button>{{else}}<input name="reason" placeholder="Reason" aria-label="Reason to suspend" required><button class="danger" name="action" value="suspend" style="margin:0">Suspend</button>{{end}}</form></td></tr>{{end}}
-</tbody></table></div></section>
+{{else}}{{template "listview" .List}}
 {{end}}{{template "appbottom"}}{{end}}
 
 {{define "wastate"}}{{if or (eq . "APPROVED") (eq . "GREEN") (eq . "CONNECTED")}}<span class="pill live">{{.}}</span>{{else if or (eq . "PENDING") (eq . "YELLOW") (eq . "IN_APPEAL")}}<span class="pill wait">{{.}}</span>{{else if or (eq . "REJECTED") (eq . "RED") (eq . "DISABLED") (eq . "PAUSED") (eq . "FLAGGED")}}<span class="pill error">{{.}}</span>{{else}}<span class="pill">{{with .}}{{.}}{{else}}unknown{{end}}</span>{{end}}{{end}}
@@ -1840,14 +1818,10 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <li>A custom domain keeps working; its verification code on the Domain page changes.</li>
 <li>The offer works for 7 days.</li></ul></section></div>{{template "appbottom"}}{{end}}
 
-{{define "admin_activity"}}{{template "apptop" .}}
-<div class="pagehead"><div><h1>Activity</h1><p class="sub">Who changed, published and managed {{.App}}, newest first. Kept for a year.</p></div></div>
-<section class="panel bcell" data-long>{{if .Entries}}<div class="tablebox" style="border:0;max-height:none"><table class="rx"><thead><tr><th>When</th><th>Who</th><th>Where</th><th>What</th><th>Detail</th></tr></thead><tbody>
-{{range .Entries}}<tr><td class="t">{{.Time}}</td><td data-label="Who">{{.ActorLabel}}</td><td data-label="Where">{{.Channel}}</td><td data-label="What">{{.Action}}</td><td data-label="Detail">{{.Detail}}</td></tr>{{end}}</tbody></table></div>
-{{else}}<p class="muted">Nothing yet.</p>{{end}}</section>{{template "appbottom"}}{{end}}
+{{define "admin_activity"}}{{template "apptop" .}}{{template "listview" .List}}{{template "appbottom"}}{{end}}
 
 {{define "admin_payments"}}{{template "apptop" .}}<div class="pagehead"><div><h1>Payments</h1><p class="sub">Card payments through your Stripe or Ziina account.</p></div></div>
-<div class="bento fill" style="grid-template-columns:minmax(280px,1fr) minmax(0,2.4fr)">
+<div class="bento" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-bottom:8px">
 <section class="panel bcell"><div class="ph"><h2>Stripe</h2></div>
 {{if not .Account.StripeConfigured}}<p>Card payments are not available on this Renoxium server yet.</p>
 {{else if not .Account.StripeAccount}}<p>Connect a Stripe account to take card payments. Shoppers pay you directly; Stripe's fees are charged to your Stripe account{{if .Fee}}, and as a shop Renoxium takes {{.Fee}}% of each card payment (<a href="/apps/{{.App}}/plan">see Plan</a>){{else}}, and Renoxium takes no fee{{end}}.</p>
@@ -1859,7 +1833,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{else if .Account.ChargesEnabled}}<p class="ok">Stripe is connected and ready to take payments.</p><p class="muted">Account {{.Account.StripeAccount}}. Refund payments and take card holds below; manage payouts and disputes in your Stripe Dashboard.</p>
 {{else}}<p>Your Stripe account is connected but not ready to take payments yet{{if .Account.DetailsSubmitted}}: Stripe is reviewing your details{{end}}.</p>
 <form method="post" action="/apps/{{.App}}/payments/connect"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Continue Stripe setup</button></form>{{end}}
-<div class="ph" style="margin-top:24px"><h2>Ziina</h2></div>
+</section><section class="panel bcell"><div class="ph"><h2>Ziina</h2></div>
 {{if .Ziina.Connected}}<p class="ok">Ziina is connected{{with .Ziina.DisplayName}} ({{.}}{{with $.Ziina.Ziiname}}, @{{.}}{{end}}){{end}}.</p>
 <p class="muted">One-off card payments on your live app go to your Ziina account. Card holds and subscriptions still use Stripe. Key {{.Ziina.KeyHint}}.{{if not .Ziina.WebhookOK}} Payments are confirmed when the shopper returns to your site.{{end}}{{if gt .Ziina.FeesOwed 0.0}} Renoxium fee waiting to be moved: AED {{printf "%.2f" .Ziina.FeesOwed}}.{{end}}</p>
 <form method="post" action="/apps/{{.App}}/payments/ziina/disconnect" data-confirm="Disconnect Ziina?" data-confirm-detail="New card payments on the live site go back to Stripe. Payments already made stay in your Ziina account." data-confirm-ok="Disconnect Ziina"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="secondary">Disconnect Ziina</button></form>
@@ -1870,36 +1844,11 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{if .Fee}}<label class="check"><input type="checkbox" name="agree_fee" value="1" required> <span>I agree that Renoxium moves its {{.Fee}}% fee on each Ziina payment from my Ziina account to Renoxium's. The fee is not returned when I refund a shopper. (<a href="/apps/{{.App}}/plan">see Plan</a>)</span></label>{{end}}
 <p class="muted">The key is stored encrypted. Renoxium uses it only to create payments and refunds for this app{{if .Fee}} and to move its fee{{end}}.</p>
 <button>Connect Ziina</button></form>{{end}}
-{{with .Notice}}<p class="ok" role="status">{{.}}</p>{{end}}{{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
-</section>
-<section class="panel bcell" data-long><div class="ph" style="align-items:center"><h2 style="margin:0">All payments <span class="muted" style="font-weight:400">({{.Total}})</span></h2><nav class="seg" aria-label="Status">{{range .Filters}}<a href="{{.Href}}"{{if .Current}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav></div>
-{{if .Payments}}<div class="tablebox" style="border:0"><table class="rx"><thead><tr><th>Date</th><th>Order</th><th>Paid for</th><th>Status</th><th>Amount</th><th>Customer</th><th></th></tr></thead><tbody>
-{{range .Payments}}<tr><td data-label="Date">{{.CreatedAt}}</td><td class="t" data-label="Order">{{.Reference}}</td><td data-label="Paid for">{{with index $.PaidFor .ID}}{{if .Table}}<a href="/apps/{{$.App}}/t/{{.Table}}/{{.RowID}}">{{.Table}} #{{.RowID}}</a>{{end}}{{if and .Table .Items}}<br>{{end}}{{with .Items}}<span class="muted">{{.}}</span>{{end}}{{end}}</td><td data-label="Status"><span class="tag">{{if eq .Status "authorized"}}card hold{{with .HoldExpiresAt}}, take by {{.}} UTC{{end}}{{else}}{{.Status}}{{end}}</span></td>
-<td class="num" data-label="Amount"><span>{{printf "%.2f" .Amount}} <span class="cur">{{.Currency}}</span></span>{{if gt .Refunded 0.0}}<br><span class="muted">{{printf "%.2f" .Refunded}} refunded</span>{{end}}</td><td data-label="Customer">{{.CustomerEmail}}</td>
-<td class="act">{{if $.Shell.PreviewData}}{{else if gt .Refundable 0.0}}<form method="post" action="/apps/{{$.App}}/payments/{{.ID}}/refund" class="inline" data-confirm="Refund this payment?" data-confirm-detail="The amount you typed, or all {{printf "%.2f" .Refundable}} {{.Currency}} left when the box is empty, goes back to the customer's card. This cannot be undone." data-confirm-ok="Refund to the card"><input type="hidden" name="csrf" value="{{$.CSRF}}">
-<input name="amount" data-mask="dec" placeholder="{{printf "%.2f" .Refundable}}" aria-label="Amount to refund (empty = {{printf "%.2f" .Refundable}})" style="width:7em;margin:0"> <button class="secondary" style="margin:0;padding:4px 10px">Refund</button></form>
-{{else if eq .Status "authorized"}}<form method="post" action="/apps/{{$.App}}/payments/{{.ID}}/capture" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}">
-<input name="amount" data-mask="dec" placeholder="{{printf "%.2f" .Authorized}}" aria-label="Amount to take (empty = all {{printf "%.2f" .Authorized}})" style="width:7em;margin:0"> <button style="margin:0;padding:4px 10px">Capture</button></form>
-<form method="post" action="/apps/{{$.App}}/payments/{{.ID}}/release" class="inline" data-confirm="Release the card hold?" data-confirm-detail="Nothing is charged and the hold on {{printf "%.2f" .Authorized}} {{.Currency}} ends. You cannot take the money later." data-confirm-ok="Release the hold"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="secondary" style="margin:0;padding:4px 10px">Release</button></form>{{end}}</td></tr>{{end}}
-</tbody></table></div>{{template "pager" .Pager}}{{if .Shell.PreviewData}}<p class="muted" style="margin-top:12px">Simulated payments from tests of the preview: no money moved, and there is nothing to refund.</p>{{else}}<p class="muted" style="margin-top:12px">Refund: leave the amount empty to refund everything that is left, or type part of it. In a shop Renoxium's fee is refunded with it. Card holds: capture all or part (e.g. a damage charge) before the date shown, or release them; most cards drop a hold after about 7 days.</p>{{end}}
-{{else}}<p class="muted" style="margin:0">{{if .Filter}}No payments with this status.{{else}}No payments yet.{{end}}</p>{{with .PreviewPayments}}<p class="muted">{{.}} simulated payment(s) from tests of the preview are in the preview's data. <a href="/apps/{{$.App}}/data-stage?stage=preview&amp;back=/apps/{{$.App}}/payments">Show the preview's payments</a></p>{{end}}{{end}}
-{{if .Subscriptions}}<h2 style="margin:28px 0 12px;font-size:20px">Subscriptions</h2><div class="tablebox"><table class="rx"><thead><tr><th>Reference</th><th>Status</th><th>Amount</th><th>Next payment</th><th>Customer</th><th></th></tr></thead><tbody>
-{{range .Subscriptions}}<tr><td class="t" data-label="Reference">{{.Reference}}</td><td data-label="Status">{{.Status}}{{if .CancelAtPeriodEnd}}{{if ne .Status "canceled"}}, ends at period end{{end}}{{end}}</td>
-<td data-label="Amount"><span>{{printf "%.2f" .Amount}} <span class="cur">{{.Currency}}</span></span> every {{if gt .IntervalCount 1}}{{.IntervalCount}} {{.Interval}}s{{else}}{{.Interval}}{{end}}<br><span class="muted">{{.PaymentsMade}} paid</span></td>
-<td data-label="Next payment">{{if and (ne .Status "canceled") (not .CancelAtPeriodEnd)}}{{.CurrentPeriodEnd}}{{else}}—{{end}}</td><td data-label="Customer">{{.CustomerEmail}}</td>
-<td class="act">{{if ne .Status "canceled"}}<form method="post" action="/apps/{{$.App}}/subscriptions/{{.ID}}/cancel" class="inline" data-confirm="Cancel this subscription?" data-confirm-detail="{{with .CustomerEmail}}{{.}} is{{else}}The customer is{{end}} not charged again, now or at the end of the period, as you chose. Payments already made are not refunded." data-confirm-ok="Cancel subscription"><input type="hidden" name="csrf" value="{{$.CSRF}}">
-<select name="when" aria-label="When" style="margin:0;width:auto"><option value="period_end">At period end</option><option value="now">Now</option></select> <button class="danger" style="margin:0;padding:4px 10px">Cancel</button></form>{{end}}</td></tr>{{end}}
-</tbody></table></div><p class="muted" style="margin-top:12px">Cancelling never refunds a payment already made; refund it above if needed.</p>{{end}}</section></div>{{template "appbottom"}}{{end}}
+</section></div>
+{{with .Notice}}<p class="flash ok" role="status">{{.}}</p>{{end}}{{with .Error}}<p class="flash bad" role="alert">{{.}}</p>{{end}}
+{{template "listview" .List}}{{template "appbottom"}}{{end}}
 
-{{define "admin_visitors"}}{{template "apptop" .}}
-<div class="pagehead"><div><h1>Customer accounts</h1><p class="sub">People who signed up on your site. Passwords are never shown to anyone.</p></div></div>
-<div class="toolbar"><form class="search" method="get" role="search"><input name="q" value="{{.Query}}" placeholder="Search customers" aria-label="Search"><button class="secondary">Search</button></form></div>
-{{if .Visitors}}<div class="tablebox fill"><table class="rx"><thead><tr><th>Name</th><th>#</th><th>Email</th><th>WhatsApp</th><th>Confirmed</th><th>Files</th><th>Joined</th><th></th></tr></thead><tbody>
-{{range .Visitors}}<tr><td class="t" data-label="Name">{{if .Name}}{{.Name}}{{else}}—{{end}}</td><td class="id" data-label="#">#{{.ID}}</td><td data-label="Email">{{.Email}}</td><td data-label="WhatsApp">{{.Phone}}</td><td data-label="Confirmed"><span class="tag">{{if .Verified}}Yes{{else}}No{{end}}</span></td><td class="num" data-label="Files">{{.Files}}</td><td data-label="Joined">{{.CreatedAt}}</td>
-<td class="act"><form method="post" action="/apps/{{$.App}}/visitors/{{.ID}}/delete" data-confirm="Delete {{if .Name}}{{.Name}}{{else}}account #{{.ID}}{{end}}'s account?" data-confirm-detail="Their sign-in and the files they uploaded are deleted and they are signed out. This cannot be undone." data-confirm-ok="Delete account"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="danger" style="margin:0;padding:5px 12px">Delete</button></form></td></tr>{{end}}
-</tbody></table></div>{{template "pager" .Pager}}
-{{else}}<div class="panel"><p style="margin:0">{{if .Query}}Nobody matches "{{.Query}}".{{else}}No customer accounts yet. They appear when people sign up on your site.{{end}}</p></div>{{end}}
-{{template "appbottom"}}{{end}}
+{{define "admin_visitors"}}{{template "apptop" .}}{{template "listview" .List}}{{template "appbottom"}}{{end}}
 
 {{define "admin_form"}}{{template "apptop" .}}<p class="crumbs"><a href="/apps/{{.App}}/t/{{.Table}}">← {{.Label}}</a>{{with .Back}} / <a href="{{.}}">Back to calendar</a>{{end}}</p>
 {{$row := printf "%s #%d" .Label .ID}}{{with .Name}}{{$row = .}}{{end}}<div class="pagehead"><div><h1>{{if .ID}}{{$row}}{{else}}Add to {{.Label}}{{end}}</h1><p class="sub">{{if .ID}}{{if .Name}}{{.Label}} · #{{.ID}}{{with .Created}} · {{end}}{{end}}{{with .Created}}Created {{.}}{{end}}{{else}}A new row in {{.Label}}. Fields marked * are required.{{end}}</p></div>
