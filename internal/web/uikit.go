@@ -79,7 +79,7 @@ requestAnimationFrame(function(){requestAnimationFrame(function(){s.classList.ad
 function norm(t){return(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f+]/g,"")}
 /* A list of choices in the panel, with a search box once it is long. items: {label, code, value, selected, disabled, group} */
 function listSheet(title,items,pick){return sheet(title,function(body,close,s){var opts=[],last=null;
-if(items.length>10){var f=d.createElement("div");f.className="rxs-find";var q=d.createElement("input");q.type="search";q.placeholder="Search";q.setAttribute("aria-label","Search "+title);q.autocomplete="off";f.appendChild(q);
+if(items.length>10){var f=d.createElement("div");f.className="rxs-find";var q=d.createElement("input");q.type="search";q.dir="auto";q.placeholder="Search";q.setAttribute("aria-label","Search "+title);q.autocomplete="off";f.appendChild(q);
 body.parentNode.insertBefore(f,body);q.addEventListener("input",function(){var t=norm(q.value.trim()),n=0;opts.forEach(function(b){b.hidden=t!==""&&b.dataset.k.indexOf(t)<0;if(!b.hidden)n++});empty.hidden=n>0})}
 var box=d.createElement("div");box.setAttribute("role","listbox");box.setAttribute("aria-label",title);
 items.forEach(function(it,i){if(it.group&&it.group!==last){last=it.group;var g=d.createElement("p");g.className="rxs-grp";g.textContent=it.group;box.appendChild(g)}
@@ -147,7 +147,7 @@ function norm(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f
 function enhance(sel){if(sel.dataset.done)return;sel.dataset.done=1;var box=sel.parentNode,id=sel.id+"-list";
 var btn=document.createElement("button");btn.type="button";btn.className="ccbtn";btn.setAttribute("aria-haspopup","listbox");btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-controls",id);
 var pop=document.createElement("div");pop.className="ccpop";pop.hidden=true;
-var q=document.createElement("input");q.type="search";q.placeholder="Search country or code";q.setAttribute("aria-label","Search country or code");q.autocomplete="off";
+var q=document.createElement("input");q.type="search";q.dir="auto";q.placeholder="Search country or code";q.setAttribute("aria-label","Search country or code");q.autocomplete="off";
 var ul=document.createElement("ul");ul.id=id;ul.setAttribute("role","listbox");ul.setAttribute("aria-label","Country");pop.append(q,ul);
 var items=[].map.call(sel.options,function(o,i){var li=document.createElement("li");li.setAttribute("role","option");li.dataset.i=i;
 li.innerHTML='<span class="fl"></span><span class="nm"></span><span class="cd"></span>';li.children[0].textContent=o.dataset.flag;li.children[1].textContent=o.dataset.name;li.children[2].textContent=o.dataset.code;

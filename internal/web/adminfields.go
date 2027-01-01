@@ -210,6 +210,10 @@ func fmtNum(f float64) string { return strconv.FormatFloat(f, 'f', -1, 64) }
 // fillWidget sets the parts of f a widget needs.
 func (s *Site) fillWidget(r *http.Request, t appdef.Table, c appdef.Column, f *field, values map[string]string) {
 	f.Unit, f.MaxLen = c.Unit, c.MaxLength
+	f.Dir = "auto" // Arabic typed into any text box reads right to left
+	if arabicColumn(c) {
+		f.Dir = "rtl"
+	}
 	if c.Min != nil {
 		f.Min = fmtNum(*c.Min)
 	}
@@ -392,4 +396,10 @@ func orZero(s string) string {
 		return "0"
 	}
 	return strings.ReplaceAll(s, ",", "")
+}
+
+// arabicColumn is a text column meant for Arabic: name_ar, title_arabic, or a label that says Arabic.
+func arabicColumn(c appdef.Column) bool {
+	n := strings.ToLower(c.Name)
+	return strings.HasSuffix(n, "_ar") || strings.HasSuffix(n, "_arabic") || strings.Contains(strings.ToLower(c.Label), "arabic") || strings.Contains(c.Label, "عربي")
 }

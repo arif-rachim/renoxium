@@ -308,6 +308,7 @@ type field struct {
 	Phone                                        phoneField           // phone columns: country list and number
 	Unit, Min, Max, Step                         string               // number fields (adminfields.go)
 	MaxLen                                       int
+	Dir                                          string // text boxes: auto, or rtl for an Arabic column
 	Stars                                        []int
 	Hours, Minutes                               string          // duration
 	Picked                                       map[string]bool // chips and tags

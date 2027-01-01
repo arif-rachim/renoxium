@@ -402,7 +402,7 @@ details[open] summary{color:var(--fg);font-weight:600}
 {{if .testSignIn}}<section class="tests" aria-labelledby="tests-h"><h2 id="tests-h">{{.t.test_accounts}}</h2><p class="hint">{{.t.test_lead}}</p>
 {{range .testVisitors}}<form method="post" action="/_rx/auth/test-visitor">{{template "hidden" $}}<input type="hidden" name="id" value="{{.ID}}"><button class="acct"><b>{{.Name}}</b><span dir="ltr">{{.Login}}</span></button></form>{{end}}
 <details{{if not .testVisitors}} open{{end}}><summary>{{.t.test_new}}</summary><form method="post" action="/_rx/auth/test-visitor">{{template "hidden" .}}<input type="hidden" name="new" value="1">
-<label for="test-name">{{.t.test_name}}</label><input id="test-name" name="name" maxlength="100" autocomplete="off"><button>{{.t.test_make}}</button></form></details></section>{{end}}
+<label for="test-name">{{.t.test_name}}</label><input id="test-name" name="name" dir="auto" maxlength="100" autocomplete="off"><button>{{.t.test_make}}</button></form></details></section>{{end}}
 {{if .waButton}}<form method="post" action="/_rx/auth/whatsapp">{{template "hidden" .}}<button class="wabtn">{{template "waglyph"}}{{.t.continue_wa}}</button></form>
 <div class="or">{{.t.or_code}}</div>{{end}}
 <div class="choose">{{if .whatsapp}}<div class="tabs" role="radiogroup">
@@ -453,7 +453,7 @@ setTimeout(tick,2000);document.addEventListener("visibilitychange",function(){if
 {{define "signup"}}{{template "top" .}}<h1>{{.t.create_account}}</h1>{{template "error" .}}
 {{if .waButton}}<form method="post" action="/_rx/auth/whatsapp">{{template "hidden" .}}<button class="wabtn">{{template "waglyph"}}{{.t.continue_wa}}</button></form><div class="or">{{.t.or}}</div>{{end}}
 <form method="post" action="/_rx/auth/signup">{{template "hidden" .}}
-<label for="name">{{.t.name}}</label><input id="name" name="name" autocomplete="name" value="{{.name}}">
+<label for="name">{{.t.name}}</label><input id="name" name="name" dir="auto" autocomplete="name" value="{{.name}}">
 <label for="email">{{.t.email}}</label><input id="email" name="email" type="email" dir="ltr" autocomplete="email" required value="{{.email}}">
 <label for="password">{{.t.pw_new}}</label><input id="password" name="password" type="password" dir="ltr" autocomplete="new-password" minlength="10" required>
 <button>{{.t.create_btn}}</button></form>
@@ -471,7 +471,7 @@ setTimeout(tick,2000);document.addEventListener("visibilitychange",function(){if
 
 {{define "name"}}{{template "top" .}}<h1>{{.t.name_title}}</h1><p class="lead">{{fill .t.name_lead .brand}}</p>{{template "error" .}}
 <form method="post" action="/_rx/auth/name"><input type="hidden" name="next" value="{{.next}}"><input type="hidden" name="lang" value="{{.lang}}">
-<label for="name">{{.t.name}}</label><input id="name" name="name" autocomplete="name" maxlength="80" required autofocus>
+<label for="name">{{.t.name}}</label><input id="name" name="name" dir="auto" autocomplete="name" maxlength="80" required autofocus>
 <button>{{.t.continue}}</button></form>{{template "end" .}}{{end}}
 
 {{define "logout"}}{{template "top" .}}<h1>{{.t.sign_out_q}}</h1>

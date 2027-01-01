@@ -141,6 +141,15 @@ on images until they arrive.
 **Code boxes**: any input with `data-mask="otp"` or `autocomplete="one-time-code"` shows as six boxes over one
 real box, so paste and the phone's code fill still work.
 
+## 4a. Text direction and help text
+
+- Every box a person writes words in (`<input type="text">`, `type="search"`, `<textarea>`) has `dir="auto"`, so Arabic reads right to left as soon as it is typed, and its placeholder follows too. Don't hard-code `dir="ltr"` on them.
+- A column for Arabic (name ends in `_ar`/`_arabic`, or its label says Arabic) gets `dir="rtl" lang="ar"` in the admin row form, so even the empty box starts on the right.
+- Numbers, money, dates, times, phones, emails, links, passwords, codes, colours and JSON stay `dir="ltr"`.
+- The kit's script (`dirs()` in uikit_fields.go) fills in `dir` for any console box that has none, and boxes the kit makes itself (slide-up search, country search) set `dir="auto"`. App sites get the same from the platform's head snippet (`dirJS` in internal/platform/serve.go), also for boxes a page adds later. A `dir` the app's HTML sets is kept.
+- Help text (`p.help`) sits under its box with a 6 px gap and never overlaps it. When a `<script>` sits between the box and the help (phonefield), the CSS rule `.phone+script+.help` covers it; follow the same pattern for new parts.
+- Check: `e2e/_audit/inputs.spec.mjs` visits every Renoxium page, every demo's admin panel and every demo site at 375 px and lists boxes without `dir`, Arabic shown left to right, and help text touching its box.
+
 ## 5. Messages and confirmations
 
 **Message boxes**: `<p class="flash">` (or `<div class="flash">` with paragraphs and lists inside). Pick the kind by
