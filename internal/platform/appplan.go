@@ -12,9 +12,10 @@ import (
 //   - static: only pages and pictures (appdef.App.Static). Free, and it keeps
 //     its Renoxium address;
 //   - a shop: it takes money from its customers through payments.checkout,
-//     and Renoxium takes ShopFeePercent of each card payment (it may go live
-//     before Stripe is connected; once Stripe takes its payments its account
-//     gets the member limits);
+//     and Renoxium takes ShopFeePercent of each card payment. It goes live
+//     only once Stripe or Ziina can take its card payments: a shop that takes
+//     only cash is a work app (Pricing). Once Stripe takes its payments its
+//     account gets the member limits;
 //   - a work app: it does not charge its customers (a CRM, a queue, staff
 //     attendance) and pays a monthly subscription, WorkAppPriceAED.
 //
@@ -26,7 +27,8 @@ const (
 	KindShop = "shop"
 	KindWork = "work"
 
-	// ShopFeePercent is Renoxium's cut of a shop's card payments.
+	// ShopFeePercent is Renoxium's cut of card payments, in shops and work
+	// apps alike.
 	ShopFeePercent = FreePlanFeePercent
 
 	// WorkAppPriceAED is a work app's monthly price; keep the Stripe price in
@@ -131,10 +133,13 @@ func (p *Platform) planFor(app string, def *appdef.App) AppPlan {
 	switch {
 	case pl.Static:
 		pl.Ready = true
-	case r.kind == KindShop:
-		// A shop may go live before Stripe is connected: until then it takes
-		// cash on delivery only, and its Plan page asks for Stripe.
+	case r.kind == KindShop && (pl.StripeReady || p.ziinaActive(app)):
+		// A shop pays Renoxium through its card payments, so it goes live
+		// only once Stripe or Ziina can take them.
 		pl.Ready = true
+	case r.kind == KindShop:
+		pl.Problem = fmt.Sprintf("%s is a shop: connect Stripe or Ziina at %s/apps/%s/payments before it goes live, so it can take card payments. "+
+			"An app that takes only cash or bank transfer is a work app (AED %d a month), chosen at %s/apps/%s/plan", app, site, app, WorkAppPriceAED, site, app)
 	case pl.WorkPaid:
 		pl.Ready = true
 	case r.kind == KindWork:
@@ -144,6 +149,12 @@ func (p *Platform) planFor(app string, def *appdef.App) AppPlan {
 			"a shop (Renoxium takes %d%% of card payments) or a work app (AED %d a month)", app, site, app, ShopFeePercent, WorkAppPriceAED)
 	}
 	return pl
+}
+
+// ziinaActive reports whether live checkouts of the app go to Ziina.
+func (p *Platform) ziinaActive(app string) bool {
+	za, _ := p.ZiinaAccount(app)
+	return za.Active()
 }
 
 // SetAppKind records whether the app is a shop or a work app ("" clears it).

@@ -103,7 +103,7 @@ func planCards() []planCard {
 		{ID: "static", Name: "Simple site", Price: "Free", Tagline: "Pages and photos.",
 			Features: []string{"No database, server code or sign-in", "Stays at its Renoxium address"}},
 		{ID: "shop", Name: "Shop", Price: "AED 0 + " + fee + "% of card payments", Tagline: "Takes money from its customers.",
-			Features: []string{"Nothing to pay when nobody pays you", "Your own domain", strconv.Itoa(platform.ShopStaff) + " staff"}},
+			Features: []string{"Stripe or Ziina connected before it goes live", "Nothing to pay when nobody pays you", "Your own domain", strconv.Itoa(platform.ShopStaff) + " staff"}},
 		{ID: "work", Name: "Work app", Price: "AED " + price + " a month", Tagline: "Does not charge its customers.",
 			Features: []string{"CRM, queue, staff attendance, members' portal", "Or a shop paid only in cash or by transfer", "Your own domain", users + " staff included, AED " + strconv.Itoa(platform.WorkSeatPriceAED) + " a month each one more"}},
 		{ID: "enterprise", Name: "Larger businesses", Price: "By agreement", Tagline: "Many staff or branches.",
@@ -131,7 +131,7 @@ func appPlanRows(p *platform.Platform, apps []platform.AppInfo) []appPlanRow {
 		case pl.Static:
 			row.Label, row.Status = "Simple site", "free"
 		case pl.Kind == platform.KindShop:
-			row.Label, row.Status = "Shop", map[bool]string{true: "taking card payments", false: "connect Stripe"}[pl.StripeReady]
+			row.Label, row.Status = "Shop", map[bool]string{true: "taking card payments", false: "connect Stripe or Ziina to go live"}[pl.Ready]
 		case pl.Kind == platform.KindWork && pl.WorkPaid:
 			row.Label, row.Status = "Work app", pl.WorkStatus
 			if d := formatDate(pl.WorkPeriodEnd); d != "" {

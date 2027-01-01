@@ -13,7 +13,7 @@ Small businesses that sell products, time or services: home bakers and online sh
 
 ## Pricing
 - Shop (an app that takes card payments from customers): AED 0 a month; Renoxium takes 2% of each card payment, only after the owner is paid. Example: on AED 1,000 of card sales Renoxium takes AED 20. A shop includes 2 staff accounts.
-- Work app (an app that takes no card payments, for example a customer list, queue, attendance or a shop paid only in cash): AED 99 a month per app, 5 staff included, each extra staff member AED 25 a month. No fee on payments.
+- Work app (an app that takes no card payments, for example a customer list, queue, attendance or a shop paid only in cash): AED 99 a month per app, 5 staff included, each extra staff member AED 25 a month. If a work app takes card payments, Renoxium takes the same 2% of each as in a shop.
 - A free account may have up to 3 apps. Saving a card makes the account a member, with up to 50 apps; saving a card charges nothing by itself.
 - A free simple site lives at yourname.renoxium.app. Shops and work apps can use the owner's own domain, for example www.yourshop.ae.
 - Stripe charges its own small fee on card payments. There are no credits: building and changing apps is not charged per request.

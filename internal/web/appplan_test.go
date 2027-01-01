@@ -71,7 +71,7 @@ func TestAppPlanShopOrWorkApp(t *testing.T) {
 	if code, _ := post("/apps/queue/plan", url.Values{"action": {"shop"}}); code != 303 {
 		t.Fatalf("make shop: %d", code)
 	}
-	if p := page("/apps/queue/plan"); !strings.Contains(p, "Connect Stripe") {
+	if p := page("/apps/queue/plan"); !strings.Contains(p, "a shop goes live only once it can take card payments") || !strings.Contains(p, "Connect card payments") {
 		t.Fatalf("shop without Stripe: %s", p)
 	}
 
