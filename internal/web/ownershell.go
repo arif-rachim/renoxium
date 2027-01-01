@@ -202,8 +202,6 @@ body.own .sidenav .who strong{font-size:14px;font-weight:500;overflow:hidden;tex
 .signout button{width:100%;margin-top:22px;font-size:14px;padding:8px 12px}
 @media(max-width:999px){body.own .sidenav .who .id{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.signout button{width:auto;margin:10px 0 0;padding:6px 12px}}
 .panel h2{font-size:16px}.panel .ph h2{margin:0}.panel p:last-child{margin-bottom:0}
-.flash{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-inline-start:4px solid var(--sun);background:var(--card);border-radius:10px;padding:12px 16px;margin:0 0 16px}
-.flash.ok{border-inline-start-color:var(--live)}.flash.bad{border-inline-start-color:var(--bad)}
 .hero{display:grid;gap:18px 28px;align-items:center}@media(min-width:760px){.hero{grid-template-columns:minmax(0,1fr) auto}}
 .hero .name{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin:2px 0 6px}.hero .name .per{font-size:15px;font-weight:400;color:var(--muted)}
 .hero .acts{display:flex;gap:8px;flex-wrap:wrap}.hero .acts button,.hero .acts .button{margin:0}

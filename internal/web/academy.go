@@ -191,7 +191,7 @@ const academyShared = `
 .ac-mod:first-child{border-top:0;padding-top:0}
 .ac-mod header p{margin:4px 0 0;color:var(--slate)}
 .ac-mod h2{font-size:clamp(22px,2.4vw,28px);margin:0}
-.ac-mod .ac-step{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.ac-mod .ac-step{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-text,#85650f);margin-bottom:6px}
 .ac-grid{list-style:none;margin:0;padding:0;display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .ac-card a{display:block;color:var(--ink);text-decoration:none}
 .ac-thumb{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--mist);border:1px solid var(--line)}
