@@ -65,6 +65,9 @@ type Site struct {
 	Mailer email.Sender
 	// mailLimiter caps emails per address or user.
 	mailLimiter *limiter
+	// invShares holds invitation links just made, for the Members page to
+	// show once after its redirect (see staff.go).
+	invShares sync.Map
 	// publishNotices caps the owner's "an editor published" emails per app.
 	publishNotices *limiter
 
@@ -998,6 +1001,7 @@ form.inline{display:flex;gap:6px;align-items:center}form.inline button{margin:0;
 .report{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.report.done{opacity:.6}
 fieldset.plain{border:0;padding:0;margin:14px 0 0;min-width:0}fieldset.plain legend{font-size:14px;font-weight:500;padding:0;margin:0 0 4px}fieldset.plain label{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-weight:400}fieldset.plain input{width:auto;flex:none;margin:3px 0 0}
 ul.plain{list-style:none;padding:0}ul.plain li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+ul.plain li.mem{flex-wrap:wrap;padding:12px 0}.mem .who{flex:1 1 240px;min-width:0;overflow-wrap:anywhere}.mem .macts{display:flex;flex-wrap:wrap;gap:6px}.mem .macts form.inline{margin:0}.mem .macts button{white-space:nowrap}
 .thumb{display:block;max-width:160px;max-height:160px;border-radius:8px;border:1px solid var(--line);margin:4px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 code{font-size:13.5px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;word-break:break-all}
@@ -1267,12 +1271,12 @@ body.app:has(.dash) .note{border-radius:12px;font-size:14px}}
 {{define "turnstile"}}{{if .Turnstile}}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <div class="cf-turnstile" data-sitekey="{{.Turnstile}}" style="margin:12px 0 4px"></div>{{end}}{{end}}
 
-{{define "identfield"}}<div class="idf">{{if .WhatsApp}}<div class="idtabs" role="radiogroup" aria-label="Send the code by">
+{{define "identfield"}}<div class="idf">{{if .WhatsApp}}<div class="idtabs" role="radiogroup" aria-label="{{if .Group}}{{.Group}}{{else}}Send the code by{{end}}">
 <input type="radio" name="method" value="whatsapp" id="{{.ID}}-wa"{{if ne .Method "email"}} checked{{end}}><label for="{{.ID}}-wa">WhatsApp</label>
 <input type="radio" name="method" value="email" id="{{.ID}}-em"{{if eq .Method "email"}} checked{{end}}><label for="{{.ID}}-em">Email</label></div>
 <div class="idwa"><label for="{{.ID}}-phone">WhatsApp number</label>{{template "phonefield" .PhoneField}}
-<p class="help muted">Without the 0 at the start.{{if .Limited}} Number from another country? Use your email.{{end}}</p></div>
-<div class="idem"><label for="{{.ID}}-email">Email</label><input id="{{.ID}}-email" name="email" type="email" autocomplete="email" value="{{.Email}}" placeholder="you@example.com"></div>
+<p class="help muted">Without the 0 at the start.{{if .PhoneHelp}} {{.PhoneHelp}}{{else if .Limited}} Number from another country? Use your email.{{end}}</p></div>
+<div class="idem"><label for="{{.ID}}-email">Email</label><input id="{{.ID}}-email" name="email" type="email" autocomplete="email" value="{{.Email}}" placeholder="you@example.com">{{with .EmailHelp}}<p class="help muted">{{.}}</p>{{end}}</div>
 {{else}}<input type="hidden" name="method" value="email"><label for="{{.ID}}-email">Email</label><input id="{{.ID}}-email" name="email" type="email" autocomplete="email" required value="{{.Email}}" placeholder="you@example.com">{{end}}</div>
 {{end}}
 
@@ -1473,7 +1477,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{else}}<p class="wacompose muted">{{if $.CanSend}}Answer them another way: WhatsApp only allows templates after 24 hours.{{else}}WhatsApp sending is not configured.{{end}}</p>{{end}}
 {{else}}<p class="muted" style="margin:auto">Choose a conversation.</p>{{end}}</div></section>
 <script>(function(){var m=document.getElementById("wamsgs");if(m)m.scrollTop=m.scrollHeight;var f=document.querySelector(".wacompose textarea");
-if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();f.form.requestSubmit()}})})()</script>
+if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();f.form.requestSubmit()}})})()</script>{{template "walive"}}
 {{else if eq .Tab "whatsapp-account"}}<p data-scrollpage><a href="/operator/whatsapp">&larr; WhatsApp messages</a></p>
 {{with .Flash}}<p class="flash ok">{{.}}</p>{{end}}
 {{with .AgentNumbers}}<section class="panel" id="agent-numbers" style="margin-bottom:16px"><div class="ph"><h2>Numbers connected to the agent</h2><span class="muted">health as Meta's warnings and send errors left it</span></div>
@@ -1786,18 +1790,26 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))">
 <section class="panel bcell"><div class="ph"><h2>Members</h2><span class="muted">{{.Used}} of {{.Limit}} on your plan{{if eq .Limit 0}}. Staff and editors come with a shop or a work app: see <a href="/apps/{{.App}}/plan">Plan</a>{{end}}.</span></div>
 {{with .SeatNote}}<p class="muted">{{.}}</p>{{end}}
-{{if .Members}}<ul class="plain">{{range .Members}}<li><span>{{.Email}} <span class="muted">· {{if eq .Role "editor"}}Editor{{else}}Staff{{end}}{{if eq .Status "pending"}} · invited, not accepted yet{{end}}</span></span>
+{{if .Members}}<ul class="plain">{{range .Members}}<li class="mem"><span class="who">{{.Email}} <span class="muted">· {{if eq .Role "editor"}}Editor{{else}}Staff{{end}}{{if eq .Status "pending"}} · invited, not accepted yet{{else if and (eq .Role "staff") (not .Joined)}} · has not opened the link yet{{end}}</span></span><span class="macts">
+{{if or (eq .Status "pending") (and (eq .Role "staff") (not .Joined))}}<form method="post" action="/apps/{{$.App}}/members/link" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="email" value="{{.Email}}"><button class="secondary">Invitation link</button></form>{{end}}
 {{if eq .Role "editor"}}<form method="post" action="/apps/{{$.App}}/members/publish" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="email" value="{{.Email}}">{{if .MayPublish}}<input type="hidden" name="may_publish" value="0"><button class="secondary">Stop publishing</button>{{else}}<input type="hidden" name="may_publish" value="1"><button class="secondary">Allow publishing</button>{{end}}</form>{{end}}
-<form method="post" action="/apps/{{$.App}}/members/remove" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="email" value="{{.Email}}"><button class="secondary">{{if eq .Status "pending"}}Cancel invitation{{else}}Remove{{end}}</button></form></li>{{end}}</ul>
+<form method="post" action="/apps/{{$.App}}/members/remove" class="inline"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="email" value="{{.Email}}"><button class="secondary">{{if eq .Status "pending"}}Cancel invitation{{else}}Remove{{end}}</button></form></span></li>{{end}}</ul>
 {{else}}<p>No staff or editors yet.</p>{{end}}</section>
+{{with .Share}}<section class="panel bcell invshare" id="invite-share"><div class="ph"><h2>Send the invitation</h2></div>
+<p>{{if .Emailed}}We emailed the invitation to <strong>{{.Contact}}</strong>. You can also send the link yourself.{{else if .IsPhone}}Send this link to <strong>{{.Contact}}</strong> on WhatsApp. They open it, sign in with this number and land in the app.{{else}}Send this link to <strong>{{.Contact}}</strong>. They open it and sign in with this email address.{{end}}</p>
+<label for="invite-link">Invitation link</label><input id="invite-link" value="{{.Link}}" readonly onfocus="this.select()">
+<div class="acts" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><a class="button" href="{{.WhatsApp}}" target="_blank" rel="noopener">{{if .IsPhone}}Send on WhatsApp{{else}}Share on WhatsApp{{end}}</a>
+<button type="button" class="secondary" id="invite-copy">Copy link</button></div>
+<p class="muted" style="margin-top:10px">The link works for 7 days. A new link replaces this one.</p>
+<script>(function(){var b=document.getElementById("invite-copy"),i=document.getElementById("invite-link");b.addEventListener("click",function(){i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand("copy")}).finally(function(){b.textContent="Copied"})})})()</script></section>{{end}}
 <section class="panel bcell"><div class="ph"><h2>Add someone</h2></div>
-{{if lt .Used .Limit}}<form method="post" action="/apps/{{.App}}/members"><input type="hidden" name="csrf" value="{{.CSRF}}"><label for="email">Email address</label>
-<input id="email" name="email" type="email" required>
+{{if lt .Used .Limit}}<form method="post" action="/apps/{{.App}}/members"><input type="hidden" name="csrf" value="{{.CSRF}}">
+{{template "identfield" .Field}}
 <fieldset class="plain"><legend>Role</legend><label><input type="radio" name="role" value="staff" checked> Staff: data only</label>
 <label><input type="radio" name="role" value="editor"> Editor: changes and tests the app, and sees all its data</label>
 <label><input type="checkbox" name="may_publish" value="1" checked> Editors may publish</label></fieldset>
-<button>Add</button></form>
-<p class="muted" style="margin-top:12px">Staff get an email and sign in with a Renoxium account for this address, confirmed first. Editors get an invitation link that works for 7 days; they accept it signed in with this address.</p>
+<button>Add and get the link</button></form>
+<p class="muted" style="margin-top:12px">Everyone gets an invitation link that works for 7 days. They open it and sign in with the email or WhatsApp number you entered. Staff can use the app's data right away; editors join when they accept.</p>
 {{else if eq .Limit 0}}<p class="muted">Staff and editors come with a shop or a work app: choose one on the app's <a href="/apps/{{.App}}/plan">Plan page</a>.</p>{{else}}<p class="muted">Your plan's seats are all in use. Remove someone to add another.</p>{{end}}</section></div>{{template "appbottom"}}{{end}}
 
 {{define "admin_transfer"}}{{template "apptop" .}}
@@ -1995,13 +2007,18 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{define "notice"}}{{if .Signed}}{{template "signedtop" .Title}}{{else}}{{template "top" .Title}}{{end}}<div class="card"><h1>{{.Title}}</h1><p>{{.Message}}</p>{{with .Link}}<p><a href="{{.}}">{{if $.LinkText}}{{$.LinkText}}{{else}}Continue{{end}}</a></p>{{end}}{{with .Back}}<p><a href="{{.}}">Back to the app</a></p>{{end}}</div>{{template "bottom"}}{{end}}
 {{define "signedtop"}}{{template "head" .}}<body><header class="bar-top"><div class="in"><a class="logo" href="/" aria-label="Renoxium: your apps">{{template "brandlogo"}}</a><nav aria-label="Site"><a href="/">Your apps</a><a href="/support">Support</a></nav></div></header><main>{{end}}
 
-{{define "invite"}}{{template "signedtop" "Invitation"}}<div class="card"><h1>Help build {{.Invite.App}}</h1>
+{{define "invite"}}{{template "signedtop" "Invitation"}}<div class="card">{{if eq .Invite.Role "staff"}}<h1>Help run {{.Invite.App}}</h1>
+<p>{{.Inviter}} added {{.Invite.Email}} as staff of <strong>{{.Invite.App}}</strong> on Renoxium.</p>
+<ul><li>Staff manage the app's data: products, orders, discount codes, photos and customers.</li>
+<li>Changing the app, payments, the plan, the domain and members stay with the owner.</li></ul>
+{{with .Error}}<p class="error" role="alert">{{.}}</p>{{else}}<form method="post" action="/invite/{{.Token}}"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Open {{.Invite.App}}</button></form>{{end}}
+{{else}}<h1>Help build {{.Invite.App}}</h1>
 <p>{{.Inviter}} invited {{.Invite.Email}} to be an editor of <strong>{{.Invite.App}}</strong> on Renoxium.</p>
 <ul><li>Editors change and test the app, in the browser or with their own AI assistant connected to Renoxium.</li>
 <li>{{if .Invite.MayPublish}}You may publish new versions.{{else}}The owner publishes new versions.{{end}}</li>
 <li><strong>Editors can see and change all of this app's data.</strong></li>
 <li>Payments, the plan, the domain, members, renaming and deleting stay with the owner.</li></ul>
-{{with .Error}}<p class="error" role="alert">{{.}}</p>{{else}}<form method="post" action="/invite/{{.Token}}"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Accept and open {{.Invite.App}}</button></form>{{end}}</div>{{template "bottom"}}{{end}}
+{{with .Error}}<p class="error" role="alert">{{.}}</p>{{else}}<form method="post" action="/invite/{{.Token}}"><input type="hidden" name="csrf" value="{{.CSRF}}"><button>Accept and open {{.Invite.App}}</button></form>{{end}}{{end}}</div>{{template "bottom"}}{{end}}
 
 {{define "transfer_offer"}}{{template "signedtop" "Take over an app"}}<div class="card"><h1>Take over {{.Transfer.App}}</h1>
 <p>{{.From}} offers you <strong>{{.Transfer.App}}</strong> on Renoxium. You would become its owner, with its payments, plan, domain and members, and {{.From}} would stay on as an editor who may publish.</p>
