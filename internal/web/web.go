@@ -1505,7 +1505,7 @@ Next: connect your AI assistant and ask it to change the names, prices and photo
 {{else}}<p class="wacompose muted">{{if $.CanSend}}Answer them another way: WhatsApp only allows templates after 24 hours.{{else}}WhatsApp sending is not configured.{{end}}</p>{{end}}
 {{else}}<p class="muted" style="margin:auto">Choose a conversation.</p>{{end}}</div></section>
 <script>(function(){var m=document.getElementById("wamsgs");if(m)m.scrollTop=m.scrollHeight;var f=document.querySelector(".wacompose textarea");
-if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();f.form.requestSubmit()}})})()</script>
+if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();f.form.requestSubmit()}})})()</script>{{template "walive"}}
 {{else if eq .Tab "whatsapp-account"}}<p data-scrollpage><a href="/operator/whatsapp">&larr; WhatsApp messages</a></p>
 {{with .Flash}}<p class="flash ok">{{.}}</p>{{end}}
 {{with .AgentNumbers}}<section class="panel" id="agent-numbers" style="margin-bottom:16px"><div class="ph"><h2>Numbers connected to the agent</h2><span class="muted">health as Meta's warnings and send errors left it</span></div>
