@@ -73,10 +73,13 @@ test('staff: invite, sign in, edit data; no payments, staff or publishing; remov
   // The Members page (its older address /staff still works) adds staff with the Staff role, the default.
   await page.goto(`/apps/${shop.app}/members`);
   await expect(page.getByRole('heading', { name: 'Members', level: 1 })).toBeVisible();
-  await page.fill('#email', staffEmail);
+  // Staff are added by email or WhatsApp number; both get an invitation link.
+  await page.locator('label[for=m-em]').click();
+  await page.fill('#m-email', staffEmail);
   await expect(page.getByLabel('Staff: data only')).toBeChecked();
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`/apps/${shop.app}/members$`));
+  await page.getByRole('button', { name: 'Add and get the link' }).click();
+  await expect(page).toHaveURL(new RegExp(`/apps/${shop.app}/members\\?shared=`));
+  await expect(page.locator('#invite-link')).toHaveValue(/\/invite\//);
   await expect(page.locator('ul.plain')).toContainText(`${staffEmail} · Staff`);
   await expect(page.locator('body')).toContainText(/1 of \d+ on your plan/);
   const invite = await waitEmail(staffEmail, new RegExp(`help run ${shop.app}`), { after: t });
