@@ -47,9 +47,6 @@ const (
 	// AgentTrialDays and AgentTrialReplies end the free trial, whichever comes first.
 	AgentTrialDays    = 14
 	AgentTrialReplies = 200
-	// AgentSetupPriceAED is the one-time "we set it up for you" service,
-	// arranged through support.
-	AgentSetupPriceAED = 999
 )
 
 // AgentPlanByID returns the plan with that id.

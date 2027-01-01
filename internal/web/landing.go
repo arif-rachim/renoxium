@@ -150,7 +150,7 @@ func (s *Site) landingData(ar bool) map[string]any {
 		"Legal": s.legalOrDefaults(), "Paths": s.sitePaths(cards, ar), "Trades": s.siteTrades(cards, ar),
 		"Calendar": calendar, "HeroShot": hero, "Base": s.base, "Rec": howRecordings,
 		"AgentOn": s.waSignupOn() && s.Billing.agentReady(), "AgentPlans": agentPlanCards(""), "AgentFrom": platform.AgentPlans[0].PriceAED,
-		"AgentTrialDays": platform.AgentTrialDays, "AgentSetup": platform.AgentSetupPriceAED}
+		"AgentTrialDays": platform.AgentTrialDays}
 }
 
 // howRecordings are the screen recordings in "How it works": real course
@@ -673,7 +673,7 @@ if(first)t.classList.add("now");else t.style.setProperty("--i",Math.min(n++,5));
 <div class="prices" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))">
 {{range .AgentPlans}}<div class="plan{{if .Popular}} pick{{end}}" data-r><h3>{{.Name}}{{if .Popular}} <span class="pop">Most popular</span>{{end}}</h3><p class="for">{{.Who}}</p><p class="amount">AED {{.PriceText}} <span>a month</span></p><ul><li><strong>{{.RepliesText}} replies a month</strong></li>{{range .Features}}<li>{{.}}</li>{{end}}</ul>{{if $.AgentOn}}<a class="btn{{if not .Popular}} line{{end}}" href="/account/whatsapp/agent">Start {{$.AgentTrialDays}} days free</a>{{end}}</div>
 {{end}}</div>
-<p class="note">Meta bills its WhatsApp message fees to you directly, at cost; your first 1,000 replies each month are free from Meta. When a month's replies run out, the agent pauses and new chats wait in your inbox. We can set it up for you for AED {{.AgentSetup}} once: <a href="/support">write to us</a>.</p></div></section>
+<p class="note">Meta bills its WhatsApp message fees to you directly, at cost; your first 1,000 replies each month are free from Meta. When a month's replies run out, the agent pauses and new chats wait in your inbox.</p></div></section>
 
 <section class="block" aria-labelledby="faq-h"><div class="wrap"><h2 id="faq-h" data-r>Questions owners ask</h2><div class="faq" data-r>
 <details><summary>Do I need to know anything technical?</summary><p>No. You describe your business in your own words, in English or Arabic. The assistant does the building and testing, and you check a private copy of your site before it goes live.</p></details>
@@ -915,7 +915,7 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 {{with index .AgentPlans 1}}<div class="plan pick" data-r><h3><span dir="ltr">{{.Name}}</span> <span class="pop">الأكثر اختياراً</span></h3><p class="for">متجر أو صالون أو عيادة مزدحمة</p><p class="amount">{{.PriceText}} درهماً <span>شهرياً</span></p><ul><li><strong>{{.RepliesText}} رد شهرياً</strong></li><li>كل ما في Starter</li><li>يستلم الطلبات والحجوزات بعد تأكيد العميل بكلمة YES</li><li>أسئلة حالة الطلب والمخزون</li></ul>{{if $.AgentOn}}<a class="btn" href="/account/whatsapp/agent">ابدأ {{$.AgentTrialDays}} يوماً مجاناً</a>{{end}}</div>{{end}}
 {{with index .AgentPlans 2}}<div class="plan" data-r><h3 dir="ltr">{{.Name}}</h3><p class="for">عدة فروع أو محادثات كثيرة</p><p class="amount">{{.PriceText}} درهماً <span>شهرياً</span></p><ul><li><strong>{{.RepliesText}} رد شهرياً</strong></li><li>كل ما في Growth</li><li>دعم بأولوية</li><li>نموذج أقوى عند الطلب</li></ul>{{if $.AgentOn}}<a class="btn line" href="/account/whatsapp/agent">ابدأ {{$.AgentTrialDays}} يوماً مجاناً</a>{{end}}</div>{{end}}
 </div>
-<p class="note">تحتسب Meta رسوم رسائل واتساب عليك مباشرة وبسعر التكلفة، وأول 1,000 رد شهرياً مجاني من Meta. عندما تنفد ردود الشهر يتوقف الوكيل وتنتظرك المحادثات الجديدة في صندوقك. يمكننا إعداده لك مقابل {{.AgentSetup}} درهماً مرة واحدة: <a href="/support">راسلنا</a>.</p></div></section>
+<p class="note">تحتسب Meta رسوم رسائل واتساب عليك مباشرة وبسعر التكلفة، وأول 1,000 رد شهرياً مجاني من Meta. عندما تنفد ردود الشهر يتوقف الوكيل وتنتظرك المحادثات الجديدة في صندوقك.</p></div></section>
 
 <section class="block" aria-labelledby="faq-h"><div class="wrap"><h2 id="faq-h" data-r>أسئلة يطرحها أصحاب الأنشطة</h2><div class="faq" data-r>
 <details><summary>هل أحتاج إلى معرفة تقنية؟</summary><p>لا. تصف نشاطك بكلماتك، بالعربية أو الإنجليزية. يتولى المساعد البناء والاختبار، وتراجع نسخة خاصة من موقعك قبل إطلاقه.</p></details>

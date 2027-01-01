@@ -992,7 +992,7 @@ button.secondary,.button.secondary{background:transparent;color:var(--fg);border
 th{text-align:start;font-weight:500;color:var(--muted);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{text-align:start;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}tbody tr:hover{background:var(--accent-soft)}td a{font-weight:600}
 .help{margin:4px 0 0;font-size:13px}.check{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:400}.check input{width:auto}.check>span{flex:1;min-width:0}
-.ok{color:var(--live)}.error{color:var(--bad)}.field-error{color:var(--bad);font-size:14px;margin-top:4px}
+.ok{color:var(--live)}.error{color:var(--bad);overflow-wrap:anywhere}.field-error{color:var(--bad);font-size:14px;margin-top:4px}
 .note{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0;background:var(--card)}.note ul{margin:0 0 8px;padding-inline-start:20px}
 /* Messages: one look everywhere. Info (default), .ok, .warn and .bad differ by colour AND by icon, so they read apart without colour too. Text never touches the edges. */
 .flash{--f-bg:var(--info-bg);--f-line:var(--info-line);--f-ink:var(--info-ink);--f-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 11v6M12 7.5v.01'/%3E%3C/svg%3E");position:relative;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;border:1px solid var(--f-line);border-inline-start-width:4px;border-inline-start-color:var(--f-ink);background:var(--f-bg);color:var(--fg);border-radius:12px;padding:14px 18px;padding-inline-start:48px;margin:0 0 16px;line-height:1.5;overflow-wrap:anywhere}
@@ -1865,6 +1865,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{define "admin_payments"}}{{template "apptop" .}}<div class="pagehead"><div><h1>Payments</h1><p class="sub">Card payments through your Stripe or Ziina account.</p></div></div>
 <div class="bento fill" style="grid-template-columns:minmax(280px,1fr) minmax(0,2.4fr)">
 <section class="panel bcell"><div class="ph"><h2>Stripe</h2></div>
+{{if .StripeError}}<p class="error" role="alert">{{.Error}}</p>{{end}}
 {{if not .Account.StripeConfigured}}<p>Card payments are not available on this Renoxium server yet.</p>
 {{else if not .Account.StripeAccount}}<p>Connect a Stripe account to take card payments. Shoppers pay you directly; Stripe's fees are charged to your Stripe account{{if .Fee}}, and Renoxium takes {{.Fee}}% of each card payment (<a href="/apps/{{.App}}/plan">see Plan</a>){{else}}, and Renoxium takes no fee{{end}}.</p>
 <div class="note"><p><strong>Before you start, have these ready.</strong> Stripe checks every business by law, and its form takes 15–30 minutes. In the UAE it usually asks for:</p>
@@ -1886,7 +1887,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{if .Fee}}<label class="check"><input type="checkbox" name="agree_fee" value="1" required> <span>I agree that Renoxium moves its {{.Fee}}% fee on each Ziina payment from my Ziina account to Renoxium's. The fee is not returned when I refund a shopper. (<a href="/apps/{{.App}}/plan">see Plan</a>)</span></label>{{end}}
 <p class="muted">The key is stored encrypted. Renoxium uses it only to create payments and refunds for this app{{if .Fee}} and to move its fee{{end}}.</p>
 <button>Connect Ziina</button></form>{{end}}
-{{with .Notice}}<p class="ok" role="status">{{.}}</p>{{end}}{{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+{{with .Notice}}<p class="ok" role="status">{{.}}</p>{{end}}{{if and .Error (not .StripeError)}}<p class="error" role="alert">{{.Error}}</p>{{end}}
 </section>
 <section class="panel bcell" data-long><div class="ph" style="align-items:center"><h2 style="margin:0">All payments <span class="muted" style="font-weight:400">({{.Total}})</span></h2><nav class="seg" aria-label="Status">{{range .Filters}}<a href="{{.Href}}"{{if .Current}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav></div>
 {{if .Payments}}<div class="tablebox" style="border:0"><table class="rx"><thead><tr><th>Date</th><th>Order</th><th>Paid for</th><th>Status</th><th>Amount</th><th>Customer</th><th></th></tr></thead><tbody>
@@ -2072,7 +2073,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 
 {{define "notfound"}}{{template "top" "Page not found"}}<div class="card"><h1>This page does not exist</h1><p>The address may be mistyped, or the page was moved.</p><p><a class="button" href="/">Go to Renoxium</a></p></div>{{template "bottom"}}{{end}}
 
-{{define "error"}}{{if .Signed}}{{template "signedtop" "Error"}}{{else}}{{template "top" "Error"}}{{end}}<div class="card"><h1>Something is wrong</h1><p>{{.Message}}</p></div>{{template "bottom"}}{{end}}
+{{define "error"}}{{if .Signed}}{{template "signedtop" "Error"}}{{else}}{{template "top" "Error"}}{{end}}<div class="card"><h1>Something is wrong</h1><p style="overflow-wrap:anywhere">{{.Message}}</p></div>{{template "bottom"}}{{end}}
 `))
 
 func render(w http.ResponseWriter, status int, name string, data any) {

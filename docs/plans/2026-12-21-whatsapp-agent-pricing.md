@@ -2,7 +2,7 @@
 
 Date: 2026-12-21. **Status:** prices AED 249 / 549 / 1,299 approved on 2026-12-22 and
 built (plans, 14-day trial, monthly reply quota with 80% and 100% notices, prompt caching). Not built yet: extra
-replies, yearly billing. Still open: a discount for shop or work app owners, and the setup service.
+replies, yearly billing. Decided: no agent discount for app owners (2026-12-26), no paid setup service (2027-01-01).
 
 **Revision 2026-12-21 (evening):** the owner asked not to price too cheaply. Prices raised from AED 149 / 349 / 899 to
 **AED 249 / 549 / 1,299**, extra replies from AED 25 to AED 40 per 500, setup service from AED 499 to AED 999, and
@@ -202,8 +202,8 @@ AED 0.08 each are three times the worst-case cost of AED 0.026.
 
 - **Free trial:** 14 days or 200 replies, whichever comes first, card saved at the start (as for members today).
 - **Yearly billing:** 10 months' price for 12 months.
-- **Setup:** free and self-serve through Embedded Signup. Optional "we set it up for you" (knowledge written from the
-  merchant's menu or catalogue, store linked, tested): **AED 999 once**, still a fraction of an agency build.
+- **Setup:** free and self-serve through Embedded Signup. The paid "we set it up for you" service (AED 999 once) was
+  dropped on 2027-01-01; it can come back if merchants ask for it.
 - **When the quota runs out:** the agent stops replying and the owner gets the messages in the inbox and a WhatsApp
   and email alert, unless they turned on extra replies (with a monthly ceiling they choose).
 - **Granted accounts** get Starter included, like their apps.
@@ -246,7 +246,7 @@ AED 0.08 each are three times the worst-case cost of AED 0.026.
 
 1. Packages: the three above, one package, or other prices.
 2. Whether shops or work apps get a discount on the agent.
-3. Whether to offer the AED 999 setup service.
+3. ~~Whether to offer the AED 999 setup service.~~ Decided 2027-01-01: not offered for now.
 4. What happens when the quota runs out: stop by default (proposed) or extra replies by default.
 
 ## Sources

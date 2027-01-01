@@ -53,12 +53,10 @@ func (s *Site) adminPayments(w http.ResponseWriter, r *http.Request) {
 
 func (s *Site) renderPayments(w http.ResponseWriter, r *http.Request, u accounts.User, app string, status int, notice, problem string) {
 	fee := 0
-	// Shops pay the fee on free and member accounts alike; a paid work app
-	// and a granted account's apps do not.
+	// Shops and work apps pay the fee on free and member accounts alike; a
+	// granted account's apps do not.
 	if b, _ := s.accounts.Billing(u.ID); !b.Granted() {
-		if pl, _ := s.platform.AppPlan(app); !pl.WorkPaid {
-			fee = platform.ShopFeePercent
-		}
+		fee = platform.ShopFeePercent
 	}
 	pa, err := s.platform.PaymentAccount(app)
 	if err == nil && pa.StripeAccount != "" && r.URL.Query().Get("returned") == "1" && s.apiLimiter.allow("stripe:"+u.ID) {
@@ -92,7 +90,7 @@ func (s *Site) renderPayments(w http.ResponseWriter, r *http.Request, u accounts
 	render(w, status, "admin_payments", map[string]any{"Shell": s.shell(r, u, app, "Payments", "/apps/"+app+"/payments", false),
 		"App": app, "Account": pa, "Ziina": za, "Payments": list, "PaidFor": s.platform.PaymentsPaidFor(r.Context(), app, list), "Subscriptions": subs,
 		"Total": total, "Pager": newPager(r, page, platform.AdminPageSize, total), "PreviewPayments": previewPayments,
-		"Filters": filters, "Filter": filter, "CSRF": s.csrfToken(w, r), "Fee": fee, "Notice": notice, "Error": problem})
+		"Filters": filters, "Filter": filter, "CSRF": s.csrfToken(w, r), "Fee": fee, "Notice": notice, "Error": problem, "StripeError": problem == stripeConnectProblem})
 }
 
 // paymentAction refunds a paid payment (all, or the amount typed), or
@@ -168,6 +166,10 @@ func moneyError(err error) string {
 	return "Not done: " + err.Error()
 }
 
+// stripeConnectProblem is what the owner reads when Stripe refuses to start
+// the setup (for example while Renoxium's own Stripe account is not active).
+const stripeConnectProblem = "Card payments through Stripe can't be set up right now. Nothing was changed. Please try again later, or connect Ziina below to take card payments today."
+
 // connectStripe sends the owner to Stripe's onboarding, creating the
 // account on first use. GET is only Stripe's refresh link for an existing
 // account; creating one needs the POST with its CSRF token.
@@ -193,8 +195,11 @@ func (s *Site) connectStripe(w http.ResponseWriter, r *http.Request) {
 	page := s.base + "/apps/" + app + "/payments"
 	link, err := s.platform.StripeOnboardingURL(r.Context(), app, u.Email, page+"?returned=1", page+"/connect")
 	if err != nil {
+		// Stripe's own words (codes, links to its dashboard) are for the
+		// operator: the log has them; the owner gets a plain message on the
+		// Payments page.
 		slog.Error("stripe onboarding", "app", app, "err", err)
-		render(w, http.StatusServiceUnavailable, "error", map[string]any{"Message": "Stripe could not start the setup: " + err.Error()})
+		s.renderPayments(w, r, u, app, http.StatusServiceUnavailable, "", stripeConnectProblem)
 		return
 	}
 	http.Redirect(w, r, link, http.StatusSeeOther)

@@ -27,6 +27,7 @@ type moneyStripe struct {
 	sessions int
 	lastForm url.Values // the newest checkout session's parameters
 	calls    []string   // refunds, captures, releases and subscription changes
+	inactive bool       // account creation fails as on a platform account that is not activated
 }
 
 func (f *moneyStripe) count(prefix string) int {
@@ -49,6 +50,9 @@ func (f *moneyStripe) server(t *testing.T) *httptest.Server {
 		form, _ := url.ParseQuery(string(raw))
 		p := r.URL.Path
 		switch {
+		case p == "/v2/core/accounts" && f.inactive:
+			w.WriteHeader(400)
+			w.Write([]byte(`{"error":{"code":"account_create_activation_required","message":"Please activate your account at https://dashboard.stripe.com/account/onboarding to create accounts."}}`))
 		case p == "/v2/core/accounts":
 			w.Write([]byte(`{"id":"acct_m"}`))
 		case strings.HasPrefix(p, "/v1/accounts/"):
@@ -285,5 +289,32 @@ func TestAdminMoneyActions(t *testing.T) {
 	}
 	if list, _ := e.p.Subscriptions(ctx, "rana-cars", 10); len(list) != 1 || list[0].Status != "canceled" {
 		t.Fatalf("after cancel: %+v", list)
+	}
+}
+
+// When Stripe refuses to start the setup (as while Renoxium's own live
+// Stripe account is not activated), the owner stays on the Payments page with a plain message;
+// Stripe's own words stay in the log.
+func TestStripeConnectRefusedIsPlain(t *testing.T) {
+	e := newMoneyEnv(t, &moneyStripe{inactive: true})
+	owner := e.browser()
+	e.signup(owner, "lina@shop.ae")
+	u, _ := e.acc.UserByEmail("lina@shop.ae")
+	if _, err := e.p.CreateApp(u.ID, "lina-gifts"); err != nil {
+		t.Fatal(err)
+	}
+	r, err := owner.PostForm(e.base+"/apps/lina-gifts/payments/connect", url.Values{"csrf": {e.csrf(owner, "/apps/lina-gifts/payments")}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := read(t, r)
+	if r.StatusCode != 503 || !strings.Contains(page, "can&#39;t be set up right now") || !strings.Contains(page, "<h1>Payments</h1>") {
+		t.Fatalf("refused connect: %d %s %s", r.StatusCode, r.Header.Get("Location"), page)
+	}
+	if strings.Contains(page, "activation_required") || strings.Contains(page, "dashboard.stripe.com") {
+		t.Fatal("the page shows Stripe's raw error")
+	}
+	if strings.Count(page, "can&#39;t be set up right now") != 1 {
+		t.Fatal("the message is shown more than once")
 	}
 }

@@ -448,8 +448,7 @@ func (s *Site) renderAgentPage(w http.ResponseWriter, r *http.Request, u account
 	data := map[string]any{"Profile": profile, "Knowledge": rows, "Used": thousands(used), "Max": thousands(platform.KnowledgeMaxBytes),
 		"Accounts": accs, "Warning": waKnowledgeWarning, "SignupOn": s.waSignupOn(), "Own": own,
 		"Stores": stores, "LiveApps": liveApps, "Steps": steps, "DoneSteps": steps.count(), "Open": steps.open(),
-		"Plan": plan, "PlanOK": planOK, "TrialDays": platform.AgentTrialDays, "TrialReplies": platform.AgentTrialReplies,
-		"SetupPrice": platform.AgentSetupPriceAED}
+		"Plan": plan, "PlanOK": planOK, "TrialDays": platform.AgentTrialDays, "TrialReplies": platform.AgentTrialReplies}
 	switch {
 	case extra["ProfileError"] != nil:
 		data["Open"] = 2
@@ -684,7 +683,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 {{else if ne .Plan.Kind "included"}}<div class="agcards">{{range .Plan.Plans}}<div class="agcard{{if .Popular}} pop{{end}}"><h3>{{.Name}}{{if .Popular}} <span class="pill plain">Most popular</span>{{end}}</h3>
 <p class="amt">AED {{.PriceText}} <span>a month</span></p><p class="muted" style="margin:0"><strong>{{.RepliesText}} replies a month</strong></p><ul>{{range .Features}}<li>{{.}}</li>{{end}}</ul>
 <form method="post" action="/account/whatsapp/agent/plan"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="action" value="subscribe"><input type="hidden" name="plan" value="{{.ID}}"><button{{if not .Popular}} class="secondary"{{end}}>Choose {{.Name}}</button></form></div>{{end}}</div>
-<p class="fine" style="margin-top:10px">Paid by card through Stripe; cancel any time. Meta bills its WhatsApp message fees to you directly; your first 1,000 replies a month are free from Meta. Want us to set it up for you? AED {{.SetupPrice}} once: <a href="/support">write to us</a>.</p>{{end}}{{end}}</section>{{end}}
+<p class="fine" style="margin-top:10px">Paid by card through Stripe; cancel any time. Meta bills its WhatsApp message fees to you directly; your first 1,000 replies a month are free from Meta.</p>{{end}}{{end}}</section>{{end}}
 <div class="agsteps">
 <details class="agstep{{if .Steps.Number}} done{{end}}" id="numbers"{{if eq .Open 1}} open{{end}}><summary><span class="dot">{{if .Steps.Number}}&#10003;{{else}}1{{end}}</span><span><strong>Connect your number</strong><span class="muted">{{with .Accounts}}{{range $i, $a := .}}{{if $i}}, {{end}}{{with .DisplayNumber}}{{.}}{{else}}Number {{$a.PhoneNumberID}}{{end}}{{end}}{{else}}Your WhatsApp Business number{{end}}</span></span></summary><div class="body">
 {{range .Accounts}}<p style="margin:0 0 6px"><strong>{{with .DisplayNumber}}{{.}}{{else}}Number {{.PhoneNumberID}}{{end}}</strong></p>
