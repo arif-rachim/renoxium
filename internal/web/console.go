@@ -755,7 +755,7 @@ func (s *Site) adminList(w http.ResponseWriter, r *http.Request) {
 		"Shell": sh, "App": app, "Table": table, "Label": tableLabel(t), "Columns": cols, "Rows": list, "Choices": choices,
 		"Query": q.Search, "Total": total, "Pager": newPager(r, q.Page, q.PageSize, total), "Size": q.PageSize, "Sizes": platform.PageSizes,
 		"Keep": keep, "ColsParam": qv.Get("cols"),
-		"HasCalendar": t.Calendar != nil, "Notice": s.hookNotice(r, app), "Demo": demo,
+		"HasCalendar": t.Calendar != nil, "Notice": s.hookNotice(r, app), "Demo": demo, "CSRF": s.csrfToken(w, r),
 	})
 }
 

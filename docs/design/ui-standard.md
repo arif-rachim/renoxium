@@ -89,14 +89,62 @@ In the admin panel a text column whose name holds `phone`, `mobile`, `whatsapp` 
 
 ### Switches
 
-Check boxes are drawn as switches on signed-in pages (`theme.go`). Keep the `<label>` around or next to them.
+Check boxes are drawn as switches on signed-in pages (`theme.go`). In the admin form a boolean column is a
+big switch row with its help text beside it (`.rxswitch`).
 
-## 4. Writing
+## 4. The admin panel's row form
+
+Each column gets a field from `widgetFor` (`internal/web/adminfields.go`): the column's `input` when the app
+sets one, else a guess from its type and name. `fillWidget` prepares it, the `admin_form` template draws it,
+and `readWidget` turns what it posts back into the column's value (and checks `min`, `max`, `max_length`).
+The look and behaviour are in `uikit_fields.go` (template `uifields`).
+
+| Field | Chosen when (name words are whole parts: `unit_price` has `price`) | Posts |
+| --- | --- | --- |
+| stepper (− / +) | integer: qty, quantity, stock, count, units, guests, pax, seats, rooms, nights… | the number |
+| money (`AED` in front, 2 decimals) | integer/real: price, amount, cost, total, fee, salary, aed, deposit, balance… | the number |
+| percent (`%` behind, 0–100) | integer/real: percent, pct, discount, margin, vat, tax, commission | the number |
+| slider | `input: slider` (uses `min`/`max`, default 0–100, and `unit`) | the number |
+| rating (5 stars) | integer: rating, stars, score | 1–5, empty to clear |
+| duration (hours + minutes steppers) | integer: duration, minutes, mins | `<name>__h`, `<name>__m` → minutes |
+| date + time, with calendar and time slots | datetime | `<name>__date`, `<name>__time` |
+| date range | two datetime columns that are a pair: start/end, starts/ends, from/to, check_in/check_out, pickup/dropoff | the calendar picks both |
+| chips (one tap) | text with 6 options or fewer | the option |
+| select (slide-up list) | text with more than 6 options; ref columns (searchable past 10 rows) | the option / row id |
+| tags (several chips) | `input: tags` with options | `<name>` many times + `<name>__tags` → `"a, b"` |
+| email with a spelling hint | text: email, mail | lower-case address |
+| link with `https://` in front | text: url, website, site, link, web | `https://` added if missing |
+| Instagram with `@` in front | text: instagram, ig, insta | the name only, from `@name` or a profile link |
+| barcode (Scan button with the camera) | text: barcode, sku, ean, upc, qr, asset, serial, imei | the code |
+| colour (picker + hex) | text: color, colour | `#RRGGBB` |
+| hidden text with Show | text: password, secret, pin, passcode | the text |
+| phone (country + number) | text: phone, mobile, whatsapp, msisdn, tel | `+9715…` |
+| location (two boxes, Use my location, map) | a real latitude/lat and longitude/lng/lon pair with the same prefix | both columns |
+| photo (Take photo / Choose photo, preview, shrunk to 1600 px JPEG before upload) | image | `<name>__upload` |
+| signature (draw on screen) | image: signature, sign, signed | a PNG in `<name>__upload` |
+| growing text box, counter with `max_length` | long text names (description, notes…), json, long values | the text |
+
+When the guess is wrong, the app sets `input` on the column (validated against `appdef.ColumnInputs`), and
+`unit`, `min`, `max`, `max_length` to shape it.
+
+**Form habits** (`form[data-rxform]`): a Save bar stays above the bottom menu on phones and tablets; the
+keyboard's Enter key says Next and moves to the next box; each box is checked when you leave it and the page
+jumps to the first problem on Save (the browser's own bubbles are off); leaving with unsaved changes asks
+first; "Saved" shows as a short notice that fades; a form with a photo uploads with a progress bar.
+
+**List pages**: on a phone a row swipes left for Edit and Delete (Delete asks first); pull to refresh works
+in the installed app (the browser already has its own); grey placeholders show while the next page loads and
+on images until they arrive.
+
+**Code boxes**: any input with `data-mask="otp"` or `autocomplete="one-time-code"` shows as six boxes over one
+real box, so paste and the phone's code fill still work.
+
+## 5. Writing
 
 - Labels are short and in plain words; help text goes in `<p class="muted help">` under the box.
 - Errors say what to type, with an example: "Write the date like 05-Jan-2027."
 
-## 5. Tests
+## 6. Tests
 
 - Go tests render the real pages (`internal/web/*_test.go`). A form change usually needs the test that
   posts that form updated, such as `TestAdminPanel`.

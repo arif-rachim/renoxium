@@ -1,6 +1,10 @@
 package web
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/arif-rachim/renoxium/internal/appdef"
+)
 
 func TestJoinDateTime(t *testing.T) {
 	for _, c := range []struct {
@@ -47,5 +51,27 @@ func TestSplitPhone(t *testing.T) {
 	}
 	if !phoneColumn("customer_phone") || !phoneColumn("WhatsApp") || phoneColumn("telegram_handle") || phoneColumn("name") {
 		t.Error("phoneColumn")
+	}
+}
+
+func TestWidgetFor(t *testing.T) {
+	tb := appdef.Table{Columns: []appdef.Column{
+		{Name: "price_aed", Type: "real"}, {Name: "qty", Type: "integer"}, {Name: "discount_pct", Type: "integer"},
+		{Name: "rating", Type: "integer"}, {Name: "pickup_lat", Type: "real"}, {Name: "pickup_lng", Type: "real"},
+		{Name: "starts_at", Type: "datetime"}, {Name: "ends_at", Type: "datetime"}, {Name: "email", Type: "text"},
+		{Name: "asset_barcode", Type: "text"}, {Name: "status", Type: "text", Options: []string{"a", "b"}},
+		{Name: "size", Type: "text", Options: []string{"1", "2", "3", "4", "5", "6", "7"}}, {Name: "signature", Type: "image"},
+		{Name: "temp", Type: "real", Input: "slider"}, {Name: "latest", Type: "text"},
+	}}
+	want := map[string]string{"price_aed": "money", "qty": "stepper", "discount_pct": "percent", "rating": "rating", "pickup_lat": "location",
+		"pickup_lng": "skip", "starts_at": "datetime", "email": "email", "asset_barcode": "barcode", "status": "chips", "size": "select",
+		"signature": "signature", "temp": "slider", "latest": "text"}
+	for _, c := range tb.Columns {
+		if w, ok := want[c.Name]; ok && widgetFor(tb, c) != w {
+			t.Errorf("%s: %s, want %s", c.Name, widgetFor(tb, c), w)
+		}
+	}
+	if other, start := rangePartner(tb, tb.Columns[6]); other != "ends_at" || !start {
+		t.Errorf("range: %s %v", other, start)
 	}
 }
