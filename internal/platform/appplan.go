@@ -27,7 +27,8 @@ const (
 	KindShop = "shop"
 	KindWork = "work"
 
-	// ShopFeePercent is Renoxium's cut of a shop's card payments.
+	// ShopFeePercent is Renoxium's cut of card payments, in shops and work
+	// apps alike.
 	ShopFeePercent = FreePlanFeePercent
 
 	// WorkAppPriceAED is a work app's monthly price; keep the Stripe price in

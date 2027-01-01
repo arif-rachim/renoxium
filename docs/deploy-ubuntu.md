@@ -171,7 +171,7 @@ Without both keys there is no check. Set both or neither: a secret without a sit
 
 Store owners connect their own Stripe account in the admin panel (Payments). Renoxium creates each
 merchant account with the full Stripe Dashboard, Stripe fees paid by the merchant and Stripe covering
-negative balances, and charges shoppers directly on the merchant's account. In shops, Renoxium takes a 2%
+negative balances, and charges shoppers directly on the merchant's account. In shops and work apps, Renoxium takes a 2%
 application fee on each card payment (see Renoxium billing below).
 
 1. In the Stripe Dashboard of the Renoxium platform account (start in the sandbox), copy the secret key from
@@ -210,7 +210,7 @@ an API key from [ziina.com/business/connect](https://ziina.com/business/connect)
 on their app's Payments page; Renoxium checks it, stores it encrypted and points the account's webhook at
 `https://<your site>/ziina/webhook`. Card holds and `payments.subscribe` still need Stripe.
 
-In shops, Renoxium's 2% fee on each paid Ziina payment is moved from the owner's Ziina wallet to Renoxium's
+In shops and work apps, Renoxium's 2% fee on each paid Ziina payment is moved from the owner's Ziina wallet to Renoxium's
 own Ziina account, once at least AED 2 is owed (checked every hour). The fee is not returned on refunds. Set
 the account that receives it:
 
@@ -224,7 +224,7 @@ Without it, fees are recorded but not moved, and the log says so at start.
 ### Renoxium billing: cards on file, shops, work apps and grants (optional)
 
 Each app is paid for by what it does. A simple site is free. A shop pays a 2% Renoxium fee on its card
-payments (taken by Stripe as an application fee). A work app has its own AED 99 monthly subscription on the
+payments (taken by Stripe as an application fee). A work app pays the same 2% on any card payments, and has its own AED 99 monthly subscription on the
 Renoxium platform's own Stripe account, bought on the app's Plan page; when it ends, the app is paused. An
 account is free (3 apps) until its owner saves a card at `/billing` (Stripe Checkout in setup mode, nothing is
 charged), which makes it a member (50 apps, higher limits); members pay for their apps like everyone else. An
