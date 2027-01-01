@@ -264,7 +264,7 @@ if(/[?&]saved=1/.test(location.search)&&history.replaceState)history.replaceStat
 function swipe(tbl){if(tbl.dataset.rxs)return;tbl.dataset.rxs=1;var csrf=tbl.dataset.csrf;
 $$("tbody tr[data-edit]",tbl).forEach(function(tr){var td=d.createElement("td");td.className="rxact";td.setAttribute("aria-hidden","true");
 td.innerHTML='<a tabindex="-1">Edit</a><form method="post"><input type="hidden" name="csrf"><button tabindex="-1">Delete</button></form>';td.querySelector("a").href=tr.dataset.edit;var f=td.querySelector("form");f.action=tr.dataset.del;f.querySelector("input").value=csrf;
-f.addEventListener("submit",function(e){if(!confirm("Delete "+tr.dataset.name+"? This cannot be undone."))e.preventDefault()});tr.appendChild(td);
+f.dataset.confirm="Delete "+tr.dataset.name+"?";f.dataset.confirmDetail="It is removed for good. This cannot be undone.";f.dataset.confirmOk="Delete "+tr.dataset.name;tr.appendChild(td);
 var x0=null,y0=0,dx=0,w=152,mode="";tr.addEventListener("touchstart",function(e){if(!S.phone.matches)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;mode="";$$("tr.open",tbl).forEach(function(o){if(o!==tr){o.classList.remove("open");o.style.removeProperty("--dx")}})},{passive:true});
 tr.addEventListener("touchmove",function(e){if(x0===null)return;var mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;if(!mode)mode=Math.abs(mx)>Math.abs(my)+4?"x":Math.abs(my)>6?"y":"";if(mode!=="x")return;
 var base=tr.classList.contains("open")?-w:0;dx=Math.max(-w-30,Math.min(0,base+mx));tr.classList.add("drag");tr.style.setProperty("--dx",dx+"px")},{passive:true});

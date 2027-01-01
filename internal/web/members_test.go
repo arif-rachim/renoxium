@@ -132,7 +132,7 @@ func TestMembersInviteEditor(t *testing.T) {
 	if n := countMail(e, "omar@shop.ae", "editor_published"); n != 1 {
 		t.Fatalf("publish notices: %d", n)
 	}
-	if _, page := get(owner, "/apps/omar-shop/activity"); !strings.Contains(page, "member.joined") || !strings.Contains(page, "publish") || !strings.Contains(page, "sara@shop.ae") {
+	if _, page := get(owner, "/apps/omar-shop/activity"); !strings.Contains(page, "Member joined") || !strings.Contains(page, "Published") || !strings.Contains(page, "sara@shop.ae") {
 		t.Fatal("activity page misses the editor's actions")
 	}
 
@@ -208,7 +208,7 @@ func TestTransferApp(t *testing.T) {
 	if r, _ := owner.Get(e.base + "/apps/omar-shop/publish?version=1"); r.StatusCode != 200 {
 		t.Fatalf("old owner publish page: %d", r.StatusCode)
 	}
-	if r, _ := sara.Get(e.base + "/apps/omar-shop/activity"); !strings.Contains(read(t, r), "transfer.accepted") {
+	if r, _ := sara.Get(e.base + "/apps/omar-shop/activity"); !strings.Contains(read(t, r), "Took over the app") {
 		t.Fatal("transfer not in the activity log")
 	}
 }

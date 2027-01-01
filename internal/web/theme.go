@@ -16,7 +16,7 @@ html:root body.app .bar-top .logo{color:#fff}html:root body.app .bar-top nav a{c
 html:root body.app .menubtn{background:rgb(255 255 255 / .08);border-color:transparent;color:#fff}
 /* Cards: white, soft shadow, no outline. */
 html:root body.app :is(.panel,.kpi,.tile,.card,.tier,.plan,.tablebox,.appcard,.empty){background:var(--card);border:0;border-radius:var(--radius);box-shadow:var(--shadow)}
-html:root body.app :is(.note,.flash){border:0;border-radius:12px;background:var(--accent-soft);color:var(--fg)}
+html:root body.app .note{border:0;border-radius:12px;background:var(--accent-soft);color:var(--fg)}
 html:root body.app .tables a{border:0;border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
 html:root body.app .panel .tables a{box-shadow:none;background:none}html:root body.app .panel .tables a:hover{background:var(--accent-soft)}
 html:root body.app :is(a.kpi,.dashk .kpi):hover{box-shadow:0 4px 14px rgb(16 24 40 / .1)}
@@ -33,6 +33,9 @@ html:root body.app input[type=checkbox]::after{content:"";position:absolute;top:
 html:root body.app input[type=checkbox]:checked{background:var(--btn)}
 html:root body.app input[type=checkbox]:checked::after{transform:translateX(18px)}
 html:root body.app input[type=checkbox]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* Keyboard focus on navy (top bar, side menu, bottom bar, banners) is gold: the page's navy outline would vanish there. */
+html:root body.app :is(.bar-top,.bnav,.welcome,.dash .agent) :focus-visible,html:root body.app.menu-open .sidenav :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(min-width:1000px){html:root body.app .sidenav :focus-visible{outline:3px solid var(--gold);outline-offset:2px}}
 /* Period selector: a light track, the chosen period in navy. */
 html:root body.app .seg{display:inline-flex;align-items:center;gap:2px;padding:3px;border:0;border-radius:999px;background:var(--accent-soft)}
 html:root body.app .seg a{border:0!important;border-radius:999px;color:var(--muted);padding:6px 13px}

@@ -73,5 +73,5 @@ func (s *Site) errorsPage(w http.ResponseWriter, r *http.Request) {
 	sort.Slice(filter, func(i, j int) bool { return filter[i].Count > filter[j].Count })
 	csrf := s.csrfToken(w, r)
 	render(w, http.StatusOK, "errors", map[string]any{"User": u, "Rows": rows, "Apps": filter, "Only": only, "Total": total,
-		"Shell": s.ownerShell(u, "Errors", "/errors", csrf)})
+		"Shell": s.ownerShell(u, "Errors", "/", csrf)})
 }

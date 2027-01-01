@@ -69,13 +69,70 @@ func (s *Site) publishForm(w http.ResponseWriter, r *http.Request) {
 	if pl.Problem == "" {
 		pl.Ready = true
 	}
-	sh := s.shell(r, u, app, "Publish", "", false)
+	sh := s.shell(r, u, app, "Publish", "/apps/"+app, false)
 	sh.PreviewData = false // the page is about what goes live, not the preview's test data
 	starting := s.platform.StartingRows(app, version)
+	def, _, _ := s.platform.Definition(app, version)
+	labels := tableLabels(def)
+	public, link := s.platform.PublicReadsOf(app, version), s.platform.LinkReadsOf(app, version)
+	var seeds []seedChoice
+	for _, t := range sortedKeys(starting) {
+		seeds = append(seeds, seedChoice{Table: t, Label: labels(t), Rows: starting[t]})
+	}
 	render(w, http.StatusOK, "publish", map[string]any{"Shell": sh, "Info": info, "Version": version, "CSRF": s.csrfToken(w, r),
-		"Rollback": version < info.LiveVersion, "Plan": pl, "Unsaved": platform.UnsavedSummary(s.platform.UnsavedPreviewChanges(app)),
-		"Public": platform.PublicReadsText(s.platform.PublicReadsOf(app, version)), "Link": platform.LinkReadsText(s.platform.LinkReadsOf(app, version)),
-		"Starting": startingRowsText(starting), "SeedTables": sortedKeys(starting), "GoLive": s.platform.PublishWarnings(app, version)})
+		"Rollback": version < info.LiveVersion, "Plan": pl, "Unsaved": unsavedText(s.platform.UnsavedPreviewChanges(app), labels),
+		"PublicTables": readTables(public, labels), "Public": platform.PublicReadsText(public),
+		"LinkTables": readTables(link, labels), "Link": platform.LinkReadsText(link),
+		"Seeds": seeds, "GoLive": s.platform.PublishWarnings(app, version)})
+}
+
+// seedChoice is a table whose starting rows go live with a publish.
+type seedChoice struct {
+	Table, Label string
+	Rows         int
+}
+
+// tableLabels names an app's tables as the owner sees them in the menu.
+func tableLabels(def *appdef.App) func(string) string {
+	return func(name string) string {
+		if def != nil {
+			for _, t := range def.Tables {
+				if t.Name == name {
+					return tableLabel(t)
+				}
+			}
+		}
+		return label(name)
+	}
+}
+
+// readTables is the tables some pages show, by their labels, each once: "Products, Shop texts".
+func readTables(reads []platform.PublicRead, labels func(string) string) string {
+	var out []string
+	for _, r := range reads {
+		for _, t := range r.Tables {
+			if l := labels(t); !slices.Contains(out, l) {
+				out = append(out, l)
+			}
+		}
+	}
+	return strings.Join(out, ", ")
+}
+
+// unsavedText lists preview-only edits in words: "Products #3 (price changed); Orders #9 (added)".
+func unsavedText(edits []platform.PreviewEdit, labels func(string) string) string {
+	var parts []string
+	for _, e := range edits {
+		what := map[string]string{"insert": "added", "update": "changed", "delete": "deleted"}[e.Action]
+		if what == "" {
+			what = e.Action
+		}
+		if e.Action == "update" && len(e.Fields) > 0 {
+			what = strings.Join(e.Fields, ", ") + " changed"
+		}
+		parts = append(parts, fmt.Sprintf("%s #%d (%s)", labels(e.Table), e.Row, what))
+	}
+	return strings.Join(parts, "; ")
 }
 
 func (s *Site) publishConfirm(w http.ResponseWriter, r *http.Request) {
@@ -350,12 +407,13 @@ func (s *Site) renderForm(w http.ResponseWriter, r *http.Request, status int, ap
 	if info, err := s.platform.Info(app); err == nil {
 		liveURL = info.LiveURL
 	}
-	created := ""
+	created, name := "", ""
 	if row != nil {
 		created = display(row["created_at"], "datetime")
+		name = rowName(t, row)
 	}
 	render(w, status, "admin_form", map[string]any{
-		"App": app, "Table": t.Name, "Label": tableLabel(t), "ID": id, "Fields": fields, "Created": created,
+		"App": app, "Table": t.Name, "Label": tableLabel(t), "ID": id, "Name": name, "Fields": fields, "Created": created,
 		"CSRF": s.csrfToken(w, r), "Saved": saved, "Error": other, "HasErrors": len(errs) > 0,
 		"HasImage": hasImage, "LiveURL": liveURL, "Back": calendarBack(r, app, t.Name), "Notice": s.hookNotice(r, app),
 		"Demo": s.platform.IsDemo(app), "Shell": s.shell(r, u, app, tableLabel(t), "/apps/"+app+"/t/"+t.Name, s.platform.IsDemo(app)),
@@ -683,6 +741,21 @@ func formValue(v any, typ string) string {
 		return s
 	}
 	return display(v, typ)
+}
+
+// rowName is what a row is called on its own page and in "Delete …?": the
+// first name-like column that has a value (name, title, code…), shortened,
+// or "" when there is none and the page falls back to the row's number.
+func rowName(t appdef.Table, row map[string]any) string {
+	for _, c := range t.Columns {
+		if !nameLike(c.Name) || strings.HasSuffix(c.Name, "_ar") || strings.HasSuffix(c.Name, "_id") {
+			continue
+		}
+		if v, ok := row[c.Name].(string); ok && strings.TrimSpace(v) != "" {
+			return short(v)
+		}
+	}
+	return ""
 }
 
 func short(s string) string {

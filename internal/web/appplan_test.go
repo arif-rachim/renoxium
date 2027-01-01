@@ -60,7 +60,7 @@ func TestAppPlanShopOrWorkApp(t *testing.T) {
 	}
 
 	// Without a plan the publish page sends the owner to choose one.
-	if p := page("/apps/queue/publish?version=1"); !strings.Contains(p, "Choose a plan") || strings.Contains(p, "<button>Publish</button>") {
+	if p := page("/apps/queue/publish?version=1"); !strings.Contains(p, "Choose a plan") || strings.Contains(p, "<button>Publish version 1</button>") {
 		t.Fatalf("publish page without a plan: %s", p)
 	}
 	if p := page("/apps/queue/plan"); !strings.Contains(p, "Make it a shop") || !strings.Contains(p, "Make it a work app, AED 99 a month") {
@@ -92,7 +92,7 @@ func TestAppPlanShopOrWorkApp(t *testing.T) {
 	if b, _ := e.acc.Billing(mustUser(t, e, "wafa@clinic.ae")); b.Plan != "free" {
 		t.Fatalf("a work app changed the account's plan: %s", b.Plan)
 	}
-	if p := page("/apps/queue/publish?version=1"); !strings.Contains(p, "<button>Publish</button>") {
+	if p := page("/apps/queue/publish?version=1"); !strings.Contains(p, "<button>Publish version 1</button>") {
 		t.Fatalf("publish page for a paid work app: %s", p)
 	}
 	if code, _ := post("/apps/queue/publish?version=1", url.Values{"version": {"1"}}); code != 200 {

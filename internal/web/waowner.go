@@ -639,7 +639,7 @@ t=setInterval(sync,10000);document.addEventListener("visibilitychange",sync)})()
 {{if $.Blocked}}<p class="flash bad" style="margin:8px 16px">{{$.WindowClosedText}}</p>{{end}}
 {{if $.Disconnected}}<p class="wacompose muted">The number is disconnected: answer from WhatsApp itself.</p>
 {{else if .CanAnswer}}<form class="wacompose" method="post" action="/account/whatsapp/{{.ID}}/reply"><input type="hidden" name="csrf" value="{{$.CSRF}}">
-<textarea name="text" rows="2" maxlength="4096" aria-label="Answer to {{.Number}}" placeholder="Write an answer… Sending it takes over from the agent. (Ctrl+Enter sends)" required></textarea><button>Send on WhatsApp</button></form>
+<textarea name="text" rows="2" maxlength="4096" aria-label="Answer to {{.Number}}" placeholder="Write an answer…" aria-describedby="wa-compose-help" required></textarea><button>Send on WhatsApp</button><p class="muted help" id="wa-compose-help">Sending takes over from the agent. Ctrl+Enter sends.</p></form>
 {{else}}<p class="wacompose muted">{{$.WindowClosedText}}</p>{{end}}
 <details class="wadelete"><summary>What the agent remembers about {{.DisplayName}} ({{len $.Notes}})</summary>
 <p class="muted">Short facts kept for the next conversations, such as a preference or a usual order. The agent writes them; you can add and delete them. They are deleted when the customer asks the agent to stop, and after a year without change.</p>
@@ -688,7 +688,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <div class="agsteps">
 <details class="agstep{{if .Steps.Number}} done{{end}}" id="numbers"{{if eq .Open 1}} open{{end}}><summary><span class="dot">{{if .Steps.Number}}&#10003;{{else}}1{{end}}</span><span><strong>Connect your number</strong><span class="muted">{{with .Accounts}}{{range $i, $a := .}}{{if $i}}, {{end}}{{with .DisplayNumber}}{{.}}{{else}}Number {{$a.PhoneNumberID}}{{end}}{{end}}{{else}}Your WhatsApp Business number{{end}}</span></span></summary><div class="body">
 {{range .Accounts}}<p style="margin:0 0 6px"><strong>{{with .DisplayNumber}}{{.}}{{else}}Number {{.PhoneNumberID}}{{end}}</strong></p>
-{{if and (ne .Health "ok") (ne .Health "")}}<p class="flash bad" style="margin:6px 0">Meta warned about this number: {{.Health}} ({{.HealthReason}}, {{.HealthAt.Format "2 Jan 15:04"}} UTC). The agent does not answer until Renoxium FZC clears it; write to developer@renoxium.com.</p>{{end}}
+{{if and (ne .Health "ok") (ne .Health "")}}<p class="flash warn" style="margin:6px 0">Meta warned about this number: {{.Health}} ({{.HealthReason}}, {{.HealthAt.Format "2 Jan 15:04"}} UTC). The agent does not answer until Renoxium FZC clears it; write to developer@renoxium.com.</p>{{end}}
 {{if $.SignupOn}}{{if not (index $.Own .ID)}}<details class="disc"><summary>Disconnect this number</summary><form method="post" action="/account/whatsapp/disconnect"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="account_id" value="{{.ID}}">
 <label><input type="checkbox" name="confirm" value="1" required> Disconnect {{with .DisplayNumber}}{{.}}{{else}}this number{{end}} from Renoxium. The agent stops answering on it; your conversations stay here.{{if .Coexistence}} The WhatsApp Business app keeps working.{{end}}</label><button class="danger">Disconnect</button></form></details>{{end}}{{end}}
 {{else}}<p class="muted">No number is connected. Meta opens a window where you choose your WhatsApp Business number; Meta bills its message fees to you directly.</p>{{end}}
@@ -704,7 +704,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <button>Save profile</button></form></div></details>
 <details class="agstep{{if .Steps.Knowledge}} done{{end}}" id="knowledge"{{if eq .Open 3}} open{{end}}><summary><span class="dot">{{if .Steps.Knowledge}}&#10003;{{else}}3{{end}}</span><span><strong>What the agent knows</strong><span class="muted">{{.Used}} of {{.Max}} characters used</span></span></summary><div class="body">
 <p class="muted" style="margin-top:0">Products, prices and free times come from your live site (step 4). Add here what is not on it: delivery, returns, opening hours.</p>
-<p class="flash bad">{{.Warning}}</p>
+<p class="flash warn">{{.Warning}}</p>
 {{range .Knowledge}}<details class="kentry"><summary><strong>{{.Title}}</strong> <span class="muted">{{.Chars}} characters</span></summary><pre>{{.Body}}</pre>
 <form method="post" action="/account/whatsapp/agent/knowledge"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="id" value="{{.ID}}">
 <label>Title</label><input name="title" value="{{.Title}}" maxlength="200" required><label>Text</label><textarea name="body" rows="6" required>{{.Body}}</textarea><button class="secondary">Save entry</button></form>
@@ -747,7 +747,7 @@ const waCSS = `
 .wa li{padding:6px 10px;border-radius:10px;max-width:min(680px,75%);white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;background:var(--bg)}
 .wa li.out{align-self:flex-end;background:#e7f6ec}.wa .meta{display:block;font-size:11.5px;color:var(--muted)}
 .wacompose{display:flex;gap:8px;align-items:flex-end;padding:10px 16px;border-top:1px solid var(--line);margin:0}
-.wacompose textarea{flex:1;margin:0;min-height:44px;max-height:30vh;resize:vertical;font-size:14px}.wacompose button{margin:0;white-space:nowrap}
+.wacompose textarea{flex:1;margin:0;min-height:44px;max-height:30vh;resize:vertical;font-size:14px}.wacompose button{margin:0;white-space:nowrap}.wacompose{flex-wrap:wrap}.wacompose .help{width:100%;margin:0;order:3}
 .walist .ph1{display:block;font-size:12px;color:var(--muted)}.wahead button{white-space:nowrap}
 /* The box has a real height that follows the screen: the list and the messages scroll inside it, the answer box stays in view. */
 .appmain>.wabox.fill,.wabox{flex:none!important;height:clamp(460px,calc(100dvh - 250px),980px);min-height:460px!important}

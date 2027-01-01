@@ -20,8 +20,6 @@ import (
 // local strings and are shown as stored.
 const calendarZone = "Asia/Dubai"
 
-const calendarColours = 8
-
 type calItem struct {
 	ID                       int64
 	Title, Time, Lane, Range string
@@ -392,16 +390,25 @@ func shortDate(d string) string {
 	return t.Format("2 Jan")
 }
 
-// statusClass gives a status value a stable colour: its place in the
-// column's options, or a hash of the value.
+// statusClass gives a status value a stable colour. Green (st1) and red
+// (st2) carry a meaning, so only statuses that mean done or stopped get
+// them: "completed" must not look like an error. Any other status takes a
+// neutral colour from its place in the column's options, or a hash of it.
 func statusClass(v string, options []string) string {
+	switch w := strings.ToLower(strings.TrimSpace(v)); w {
+	case "completed", "complete", "done", "finished", "delivered", "paid", "served", "closed":
+		return "st1"
+	case "cancelled", "canceled", "rejected", "failed", "no_show", "no-show", "noshow", "declined":
+		return "st2"
+	}
 	n := slices.Index(options, v)
 	if n < 0 {
 		h := fnv.New32a()
 		h.Write([]byte(v))
 		n = int(h.Sum32())
 	}
-	return "st" + strconv.Itoa(n%calendarColours)
+	neutral := []int{0, 3, 4, 5, 6, 7}
+	return "st" + strconv.Itoa(neutral[n%len(neutral)])
 }
 
 // calendarBack returns the calendar page a row form was opened from (the
@@ -416,7 +423,7 @@ func calendarBack(r *http.Request, app, table string) string {
 }
 
 var calendarPages = template.Must(template.Must(pages.Clone()).Parse(`
-{{define "cal_item"}}<a class="ev {{.Class}}" href="{{.Link}}"{{if .Height}} style="top:{{.Top}}px;height:{{.Height}}px;left:{{.Left}}%;width:{{.Width}}%"{{end}}>
+{{define "cal_item"}}<a class="ev {{.Class}}" href="{{.Link}}" title="{{with .Time}}{{.}} {{end}}{{with .Range}}{{.}} {{end}}{{.Title}}{{with .Status}} ({{.}}){{end}}"{{if .Height}} style="top:{{.Top}}px;height:{{.Height}}px;left:{{.Left}}%;width:{{.Width}}%"{{end}}>
 {{with .Time}}<span class="t">{{.}}</span> {{end}}{{with .Range}}<span class="t">{{.}}</span> {{end}}<span class="n">{{.Title}}</span>{{with .Status}} <span class="s">{{.}}</span>{{end}}{{if .ShowLane}}<span class="l">{{.Lane}}</span>{{end}}</a>{{end}}
 
 {{define "admin_calendar"}}{{template "apptop" .}}<style>
@@ -441,7 +448,7 @@ var calendarPages = template.Must(template.Must(pages.Clone()).Parse(`
 <nav class="tabs"><a href="/apps/{{.App}}/t/{{.Table}}">List</a><a href="{{.Self}}" aria-current="page">Calendar</a></nav>
 <div class="calbar"><a class="button secondary{{if eq .View "day"}} on{{end}}" href="{{.DayLink}}">Day</a><a class="button secondary{{if eq .View "week"}} on{{end}}" href="{{.WeekLink}}">Week</a>
 <a class="button secondary" href="{{.Prev}}" aria-label="Previous" rel="prev">‹</a><a class="button secondary" href="{{.Today}}">Today</a><a class="button secondary" href="{{.Next}}" aria-label="Next" rel="next">›</a>
-<form method="get"><input type="hidden" name="view" value="{{.View}}">{{if .All}}<input type="hidden" name="all" value="1">{{end}}<input type="date" name="date" value="{{.Date}}" aria-label="Date" onchange="this.form.submit()"><button class="secondary">Go</button></form>
+<form method="get"><input type="hidden" name="view" value="{{.View}}">{{if .All}}<input type="hidden" name="all" value="1">{{end}}<input type="date" name="date" value="{{.Date}}" aria-label="Date" onchange="this.form.submit()"><button class="secondary">Show</button></form>
 {{if not .Demo}}<a class="button" href="{{.AddLink}}">Add</a>{{end}}</div>
 <p><strong>{{.Title}}</strong>{{with .Hidden}} · <a href="{{$.Toggle}}">{{if $.All}}Hide {{.}}{{else}}Show {{.}}{{end}}</a>{{end}}</p>
 {{if .Capped}}<p class="note">Showing the first {{.Limit}} items only. Use the day view to see the rest.</p>{{end}}
