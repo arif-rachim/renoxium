@@ -40,7 +40,7 @@ func TestUnsavedPreviewChangesBlockPublish(t *testing.T) {
 	}
 	// The owner's confirm page warns too.
 	resp, _ := c.Get(e.base + "/apps/sara-salon/publish?version=1")
-	if page := read(t, resp); !strings.Contains(page, "Not in this version") || !strings.Contains(page, "services #1") {
+	if page := read(t, resp); !strings.Contains(page, "Not in this version") || !strings.Contains(page, "Services (appointments) #1 (name changed)") {
 		t.Fatalf("publish page: %s", page)
 	}
 	// A change that does not save them keeps them, and keeps blocking.
@@ -314,8 +314,8 @@ func TestPublishShowsPublicDataAndStartingRows(t *testing.T) {
 	}
 	resp, _ := c.Get(fmt.Sprint(pub["confirm_url"]))
 	page := read(t, resp)
-	if !strings.Contains(page, "Anyone can see this without signing in") || !strings.Contains(page, "GET / (no sign-in) shows rows from route_visits") ||
-		!strings.Contains(page, "The live site starts with these rows:</strong> route_visits 3") {
+	if !strings.Contains(page, "Anyone can see this without signing in:</strong> Route visits.") || !strings.Contains(page, "GET / (no sign-in) shows rows from route_visits") ||
+		!strings.Contains(page, "<li>Route visits: 3 rows</li>") {
 		t.Fatalf("publish page: %s", page)
 	}
 }

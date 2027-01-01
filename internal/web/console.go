@@ -560,13 +560,15 @@ type column struct {
 // cell is one value of a row as the list shows it.
 type cell struct {
 	Label, Text, Image, Pill string
-	Title                    bool // the row's name in the card view
+	Full                     string // the whole value when Text is cut short, for a tooltip
+	Title                    bool   // the row's name in the card view
 }
 
 type listRow struct {
 	ID    int64
 	Cells []cell
-	Test  bool // the assistant's test row, in preview data
+	Name  string // what the row is called in a question such as "Delete Oud Gift Set?": its title cell, or #id
+	Test  bool   // the assistant's test row, in preview data
 }
 
 // defaultColumns picks what a table shows before the owner chooses: up to
@@ -728,11 +730,15 @@ func (s *Site) adminList(w http.ResponseWriter, r *http.Request) {
 					ce.Image = liveURL + v + "?w=96"
 				}
 			default:
-				text := short(display(row[c.Name], types[c.Name]))
+				full := display(row[c.Name], types[c.Name])
 				if names := refNames[c.Name]; names != nil && row[c.Name] != nil {
 					if n, ok := names[toID(row[c.Name])]; ok {
-						text = short(n)
+						full = n
 					}
+				}
+				text := short(full)
+				if text != full {
+					ce.Full = strings.Join(strings.Fields(full), " ")
 				}
 				if (options[c.Name] || types[c.Name] == "boolean") && text != "" {
 					ce.Pill = text
@@ -741,6 +747,10 @@ func (s *Site) adminList(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 			lr.Cells = append(lr.Cells, ce)
+		}
+		lr.Name = "#" + strconv.FormatInt(lr.ID, 10)
+		if len(lr.Cells) > 0 && lr.Cells[0].Text != "" {
+			lr.Name = lr.Cells[0].Text
 		}
 		list = append(list, lr)
 	}

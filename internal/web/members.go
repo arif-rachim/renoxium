@@ -3,6 +3,7 @@ package web
 import (
 	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/arif-rachim/renoxium/internal/accounts"
 	"github.com/arif-rachim/renoxium/internal/email"
@@ -24,7 +25,41 @@ func (s *Site) activityPage(w http.ResponseWriter, r *http.Request) {
 		serverError(w, err)
 		return
 	}
+	for i := range entries {
+		entries[i].Channel, entries[i].Action = activityChannel(entries[i].Channel), activityAction(entries[i].Action)
+	}
 	render(w, http.StatusOK, "admin_activity", map[string]any{"Shell": s.shell(r, u, app, "Activity", "/apps/"+app+"/activity", false), "App": app, "Entries": entries})
+}
+
+// activityChannel says in words where a change was made: "mcp:ChatGPT" is "AI assistant (ChatGPT)".
+func activityChannel(ch string) string {
+	switch {
+	case ch == "web":
+		return "Renoxium website"
+	case ch == "mcp":
+		return "AI assistant"
+	case strings.HasPrefix(ch, "mcp:"):
+		return "AI assistant (" + strings.TrimPrefix(ch, "mcp:") + ")"
+	}
+	return ch
+}
+
+// activityActions names the recorded actions in words; an action not listed reads as its code with spaces.
+var activityActions = map[string]string{
+	"version.saved": "Saved a new version", "publish": "Published", "plan.changed": "Changed the plan",
+	"payment.refund": "Refunded a payment", "payment.capture": "Took a card hold", "payment.release": "Released a card hold",
+	"payment.cancel_subscription": "Cancelled a subscription", "payment.connect_ziina": "Connected Ziina", "payment.disconnect_ziina": "Disconnected Ziina",
+	"member.invited": "Invited a member", "member.joined": "Member joined", "member.link": "Made an invitation link", "member.may_publish": "Changed who may publish",
+	"member.removed": "Removed a member", "member.cancelled": "Cancelled an invitation", "domain.changed": "Changed the domain",
+	"transfer.started": "Offered the app to a new owner", "transfer.cancelled": "Cancelled the transfer", "transfer.accepted": "Took over the app",
+	"api_key.created": "Made an API key", "api_key.revoked": "Revoked an API key", "connection.changed": "Changed a connection", "app.renamed": "Renamed the app",
+}
+
+func activityAction(a string) string {
+	if t, ok := activityActions[a]; ok {
+		return t
+	}
+	return strings.NewReplacer(".", " ", "_", " ").Replace(a)
 }
 
 // ownerAccount is the account that owns app, when it has a confirmed email.
