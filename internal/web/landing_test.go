@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -309,5 +310,47 @@ func TestLandingPrivacyWhatsAppAgent(t *testing.T) {
 		if !strings.Contains(page, want) {
 			t.Errorf("/privacy lacks %q", want)
 		}
+	}
+}
+
+// Public pages come from a shared cache, so they are the same for a signed-in
+// and a signed-out browser; a cookie without a secret (rx_in) lets the
+// page's script show "Go to dashboard" instead of "Sign in".
+func TestPublicHeaderSignedHint(t *testing.T) {
+	e := newEnv(t)
+	signed, anon := e.browser(), e.browser()
+	e.signup(signed, "rania@shop.ae")
+	hint := func() string {
+		u, _ := url.Parse(e.base)
+		for _, c := range signed.Jar.Cookies(u) {
+			if c.Name == "rx_in" {
+				return c.Value
+			}
+		}
+		return ""
+	}
+	if hint() != "1" {
+		t.Fatal("sign-in should set rx_in=1")
+	}
+	r1, _ := signed.Get(e.base + "/pricing")
+	r2, _ := anon.Get(e.base + "/pricing")
+	a, b := read(t, r1), read(t, r2)
+	if a != b {
+		t.Fatal("/pricing differs for a signed-in browser")
+	}
+	if !strings.Contains(a, "data-in") || !strings.Contains(a, "Go to dashboard") || !strings.Contains(a, `href="/pricing" aria-current="page">Pricing</a>`) {
+		t.Fatalf("/pricing lacks the signed-in hint or the Pricing link: %s", a)
+	}
+	for _, path := range []string{"/ar", "/abuse"} {
+		r, _ := anon.Get(e.base + path)
+		if page := read(t, r); !strings.Contains(page, "data-in") {
+			t.Errorf("%s lacks the signed-in hint", path)
+		}
+	}
+	if r, err := signed.PostForm(e.base+"/logout", url.Values{"csrf": {e.csrf(signed, "/account")}}); err != nil || r.StatusCode != http.StatusSeeOther {
+		t.Fatalf("logout: %v %v", err, r)
+	}
+	if hint() != "" {
+		t.Fatal("sign-out should clear rx_in")
 	}
 }

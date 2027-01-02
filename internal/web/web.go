@@ -358,6 +358,22 @@ func (s *Site) cookieName(name string) string {
 func (s *Site) setCookie(w http.ResponseWriter, name, value string, maxAge time.Duration) {
 	http.SetCookie(w, &http.Cookie{Name: s.cookieName(name), Value: value, Path: "/", HttpOnly: true, Secure: s.secure,
 		SameSite: http.SameSiteLaxMode, MaxAge: int(maxAge.Seconds())})
+	if name == sessionCookie {
+		s.setSignedHint(w, value != "", maxAge)
+	}
+}
+
+// signedHintCookie tells the public pages' script (template "signedhint")
+// that this browser is signed in, so the shared, cached pages can show "Go
+// to dashboard" instead of "Sign in". It holds no secret and script reads it.
+const signedHintCookie = "rx_in"
+
+func (s *Site) setSignedHint(w http.ResponseWriter, on bool, maxAge time.Duration) {
+	c := &http.Cookie{Name: signedHintCookie, Value: "1", Path: "/", Secure: s.secure, SameSite: http.SameSiteLaxMode, MaxAge: int(maxAge.Seconds())}
+	if !on {
+		c.Value, c.MaxAge = "", -1
+	}
+	http.SetCookie(w, c)
 }
 
 // csrfToken returns the double-submit token for this browser, setting it if needed.
@@ -936,7 +952,7 @@ var cur=row.querySelector("[aria-current]");if(!cur)return;var r=row.getBounding
 row.scrollLeft+=c.left-r.left-(r.width-c.width)/2})});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.body.classList.contains("menu-open")){document.body.classList.remove("menu-open");var b=document.querySelector(".menubtn");if(b){b.setAttribute("aria-expanded","false");b.focus()}}})</script>{{end}}
 {{define "authsigned"}}{{template "head" .}}<body class="auth"><header class="bar-top"><div class="in"><a class="logo" href="/" aria-label="Renoxium home">{{template "brandlogo"}}</a><nav aria-label="Main"><a href="/support">Support</a></nav></div></header><div class="authwrap"><main>{{end}}
-{{/* pubnav is the public header; true leaves out the sign-in links (on the sign-in pages themselves). */}}{{define "pubnav"}}<header class="bar-top"><div class="in"><a class="logo" href="/" aria-label="Renoxium home">{{template "brandlogo"}}</a><nav aria-label="Main"><a href="/templates">Templates</a><a class="wide" href="/#pricing">Pricing</a><a class="wide" href="/connect">Connect</a>{{if not .}}<a href="/login">Sign in</a><a class="button sm" href="/signup">Start free</a>{{end}}</nav></div></header>{{end}}
+{{/* pubnav is the public header; true leaves out the sign-in links (on the sign-in pages themselves). */}}{{define "pubnav"}}<header class="bar-top"><div class="in"><a class="logo" href="/" aria-label="Renoxium home">{{template "brandlogo"}}</a><nav aria-label="Main"><a href="/templates">Templates</a><a class="wide" href="/features">Features</a><a href="/pricing">Pricing</a><a class="wide" href="/connect">Connect</a>{{if not .}}<a href="/login" data-out>Sign in</a><a class="button sm" href="/signup" data-out>Start free</a><a class="button sm" href="/" data-in hidden>Go to dashboard</a>{{end}}</nav></div></header>{{if not .}}{{template "signedhint"}}{{end}}{{end}}
 {{define "head"}}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.}} · Renoxium</title>{{template "icons"}}{{template "fonts"}}<style>
 :root{color-scheme:light dark;--series:#2b4a85;--brand:#13203a;--fg:#13203a;--muted:#4b5870;--bg:#eef1f5;--card:#fff;--line:#d6dce5;--accent:#13203a;--accent-ink:#fff;--accent-soft:#e6ebf3;--gold:#b8892e;--sun:#b8892e;--sun-soft:#f5ecd9;--live:#1a7a47;--bad:#b3261e;--radius:12px;--gold-text:#85650f;--info-bg:#eef3fb;--info-line:#c7d5ee;--info-ink:#2b4a85;--ok-bg:#ebf6ef;--ok-line:#bcdfc8;--ok-ink:#1a7a47;--warn-bg:#fdf4e3;--warn-line:#eed49b;--warn-ink:#8a5a00;--bad-bg:#fdeeed;--bad-line:#f1c2bd;--bad-ink:#b3261e}

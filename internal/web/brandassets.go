@@ -12,7 +12,7 @@ import (
 
 // brandDefines are templates every site page can use: the inline mark and
 // wordmark for headers, and the icon links for <head>.
-var brandDefines = `{{define "brandlogo"}}<svg class="mark" viewBox="` + brand.MarkViewBox + `" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="` +
+var brandDefines = `{{/* signedhint: public pages come from a shared cache and are the same for everyone, so the browser swaps Sign in and Start free for Go to dashboard when the rx_in cookie (no secret, set with the session) says the person is signed in. */}}{{define "signedhint"}}<style>[data-in][hidden],[data-out][hidden]{display:none!important}</style><script>if(/(^|; )rx_in=1(;|$)/.test(document.cookie)){document.querySelectorAll("[data-out]").forEach(function(e){e.hidden=true});document.querySelectorAll("[data-in]").forEach(function(e){e.hidden=false})}</script>{{end}}{{define "brandlogo"}}<svg class="mark" viewBox="` + brand.MarkViewBox + `" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="` +
 	brand.MarkPath + `"/></svg><span>renoxium</span>{{end}}` +
 	`{{define "icons"}}<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml">` +
 	`<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="` + brand.Navy + `">{{end}}`

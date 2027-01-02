@@ -93,3 +93,15 @@ test('the list toolbar fits on one row on a phone, with Add last', async ({ brow
   expect(tops.length).toBeGreaterThan(0);
   expect(Math.max(...tops) - Math.min(...tops), `toolbar rows: ${tops}`).toBeLessThanOrEqual(8);
 });
+
+test('a signed-in person on /pricing sees Go to dashboard, not Sign in', async ({ browser }) => {
+  const shop = await ownerWithStore(browser, { app: 'signed-header' });
+  const page = shop.page;
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto('/pricing');
+  const nav = page.locator('nav.top');
+  await expect(nav.getByRole('link', { name: 'Go to dashboard' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Sign in' })).toBeHidden();
+  await expect(nav.getByRole('link', { name: 'Start free' })).toBeHidden();
+  await expect(nav.getByRole('link', { name: 'Pricing' })).toBeVisible();
+});
