@@ -392,7 +392,8 @@ func New(cfg Config, sb sandbox.Sandbox) (*Platform, error) {
 	}
 	// How an app is paid for (see appplan.go).
 	for _, col := range []string{`plan_kind TEXT NOT NULL DEFAULT ''`, `work_sub TEXT NOT NULL DEFAULT ''`,
-		`work_status TEXT NOT NULL DEFAULT ''`, `work_period_end INTEGER NOT NULL DEFAULT 0`, `work_seats INTEGER NOT NULL DEFAULT 0`} {
+		`work_status TEXT NOT NULL DEFAULT ''`, `work_period_end INTEGER NOT NULL DEFAULT 0`, `work_seats INTEGER NOT NULL DEFAULT 0`,
+		`work_grace_until INTEGER NOT NULL DEFAULT 0`} {
 		if _, err := db.Exec(`ALTER TABLE apps ADD COLUMN ` + col); err != nil && !strings.Contains(err.Error(), "duplicate column") {
 			db.Close()
 			return nil, err

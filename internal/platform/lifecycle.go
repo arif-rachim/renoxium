@@ -92,7 +92,8 @@ func (p *Platform) DeleteApp(app string) error {
 }
 
 // ExportApp writes an app into a zip: its newest definition, a consistent
-// copy of its live database, and its uploaded files with their list.
+// copy of its live database, a CSV file of each live table (csv/, for
+// Excel or Google Sheets), and its uploaded files with their list.
 func (p *Platform) ExportApp(ctx context.Context, app string, zw *zip.Writer) error {
 	info, err := p.Info(app)
 	if err != nil {
@@ -110,19 +111,17 @@ func (p *Platform) ExportApp(ctx context.Context, app string, zw *zip.Writer) er
 	if err := add("app.json", info); err != nil {
 		return err
 	}
-	// A granted account's export, or a paid work app's, may run on its
-	// owner's own server: it carries a licence signed by this server
-	// (internal/licence). A shop's does not: it would no longer pay the shop
-	// fee. The licence names the former plans ("business" for a grant, "pro"
-	// for a work app) so that self-hosted servers of any version accept it.
+	// Only an account by agreement with Renoxium may run its export on its
+	// own server (Terms of Service): the export then carries a licence
+	// signed by this server (internal/licence). Shops and work apps do not
+	// get one: a licence has no end date, so one month of a work app would
+	// otherwise buy self-hosting for ever. The licence names the former plan
+	// "business" so that self-hosted servers of any version accept it.
 	if p.cfg.LicenceKey != nil {
 		owner := p.ownerOf(app)
 		plan := ""
-		switch {
-		case p.planOf(owner) == planGranted:
+		if p.planOf(owner) == planGranted {
 			plan = "business"
-		case p.workPaid(app):
-			plan = "pro"
 		}
 		if licence.SelfHostPlans[plan] {
 			email := ""
@@ -176,6 +175,9 @@ func (p *Platform) ExportApp(ctx context.Context, app string, zw *zip.Writer) er
 	live := p.dbPath(app, Live)
 	if _, err := os.Stat(live); err != nil {
 		return nil // never published: no live data
+	}
+	if err := p.exportCSV(ctx, app, zw); err != nil {
+		return err
 	}
 	tmp, err := os.MkdirTemp("", "rx-export-*")
 	if err != nil {

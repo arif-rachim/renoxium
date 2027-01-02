@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"strings"
 	"time"
@@ -24,7 +25,8 @@ import (
 // Subscriptions and card holds stay on Stripe: Ziina has neither.
 //
 // The fee is FreePlanFeePercent of what the shopper paid, in AED after
-// Ziina's conversion. It is not given back when a payment is refunded.
+// Ziina's conversion. When a payment is refunded, the fee is returned in
+// proportion as a credit (a negative row) taken off the next fees moved.
 // Fees are added up and moved in one transfer once they reach
 // MinZiinaFeeTransfer, because Ziina refuses transfers under AED 2.
 
@@ -52,8 +54,9 @@ type ZiinaAccount struct {
 	WebhookOK   bool   // Ziina accepted Renoxium's webhook
 	FeeAgreedAt string // when the owner agreed to the fee transfers
 	UpdatedAt   string
-	// FeesOwed is the fee recorded but not moved yet, in AED.
-	FeesOwed float64
+	// FeesOwed is the fee recorded but not moved yet, in AED; FeeCredit is
+	// what refunds returned beyond it, taken off the next fees.
+	FeesOwed, FeeCredit float64
 }
 
 // Active reports whether live checkouts may use Ziina.
@@ -102,7 +105,11 @@ func (p *Platform) ZiinaAccount(app string) (ZiinaAccount, error) {
 	}
 	var owed int64
 	p.db.QueryRow(`SELECT coalesce(sum(amount), 0) FROM ziina_fees WHERE app = ? AND transfer = ''`, app).Scan(&owed)
-	a.FeesOwed = float64(owed) / 100
+	if owed < 0 {
+		a.FeeCredit = float64(-owed) / 100
+	} else {
+		a.FeesOwed = float64(owed) / 100
+	}
 	return a, err
 }
 
@@ -395,6 +402,29 @@ func (p *Platform) refundZiina(ctx context.Context, st *stage, pm Payment, minor
 		return errors.New(msg)
 	}
 	return nil
+}
+
+// creditZiinaFee returns Renoxium's fee on minor refunded of a Ziina
+// payment, in proportion, as a credit against the app's next fee transfer.
+func (p *Platform) creditZiinaFee(ctx context.Context, st *stage, pm Payment, minor int64) {
+	if pm.fee <= 0 || pm.minor <= 0 {
+		return
+	}
+	credit := int64(math.Round(float64(pm.fee) * float64(minor) / float64(pm.minor)))
+	if left := pm.fee - int64(math.Round(float64(pm.fee)*float64(pm.refundedMinor)/float64(pm.minor))); credit > left {
+		credit = left
+	}
+	if credit <= 0 {
+		return
+	}
+	key := fmt.Sprintf("%s/%s/refund/%d", st.app, pm.ID, pm.refundedMinor+minor)
+	if _, err := p.db.ExecContext(ctx, `INSERT OR IGNORE INTO ziina_fees (payment, app, amount, created_at) VALUES (?, ?, ?, ?)`,
+		key, st.app, -credit, now()); err != nil {
+		p.event(st, "payment", "error", "", fmt.Sprintf("Renoxium fee credit for the refund of %s not recorded: %v", pm.Reference, err))
+		return
+	}
+	p.event(st, "payment", "info", "", fmt.Sprintf("Renoxium fee of AED %.2f returned for the refund of %s; it is taken off the next fees moved from Ziina",
+		float64(credit)/100, pm.Reference))
 }
 
 // RunZiinaFees moves owed fees every interval until ctx ends.

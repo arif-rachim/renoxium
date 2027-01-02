@@ -200,8 +200,8 @@ func (p *Platform) scriptRefund(ctx context.Context, st *stage, arg any) (any, e
 
 // refundPayment refunds minor (0 = what is left) of a paid payment. On live
 // it is a refund on the merchant's account (refund_application_fee, so
-// Renoxium's Free-plan fee is returned in proportion); on preview it is
-// simulated. The refund is recorded at once and on_payment runs with
+// Renoxium's fee is returned in proportion; on Ziina the fee is credited
+// against the next fees moved); on preview it is simulated. The refund is recorded at once and on_payment runs with
 // partially_refunded or refunded.
 func (p *Platform) refundPayment(ctx context.Context, st *stage, id string, minor int64, reason, by string) (Payment, error) {
 	defer lockMoney(st, id)()
@@ -227,11 +227,13 @@ func (p *Platform) refundPayment(ctx context.Context, st *stage, id string, mino
 		return pm, errors.New("reason must be at most 200 characters")
 	}
 	if st.name == Live && strings.HasPrefix(pm.ID, ziinaIDPrefix) {
-		// Renoxium's fee stays: it pays for the service, not the goods.
 		if err := p.refundZiina(ctx, st, pm, minor); err != nil {
 			p.event(st, "payment", "error", "", fmt.Sprintf("refund of %s not made: %v", pm.Reference, err))
 			return pm, err
 		}
+		// Renoxium's fee is returned in proportion, as on Stripe: Ziina has
+		// no fee refund, so it is a credit taken off the next fees moved.
+		p.creditZiinaFee(ctx, st, pm, minor)
 	} else if st.name == Live {
 		account, err := p.connected(st)
 		if err != nil {

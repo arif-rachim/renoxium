@@ -91,7 +91,7 @@ func TestAccountPage(t *testing.T) {
 	u, _ := e.acc.UserByEmail("xena@shop.ae")
 	e.acc.SetCustomer(u.ID, "cus_1")
 	e.p.SetWorkSubscription("xena-shop", "sub_1", "active", time.Now().Add(720*time.Hour))
-	if r, _ := c.Get(e.base + "/account"); !strings.Contains(read(t, r), "Your work app subscriptions are cancelled at once") {
+	if r, _ := c.Get(e.base + "/account"); !strings.Contains(read(t, r), "Any paid subscription (work apps, the WhatsApp agent) ends at once") {
 		t.Fatal("the delete form does not warn about the work app subscription")
 	}
 	fb.failCancel = true

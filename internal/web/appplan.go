@@ -28,7 +28,7 @@ func (s *Site) renderAppPlan(w http.ResponseWriter, r *http.Request, app string,
 	render(w, status, "admin_plan", map[string]any{"Shell": s.shell(r, u, app, "Plan", "/apps/"+app+"/plan", false), "App": app,
 		"Plan": pl, "CSRF": s.csrfToken(w, r), "Error": errText, "Ready": s.Billing.workReady(),
 		"Fee": platform.ShopFeePercent, "Price": platform.WorkAppPriceAED, "Users": platform.WorkAppUsers, "ShopStaff": platform.ShopStaff,
-		"PeriodEnd": formatDate(pl.WorkPeriodEnd), "SeatPrice": platform.WorkSeatPriceAED, "MaxUsers": platform.WorkAppMaxUsers,
+		"PeriodEnd": formatDate(pl.WorkPeriodEnd), "Grace": formatDate(pl.WorkGraceUntil), "SeatPrice": platform.WorkSeatPriceAED, "MaxUsers": platform.WorkAppMaxUsers,
 		"Seats": s.Billing.PriceWorkSeat != "", "Monthly": platform.WorkAppPriceAED + pl.WorkSeats*platform.WorkSeatPriceAED})
 }
 
@@ -64,7 +64,7 @@ func (s *Site) appPlanAction(w http.ResponseWriter, r *http.Request) {
 	}
 	switch r.PostFormValue("action") {
 	case "shop":
-		if pl.WorkPaid {
+		if pl.WorkPaid && pl.WorkGraceUntil.IsZero() {
 			s.renderAppPlan(w, r, app, http.StatusConflict, "Cancel the work app subscription first (Manage subscription), then make the app a shop.")
 			return
 		}
@@ -80,7 +80,7 @@ func (s *Site) appPlanAction(w http.ResponseWriter, r *http.Request) {
 			s.renderAppPlan(w, r, app, http.StatusServiceUnavailable, "Work app subscriptions are not available on this server yet.")
 			return
 		}
-		if pl.WorkPaid {
+		if pl.WorkPaid && pl.WorkGraceUntil.IsZero() { // in the grace after a failed payment, subscribing again is the way back
 			http.Redirect(w, r, "/apps/"+app+"/plan", http.StatusSeeOther)
 			return
 		}
@@ -126,7 +126,7 @@ func (s *Site) syncWorkApps(userID string, subs []stripe.Subscription) {
 			if app == "" || s.platform.CheckOwner(userID, app) != nil {
 				continue
 			}
-			if pl, err := s.platform.AppPlan(app); err == nil && pl.WorkPaid && pl.WorkSubscription != sub.ID {
+			if pl, err := s.platform.AppPlan(app); err == nil && pl.WorkPaid && pl.WorkGraceUntil.IsZero() && pl.WorkSubscription != sub.ID {
 				continue // the app is already paid by another subscription
 			}
 		}

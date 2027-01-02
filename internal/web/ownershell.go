@@ -101,11 +101,12 @@ func planCards() []planCard {
 	fee, price, users := strconv.Itoa(platform.ShopFeePercent), strconv.Itoa(platform.WorkAppPriceAED), strconv.Itoa(platform.WorkAppUsers)
 	return []planCard{
 		{ID: "static", Name: "Simple site", Price: "Free", Tagline: "Pages and photos.",
-			Features: []string{"No database, server code or sign-in", "Stays at its Renoxium address"}},
+			Features: []string{"No forms, admin panel or sign-in", "Stays at its Renoxium address"}},
 		{ID: "shop", Name: "Shop", Price: "AED 0 + " + fee + "% of card payments", Tagline: "Takes money from its customers.",
 			Features: []string{"Stripe or Ziina connected before it goes live", "Nothing to pay when nobody pays you", "Your own domain", strconv.Itoa(platform.ShopStaff) + " staff"}},
 		{ID: "work", Name: "Work app", Price: "AED " + price + " a month", Tagline: "Does not charge its customers.",
-			Features: []string{"CRM, queue, staff attendance, members' portal", "Or a shop paid only in cash or by transfer", "Your own domain", users + " staff included, AED " + strconv.Itoa(platform.WorkSeatPriceAED) + " a month each one more"}},
+			Features: []string{"CRM, queue, staff attendance, members' portal", "Or a shop paid only in cash or by transfer", "Card payments, if any: " + fee + "%, as in a shop", "Your own domain",
+				users + " staff included, up to " + strconv.Itoa(platform.WorkAppMaxUsers) + " at AED " + strconv.Itoa(platform.WorkSeatPriceAED) + " a month each one more"}},
 		{ID: "enterprise", Name: "Larger businesses", Price: "By agreement", Tagline: "Many staff or branches.",
 			Features: []string{"A price agreed with Renoxium", "Higher limits"}},
 	}

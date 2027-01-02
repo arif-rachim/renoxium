@@ -66,8 +66,21 @@ func TestDeleteApp(t *testing.T) {
 	for _, f := range zr.File {
 		names[f.Name] = true
 	}
-	if !names["dina-shop/live.db"] || names["dina-cafe/live.db"] {
+	if !names["dina-shop/live.db"] || names["dina-cafe/live.db"] || !names["dina-shop/csv/products.csv"] {
 		t.Fatalf("export has %v", names)
+	}
+
+	// One table as CSV, for Excel: the owner only.
+	r, _ = c.Get(e.base + "/apps/dina-shop/t/products/export.csv")
+	csvBody := read(t, r)
+	if r.StatusCode != 200 || !strings.HasPrefix(r.Header.Get("Content-Type"), "text/csv") || !strings.HasPrefix(csvBody, "\ufeffid,") || strings.Count(csvBody, "\n") != 2 {
+		t.Fatalf("table csv: %d %q", r.StatusCode, csvBody)
+	}
+	if r, _ := c.Get(e.base + "/apps/dina-shop/t/products"); !strings.Contains(read(t, r), `/apps/dina-shop/t/products/export.csv`) {
+		t.Fatal("no Download CSV on the table page")
+	}
+	if r, _ := stranger.Get(e.base + "/apps/dina-shop/t/products/export.csv"); r.StatusCode != 404 {
+		t.Fatalf("someone else's csv: %d", r.StatusCode)
 	}
 
 	post := func(app string, form url.Values) (*http.Response, string) {

@@ -813,6 +813,9 @@ func (s *Site) adminList(w http.ResponseWriter, r *http.Request) {
 	if t.Calendar != nil {
 		lv.Views = []shellLink{{Label: "List", Href: base, Current: true}, {Label: "Calendar", Href: base + "/calendar"}}
 	}
+	if isOwner && total > 0 {
+		lv.Head = append(lv.Head, ListAction{Label: "Download CSV", Href: base + "/export.csv", Style: "secondary"})
+	}
 	sh := s.shell(r, u, app, tableLabel(t), base, demo)
 	render(w, http.StatusOK, "admin_list", map[string]any{
 		"Shell": sh, "App": app, "List": lv.Build(r), "Notice": s.hookNotice(r, app),

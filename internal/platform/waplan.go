@@ -32,15 +32,16 @@ type AgentPlan struct {
 	Popular  bool
 }
 
-// AgentPlans are the plans, cheapest first; keep the Stripe prices
+// AgentPlans are the plans, cheapest first. They differ only in how many
+// replies they allow a month: every plan has every feature. Keep the Stripe prices
 // (STRIPE_PRICE_AGENT_*) in step with them.
 var AgentPlans = []AgentPlan{
 	{ID: "starter", Name: "Starter", PriceAED: 249, Replies: 1000, Who: "A small business that answers WhatsApp by hand today",
-		Features: []string{"Answers from your live shop or booking site", "You take over any chat", "Fits in Meta's 1,000 free replies a month"}},
+		Features: []string{"Answers from your live shop or booking site", "Takes orders and bookings: the customer confirms with YES", "Order status and stock questions", "You take over any chat"}},
 	{ID: "growth", Name: "Growth", PriceAED: 549, Replies: 5000, Who: "A busy shop, salon or clinic", Popular: true,
-		Features: []string{"Everything in Starter", "Takes orders and bookings: the customer confirms with YES", "Order status and stock questions"}},
+		Features: []string{"Everything in Starter", "5 times the replies"}},
 	{ID: "pro", Name: "Pro", PriceAED: 1299, Replies: 20000, Who: "Several branches or many chats",
-		Features: []string{"Everything in Growth", "Priority support", "A stronger model on request"}},
+		Features: []string{"Everything in Starter", "20 times the replies"}},
 }
 
 const (

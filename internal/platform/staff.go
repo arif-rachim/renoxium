@@ -35,6 +35,11 @@ type Member struct {
 	MayPublish                             bool
 	InviteExpires                          int64
 	CreatedAt                              string
+	// OverLimit is set on the newest members beyond the app's plan limit
+	// (StaffLimit), after the app moved to a plan with fewer seats: they
+	// keep their row but have no access until the owner upgrades or
+	// removes others.
+	OverLimit bool
 }
 
 // IsPhone reports whether the member was added by WhatsApp number.
@@ -106,7 +111,32 @@ func (p *Platform) Members(app string) ([]Member, error) {
 		}
 		out = append(out, m)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	if limit := p.StaffLimit(app); len(out) > limit {
+		for i := limit; i < len(out); i++ {
+			out[i].OverLimit = true
+		}
+	}
+	return out, nil
+}
+
+// overLimit reports whether the member named by contact is among the
+// newest members beyond the app's plan limit, who have no access.
+func (p *Platform) overLimit(app, contact string) bool {
+	limit := p.StaffLimit(app)
+	var rank int
+	// Members before this one, in the order they were added.
+	err := p.db.QueryRow(`SELECT count(*) FROM app_members a JOIN app_members m ON m.app = a.app AND m.email = ?
+		WHERE a.app = ? AND (a.created_at < m.created_at OR (a.created_at = m.created_at AND a.email < m.email))`, contact, app).Scan(&rank)
+	return err == nil && rank >= limit
+}
+
+// OverLimitCount is how many of the app's members are beyond its plan
+// limit and so have no access.
+func (p *Platform) OverLimitCount(app string) int {
+	return max(p.MemberCount(app)-p.StaffLimit(app), 0)
 }
 
 // MemberCount is how many seats an app's members use, pending ones included.
@@ -206,8 +236,9 @@ func (p *Platform) RemoveStaff(app, email string) error {
 // IsStaff reports whether an email or WhatsApp number has staff access to an app.
 func (p *Platform) IsStaff(app, email string) bool {
 	var n int
-	p.db.QueryRow(`SELECT count(*) FROM app_members WHERE app = ? AND email = ? AND role = 'staff' AND status = 'active'`, app, contactOf(email)).Scan(&n)
-	return n > 0
+	c := contactOf(email)
+	p.db.QueryRow(`SELECT count(*) FROM app_members WHERE app = ? AND email = ? AND role = 'staff' AND status = 'active'`, app, c).Scan(&n)
+	return n > 0 && !p.overLimit(app, c)
 }
 
 // StaffApps lists the apps an email has staff access to.
@@ -225,6 +256,9 @@ func (p *Platform) StaffApps(email string) ([]AppInfo, error) {
 	rows.Close()
 	out := []AppInfo{}
 	for _, n := range names {
+		if p.overLimit(n, strings.ToLower(email)) {
+			continue
+		}
 		if info, err := p.Info(n); err == nil {
 			out = append(out, info)
 		}
