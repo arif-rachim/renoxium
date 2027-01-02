@@ -10,6 +10,16 @@ const themeDefines = `{{define "apptheme"}}
 body.app{color-scheme:light;--series:#1b2f5b;--brand:#1b2f5b;--fg:#16213a;--muted:#646b7b;--bg:#f3f4f7;--card:#fff;--line:#e6e8ee;--accent:#1b2f5b;--accent-ink:#fff;--accent-soft:#e9edf6;--gold:#c9a227;--gold-ink:#1b2f5b;--navy:#1b2f5b;--navy-ink:#c9d1e2;--btn:#1b2f5b;--btn-ink:#fff;--btn-hover:#24407a;--radius:16px;--shadow:0 1px 2px rgb(16 24 40 / .06),0 2px 6px rgb(16 24 40 / .05)}
 @media (prefers-color-scheme:dark){body.app{color-scheme:dark;--series:#9db3e0;--brand:#eef2f8;--fg:#eef2f8;--muted:#a3adc2;--bg:#0d1422;--card:#161f33;--line:#26314a;--accent:#9db3e0;--accent-ink:#0d1422;--accent-soft:#1d2a45;--navy:#14213d;--btn:#9db3e0;--btn-ink:#0d1422;--btn-hover:#b7c8ea;--shadow:0 1px 2px rgb(0 0 0 / .4)}}
 html:root body.app{background:var(--bg);overflow-x:clip}
+/* Scrollbars: with a mouse, each one is see-through until the pointer is over its area or the keyboard focuses it.
+   Only the colour changes, never the width, so showing one moves nothing. It is the theme's navy, and light on the
+   navy menu. Touch screens keep their own. The :where keeps the width rule weak, so the strips that hide their
+   scrollbar (scrollbar-width:none) still do. */
+@media(hover:hover) and (pointer:fine){
+:where(body *){scrollbar-width:thin}
+html:root body.app{--sb:var(--accent)}html:root body.app.menu-open .sidenav{--sb:rgb(255 255 255 / .35)}
+@media(min-width:1000px){html:root body.app .sidenav{--sb:rgb(255 255 255 / .35)}}
+html:root body.app *{scrollbar-color:transparent transparent}
+html:root body.app :is(:hover,:focus-visible){scrollbar-color:var(--sb) transparent}}
 /* Top bar: solid navy. */
 html:root body.app .bar-top{background:var(--navy);border-bottom:0;box-shadow:none;color:#fff}
 html:root body.app .bar-top .logo{color:#fff}html:root body.app .bar-top nav a{color:var(--navy-ink)}html:root body.app .bar-top nav a:hover{color:#fff}
@@ -68,8 +78,8 @@ html:root body.app .sidenav li a:hover{background:rgb(255 255 255 / .06)}
 html:root body.app .sidenav li a[aria-current]{background:rgb(255 255 255 / .1);color:var(--gold);font-weight:600}
 html:root body.app .sidenav .navbadge{background:var(--gold);color:var(--gold-ink)}
 html:root body.app .sidenav .signout button{background:transparent;color:#e7ecf4;border:1px solid rgb(255 255 255 / .2)}
-/* A long menu on a short screen scrolls with a visible, quiet scrollbar, so nothing below the fold is hidden. */
-html:root body.app .sidenav{scrollbar-width:thin;scrollbar-color:rgb(255 255 255 / .28) transparent}
+/* A long menu on a short screen scrolls; its scrollbar shows on hover like every other one. */
+html:root body.app .sidenav{scrollbar-width:thin}
 html:root body.app:not(.own) .sidenav li a{padding:6px 12px}}
 /* Cards are as tall as their content: no stretched white blocks beside a longer neighbour. */
 html:root body.app .bento.fill:not(.ovw){align-items:start}

@@ -179,7 +179,7 @@ body.own .sidenav li a[href='/operator/growth']{--i:url("data:image/svg+xml,%3Cs
 body.own .sidenav .opsgroup{margin-top:16px;padding:4px 0 6px;border-radius:14px;background:rgb(0 0 0 / .16);box-shadow:inset 0 0 0 1px rgb(201 162 39 / .28)}
 body.own .sidenav .opsgroup h3{color:var(--gold)!important;margin-top:8px}
 @media(min-width:1000px) and (min-height:600px){html:root body.own .sidenav{display:flex;flex-direction:column;overflow:hidden}
-body.own .sidenav>.who{flex:none}body.own .sidenav>nav{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgb(255 255 255 / .25) transparent;margin-inline:-4px;padding-inline:4px}
+body.own .sidenav>.who{flex:none}body.own .sidenav>nav{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;margin-inline:-4px;padding-inline:4px}
 html:root body.own .sidenav li a{padding:6px 12px}html:root body.own .sidenav h3{margin:12px 0 4px}html:root body.own .sidenav .who{margin-bottom:6px}
 body.own .sidenav>.signout{flex:none;padding-top:10px;border-top:1px solid rgb(255 255 255 / .12);margin-top:10px}body.own .sidenav>.signout button{margin-top:0}}
 /* Phones and tablets: the profile lives in the Menu, so a page starts with its title. */
