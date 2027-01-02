@@ -128,17 +128,15 @@ func TestImportAppOnOwnServer(t *testing.T) {
 			t.Fatal("a free account's export has a licence")
 		}
 	}
-	// A paid work app of a free account may run on its owner's server.
+	// A paid work app gets no licence either: self-hosting is by agreement only.
 	if _, res, err := hosted.CreateFromExample(ctx, "usr_free", "free-work", "store-uae"); err != nil || !res.OK {
 		t.Fatal(err, res)
 	}
 	platform.PaidWorkApp(t, hosted, "free-work")
-	licensed := false
 	for _, f := range exportOf(t, hosted, "free-work").File {
-		licensed = licensed || strings.HasSuffix(f.Name, "/licence.json")
-	}
-	if !licensed {
-		t.Fatal("a paid work app's export has no licence")
+		if strings.HasSuffix(f.Name, "/licence.json") {
+			t.Fatal("a paid work app's export has a licence")
+		}
 	}
 	other, err := platform.New(platform.Config{DataDir: t.TempDir(), AppsDomain: "example.ae", PublicScheme: "https", SelfHosted: true}, sandbox.NewGoja())
 	if err != nil {

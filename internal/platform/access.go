@@ -52,9 +52,10 @@ func (p *Platform) RoleOf(c Caller, app string) (role string, mayPublish bool) {
 		return RoleOwner, true
 	}
 	if c.UserID != "" {
-		var r string
+		var r, contact string
 		var mp bool
-		if p.db.QueryRow(`SELECT role, may_publish FROM app_members WHERE app = ? AND user_id = ? AND status = 'active'`, app, c.UserID).Scan(&r, &mp) == nil {
+		if p.db.QueryRow(`SELECT role, may_publish, email FROM app_members WHERE app = ? AND user_id = ? AND status = 'active'`, app, c.UserID).Scan(&r, &mp, &contact) == nil &&
+			!p.overLimit(app, contact) {
 			return r, r == RoleEditor && mp
 		}
 	}
@@ -98,17 +99,17 @@ func (p *Platform) Can(c Caller, app string, a Action) error {
 // SharedApps lists the apps the caller helps run as an active editor or
 // staff member (not the ones they own), with the role on each.
 func (p *Platform) SharedApps(c Caller) ([]AppInfo, []string, error) {
-	rows, err := p.db.Query(`SELECT app, role FROM app_members WHERE status = 'active' AND ((user_id != '' AND user_id = ?) OR (role = 'staff' AND email = ? AND ?)
+	rows, err := p.db.Query(`SELECT app, role, email FROM app_members WHERE status = 'active' AND ((user_id != '' AND user_id = ?) OR (role = 'staff' AND email = ? AND ?)
 		OR (role = 'staff' AND email = ? AND ?)) ORDER BY app`, c.UserID, strings.ToLower(c.Email), c.EmailConfirmed && c.Email != "", c.Phone, c.Phone != "")
 	if err != nil {
 		return nil, nil, err
 	}
-	type entry struct{ app, role string }
+	type entry struct{ app, role, contact string }
 	var list []entry
 	seen := map[string]bool{}
 	for rows.Next() {
 		var e entry
-		if err := rows.Scan(&e.app, &e.role); err != nil {
+		if err := rows.Scan(&e.app, &e.role, &e.contact); err != nil {
 			rows.Close()
 			return nil, nil, err
 		}
@@ -122,6 +123,9 @@ func (p *Platform) SharedApps(c Caller) ([]AppInfo, []string, error) {
 	for _, e := range list {
 		if c.UserID != "" && p.CheckOwner(c.UserID, e.app) == nil {
 			continue
+		}
+		if p.overLimit(e.app, e.contact) {
+			continue // beyond the app's plan limit: no access
 		}
 		if info, err := p.Info(e.app); err == nil {
 			apps = append(apps, info)

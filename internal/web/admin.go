@@ -4,12 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"slices"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/arif-rachim/renoxium/internal/accounts"
 	"github.com/arif-rachim/renoxium/internal/appdef"
@@ -24,6 +26,7 @@ func (s *Site) registerAdmin() {
 	s.mux.HandleFunc("GET /apps/{app}/status", s.adminApp)
 	s.mux.HandleFunc("GET /apps/{app}/t/{table}", s.adminList)
 	s.mux.HandleFunc("GET /apps/{app}/t/{table}/calendar", s.adminCalendar)
+	s.mux.HandleFunc("GET /apps/{app}/t/{table}/export.csv", s.adminTableCSV)
 	s.mux.HandleFunc("GET /apps/{app}/t/{table}/new", s.adminForm)
 	s.mux.HandleFunc("POST /apps/{app}/t/{table}/new", s.adminSave)
 	s.mux.HandleFunc("GET /apps/{app}/t/{table}/{id}", s.adminForm)
@@ -795,4 +798,23 @@ func onByDefault(name string) bool {
 		return true
 	}
 	return false
+}
+
+// adminTableCSV downloads one table as CSV, for Excel or Google Sheets.
+// Only the owner downloads: staff see rows one page at a time.
+func (s *Site) adminTableCSV(w http.ResponseWriter, r *http.Request) {
+	_, app, ok := s.owner(w, r)
+	if !ok {
+		return
+	}
+	table := r.PathValue("table")
+	if _, err := s.table(r.Context(), app, table); err != nil {
+		notFound(w, err)
+		return
+	}
+	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s-%s-%s.csv"`, app, table, time.Now().UTC().Format("2006-01-02")))
+	if err := s.platform.TableCSV(r.Context(), app, table, w); err != nil {
+		slog.Error("table csv", "app", app, "table", table, "err", err)
+	}
 }

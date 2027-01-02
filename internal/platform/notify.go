@@ -108,3 +108,24 @@ func (p *Platform) mailOwner(ctx context.Context, st *stage, subject, text strin
 	}
 	p.meterAdd(st.app, st.name, mEmails, 1)
 }
+
+// mailAppOwner emails the owner of app about their Renoxium plan, whether
+// or not the app was ever published.
+func (p *Platform) mailAppOwner(app, subject, text string) {
+	if p.cfg.OwnerEmail == nil || p.cfg.Mailer == nil {
+		return
+	}
+	addr, ok := p.cfg.OwnerEmail(p.ownerOf(app))
+	if !ok {
+		slog.Warn("owner not emailed (no confirmed email address)", "app", app, "subject", subject)
+		return
+	}
+	if p.cfg.SiteURL != "" {
+		text += "\n\nManage " + app + ": " + p.cfg.SiteURL + "/apps/" + app + "\n"
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := p.cfg.Mailer.Send(ctx, email.Message{To: addr, Subject: subject, Text: text, Tag: "owner_notice", FromName: "Renoxium"}); err != nil {
+		slog.Error("owner email", "app", app, "err", err)
+	}
+}

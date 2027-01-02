@@ -146,11 +146,31 @@ func (s *Site) landingData(ar bool) map[string]any {
 	if ar {
 		calendar, hero = screensAR["admin-calendar"], screensAR["store-uae"]
 	}
-	return map[string]any{"MCP": s.base + "/mcp", "Fee": fee, "FeeOn10k": 10000 * fee / 100, "FeeOn1k": 1000 * fee / 100, "WorkPrice": platform.WorkAppPriceAED, "WorkUsers": platform.WorkAppUsers, "SeatPrice": platform.WorkSeatPriceAED, "ShopStaff": platform.ShopStaff, "ProFrom": thousands(pro * 100 / fee),
+	return map[string]any{"MCP": s.base + "/mcp", "Fee": fee, "FeeOn10k": 10000 * fee / 100, "FeeOn1k": 1000 * fee / 100, "WorkPrice": platform.WorkAppPriceAED, "WorkUsers": platform.WorkAppUsers, "SeatPrice": platform.WorkSeatPriceAED, "ShopStaff": platform.ShopStaff, "ProFrom": thousands(pro * 100 / fee), "WorkMaxUsers": platform.WorkAppMaxUsers, "Lim": planLimits(),
 		"Legal": s.legalOrDefaults(), "Paths": s.sitePaths(cards, ar), "Trades": s.siteTrades(cards, ar),
 		"Calendar": calendar, "HeroShot": hero, "Base": s.base, "Rec": howRecordings,
 		"AgentOn": s.waSignupOn() && s.Billing.agentReady(), "AgentPlans": agentPlanCards(""), "AgentFrom": platform.AgentPlans[0].PriceAED,
 		"AgentTrialDays": platform.AgentTrialDays, "AgentSetup": platform.AgentSetupPriceAED}
+}
+
+// limitPair is one limit on the free and on the member limits, as shown.
+type limitPair struct{ Free, Member string }
+
+// planLimits are the monthly limits of free and member accounts that
+// Pricing shows, from the platform's own figures.
+func planLimits() map[string]limitPair {
+	n := func(m map[string]int) limitPair { return limitPair{thousands(m["free"]), thousands(m["member"])} }
+	mb := func(v int64) string {
+		if v >= 1024 {
+			return strconv.FormatInt(v/1024, 10) + " GB"
+		}
+		return strconv.FormatInt(v, 10) + " MB"
+	}
+	return map[string]limitPair{
+		"Emails": n(platform.AppEmailsPerPlan), "Live": n(platform.LiveSubscribersPerPlan), "Fetch": n(platform.FetchCallsPerPlan),
+		"WA":      n(platform.WhatsAppCodesPerPlan),
+		"Storage": {mb(platform.StorageMBPerPlan["free"]), mb(platform.StorageMBPerPlan["member"])},
+	}
 }
 
 // howRecordings are the screen recordings in "How it works": real course
@@ -388,6 +408,7 @@ footer.site .contact{flex-basis:100%;display:flex;gap:6px 20px;flex-wrap:wrap;fo
 {{define "waicon"}}<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.3.6 4.5 1.8 6.5L3 29l6.9-1.8c1.9 1 4 1.6 6.1 1.6 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.1 1.1-4-.3-.4c-1.1-1.7-1.6-3.6-1.6-5.6C5.3 10 10.1 5.3 16 5.3S26.7 10 26.7 15.8 21.9 26.4 16 26.4zm5.9-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>{{end}}
 
 {{define "landing-css"}}<style>
+#limits{overflow-x:auto;margin:18px 0 6px}.limits{width:100%;border-collapse:collapse;font-size:.95em}.limits caption{text-align:start;font-weight:600;margin-bottom:8px}.limits th,.limits td{padding:9px 10px;text-align:start;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}.limits thead th{font-weight:600;font-size:.9em;opacity:.8}.limits td{white-space:nowrap}
 .wafab{position:fixed;inset-inline-end:18px;bottom:18px;z-index:50;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .15s ease}.wafab:hover,.wafab:focus-visible{transform:scale(1.07)}.wafab:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .wafab::before,.wafab::after{content:"";position:absolute;inset:0;border-radius:50%;background:#25d366;z-index:-1;animation:wafab-ring 2.6s cubic-bezier(.2,.6,.4,1) infinite}.wafab::after{animation-delay:1.3s}
 .wafab svg{animation:wafab-nudge 6s ease-in-out 2s infinite;transform-origin:50% 60%}
@@ -660,13 +681,21 @@ if(first)t.classList.add("now");else t.style.setProperty("--i",Math.min(n++,5));
 <li><strong>Public from day one.</strong> Anyone can open your site.</li>
 <li><strong>No Renoxium branding.</strong> Your name only.</li></ul>
 <div class="prices" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))">
-<div class="plan" data-r><h3>Simple site</h3><p class="for">A profile, a menu or a portfolio</p><p class="amount">Free</p><ul><li>Pages and photos</li><li>At yourname.renoxium.app</li><li>No orders or payments</li></ul><a class="btn line" href="/signup">Create your account</a></div>
+<div class="plan" data-r><h3>Simple site</h3><p class="for">A profile, a menu or a portfolio</p><p class="amount">Free</p><ul><li>Pages and photos</li><li>At yourname.renoxium.app</li><li>No forms, admin panel or sign-in: a contact or booking form, or anything you edit from the panel, makes it a shop or a work app</li></ul><a class="btn line" href="/signup">Create your account</a></div>
 <div class="plan pick" data-r><h3>Shop</h3><p class="for">Takes payments from customers</p><p class="amount">AED 0 <span>+ {{.Fee}}% of card payments</span></p><ul><li>Orders, bookings and an admin panel</li><li>On AED 1,000 of card sales Renoxium takes AED {{.FeeOn1k}}</li><li>Your own web address, {{.ShopStaff}} staff or editors</li></ul><a class="btn" href="/signup">Create your account</a></div>
-<div class="plan" data-r><h3>Work app</h3><p class="for">Customer list, queue, attendance, portal</p><p class="amount">AED {{.WorkPrice}} <span>an app, a month</span></p><ul><li>No payments from customers</li><li>Or a shop paid only in cash</li><li>Your own web address, {{.WorkUsers}} staff or editors; each extra AED {{.SeatPrice}} a month</li></ul><a class="btn line" href="/signup">Create your account</a></div>
+<div class="plan" data-r><h3>Work app</h3><p class="for">Customer list, queue, attendance, portal</p><p class="amount">AED {{.WorkPrice}} <span>an app, a month</span></p><ul><li>No payments from customers</li><li>Or a shop paid only in cash</li><li>Card payments, if it takes any: {{.Fee}}%, as in a shop</li><li>Your own web address, {{.WorkUsers}} staff or editors; up to {{.WorkMaxUsers}} at AED {{.SeatPrice}} a month each, charged from the day you add them</li></ul><a class="btn line" href="/signup">Create your account</a></div>
 <div class="plan" data-r><h3>Larger businesses</h3><p class="for">Many staff, branches or brands</p><p class="amount">By agreement</p><ul><li>A price agreed with Renoxium</li><li>Higher limits where you need them</li></ul><a class="btn line" href="/support">Contact Renoxium</a></div>
 </div>
-<p class="note" id="app-limit"><strong>Up to 3 apps on a free account; save a card for up to 50. Saving a card charges nothing.</strong></p>
-<p class="note">Stripe charges its own small fee on card payments. Claude's free plan is enough.</p></div></section>
+<p class="note" id="app-limit"><strong>Up to 3 apps on a free account, drafts included; save a card for up to 50. Saving a card charges nothing.</strong></p>
+<p class="note" id="card-fees">Stripe charges its own fee on every card payment, paid by you to Stripe: in the UAE about 2.9% + AED 1, more for cards from abroad or in another currency, plus VAT if you have not given Stripe a VAT number. Example: on an AED 100 order, Stripe keeps about AED 3.90 and Renoxium AED 2. Renoxium's {{.Fee}}% is of the full amount the customer pays by card, delivery and VAT included, and of each renewal of a customer subscription. Refund a payment from Renoxium and our {{.Fee}}% comes back in proportion; Stripe keeps its own fee. Renoxium is not registered for VAT: no VAT is charged on its prices.</p>
+<div class="scroll" id="limits" data-r><table class="limits"><caption>Limits of each account</caption><thead><tr><th scope="col"></th><th scope="col">Free account</th><th scope="col">Member</th></tr></thead><tbody>
+<tr><th scope="row">Emails from your apps, a day</th><td>{{.Lim.Emails.Free}}</td><td>{{.Lim.Emails.Member}}</td></tr>
+<tr><th scope="row">Photo storage</th><td>{{.Lim.Storage.Free}}</td><td>{{.Lim.Storage.Member}}</td></tr>
+<tr><th scope="row">Visitors on a live page at once</th><td>{{.Lim.Live.Free}}</td><td>{{.Lim.Live.Member}}</td></tr>
+<tr><th scope="row">Calls to other services, a month</th><td>{{.Lim.Fetch.Free}}</td><td>{{.Lim.Fetch.Member}}</td></tr>
+<tr><th scope="row">WhatsApp sign-in codes, a month</th><td>{{.Lim.WA.Free}}</td><td>{{.Lim.WA.Member}}</td></tr>
+</tbody></table></div>
+<p class="note">A member account has a card saved (saving one charges nothing), a paid work app, or a shop whose Stripe takes card payments. Claude's free plan is enough.</p></div></section>
 
 <section class="block" id="agent" aria-labelledby="agent-h"><div class="wrap">
 <div data-r>{{if not .AgentOn}}<p class="soon">Coming soon</p>{{end}}<h2 id="agent-h">WhatsApp AI agent</h2><p class="sub">It answers your customers on your own WhatsApp number, from your live site, and takes the order or booking. One monthly price with the AI included: no seats, no AI credits.{{if .AgentOn}} {{.AgentTrialDays}} days free.{{end}}</p></div>
@@ -683,9 +712,9 @@ if(first)t.classList.add("now");else t.style.setProperty("--i",Math.min(n++,5));
 <details><summary>I already talk to customers on WhatsApp and Instagram. Where does the site fit?</summary><p>Keep chatting with them there. Share your site's link in your bio and your replies: the site and its AI-assistant tools take the order, the payment and the booking and put them in your panel and schedule, so nothing gets lost in a chat.</p></details>
 <details><summary>Can my customers use ChatGPT or Claude to order?</summary><p>They can add your business to ChatGPT or Claude and ask about your products, prices and free times. To book or pay, the assistant sends them to the right page of your site.</p></details>
 <details><summary>What if the assistant makes a mistake?</summary><p>Changes always go to a private preview first, and only you can publish. If something slips through, roll back to an earlier version from your panel; live data is backed up before every publish.</p></details>
-<details><summary>Do I need Stripe?</summary><p>For a shop, yes: card payments go straight to your own Stripe account, and Renoxium takes {{.Fee}}% of each. A shop paid only in cash or by bank transfer needs no Stripe and is a work app, AED {{.WorkPrice}} a month.</p></details>
+<details><summary>Do I need Stripe?</summary><p>For a shop, yes, or Ziina: a shop goes live once one of them can take its card payments. Card payments go straight to your own account, and Renoxium takes {{.Fee}}% of each. A shop paid only in cash or by bank transfer needs neither and is a work app, AED {{.WorkPrice}} a month.</p></details>
 <details><summary>Can I use my own domain?</summary><p>Yes, for shops and work apps, for example www.yourshop.ae. A free simple site lives at yourname.renoxium.app.</p></details>
-<details><summary>Who owns the customers and orders?</summary><p>You do. Download everything your site holds at any time, or delete your account and all of its data.</p></details>
+<details><summary>Who owns the customers and orders?</summary><p>You do. Download any list as a CSV file for Excel or Google Sheets from your panel, or the whole app at once, at any time; or delete your account and all of its data.</p></details>
 </div></div></section>
 
 {{template "page-end" "en"}}
@@ -900,20 +929,28 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <li><strong>متاح للجميع من اليوم الأول.</strong> أي شخص يستطيع فتح موقعك.</li>
 <li><strong>بلا علامة Renoxium.</strong> اسمك فقط.</li></ul>
 <div class="prices" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))">
-<div class="plan" data-r><h3>موقع بسيط</h3><p class="for">تعريف أو قائمة طعام أو معرض أعمال</p><p class="amount">مجاناً</p><ul><li>صفحات وصور</li><li>على <span dir="ltr">yourname.renoxium.app</span></li><li>بلا طلبات أو مدفوعات</li></ul><a class="btn line" href="/signup">أنشئ حسابك</a></div>
+<div class="plan" data-r><h3>موقع بسيط</h3><p class="for">تعريف أو قائمة طعام أو معرض أعمال</p><p class="amount">مجاناً</p><ul><li>صفحات وصور</li><li>على <span dir="ltr">yourname.renoxium.app</span></li><li>بلا نماذج أو لوحة تحكم أو تسجيل دخول: نموذج تواصل أو حجز، أو أي شيء تعدّله من اللوحة، يجعله متجراً أو تطبيق عمل</li></ul><a class="btn line" href="/signup">أنشئ حسابك</a></div>
 <div class="plan pick" data-r><h3>متجر</h3><p class="for">يستقبل المدفوعات من العملاء</p><p class="amount">0 درهم <span>+ {{.Fee}}% من مدفوعات البطاقة</span></p><ul><li>طلبات وحجوزات ولوحة تحكم</li><li>عن كل 1,000 درهم مبيعات بالبطاقة يأخذ Renoxium {{.FeeOn1k}} درهماً</li><li>عنوان موقعك الخاص، و{{.ShopStaff}} موظفين أو محررين</li></ul><a class="btn" href="/signup">أنشئ حسابك</a></div>
-<div class="plan" data-r><h3>تطبيق عمل</h3><p class="for">إدارة العملاء، طابور، حضور، بوابة</p><p class="amount">{{.WorkPrice}} درهماً <span>للتطبيق شهرياً</span></p><ul><li>بلا مدفوعات من العملاء</li><li>أو متجر يُدفع له نقداً فقط</li><li>عنوان موقعك الخاص، و{{.WorkUsers}} موظفين أو محررين، والإضافي بـ {{.SeatPrice}} درهماً شهرياً</li></ul><a class="btn line" href="/signup">أنشئ حسابك</a></div>
+<div class="plan" data-r><h3>تطبيق عمل</h3><p class="for">إدارة العملاء، طابور، حضور، بوابة</p><p class="amount">{{.WorkPrice}} درهماً <span>للتطبيق شهرياً</span></p><ul><li>بلا مدفوعات من العملاء</li><li>أو متجر يُدفع له نقداً فقط</li><li>وإن استقبل مدفوعات بالبطاقة: {{.Fee}}% منها كما في المتجر</li><li>عنوان موقعك الخاص، و{{.WorkUsers}} موظفين أو محررين؛ وحتى {{.WorkMaxUsers}} بـ {{.SeatPrice}} درهماً شهرياً لكل إضافي، من يوم إضافته</li></ul><a class="btn line" href="/signup">أنشئ حسابك</a></div>
 <div class="plan" data-r><h3>الأنشطة الأكبر</h3><p class="for">موظفون كثيرون أو فروع أو علامات تجارية</p><p class="amount">بالاتفاق</p><ul><li>سعر تتفق عليه مع Renoxium</li><li>حدود أعلى حيث تحتاجها</li></ul><a class="btn line" href="/support">تواصل مع Renoxium</a></div>
 </div>
-<p class="note" id="app-limit"><strong>حتى 3 تطبيقات في الحساب المجاني؛ احفظ بطاقة لتصل إلى 50. حفظ البطاقة لا يكلّفك شيئاً.</strong></p>
-<p class="note">تأخذ Stripe رسماً صغيراً على مدفوعات البطاقة. الخطة المجانية في Claude تكفي.</p></div></section>
+<p class="note" id="app-limit"><strong>حتى 3 تطبيقات في الحساب المجاني، والمسودات منها؛ احفظ بطاقة لتصل إلى 50. حفظ البطاقة لا يكلّفك شيئاً.</strong></p>
+<p class="note" id="card-fees">تأخذ Stripe رسمها الخاص على كل دفعة بالبطاقة وتدفعه أنت لـ Stripe: في الإمارات نحو 2.9% + 1 درهم، وأكثر للبطاقات الأجنبية أو بعملة أخرى، مع ضريبة القيمة المضافة إن لم تعطِ Stripe رقمك الضريبي. مثال: على طلب بـ 100 درهم تحتفظ Stripe بنحو 3.90 درهم وRenoxium بدرهمين. نسبة {{.Fee}}% لـ Renoxium من كامل ما يدفعه العميل بالبطاقة، شاملاً التوصيل والضريبة، ومن كل تجديد لاشتراك عميل. إن رددت دفعة من Renoxium تعود نسبتنا {{.Fee}}% بالتناسب، وتحتفظ Stripe برسمها. Renoxium غير مسجّلة في ضريبة القيمة المضافة: لا تُضاف ضريبة على أسعارها.</p>
+<div class="scroll" id="limits" data-r><table class="limits"><caption>حدود كل حساب</caption><thead><tr><th scope="col"></th><th scope="col">حساب مجاني</th><th scope="col">حساب عضو</th></tr></thead><tbody>
+<tr><th scope="row">رسائل بريد من تطبيقاتك يومياً</th><td>{{.Lim.Emails.Free}}</td><td>{{.Lim.Emails.Member}}</td></tr>
+<tr><th scope="row">مساحة الصور</th><td dir="ltr">{{.Lim.Storage.Free}}</td><td dir="ltr">{{.Lim.Storage.Member}}</td></tr>
+<tr><th scope="row">زوار صفحة حيّة في الوقت نفسه</th><td>{{.Lim.Live.Free}}</td><td>{{.Lim.Live.Member}}</td></tr>
+<tr><th scope="row">اتصالات بخدمات أخرى شهرياً</th><td>{{.Lim.Fetch.Free}}</td><td>{{.Lim.Fetch.Member}}</td></tr>
+<tr><th scope="row">رموز الدخول عبر واتساب شهرياً</th><td>{{.Lim.WA.Free}}</td><td>{{.Lim.WA.Member}}</td></tr>
+</tbody></table></div>
+<p class="note">حساب العضو لديه بطاقة محفوظة (حفظها لا يكلّفك شيئاً) أو تطبيق عمل مدفوع أو متجر تستقبل Stripe مدفوعاته بالبطاقة. الخطة المجانية في Claude تكفي.</p></div></section>
 
 <section class="block" id="agent" aria-labelledby="agent-h"><div class="wrap">
 <div data-r>{{if not .AgentOn}}<p class="soon">قريباً</p>{{end}}<h2 id="agent-h">وكيل واتساب بالذكاء الاصطناعي</h2><p class="sub">يجيب عملاءك على رقم واتساب الخاص بك من موقعك المنشور، ويستلم الطلب أو الحجز. سعر شهري واحد يشمل الذكاء الاصطناعي: بلا مقاعد وبلا أرصدة.{{if .AgentOn}} {{.AgentTrialDays}} يوماً مجاناً.{{end}}</p></div>
 <div class="prices" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr))">
-{{with index .AgentPlans 0}}<div class="plan" data-r><h3 dir="ltr">{{.Name}}</h3><p class="for">نشاط صغير يردّ على واتساب بنفسه اليوم</p><p class="amount">{{.PriceText}} درهماً <span>شهرياً</span></p><ul><li><strong>{{.RepliesText}} رد شهرياً</strong></li><li>يجيب من متجرك أو موقع حجوزاتك المنشور</li><li>تستلم أي محادثة بنفسك</li><li>ضمن 1,000 رد مجاني شهرياً من Meta</li></ul>{{if $.AgentOn}}<a class="btn line" href="/account/whatsapp/agent">ابدأ {{$.AgentTrialDays}} يوماً مجاناً</a>{{end}}</div>{{end}}
-{{with index .AgentPlans 1}}<div class="plan pick" data-r><h3><span dir="ltr">{{.Name}}</span> <span class="pop">الأكثر اختياراً</span></h3><p class="for">متجر أو صالون أو عيادة مزدحمة</p><p class="amount">{{.PriceText}} درهماً <span>شهرياً</span></p><ul><li><strong>{{.RepliesText}} رد شهرياً</strong></li><li>كل ما في Starter</li><li>يستلم الطلبات والحجوزات بعد تأكيد العميل بكلمة YES</li><li>أسئلة حالة الطلب والمخزون</li></ul>{{if $.AgentOn}}<a class="btn" href="/account/whatsapp/agent">ابدأ {{$.AgentTrialDays}} يوماً مجاناً</a>{{end}}</div>{{end}}
-{{with index .AgentPlans 2}}<div class="plan" data-r><h3 dir="ltr">{{.Name}}</h3><p class="for">عدة فروع أو محادثات كثيرة</p><p class="amount">{{.PriceText}} درهماً <span>شهرياً</span></p><ul><li><strong>{{.RepliesText}} رد شهرياً</strong></li><li>كل ما في Growth</li><li>دعم بأولوية</li><li>نموذج أقوى عند الطلب</li></ul>{{if $.AgentOn}}<a class="btn line" href="/account/whatsapp/agent">ابدأ {{$.AgentTrialDays}} يوماً مجاناً</a>{{end}}</div>{{end}}
+{{with index .AgentPlans 0}}<div class="plan" data-r><h3 dir="ltr">{{.Name}}</h3><p class="for">نشاط صغير يردّ على واتساب بنفسه اليوم</p><p class="amount">{{.PriceText}} درهماً <span>شهرياً</span></p><ul><li><strong>{{.RepliesText}} رد شهرياً</strong></li><li>يجيب من متجرك أو موقع حجوزاتك المنشور</li><li>يستلم الطلبات والحجوزات بعد تأكيد العميل بكلمة YES</li><li>أسئلة حالة الطلب والمخزون</li><li>تستلم أي محادثة بنفسك</li></ul>{{if $.AgentOn}}<a class="btn line" href="/account/whatsapp/agent">ابدأ {{$.AgentTrialDays}} يوماً مجاناً</a>{{end}}</div>{{end}}
+{{with index .AgentPlans 1}}<div class="plan pick" data-r><h3><span dir="ltr">{{.Name}}</span> <span class="pop">الأكثر اختياراً</span></h3><p class="for">متجر أو صالون أو عيادة مزدحمة</p><p class="amount">{{.PriceText}} درهماً <span>شهرياً</span></p><ul><li><strong>{{.RepliesText}} رد شهرياً</strong></li><li>كل ما في Starter</li><li>خمسة أضعاف الردود</li></ul>{{if $.AgentOn}}<a class="btn" href="/account/whatsapp/agent">ابدأ {{$.AgentTrialDays}} يوماً مجاناً</a>{{end}}</div>{{end}}
+{{with index .AgentPlans 2}}<div class="plan" data-r><h3 dir="ltr">{{.Name}}</h3><p class="for">عدة فروع أو محادثات كثيرة</p><p class="amount">{{.PriceText}} درهماً <span>شهرياً</span></p><ul><li><strong>{{.RepliesText}} رد شهرياً</strong></li><li>كل ما في Starter</li><li>عشرون ضعف الردود</li></ul>{{if $.AgentOn}}<a class="btn line" href="/account/whatsapp/agent">ابدأ {{$.AgentTrialDays}} يوماً مجاناً</a>{{end}}</div>{{end}}
 </div>
 <p class="note">تحتسب Meta رسوم رسائل واتساب عليك مباشرة وبسعر التكلفة، وأول 1,000 رد شهرياً مجاني من Meta. عندما تنفد ردود الشهر يتوقف الوكيل وتنتظرك المحادثات الجديدة في صندوقك. يمكننا إعداده لك مقابل {{.AgentSetup}} درهماً مرة واحدة: <a href="/support">راسلنا</a>.</p></div></section>
 
@@ -925,9 +962,9 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <details><summary>أتواصل مع عملائي على واتساب وإنستغرام. أين مكان الموقع؟</summary><p>واصل محادثتهم هناك. شارك رابط موقعك في نبذة حسابك وفي ردودك: الموقع وأدوات المساعد الذكي تستقبل الطلب والدفع والحجز وتضعها في لوحتك وجدولك، فلا يضيع شيء في المحادثات.</p></details>
 <details><summary>هل يستطيع عملائي الطلب عبر ChatGPT أو Claude؟</summary><p>يمكنهم إضافة نشاطك إلى ChatGPT أو Claude والسؤال عن منتجاتك وأسعارك وأوقاتك المتاحة. وللحجز أو الدفع يوجّههم المساعد إلى الصفحة المناسبة في موقعك.</p></details>
 <details><summary>ماذا لو أخطأ المساعد؟</summary><p>تذهب التغييرات دائماً إلى معاينة خاصة أولاً، ولا ينشر أحد غيرك. وإن فاتك شيء، عُد إلى إصدار سابق من لوحتك؛ فبياناتك تُنسخ احتياطياً قبل كل نشر.</p></details>
-<details><summary>هل أحتاج إلى Stripe؟</summary><p>للمتجر نعم: تذهب مدفوعات البطاقة مباشرة إلى حسابك في Stripe، ويأخذ Renoxium نسبة {{.Fee}}% من كل دفعة. والمتجر الذي يُدفع له نقداً أو بالتحويل فقط لا يحتاج إلى Stripe ويُعدّ تطبيق عمل بسعر {{.WorkPrice}} درهماً شهرياً.</p></details>
+<details><summary>هل أحتاج إلى Stripe؟</summary><p>للمتجر نعم، أو Ziina: يُنشر المتجر حين يستطيع أحدهما استقبال مدفوعات البطاقة. تذهب المدفوعات مباشرة إلى حسابك، ويأخذ Renoxium نسبة {{.Fee}}% من كل دفعة. والمتجر الذي يُدفع له نقداً أو بالتحويل فقط لا يحتاج إلى أيٍّ منهما ويُعدّ تطبيق عمل بسعر {{.WorkPrice}} درهماً شهرياً.</p></details>
 <details><summary>هل أستطيع استخدام نطاقي الخاص؟</summary><p>نعم، للمتاجر وتطبيقات العمل، مثل <span dir="ltr">www.yourshop.ae</span>. ويكون الموقع البسيط المجاني على <span dir="ltr">yourname.renoxium.app</span>.</p></details>
-<details><summary>من يملك بيانات العملاء والطلبات؟</summary><p>أنت. نزّل كل ما يحتويه موقعك في أي وقت، أو احذف حسابك وكل بياناته.</p></details>
+<details><summary>من يملك بيانات العملاء والطلبات؟</summary><p>أنت. نزّل أي قائمة كملف CSV لـ Excel أو Google Sheets من لوحتك، أو التطبيق كله دفعة واحدة، في أي وقت؛ أو احذف حسابك وكل بياناته.</p></details>
 </div></div></section>
 
 {{template "page-end" "ar"}}
@@ -1023,11 +1060,15 @@ h1,h2,h3,h4,.amount{letter-spacing:0}h2{line-height:1.4}h3{line-height:1.5}
 <h2>The service</h2><p>Renoxium lets you build web apps, such as online stores, through AI assistants you use with your own accounts (for example ChatGPT or Claude), and hosts them. AI assistants can make mistakes: check every change in the preview before you publish it.</p>
 <h2>Your account</h2><p>Keep your password safe and your email address current. You are responsible for what is done with your account and the agents you connect to it.</p>
 <h2>Your store</h2><p>You are the seller in your store. You are responsible for your products, prices, descriptions, taxes and VAT, deliveries, refunds and customer service, and for following the laws that apply to your business, including consumer and data protection law.</p>
-<h2>Payments</h2><p>Card payments go to your own Stripe account. Stripe charges its own payment processing fees on each payment. On top of Stripe's fees, Renoxium takes {{.Fee}}% of each card payment as its platform fee, in a shop and in a work app alike; a work app also pays its monthly subscription. Renoxium does not hold shoppers' money.</p>
-<h2>Plans and billing</h2><p>A free account may have 3 apps. Saving a card with Renoxium makes the account a member, which may have up to 50; saving a card charges nothing by itself. Work app subscriptions are billed monthly in advance through Stripe and renew until you cancel. You can cancel at any time; a subscription stays active until the end of the paid month, and a work app whose subscription has ended is paused until it is renewed. Prices may change with 30 days' notice.</p>
+<h2>Payments</h2><p>Card payments go to your own Stripe or Ziina account. Stripe and Ziina charge their own fees on each payment, which you pay to them. On top of those fees, Renoxium takes {{.Fee}}% of each card payment as its platform fee, in a shop and in a work app alike; a work app also pays its monthly subscription. The {{.Fee}}% is of the full amount the customer pays by card, delivery and VAT included, and of each renewal of a customer subscription. With Stripe it is taken when the payment is made; with Ziina it is moved from your Ziina wallet to Renoxium's, as you agree when you connect Ziina. Renoxium does not hold shoppers' money.</p>
+<h2>Refunds and disputes</h2><p>When you refund a card payment from Renoxium (your panel or your assistant), our {{.Fee}}% is returned in proportion: with Stripe at once, with Ziina as a credit taken off your next fees. Stripe and Ziina do not return their own fees. A refund you make directly in the Stripe Dashboard, and a dispute (chargeback), follow Stripe's rules, and our fee on them is not returned.</p>
+<h2>Plans and billing</h2><p>A free account may have 3 apps, drafts included. Saving a card with Renoxium makes the account a member, which may have up to 50; saving a card charges nothing by itself. Work app subscriptions and extra staff seats are billed monthly in advance through Stripe and renew until you cancel; a seat added during the month is charged from the day you add it. You can cancel at any time: a subscription stays active until the end of the paid month, and there are no refunds for part of a month. Deleting an app or your account ends its subscriptions at once, without a refund for the rest of the month. Renoxium is not registered for VAT, so no VAT is added to its prices. We give at least 30 days' notice before we change a price, the {{.Fee}}% fee or the price of a plan.</p>
+<h2>Failed payments</h2><p>If Stripe cannot charge your card for a work app, we email you and Stripe tries again over the following days while the app keeps running. If Stripe stops trying, the app keeps running for 7 more days and is then paused: visitors see that it is paused until you subscribe again. We keep a paused app's data for at least 90 days; after that we may delete it, and we email you before we do.</p>
+<h2>Staff and editors</h2><p>Each plan includes a number of staff and editors (shown on Pricing). If an app moves to a plan with fewer, the people added most recently lose access until you remove others or choose a larger plan; nobody is deleted.</p>
+<h2>Your data</h2><p>You own your apps' data. From your panel you can download any table as a CSV file, and each app as a whole (its data, a CSV file of each table, and its photos and files) at any time. Running an exported app on your own server is possible only under a separate agreement with Renoxium.</p>
 <h2>Fair use</h2><p>Free sites, shops and work apps are priced for the traffic of a small business. As a guide, one live app is expected to stay under these page views by people each month (search engines and other bots are not counted): a free site of pages and pictures {{.FairStatic}}, a shop {{.FairShop}}, a work app {{.FairWork}}. A work app is meant for its own team and the customers it serves, not as a public service for very large numbers of users. We review apps that go well past these figures, or that use an unusual amount of server resources, and we will contact you before changing anything: we may ask you to move to a paid plan or agree a price for the extra traffic. We will not pause an app for traffic alone without telling you first, unless it puts the service for others at risk.</p>
 <h2>Acceptable use</h2><p>Do not use Renoxium for illegal goods or services, fraud, phishing, malware, content that infringes others' rights, or to send spam. We may suspend a store or account that breaks these rules or that is reported and found to be harmful, and we will tell you why.</p>
 <h2>Availability and liability</h2><p>We work to keep the service running and your data safe, but the service is provided as it is, without a guarantee that it will always be available or error-free. To the extent the law allows, Renoxium is not liable for indirect losses or lost profits, and its total liability is limited to the fees you paid in the three months before the claim.</p>
-<h2>Ending</h2><p>You can delete your account at any time. We may end the service for an account with notice, or right away for serious breaches of these terms.</p>
+<h2>Ending</h2><p>You can delete your account at any time. We may end the service for an account, or stop offering Renoxium, with at least 30 days' notice, during which you can still download your data; or right away for serious breaches of these terms. If we suspend an app or account for breaking these terms, you can still download its data for 30 days, unless the law or the safety of others does not allow it.</p>
 <h2>Law</h2><p>These terms are governed by the laws of the United Arab Emirates.{{with .Legal.Email}} Questions: <a href="mailto:{{.}}">{{.}}</a>.{{end}}</p></main></div></body></html>{{end}}
 `))

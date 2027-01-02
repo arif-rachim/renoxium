@@ -209,15 +209,16 @@ func TestLiveCheckoutThroughZiina(t *testing.T) {
 		t.Fatalf("fee owed = %v, want 10 AED", za.FeesOwed)
 	}
 
-	// A refund goes to Ziina; Renoxium's fee stays.
+	// A refund goes to Ziina; Renoxium's fee is returned in proportion
+	// (AED 100 of 500: AED 2 of the AED 10 fee), off the next transfer.
 	if _, err := p.AdminRefund(ctx, "oud", "zn_pi-1", "100", "owner@oud.ae"); err != nil {
 		t.Fatal(err)
 	}
 	if len(fz.refunds) != 1 || fz.refunds[0]["payment_intent_id"] != "pi-1" || fz.refunds[0]["amount"] != 10000.0 || len(fz.refunds[0]["id"].(string)) != 36 {
 		t.Fatalf("refunds: %v", fz.refunds)
 	}
-	if za, _ := p.ZiinaAccount("oud"); za.FeesOwed != 10 {
-		t.Fatalf("fee after refund = %v", za.FeesOwed)
+	if za, _ := p.ZiinaAccount("oud"); za.FeesOwed != 8 {
+		t.Fatalf("fee after refund = %v, want 8 AED", za.FeesOwed)
 	}
 
 	// The fee transfer: a low balance is retried with the same operation
@@ -229,7 +230,7 @@ func TestLiveCheckoutThroughZiina(t *testing.T) {
 	if n := p.CollectZiinaFees(ctx); n != 1 {
 		t.Fatalf("collected %d after the retry", n)
 	}
-	if len(fz.transfers) != 2 || fz.transfers[0]["operation_id"] != fz.transfers[1]["operation_id"] || fz.transfers[1]["amount"] != 1000.0 ||
+	if len(fz.transfers) != 2 || fz.transfers[0]["operation_id"] != fz.transfers[1]["operation_id"] || fz.transfers[1]["amount"] != 800.0 ||
 		fz.transfers[1]["to_ziinames"].([]any)[0] != "renoxium" {
 		t.Fatalf("transfers: %v", fz.transfers)
 	}
@@ -238,6 +239,18 @@ func TestLiveCheckoutThroughZiina(t *testing.T) {
 	}
 	if n := p.CollectZiinaFees(ctx); n != 0 || len(fz.transfers) != 2 {
 		t.Fatal("a fee was moved twice")
+	}
+
+	// Refunding the rest after the fee was moved leaves a credit for the
+	// next fees, and nothing is moved while it lasts.
+	if _, err := p.AdminRefund(ctx, "oud", "zn_pi-1", "", "owner@oud.ae"); err != nil {
+		t.Fatal(err)
+	}
+	if za, _ := p.ZiinaAccount("oud"); za.FeesOwed != 0 || za.FeeCredit != 8 {
+		t.Fatalf("after the full refund: owed %v, credit %v, want 0 and 8", za.FeesOwed, za.FeeCredit)
+	}
+	if n := p.CollectZiinaFees(ctx); n != 0 || len(fz.transfers) != 2 {
+		t.Fatal("a fee was moved while a credit was left")
 	}
 
 	if err := p.DisconnectZiina("oud"); err != nil {

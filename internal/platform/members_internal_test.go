@@ -236,3 +236,55 @@ func TestActivityCleanup(t *testing.T) {
 		t.Fatalf("activity: %v %+v", err, got)
 	}
 }
+
+// After an app moves to a plan with fewer seats, the newest members beyond
+// the limit keep their rows but lose access until the owner upgrades or
+// removes others.
+func TestMembersOverLimitLoseAccess(t *testing.T) {
+	p, err := New(Config{DataDir: t.TempDir(), AppsDomain: "renoxium.test", PublicScheme: "https",
+		OwnerPlan: func(string) string { return "free" }}, sandbox.NewGoja())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(p.Close)
+	if _, err := p.CreateApp("usr_a", "omar-shop"); err != nil {
+		t.Fatal(err)
+	}
+	// Four members, added while the app was a paid work app.
+	for i, m := range []struct{ email, user, role string }{
+		{"first@shop.ae", "", RoleStaff}, {"second@shop.ae", "usr_ed2", RoleEditor},
+		{"third@shop.ae", "", RoleStaff}, {"fourth@shop.ae", "usr_ed4", RoleEditor},
+	} {
+		if _, err := p.db.Exec(`INSERT INTO app_members (app, email, user_id, role, status, invited_by, created_at) VALUES ('omar-shop', ?, ?, ?, 'active', 'usr_a', ?)`,
+			m.email, m.user, m.role, "2027-01-0"+string(rune('1'+i))+" 10:00:00"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Now a shop: ShopStaff (2) members.
+	if err := p.SetAppKind("omar-shop", KindShop); err != nil {
+		t.Fatal(err)
+	}
+	if !p.IsStaff("omar-shop", "first@shop.ae") || p.IsStaff("omar-shop", "third@shop.ae") {
+		t.Fatal("staff within and beyond the limit")
+	}
+	if r, _ := p.RoleOf(Caller{UserID: "usr_ed2"}, "omar-shop"); r != RoleEditor {
+		t.Fatalf("second member's role = %q", r)
+	}
+	if r, _ := p.RoleOf(Caller{UserID: "usr_ed4"}, "omar-shop"); r != "" {
+		t.Fatalf("fourth member's role = %q, want none", r)
+	}
+	if apps, _, _ := p.SharedApps(Caller{UserID: "usr_ed4", Email: "fourth@shop.ae", EmailConfirmed: true}); len(apps) != 0 {
+		t.Fatalf("shared apps beyond the limit: %+v", apps)
+	}
+	ms, _ := p.Members("omar-shop")
+	if len(ms) != 4 || ms[1].OverLimit || !ms[2].OverLimit || !ms[3].OverLimit || p.OverLimitCount("omar-shop") != 2 {
+		t.Fatalf("members: %+v", ms)
+	}
+	// Removing the first member brings the third back.
+	if err := p.RemoveStaff("omar-shop", "first@shop.ae"); err != nil {
+		t.Fatal(err)
+	}
+	if !p.IsStaff("omar-shop", "third@shop.ae") {
+		t.Fatal("the third member did not get access back")
+	}
+}

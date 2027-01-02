@@ -117,7 +117,7 @@ func (s *Site) renderMembersShare(w http.ResponseWriter, r *http.Request, app st
 	field.EmailHelp = "They get the invitation by email."
 	field.PhoneHelp = "You send them the invitation on WhatsApp."
 	render(w, status, "admin_members", map[string]any{"Shell": s.shell(r, u0, app, "Members", "/apps/"+app+"/members", false), "App": app, "Members": members,
-		"Used": len(members), "Limit": s.platform.StaffLimit(app), "CSRF": s.csrfToken(w, r), "Error": errText, "Notice": notice,
+		"Used": len(members), "Limit": s.platform.StaffLimit(app), "Over": max(len(members)-s.platform.StaffLimit(app), 0), "CSRF": s.csrfToken(w, r), "Error": errText, "Notice": notice,
 		"SeatNote": s.seatNote(app, len(members)), "Field": field, "Share": share})
 }
 

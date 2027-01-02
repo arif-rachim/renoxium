@@ -169,7 +169,7 @@ or [Claude](https://claude.ai/plugins/id/plugin_01BvP1wSoYfn9pXnfV3svSzf), witho
 
 Billing runs on Stripe Checkout and the Stripe Customer Portal at `/billing`.
 
-Owners of a paid work app, or of an account by agreement with Renoxium, can also run it on their own server: the export carries a signed licence, and the same binary with `-self-hosted` serves that one app with its admin panel, payments on the owner's own Stripe account and email through their own sender. See [docs/self-host.md](docs/self-host.md).
+Owners of an account by agreement with Renoxium can also run an app on their own server: the export carries a signed licence, and the same binary with `-self-hosted` serves that one app with its admin panel, payments on the owner's own Stripe account and email through their own sender. See [docs/self-host.md](docs/self-host.md).
 
 ---
 

@@ -39,14 +39,15 @@ var PublicKeys = []string{
 
 // Errors.
 var (
-	ErrUnsigned = errors.New("this export has no licence for running it on your own server; export it again from a paid work app or an account by agreement with Renoxium")
+	ErrUnsigned = errors.New("this export has no licence for running it on your own server; running an app on your own server needs an agreement with Renoxium (contact Renoxium support)")
 	ErrBadSig   = errors.New("the licence in this export is not signed by Renoxium")
-	ErrPlan     = errors.New("running an app on your own server needs a paid work app or an agreement with Renoxium")
+	ErrPlan     = errors.New("running an app on your own server needs an agreement with Renoxium")
 )
 
 // SelfHostPlans are the plans whose exports may run on the owner's server.
 // Licences keep the former plan names: "business" for an account by
-// agreement with Renoxium, "pro" for a paid work app.
+// agreement with Renoxium, "pro" for a paid work app (no longer issued:
+// only agreements get a licence now).
 var SelfHostPlans = map[string]bool{"pro": true, "business": true}
 
 // Sign returns licence.json for l, signed with key.

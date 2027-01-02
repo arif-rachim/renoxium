@@ -94,13 +94,29 @@ func (p *Platform) PaymentAccount(app string) (PaymentAccount, error) {
 }
 
 func (p *Platform) savePaymentAccount(app string, a stripe.Account) error {
+	before, _ := p.PaymentAccount(app)
 	_, err := p.db.Exec(`INSERT INTO payment_accounts (app, stripe_account, charges_enabled, details_submitted, updated_at) VALUES (?, ?, ?, ?, ?)
 		ON CONFLICT (app) DO UPDATE SET charges_enabled = excluded.charges_enabled, details_submitted = excluded.details_submitted,
 		updated_at = excluded.updated_at`, app, a.ID, a.ChargesEnabled, a.DetailsSubmitted, now())
 	if err == nil {
 		p.resumeCards(app)
+		if before.ChargesEnabled && !a.ChargesEnabled && before.StripeAccount == a.ID {
+			p.mailChargesStopped(app)
+		}
 	}
 	return err
+}
+
+// mailChargesStopped tells the owner that Stripe stopped taking card
+// payments for the app: checkouts fail until Stripe is satisfied, and the
+// account may fall back to the free limits.
+func (p *Platform) mailChargesStopped(app string) {
+	site := p.cfg.SiteURL
+	p.mailAppOwner(app, "Stripe stopped taking card payments for "+app,
+		fmt.Sprintf("Stripe no longer lets %s take card payments, so customers cannot pay by card until this is fixed. "+
+			"This usually means Stripe needs more details or a document from you.\n\n"+
+			"Open your Stripe Dashboard to see what Stripe asks for, or continue the Stripe setup at %s/apps/%s/payments.\n\n"+
+			"While card payments are off, your account may get the lower free limits (for example 50 emails a day).", app, site, app))
 }
 
 // StripeOnboardingURL returns where the owner sets up or finishes their
@@ -566,10 +582,27 @@ func (p *Platform) HandleStripeEvent(ctx context.Context, e stripe.Event) error 
 		if err := json.Unmarshal(e.Data.Object, &a); err != nil {
 			return nil
 		}
+		var stopped []string // apps whose card payments this update turns off
+		if !a.ChargesEnabled {
+			if rows, err := p.db.QueryContext(ctx, `SELECT app FROM payment_accounts WHERE stripe_account = ? AND charges_enabled = 1`, a.ID); err == nil {
+				for rows.Next() {
+					var app string
+					if rows.Scan(&app) == nil {
+						stopped = append(stopped, app)
+					}
+				}
+				rows.Close()
+			}
+		}
 		_, err := p.db.ExecContext(ctx, `UPDATE payment_accounts SET charges_enabled = ?, details_submitted = ?, updated_at = ? WHERE stripe_account = ?`,
 			a.ChargesEnabled, a.DetailsSubmitted, now(), a.ID)
 		if err == nil && a.ChargesEnabled {
 			p.resumeCardsForStripe(a.ID)
+		}
+		if err == nil {
+			for _, app := range stopped {
+				p.mailChargesStopped(app)
+			}
 		}
 		return err
 	case "charge.refunded":
