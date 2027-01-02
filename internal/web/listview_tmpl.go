@@ -96,11 +96,12 @@ dialog.lv-sheet h2{margin:0 0 12px;font-size:18px}dialog.lv-sheet .lv-form{displ
 @media(min-width:761px){html:root body.app .lv .lvt td.rxact{display:none}}
 /* Tablets: rows a finger can hit; Created and columns marked so stay off */
 @media(min-width:761px) and (max-width:999px){html:root body.app .lv .lvt td{height:var(--lv-row-touch)}html:root body.app .lv .lvt :is(th,td).t-hide{display:none}html:root body.app .lv-titles h1{font-size:26px}}
-/* Desktop, tall enough: the list fills what is left of the screen; only its rows scroll, the header stays, the pager sits under the last row */
+/* Desktop, tall enough: the list fills what is left of the screen; its card reaches the bottom even with few rows; only its rows scroll, the header stays, the pager sits at the foot of the card */
 @media(min-width:1000px) and (min-height:620px){
 html:root body.app .appmain>.lv:not(.lv-inline){flex:1 1 0!important;min-height:260px!important;margin-bottom:0}
-html:root body.app .lv:not(.lv-inline) .lv-card{flex:0 1 auto;overflow:hidden}
-.lv:not(.lv-inline) .lv-body{flex:0 1 auto;overflow:auto}}
+html:root body.app .lv:not(.lv-inline) .lv-card{flex:1 1 0;overflow:hidden}
+.lv:not(.lv-inline) .lv-body{flex:1 1 0;overflow:auto}
+html:root body.app .lv:not(.lv-inline) .lvt tbody tr:last-child td{border-bottom:1px solid var(--line)}}
 /* Tablet, tall enough: the same, and the pager sits right above the bottom bar */
 @media(min-width:761px) and (max-width:999px) and (min-height:620px){
 html:has(.appmain>.lv:not(.lv-inline)){height:100%}
