@@ -58,3 +58,26 @@ test('owner and operator screens do not scroll sideways at 375, 768 and 1280 px'
   await signIn(op.page, OPERATOR);
   await check(op.page, ['/operator', '/operator/accounts', '/operator/apps', '/operator/growth', '/operator/resources', '/operator/usage', '/operator/whatsapp']);
 });
+
+test('scrollbars show only under the pointer, and showing one moves nothing', async ({ browser }) => {
+  const shop = await ownerWithStore(browser, { app: 'hover-scrollbars' });
+  const page = shop.page;
+  await page.setViewportSize({ width: 1280, height: 620 });
+  await page.goto(`/apps/${shop.app}/status`);
+  const look = () => page.evaluate(() => ['.sidenav', '.appmain'].map((q) => {
+    const e = document.querySelector(q);
+    return { thumb: getComputedStyle(e).scrollbarColor.startsWith('rgba(0, 0, 0, 0)') ? 'hidden' : getComputedStyle(e).scrollbarColor, width: e.clientWidth };
+  }));
+  await page.mouse.move(640, 10); // the top bar: over neither area
+  const rest = await look();
+  expect(rest.map((x) => x.thumb)).toEqual(['hidden', 'hidden']);
+  await page.locator('.sidenav').hover();
+  const menu = await look();
+  expect(menu[0].thumb).not.toBe('hidden');
+  expect(menu[1].thumb).toBe('hidden');
+  await page.locator('.appmain').hover();
+  const main = await look();
+  expect(main[0].thumb).toBe('hidden');
+  expect(main[1].thumb).toContain('rgb(27, 47, 91)'); // the theme's navy
+  for (const s of [menu, main]) expect(s.map((x) => x.width)).toEqual(rest.map((x) => x.width));
+});
