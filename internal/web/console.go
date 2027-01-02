@@ -557,9 +557,13 @@ func (s *Site) agentCard(u accounts.User, app string, demo, owner bool) *agentVi
 // total or price, then other columns in table order up to five, skipping
 // long text, JSON, links to other rows (*_id) and the Arabic twin (_ar) of a
 // column already shown. They keep the table's order, the title first.
+// Columns labelled "(unused)" are never picked. A table shown as a calendar
+// (bookings) first picks its date, start time, title columns, status and
+// staff_name, goes up to seven columns and skips the money columns.
 func defaultColumns(t appdef.Table) []string {
 	usable := func(c appdef.Column) bool {
-		return c.Type != "json" && !longText(c.Name) && !(strings.HasSuffix(c.Name, "_id") && c.Ref == "")
+		return c.Type != "json" && !longText(c.Name) && !(strings.HasSuffix(c.Name, "_id") && c.Ref == "") &&
+			!strings.Contains(strings.ToLower(c.Label), "(unused)")
 	}
 	picked := map[string]bool{}
 	var image, title string
@@ -579,6 +583,16 @@ func defaultColumns(t appdef.Table) []string {
 		}
 	}
 	picked[title] = title != ""
+	if cal := t.Calendar; cal != nil {
+		want := append([]string{cal.Date, cal.Start, cal.Status, "staff_name"}, cal.Title...)
+		for _, name := range want {
+			for _, c := range t.Columns {
+				if name != "" && c.Name == name && usable(c) {
+					picked[c.Name] = true
+				}
+			}
+		}
+	}
 	find := func(ok func(appdef.Column) bool) {
 		for _, c := range t.Columns {
 			if !picked[c.Name] && usable(c) && ok(c) {
@@ -588,8 +602,13 @@ func defaultColumns(t appdef.Table) []string {
 		}
 	}
 	find(func(c appdef.Column) bool { return len(c.Options) > 0 && hasWord(c.Name, "status", "state", "stage") })
-	find(func(c appdef.Column) bool { return listColumnType(t, c) == "money" && hasWord(c.Name, "total") })
-	find(func(c appdef.Column) bool { return listColumnType(t, c) == "money" })
+	limit := 5
+	if t.Calendar != nil {
+		limit = 7
+	} else {
+		find(func(c appdef.Column) bool { return listColumnType(t, c) == "money" && hasWord(c.Name, "total") })
+		find(func(c appdef.Column) bool { return listColumnType(t, c) == "money" })
+	}
 	n := 0
 	for _, v := range picked {
 		if v {
@@ -597,7 +616,7 @@ func defaultColumns(t appdef.Table) []string {
 		}
 	}
 	for _, c := range t.Columns {
-		if n >= 5 {
+		if n >= limit {
 			break
 		}
 		if picked[c.Name] || !usable(c) || c.Type == "image" || (strings.HasSuffix(c.Name, "_ar") && picked[strings.TrimSuffix(c.Name, "_ar")]) {

@@ -4,9 +4,12 @@ import (
 	"bytes"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/arif-rachim/renoxium/internal/appdef"
 )
 
 func buildList(t *testing.T, target string, lv ListView) (*ListView, string) {
@@ -116,5 +119,47 @@ func TestListViewDefaultsAndFormats(t *testing.T) {
 	}
 	if got := moneyText(-3.005); got != "-3.01" && got != "-3.00" {
 		t.Fatal(got)
+	}
+}
+
+// defaultColumns: a booking calendar shows who, what, with whom and when,
+// not the price; "(unused)" columns are never picked; other tables keep at
+// most five columns besides the photo.
+func TestDefaultColumns(t *testing.T) {
+	raw, err := os.ReadFile("../../examples/booking-uae.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	def, errs := appdef.Parse(raw)
+	if def == nil {
+		t.Fatalf("parse: %v", errs)
+	}
+	var bookings appdef.Table
+	for _, tb := range def.Tables {
+		if tb.Name == "bookings" {
+			bookings = tb
+		}
+	}
+	got := strings.Join(defaultColumns(bookings), ",")
+	for _, want := range []string{"customer_name", "item", "staff_name", "date", "time", "status"} {
+		if !strings.Contains(","+got+",", ","+want+",") {
+			t.Errorf("bookings defaults %s miss %s", got, want)
+		}
+	}
+	if strings.Contains(","+got+",", ",price,") {
+		t.Errorf("bookings defaults %s include the price", got)
+	}
+
+	fridges := appdef.Table{Name: "fridges", Columns: []appdef.Column{
+		{Name: "photo", Type: "image"}, {Name: "name", Type: "text"}, {Name: "brand", Type: "text", Label: "Brand (unused)"},
+		{Name: "model", Type: "text", Label: "Model (unused)"}, {Name: "size", Type: "text"}, {Name: "location", Type: "text"},
+		{Name: "condition", Type: "text"}, {Name: "serial", Type: "text"}, {Name: "notes_short", Type: "text"},
+	}}
+	cols := defaultColumns(fridges)
+	if s := strings.Join(cols, ","); strings.Contains(s, "brand") || strings.Contains(s, "model") {
+		t.Errorf("unused columns picked: %s", s)
+	}
+	if len(cols) > 6 || cols[0] != "photo" {
+		t.Errorf("a table without a calendar keeps the photo and at most five columns: %v", cols)
 	}
 }
