@@ -1,6 +1,10 @@
 package web
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/arif-rachim/renoxium/internal/applog"
+)
 
 func TestFriendlyError(t *testing.T) {
 	for _, c := range []struct{ raw, text, where string }{
@@ -31,5 +35,15 @@ func TestFriendlyResult(t *testing.T) {
 		if got := friendlyResult(raw); got != want {
 			t.Errorf("%q: got %q, want %q", raw, got, want)
 		}
+	}
+}
+
+func TestCurrentErrors(t *testing.T) {
+	if n := currentErrors(nil, 3); n != 0 {
+		t.Fatalf("no events count as %d", n)
+	}
+	evs := []applog.Event{{Version: 9}, {Version: 21}, {Version: 21}}
+	if n := currentErrors(evs, 21); n != 2 {
+		t.Fatalf("live version 21 has 2 errors, got %d", n)
 	}
 }

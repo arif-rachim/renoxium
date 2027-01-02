@@ -90,13 +90,14 @@ func friendlyError(raw string) plainError {
 // problemRow is a logged error with its plain wording.
 type problemRow struct {
 	applog.Event
-	Plain plainError
+	Plain   plainError
+	Version int // the version that logged the error, shown after its time
 }
 
 func plainProblems(evs []applog.Event) []problemRow {
 	rows := make([]problemRow, len(evs))
 	for i, e := range evs {
-		rows[i] = problemRow{Event: e, Plain: friendlyError(e.Message)}
+		rows[i] = problemRow{Event: e, Plain: friendlyError(e.Message), Version: e.Version}
 	}
 	return rows
 }

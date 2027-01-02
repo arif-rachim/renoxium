@@ -487,7 +487,7 @@ func (s *Site) adminApp(w http.ResponseWriter, r *http.Request) {
 		"Shell": sh, "Info": info, "Days": days, "Periods": periodLinks, "KPIs": kpis,
 		"VisitorsChart": visitorsChart, "SalesChart": salesChart, "TrafficHref": trafficHref, "SalesHref": salesHref,
 		"Pages": shares(traffic.Pages), "Sources": shares(traffic.Sources),
-		"Work": work, "Content": content, "Agent": agent, "Recent": recent, "Problems": plainProblems(problems),
+		"Work": work, "Content": content, "Agent": agent, "Recent": recent, "Problems": plainProblems(problems), "CurrentProblems": currentErrors(problems, info.LiveVersion),
 		"MCPURL": s.platform.LiveMCPURL(app), "Jobs": plainJobs(s.platform.JobStates(app)),
 		"Example": strings.TrimPrefix(app, platform.DemoPrefix),
 	})
