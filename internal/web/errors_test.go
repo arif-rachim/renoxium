@@ -1,6 +1,7 @@
 package web_test
 
 import (
+	"net/http"
 	"strings"
 	"testing"
 
@@ -138,5 +139,35 @@ func TestOldVersionErrorsDoNotAlert(t *testing.T) {
 	r, _ = c.Get(e.base + "/errors")
 	if page := read(t, r); !strings.Contains(page, "<span>version 1</span>") {
 		t.Fatalf("/errors must still list the old error: %s", page)
+	}
+}
+
+// Error pages say what to do next: a signed-in 404 keeps the dashboard
+// header, an expired reset link offers a new one, and an app without API
+// routes gets a styled page back to its API settings.
+func TestErrorPagesOfferANextStep(t *testing.T) {
+	e := newEnv(t)
+	anon := e.browser()
+	r, _ := anon.Get(e.base + "/no-such-page")
+	if page := read(t, r); r.StatusCode != http.StatusNotFound || !strings.Contains(page, "Start free") {
+		t.Fatalf("a signed-out 404 keeps the public header: %d %s", r.StatusCode, page)
+	}
+	r, _ = anon.Get(e.base + "/reset?token=nonsense")
+	if page := read(t, r); !strings.Contains(page, `href="/forgot"`) || !strings.Contains(page, "Get a new link") {
+		t.Fatalf("an expired reset link offers a new one: %s", page)
+	}
+
+	c := e.browser()
+	e.signup(c, "yara@shop.ae")
+	r, _ = c.Get(e.base + "/no-such-page")
+	if page := read(t, r); r.StatusCode != http.StatusNotFound || strings.Contains(page, "Start free") || !strings.Contains(page, "Go to your apps") {
+		t.Fatalf("a signed-in 404 keeps the dashboard header: %d %s", r.StatusCode, page)
+	}
+	e.publishShop(c, "yara-shop")
+	r, _ = c.Get(e.base + "/apps/yara-shop/api/docs")
+	page := read(t, r)
+	if r.StatusCode != http.StatusNotFound || !strings.HasPrefix(r.Header.Get("Content-Type"), "text/html") ||
+		!strings.Contains(page, "This app has no API routes yet.") || !strings.Contains(page, `href="/apps/yara-shop/api"`) {
+		t.Fatalf("api docs without routes: %d %s %s", r.StatusCode, r.Header.Get("Content-Type"), page)
 	}
 }

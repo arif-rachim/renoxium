@@ -21,7 +21,9 @@ func (s *Site) apiDocsPage(w http.ResponseWriter, r *http.Request) {
 	if _, app, ok := s.owner(w, r); ok {
 		body, err := s.platform.APIDocsHTML(app, platform.Live)
 		if err != nil {
-			http.Error(w, "No API description: "+err.Error()+". Publish the app with API routes first.", http.StatusNotFound)
+			render(w, http.StatusNotFound, "error", map[string]any{"Signed": true,
+				"Message": "This app has no API routes yet. Ask your AI assistant to add them, then publish.",
+				"Action":  shellLink{Label: "Back to API", Href: "/apps/" + app + "/api"}})
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")

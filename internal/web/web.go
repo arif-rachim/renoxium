@@ -232,7 +232,8 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if !s.singleAppAllows(r.URL.Path) {
-			render(w, http.StatusNotFound, "notfound", nil)
+			_, signed := s.currentUser(r)
+			render(w, http.StatusNotFound, "notfound", map[string]any{"Signed": signed})
 			return
 		}
 	}
@@ -254,7 +255,8 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "frame-ancestors 'none'")
 	}
 	if _, pattern := s.mux.Handler(r); pattern == "" {
-		render(w, http.StatusNotFound, "notfound", nil)
+		_, signed := s.currentUser(r)
+		render(w, http.StatusNotFound, "notfound", map[string]any{"Signed": signed})
 		return
 	}
 	if r.Method == http.MethodGet && isPublicPage(r.URL.Path) {
@@ -2020,9 +2022,9 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <li>The app counts toward your account's apps.</li></ul>
 {{with .Error}}<p class="flash bad" role="alert">{{.}}</p>{{else}}<form method="post" action="/transfer/{{.Token}}"><input type="hidden" name="csrf" value="{{.CSRF}}"><div class="actions"><button>Become the owner of {{.Transfer.App}}</button><a class="button secondary" href="/">Not now</a></div></form>{{end}}</div>{{template "bottom"}}{{end}}
 
-{{define "notfound"}}{{template "top" "Page not found"}}<div class="card"><h1>This page does not exist</h1><p>The address may be mistyped, or the page was moved.</p><p><a class="button" href="/">Go to Renoxium</a></p></div>{{template "bottom"}}{{end}}
+{{define "notfound"}}{{if .Signed}}{{template "signedtop" "Page not found"}}{{else}}{{template "top" "Page not found"}}{{end}}<div class="card"><h1>This page does not exist</h1><p>The address may be mistyped, or the page was moved.</p><p><a class="button" href="/">{{if .Signed}}Go to your apps{{else}}Go to Renoxium{{end}}</a></p></div>{{template "bottom"}}{{end}}
 
-{{define "error"}}{{if .Signed}}{{template "signedtop" "Error"}}{{else}}{{template "top" "Error"}}{{end}}<div class="card"><h1>Something is wrong</h1><p>{{.Message}}</p></div>{{template "bottom"}}{{end}}
+{{define "error"}}{{if .Signed}}{{template "signedtop" "Error"}}{{else}}{{template "top" "Error"}}{{end}}<div class="card"><h1>Something is wrong</h1><p>{{.Message}}</p>{{with .Action}}<p><a class="button" href="{{.Href}}">{{.Label}}</a></p>{{end}}</div>{{template "bottom"}}{{end}}
 `))
 
 func render(w http.ResponseWriter, status int, name string, data any) {
