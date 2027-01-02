@@ -4,9 +4,12 @@ import (
 	"bytes"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/arif-rachim/renoxium/internal/appdef"
 )
 
 func buildList(t *testing.T, target string, lv ListView) (*ListView, string) {
@@ -104,7 +107,7 @@ func TestListViewDefaultsAndFormats(t *testing.T) {
 			t.Fatalf("column %s: %q, want %q", c.Key, c.Cls, want[i])
 		}
 	}
-	for _, s := range []string{`<span class="n">1,250.50</span> <span class="cur">AED</span>`, `<span class="tag"><bdi>paid</bdi></span>`, "4 Mar 2026, 09:05", `title="4 Mar 2026, 09:05:00 UTC"`,
+	for _, s := range []string{`<span class="n">1,250.50</span> <span class="cur">AED</span>`, `<span class="tag t-ok"><bdi>paid</bdi></span>`, "4 Mar 2026, 09:05", `title="4 Mar 2026, 09:05:00 UTC"`,
 		`data-edit="/o/7"`, `data-del="/o/7/delete"`, `data-name="Mariam"`, `data-swipe data-csrf="tok"`} {
 		if !strings.Contains(page, s) {
 			t.Fatalf("page lacks %s", s)
@@ -116,5 +119,60 @@ func TestListViewDefaultsAndFormats(t *testing.T) {
 	}
 	if got := moneyText(-3.005); got != "-3.01" && got != "-3.00" {
 		t.Fatal(got)
+	}
+}
+
+// defaultColumns: a booking calendar shows who, what, with whom and when,
+// not the price; "(unused)" columns are never picked; other tables keep at
+// most five columns besides the photo.
+func TestDefaultColumns(t *testing.T) {
+	raw, err := os.ReadFile("../../examples/booking-uae.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	def, errs := appdef.Parse(raw)
+	if def == nil {
+		t.Fatalf("parse: %v", errs)
+	}
+	var bookings appdef.Table
+	for _, tb := range def.Tables {
+		if tb.Name == "bookings" {
+			bookings = tb
+		}
+	}
+	got := strings.Join(defaultColumns(bookings), ",")
+	for _, want := range []string{"customer_name", "item", "staff_name", "date", "time", "status"} {
+		if !strings.Contains(","+got+",", ","+want+",") {
+			t.Errorf("bookings defaults %s miss %s", got, want)
+		}
+	}
+	if strings.Contains(","+got+",", ",price,") {
+		t.Errorf("bookings defaults %s include the price", got)
+	}
+
+	fridges := appdef.Table{Name: "fridges", Columns: []appdef.Column{
+		{Name: "photo", Type: "image"}, {Name: "name", Type: "text"}, {Name: "brand", Type: "text", Label: "Brand (unused)"},
+		{Name: "model", Type: "text", Label: "Model (unused)"}, {Name: "size", Type: "text"}, {Name: "location", Type: "text"},
+		{Name: "condition", Type: "text"}, {Name: "serial", Type: "text"}, {Name: "notes_short", Type: "text"},
+	}}
+	cols := defaultColumns(fridges)
+	if s := strings.Join(cols, ","); strings.Contains(s, "brand") || strings.Contains(s, "model") {
+		t.Errorf("unused columns picked: %s", s)
+	}
+	if len(cols) > 6 || cols[0] != "photo" {
+		t.Errorf("a table without a calendar keeps the photo and at most five columns: %v", cols)
+	}
+}
+
+func TestPillTone(t *testing.T) {
+	for in, want := range map[string]string{"Needs repair": "bad", "Good condition": "ok", "pending": "wait", "400L chest freezer": "", "": ""} {
+		if got := pillTone(in); got != want {
+			t.Errorf("pillTone(%q) = %q, want %q", in, got, want)
+		}
+	}
+	_, page := buildList(t, "/x", ListView{Title: "Fridges", Rows: []ListRow{{ID: 1, Values: map[string]any{"condition": "Needs repair"}}},
+		Total: 1, Page: 1, PageSize: 25, Columns: []ListColumn{{Key: "condition", Label: "Condition", Type: "status"}}})
+	if !strings.Contains(page, `class="tag t-bad"`) {
+		t.Fatalf("a Needs repair pill should be red: %s", page)
 	}
 }

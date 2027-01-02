@@ -232,7 +232,8 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if !s.singleAppAllows(r.URL.Path) {
-			render(w, http.StatusNotFound, "notfound", nil)
+			_, signed := s.currentUser(r)
+			render(w, http.StatusNotFound, "notfound", map[string]any{"Signed": signed})
 			return
 		}
 	}
@@ -254,7 +255,8 @@ func (s *Site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Security-Policy", "frame-ancestors 'none'")
 	}
 	if _, pattern := s.mux.Handler(r); pattern == "" {
-		render(w, http.StatusNotFound, "notfound", nil)
+		_, signed := s.currentUser(r)
+		render(w, http.StatusNotFound, "notfound", map[string]any{"Signed": signed})
 		return
 	}
 	if r.Method == http.MethodGet && isPublicPage(r.URL.Path) {
@@ -358,6 +360,22 @@ func (s *Site) cookieName(name string) string {
 func (s *Site) setCookie(w http.ResponseWriter, name, value string, maxAge time.Duration) {
 	http.SetCookie(w, &http.Cookie{Name: s.cookieName(name), Value: value, Path: "/", HttpOnly: true, Secure: s.secure,
 		SameSite: http.SameSiteLaxMode, MaxAge: int(maxAge.Seconds())})
+	if name == sessionCookie {
+		s.setSignedHint(w, value != "", maxAge)
+	}
+}
+
+// signedHintCookie tells the public pages' script (template "signedhint")
+// that this browser is signed in, so the shared, cached pages can show "Go
+// to dashboard" instead of "Sign in". It holds no secret and script reads it.
+const signedHintCookie = "rx_in"
+
+func (s *Site) setSignedHint(w http.ResponseWriter, on bool, maxAge time.Duration) {
+	c := &http.Cookie{Name: signedHintCookie, Value: "1", Path: "/", Secure: s.secure, SameSite: http.SameSiteLaxMode, MaxAge: int(maxAge.Seconds())}
+	if !on {
+		c.Value, c.MaxAge = "", -1
+	}
+	http.SetCookie(w, c)
 }
 
 // csrfToken returns the double-submit token for this browser, setting it if needed.
@@ -908,7 +926,7 @@ var pages = template.Must(template.New("").Parse(brandDefines + themeDefines + u
 <p class="ar" lang="ar" dir="rtl">الطلبات والحجوزات والمدفوعات في مكان واحد</p>
 <p>Describe your business to ChatGPT or Claude. Renoxium builds the website, you check the preview, and nothing goes live until you publish.</p>
 <ul><li>Card payments to your own Stripe account, or cash on delivery</li><li>English and Arabic, with AED prices and 5% VAT</li><li>No credits: change your site as often as you like</li><li>Free to start: up to 3 apps, no card needed</li></ul></aside></div></body></html>{{end}}
-{{define "apptop"}}{{template "head" .Shell.Title}}<body class="app">{{if .Shell.SingleApp}}{{template "nav" "single"}}{{else}}{{template "nav"}}{{end}}{{template "bnav" .Shell.Bottom}}<div class="shell">{{template "sidenav" .Shell}}<main class="appmain">{{if .Shell.Demo}}{{template "demo_note"}}{{end}}{{with .Shell.Throttle}}<p class="note throttle" role="status" style="border-color:var(--sun);background:var(--sun-soft)"><strong>Limited by Renoxium.</strong> {{.}}</p>{{end}}{{if .Shell.PreviewData}}<p class="note previewdata" role="status" style="border-color:var(--sun);background:var(--sun-soft)"><strong>Preview data.</strong> You are seeing and editing the preview's test data, not your live site. It is kept when your assistant changes the app (before the first publish, starting rows a change edits take their new values; the first change after a publish starts again from a copy of the live data), and it never goes live. Photos you upload keep working: to keep one in the app, tell your assistant where it belongs, as it can see the photos you uploaded. <a href="/apps/{{.Shell.App}}/data-stage?back={{.Shell.Here}}">Back to live data</a></p>{{end}}{{end}}
+{{define "apptop"}}{{template "head" .Shell.Title}}<body class="app">{{if .Shell.SingleApp}}{{template "nav" "single"}}{{else}}{{template "nav"}}{{end}}{{template "bnav" .Shell.Bottom}}<div class="shell">{{template "sidenav" .Shell}}<main class="appmain">{{if .Shell.Demo}}{{template "demo_note" .Shell.DemoExample}}{{end}}{{with .Shell.Throttle}}<p class="note throttle" role="status" style="border-color:var(--sun);background:var(--sun-soft)"><strong>Limited by Renoxium.</strong> {{.}}</p>{{end}}{{if .Shell.PreviewNote}}<p class="note previewdata" role="status" style="border-color:var(--sun);background:var(--sun-soft)"><strong>Preview data.</strong> Changes here do not affect your live site. <a href="/apps/{{.Shell.App}}/data-stage?back={{.Shell.Here}}">Back to live data</a></p>{{end}}{{end}}
 {{define "appbottom"}}</main></div>
 </body></html>{{end}}
 {{/* bnav is the bar at the foot of a phone's screen: a few pages owners open every day, and Menu for the rest. It also turns on page transitions, which only the signed-in pages use, and lets Chrome and Edge prepare a page in the background when a finger lands on, or the mouse rests on, a link to it (Speculation Rules, moderate). Only pages that just show something are listed (the publish and delete pages only ask first): never sign-out, export, transfer, the data switch, Stripe or WhatsApp connect, or the preview, which act when opened. A prepared page is thrown away unless it is opened within moments, so it never shows old data after a save. */}}{{define "bnav"}}<style>@view-transition{navigation:auto}</style><script type="speculationrules">{"prerender":[{"where":{"and":[{"or":[{"href_matches":{"pathname":"/"}},{"href_matches":{"pathname":"/account"}},{"href_matches":{"pathname":"/billing"}},{"href_matches":{"pathname":"/templates"}},{"href_matches":{"pathname":"/templates/:example"}},{"href_matches":{"pathname":"/academy"}},{"href_matches":{"pathname":"/academy/:lesson"}},{"href_matches":{"pathname":"/connect"}},{"href_matches":{"pathname":"/account/whatsapp"}},{"href_matches":{"pathname":"/account/whatsapp/:id"}},{"href_matches":{"pathname":"/apps/:app"}},{"href_matches":{"pathname":"/apps/:app/:page"}},{"href_matches":{"pathname":"/apps/:app/t/:table"}},{"href_matches":{"pathname":"/apps/:app/t/:table/:id"}},{"href_matches":{"pathname":"/operator"}},{"href_matches":{"pathname":"/operator/:page"}}]},{"not":{"or":[{"href_matches":{"pathname":"/apps/:app/transfer"}},{"href_matches":{"pathname":"/apps/:app/export"}},{"href_matches":{"pathname":"/apps/:app/data-stage"}},{"href_matches":{"pathname":"/apps/:app/preview"}},{"href_matches":{"pathname":"/account/whatsapp/connect"}},{"href_matches":{"pathname":"/operator/growth.csv"}}]}},{"not":{"selector_matches":"[download],[target],[data-no-prerender],[href^=http],[href^=\\/\\/]"}}]},"eagerness":"moderate"}]}</script>{{template "rxconfirm"}}{{if .}}<nav class="bnav" aria-label="Quick links">{{range .}}<a href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{template "bicon" .Icon}}<span>{{.Label}}</span></a>{{end}}<button type="button" class="bmore" aria-controls="sidemenu" aria-expanded="false">{{template "bicon" "menu"}}<span>Menu</span></button></nav>{{end}}{{end}}
@@ -936,7 +954,7 @@ var cur=row.querySelector("[aria-current]");if(!cur)return;var r=row.getBounding
 row.scrollLeft+=c.left-r.left-(r.width-c.width)/2})});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.body.classList.contains("menu-open")){document.body.classList.remove("menu-open");var b=document.querySelector(".menubtn");if(b){b.setAttribute("aria-expanded","false");b.focus()}}})</script>{{end}}
 {{define "authsigned"}}{{template "head" .}}<body class="auth"><header class="bar-top"><div class="in"><a class="logo" href="/" aria-label="Renoxium home">{{template "brandlogo"}}</a><nav aria-label="Main"><a href="/support">Support</a></nav></div></header><div class="authwrap"><main>{{end}}
-{{/* pubnav is the public header; true leaves out the sign-in links (on the sign-in pages themselves). */}}{{define "pubnav"}}<header class="bar-top"><div class="in"><a class="logo" href="/" aria-label="Renoxium home">{{template "brandlogo"}}</a><nav aria-label="Main"><a href="/templates">Templates</a><a class="wide" href="/#pricing">Pricing</a><a class="wide" href="/connect">Connect</a>{{if not .}}<a href="/login">Sign in</a><a class="button sm" href="/signup">Start free</a>{{end}}</nav></div></header>{{end}}
+{{/* pubnav is the public header; true leaves out the sign-in links (on the sign-in pages themselves). */}}{{define "pubnav"}}<header class="bar-top"><div class="in"><a class="logo" href="/" aria-label="Renoxium home">{{template "brandlogo"}}</a><nav aria-label="Main"><a href="/templates">Templates</a><a class="wide" href="/features">Features</a><a href="/pricing">Pricing</a><a class="wide" href="/connect">Connect</a>{{if not .}}<a href="/login" data-out>Sign in</a><a class="button sm" href="/signup" data-out>Start free</a><a class="button sm" href="/" data-in hidden>Go to dashboard</a>{{end}}</nav></div></header>{{if not .}}{{template "signedhint"}}{{end}}{{end}}
 {{define "head"}}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.}} · Renoxium</title>{{template "icons"}}{{template "fonts"}}<style>
 :root{color-scheme:light dark;--series:#2b4a85;--brand:#13203a;--fg:#13203a;--muted:#4b5870;--bg:#eef1f5;--card:#fff;--line:#d6dce5;--accent:#13203a;--accent-ink:#fff;--accent-soft:#e6ebf3;--gold:#b8892e;--sun:#b8892e;--sun-soft:#f5ecd9;--live:#1a7a47;--bad:#b3261e;--radius:12px;--gold-text:#85650f;--info-bg:#eef3fb;--info-line:#c7d5ee;--info-ink:#2b4a85;--ok-bg:#ebf6ef;--ok-line:#bcdfc8;--ok-ink:#1a7a47;--warn-bg:#fdf4e3;--warn-line:#eed49b;--warn-ink:#8a5a00;--bad-bg:#fdeeed;--bad-line:#f1c2bd;--bad-ink:#b3261e}
@@ -1363,7 +1381,7 @@ body.app:has(.dash) .note{border-radius:12px;font-size:14px}}
 <p class="fine">You can disconnect {{.Client}} at any time in Account settings.</p></form>{{template "authbottom"}}{{end}}
 
 {{define "demo_note"}}<p class="note" style="border:0;background:var(--accent-soft);margin-bottom:20px">
-This is the owner's admin panel of a template demo, shown read-only. In your own app you add, change and delete here, on your phone or computer. The data is public and deleted every hour.</p>{{end}}
+This is the owner's admin panel of a template demo, shown read-only. In your own app you add, change and delete here, on your phone or computer. The data is public and deleted every hour. <a href="/templates/{{.}}/use">Use this template</a></p>{{end}}
 
 {{define "admin_app"}}{{template "apptop" .}}
 <div class="pagehead"><div><h1>Overview</h1><p class="sub">{{if .Shell.Demo}}What the owner of this template sees every day.{{else if .Shell.IsEditor}}You are an editor of this app.{{else if not .Shell.IsOwner}}You have staff access to this app.{{else}}How {{.Info.App}} is doing, in UAE time.{{end}}</p></div>
@@ -1374,11 +1392,11 @@ This is the owner's admin panel of a template demo, shown read-only. In your own
 Next: connect your AI assistant and ask it to change the names, prices and photos to yours. Claude's free plan is enough, and there are no credits: change it as often as you like.</div>
 <div class="acts"><a class="button" href="/apps/{{.Info.App}}/preview" target="_blank" rel="noopener">Open the preview</a><a class="button secondary" href="/connect">Connect your assistant</a></div></div>{{end}}
 {{template "tabs" .Tabs}}
-{{if and .Problems (ne .Tab "status")}}<p class="flash bad"><span><strong>Recent errors:</strong> {{len .Problems}} on your site. <a href="/apps/{{.Info.App}}/status">See them</a>, then ask your assistant to check the Renoxium logs and fix them.</span></p>{{end}}
+{{if and .CurrentProblems (ne .Tab "status")}}<p class="flash bad"><span><strong>Recent errors:</strong> {{.CurrentProblems}} on your site. <a href="/apps/{{.Info.App}}/status">See them</a>, then ask your assistant to check the Renoxium logs and fix them.</span></p>{{end}}
 {{if eq .Tab "sales"}}<div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><section class="panel bcell"><div class="ph"><h2>Most viewed pages</h2><span class="muted">page views</span></div><p class="help">The pages people open most. Put your best offers on these.</p>{{if .Pages}}<ul class="bars">{{range .Pages}}<li><span class="nm">{{.Name}}</span><span class="ct">{{.Count}}</span><span class="tr"><i style="width:{{.Width}}%"></i></span></li>{{end}}</ul>{{else}}<p class="muted">No visits yet.</p>{{end}}</section><section class="panel bcell"><div class="ph"><h2>Where visitors come from</h2><span class="muted">page views</span></div><p class="help">The site or app that sent each visitor, so you know which posts and ads bring people in.</p>{{if .Sources}}<ul class="bars">{{range .Sources}}<li><span class="nm">{{.Name}}</span><span class="ct">{{.Count}}</span><span class="tr"><i style="width:{{.Width}}%"></i></span></li>{{end}}</ul><p class="muted" style="margin:12px 0 0">Add <code>?utm_source=instagram</code> to links you share to see each channel here.</p>{{else}}<p class="muted">No visits yet.</p>{{end}}</section>{{if .Shell.IsOwner}}<section class="panel bcell"><div class="ph"><h2>Latest payments</h2><a href="/apps/{{.Info.App}}/payments">All payments</a></div><p class="help">The last card payments, with who paid and their status. Refunds are on the payments page.</p>{{if .Recent}}<div class="tablebox" style="border:0;max-height:none"><table class="rx"><thead><tr><th>Order</th><th>Status</th><th>Amount</th><th>Customer</th><th>Date</th></tr></thead><tbody>
 {{range .Recent}}<tr><td class="t" data-label="Order">{{.Reference}}</td><td data-label="Status"><span class="tag">{{.Status}}</span></td><td class="num" data-label="Amount"><span>{{printf "%.2f" .Amount}} <span class="cur">{{.Currency}}</span></span></td><td data-label="Customer">{{.CustomerEmail}}</td><td data-label="Date">{{.CreatedAt}}</td></tr>{{end}}</tbody></table></div>{{else}}<p class="muted" style="margin:0">No card payments yet. <a href="/apps/{{.Info.App}}/payments">Connect Stripe</a> to take cards; cash orders are in your tables.</p>{{end}}</section>{{end}}
 {{if not .Shell.IsOwner}}<section class="panel bcell"><p class="muted">Payments are shown to the owner.</p></section>{{end}}</div>
-{{else if eq .Tab "status"}}<div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))"><section class="panel bcell"><div class="ph"><h2>Recent errors</h2></div><p class="help">Things that went wrong on your site for a customer. To fix them, ask your assistant to "check the Renoxium logs and fix the errors".</p>{{if .Problems}}<ul class="errs" style="list-style:none;padding:0;margin:0">{{range .Problems}}<li style="padding:10px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere"><span class="muted">{{if .LocalTime}}{{.LocalTime}}{{else}}{{.Time}}{{end}}</span>{{template "plainerr" .Plain}}</li>{{end}}</ul>{{else}}<p class="muted">No errors on your site.</p>{{end}}</section>{{if and .Shell.Builds .Jobs}}<section class="panel bcell"><div class="ph"><h2>Scheduled jobs</h2></div><p class="help">Work your site does by itself at set times, such as reminders and daily reports.</p>{{if (index .Jobs 0).NotLive}}<p class="muted">Jobs run only on the live app: these start once the app is published.</p>{{end}}<div class="scroll"><table class="rx"><thead><tr><th>Job</th><th>Runs</th><th>Next run</th><th>Last run</th></tr></thead><tbody>
+{{else if eq .Tab "status"}}<div class="bento fill" style="grid-template-columns:repeat(auto-fit,minmax(340px,1fr))"><section class="panel bcell"><div class="ph"><h2>Recent errors</h2></div><p class="help">Things that went wrong on your site for a customer. To fix them, ask your assistant to "check the Renoxium logs and fix the errors".</p>{{if .Problems}}<ul class="errs" style="list-style:none;padding:0;margin:0">{{range .Problems}}<li style="padding:10px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere"><span class="muted">{{if .LocalTime}}{{.LocalTime}}{{else}}{{.Time}}{{end}} · version {{.Version}}</span>{{template "plainerr" .Plain}}</li>{{end}}</ul>{{else}}<p class="muted">No errors on your site.</p>{{end}}</section>{{if and .Shell.Builds .Jobs}}<section class="panel bcell"><div class="ph"><h2>Scheduled jobs</h2></div><p class="help">Work your site does by itself at set times, such as reminders and daily reports.</p>{{if (index .Jobs 0).NotLive}}<p class="muted">Jobs run only on the live app: these start once the app is published.</p>{{end}}<div class="scroll"><table class="rx"><thead><tr><th>Job</th><th>Runs</th><th>Next run</th><th>Last run</th></tr></thead><tbody>
 {{range .Jobs}}<tr><td class="t" data-label="Job">{{.Name}}</td><td data-label="Runs">{{.Schedule}}</td><td data-label="Next run">{{if .NotLive}}after publishing{{else if .NextLocal}}{{.NextLocal}} <span class="muted">({{.Zone}})</span>{{else}}—{{end}}</td><td data-label="Last run" class="stack">{{if .Status}}<span class="when">{{.LastLocal}} <span class="muted">({{.Zone}})</span></span>{{if eq .Status "ok"}} <span class="ok">ok</span>{{with .Result}}<span class="jres muted">{{.}}</span>{{end}}{{else}}{{template "plainerr" .Plain}}{{end}}{{else}}not yet{{end}}</td></tr>{{end}}</tbody></table></div></section>{{end}}
 <section class="panel bcell"><div class="ph"><h2>Addresses</h2></div><p class="help">Where people find your site. Share it on Instagram, WhatsApp and Google Business.</p><dl class="addr" style="margin:0">{{with .Shell.SiteURL}}<dt class="muted" style="font-size:13px">Your site</dt><dd style="margin:0 0 10px;overflow-wrap:anywhere"><a href="{{.}}/">{{.}}</a></dd>{{end}}
 {{with .MCPURL}}<dt class="muted" style="font-size:13px">For customers' AI assistants</dt><dd style="margin:0"><input readonly value="{{.}}" aria-label="Address for AI assistants" onfocus="this.select()" style="font:13px ui-monospace,monospace;padding:8px 10px;margin-top:4px"></dd>{{end}}</dl>
@@ -1536,9 +1554,11 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <button>Change password</button><p class="fine">Connected agents (ChatGPT, Claude) will need to connect again.</p></form>{{end}}
 <section class="panel bcell" id="assistants"><div class="ph"><h2>Connected AI assistants</h2></div>
 {{with .Disconnected}}<p class="flash ok">{{.}} was disconnected. It can no longer reach your account.</p>{{end}}
-{{if .Connections}}<ul class="plain conns">{{range .Connections}}<li><div><strong>{{.Name}}</strong><span class="muted"> · {{.Host}}</span>
-<div class="fine">{{if not .ConnectedAt.IsZero}}Connected {{.ConnectedAt.UTC.Format "2 Jan 2006"}}{{end}}{{if not .LastUsedAt.IsZero}} · last active {{.LastUsedAt.UTC.Format "2 Jan 2006"}}{{end}}</div></div>
-<form method="post" action="/account/assistants/disconnect"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="client" value="{{.ClientID}}"><button class="secondary" style="margin:0;white-space:nowrap">Disconnect</button></form></li>{{end}}</ul>
+{{if .Connections}}{{if .AnyUnused}}<form method="post" action="/account/assistants/disconnect-unused" data-confirm="Disconnect unused assistants?" data-confirm-detail="Assistants not used in the last 30 days must be connected again before they can work on your apps." data-confirm-ok="Disconnect unused" style="margin:0 0 10px"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="secondary" style="margin:0">Disconnect unused</button></form>{{end}}<ul class="plain conns">{{range .AssistantGroups}}<li style="flex-wrap:wrap">{{with .Latest}}<div><strong>{{.Name}}</strong><span class="muted"> · {{.Host}}</span>
+<div class="fine">{{if not .ConnectedAt.IsZero}}Connected {{.ConnectedAt.UTC.Format "2 Jan 2006"}}{{end}}{{if not .LastUsedAt.IsZero}} · last active {{.LastUsedAt.UTC.Format "2 Jan 2006"}}{{else}} · never used{{end}}</div></div>
+<form method="post" action="/account/assistants/disconnect"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="client" value="{{.ClientID}}"><button class="secondary" style="margin:0;white-space:nowrap">Disconnect</button></form>{{end}}{{with .Others}}<details style="flex-basis:100%"><summary class="fine">{{len .}} older connection{{if gt (len .) 1}}s{{end}}</summary><ul class="plain conns">{{range .}}<li><div><strong>{{.Name}}</strong><span class="muted"> · {{.Host}}</span>
+<div class="fine">{{if not .ConnectedAt.IsZero}}Connected {{.ConnectedAt.UTC.Format "2 Jan 2006"}}{{end}}{{if not .LastUsedAt.IsZero}} · last active {{.LastUsedAt.UTC.Format "2 Jan 2006"}}{{else}} · never used{{end}}</div></div>
+<form method="post" action="/account/assistants/disconnect"><input type="hidden" name="csrf" value="{{$.CSRF}}"><input type="hidden" name="client" value="{{.ClientID}}"><button class="secondary" style="margin:0;white-space:nowrap">Disconnect</button></form></li>{{end}}</ul></details>{{end}}</li>{{end}}</ul>
 <p class="fine">An assistant you disconnect must be connected again, and approved by you, before it can work on your apps.</p>
 {{else}}<p class="muted">No AI assistant is connected. Add Renoxium to ChatGPT or Claude: <a href="/connect">how to connect</a>.</p>{{end}}</section>
 <section class="panel bcell" id="sessions"><div class="ph"><h2>Signed-in browsers</h2></div>
@@ -1898,7 +1918,7 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 .usepage{display:grid;gap:16px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .usepage .shot{margin:0;display:flex;flex-direction:column;overflow:hidden;padding:0}
 .usepage .shot .img{flex:1 1 0;min-height:160px;background:var(--bg);overflow:hidden;border-bottom:1px solid var(--line)}
-.usepage .shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.usepage .shot img{display:block;width:100%;height:auto;object-fit:contain;object-position:top}
 .usepage .shot .tx{padding:16px 20px}.usepage .shot h2{font-size:20px;margin:0 0 6px}.usepage .shot p{margin:0;color:var(--muted);font-size:14.5px}
 .usepage .right{display:flex;flex-direction:column;gap:16px;min-height:0}
 .usepage .right>*{margin:0!important}
@@ -2004,9 +2024,9 @@ if(f)f.addEventListener("keydown",function(e){if(e.key==="Enter"&&(e.ctrlKey||e.
 <li>The app counts toward your account's apps.</li></ul>
 {{with .Error}}<p class="flash bad" role="alert">{{.}}</p>{{else}}<form method="post" action="/transfer/{{.Token}}"><input type="hidden" name="csrf" value="{{.CSRF}}"><div class="actions"><button>Become the owner of {{.Transfer.App}}</button><a class="button secondary" href="/">Not now</a></div></form>{{end}}</div>{{template "bottom"}}{{end}}
 
-{{define "notfound"}}{{template "top" "Page not found"}}<div class="card"><h1>This page does not exist</h1><p>The address may be mistyped, or the page was moved.</p><p><a class="button" href="/">Go to Renoxium</a></p></div>{{template "bottom"}}{{end}}
+{{define "notfound"}}{{if .Signed}}{{template "signedtop" "Page not found"}}{{else}}{{template "top" "Page not found"}}{{end}}<div class="card"><h1>This page does not exist</h1><p>The address may be mistyped, or the page was moved.</p><p><a class="button" href="/">{{if .Signed}}Go to your apps{{else}}Go to Renoxium{{end}}</a></p></div>{{template "bottom"}}{{end}}
 
-{{define "error"}}{{if .Signed}}{{template "signedtop" "Error"}}{{else}}{{template "top" "Error"}}{{end}}<div class="card"><h1>Something is wrong</h1><p>{{.Message}}</p></div>{{template "bottom"}}{{end}}
+{{define "error"}}{{if .Signed}}{{template "signedtop" "Error"}}{{else}}{{template "top" "Error"}}{{end}}<div class="card"><h1>Something is wrong</h1><p>{{.Message}}</p>{{with .Action}}<p><a class="button" href="{{.Href}}">{{.Label}}</a></p>{{end}}</div>{{template "bottom"}}{{end}}
 `))
 
 func render(w http.ResponseWriter, status int, name string, data any) {

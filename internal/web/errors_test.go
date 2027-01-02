@@ -1,6 +1,7 @@
 package web_test
 
 import (
+	"net/http"
 	"strings"
 	"testing"
 
@@ -88,5 +89,85 @@ func TestDashboardFiguresOpenWhatTheyCount(t *testing.T) {
 	r, _ = other.Get(e.base + "/errors")
 	if page := read(t, r); strings.Contains(page, "the oven caught fire") || !strings.Contains(page, "No errors") {
 		t.Error("another owner must not see these errors")
+	}
+}
+
+// Errors of an older version no longer raise alerts once a newer version is
+// live: "Your apps" and the overview count only the live version's errors,
+// while the Status tab and /errors still list them with their version.
+func TestOldVersionErrorsDoNotAlert(t *testing.T) {
+	e := newEnv(t)
+	c := e.browser()
+	e.signup(c, "lina@bakery.ae")
+	broken := &appdef.App{
+		Templates: map[string]string{"t": "home"},
+		Scripts:   map[string]string{"boom": "function handle(req) { throw new Error('the oven caught fire') }"},
+		Routes:    []appdef.Route{{Method: "GET", Path: "/", Template: "t"}, {Method: "GET", Path: "/boom", Script: "boom"}},
+	}
+	e.publishDef(c, "lina-bakery", broken)
+	if w := e.appGet("lina-bakery.renoxium.test", "/boom"); w.Code != 500 {
+		t.Fatalf("broken route: %d", w.Code)
+	}
+	r, _ := c.Get(e.base + "/")
+	if page := read(t, r); !strings.Contains(page, `<b class="cbadge bad">1 error</b>`) {
+		t.Fatalf("an error of the live version counts as 1: %s", page)
+	}
+
+	// Publish a newer version: the old error stops alerting.
+	sess := e.mcpSession(e.connect(c, e.registerClient()).AccessToken)
+	fixed := map[string]any{"templates": map[string]any{"t": "home again"}, "routes": []any{map[string]any{"method": "GET", "path": "/", "template": "t"}}}
+	if _, errText := call(t, sess, "apply_change", map[string]any{"app": "lina-bakery", "definition": fixed}); errText != "" {
+		t.Fatal(errText)
+	}
+	pub, errText := call(t, sess, "publish", map[string]any{"app": "lina-bakery"})
+	if errText != "" {
+		t.Fatal(errText)
+	}
+	e.confirmPublish(c, pub)
+	r, _ = c.Get(e.base + "/")
+	if page := read(t, r); strings.Contains(page, "cbadge bad") {
+		t.Fatalf("an old version's error still shows on Your apps: %s", page)
+	}
+	r, _ = c.Get(e.base + "/apps/lina-bakery")
+	if page := read(t, r); strings.Contains(page, "Recent errors:") {
+		t.Fatalf("an old version's error still shows the red banner: %s", page)
+	}
+	r, _ = c.Get(e.base + "/apps/lina-bakery/status")
+	if page := read(t, r); !strings.Contains(page, "the oven caught fire") || !strings.Contains(page, "· version 1</span>") {
+		t.Fatalf("the Status tab must still list the old error with its version: %s", page)
+	}
+	r, _ = c.Get(e.base + "/errors")
+	if page := read(t, r); !strings.Contains(page, "<span>version 1</span>") {
+		t.Fatalf("/errors must still list the old error: %s", page)
+	}
+}
+
+// Error pages say what to do next: a signed-in 404 keeps the dashboard
+// header, an expired reset link offers a new one, and an app without API
+// routes gets a styled page back to its API settings.
+func TestErrorPagesOfferANextStep(t *testing.T) {
+	e := newEnv(t)
+	anon := e.browser()
+	r, _ := anon.Get(e.base + "/no-such-page")
+	if page := read(t, r); r.StatusCode != http.StatusNotFound || !strings.Contains(page, "Start free") {
+		t.Fatalf("a signed-out 404 keeps the public header: %d %s", r.StatusCode, page)
+	}
+	r, _ = anon.Get(e.base + "/reset?token=nonsense")
+	if page := read(t, r); !strings.Contains(page, `href="/forgot"`) || !strings.Contains(page, "Get a new link") {
+		t.Fatalf("an expired reset link offers a new one: %s", page)
+	}
+
+	c := e.browser()
+	e.signup(c, "yara@shop.ae")
+	r, _ = c.Get(e.base + "/no-such-page")
+	if page := read(t, r); r.StatusCode != http.StatusNotFound || strings.Contains(page, "Start free") || !strings.Contains(page, "Go to your apps") {
+		t.Fatalf("a signed-in 404 keeps the dashboard header: %d %s", r.StatusCode, page)
+	}
+	e.publishShop(c, "yara-shop")
+	r, _ = c.Get(e.base + "/apps/yara-shop/api/docs")
+	page := read(t, r)
+	if r.StatusCode != http.StatusNotFound || !strings.HasPrefix(r.Header.Get("Content-Type"), "text/html") ||
+		!strings.Contains(page, "This app has no API routes yet.") || !strings.Contains(page, `href="/apps/yara-shop/api"`) {
+		t.Fatalf("api docs without routes: %d %s %s", r.StatusCode, r.Header.Get("Content-Type"), page)
 	}
 }

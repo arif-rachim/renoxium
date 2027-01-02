@@ -89,7 +89,8 @@ func (s *Site) resetForm(w http.ResponseWriter, r *http.Request) {
 	token := r.URL.Query().Get("token")
 	u, err := s.accounts.CheckEmailToken(token, accounts.PurposeReset)
 	if err != nil {
-		render(w, http.StatusBadRequest, "error", map[string]any{"Message": "This link has expired or was already used. Ask for a new one on the sign-in page."})
+		render(w, http.StatusBadRequest, "error", map[string]any{"Message": "This link has expired or was already used. Ask for a new one on the sign-in page.",
+			"Action": shellLink{Label: "Get a new link", Href: "/forgot"}})
 		return
 	}
 	render(w, http.StatusOK, "reset", map[string]any{"CSRF": s.csrfToken(w, r), "Token": token, "Email": u.Email})

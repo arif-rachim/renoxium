@@ -76,8 +76,14 @@ func TestDeleteApp(t *testing.T) {
 	if r.StatusCode != 200 || !strings.HasPrefix(r.Header.Get("Content-Type"), "text/csv") || !strings.HasPrefix(csvBody, "\ufeffid,") || strings.Count(csvBody, "\n") != 2 {
 		t.Fatalf("table csv: %d %q", r.StatusCode, csvBody)
 	}
-	if r, _ := c.Get(e.base + "/apps/dina-shop/t/products"); !strings.Contains(read(t, r), `/apps/dina-shop/t/products/export.csv`) {
+	r, _ = c.Get(e.base + "/apps/dina-shop/t/products")
+	listPage := read(t, r)
+	if !strings.Contains(listPage, `/apps/dina-shop/t/products/export.csv`) {
 		t.Fatal("no Download CSV on the table page")
+	}
+	// Add is the main action: the last button of the toolbar, after Download CSV.
+	if tools := listPage[strings.Index(listPage, `class="lv-tools"`):]; strings.Index(tools, "Download CSV") < 0 || strings.Index(tools, ">Add<") < strings.Index(tools, "Download CSV") {
+		t.Fatal("Download CSV must come before Add in the toolbar")
 	}
 	if r, _ := stranger.Get(e.base + "/apps/dina-shop/t/products/export.csv"); r.StatusCode != 404 {
 		t.Fatalf("someone else's csv: %d", r.StatusCode)

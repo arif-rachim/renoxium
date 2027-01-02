@@ -52,7 +52,7 @@ func (s *Site) appCard(ctx context.Context, info platform.AppInfo) appCard {
 	}
 	_, c.Visitors, _ = s.platform.Visitors(ctx, info.App, "", 1)
 	if errs, err := s.platform.Logs(info.App, applog.Filter{Stage: platform.Live, Level: "error", Limit: recentErrors}); err == nil {
-		c.Errors = len(errs)
+		c.Errors = currentErrors(errs, info.LiveVersion)
 	}
 	return c
 }

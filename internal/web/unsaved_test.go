@@ -7,6 +7,8 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+
+	"github.com/arif-rachim/renoxium/internal/appdef"
 )
 
 // Business data changed only in the preview's test data (change_preview_row)
@@ -461,5 +463,67 @@ func TestUnsavedValuesAreCopiedNotAskedFor(t *testing.T) {
 	// Another table's seed: nothing about services.
 	if parts, _ := call(t, s, "get_app_parts", map[string]any{"app": "noor-copy", "paths": []any{"seed.staff"}}); parts["unsaved_preview_changes"] != nil {
 		t.Fatalf("staff seed: %v", parts)
+	}
+}
+
+// The one-line "Preview data" banner is printed only on the pages that show
+// data (the overview, the tables and the visitors); settings pages such as the
+// domain and the plan keep only the switch in the side menu.
+func TestPreviewNoteOnlyOnDataPages(t *testing.T) {
+	e := newEnv(t)
+	c := e.browser()
+	e.signup(c, "noor@shop.ae")
+	s := e.mcpSession(e.connect(c, e.registerClient()).AccessToken)
+	call(t, s, "create_app", map[string]any{"app": "noor-shop", "from_example": "store-uae"})
+	c.Get(e.base + "/apps/noor-shop/data-stage?stage=preview&back=/apps/noor-shop")
+	for _, path := range []string{"/apps/noor-shop", "/apps/noor-shop/t/products"} {
+		resp, _ := c.Get(e.base + path)
+		if page := read(t, resp); !strings.Contains(page, "Preview data.") || !strings.Contains(page, "Changes here do not affect your live site.") {
+			t.Fatalf("%s should show the preview banner: %s", path, page)
+		}
+	}
+	for _, path := range []string{"/apps/noor-shop/domain", "/apps/noor-shop/plan"} {
+		resp, _ := c.Get(e.base + path)
+		if page := read(t, resp); strings.Contains(page, "Preview data.") || !strings.Contains(page, "Back to live data") {
+			t.Fatalf("%s should keep only the side menu switch: %s", path, page)
+		}
+	}
+	c.Get(e.base + "/apps/noor-shop/data-stage?back=/apps/noor-shop")
+	if resp, _ := c.Get(e.base + "/apps/noor-shop/t/products"); strings.Contains(read(t, resp), "Preview data.") {
+		t.Fatal("back on live data, the table page still shows the preview banner")
+	}
+}
+
+// In preview mode the overview counted the live rows ("Fridges: 0 rows")
+// while the table page showed the preview's row. Both read the same stage.
+func TestOverviewCountsPreviewRows(t *testing.T) {
+	e := newEnv(t)
+	c := e.browser()
+	e.signup(c, "sami@cold.ae")
+	e.publishDef(c, "sami-cold", &appdef.App{
+		Tables:    []appdef.Table{{Name: "fridges", Columns: []appdef.Column{{Name: "name", Type: "text"}}}},
+		Templates: map[string]string{"t": "fridges"},
+		Routes:    []appdef.Route{{Method: "GET", Path: "/", Template: "t"}},
+	})
+	tile := func() string {
+		resp, _ := c.Get(e.base + "/apps/sami-cold")
+		page := read(t, resp)
+		i := strings.Index(page, "<strong>Fridges</strong><span>")
+		if i < 0 {
+			t.Fatalf("no Fridges tile: %s", page)
+		}
+		rest := page[i+len("<strong>Fridges</strong><span>"):]
+		return rest[:strings.Index(rest, "</span>")]
+	}
+	c.Get(e.base + "/apps/sami-cold/data-stage?stage=preview&back=/apps/sami-cold")
+	if r, err := c.PostForm(e.base+"/apps/sami-cold/t/fridges/new", url.Values{"csrf": {e.csrf(c, "/apps/sami-cold/t/fridges/new")}, "name": {"Chest freezer"}}); err != nil || r.StatusCode != http.StatusSeeOther {
+		t.Fatalf("preview row: %v %v", err, r)
+	}
+	if got := tile(); !strings.HasPrefix(got, "1 row") {
+		t.Fatalf("preview overview shows %q, want 1 row", got)
+	}
+	c.Get(e.base + "/apps/sami-cold/data-stage?back=/apps/sami-cold")
+	if got := tile(); !strings.HasPrefix(got, "0 rows") {
+		t.Fatalf("live overview shows %q, want 0 rows", got)
 	}
 }

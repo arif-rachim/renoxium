@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // ListView is the one list page of the console, the admin panel and the
@@ -167,7 +168,35 @@ type listCell struct {
 	Cls, Label                 string
 	Text, Full, Href, Sub      string
 	Tone, Image, Pill, Cur     string
+	PillTone                   string // ok, wait or bad: the colour of a status pill
 	External, Num, Title, Date bool
+}
+
+// pillTone reads what a status means from its words: "bad" for a problem
+// (needs repair, cancelled), "wait" for something still open (pending,
+// unpaid), "ok" for a good state (confirmed, paid), and "" when it says
+// neither.
+func pillTone(s string) string {
+	words := strings.FieldsFunc(strings.ToLower(s), func(r rune) bool { return !unicode.IsLetter(r) })
+	has := func(list ...string) bool {
+		for _, w := range words {
+			for _, l := range list {
+				if w == l {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	switch {
+	case has("repair", "broken", "failed", "cancelled", "canceled", "overdue", "rejected", "expired"):
+		return "bad"
+	case has("pending", "waiting", "draft", "unpaid", "processing"):
+		return "wait"
+	case has("good", "confirmed", "paid", "active", "delivered", "completed", "done", "approved"):
+		return "ok"
+	}
+	return ""
 }
 
 // Build fills in the defaults and everything the template needs: the
@@ -363,6 +392,7 @@ func formatCell(c ListColumn, v any, now time.Time) listCell {
 		ce.Text, ce.Href, ce.External, ce.Sub, ce.Tone, ce.Full = x.Text, x.Href, x.External, x.Sub, x.Tone, x.Full
 		if c.Type == "status" && ce.Text != "" {
 			ce.Pill, ce.Text = ce.Text, ""
+			ce.PillTone = pillTone(ce.Pill)
 		}
 		return ce
 	case ListMoney:
@@ -407,6 +437,7 @@ func formatCell(c ListColumn, v any, now time.Time) listCell {
 			ce.Pill = map[bool]string{true: "Yes", false: "No"}[b]
 		default:
 			ce.Pill = short(fmt.Sprint(v))
+			ce.PillTone = pillTone(fmt.Sprint(v))
 		}
 	default:
 		full := fmt.Sprint(v)

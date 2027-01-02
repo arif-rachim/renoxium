@@ -86,7 +86,7 @@ type TableStat struct {
 
 // TableStats counts the rows of every table the admin panel shows.
 func (p *Platform) TableStats(ctx context.Context, app string) ([]TableStat, error) {
-	st, err := p.loadStage(app, p.AdminStage(app))
+	st, err := p.loadStage(app, p.AdminStageFor(ctx, app))
 	if err != nil || st == nil {
 		return nil, err
 	}

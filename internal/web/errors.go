@@ -13,6 +13,18 @@ import (
 // "recent": the dashboard's figure and the errors page use the same number.
 const recentErrors = 20
 
+// currentErrors counts the events logged by the version that is live now:
+// the alerts count only these, while the error lists keep older ones.
+func currentErrors(evs []applog.Event, live int) int {
+	n := 0
+	for _, e := range evs {
+		if e.Version == live {
+			n++
+		}
+	}
+	return n
+}
+
 // errorRow is one error on the errors page.
 type errorRow struct {
 	App, Time, Source, Message string

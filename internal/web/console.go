@@ -34,10 +34,12 @@ type appShell struct {
 	// editor. CanPublish: the user may make a version live.
 	IsEditor, Builds, CanPublish   bool
 	PreviewData                    bool   // the data pages show the preview's test data
+	PreviewNote                    bool   // this page shows data: print the one-line preview banner
 	CanPreviewData                 bool   // the app has a preview to switch its data pages to
 	Here                           string // this page, to come back to after the data switch
 	SingleApp                      bool   // on the owner's own server: no list of apps to go back to
 	Throttle                       string // the operator's throttle notice, while it lasts
+	DemoExample                    string // a template demo's example name, for "Use this template"
 	Main, Data, Business, Settings []shellLink
 	Bottom                         []bottomLink // the bar at the foot of a phone's screen
 }
@@ -101,7 +103,11 @@ func (s *Site) shell(r *http.Request, u accounts.User, app, title, current strin
 		sh.CanPublish = sh.Builds && mayPublish
 	}
 	sh.PreviewData = !demo && platform.PreviewData(r.Context())
+	if demo {
+		sh.DemoExample = strings.TrimPrefix(app, "demo-")
+	}
 	sh.Here = r.URL.Path
+	sh.PreviewNote = sh.PreviewData && (r.URL.Path == "/apps/"+app || strings.HasPrefix(r.URL.Path, "/apps/"+app+"/t/") || r.URL.Path == "/apps/"+app+"/visitors")
 	if info, err := s.platform.Info(app); err == nil {
 		sh.CanPreviewData = !demo && info.PreviewVersion > 0
 		sh.Status, sh.StatusText = appStatus(info)
@@ -109,7 +115,7 @@ func (s *Site) shell(r *http.Request, u accounts.User, app, title, current strin
 			sh.SiteURL = info.LiveURL
 		}
 		if demo {
-			sh.Status, sh.StatusText = "plain", "Template demo, read-only"
+			sh.Status, sh.StatusText = "plain", "Demo"
 		}
 	}
 	base := "/apps/" + app
@@ -422,7 +428,7 @@ func (s *Site) adminApp(w http.ResponseWriter, r *http.Request) {
 		"No card payments in this period. Cash-on-delivery orders are in your orders table.")
 
 	stats, _ := s.platform.TableStats(ctx, app)
-	tables, _ := s.platform.Tables(app)
+	tables, _ := s.platform.TablesFor(ctx, app)
 	seeded := s.platform.SeededTablesFor(ctx, app)
 	type tile struct {
 		Label, Href, Rows, Week string
@@ -485,7 +491,7 @@ func (s *Site) adminApp(w http.ResponseWriter, r *http.Request) {
 		"Shell": sh, "Info": info, "Days": days, "Periods": periodLinks, "KPIs": kpis,
 		"VisitorsChart": visitorsChart, "SalesChart": salesChart, "TrafficHref": trafficHref, "SalesHref": salesHref,
 		"Pages": shares(traffic.Pages), "Sources": shares(traffic.Sources),
-		"Work": work, "Content": content, "Agent": agent, "Recent": recent, "Problems": plainProblems(problems),
+		"Work": work, "Content": content, "Agent": agent, "Recent": recent, "Problems": plainProblems(problems), "CurrentProblems": currentErrors(problems, info.LiveVersion),
 		"MCPURL": s.platform.LiveMCPURL(app), "Jobs": plainJobs(s.platform.JobStates(app)),
 		"Example": strings.TrimPrefix(app, platform.DemoPrefix),
 	})
@@ -555,9 +561,13 @@ func (s *Site) agentCard(u accounts.User, app string, demo, owner bool) *agentVi
 // total or price, then other columns in table order up to five, skipping
 // long text, JSON, links to other rows (*_id) and the Arabic twin (_ar) of a
 // column already shown. They keep the table's order, the title first.
+// Columns labelled "(unused)" are never picked. A table shown as a calendar
+// (bookings) first picks its date, start time, title columns, status and
+// staff_name, goes up to seven columns and skips the money columns.
 func defaultColumns(t appdef.Table) []string {
 	usable := func(c appdef.Column) bool {
-		return c.Type != "json" && !longText(c.Name) && !(strings.HasSuffix(c.Name, "_id") && c.Ref == "")
+		return c.Type != "json" && !longText(c.Name) && !(strings.HasSuffix(c.Name, "_id") && c.Ref == "") &&
+			!strings.Contains(strings.ToLower(c.Label), "(unused)")
 	}
 	picked := map[string]bool{}
 	var image, title string
@@ -577,6 +587,16 @@ func defaultColumns(t appdef.Table) []string {
 		}
 	}
 	picked[title] = title != ""
+	if cal := t.Calendar; cal != nil {
+		want := append([]string{cal.Date, cal.Start, cal.Status, "staff_name"}, cal.Title...)
+		for _, name := range want {
+			for _, c := range t.Columns {
+				if name != "" && c.Name == name && usable(c) {
+					picked[c.Name] = true
+				}
+			}
+		}
+	}
 	find := func(ok func(appdef.Column) bool) {
 		for _, c := range t.Columns {
 			if !picked[c.Name] && usable(c) && ok(c) {
@@ -586,8 +606,13 @@ func defaultColumns(t appdef.Table) []string {
 		}
 	}
 	find(func(c appdef.Column) bool { return len(c.Options) > 0 && hasWord(c.Name, "status", "state", "stage") })
-	find(func(c appdef.Column) bool { return listColumnType(t, c) == "money" && hasWord(c.Name, "total") })
-	find(func(c appdef.Column) bool { return listColumnType(t, c) == "money" })
+	limit := 5
+	if t.Calendar != nil {
+		limit = 7
+	} else {
+		find(func(c appdef.Column) bool { return listColumnType(t, c) == "money" && hasWord(c.Name, "total") })
+		find(func(c appdef.Column) bool { return listColumnType(t, c) == "money" })
+	}
 	n := 0
 	for _, v := range picked {
 		if v {
@@ -595,7 +620,7 @@ func defaultColumns(t appdef.Table) []string {
 		}
 	}
 	for _, c := range t.Columns {
-		if n >= 5 {
+		if n >= limit {
 			break
 		}
 		if picked[c.Name] || !usable(c) || c.Type == "image" || (strings.HasSuffix(c.Name, "_ar") && picked[strings.TrimSuffix(c.Name, "_ar")]) {
@@ -813,8 +838,9 @@ func (s *Site) adminList(w http.ResponseWriter, r *http.Request) {
 	if t.Calendar != nil {
 		lv.Views = []shellLink{{Label: "List", Href: base, Current: true}, {Label: "Calendar", Href: base + "/calendar"}}
 	}
+	// Add is the main action, so it is the last button of the toolbar.
 	if isOwner && total > 0 {
-		lv.Head = append(lv.Head, ListAction{Label: "Download CSV", Href: base + "/export.csv", Style: "secondary"})
+		lv.Head = append([]ListAction{{Label: "Download CSV", Href: base + "/export.csv", Style: "secondary"}}, lv.Head...)
 	}
 	sh := s.shell(r, u, app, tableLabel(t), base, demo)
 	render(w, http.StatusOK, "admin_list", map[string]any{

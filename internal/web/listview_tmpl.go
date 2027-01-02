@@ -10,7 +10,7 @@ const listviewDefines = `
 {{define "listtoolbar"}}<div class="lv-bar"><div class="lv-titles">{{if .Inline}}<h2>{{.Title}}</h2>{{else}}<h1>{{.Title}}</h1>{{end}}<span class="lv-count" role="status">{{.Count}}{{if .Query}} matching “<bdi>{{.Query}}</bdi>”{{end}}</span></div>
 <div class="lv-tools">{{with .Views}}<nav class="seg" aria-label="View">{{range .}}<a href="{{.Href}}"{{if .Current}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav>{{end}}
 {{with .Filters}}<nav class="seg" aria-label="Show">{{range .}}<a href="{{.Href}}"{{if .Current}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}</nav>{{end}}
-{{if not .NoSearch}}<form class="lv-search" method="get" role="search">{{range .SearchKeep}}<input type="hidden" name="{{.Name}}" value="{{.Value}}">{{end}}<input type="search" name="q" value="{{.Query}}" placeholder="{{.SearchHint}}" aria-label="{{.SearchHint}}" enterkeyhint="search" autocomplete="off"><button class="secondary">Search</button></form>{{end}}
+{{if not .NoSearch}}<form class="lv-search" method="get" role="search">{{range .SearchKeep}}<input type="hidden" name="{{.Name}}" value="{{.Value}}">{{end}}<input type="search" name="q" value="{{.Query}}" placeholder="{{.SearchHint}}" aria-label="{{.SearchHint}}" enterkeyhint="search" autocomplete="off"><button class="secondary lv-go">Search</button></form>{{end}}
 {{if or .Choices .ShowSizes}}<details class="pick lv-menu{{if not .Choices}} lv-monly{{end}}"><summary>{{if .Choices}}Columns{{else}}Rows per page{{end}}</summary><form class="menu" method="get">{{range .MenuKeep}}<input type="hidden" name="{{.Name}}" value="{{.Value}}">{{end}}
 {{with .Choices}}<fieldset class="lv-mset"><legend>Show these columns</legend>{{range .}}<label><input type="checkbox" name="c" value="{{.Key}}"{{if .Shown}} checked{{end}}> {{.Label}}</label>{{end}}</fieldset>{{end}}
 <fieldset class="lv-mset lv-msize"><legend>Rows per page</legend>{{range .Sizes}}<label><input type="radio" name="size" value="{{.}}"{{if eq . $.PageSize}} checked{{end}}> {{.}}</label>{{end}}</fieldset><button>Apply</button></form></details>{{end}}
@@ -27,7 +27,7 @@ const listviewDefines = `
 {{end}}</tbody></table>
 {{else}}<div class="lv-empty">{{if .Query}}<p>Nothing matches “<bdi>{{.Query}}</bdi>”. <a href="{{.ClearHref}}">Clear the search</a></p>{{else}}<p>{{if .EmptyState}}{{.EmptyState}}{{else}}No {{.Nouns}} yet.{{end}}{{with .EmptyLink.Href}} <a href="{{.}}">{{$.EmptyLink.Label}}</a>.{{end}}</p>{{end}}</div>{{end}}</div>{{end}}
 
-{{define "lvcell"}}{{if .Image}}<img src="{{.Image}}" alt="" loading="lazy">{{else if .Pill}}<span class="tag"><bdi>{{.Pill}}</bdi></span>{{else if .Num}}<span class="n">{{.Text}}</span>{{with .Cur}} <span class="cur">{{.}}</span>{{end}}{{else if .Href}}<a href="{{.Href}}"{{if .External}} target="_blank" rel="noopener"{{end}}><bdi>{{if .Text}}{{.Text}}{{else}}—{{end}}</bdi></a>{{else if .Text}}<bdi{{with .Tone}} class="{{.}}"{{end}}>{{.Text}}</bdi>{{else if .Title}}—{{end}}{{with .Sub}}<span class="lv-sub">{{.}}</span>{{end}}{{end}}
+{{define "lvcell"}}{{if .Image}}<img src="{{.Image}}" alt="" loading="lazy">{{else if .Pill}}<span class="tag{{with .PillTone}} t-{{.}}{{end}}"><bdi>{{.Pill}}</bdi></span>{{else if .Num}}<span class="n">{{.Text}}</span>{{with .Cur}} <span class="cur">{{.}}</span>{{end}}{{else if .Href}}<a href="{{.Href}}"{{if .External}} target="_blank" rel="noopener"{{end}}><bdi>{{if .Text}}{{.Text}}{{else}}—{{end}}</bdi></a>{{else if .Text}}<bdi{{with .Tone}} class="{{.}}"{{end}}>{{.Text}}</bdi>{{else if .Title}}—{{end}}{{with .Sub}}<span class="lv-sub">{{.}}</span>{{end}}{{end}}
 
 {{define "lvaction"}}{{if .Href}}<a class="button{{with .Style}} {{.}}{{end}}" href="{{.Href}}">{{.Label}}</a>{{else}}<form method="post" action="{{.Post}}" class="inline lv-form"{{with .Confirm}} data-confirm="{{.}}"{{end}}{{with .ConfirmDetail}} data-confirm-detail="{{.}}"{{end}}{{with .ConfirmOK}} data-confirm-ok="{{.}}"{{end}}>{{range .Hidden}}<input type="hidden" name="{{.Name}}" value="{{.Value}}">{{end}}{{with .Select}}<select name="{{.Name}}" aria-label="{{.Label}}">{{range .Options}}<option value="{{.Value}}">{{.Name}}</option>{{end}}</select>{{end}}{{with .Input}}<input name="{{.Name}}" placeholder="{{.Placeholder}}" aria-label="{{.Label}}"{{with .Mask}} data-mask="{{.}}"{{end}}{{if .Required}} required{{end}}>{{end}}<button{{with .Style}} class="{{.}}"{{end}}{{with .Name}} name="{{.}}"{{end}}{{with .Value}} value="{{.}}"{{end}}>{{.Label}}</button></form>{{end}}{{end}}
 
@@ -79,9 +79,14 @@ html:root body.app .lv .lvt :is(td,th):is(.c-number,.c-money){text-align:end}.lv
 .lvt td .n{font-variant-numeric:tabular-nums}.lvt td .cur{color:var(--muted);font-size:13px}
 .lvt td img{width:28px;height:28px;object-fit:cover;border-radius:6px;display:block}
 .lvt td .lv-sub{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+html:root body.app .lvt td .tag.t-ok{background:color-mix(in srgb,var(--live) 14%,var(--card));border-color:color-mix(in srgb,var(--live) 40%,transparent);color:var(--fg)}
+html:root body.app .lvt td .tag.t-wait{background:color-mix(in srgb,var(--sun) 14%,var(--card));border-color:color-mix(in srgb,var(--sun) 40%,transparent);color:var(--fg)}
+html:root body.app .lvt td .tag.t-bad{background:color-mix(in srgb,var(--bad) 14%,var(--card));border-color:color-mix(in srgb,var(--bad) 40%,transparent);color:var(--fg)}
 .lvt td .muted{color:var(--muted)}.lvt td .bad{color:var(--bad)}.lvt td .ok{color:var(--live)}
 .lvt td.c-act{overflow:visible}@media(min-width:1000px){html:root body.app .lv .lvt td.c-act{padding-block:2px}html:root body.app .lv .lvt :is(.lv-form input,.lv-form select,.lv-form button,td.c-act .button){min-height:30px;height:30px;padding-block:3px}}.lvt .lv-form{display:inline-flex;gap:6px;align-items:center;margin:0}.lvt .lv-form :is(input,select){width:auto;min-width:0;max-width:10em;margin:0;padding:5px 8px;min-height:32px}.lvt .lv-form button,.lvt td.c-act .button{margin:0;padding:5px 12px;min-height:32px}
 .lv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html:root body.app .lv-search .lv-go:not(:focus-visible){position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html:root body.app .lv-menu>summary{border-radius:999px}
 .lv-note{margin:10px 2px 0;color:var(--muted);font-size:14px;line-height:1.5;max-width:60em}
 .lv-empty{padding:24px 20px}.lv-empty p{margin:0}
 .lv-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px var(--lv-px);border-top:1px solid var(--line);font-size:14px;flex:none}
@@ -123,6 +128,7 @@ html:root body.app .lv-inline .lv-foot{position:sticky;bottom:0;z-index:6;backgr
 /* Phones: one card of compact rows split by thin lines, and a bar above the bottom navigation with search and the pager */
 @media(max-width:760px){
 html:root body.app .lv-card{overflow:hidden}
+html:root body.app .lv-tools a[href$="/export.csv"]{display:none}
 html:root body.app .lv-titles h1{font-size:24px}
 .lv-bar .lv-search,.lv-foot{display:none}
 .lv-tools{flex:0 1 auto;min-width:0;max-width:100%}.lv-tools:has(.seg){flex:1 1 100%;justify-content:flex-start}.lv-tools .seg{min-width:0;max-width:100%;flex:0 1 auto;overflow-x:auto}
