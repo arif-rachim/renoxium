@@ -105,3 +105,21 @@ test('a signed-in person on /pricing sees Go to dashboard, not Sign in', async (
   await expect(nav.getByRole('link', { name: 'Start free' })).toBeHidden();
   await expect(nav.getByRole('link', { name: 'Pricing' })).toBeVisible();
 });
+
+test('a list with few rows still fills the height of the screen', async ({ browser }) => {
+  const shop = await ownerWithStore(browser, { app: 'list-fills-height' });
+  const page = shop.page;
+  for (const height of [700, 900]) {
+    await page.setViewportSize({ width: 1280, height });
+    await page.goto(`/apps/${shop.app}/t/products`);
+    const gap = await page.evaluate(() => {
+      const list = document.querySelector('.appmain>.lv').getBoundingClientRect(), card = document.querySelector('.lv-card').getBoundingClientRect();
+      const foot = document.querySelector('.lv-foot').getBoundingClientRect(), main = document.querySelector('.appmain');
+      return { card: Math.round(list.bottom - card.bottom), foot: Math.round(card.bottom - foot.bottom), window: Math.round(innerHeight - card.bottom), scrolls: main.scrollHeight > main.clientHeight + 1 };
+    });
+    expect(gap.card).toBeLessThanOrEqual(1);
+    expect(gap.foot).toBeLessThanOrEqual(1);
+    expect(gap.window).toBeLessThanOrEqual(40);
+    expect(gap.scrolls).toBe(false);
+  }
+});
