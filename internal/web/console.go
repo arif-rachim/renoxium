@@ -39,6 +39,7 @@ type appShell struct {
 	Here                           string // this page, to come back to after the data switch
 	SingleApp                      bool   // on the owner's own server: no list of apps to go back to
 	Throttle                       string // the operator's throttle notice, while it lasts
+	DemoExample                    string // a template demo's example name, for "Use this template"
 	Main, Data, Business, Settings []shellLink
 	Bottom                         []bottomLink // the bar at the foot of a phone's screen
 }
@@ -102,6 +103,9 @@ func (s *Site) shell(r *http.Request, u accounts.User, app, title, current strin
 		sh.CanPublish = sh.Builds && mayPublish
 	}
 	sh.PreviewData = !demo && platform.PreviewData(r.Context())
+	if demo {
+		sh.DemoExample = strings.TrimPrefix(app, "demo-")
+	}
 	sh.Here = r.URL.Path
 	sh.PreviewNote = sh.PreviewData && (r.URL.Path == "/apps/"+app || strings.HasPrefix(r.URL.Path, "/apps/"+app+"/t/") || r.URL.Path == "/apps/"+app+"/visitors")
 	if info, err := s.platform.Info(app); err == nil {
@@ -111,7 +115,7 @@ func (s *Site) shell(r *http.Request, u accounts.User, app, title, current strin
 			sh.SiteURL = info.LiveURL
 		}
 		if demo {
-			sh.Status, sh.StatusText = "plain", "Template demo, read-only"
+			sh.Status, sh.StatusText = "plain", "Demo"
 		}
 	}
 	base := "/apps/" + app

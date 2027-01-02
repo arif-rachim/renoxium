@@ -319,6 +319,9 @@ func layout(items []calItem, lo int) {
 		it.Left = col // a column number until flush
 		it.Top = (it.start - lo) * pxPerMinute
 		it.Height = max(24, (endOf(*it)-it.start)*pxPerMinute)
+		if endOf(*it)-it.start <= 30 {
+			it.Class += " short" // one line, cut with an ellipsis; the title holds the full text
+		}
 		cluster = append(cluster, i)
 		clusterEnd = max(clusterEnd, endOf(*it))
 	}
@@ -430,13 +433,13 @@ var calendarPages = template.Must(template.Must(pages.Clone()).Parse(`
 .tabs{display:flex;gap:16px;margin:-8px 0 16px;font-size:15px}.tabs a{text-decoration:none;padding-bottom:2px}.tabs [aria-current]{font-weight:700;color:var(--fg);border-bottom:2px solid var(--accent)}
 .calbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.calbar .button,.calbar button{margin:0;padding:8px 12px;font-size:15px}.calbar .secondary{background:transparent;color:var(--fg);border:1px solid var(--line)}
 .calbar a.on{background:var(--accent);color:#fff;border-color:var(--accent)}.calbar form{display:flex;gap:6px}.calbar input{width:auto;padding:7px 8px}
-.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;font-size:13px}.legend span{padding:2px 8px;border-radius:10px;background:color-mix(in srgb,var(--c) 18%,var(--card));border:1px solid var(--c)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:13px}.legend span{display:inline-flex;align-items:center;padding:2px 0}.legend span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c);margin-inline-end:6px}
 .ev{display:block;font-size:13px;line-height:1.3;padding:4px 6px;border-radius:6px;border-left:4px solid var(--c,var(--accent));background:color-mix(in srgb,var(--c,var(--accent)) 14%,var(--card));color:var(--fg);text-decoration:none;overflow:hidden;margin-bottom:4px}
 .ev .t{font-weight:600}.ev .s,.ev .l{color:var(--muted)}.ev .l{display:block;font-size:12px}.ev.gone{opacity:.55}.ev.gone .n{text-decoration:line-through}
 .st0{--c:#2f5bea}.st1{--c:#2e7d32}.st2{--c:#c62828}.st3{--c:#8e24aa}.st4{--c:#ef6c00}.st5{--c:#00838f}.st6{--c:#6d4c41}.st7{--c:#ad1457}
 .day{display:grid;grid-auto-flow:column;grid-template-rows:auto auto auto;grid-auto-columns:minmax(150px,1fr);overflow-x:auto}.day.axised{grid-template-columns:44px}.lane{display:contents}
 .lane>*{border-left:1px solid var(--line);padding:0 4px}.lane h2{font-size:15px;margin:0;padding:4px;border-bottom:1px solid var(--line)}.allday{padding-top:6px!important}
-.timed{position:relative}.timed .ev{position:absolute;margin:0}.h{position:absolute;left:0;right:0;border-top:1px dashed var(--line);font-size:11px;color:var(--muted)}
+.timed{position:relative}.timed .ev{position:absolute;margin:0}.ev.short{padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.h{position:absolute;left:0;right:0;border-top:1px dashed var(--line);font-size:11px;color:var(--muted)}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.week .d{border:1px solid var(--line);border-radius:8px;padding:4px;min-height:120px;min-width:0}
 .week .d h2{font-size:14px;margin:0 0 4px}.week .d h2 a{color:var(--fg);text-decoration:none}.week .d.today{border-color:var(--accent)}.week .d.today h2 a{color:var(--accent)}
 .ranges{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px 4px;margin-bottom:6px}.week .copy{display:none}

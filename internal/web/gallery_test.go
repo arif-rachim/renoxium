@@ -81,6 +81,10 @@ func TestDemoAdminPanelIsReadOnly(t *testing.T) {
 	if strings.Contains(page, "/publish") || strings.Contains(page, `demo-booking-uae/staff"`) || strings.Contains(page, `demo-booking-uae/payments"`) {
 		t.Fatalf("demo admin offers owner actions: %s", page)
 	}
+	// The side menu's badge is short, and the banner says what to do next.
+	if !strings.Contains(page, ">Demo<") || strings.Contains(page, "Template demo, read-only") || !strings.Contains(page, `<a href="/templates/booking-uae/use">Use this template</a>`) {
+		t.Fatalf("demo badge or Use this template link: %s", page)
+	}
 	code, page = get("/apps/demo-booking-uae/t/services")
 	if code != 200 || strings.Contains(page, "/t/services/new") || !strings.Contains(page, "/apps/demo-booking-uae/t/services/1") {
 		t.Fatalf("demo list: %d %s", code, page)

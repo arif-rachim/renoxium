@@ -96,6 +96,22 @@ func TestAdminCalendarPage(t *testing.T) {
 	if _, page := get(owner, cal+"?view=day&date=2026-12-03&all=1"); !strings.Contains(page, "Layla · Nails") || !strings.Contains(page, "Hide cancelled") {
 		t.Error("all=1 does not show cancelled bookings")
 	}
+	// A 30-minute booking is one short line with its full text as the tooltip; a 60-minute one is not.
+	_, allDay := get(owner, cal+"?view=day&date=2026-12-03&all=1")
+	evTag := func(text string) string {
+		i := strings.Index(allDay, text)
+		if i < 0 {
+			t.Fatalf("no %q in the day view", text)
+		}
+		start := strings.LastIndex(allDay[:i], `<a class="ev `)
+		return allDay[start:i]
+	}
+	if tag := evTag("Layla · Nails"); !strings.Contains(tag, " short") || !strings.Contains(tag, `title="16:00`) {
+		t.Errorf("a 30-minute booking should be short with a title: %s", tag)
+	}
+	if tag := evTag("Mariam · Haircut"); strings.Contains(tag, " short") {
+		t.Errorf("a 60-minute booking is not short: %s", tag)
+	}
 
 	// Week view: Monday to Sunday, the range spans its days, next week stays out.
 	code, page = get(owner, cal+"?view=week&date=2026-12-03")
