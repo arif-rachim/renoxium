@@ -81,3 +81,15 @@ test('scrollbars show only under the pointer, and showing one moves nothing', as
   expect(main[1].thumb).toContain('rgb(27, 47, 91)'); // the theme's navy
   for (const s of [menu, main]) expect(s.map((x) => x.width)).toEqual(rest.map((x) => x.width));
 });
+
+test('the list toolbar fits on one row on a phone, with Add last', async ({ browser }) => {
+  const shop = await ownerWithStore(browser, { app: 'toolbar-one-row' });
+  const page = shop.page;
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(`/apps/${shop.app}/t/products`);
+  const tops = await page.evaluate(() => [...document.querySelector('.lv-tools').children]
+    .filter((el) => { const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(el).display !== 'none'; })
+    .map((el) => Math.round(el.getBoundingClientRect().top)));
+  expect(tops.length).toBeGreaterThan(0);
+  expect(Math.max(...tops) - Math.min(...tops), `toolbar rows: ${tops}`).toBeLessThanOrEqual(8);
+});

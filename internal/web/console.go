@@ -834,8 +834,9 @@ func (s *Site) adminList(w http.ResponseWriter, r *http.Request) {
 	if t.Calendar != nil {
 		lv.Views = []shellLink{{Label: "List", Href: base, Current: true}, {Label: "Calendar", Href: base + "/calendar"}}
 	}
+	// Add is the main action, so it is the last button of the toolbar.
 	if isOwner && total > 0 {
-		lv.Head = append(lv.Head, ListAction{Label: "Download CSV", Href: base + "/export.csv", Style: "secondary"})
+		lv.Head = append([]ListAction{{Label: "Download CSV", Href: base + "/export.csv", Style: "secondary"}}, lv.Head...)
 	}
 	sh := s.shell(r, u, app, tableLabel(t), base, demo)
 	render(w, http.StatusOK, "admin_list", map[string]any{
