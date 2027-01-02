@@ -424,7 +424,7 @@ func (s *Site) adminApp(w http.ResponseWriter, r *http.Request) {
 		"No card payments in this period. Cash-on-delivery orders are in your orders table.")
 
 	stats, _ := s.platform.TableStats(ctx, app)
-	tables, _ := s.platform.Tables(app)
+	tables, _ := s.platform.TablesFor(ctx, app)
 	seeded := s.platform.SeededTablesFor(ctx, app)
 	type tile struct {
 		Label, Href, Rows, Week string

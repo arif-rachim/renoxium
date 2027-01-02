@@ -7,6 +7,8 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+
+	"github.com/arif-rachim/renoxium/internal/appdef"
 )
 
 // Business data changed only in the preview's test data (change_preview_row)
@@ -489,5 +491,39 @@ func TestPreviewNoteOnlyOnDataPages(t *testing.T) {
 	c.Get(e.base + "/apps/noor-shop/data-stage?back=/apps/noor-shop")
 	if resp, _ := c.Get(e.base + "/apps/noor-shop/t/products"); strings.Contains(read(t, resp), "Preview data.") {
 		t.Fatal("back on live data, the table page still shows the preview banner")
+	}
+}
+
+// In preview mode the overview counted the live rows ("Fridges: 0 rows")
+// while the table page showed the preview's row. Both read the same stage.
+func TestOverviewCountsPreviewRows(t *testing.T) {
+	e := newEnv(t)
+	c := e.browser()
+	e.signup(c, "sami@cold.ae")
+	e.publishDef(c, "sami-cold", &appdef.App{
+		Tables:    []appdef.Table{{Name: "fridges", Columns: []appdef.Column{{Name: "name", Type: "text"}}}},
+		Templates: map[string]string{"t": "fridges"},
+		Routes:    []appdef.Route{{Method: "GET", Path: "/", Template: "t"}},
+	})
+	tile := func() string {
+		resp, _ := c.Get(e.base + "/apps/sami-cold")
+		page := read(t, resp)
+		i := strings.Index(page, "<strong>Fridges</strong><span>")
+		if i < 0 {
+			t.Fatalf("no Fridges tile: %s", page)
+		}
+		rest := page[i+len("<strong>Fridges</strong><span>"):]
+		return rest[:strings.Index(rest, "</span>")]
+	}
+	c.Get(e.base + "/apps/sami-cold/data-stage?stage=preview&back=/apps/sami-cold")
+	if r, err := c.PostForm(e.base+"/apps/sami-cold/t/fridges/new", url.Values{"csrf": {e.csrf(c, "/apps/sami-cold/t/fridges/new")}, "name": {"Chest freezer"}}); err != nil || r.StatusCode != http.StatusSeeOther {
+		t.Fatalf("preview row: %v %v", err, r)
+	}
+	if got := tile(); !strings.HasPrefix(got, "1 row") {
+		t.Fatalf("preview overview shows %q, want 1 row", got)
+	}
+	c.Get(e.base + "/apps/sami-cold/data-stage?back=/apps/sami-cold")
+	if got := tile(); !strings.HasPrefix(got, "0 rows") {
+		t.Fatalf("live overview shows %q, want 0 rows", got)
 	}
 }
