@@ -20,6 +20,7 @@ func (s *Site) registerAccount() {
 	s.mux.HandleFunc("GET /account/export", s.exportAccount)
 	s.mux.HandleFunc("POST /account/delete", s.deleteAccount)
 	s.mux.HandleFunc("POST /account/assistants/disconnect", s.disconnectAssistant)
+	s.mux.HandleFunc("POST /account/assistants/disconnect-unused", s.disconnectUnusedAssistants)
 	s.mux.HandleFunc("POST /account/sessions/end", s.endOtherSessions)
 }
 
@@ -73,6 +74,57 @@ func (s *Site) endOtherSessions(w http.ResponseWriter, r *http.Request) {
 	s.renderAccount(w, r, u, http.StatusOK, map[string]any{"SignedOutDone": true, "SignedOut": n, "SignedOutAssistants": assistants})
 }
 
+// disconnectUnusedAssistants ends the access of every assistant not used in
+// the last 30 days, or never used.
+func (s *Site) disconnectUnusedAssistants(w http.ResponseWriter, r *http.Request) {
+	u, ok := s.currentUser(r)
+	if !ok || !s.checkCSRF(r) {
+		http.Error(w, "the form expired; go back and try again", http.StatusForbidden)
+		return
+	}
+	now := time.Now()
+	for _, c := range s.connections(u.ID) {
+		if !unusedAssistant(c, now) {
+			continue
+		}
+		if _, err := s.accounts.Disconnect(u.ID, c.ClientID); err != nil {
+			serverError(w, err)
+			return
+		}
+		slog.Info("agent disconnected", "user", u.ID, "client", c.ClientID, "unused", true)
+	}
+	http.Redirect(w, r, "/account#assistants", http.StatusSeeOther)
+}
+
+// unusedAssistant: never used, or not used in the last 30 days.
+func unusedAssistant(c accounts.Connection, now time.Time) bool {
+	return c.LastUsedAt.IsZero() || now.Sub(c.LastUsedAt) > 30*24*time.Hour
+}
+
+// assistantGroup is one host's assistants on the account page: Claude and
+// ChatGPT register again on each connection, so one host can have many.
+type assistantGroup struct {
+	Name, Host string
+	Latest     accounts.Connection
+	Others     []accounts.Connection
+}
+
+// groupAssistants groups connections by host, keeping their order (newest
+// use first); the first connection of a host is its Latest.
+func groupAssistants(cs []accounts.Connection) []assistantGroup {
+	var out []assistantGroup
+	at := map[string]int{}
+	for _, c := range cs {
+		if i, ok := at[c.Host]; ok {
+			out[i].Others = append(out[i].Others, c)
+			continue
+		}
+		at[c.Host] = len(out)
+		out = append(out, assistantGroup{Name: c.Name, Host: c.Host, Latest: c})
+	}
+	return out
+}
+
 func (s *Site) connections(userID string) []accounts.Connection {
 	list, err := s.accounts.Connections(userID)
 	if err != nil {
@@ -105,7 +157,12 @@ func (s *Site) renderAccount(w http.ResponseWriter, r *http.Request, u accounts.
 			workApps++
 		}
 	}
-	data := map[string]any{"User": u, "CSRF": csrf, "Undeletable": s.undeletable(u), "Apps": apps, "Billing": b, "PlanName": planName(b.Plan), "Connections": s.connections(u.ID), "WorkApps": workApps, "Sessions": s.accounts.SessionCount(u.ID),
+	conns := s.connections(u.ID)
+	anyUnused := false
+	for _, c := range conns {
+		anyUnused = anyUnused || unusedAssistant(c, time.Now())
+	}
+	data := map[string]any{"User": u, "CSRF": csrf, "Undeletable": s.undeletable(u), "Apps": apps, "Billing": b, "PlanName": planName(b.Plan), "Connections": conns, "AssistantGroups": groupAssistants(conns), "AnyUnused": anyUnused, "WorkApps": workApps, "Sessions": s.accounts.SessionCount(u.ID),
 		"Shell": s.ownerShell(u, "Account", "/account", csrf), "LinkField": s.identField("l", nil, linkMethod(u)), "Change": ""}
 	for k, v := range extra {
 		data[k] = v
