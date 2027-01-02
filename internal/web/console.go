@@ -34,6 +34,7 @@ type appShell struct {
 	// editor. CanPublish: the user may make a version live.
 	IsEditor, Builds, CanPublish   bool
 	PreviewData                    bool   // the data pages show the preview's test data
+	PreviewNote                    bool   // this page shows data: print the one-line preview banner
 	CanPreviewData                 bool   // the app has a preview to switch its data pages to
 	Here                           string // this page, to come back to after the data switch
 	SingleApp                      bool   // on the owner's own server: no list of apps to go back to
@@ -102,6 +103,7 @@ func (s *Site) shell(r *http.Request, u accounts.User, app, title, current strin
 	}
 	sh.PreviewData = !demo && platform.PreviewData(r.Context())
 	sh.Here = r.URL.Path
+	sh.PreviewNote = sh.PreviewData && (r.URL.Path == "/apps/"+app || strings.HasPrefix(r.URL.Path, "/apps/"+app+"/t/") || r.URL.Path == "/apps/"+app+"/visitors")
 	if info, err := s.platform.Info(app); err == nil {
 		sh.CanPreviewData = !demo && info.PreviewVersion > 0
 		sh.Status, sh.StatusText = appStatus(info)
